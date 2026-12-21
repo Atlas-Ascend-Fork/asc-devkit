@@ -6,3 +6,6 @@
 - **[Int8 Channel Merge](int8_channel_merge.md)**
 - **[batch搬运](batch_copy.md)**
 - **[L0C Buffer到Unified Buffer双目标模式](l0c_to_ub_dual_dst.md)**
+<!-- npu="960" id9 -->
+- **[半元素Layout](c0_element_half.md)**
+<!-- end id9 -->

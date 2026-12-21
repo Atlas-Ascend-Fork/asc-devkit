@@ -8,7 +8,7 @@
 
 | 产品 | CANN软件版本 |
 |------|-------------|
-| Ascend 950PR&950DT系列产品 | >= CANN 9.3.0 |
+| Ascend 950PR&950DT系列产品<br>Ascend 960DT系列产品 | >= CANN 9.3.0 |
 
 ## 目录结构介绍
 
@@ -119,12 +119,18 @@
 
   > **注意：** 切换编译模式前需清理 cmake 缓存，可在 build 目录下执行 `rm CMakeCache.txt` 后重新 cmake。
 
+  如需在Ascend 960DT系列产品上运行，请使用`dav-9201`架构编译：
+
+  ```bash
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;                            # 编译Ascend 960DT系列产品版本（默认npu模式）
+  ```
+
 - 编译选项说明
 
   | 选项 | 可选值 | 说明 |
   | :--- | :----- | :--- |
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`sim` | 运行模式：NPU运行、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`（默认） | NPU架构：dav-3510 对应 Ascend 950PR&950DT系列产品 |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`（默认）、`dav-9201` | NPU架构：dav-3510 对应 Ascend 950PR&950DT系列产品，dav-9201 对应 Ascend 960DT系列产品 |
 
 - 执行结果
   执行结果如下，说明精度对比成功。

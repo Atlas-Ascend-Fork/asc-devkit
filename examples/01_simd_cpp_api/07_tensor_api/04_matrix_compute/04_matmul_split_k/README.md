@@ -8,7 +8,7 @@
 
 | 产品 | CANN软件版本 |
 |------|-------------|
-| Ascend 950PR&950DT系列产品 | >= CANN 9.3.0 |
+| Ascend 950PR&950DT系列产品<br>Ascend 960DT系列产品 | >= CANN 9.3.0 |
 
 ## 目录结构介绍
 
@@ -47,10 +47,10 @@
     <tr><th align="left">步骤</th><th align="left">Tensor API操作</th><th align="left">功能</th><th align="left">布局转换</th></tr>
     <tr><td align="left">1</td><td align="left">常量化Tiling参数</td><td align="left">通过编译期常量定义kernel所需参数</td><td align="left">不涉及</td></tr>
     <tr><td align="left">2</td><td align="left">make_tensor + slice</td><td align="left">创建GM张量，沿k轴均匀切分为4份，并根据核索引切片获取当前核处理的数据块</td><td align="left">ND格式</td></tr>
-    <tr><td align="left">3</td><td align="left">copy(copy_gm_to_l1)</td><td align="left">将A矩阵和B矩阵的当前k轴分片从GM搬运到L1</td><td align="left">ND->NZ格式转换</td></tr>
-    <tr><td align="left">4</td><td align="left">copy(copy_l1_to_l0a/copy_l1_to_l0b)</td><td align="left">将数据从L1搬运到L0A和L0B</td><td align="left">L1->L0A: NZ->NZ<br>L1->L0B: NZ->ZN</td></tr>
-    <tr><td align="left">5</td><td align="left">mmad</td><td align="left">完成当前k轴分片的矩阵乘加计算</td><td align="left">矩阵乘结果为NZ格式</td></tr>
-    <tr><td align="left">6</td><td align="left">asc_set_atomic_add_float + copy(copy_l0c_to_gm)</td><td align="left">启用float原子加法，将各核的L0C结果累加到同一个GM输出矩阵</td><td align="left">NZ->ND格式转换</td></tr>
+    <tr><td align="left">3</td><td align="left">copy(copy_gm_to_l1)</td><td align="left">将A矩阵和B矩阵的当前k轴分片从GM搬运到L1</td><td align="left">ND->Nz格式转换</td></tr>
+    <tr><td align="left">4</td><td align="left">copy(copy_l1_to_l0a/copy_l1_to_l0b)</td><td align="left">将数据从L1搬运到L0A和L0B</td><td align="left">L1->L0A: Nz->Nz<br>L1->L0B: Nz->Zn</td></tr>
+    <tr><td align="left">5</td><td align="left">mmad</td><td align="left">完成当前k轴分片的矩阵乘加计算</td><td align="left">矩阵乘结果为Nz格式</td></tr>
+    <tr><td align="left">6</td><td align="left">asc_set_atomic_add_float + copy(copy_l0c_to_gm)</td><td align="left">启用float原子加法，将各核的L0C结果累加到同一个GM输出矩阵</td><td align="left">Nz->ND格式转换</td></tr>
     </table>
 
     Host在Kernel启动前将GM输出矩阵C清零；原子累加写回完成后，Kernel调用asc_disable_dma_atomic关闭DMA原子加法。
@@ -61,9 +61,9 @@
        - L1/L0张量：nz_layout_ptn/zn_layout_ptn布局（适配cube计算单元）
 
     2. **数据搬运接口**：使用copy及其atom对象
-       - copy_gm_to_l1：GM到L1的数据搬运，自动处理ND→NZ格式转换
+       - copy_gm_to_l1：GM到L1的数据搬运，自动处理ND→Nz格式转换
        - copy_l1_to_l0a/copy_l1_to_l0b：L1到L0A/L0B的数据搬运
-       - copy_l0c_to_gm：L0C到GM的数据搬运，自动处理NZ→ND格式转换
+       - copy_l0c_to_gm：L0C到GM的数据搬运，自动处理Nz→ND格式转换
 
     3. **矩阵乘接口**：使用mmad及其atom对象
        - 自动管理累加控制（init_with_zero参数）
@@ -86,7 +86,7 @@
 | 内存管理 | 使用数组方式分配内存，自动管理偏移 |
 | 张量表示 | 使用张量对象直接描述GM、L1、L0数据 |
 | 数据搬运 | 使用copy完成跨层搬运 |
-| 格式转换 | 依赖布局模式自动完成 NZ / ZN 转换 |
+| 格式转换 | 依赖布局模式自动完成 Nz / Zn 转换 |
 | 分核逻辑 | 使用slice沿k轴获取当前核处理的数据分片 |
 | 计算接口 | 使用mmad完成矩阵乘加，使用原子加法累加各分片结果 |
 
@@ -125,12 +125,18 @@
 
   > **注意：** 切换编译模式前需清理 cmake 缓存，可在 build 目录下执行`rm CMakeCache.txt`后重新cmake。
 
+  如需在Ascend 960DT系列产品上运行，请使用`dav-9201`架构编译：
+
+  ```bash
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;                            # 编译Ascend 960DT系列产品版本（默认npu模式）
+  ```
+
 - 编译选项说明
 
   | 选项 | 可选值 | 说明 |
   |------|--------|------|
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`sim` | 运行模式：NPU 运行、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU 架构：dav-3510 对应 Ascend 950PR&950DT系列产品 |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`（默认）、`dav-9201` | NPU 架构：dav-3510 对应 Ascend 950PR&950DT系列产品，dav-9201 对应 Ascend 960DT系列产品 |
 
 - 执行结果
   执行结果如下，说明精度对比成功。

@@ -2,6 +2,10 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id8 -->
+- Ascend 960DT系列产品：不支持
+<!-- end id8 -->
+
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -91,8 +95,8 @@ __global__ __cube__ void matmul_custom(__gm__ float* a, __gm__ float* b, __gm__ 
     auto global_b = gm_b.slice(make_coord(0, n_iter_idx * base_n), make_shape(k, base_n));
     auto global_c = gm_c.slice(make_coord(m_iter_idx * single_core_m, n_iter_idx * base_n), make_shape(base_m, base_n));
 
-    // Layout per level: GM uses nd_ext (linear row-major); L1 A/B, L0A and L0C use the NZ fractal,
-    // L0B uses the ZN fractal, matching each buffer's data format for the L1->L0 copies.
+    // Layout per level: GM uses nd_ext (linear row-major); L1 A/B, L0A and L0C use the Nz fractal,
+    // L0B uses the Zn fractal, matching each buffer's data format for the L1->L0 copies.
     auto l1_a_layout = make_frame_layout<nz_layout_ptn, layout_trait_default<float>>(base_m, k);
     auto l1_b_layout = make_frame_layout<nz_layout_ptn, layout_trait_default<float>>(k, base_n);
     auto l0_a_layout = make_frame_layout<nz_layout_ptn, layout_trait_default<float>>(base_m, base_k);

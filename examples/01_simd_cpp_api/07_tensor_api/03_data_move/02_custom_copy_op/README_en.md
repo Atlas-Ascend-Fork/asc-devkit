@@ -6,7 +6,7 @@ This sample implements a fixed-shape Query-Key-Value (QKV) projection with the T
 
 In Transformer self-attention, the input hidden states are normally passed through three linear projections to obtain queries (Q), keys (K), and values (V). Each projection result has a hidden size of `H`. To combine the three computations, the results can be concatenated along the last dimension as `[B, S, 3H]`, where `3H = H(Q) + H(K) + H(V)`. This sample therefore uses `weight[H, 3H]` and `bias[1, 3H]` to perform the three projections at once. The first, middle, and last `H`-wide segments of the output correspond to Q, K, and V, respectively. The subsequent attention computation can split the output again by these three segments.
 
-The input is the Transformer hidden state (`hidden_states`). It is represented in this sample as a three-dimensional Batch ND (N-Dimension, standard data arrangement) tensor with logical shape `[B, S, H]`. While the input is moved from Global Memory to L1 Buffer, the custom Operation flattens the Batch and Sequence dimensions, changing the logical shape from `[B, S, H]` to `[B * S, H]`, and converts ND to NZ (fractal matrix arrangement):
+The input is the Transformer hidden state (`hidden_states`). It is represented in this sample as a three-dimensional Batch ND (N-Dimension, standard data arrangement) tensor with logical shape `[B, S, H]`. While the input is moved from Global Memory to L1 Buffer, the custom Operation flattens the Batch and Sequence dimensions, changing the logical shape from `[B, S, H]` to `[B * S, H]`, and converts ND to Nz (fractal matrix arrangement):
 
 ```text
 input_flat = reshape(input, [B * S, H])
@@ -19,7 +19,7 @@ output = input_flat * weight + bias
 
 | Product | CANN Version |
 |---------|--------------|
-| Ascend 950PR&950DT products | >= CANN 9.3.0 |
+| Ascend 950PR&950DT products<br>Ascend 960DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -57,13 +57,13 @@ N = 3 * H = 768
 
 ### Custom Copy Operation
 
-The core of this sample is `copy_slice_gm_to_l1`. The input requires a custom Operation because its Global Memory source tensor retains three-dimensional Batch ND strides while its L1 Buffer destination tensor is two-dimensional NZ. The weight and bias use ordinary two-dimensional ND transfers and can continue to use standard `copy_gm_to_l1`.
+The core of this sample is `copy_slice_gm_to_l1`. The input requires a custom Operation because its Global Memory source tensor retains three-dimensional Batch ND strides while its L1 Buffer destination tensor is two-dimensional Nz. The weight and bias use ordinary two-dimensional ND transfers and can continue to use standard `copy_gm_to_l1`.
 
-The matrix multiplication itself uses the existing Tensor API `mmad` and standard copy Atoms. Only the input movement from Global Memory to L1 Buffer must simultaneously flatten Batch ND data and convert ND to NZ. The custom Copy Operation therefore encapsulates this underlying transfer and connects a batched input movement that does not fit standard two-dimensional Copy semantics to the unified Tensor API `copy(atom, dst, src)` flow.
+The matrix multiplication itself uses the existing Tensor API `mmad` and standard copy Atoms. Only the input movement from Global Memory to L1 Buffer must simultaneously flatten Batch ND data and convert ND to Nz. The custom Copy Operation therefore encapsulates this underlying transfer and connects a batched input movement that does not fit standard two-dimensional Copy semantics to the unified Tensor API `copy(atom, dst, src)` flow.
 
 #### Operation Implementation
 
-`copy_slice_gm_to_l1` implements a static template function named `copy`. It reads the element type, shape, stride, destination NZ layout, and cache mode from the source and destination tensors, then derives the parameters required by the underlying C API. The logical format is:
+`copy_slice_gm_to_l1` implements a static template function named `copy`. It reads the element type, shape, stride, destination Nz layout, and cache mode from the source and destination tensors, then derives the parameters required by the underlying C API. The logical format is:
 
 | Tensor | Location | Shape | LayoutPattern |
 |--------|----------|-------|---------------|
@@ -75,7 +75,7 @@ The Kernel processes one `base_m` by `base_k` input tile at a time, so:
 ```text
 B_tile = base_m / S = 128 / 64 = 2
 K_tile = base_k = 64
-[2, 64, 64] Batch ND -> [128, 64] NZ
+[2, 64, 64] Batch ND -> [128, 64] Nz
 ```
 
 Tensor API binds a Copy Operation to its execution Trait through `copy_traits`, and `make_copy` creates an invocable Atom from that Trait. To connect `copy_slice_gm_to_l1` to this flow, the sample provides two `copy_traits` specializations:
@@ -116,16 +116,16 @@ The Operation does not hard-code the sample parameters. Instead, it derives the 
 | `d_value` | 64 | K-direction tile in the source shape, equal to `base_k` |
 | `src_d_value` | 512 bytes | Stride between adjacent sequence rows in the source, equal to `H * sizeof(half)` |
 | `src_nd_matrix_stride` | 32768 bytes | Stride between adjacent batch matrices in the source, equal to `S * H * sizeof(half)` |
-| `dst_nz_n_stride` | 1 | Offset between adjacent NZ rows in the destination, in 32-byte units |
-| `dst_nz_c0_stride` | 128 | Destination NZ column stride divided by `c0_element<half>`, in 32-byte units |
-| `dst_nz_matrix_stride` | 64 | Offset between adjacent batch matrices in the destination NZ, equal to `n_value` in 32-byte units; the current value corresponds to 2048 bytes |
+| `dst_nz_n_stride` | 1 | Offset between adjacent Nz rows in the destination, in 32-byte units |
+| `dst_nz_c0_stride` | 128 | Destination Nz column stride divided by `c0_element<half>`, in 32-byte units |
+| `dst_nz_matrix_stride` | 64 | Offset between adjacent batch matrices in the destination Nz, equal to `n_value` in 32-byte units; the current value corresponds to 2048 bytes |
 | `enable_small_c0` | `false` | The current `d_value` is 64, so SmallC0 mode is not used |
 
-`src_d_value` and `src_nd_matrix_stride` are derived from the original source tensor strides rather than assuming that the source has already been flattened. This ensures that the second batch starts from the correct Global Memory address. `dst_nz_matrix_stride` ensures that multiple batches are written sequentially into the same `[base_m, base_k]` NZ destination without overwriting each other.
+`src_d_value` and `src_nd_matrix_stride` are derived from the original source tensor strides rather than assuming that the source has already been flattened. This ensures that the second batch starts from the correct Global Memory address. `dst_nz_matrix_stride` ensures that multiple batches are written sequentially into the same `[base_m, base_k]` Nz destination without overwriting each other.
 
 #### Underlying C API Invocation
 
-After parameter derivation, the `copy` function delegates to the private helper `copy_gm_to_cbuf_multi_nd2nz`. This helper handles data-type dispatch, architecture-specific conditional compilation, and low-level pointer conversion. It converts tensor pointers to `__gm__` and `__cbuf__` pointers according to the data type, supports `half` and `float`, and selects the corresponding C API overload at compile time. On the dav-3510 architecture, it first sets the NZ transfer parameters and then performs the ND-to-NZ transfer:
+After parameter derivation, the `copy` function delegates to the private helper `copy_gm_to_cbuf_multi_nd2nz`. This helper handles data-type dispatch, architecture-specific conditional compilation, and low-level pointer conversion. It converts tensor pointers to `__gm__` and `__cbuf__` pointers according to the data type, supports `half` and `float`, and selects the corresponding C API overload at compile time. On the dav-3510 architecture, it first sets the Nz transfer parameters and then performs the ND-to-Nz transfer:
 
 ```cpp
 asc_set_gm2l1_nz_para(matrix_num, dst_nz_n_stride, dst_nz_c0_stride, dst_nz_matrix_stride);
@@ -133,14 +133,14 @@ asc_copy_gm2l1_nd2nz(
     dst, src, src_d_value, l2_cache_mode, n_value, d_value, src_nd_matrix_stride, enable_small_c0);
 ```
 
-The source tensor cache mode is obtained through `src.engine().get_cache_mode()` and converted to the `asc_load_l2_cache_mode` type required by the C API. `asc_set_gm2l1_nz_para` configures the destination NZ stride relationship, while `asc_copy_gm2l1_nd2nz` reads multiple batch matrices using the source strides and performs the format conversion. Both calls are required.
+The source tensor cache mode is obtained through `src.engine().get_cache_mode()` and converted to the `asc_load_l2_cache_mode` type required by the C API. `asc_set_gm2l1_nz_para` configures the destination Nz stride relationship, while `asc_copy_gm2l1_nd2nz` reads multiple batch matrices using the source strides and performs the format conversion. Both calls are required.
 
 #### Usage Constraints
 
 - The source tensor must use a three-dimensional batched `nd_layout_ptn` layout in Global Memory, and the destination tensor must use a two-dimensional `nz_layout_ptn` layout in L1 Buffer. Their shapes must satisfy `[B_tile, S, K_tile] -> [B_tile * S, K_tile]`.
 - The source and destination element types must be the same and must be `half` or `float`, as supported by the current implementation.
 - The destination row count must equal `B_tile * S`, and the K-direction size must equal `K_tile`.
-- The destination NZ layout must provide a derivable C0 column stride.
+- The destination Nz layout must provide a derivable C0 column stride.
 
 ## Build and Run
 
@@ -178,12 +178,18 @@ Run the following steps in the sample root directory.
 
   > **Note:** Before switching build modes, clean the CMake cache. In the `build` directory, run `rm CMakeCache.txt` and run `cmake` again.
 
+  To run on Ascend 960DT series products, build with the `dav-9201` architecture:
+
+  ```bash
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;                            # Build for Ascend 960DT series products (default npu mode)
+  ```
+
 - Build options
 
   | Option | Values | Description |
   |--------|--------|-------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU or NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture; `dav-3510` corresponds to Ascend 950PR&950DT products |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` (default), `dav-9201` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products, and dav-9201 corresponds to Ascend 960DT products |
 
   The following output indicates that the precision comparison passed:
 

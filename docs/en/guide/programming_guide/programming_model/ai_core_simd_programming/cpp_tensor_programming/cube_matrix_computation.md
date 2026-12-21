@@ -560,4 +560,4 @@ Similarly, moving data from the L1 Buffer to the L0A/L0B Buffer requires constru
 
 ### Cube Computation Example Based on Extended Tensor
 
-By combining the data movement and computation capabilities of cube computation described above, developers can implement cube operators based on C++ Tensor programming. For specific development practices, see the [Matmul implementation sample](../../../../../../../examples/01_simd_cpp_api/07_tensor_api/matmul_tensor_api/README_en.md).
+By combining the data movement and computation capabilities of cube computation described above, developers can implement cube operators based on C++ Tensor programming. For specific development practices, see the [Matmul implementation sample](../../../../../../../examples/01_simd_cpp_api/07_tensor_api/04_matrix_compute/01_matmul/README_en.md).

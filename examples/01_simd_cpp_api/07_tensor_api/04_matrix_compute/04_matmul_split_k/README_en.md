@@ -8,7 +8,7 @@ This example implements multi-core matrix multiplication based on the static Ten
 
 | Product | CANN Software Version |
 |---------|----------------------|
-| Ascend 950PR&950DT products | >= CANN 9.3.0 |
+| Ascend 950PR&950DT products<br>Ascend 960DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -47,10 +47,10 @@ This example implements multi-core matrix multiplication based on the static Ten
     <tr><th align="left">Step</th><th align="left">Tensor API Operation</th><th align="left">Function</th><th align="left">Layout Transformation</th></tr>
     <tr><td align="left">1</td><td align="left">Constant Tiling Parameters</td><td align="left">Define the parameters required by the kernel through compile-time constants</td><td align="left">Not applicable</td></tr>
     <tr><td align="left">2</td><td align="left">make_tensor + slice</td><td align="left">Create GM tensors, split the k axis into four equal parts, and slice the data block processed by the current core according to its core index</td><td align="left">ND format</td></tr>
-    <tr><td align="left">3</td><td align="left">copy(copy_gm_to_l1)</td><td align="left">Move the current k-axis slices of matrices A and B from GM to L1</td><td align="left">ND->NZ format conversion</td></tr>
-    <tr><td align="left">4</td><td align="left">copy(copy_l1_to_l0a/copy_l1_to_l0b)</td><td align="left">Move data from L1 to L0A and L0B</td><td align="left">L1->L0A: NZ->NZ<br>L1->L0B: NZ->ZN</td></tr>
-    <tr><td align="left">5</td><td align="left">mmad</td><td align="left">Complete matrix multiply-accumulate computation for the current k-axis slice</td><td align="left">The matrix multiplication result is in NZ format</td></tr>
-    <tr><td align="left">6</td><td align="left">asc_set_atomic_add_float + copy(copy_l0c_to_gm)</td><td align="left">Enable float atomic addition and accumulate the L0C results from all cores into the same GM output matrix</td><td align="left">NZ->ND format conversion</td></tr>
+    <tr><td align="left">3</td><td align="left">copy(copy_gm_to_l1)</td><td align="left">Move the current k-axis slices of matrices A and B from GM to L1</td><td align="left">ND->Nz format conversion</td></tr>
+    <tr><td align="left">4</td><td align="left">copy(copy_l1_to_l0a/copy_l1_to_l0b)</td><td align="left">Move data from L1 to L0A and L0B</td><td align="left">L1->L0A: Nz->Nz<br>L1->L0B: Nz->Zn</td></tr>
+    <tr><td align="left">5</td><td align="left">mmad</td><td align="left">Complete matrix multiply-accumulate computation for the current k-axis slice</td><td align="left">The matrix multiplication result is in Nz format</td></tr>
+    <tr><td align="left">6</td><td align="left">asc_set_atomic_add_float + copy(copy_l0c_to_gm)</td><td align="left">Enable float atomic addition and accumulate the L0C results from all cores into the same GM output matrix</td><td align="left">Nz->ND format conversion</td></tr>
     </table>
 
     The host clears the GM output matrix C before launching the kernel. After the atomic accumulation write-back is complete, the kernel calls `asc_disable_dma_atomic` to disable DMA atomic addition.
@@ -61,9 +61,9 @@ This example implements multi-core matrix multiplication based on the static Ten
        - L1/L0 tensors: `nz_layout_ptn`/`zn_layout_ptn` layouts (adapted to the cube compute unit)
 
     2. **Data movement interface**: Use `copy` and its atom objects.
-       - `copy_gm_to_l1`: Move data from GM to L1 and automatically perform ND to NZ format conversion.
+       - `copy_gm_to_l1`: Move data from GM to L1 and automatically perform ND to Nz format conversion.
        - `copy_l1_to_l0a`/`copy_l1_to_l0b`: Move data from L1 to L0A/L0B.
-       - `copy_l0c_to_gm`: Move data from L0C to GM and automatically perform NZ to ND format conversion.
+       - `copy_l0c_to_gm`: Move data from L0C to GM and automatically perform Nz to ND format conversion.
 
     3. **Matrix multiplication interface**: Use `mmad` and its atom objects.
        - Accumulation control is managed automatically through the `init_with_zero` parameter.
@@ -86,7 +86,7 @@ This example primarily uses the following Tensor API capabilities:
 | Memory management | Allocate memory with arrays and manage offsets automatically |
 | Tensor representation | Use tensor objects to describe GM, L1, and L0 data directly |
 | Data movement | Use `copy` for movement between memory levels |
-| Format conversion | Rely on layout patterns to automatically convert between NZ and ZN |
+| Format conversion | Rely on layout patterns to automatically convert between Nz and Zn |
 | Multi-core split | Use `slice` along the k axis to obtain the data slice processed by the current core |
 | Computation interface | Use `mmad` for matrix multiply-accumulate and atomic addition to accumulate partial results |
 
@@ -123,12 +123,18 @@ Run the following steps in the root directory of this example to build and run i
 
   > **Note:** Clear the cmake cache before switching build modes. Run `rm CMakeCache.txt` in the build directory and then run cmake again.
 
+  To run on Ascend 960DT series products, build with the `dav-9201` architecture:
+
+  ```bash
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;                            # Build for Ascend 960DT series products (default npu mode)
+  ```
+
 - Build option description
 
   | Option | Available Values | Description |
   |--------|------------------|-------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` (default), `dav-9201` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products, and dav-9201 corresponds to Ascend 960DT products |
 
 - Execution result
   The following execution result indicates that the precision comparison succeeded.

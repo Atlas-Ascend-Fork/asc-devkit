@@ -2,6 +2,10 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id9 -->
+- Ascend 960DT系列产品：支持
+<!-- end id9 -->
+
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -37,7 +41,7 @@ Tensor API通过`copy`接口统一执行不同通路数据搬运。该接口用�
 
 - 连续数据搬入：源数据从Global Memory搬入L1 Buffer后数据格式不变。
 - 高维切分数据搬入：源/目的侧存在步长时，根据layout推导多段搬运。
-- 随路格式转换搬入：从Global Memory搬入L1 Buffer的同时完成ND/DN等到NZ/ZN等的矩阵格式转换。
+- 随路格式转换搬入：从Global Memory搬入L1 Buffer的同时完成ND/DN等到Nz/Zn等的矩阵格式转换。
 - Batch多矩阵搬入：源/目的layout带Batch轴时，一次`copy`完成多个矩阵的搬运，支持`ND2ND`、`ND2NZ`、`DN2NZ`、`ND2ZN`、`DN2ZN`、`ScaleAND2ZZ`、`ScaleADN2ZZ`、`ZZ2ZZ`、`ScaleBND2NN`、`ScaleBDN2NN`、`NN2NN`随路格式转换。
 - Scale数据搬入：用于MX矩阵计算中ScaleA/ScaleB数据从Global Memory搬入L1 Buffer。
 - 卷积特征图搬入：支持`NC1HWC0`到`NC1HWC0`的连续或切片搬入，以及`NHWC`、`NCHW`到`NC1HWC0`的随路格式转换。
@@ -144,10 +148,20 @@ struct copy_gm_to_l1 {
 
 ### gm_to_l1_trait说明
 
-`gm_to_l1_trait`表示该通路的静态配置。当前没有可配置成员，定义如下：
+`gm_to_l1_trait`表示该通路的静态配置，其成员如下：
+
+**表4**  `gm_to_l1_trait`成员说明
+
+| 成员 | 默认值 | 描述 |
+| :--- | :--- | :--- |
+| pre_allocation | `false` | 是否开启MTE2指令提前发射，提升Global Memory到L1 Buffer数据搬运效率。<!-- npu="950" id12 -->Ascend 950PR&950DT系列产品不支持配置该特性。<!-- end id12 --><!-- npu="960" id11 -->仅Ascend 960DT系列产品支持开启该特性。<!-- end id11 --> |
 
 ```cpp
-struct gm_to_l1_trait {};
+struct gm_to_l1_trait {
+    __aicore__ constexpr gm_to_l1_trait() = default;
+    __aicore__ constexpr gm_to_l1_trait(bool pre_allocation);
+    bool pre_allocation = false;
+};
 ```
 
 `gm_to_l1_trait_default`提供该通路的默认Trait类型和默认值：
@@ -166,21 +180,35 @@ struct gm_to_l1_trait_default {
 | 源操作数数据格式 | 目的操作数数据格式 | 源操作数/目的操作数数据类型 |
 | -- | -- | -- |
 | ND | ND | fp4x2_e2m1_t/fp4x2_e1m2_t/int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float/int64_t/uint64_t |
-| ND | NZ | fp4x2_e2m1_t/fp4x2_e1m2_t/int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float |
-| ND | ZN | int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float |
-| DN | NZ | int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float |
-| DN | ZN | fp4x2_e2m1_t/fp4x2_e1m2_t/int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float |
-| NZ | NZ | fp4x2_e2m1_t/fp4x2_e1m2_t/int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float/int64_t/uint64_t |
-| ZN | ZN | fp4x2_e2m1_t/fp4x2_e1m2_t/int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float/int64_t/uint64_t |
-| ScaleAND | ZZ | fp8_e8m0_t |
-| ScaleADN | ZZ | fp8_e8m0_t |
-| ZZ | ZZ | fp8_e8m0_t |
-| ScaleBND | NN | fp8_e8m0_t |
-| ScaleBDN | NN | fp8_e8m0_t |
-| NN | NN | fp8_e8m0_t |
+| ND | Nz | fp4x2_e2m1_t/fp4x2_e1m2_t/int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float |
+| ND | Zn | int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float |
+| DN | Nz | int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float |
+| DN | Zn | fp4x2_e2m1_t/fp4x2_e1m2_t/int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float |
+| Nz | Nz | fp4x2_e2m1_t/fp4x2_e1m2_t/int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float/int64_t/uint64_t |
+| Zn | Zn | fp4x2_e2m1_t/fp4x2_e1m2_t/int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float/int64_t/uint64_t |
+| ScaleAND | Zz | fp8_e8m0_t |
+| ScaleADN | Zz | fp8_e8m0_t |
+| Zz | Zz | fp8_e8m0_t |
+| ScaleBND | Nn | fp8_e8m0_t |
+| ScaleBDN | Nn | fp8_e8m0_t |
+| Nn | Nn | fp8_e8m0_t |
 | NC1HWC0 | NC1HWC0 | int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float |
 | NHWC | NC1HWC0 | int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float |
 | NCHW | NC1HWC0 | int8_t/uint8_t/hifloat8_t/fp8_e5m2_t/fp8_e4m3fn_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float |
+
+<!-- npu="960" id10 -->
+对于Ascend 960DT系列产品，还支持如下数据类型：
+
+| 源操作数数据格式 | 目的操作数数据格式 | 源操作数/目的操作数数据类型 |
+| -- | -- | -- |
+| ND | ND | hifloat4x2_t/int4b_t |
+| ND | Nz | hifloat4x2_t/int4b_t |
+| ND | Zn | hifloat4x2_t/int4b_t |
+| DN | Nz | hifloat4x2_t/int4b_t |
+| DN | Zn | hifloat4x2_t/int4b_t |
+| Nz | Nz | hifloat4x2_t/int4b_t |
+| Zn | Zn | hifloat4x2_t/int4b_t |
+<!-- end id10 -->
 
 ## 返回值说明
 
@@ -206,27 +234,27 @@ struct gm_to_l1_trait_default {
 
 随路格式转换搬入表示从Global Memory搬入L1 Buffer时同步完成矩阵格式转换。接口根据源layout和目的layout自动选择转换方向，支持以下格式转换：
 `ND2ND`、`ND2NZ`、`ND2ZN`、`DN2NZ`、`DN2ZN`、`NZ2NZ`、`ZN2ZN`。
-ND到NZ的格式转换等价于DN到ZN的格式转换，DN到NZ的格式转换等价于ND到ZN的格式转换。
+ND到Nz的格式转换等价于DN到Zn的格式转换，DN到Nz的格式转换等价于ND到Zn的格式转换。
 
 #### ND2NZ连续搬运
 
-ND2NZ连续搬运表示源矩阵按ND格式连续排布，目的矩阵按NZ格式连续排布。该场景由layout自动推导单段搬运参数，搬运过程中完成ND到NZ的格式转换，目的端按32B对齐补0。
+ND2NZ连续搬运表示源矩阵按ND格式连续排布，目的矩阵按Nz格式连续排布。该场景由layout自动推导单段搬运参数，搬运过程中完成ND到Nz的格式转换，目的端按32B对齐补0。
 
 #### ND2NZ非连续搬运
 
-ND2NZ非连续搬运表示源侧或目的侧存在步长、切分维度等高维切分信息。该场景归属于高维切分数据搬入，`copy`会根据layout自动推导多段搬运参数，搬运过程中完成ND到NZ的格式转换，目的端按32B对齐补0。
+ND2NZ非连续搬运表示源侧或目的侧存在步长、切分维度等高维切分信息。该场景归属于高维切分数据搬入，`copy`会根据layout自动推导多段搬运参数，搬运过程中完成ND到Nz的格式转换，目的端按32B对齐补0。
 
 #### DN2NZ连续搬运
 
-DN2NZ连续搬运表示源矩阵按DN格式连续排布，目的矩阵按NZ格式连续排布。该场景由layout自动推导单段搬运参数，搬运过程中完成DN到NZ的排布转换，目的端按32B对齐补0。
+DN2NZ连续搬运表示源矩阵按DN格式连续排布，目的矩阵按Nz格式连续排布。该场景由layout自动推导单段搬运参数，搬运过程中完成DN到Nz的排布转换，目的端按32B对齐补0。
 
 #### DN2NZ非连续搬运
 
-DN2NZ非连续搬运表示源侧或目的侧存在步长、切分维度等高维切分信息。该场景归属于高维切分数据搬入，`copy`会根据layout自动推导多段搬运参数，搬运过程中完成DN到NZ的格式转换，目的端按32B对齐补0。
+DN2NZ非连续搬运表示源侧或目的侧存在步长、切分维度等高维切分信息。该场景归属于高维切分数据搬入，`copy`会根据layout自动推导多段搬运参数，搬运过程中完成DN到Nz的格式转换，目的端按32B对齐补0。
 
 ### Scale数据搬入
 
-Scale数据搬入用于矩阵计算中scale相关数据从Global Memory搬入L1 Buffer。A矩阵相关scale支持`ScaleAND`到`ZZ`、`ScaleADN`到`ZZ`、`ZZ`到`ZZ`的格式转换。b矩阵相关scale支持`ScaleBND`到`NN`、`ScaleBDN`到`NN`、`NN`到`NN`的格式转换。
+Scale数据搬入用于矩阵计算中scale相关数据从Global Memory搬入L1 Buffer。A矩阵相关scale支持`ScaleAND`到`Zz`、`ScaleADN`到`Zz`、`Zz`到`Zz`的格式转换。B矩阵相关scale支持`ScaleBND`到`Nn`、`ScaleBDN`到`Nn`、`Nn`到`Nn`的格式转换。
 
 ### 卷积特征图搬入
 
@@ -259,7 +287,7 @@ Batch内存非连续场景可通过`make_layout(shape, stride)`构造，其中`s
 
 ## 调用示例
 
-以下示例将Global Memory中的ND矩阵搬入L1 Buffer，并转换为NZ格式。
+以下示例将Global Memory中的ND矩阵搬入L1 Buffer，并转换为Nz格式。
 
 ```cpp
 #include "tensor_api/tensor.h"
@@ -273,17 +301,17 @@ __aicore__ inline void copy_gm_to_l1_example(__gm__ half* gm_addr)
 {
     __cbuf__ half l1_buf[m * k];
 
-    // 源张量：Global Memory上的ND格式矩阵；目的张量：L1 Buffer上的NZ格式矩阵
+    // 源张量：Global Memory上的ND格式矩阵；目的张量：L1 Buffer上的Nz格式矩阵
     auto gm_a = make_tensor(make_mem_ptr(gm_addr), make_frame_layout<nd_ext_layout_ptn>(m, k));
     auto l1_a = make_tensor(make_mem_ptr(l1_buf), make_frame_layout<nz_layout_ptn, half>(m, k));
 
-    // 构造GM到L1搬运原子对象，copy根据源/目的layout自动完成ND到NZ的随路格式转换
+    // 构造GM到L1搬运原子对象，copy根据源/目的layout自动完成ND到Nz的随路格式转换
     auto copy_gm_to_l1_atom = make_copy(copy_gm_to_l1{}, gm_to_l1_trait_default{});
     copy(copy_gm_to_l1_atom, l1_a, gm_a);
 }
 ```
 
-以下示例将Global Memory中的b个ND矩阵一次性搬入L1 Buffer，并转换为NZ格式。源张量和目的张量均使用带Batch轴的layout，接口调用方式与单矩阵搬运一致。
+以下示例将Global Memory中的b个ND矩阵一次性搬入L1 Buffer，并转换为Nz格式。源张量和目的张量均使用带Batch轴的layout，接口调用方式与单矩阵搬运一致。
 
 ```cpp
 #include "tensor_api/tensor.h"
@@ -302,7 +330,7 @@ __aicore__ inline void copy_batch_gm_to_l1(__gm__ half* gm_addr)
     auto gm_a = make_tensor(make_mem_ptr(gm_addr), make_frame_layout<nd_ext_layout_ptn>(b, m, k));
     auto l1_a = make_tensor(make_mem_ptr(l1_buf), make_frame_layout<nz_layout_ptn, half>(b, m, k));
 
-    // 调用方式与单矩阵一致，copy一条指令完成b个矩阵的ND到NZ搬运
+    // 调用方式与单矩阵一致，copy一条指令完成b个矩阵的ND到Nz搬运
     auto copy_gm_to_l1_atom = make_copy(copy_gm_to_l1{}, gm_to_l1_trait_default{});
     copy(copy_gm_to_l1_atom, l1_a, gm_a);
 }

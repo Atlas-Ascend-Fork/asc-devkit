@@ -10,7 +10,7 @@
 
 | 产品 | CANN软件版本 |
 |------|-------------|
-| Ascend 950PR&950DT系列产品 | >= CANN 9.3.0 |
+| Ascend 950PR&950DT系列产品<br>Ascend 960DT系列产品 | >= CANN 9.3.0 |
 
 ## 目录结构介绍
 
@@ -93,10 +93,10 @@ $$
 
 核心流程如下：
 
-1. 将单batch FeatureMap从Global Memory搬到L1 Buffer，调用copy接口通过`copy_gm_to_l1` `Operation`搬运能力，统一为NC1HWC0布局。`copy_gm_to_l1`根据Global Memory源端格式自动路由搬运路径（NCHW走dn2nz、NHWC走nd2nz、NC1HWC0直搬）。同时将Weight从Global Memory搬运到L1 Buffer，完成ND到ZN格式转换。
+1. 将单batch FeatureMap从Global Memory搬到L1 Buffer，调用copy接口通过`copy_gm_to_l1` `Operation`搬运能力，统一为NC1HWC0布局。`copy_gm_to_l1`根据Global Memory源端格式自动路由搬运路径（NCHW走dn2nz、NHWC走nd2nz、NC1HWC0直搬）。同时将Weight从Global Memory搬运到L1 Buffer，完成ND到Zn格式转换。
 2. 将L1 Buffer上的FeatureMap执行img2col空间展开搬到L0A Buffer，调用copy接口通过`copy_l1_to_l0a` `Operation`的Img2Col搬运能力，完成3x3卷积核在stride=2、dilation=2下的展开与padding填充。
 3. 将L1 Buffer上的Weight搬到L0B Buffer，调用copy接口通过`copy_l1_to_l0b` `Operation`搬运能力。
-4. 使用 `mmad` 完成矩阵乘计算，L0A Buffer(NZ) × L0B Buffer(ZN) → L0C Buffer(NZ)。
+4. 使用 `mmad` 完成矩阵乘计算，L0A Buffer(Nz) × L0B Buffer(Zn) → L0C Buffer(Nz)。
 5. 使用 `copy_l0c_to_gm` 将L0C Buffer结果按目的格式搬回Global Memory（NCHW走nz2dn、NHWC走nz2nd、NC1HWC0直搬）。
 
 ## 编译运行
@@ -138,12 +138,18 @@ $$
 
   > **注意：** 切换编译模式前需清理cmake缓存，可在build目录下执行`rm CMakeCache.txt`后重新cmake。
 
+  如需在Ascend 960DT系列产品上运行，请使用`dav-9201`架构编译：
+
+  ```bash
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;                            # 编译Ascend 960DT系列产品版本（默认npu模式）
+  ```
+
 - 编译选项说明
 
   | 选项 | 可选值 | 说明 |
   |------|--------|------|
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`sim` | 运行模式：NPU运行、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU架构：dav-3510对应Ascend 950PR&950DT系列产品 |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`（默认）、`dav-9201` | NPU架构：dav-3510对应Ascend 950PR&950DT系列产品，dav-9201对应Ascend 960DT系列产品 |
   | `SCENARIO_NUM` | `0`（默认）、`1`、`2` | 场景编号：0=NC1HWC0，1=NCHW，2=NHWC |
 
 - 执行结果

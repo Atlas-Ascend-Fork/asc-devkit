@@ -2,6 +2,10 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id10 -->
+- Ascend 960DT系列产品：支持
+<!-- end id10 -->
+
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -29,13 +33,13 @@
 
 头文件路径为：`tensor_api/tensor.h`。
 
-Tensor API通过`copy`接口统一执行不同通路数据搬运。该接口用于将L0C Buffer中的矩阵计算结果搬运到Global Memory。L0C Buffer中的数据通常为`mmad`的输出，数据格式为`NZ`。搬运到Global Memory时，接口会根据目的张量布局自动选择`NZ`到`ND`、`DN`、`NZ`、`NC1HWC0`、`NHWC`或`NCHW`的随路格式转换。其中`NC1HWC0`、`NHWC`和`NCHW`用于卷积输出特征图。
+Tensor API通过`copy`接口统一执行不同通路数据搬运。该接口用于将L0C Buffer中的矩阵计算结果搬运到Global Memory。L0C Buffer中的数据通常为`mmad`的输出，数据格式为`Nz`。搬运到Global Memory时，接口会根据目的张量布局自动选择`Nz`到`ND`、`DN`、`Nz`、`NC1HWC0`、`NHWC`或`NCHW`的随路格式转换。其中`NC1HWC0`、`NHWC`和`NCHW`用于卷积输出特征图。
 
 接口支持完整Tensor搬运，也支持通过`dst_coord`、`src_coord`和`copy_shape`指定目的Tensor中的起始坐标、源Tensor中的起始坐标和搬运区域的形状，执行区域搬运。非量化搬运和量化搬运均支持该形式。
 
 L0C Buffer到Global Memory搬运支持不量化输出、`float`到`half`或`bfloat16_t`的直接转换输出，以及配合标量或张量量化参数的随路量化输出。随路Relu、通道拆分和量化舍入方式通过`l0c_to_gm_trait`配置。`mmad`与`Fixpipe`细粒度并行相关的`unit_flag`通过`l0c_to_gm_params`配置。
 
-接口支持batch模式。batch模式用于一次完成多块矩阵计算结果的搬运。layout在原矩阵layout最外层增加Batch维度。源张量为`NZ`格式，分形固定为16×16，可通过`make_frame_layout<nz_layout_ptn>(batch, m, n)`构造。目的张量可通过`make_frame_layout<nd_layout_ptn>(batch, m, n)`、`make_frame_layout<dn_layout_ptn>(batch, m, n)`、`make_frame_layout<nd_ext_layout_ptn>(batch, m, n)`、`make_frame_layout<dn_ext_layout_ptn>(batch, m, n)`或`make_frame_layout<nz_layout_ptn, DstType>(batch, m, n)`构造。`NZ`格式可通过模板参数`DstType`指定目的数据类型，`C0`表示NZ格式的列分形大小，默认为16。卷积输出通路当前仅支持N为1，不支持batch模式。
+接口支持batch模式。batch模式用于一次完成多块矩阵计算结果的搬运。layout在原矩阵layout最外层增加Batch维度。源张量为`Nz`格式，分形固定为16×16，可通过`make_frame_layout<nz_layout_ptn>(batch, m, n)`构造。目的张量可通过`make_frame_layout<nd_layout_ptn>(batch, m, n)`、`make_frame_layout<dn_layout_ptn>(batch, m, n)`、`make_frame_layout<nd_ext_layout_ptn>(batch, m, n)`、`make_frame_layout<dn_ext_layout_ptn>(batch, m, n)`或`make_frame_layout<nz_layout_ptn, DstType>(batch, m, n)`构造。`Nz`格式可通过模板参数`DstType`指定目的数据类型，`C0`表示Nz格式的列分形大小，默认为16。卷积输出通路当前仅支持N为1，不支持batch模式。
 
 随路量化、随路Relu、随路格式转换、随路通道拆分以及随路通道合并的有效组合、中间数据类型和数据路径如下图所示。图中的F32到F16、F32到BF16为非量化模式，仅进行cast。其余路径为不量化模式、随路scalar量化模式或随路tensor量化模式。
 
@@ -153,8 +157,8 @@ L0C Buffer到Global Memory搬运支持不量化输出、`float`到`half`或`bflo
 |参数名|输入/输出|描述|
 |--------|--------|--------|
 |atom|输入|搬运原子对象，封装特定搬运通路的Operation、Trait与可选运行时Params组合，可由`make_copy`接口构造，详见[Algorithm](../../algorithm.md#copy_atom)。|
-|dst|输出|目的张量，存储位置为`location::gm`。支持`ND`、`DN`、`NZ`、`NC1HWC0`、`NHWC`和`NCHW`数据格式。|
-|src|输入|源张量，存储位置为`location::l0c`，数据格式为`NZ`，通常为`mmad`的计算结果。|
+|dst|输出|目的张量，存储位置为`location::gm`。支持`ND`、`DN`、`Nz`、`NC1HWC0`、`NHWC`和`NCHW`数据格式。|
+|src|输入|源张量，存储位置为`location::l0c`，数据格式为`Nz`，通常为`mmad`的计算结果。|
 |quant|输入|可选量化参数。传入`uint64_t`时表示scalar量化参数，传入张量时表示tensor量化参数，张量位于L1 Buffer，元素类型为`uint64_t`。|
 |dst_coord|输入|搬运区域在目的张量中的起始坐标，也可传入`zero_coord`。|
 |src_coord|输入|搬运区域在源张量中的起始坐标，也可传入`zero_coord`。|
@@ -206,7 +210,7 @@ struct l0c_to_gm_trait {
 |--------|--------|--------|
 |round_mode|`round_mode::default_round`|舍入模式。`round_mode::hybrid`仅在源类型为`float`、目的类型为`hifloat8_t`的量化输出场景支持。|
 |enable_relu|`false`|是否使能随路Relu。|
-|enable_channel_split|`false`|是否使能输出数据通道拆分。只支持NZ格式且源类型和目的类型均为`float`的场景。|
+|enable_channel_split|`false`|是否使能输出数据通道拆分。只支持Nz格式且源类型和目的类型均为`float`的场景。|
 
 使用自定义trait的示例：
 
@@ -281,15 +285,15 @@ L0C Buffer到Global Memory搬运根据是否传入量化参数自动选择量化
 ## 约束说明
 
 - 量化和ReLU参数不能为inf/nan和非规格化数。
-- 源矩阵`NZ`格式，地址要求64字节对齐。目的矩阵`DN`或`ND`格式时，地址要求1字节对齐，`NZ`格式时，地址要求32字节对齐。
-- 目的矩阵为`NZ`输出时，N方向大小需要为16的倍数；`b8`类型通道合并场景为32的倍数，`float`使能`enable_channel_split`通道拆分场景为8的倍数。
+- 源矩阵`Nz`格式，地址要求64字节对齐。目的矩阵`DN`或`ND`格式时，地址要求1字节对齐，`Nz`格式时，地址要求32字节对齐。
+- 目的矩阵为`Nz`输出时，N方向大小需要为16的倍数；`b8`类型通道合并场景为32的倍数，`float`使能`enable_channel_split`通道拆分场景为8的倍数。
 - tensor量化参数张量应位于L1 Buffer，元素类型为`uint64_t`，地址要求32字节对齐。详情参见[随路量化](../cube_store_key_features/quant_pre.md)。
 - 使能`unit_flag`时，需要配合`mmad`同时使能。
 - 使用`round_mode::hybrid`时，源类型必须为`float`，目的类型必须为`hifloat8_t`。
-- `enable_channel_split`仅在源类型和目的类型均为`float`，且目的格式为`NZ`时生效。详情参见[F32 Channel Split](../cube_store_key_features/f32_channel_split.md)。
+- `enable_channel_split`仅在源类型和目的类型均为`float`，且目的格式为`Nz`时生效。详情参见[F32 Channel Split](../cube_store_key_features/f32_channel_split.md)。
 - 通道合并特性硬件自动使能，不能通过参数配置。详情参见[Int8 Channel Merge](../cube_store_key_features/int8_channel_merge.md)。
-- `NZ`到`NC1HWC0`、`NHWC`或`NCHW`的卷积输出通路当前仅支持N为1。`NZ`到`NHWC`或`NCHW`仅支持不传入`quant`的调用形式。
-- 卷积输出通路中，源`NZ`张量的逻辑形状需要为`(H * W, C)`。目的张量为`NC1HWC0`时需要满足`C = C1 * C0`。
+- `Nz`到`NC1HWC0`、`NHWC`或`NCHW`的卷积输出通路当前仅支持N为1。`Nz`到`NHWC`或`NCHW`仅支持不传入`quant`的调用形式。
+- 卷积输出通路中，源`Nz`张量的逻辑形状需要为`(H * W, C)`。目的张量为`NC1HWC0`时需要满足`C = C1 * C0`。
 
 <!-- npu="950" id9 -->
 - 针对Ascend 950PR&950DT系列产品，本接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
@@ -305,7 +309,7 @@ L0C Buffer到Global Memory搬运涉及[随路量化](../cube_store_key_features/
 
 ### 卷积输出
 
-以下示例将L0C Buffer中形状为`(H * W, C)`的NZ矩阵搬运到Global Memory，并转换为NHWC格式。将目的layout替换为`nchw_layout_ptn`或`nc1hwc0_layout_ptn`，可分别完成NCHW或NC1HWC0格式输出。
+以下示例将L0C Buffer中形状为`(H * W, C)`的Nz矩阵搬运到Global Memory，并转换为NHWC格式。将目的layout替换为`nchw_layout_ptn`或`nc1hwc0_layout_ptn`，可分别完成NCHW或NC1HWC0格式输出。
 
 ```cpp
 #include "tensor_api/tensor.h"
@@ -321,7 +325,7 @@ __aicore__ inline void copy_conv_output_l0c_to_gm(__gm__ float* gm_addr)
     // __cc__ 表示L0C Buffer地址空间，__gm__ 表示Global Memory地址空间
     __cc__ float l0c_buf[h * w * c];
 
-    // 源张量：NZ格式，C0取16（NZ格式的列分形大小，默认为16）
+    // 源张量：Nz格式，C0取16（Nz格式的列分形大小，默认为16）
     auto l0c = make_tensor(
         make_mem_ptr(l0c_buf),
         make_frame_layout<nz_layout_ptn, 16>(h * w, c));
@@ -345,7 +349,7 @@ using namespace asc::te;
 
 __aicore__ inline void copy_l0c_to_gm_example(__cc__ float* l0c_addr, __gm__ float* gm_addr, uint32_t m, uint32_t n)
 {
-    // 源张量：L0C中的mmad输出，固定为NZ格式，C0取16
+    // 源张量：L0C中的mmad输出，固定为Nz格式，C0取16
     auto l0c = make_tensor(make_mem_ptr(l0c_addr), make_frame_layout<nz_layout_ptn, 16>(m, n));
     // 目的张量：GM侧使用nd_ext布局（行优先扩展布局）
     auto gm = make_tensor(make_mem_ptr(gm_addr), make_frame_layout<nd_ext_layout_ptn>(m, n));

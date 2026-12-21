@@ -2,6 +2,10 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id8 -->
+- Ascend 960DT系列产品：支持
+<!-- end id8 -->
+
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -180,6 +184,10 @@ struct l1_to_l0b_trait_default {
 
 `fp4x2_e2m1_t`、`fp4x2_e1m2_t`、`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`half`、`bfloat16_t`、`int16_t`、`uint16_t`、`int32_t`、`uint32_t`、`float`。
 
+<!-- npu="960" id9 -->
+对于Ascend 960DT系列产品，还支持`hifloat4x2_t`、`int4b_t`。
+<!-- end id9 -->
+
 源张量和目的张量的数据类型需要保持一致。
 
 ## 返回值说明
@@ -201,7 +209,7 @@ struct l1_to_l0b_trait_default {
 
 ### 非转置搬运
 
-当源张量和目的张量数据格式均为`ZN`时，接口按非转置方式从L1 Buffer搬运到L0B Buffer。
+当源张量和目的张量数据格式均为`Zn`时，接口按非转置方式从L1 Buffer搬运到L0B Buffer。
 
 **图1**  非转置搬运示意图
 
@@ -209,9 +217,9 @@ struct l1_to_l0b_trait_default {
 
 ### 转置搬运
 
-当源张量数据格式为`NZ`、目的张量数据格式为`ZN`时，接口按转置方式搬运。转置搬运会对源张量每个分形矩阵执行转置。
+当源张量数据格式为`Nz`、目的张量数据格式为`Zn`时，接口按转置方式搬运。转置搬运会对源张量每个分形矩阵执行转置。
 
-NZ与ZN格式的定义和转换公式参见[关键分形格式详解](../../../basic_api/cube_compute_ISASI/cube_compute_fractal_intro/key_fractal_format_details.md)。
+Nz与Zn格式的定义和转换公式参见[关键分形格式详解](../../../basic_api/cube_compute_ISASI/cube_compute_fractal_intro/key_fractal_format_details.md)。
 
 不同数据位宽的转置搬运示意如下。
 
@@ -241,7 +249,7 @@ NZ与ZN格式的定义和转换公式参见[关键分形格式详解](../../../b
 
 ### Batch搬运
 
-当源张量和目的张量均使用带Batch维的Layout时，`copy`接口会按照Batch维描述的数据范围完成L1 Buffer到L0B Buffer的数据搬运。非转置搬运时源张量、目的张量均为`ZN`格式，转置搬运时源张量为`NZ`格式，目的张量为`ZN`格式。Batch维位于最外层，源和目的Batch数量必须一致，并且每个Batch的Batch Stride应等于对应单Batch Layout的物理占用空间。
+当源张量和目的张量均使用带Batch维的Layout时，`copy`接口会按照Batch维描述的数据范围完成L1 Buffer到L0B Buffer的数据搬运。非转置搬运时源张量、目的张量均为`Zn`格式，转置搬运时源张量为`Nz`格式，目的张量为`Zn`格式。Batch维位于最外层，源和目的Batch数量必须一致，并且每个Batch的Batch Stride应等于对应单Batch Layout的物理占用空间。
 
 ## 调用示例
 

@@ -2,6 +2,10 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id8 -->
+- Ascend 960DT系列产品：支持
+<!-- end id8 -->
+
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -33,7 +37,7 @@ Tensor API通过`copy`接口统一执行不同通路数据搬运。该接口用�
 
 接口支持完整Tensor搬运，也支持通过`dst_coord`、`src_coord`和`copy_shape`指定目的Tensor中的起始坐标、源Tensor中的起始坐标和搬运区域的形状，执行区域搬运。
 
-该通路的数据类型固定为`fp8_e8m0_t`。ScaleA的逻辑矩阵形状为`(M, K / 32)`，物理存储使用`ZZ`分形布局，单个分形大小为16 * 2。构造layout时需要根据物理分形对逻辑形状进行补齐。左矩阵和右矩阵的缩放数据的分形排布和缩放计算关系可参考下图，其中左矩阵缩放数据是`ZZ`的数据格式：
+该通路的数据类型固定为`fp8_e8m0_t`。ScaleA的逻辑矩阵形状为`(M, K / 32)`，物理存储使用`Zz`分形布局，单个分形大小为16 * 2。构造layout时需要根据物理分形对逻辑形状进行补齐。左矩阵和右矩阵的缩放数据的分形排布和缩放计算关系可参考下图，其中左矩阵缩放数据是`Zz`的数据格式：
 
 **图1**  左矩阵和右矩阵缩放数据缩放示意图
 
@@ -115,8 +119,8 @@ Tensor API通过`copy`接口统一执行不同通路数据搬运。该接口用�
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :---: | :--- |
 | atom | 输入 | 搬运原子对象，封装特定搬运通路的Operation、Trait与可选运行时Params组合，可由`make_copy`接口构造，详见[Algorithm](../../algorithm.md#copy_atom)。 |
-| dst | 输出 | 目的张量，存储位置为`location::l0scalea`，数据格式为`ZZ`。 |
-| src | 输入 | 源张量，存储位置为`location::l1`，数据格式为`ZZ`。 |
+| dst | 输出 | 目的张量，存储位置为`location::l0scalea`，数据格式为`Zz`。 |
+| src | 输入 | 源张量，存储位置为`location::l1`，数据格式为`Zz`。 |
 | dst_coord | 输入 | 搬运区域在目的张量中的起始坐标，也可传入`zero_coord`。 |
 | src_coord | 输入 | 搬运区域在源张量中的起始坐标，也可传入`zero_coord`。 |
 | copy_shape | 输入 | 搬运区域的形状，用于指定搬运区域的大小。 |
@@ -162,6 +166,10 @@ struct l1_to_l0scalea_trait_default {
 
 数据类型仅支持`fp8_e8m0_t`。
 
+<!-- npu="960" id9 -->
+对于Ascend 960DT系列产品，还支持`hif4_scale`。
+<!-- end id9 -->
+
 源张量和目的张量的数据类型需要保持一致。
 
 ## 返回值说明
@@ -171,9 +179,9 @@ struct l1_to_l0scalea_trait_default {
 
 ## 约束说明
 
-- 源张量和目的张量数据格式为`ZZ`，使用`make_frame_layout<zz_layout_ptn, _2>(...)`构造。
+- 源张量和目的张量数据格式为`Zz`，使用`make_frame_layout<zz_layout_ptn, _2>(...)`构造。
 - 源地址和目的地址需要满足32Byte对齐要求。
-- ScaleA的逻辑形状为`(M, K / 32)`；传入`make_frame_layout`的行列参数需要满足`ZZ`布局的物理分形要求，物理存储空间可能包含补齐数据。
+- ScaleA的逻辑形状为`(M, K / 32)`；传入`make_frame_layout`的行列参数需要满足`Zz`布局的物理分形要求，物理存储空间可能包含补齐数据。
 - ScaleA的目的地址由对应L0A矩阵地址按1/16地址编码关系推导得到，不能将普通L0A地址直接作为L0ScaleA地址使用。
 
 ## 调用示例

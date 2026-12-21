@@ -10,7 +10,7 @@ This sample supports three Global Memory input/output data formats (NC1HWC0, NCH
 
 | Product | CANN Software Version |
 |---------|----------------------|
-| Ascend 950PR&950DT products | >= CANN 9.3.0 |
+| Ascend 950PR&950DT products<br>Ascend 960DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -93,10 +93,10 @@ This sample selects different Global Memory data formats via the compile paramet
 
 Core workflow:
 
-1. Move the single-batch FeatureMap from Global Memory to L1 Buffer by calling the copy interface via the `copy_gm_to_l1` `Operation` capability, unifying to the NC1HWC0 layout. `copy_gm_to_l1` auto-routes the copy path based on the Global Memory source format (NCHW via dn2nz, NHWC via nd2nz, NC1HWC0 direct). Simultaneously, move the Weight from Global Memory to L1 Buffer, performing ND-to-ZN format conversion.
+1. Move the single-batch FeatureMap from Global Memory to L1 Buffer by calling the copy interface via the `copy_gm_to_l1` `Operation` capability, unifying to the NC1HWC0 layout. `copy_gm_to_l1` auto-routes the copy path based on the Global Memory source format (NCHW via dn2nz, NHWC via nd2nz, NC1HWC0 direct). Simultaneously, move the Weight from Global Memory to L1 Buffer, performing ND-to-Zn format conversion.
 2. Perform img2col spatial unfolding of the FeatureMap on L1 Buffer to L0A Buffer, calling the copy interface via the `copy_l1_to_l0a` `Operation` Img2Col capability, completing the 3x3 kernel unfolding and padding under stride=2, dilation=2.
 3. Move the Weight from L1 Buffer to L0B Buffer, calling the copy interface via the `copy_l1_to_l0b` `Operation` capability.
-4. Use `mmad` to perform matrix multiplication: L0A Buffer(NZ) × L0B Buffer(ZN) → L0C Buffer(NZ).
+4. Use `mmad` to perform matrix multiplication: L0A Buffer(Nz) × L0B Buffer(Zn) → L0C Buffer(Nz).
 5. Use `copy_l0c_to_gm` to move the L0C Buffer result back to Global Memory in the target format (NCHW via nz2dn, NHWC via nz2nd, NC1HWC0 direct).
 
 ## Build and Run
@@ -138,12 +138,18 @@ Execute the following steps in the sample root directory to build and run the sa
 
   > **Note:** Before switching build modes, clean the cmake cache by running `rm CMakeCache.txt` in the build directory, then re-run cmake.
 
+  To run on Ascend 960DT series products, build with the `dav-9201` architecture:
+
+  ```bash
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;                            # Build for Ascend 960DT series products (default npu mode)
+  ```
+
 - Build options
 
   | Option | Values | Description |
   |--------|--------|-------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` (default), `dav-9201` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products, and dav-9201 corresponds to Ascend 960DT products |
   | `SCENARIO_NUM` | `0` (default), `1`, `2` | Scenario number: 0=NC1HWC0, 1=NCHW, 2=NHWC |
 
 - Execution result

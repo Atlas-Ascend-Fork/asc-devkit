@@ -4,9 +4,7 @@
 
 GEMV的核心功能体现为：当矩阵A的维度M取值为1时，接口可以手动启用GEMV功能，该操作退化为1×K维度的行向量与K×N维度矩阵之间的乘法运算。
 
-<!-- npu="950" id1 -->
-针对Ascend 950PR&950DT系列产品，GEMV模式默认关闭。如需启用GEMV模式，需要设置`mmad_trait::disable_gemv`参数为`false`。
-<!-- end id1 -->
+GEMV模式默认关闭。如需启用GEMV模式，需要设置`mmad_trait::disable_gemv`参数为`false`。
 
 ## 特性约束
 
@@ -47,10 +45,10 @@ M=1时开启GEMV模式，则矩阵乘法将M方向作为非对齐场景进行处
 | 矩阵 | 维度大小 | 数据类型 | 格式 |
 | --- | --- | --- | --- |
 | A | 1×4096 | half | ND |
-| B | 4096×256 | half | NZ |
+| B | 4096×256 | half | Nz |
 | C | 1×256 | float | ND |
 
-通过[copy](../cube_compute_load/copy_gm_to_l1.md)接口将输入矩阵A从Global Memory搬运到L1 Buffer上并保持ND格式不变，然后在L1 Buffer上将A矩阵转换为NZ格式，再通过[copy](../cube_compute_load/copy_l1_to_l0a.md)接口搬运到L0A Buffer，从而以GEMV模式执行矩阵乘。另外注意GEMV模式默认是关闭的，需要自定义[mmad_trait](../mmad_compute/mmad.md)来开启。
+通过[copy](../cube_compute_load/copy_gm_to_l1.md)接口将输入矩阵A从Global Memory搬运到L1 Buffer上并保持ND格式不变，然后在L1 Buffer上将A矩阵转换为Nz格式，再通过[copy](../cube_compute_load/copy_l1_to_l0a.md)接口搬运到L0A Buffer，从而以GEMV模式执行矩阵乘。另外注意GEMV模式默认是关闭的，需要自定义[mmad_trait](../mmad_compute/mmad.md)来开启。
 
 ```cpp
 #include "tensor_api/tensor.h"
@@ -69,7 +67,7 @@ __aicore__ inline void mmad_gemv_example(__gm__ half* a_gm, __gm__ half* b_gm, _
     constexpr uint32_t m = 1;
     constexpr uint32_t k = 4096;
     constexpr uint32_t n = 256;
-    // 数据类型half的c0_element = c0_size(32B) / sizeof(half) = 16，1×K向量按NZ格式重排为(K/c0_element)×c0_element大小的Tensor。
+    // 数据类型half的c0_element = c0_size(32B) / sizeof(half) = 16，1×K向量按Nz格式重排为(K/c0_element)×c0_element大小的Tensor。
     constexpr uint32_t c0 = c0_element<a_type>;
 
     __cbuf__ a_type l1_a_buf[m * k];
@@ -81,9 +79,9 @@ __aicore__ inline void mmad_gemv_example(__gm__ half* a_gm, __gm__ half* b_gm, _
     auto copy_gm_to_l1_atom = make_copy(copy_gm_to_l1{}, gm_to_l1_trait_default{});
     copy(copy_gm_to_l1_atom, l1_a_tensor, gm_a_tensor);
 
-    // 在L1 Buffer上把这块连续数据重新解释为(K/c0_element)×c0_element大小的NZ分形矩阵（地址不变，仅换layout）。
+    // 在L1 Buffer上把这块连续数据重新解释为(K/c0_element)×c0_element大小的Nz分形矩阵（地址不变，仅换layout）。
     auto l1_a_nz_tensor = make_tensor(l1_a_tensor.data(), make_frame_layout<nz_layout_ptn, a_type>(k / c0, c0));
-    // L1 Buffer->L0A Buffer：NZ->NZ非转置搬运，一次完成分形搬运。
+    // L1 Buffer->L0A Buffer：Nz->Nz非转置搬运，一次完成分形搬运。
     auto l0a_tensor = make_tensor(make_mem_ptr(l0a_buf), make_frame_layout<nz_layout_ptn, a_type>(k / c0, c0));
     auto copy_l1_to_l0a_atom = make_copy(copy_l1_to_l0a{}, l1_to_l0a_trait_default{});
     copy(copy_l1_to_l0a_atom, l0a_tensor, l1_a_nz_tensor);

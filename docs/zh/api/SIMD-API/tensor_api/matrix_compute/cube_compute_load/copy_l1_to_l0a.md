@@ -2,6 +2,10 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id8 -->
+- Ascend 960DT系列产品：支持
+<!-- end id8 -->
+
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -232,6 +236,10 @@ struct img2col_params {
 
 `fp4x2_e2m1_t`、`fp4x2_e1m2_t`、`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`half`、`bfloat16_t`、`int16_t`、`uint16_t`、`int32_t`、`uint32_t`、`float`。
 
+<!-- npu="960" id9 -->
+对于Ascend 960DT系列产品，还支持`hifloat4x2_t`、`int4b_t`。
+<!-- end id9 -->
+
 源张量和目的张量的数据类型需要保持一致。
 
 ## 返回值说明
@@ -248,14 +256,14 @@ struct img2col_params {
   - b8数据类型要求源矩阵形状在M轴方向32对齐。
   - b4数据类型要求源矩阵形状在M轴方向64对齐。
 - Batch模式要求源张量和目的张量的Batch数量一致，且在L1 Buffer和L0A Buffer上张量数据连续排布。
-- Img2Col搬运当前仅支持N为1的`NC1HWC0`源张量，目的张量需要为`NZ`格式。
+- Img2Col搬运当前仅支持N为1的`NC1HWC0`源张量，目的张量需要为`Nz`格式。
 - `img2col_params<PadType>`的PadType通常需要与L0A Buffer目的张量的元素类型一致。目的张量为`fp8_e4m3fn_t`、`fp8_e5m2_t`或`hifloat8_t`类型时，不支持直接使用对应的8位浮点类型作为PadType，需要先将padding值转换为接口支持的整型编码后传入。
 
 ## 关键特性说明
 
 ### 非转置搬运
 
-当源张量和目的张量数据格式为`NZ`时，接口按非转置方式从L1 Buffer搬运到L0A Buffer。
+当源张量和目的张量数据格式为`Nz`时，接口按非转置方式从L1 Buffer搬运到L0A Buffer。
 
 **图1**  非转置搬运示意图
 
@@ -263,7 +271,7 @@ struct img2col_params {
 
 ### 转置搬运
 
-当源张量数据格式为`ZN`、目的张量数据格式为`NZ`时，接口按转置方式搬运。转置搬运会对源张量中每个分形矩阵进行转置。
+当源张量数据格式为`Zn`、目的张量数据格式为`Nz`时，接口按转置方式搬运。转置搬运会对源张量中每个分形矩阵进行转置。
 
 不同数据位宽的转置搬运示意如下。
 
@@ -293,11 +301,11 @@ struct img2col_params {
 
 ### Batch搬运
 
-当源张量和目的张量均使用带Batch维的Layout时，`copy`接口会按照Batch维描述的数据范围完成L1 Buffer到L0A Buffer的数据搬运。非转置搬运时源张量、目的张量均为`NZ`格式，转置搬运时源张量为`ZN`格式，目的张量为`NZ`格式。
+当源张量和目的张量均使用带Batch维的Layout时，`copy`接口会按照Batch维描述的数据范围完成L1 Buffer到L0A Buffer的数据搬运。非转置搬运时源张量、目的张量均为`Nz`格式，转置搬运时源张量为`Zn`格式，目的张量为`Nz`格式。
 
 ### Img2Col搬运
 
-Img2Col搬运将`NC1HWC0`格式特征图按卷积核窗口展开为`NZ`格式矩阵。展开后矩阵的M轴对应输出特征图的空间位置，K轴对应卷积核的H、W和输入通道。用户通过`img2col_params`配置展开范围和卷积参数，再通过`atom.with(params)`将参数绑定到搬运原子对象。
+Img2Col搬运将`NC1HWC0`格式特征图按卷积核窗口展开为`Nz`格式矩阵。展开后矩阵的M轴对应输出特征图的空间位置，K轴对应卷积核的H、W和输入通道。用户通过`img2col_params`配置展开范围和卷积参数，再通过`atom.with(params)`将参数绑定到搬运原子对象。
 
 ## 调用示例
 

@@ -952,6 +952,9 @@
           - [Int8 Channel Merge](SIMD-API/tensor_api/matrix_compute/cube_store_key_features/int8_channel_merge.md)
           - [L0C Buffer到Unified Buffer双目标模式](SIMD-API/tensor_api/matrix_compute/cube_store_key_features/l0c_to_ub_dual_dst.md)
           - [batch搬运](SIMD-API/tensor_api/matrix_compute/cube_store_key_features/batch_copy.md)
+          <!-- npu="960" id10 -->
+          - [半元素Layout](SIMD-API/tensor_api/matrix_compute/cube_store_key_features/c0_element_half.md)
+          <!-- end id10 -->
           - [随路量化](SIMD-API/tensor_api/matrix_compute/cube_store_key_features/quant_pre.md)
           - [随路ReLU](SIMD-API/tensor_api/matrix_compute/cube_store_key_features/relu_pre.md)
       - [Reg矢量计算](SIMD-API/tensor_api/reg_vector_compute/reg_vector_compute.md)

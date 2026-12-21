@@ -2,6 +2,10 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id8 -->
+- Ascend 960DT系列产品：支持
+<!-- end id8 -->
+
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -55,13 +59,13 @@ mmad的矩阵乘加关系可参考下图：
 
 ## 矩阵计算说明
 
-**表1**  矩阵参数说明
+**表**  矩阵参数说明
 
 | 矩阵 | 物理位置 | 维度 | 数据格式 | 数据类型 |
 | :--- | :--- | :--- | :--- | :--- |
-| 左矩阵A | L0A Buffer | M × K | NZ | 参见[数据类型](#数据类型) |
-| 右矩阵B | L0B Buffer | K × N | ZN | 参见[数据类型](#数据类型) |
-| 结果矩阵C | L0C Buffer | M × N | NZ | 参见[数据类型](#数据类型) |
+| 左矩阵A | L0A Buffer | M × K | Nz | 参见[数据类型](#数据类型) |
+| 右矩阵B | L0B Buffer | K × N | Zn | 参见[数据类型](#数据类型) |
+| 结果矩阵C | L0C Buffer | M × N | Nz | 参见[数据类型](#数据类型) |
 
 硬件以16 * 16分形块组织矩阵数据，非16倍数的维度会占用完整分形的物理空间，尾块中的无效数据不参与计算。
 
@@ -101,7 +105,7 @@ mmad的矩阵乘加关系可参考下图：
 
 ## 参数说明
 
-**表2**  模板参数说明
+**表**  模板参数说明
 
 | 参数名 | 描述 |
 | :--- | :--- |
@@ -113,17 +117,17 @@ mmad的矩阵乘加关系可参考下图：
 | MmadOperation | 矩阵计算操作对象类型。 |
 | MmadTrait | 矩阵计算Trait对象类型。 |
 
-**表3**  `mmad`接口参数说明
+**表**  `mmad`接口参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :---: | :--- |
 | atom | 输入 | 矩阵计算原子对象，可由`make_mmad`接口构造。 |
-| c | 输出 | 结果矩阵C，存储位置为`location::l0c`，数据格式为NZ。 |
-| a | 输入 | 左矩阵A，存储位置为`location::l0a`，数据格式为NZ。 |
-| b | 输入 | 右矩阵B，存储位置为`location::l0b`，数据格式为ZN。 |
+| c | 输出 | 结果矩阵C，存储位置为`location::l0c`，数据格式为Nz。 |
+| a | 输入 | 左矩阵A，存储位置为`location::l0a`，数据格式为Nz。 |
+| b | 输入 | 右矩阵B，存储位置为`location::l0b`，数据格式为Zn。 |
 | bias | 输入 | bias张量，存储位置为`location::bias`，数据格式为ND。 |
 
-**表4**  `make_mmad`接口参数说明
+**表**  `make_mmad`接口参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :---: | :--- |
@@ -159,7 +163,7 @@ struct mmad_params {
 };
 ```
 
-**表5**  `mmad_params`参数说明
+**表**  `mmad_params`参数说明
 
 | 参数名 | 类型 | 默认值 | 描述 |
 | :--- | :--- | :--- | :--- |
@@ -188,7 +192,7 @@ struct mmad_trait {
 };
 ```
 
-**表6**  `mmad_trait`参数说明
+**表**  `mmad_trait`参数说明
 
 | 参数名 | 类型 | 默认值 | 描述 |
 | :--- | :--- | :--- | :--- |
@@ -202,7 +206,8 @@ struct mmad_trait {
 
 支持如下左矩阵A、右矩阵B、结果矩阵C的数据类型组合：
 
-**表7**  支持的数据类型组合
+<!-- npu="950" id9 -->
+**表**  Ascend 950PR&950DT系列产品支持的数据类型组合
 
 | 左矩阵A | 右矩阵B | 结果矩阵C |
 | :--- | :--- | :--- |
@@ -215,6 +220,30 @@ struct mmad_trait {
 | `fp8_e5m2_t` | `fp8_e4m3fn_t` | `float` |
 | `fp8_e5m2_t` | `fp8_e5m2_t` | `float` |
 | `hifloat8_t` | `hifloat8_t` | `float` |
+<!-- end id9 -->
+
+<!-- npu="960" id10 -->
+**表**  Ascend 960DT系列产品支持的数据类型组合
+
+| 左矩阵A | 右矩阵B | 结果矩阵C |
+| :--- | :--- | :--- |
+| `int8_t` | `int8_t` | `int32_t` |
+| `half` | `half` | `float` |
+| `float` | `float` | `float` |
+| `bfloat16_t` | `bfloat16_t` | `float` |
+| `fp8_e4m3fn_t` | `fp8_e4m3fn_t` | `float` |
+| `fp8_e4m3fn_t` | `fp8_e5m2_t` | `float` |
+| `fp8_e5m2_t` | `fp8_e4m3fn_t` | `float` |
+| `fp8_e5m2_t` | `fp8_e5m2_t` | `float` |
+| `hifloat8_t` | `hifloat8_t` | `float` |
+| `int8_t` | `int4b_t` | `int32_t` |
+| `half` | `int8_t` | `float` |
+| `half` | `fp8_e4m3fn_t` | `float` |
+| `bfloat16_t` | `fp8_e4m3fn_t` | `float` |
+| `bfloat16_t` | `int8_t` | `float` |
+| `half` | `int4b_t` | `float` |
+| `bfloat16_t` | `int4b_t` | `float` |
+<!-- end id10 -->
 
 传入bias的场景中，`int8_t * int8_t -> int32_t`的组合要求bias数据类型为`int32_t`，其余组合要求bias数据类型为`float`。
 
@@ -280,7 +309,7 @@ if ((m / 16) * (n / 16) < 10) {
 
 ### GEMV模式
 
-当M=1时，可通过`mmad_trait::disable_gemv`控制是否开启GEMV模式。默认值为`true`，表示关闭GEMV。开启GEMV时，A矩阵按ND格式读取，不再按普通NZ格式读取；A矩阵起始地址仍需满足512Byte对齐要求。
+当M=1时，可通过`mmad_trait::disable_gemv`控制是否开启GEMV模式。默认值为`true`，表示关闭GEMV。开启GEMV时，A矩阵按ND格式读取，不再按普通Nz格式读取；A矩阵起始地址仍需满足512Byte对齐要求。
 
 ### MmadMx模式
 
@@ -295,18 +324,44 @@ struct mmad_trait_mx {
 
 MmadMx支持如下左矩阵A、右矩阵B、结果矩阵C的数据类型组合：
 
-**表8**  MmadMx模式支持的数据类型组合
+<!-- npu="950" id11 -->
+**表**  Ascend 950PR&950DT系列产品MmadMx模式支持的数据类型组合
 
-| 左矩阵A | 右矩阵B | ScaleA/ScaleB数据类型 | 结果矩阵C | Bias数据类型 |
-| :--- | :--- | :--- | :--- | :--- |
-| `fp4x2_e2m1_t` | `fp4x2_e2m1_t` | `fp8_e8m0_t` | `float` | `float` |
-| `fp4x2_e2m1_t` | `fp4x2_e1m2_t` | `fp8_e8m0_t` | `float` | `float` |
-| `fp4x2_e1m2_t` | `fp4x2_e2m1_t` | `fp8_e8m0_t` | `float` | `float` |
-| `fp4x2_e1m2_t` | `fp4x2_e1m2_t` | `fp8_e8m0_t` | `float` | `float` |
-| `fp8_e4m3fn_t` | `fp8_e4m3fn_t` | `fp8_e8m0_t` | `float` | `float` |
-| `fp8_e4m3fn_t` | `fp8_e5m2_t` | `fp8_e8m0_t` | `float` | `float` |
-| `fp8_e5m2_t` | `fp8_e4m3fn_t` | `fp8_e8m0_t` | `float` | `float` |
-| `fp8_e5m2_t` | `fp8_e5m2_t` | `fp8_e8m0_t` | `float` | `float` |
+| 左矩阵A | 右矩阵B | ScaleA数据类型 | ScaleB数据类型 | 结果矩阵C | Bias数据类型 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fp4x2_e2m1_t` | `fp4x2_e2m1_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp4x2_e2m1_t` | `fp4x2_e1m2_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp4x2_e1m2_t` | `fp4x2_e2m1_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp4x2_e1m2_t` | `fp4x2_e1m2_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp8_e4m3fn_t` | `fp8_e4m3fn_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp8_e4m3fn_t` | `fp8_e5m2_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp8_e5m2_t` | `fp8_e4m3fn_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp8_e5m2_t` | `fp8_e5m2_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+<!-- end id11 -->
+
+<!-- npu="960" id12 -->
+**表**  Ascend 960DT系列产品MmadMx模式支持的数据类型组合
+
+| 左矩阵A | 右矩阵B | ScaleA数据类型 | ScaleB数据类型 | 结果矩阵C | Bias数据类型 |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `fp4x2_e2m1_t` | `fp4x2_e2m1_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp4x2_e2m1_t` | `fp4x2_e1m2_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp4x2_e1m2_t` | `fp4x2_e2m1_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp4x2_e1m2_t` | `fp4x2_e1m2_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp8_e4m3fn_t` | `fp8_e4m3fn_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp8_e4m3fn_t` | `fp8_e5m2_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp8_e5m2_t` | `fp8_e4m3fn_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp8_e5m2_t` | `fp8_e5m2_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `fp8_e4m3fn_t` | `fp4x2_e2m1_t` | `fp8_e8m0_t` | `fp8_e8m0_t` | `float` | `float` |
+| `hifloat4x2_t` | `hifloat4x2_t` | `hif4_scale` | `hif4_scale` | `float` | `float` |
+| `fp8_e4m3fn_t` | `hifloat4x2_t` | `fp8_e8m0_t` | `hif4_scale` | `float` | `float` |
+| `half` | `hifloat4x2_t` | `/` | `hif4_scale` | `float` | `float` |
+| `bfloat16_t` | `hifloat4x2_t` | `/` | `hif4_scale` | `float` | `float` |
+| `half` | `fp4x2_e2m1_t` | `/` | `fp8_e8m0_t` | `float` | `float` |
+| `bfloat16_t` | `fp4x2_e2m1_t` | `/` | `fp8_e8m0_t` | `float` | `float` |
+<!-- end id12 -->
+
+> 说明：表中`/`表示该侧无Scale矩阵。A、B为`hifloat4x2_t`时，Scale矩阵数据类型为`hif4_scale`。
 
 ## 调用示例
 

@@ -8,7 +8,7 @@ This example implements multi-core matrix multiplication computation based on th
 
 | Product | CANN Software Version |
 |---------|----------------------|
-| Ascend 950PR&950DT products | >= CANN 9.3.0 |
+| Ascend 950PR&950DT products<br>Ascend 960DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -47,10 +47,10 @@ This example implements multi-core matrix multiplication computation based on th
     <tr><th align="left">Step</th><th align="left">Tensor API Operation</th><th align="left">Function</th><th align="left">Layout Transformation</th></tr>
     <tr><td align="left">1</td><td align="left">Constant Tiling Parameters</td><td align="left">Pass to kernel through template parameters</td><td align="left">Not applicable</td></tr>
     <tr><td align="left">2</td><td align="left">make_tensor + slice</td><td align="left">Create GM tensor and slice to get data block processed by current core</td><td align="left">ND format</td></tr>
-    <tr><td align="left">3</td><td align="left">copy(copy_gm_to_l1)</td><td align="left">Move A matrix and B matrix data from GM to L1</td><td align="left">ND->NZ format conversion</td></tr>
-    <tr><td align="left">4</td><td align="left">copy(copy_l1_to_l0a/copy_l1_to_l0b)</td><td align="left">Move data from L1 to L0A and L0B</td><td align="left">L1->L0A: NZ->NZ<br>L1->L0B: NZ->ZN</td></tr>
-    <tr><td align="left">5</td><td align="left">mmad</td><td align="left">Complete matrix multiply-accumulate computation</td><td align="left">Matrix multiplication result is NZ format</td></tr>
-    <tr><td align="left">6</td><td align="left">copy(copy_l0c_to_gm)</td><td align="left">Move computation result from L0C to GM</td><td align="left">NZ->ND format conversion</td></tr>
+    <tr><td align="left">3</td><td align="left">copy(copy_gm_to_l1)</td><td align="left">Move A matrix and B matrix data from GM to L1</td><td align="left">ND->Nz format conversion</td></tr>
+    <tr><td align="left">4</td><td align="left">copy(copy_l1_to_l0a/copy_l1_to_l0b)</td><td align="left">Move data from L1 to L0A and L0B</td><td align="left">L1->L0A: Nz->Nz<br>L1->L0B: Nz->Zn</td></tr>
+    <tr><td align="left">5</td><td align="left">mmad</td><td align="left">Complete matrix multiply-accumulate computation</td><td align="left">Matrix multiplication result is Nz format</td></tr>
+    <tr><td align="left">6</td><td align="left">copy(copy_l0c_to_gm)</td><td align="left">Move computation result from L0C to GM</td><td align="left">Nz->ND format conversion</td></tr>
     </table>
 
   - Tensor API Core Interfaces:
@@ -59,9 +59,9 @@ This example implements multi-core matrix multiplication computation based on th
        - L1/L0 Tensor: nz_layout_ptn/zn_layout_ptn layout (adapted to cube compute unit)
 
     2. **Data Movement Interface**: Use copy and its atom object
-       - copy_gm_to_l1: Data movement from GM to L1, automatically handles ND→NZ format conversion
+       - copy_gm_to_l1: Data movement from GM to L1, automatically handles ND→Nz format conversion
        - copy_l1_to_l0a/copy_l1_to_l0b: Data movement from L1 to L0A/L0B
-       - copy_l0c_to_gm: Data movement from L0C to GM, automatically handles NZ→ND format conversion
+       - copy_l0c_to_gm: Data movement from L0C to GM, automatically handles Nz→ND format conversion
 
     3. **Matrix Multiplication Interface**: Use mmad and its atom object
        - Automatically manages accumulation control (init_with_zero parameter)
@@ -82,7 +82,7 @@ This example primarily uses the following Tensor API capabilities for implementa
 | Memory Management | Use array method to allocate memory, automatically manage offsets |
 | Tensor Representation | Use tensor objects to directly describe GM, L1, L0 data |
 | Data Movement | Use copy to complete cross-level movement |
-| Format Conversion | Rely on layout patterns to automatically complete NZ / ZN conversion |
+| Format Conversion | Rely on layout patterns to automatically complete Nz / Zn conversion |
 | Multi-core Logic | Use slice to get data block processed by current core |
 | Computation Interface | Use mmad to complete matrix multiply-accumulate |
 
@@ -121,12 +121,18 @@ Execute the following steps in the root directory of this example to build and r
 
   > **Note:** Before switching build modes, you need to clean the cmake cache. You can execute `rm CMakeCache.txt` in the build directory and then run cmake again.
 
+  To run on Ascend 960DT series products, build with the `dav-9201` architecture:
+
+  ```bash
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;                            # Build for Ascend 960DT series products (default npu mode)
+  ```
+
 - Build Option Description
 
   | Option | Available Values | Description |
   |--------|------------------|-------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` (default), `dav-9201` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products, and dav-9201 corresponds to Ascend 960DT products |
 
 - Execution Result
   The execution result is as follows, indicating that the precision comparison succeeded.

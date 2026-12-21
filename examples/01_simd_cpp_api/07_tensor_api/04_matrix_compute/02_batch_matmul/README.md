@@ -12,7 +12,7 @@ C[b] = A[b] * B[b] + Bias[b], b = 0, 1, ..., B - 1
 
 | 产品 | CANN软件版本 |
 |------|-------------|
-| <cann-filter npu-type="950">Ascend 950PR&950DT系列产品</cann-filter> | >= CANN 9.3.0 |
+| <cann-filter npu-type="950">Ascend 950PR&950DT系列产品</cann-filter><br><cann-filter npu-type="960">Ascend 960DT系列产品</cann-filter> | >= CANN 9.3.0 |
 
 ## 目录结构介绍
 
@@ -63,7 +63,7 @@ C[b] = A[b] * B[b] + Bias[b], b = 0, 1, ..., B - 1
 
 ### Tensor构造
 
-矩阵A、B、C在Global Memory的格式是`ND`，矩阵A、B在L1 Buffer的格式是`NZ`，矩阵A在L0 Buffer的格式是`NZ`，矩阵B在L0B Buffer的格式是`ZN`，矩阵C在L0C Buffer的格式是`NZ`，Bias在Global Memory、L1 Buffer、L0 Buffer的格式都是`ND`。
+矩阵A、B、C在Global Memory的格式是`ND`，矩阵A、B在L1 Buffer的格式是`Nz`，矩阵A在L0 Buffer的格式是`Nz`，矩阵B在L0B Buffer的格式是`Zn`，矩阵C在L0C Buffer的格式是`Nz`，Bias在Global Memory、L1 Buffer、L0 Buffer的格式都是`ND`。
 
 ```cpp
 //通过make_frame_layout构造Layout，make_tensor构建Tensor。
@@ -168,12 +168,18 @@ copy(copy_l0c2gm_atom,
 
   > **注意：** 切换编译模式前需清理cmake缓存，可在build目录下执行`rm CMakeCache.txt`后重新cmake。
 
+  如需在Ascend 960DT系列产品上运行，请使用`dav-9201`架构编译：
+
+  ```bash
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;                            # 编译Ascend 960DT系列产品版本（默认npu模式）
+  ```
+
 - 编译选项说明
 
   | 选项 | 可选值 | 说明 |
   |------|--------|------|
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`sim` | 运行模式：NPU 运行、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` |`dav-3510` | NPU 架构：dav-3510 对应 Ascend 950PR&950DT系列产品 |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`（默认）、`dav-9201` | NPU 架构：dav-3510 对应 Ascend 950PR&950DT系列产品，dav-9201 对应 Ascend 960DT系列产品 |
 
   执行结果如下，说明精度对比成功。
 

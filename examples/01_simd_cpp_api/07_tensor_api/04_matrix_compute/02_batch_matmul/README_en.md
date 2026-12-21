@@ -12,7 +12,7 @@ C[b] = A[b] * B[b] + Bias[b], b = 0, 1, ..., B - 1
 
 | Product | CANN Version |
 |---------|-------------|
-| <cann-filter npu-type="950">Ascend 950PR&950DT products</cann-filter> | >= CANN 9.3.0 |
+| <cann-filter npu-type="950">Ascend 950PR&950DT products</cann-filter><br><cann-filter npu-type="960">Ascend 960DT products</cann-filter> | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -63,7 +63,7 @@ The default batch quantity transferred from L1 Buffer to L0A Buffer, L0B Buffer,
 
 ### Tensor Construction
 
-The format of matrices A, B, C in Global Memory is `ND`, the format of matrices A, B in L1 Buffer is `NZ`, the format of matrix A in L0 Buffer is `NZ`, the format of matrix B in L0B Buffer is `ZN`, the format of matrix C in L0C Buffer is `NZ`, and the format of Bias in Global Memory, L1 Buffer, and L0 Buffer is all `ND`.
+The format of matrices A, B, C in Global Memory is `ND`, the format of matrices A, B in L1 Buffer is `Nz`, the format of matrix A in L0 Buffer is `Nz`, the format of matrix B in L0B Buffer is `Zn`, the format of matrix C in L0C Buffer is `Nz`, and the format of Bias in Global Memory, L1 Buffer, and L0 Buffer is all `ND`.
 
 ```cpp
 //Construct Layout through make_frame_layout, build Tensor through make_tensor.
@@ -168,12 +168,18 @@ Run the following steps in the root directory of this example to build and run t
 
   > **Notice:** Clear the cmake cache before switching build modes. Run `rm CMakeCache.txt` in the build directory and then re-run cmake.
 
+  To run on Ascend 960DT series products, build with the `dav-9201` architecture:
+
+  ```bash
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;                            # Build for Ascend 960DT series products (default npu mode)
+  ```
+
 - Build option description
 
   | Option | Values | Description |
   |--------|--------|-------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` |`dav-3510` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` (default), `dav-9201` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products, and dav-9201 corresponds to Ascend 960DT products |
 
   The following execution result indicates that the accuracy comparison is successful.
 

@@ -8,7 +8,7 @@
 
 | 产品 | CANN软件版本 |
 |------|-------------|
-| Ascend 950PR&950DT系列产品 | >= CANN 9.3.0 |
+| Ascend 950PR&950DT系列产品<br>Ascend 960DT系列产品 | >= CANN 9.3.0 |
 
 ## 目录结构介绍
 
@@ -43,13 +43,13 @@
 
   | SCENARIO_NUM | 转置模式 | A/B数据类型 | GM布局 | L1布局 | 说明 |
   | :--- | :--- | :--- | :--- | :--- | :--- |
-  | 0 | AB不转置 | half | ND | NZ | AB矩阵均不转置，数据类型为half |
-  | 1 | AB不转置 | float | ND | NZ | AB矩阵均不转置，数据类型为float |
-  | 2 | AB转置 | half | DN | ZN | AB矩阵均转置存储，数据类型为half |
-  | 3 | AB转置 | float | DN | ZN | AB矩阵均转置存储，数据类型为float |
+  | 0 | AB不转置 | half | ND | Nz | AB矩阵均不转置，数据类型为half |
+  | 1 | AB不转置 | float | ND | Nz | AB矩阵均不转置，数据类型为float |
+  | 2 | AB转置 | half | DN | Zn | AB矩阵均转置存储，数据类型为half |
+  | 3 | AB转置 | float | DN | Zn | AB矩阵均转置存储，数据类型为float |
 
-  - 不转置模式（SCENARIO_NUM=0/1）：矩阵A和矩阵B在GM和L1中均为ND/NZ布局，数据按行优先存储
-  - 转置模式（SCENARIO_NUM=2/3）：矩阵A和矩阵B在GM和L1中均为DN/ZN布局，数据转置后存储
+  - 不转置模式（SCENARIO_NUM=0/1）：矩阵A和矩阵B在GM和L1中均为ND/Nz布局，数据按行优先存储
+  - 转置模式（SCENARIO_NUM=2/3）：矩阵A和矩阵B在GM和L1中均为DN/Zn布局，数据转置后存储
 
   注：C矩阵和Bias在所有场景下数据类型均为float。
 
@@ -180,6 +180,12 @@
 
   > **注意：** 切换编译模式前需清理cmake缓存，可在build目录下执行`rm CMakeCache.txt`后重新cmake。
 
+  如需在Ascend 960DT系列产品上运行，请使用`dav-9201`架构编译：
+
+  ```bash
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;                            # 编译Ascend 960DT系列产品版本（默认npu模式）
+  ```
+
   编译其他场景时，修改`SCENARIO_NUM`变量即可，例如编译场景2（AB转置，half）时设置`SCENARIO_NUM=2`，并同步传给`gen_data.py`。
 
 - 编译选项说明
@@ -187,7 +193,7 @@
   | 选项 | 可选值 | 说明 |
   |------|--------|------|
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`sim` | 运行模式：NPU 运行、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU 架构：dav-3510 对应 Ascend 950PR&950DT系列产品 |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`（默认）、`dav-9201` | NPU 架构：dav-3510 对应 Ascend 950PR&950DT系列产品，dav-9201 对应 Ascend 960DT系列产品 |
   | `SCENARIO_NUM` | `0`（默认）、`1`、`2`、`3` | 场景编号：0=AB不转置 half，1=AB不转置 float，2=AB转置 half，3=AB转置 float |
 
 - 执行结果

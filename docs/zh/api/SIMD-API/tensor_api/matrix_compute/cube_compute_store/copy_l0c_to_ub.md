@@ -2,6 +2,10 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id9 -->
+- Ascend 960DT系列产品：支持
+<!-- end id9 -->
+
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -29,13 +33,13 @@
 
 头文件路径为：`tensor_api/tensor.h`。
 
-Tensor API通过`copy`接口统一执行不同通路数据搬运。该接口用于将L0C Buffer中的矩阵计算结果搬运到Unified Buffer（UB）。L0C Buffer中的数据通常为`mmad`的输出，数据格式为`NZ`。搬运到UB时，接口会根据目的张量格式自动选择`NZ`到`ND`、`NZ`到`DN`或`NZ`到`NZ`的随路格式转换。
+Tensor API通过`copy`接口统一执行不同通路数据搬运。该接口用于将L0C Buffer中的矩阵计算结果搬运到Unified Buffer（UB）。L0C Buffer中的数据通常为`mmad`的输出，数据格式为`Nz`。搬运到UB时，接口会根据目的张量格式自动选择`Nz`到`ND`、`Nz`到`DN`或`Nz`到`Nz`的随路格式转换。
 
 接口支持完整Tensor搬运，也支持通过`dst_coord`、`src_coord`和`copy_shape`指定目的Tensor中的起始坐标、源Tensor中的起始坐标和搬运区域的形状，执行区域搬运。非量化搬运和量化搬运均支持该形式。
 
 L0C Buffer到UB搬运支持不量化输出、`float`到`half`或`bfloat16_t`的直接转换输出，以及配合标量或张量量化参数的随路量化输出。随路Relu、双目的模式和舍入方式通过`l0c_to_ub_trait`配置。`mmad`与`Fixpipe`细粒度并行相关的`unit_flag`通过`l0c_to_ub_params`配置。
 
-接口支持batch模式。batch模式用于一次完成多块矩阵计算结果的搬运。layout在原矩阵layout最外层增加Batch维度。源张量为`NZ`格式，分形固定为16×16，可通过`make_frame_layout<nz_layout_ptn>(batch, m, n)`构造。目的张量可通过`make_frame_layout<nd_layout_ptn>(batch, m, n)`、`make_frame_layout<dn_layout_ptn>(batch, m, n)`、`make_frame_layout<nd_ext_layout_ptn>(batch, m, n)`、`make_frame_layout<dn_ext_layout_ptn>(batch, m, n)`或`make_frame_layout<nz_layout_ptn, DstType>(batch, m, n)`构造。`NZ`格式可通过模板参数`DstType`指定目的数据类型，`C0`表示NZ格式的列分形大小，默认为16。
+接口支持batch模式。batch模式用于一次完成多块矩阵计算结果的搬运。layout在原矩阵layout最外层增加Batch维度。源张量为`Nz`格式，分形固定为16×16，可通过`make_frame_layout<nz_layout_ptn>(batch, m, n)`构造。目的张量可通过`make_frame_layout<nd_layout_ptn>(batch, m, n)`、`make_frame_layout<dn_layout_ptn>(batch, m, n)`、`make_frame_layout<nd_ext_layout_ptn>(batch, m, n)`、`make_frame_layout<dn_ext_layout_ptn>(batch, m, n)`或`make_frame_layout<nz_layout_ptn, DstType>(batch, m, n)`构造。`Nz`格式可通过模板参数`DstType`指定目的数据类型，`C0`表示Nz格式的列分形大小，默认为16。
 
 随路量化、随路Relu、随路格式转换、随路通道拆分以及随路通道合并的有效组合、中间数据类型和数据路径如下图所示。图中的F32到F16、F32到BF16为非量化模式，仅进行cast。其余路径为不量化、随路scalar或tensor量化模式。<!-- npu="950" id8 -->针对Ascend 950PR&950DT系列产品，还支持NZ2DN随路格式转换。<!-- end id8 -->
 
@@ -149,8 +153,8 @@ L0C Buffer到UB搬运支持不量化输出、`float`到`half`或`bfloat16_t`的�
 |参数名|输入/输出|描述|
 |--------|--------|--------|
 |atom|输入|搬运原子对象，封装特定搬运通路的Operation、Trait与可选运行时Params组合，可由`make_copy`接口构造，详见[Algorithm](../../algorithm.md#copy_atom)。|
-|dst|输出|目的张量，存储位置为`location::ub`。数据格式支持`ND`、`DN`和`NZ`。|
-|src|输入|源张量，存储位置为`location::l0c`，数据格式为`NZ`，通常为`mmad`的计算结果。|
+|dst|输出|目的张量，存储位置为`location::ub`。数据格式支持`ND`、`DN`和`Nz`。|
+|src|输入|源张量，存储位置为`location::l0c`，数据格式为`Nz`，通常为`mmad`的计算结果。|
 |quant|输入|可选量化参数。传入`uint64_t`时表示scalar量化参数，传入张量时表示tensor量化参数，张量位于L1 Buffer，元素类型为`uint64_t`。|
 |dst_coord|输入|搬运区域在目的张量中的起始坐标，也可传入`zero_coord`。|
 |src_coord|输入|搬运区域在源张量中的起始坐标，也可传入`zero_coord`。|
@@ -205,8 +209,8 @@ struct l0c_to_ub_trait {
 |--------|--------|--------|
 |round_mode|`round_mode::default_round`|舍入模式。`round_mode::hybrid`仅在源类型为`float`、目的类型为`hifloat8_t`的量化输出场景支持。|
 |enable_relu|`false`|是否使能随路Relu。|
-|enable_channel_split|`false`|是否使能输出数据通道拆分。|
-|dual_dst_ctl|`dual_dst_mode::disable`|双目标模式控制，取值包括`dual_dst_mode::disable`、`dual_dst_mode::split_m`、`dual_dst_mode::split_n`。详细说明参见[L0C Buffer到Unified Buffer双目标模式](../cube_store_key_features/l0c_to_ub_dual_dst.md)。|
+|enable_channel_split|`false`|是否开启输出数据通道拆分。|
+|dual_dst_ctl|`dual_dst_mode::disable`|双目标模式控制，取值包括`dual_dst_mode::disable`、`dual_dst_mode::split_m`、`dual_dst_mode::split_n`。<!-- npu="960" id10 -->Ascend 960DT系列产品不支持双目标模式，该参数仅可取`dual_dst_mode::disable`。<!-- end id10 -->详细说明参见[L0C Buffer到Unified Buffer双目标模式](../cube_store_key_features/l0c_to_ub_dual_dst.md)。|
 
 使用自定义trait的示例：
 
@@ -287,12 +291,12 @@ L0C Buffer到UB搬运根据是否传入量化参数自动选择量化模式。
 ## 约束说明
 
 - 量化和ReLU参数不能为inf/nan和非规格化数。
-- 源矩阵`NZ`格式，地址要求64字节对齐。目的矩阵地址要求32字节对齐。
-- 目的矩阵为`NZ`输出时，N方向大小需要为16的倍数；`b8`类型通道合并场景为32的倍数，`float`使能`enable_channel_split`通道拆分场景为8的倍数。
+- 源矩阵`Nz`格式，地址要求64字节对齐。目的矩阵地址要求32字节对齐。
+- 目的矩阵为`Nz`输出时，N方向大小需为16的倍数；`b8`类型通道合并时需为32的倍数；`float`类型开启`enable_channel_split`通道拆分时需为8的倍数。
 - tensor量化参数张量应位于L1 Buffer，元素类型为`uint64_t`，地址要求32字节对齐。详细约束参见[随路量化](../cube_store_key_features/quant_pre.md)。
 - 使能`unit_flag`时，需要配合`mmad`同时使能。
 - 使用`round_mode::hybrid`时，源类型必须为`float`，目的类型必须为`hifloat8_t`。
-- 目的布局为`NZ`时，不支持`dual_dst_ctl`设置为`dual_dst_mode::split_n`。双目标模式详细约束参见[L0C Buffer到Unified Buffer双目标模式](../cube_store_key_features/l0c_to_ub_dual_dst.md)。
+- 目的布局为`Nz`时，不支持`dual_dst_ctl`设置为`dual_dst_mode::split_n`。双目标模式详细约束参见[L0C Buffer到Unified Buffer双目标模式](../cube_store_key_features/l0c_to_ub_dual_dst.md)。
 - 通道合并特性硬件自动使能，不能通过参数配置。详细约束参见[Int8 Channel Merge](../cube_store_key_features/int8_channel_merge.md)。
 
 ## 关键特性
@@ -314,7 +318,7 @@ using namespace asc::te;
 
 __aicore__ inline void copy_l0c_to_ub_example(__cc__ float* l0c_addr, __ubuf__ float* ub_addr, uint32_t m, uint32_t n)
 {
-    // 源张量：L0C中的mmad输出，固定为NZ格式，C0取16
+    // 源张量：L0C中的mmad输出，固定为Nz格式，C0取16
     auto l0c = make_tensor(make_mem_ptr(l0c_addr), make_frame_layout<nz_layout_ptn, 16>(m, n));
     // 目的张量：UB侧使用nd_ext布局（行优先扩展布局）
     auto ub = make_tensor(make_mem_ptr(ub_addr), make_frame_layout<nd_ext_layout_ptn>(m, n));

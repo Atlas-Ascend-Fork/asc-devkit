@@ -2,6 +2,10 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id8 -->
+- Ascend 960DT系列产品：支持
+<!-- end id8 -->
+
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -230,11 +234,11 @@ __aicore__ inline void make_frame_layout_example(
     auto layout_gm = make_frame_layout<nd_ext_layout_ptn, layout_trait_default<float>>(m, n);
     auto gm_tensor = make_tensor(make_mem_ptr(gm_addr), layout_gm);
 
-    // 构造L1端NZ布局张量（L0A/L0B搬运的标准格式）
+    // 构造L1端Nz布局张量（L0A/L0B搬运的标准格式）
     auto layout_l1 = make_frame_layout<nz_layout_ptn, float>(m, n);
     auto l1_tensor = make_tensor(make_mem_ptr(l1_buffer), layout_l1);
 
-    // 省略第二个模板参数构造NZ布局
+    // 省略第二个模板参数构造Nz布局
     auto layout_nz = make_frame_layout<nz_layout_ptn>(m, n);
     auto l1_tensor_nz = make_tensor(make_mem_ptr(l1_buffer), layout_nz);
 

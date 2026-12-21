@@ -8,7 +8,7 @@ This example implements dynamic shape matrix multiplication with Bias based on t
 
 | Product | CANN Version |
 |---------|-------------|
-| Ascend 950PR&950DT products | >= CANN 9.3.0 |
+| Ascend 950PR&950DT products<br>Ascend 960DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -43,13 +43,13 @@ This example implements dynamic shape matrix multiplication with Bias based on t
 
   | SCENARIO_NUM | Transpose Mode | A/B Data Type | GM Layout | L1 Layout | Description |
   | :--- | :--- | :--- | :--- | :--- | :--- |
-  | 0 | AB not transposed | half | ND | NZ | AB matrices are not transposed, data type is half |
-  | 1 | AB not transposed | float | ND | NZ | AB matrices are not transposed, data type is float |
-  | 2 | AB transposed | half | DN | ZN | AB matrices are stored transposed, data type is half |
-  | 3 | AB transposed | float | DN | ZN | AB matrices are stored transposed, data type is float |
+  | 0 | AB not transposed | half | ND | Nz | AB matrices are not transposed, data type is half |
+  | 1 | AB not transposed | float | ND | Nz | AB matrices are not transposed, data type is float |
+  | 2 | AB transposed | half | DN | Zn | AB matrices are stored transposed, data type is half |
+  | 3 | AB transposed | float | DN | Zn | AB matrices are stored transposed, data type is float |
 
-  - Non-transpose mode (SCENARIO_NUM=0/1): Matrices A and B use ND/NZ layout in both GM and L1, with data stored in row-major order
-  - Transpose mode (SCENARIO_NUM=2/3): Matrices A and B use DN/ZN layout in both GM and L1, with data stored after transposition
+  - Non-transpose mode (SCENARIO_NUM=0/1): Matrices A and B use ND/Nz layout in both GM and L1, with data stored in row-major order
+  - Transpose mode (SCENARIO_NUM=2/3): Matrices A and B use DN/Zn layout in both GM and L1, with data stored after transposition
 
   Note: C matrix and Bias data types are float in all scenarios.
 
@@ -180,6 +180,12 @@ Run the following steps in the root directory of this example to build and run i
 
   > **Notice:** Clear the cmake cache before switching build modes. Run `rm CMakeCache.txt` in the build directory and re-run cmake.
 
+  To run on Ascend 960DT series products, build with the `dav-9201` architecture:
+
+  ```bash
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;                            # Build for Ascend 960DT series products (default npu mode)
+  ```
+
   When building other scenarios, modify the `SCENARIO_NUM` variable. For example, to build scenario 2 (AB transposed, half), set `SCENARIO_NUM=2` and pass it to `gen_data.py` as well.
 
 - Build option description
@@ -187,7 +193,7 @@ Run the following steps in the root directory of this example to build and run i
   | Option | Values | Description |
   |--------|--------|-------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` (default), `dav-9201` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products, and dav-9201 corresponds to Ascend 960DT products |
   | `SCENARIO_NUM` | `0` (default), `1`, `2`, `3` | Scenario number: 0=AB not transposed half, 1=AB not transposed float, 2=AB transposed half, 3=AB transposed float |
 
 - Execution result

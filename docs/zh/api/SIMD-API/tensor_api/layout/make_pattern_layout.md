@@ -2,6 +2,10 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id8 -->
+- Ascend 960DT系列产品：支持
+<!-- end id8 -->
+
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -77,7 +81,7 @@ __aicore__ inline constexpr auto make_pattern_layout(const Shape& shape, const S
 
 using namespace asc::te;
 
-// 示例1：构造带NZ布局模式的layout
+// 示例1：构造带Nz布局模式的layout
 auto layout1 = make_pattern_layout<nz_layout_ptn, layout_trait_default<>>(
     make_shape(make_shape(16, 2), make_shape(16, 4)),
     make_stride(make_stride(16, 256), make_stride(1, 512))

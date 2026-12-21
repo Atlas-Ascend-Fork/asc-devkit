@@ -2,15 +2,15 @@
 
 ## Overview
 
-Based on the static Tensor API programming model, this example converts an `8192 x 8192` half matrix from ND layout to a NZ layout. Two scenarios compare bank conflicts during the UB Vector write stage and the corresponding avoidance method.
+Based on the static Tensor API programming model, this example converts an `8192 x 8192` half matrix from ND layout to a Nz layout. Two scenarios compare bank conflicts during the UB Vector write stage and the corresponding avoidance method.
 
-Data movement between GM and UB uses the Tensor API `copy` interface. Register accesses for the ND-to-NZ rearrangement use the C APIs `asc_loadalign` and `asc_storealign`. Each `asc_storealign` writes eight DataBlocks, and its `block_stride` controls the distance between adjacent DataBlocks so that the bank-conflict behavior can be compared directly.
+Data movement between GM and UB uses the Tensor API `copy` interface. Register accesses for the ND-to-Nz rearrangement use the C APIs `asc_loadalign` and `asc_storealign`. Each `asc_storealign` writes eight DataBlocks, and its `block_stride` controls the distance between adjacent DataBlocks so that the bank-conflict behavior can be compared directly.
 
 ## Supported Products and CANN Software Versions
 
 | Product | CANN Software Version |
 |---------|------------------------|
-| Ascend 950PR&950DT products | >= CANN 9.3.0 |
+| Ascend 950PR&950DT products<br>Ascend 960DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -30,12 +30,12 @@ Data movement between GM and UB uses the Tensor API `copy` interface. Register a
 
 - Example functionality:
 
-  This example converts the input matrix `x` from ND layout to the NZ layout of the output matrix `z`. 
+  This example converts the input matrix `x` from ND layout to the Nz layout of the output matrix `z`.
 
-  A C0 block contains 16 half elements, that is, one 32-byte DataBlock. Each row of a `144 x 128` tile contains eight C0 blocks. The Vector write stage writes these eight DataBlocks to the corresponding eight C0 columns in the NZ region.
+  A C0 block contains 16 half elements, that is, one 32-byte DataBlock. Each row of a `144 x 128` tile contains eight C0 blocks. The Vector write stage writes these eight DataBlocks to the corresponding eight C0 columns in the Nz region.
 
   - `x`: input matrix, logical shape `[m, n]`, half, ND layout
-  - `z`: output matrix, logical shape `[m, n]`, half, NZ layout
+  - `z`: output matrix, logical shape `[m, n]`, half, Nz layout
 
 - Example specifications:
 
@@ -45,7 +45,7 @@ Data movement between GM and UB uses the Tensor API `copy` interface. Register a
   <tr><td rowspan="1" align="center">Example Type (OpType)</td><td colspan="4" align="center">ND2NZ</td></tr>
   <tr><td rowspan="2" align="center">Example Input</td><td align="center">name</td><td align="center">shape</td><td align="center">data type</td><td align="center">format</td></tr>
   <tr><td align="center">x</td><td align="center">[m, n]</td><td align="center">float16</td><td align="center">ND</td></tr>
-  <tr><td rowspan="1" align="center">Example Output</td><td align="center">z</td><td align="center">[m, n]</td><td align="center">float16</td><td align="center">NZ</td></tr>
+  <tr><td rowspan="1" align="center">Example Output</td><td align="center">z</td><td align="center">[m, n]</td><td align="center">float16</td><td align="center">Nz</td></tr>
   <tr><td rowspan="1" align="center">Kernel Function Name</td><td colspan="4" align="center">bank_conflict_kernel</td></tr>
   </table>
 
@@ -67,7 +67,7 @@ Data movement between GM and UB uses the Tensor API `copy` interface. Register a
 
   > **Terminology:** A DataBlock is the data unit processed by a Vector instruction and is 32 bytes in size. One DataBlock contains 16 half elements.
 
-  **Figure: ND and NZ data layout**
+  **Figure: ND and Nz data layout**
 
   <img src="figures/nd2nz.png" width="80%">
 
@@ -78,11 +78,11 @@ Data movement between GM and UB uses the Tensor API `copy` interface. Register a
     <table>
     <tr><th align="left">Step</th><th align="left">Tensor API/C API Operation</th><th align="left">Function</th><th align="left">Layout or Execution Unit</th></tr>
     <tr><td align="left">1</td><td align="left">Compile-time constants</td><td align="left">Define matrix, tile, partitioning, and scenario parameters</td><td align="left">Not applicable</td></tr>
-    <tr><td align="left">2</td><td align="left">make_tensor + layout</td><td align="left">Create GM, UB source, and UB destination Tensor views</td><td align="left">GM uses ND; NZ write strides are expressed by the Vector interface and the MTE3 layout respectively</td></tr>
+    <tr><td align="left">2</td><td align="left">make_tensor + layout</td><td align="left">Create GM, UB source, and UB destination Tensor views</td><td align="left">GM uses ND; Nz write strides are expressed by the Vector interface and the MTE3 layout respectively</td></tr>
     <tr><td align="left">3</td><td align="left">copy(copy_gm_to_ub)</td><td align="left">Move the valid-height ND tile from GM to UB</td><td align="left">ND to ND</td></tr>
     <tr><td align="left">4</td><td align="left">slice + asc_loadalign</td><td align="left">Slice by row and read 128 half elements from the UB ND tile</td><td align="left">Vector</td></tr>
-    <tr><td align="left">5</td><td align="left">asc_storealign</td><td align="left">Write eight DataBlocks to the UB NZ region with `dst_nz_c0_stride`</td><td align="left">Vector, ND to NZ rearrangement</td></tr>
-    <tr><td align="left">6</td><td align="left">copy(copy_ub_to_gm)</td><td align="left">Write the NZ tile back to the compact NZ layout in GM, skipping the padding used by S2</td><td align="left">NZ to NZ</td></tr>
+    <tr><td align="left">5</td><td align="left">asc_storealign</td><td align="left">Write eight DataBlocks to the UB Nz region with `dst_nz_c0_stride`</td><td align="left">Vector, ND to Nz rearrangement</td></tr>
+    <tr><td align="left">6</td><td align="left">copy(copy_ub_to_gm)</td><td align="left">Write the Nz tile back to the compact Nz layout in GM, skipping the padding used by S2</td><td align="left">Nz to Nz</td></tr>
     </table>
 
   - Tensor API core interfaces:
@@ -91,13 +91,13 @@ Data movement between GM and UB uses the Tensor API `copy` interface. Register a
 
     2. **Slicing interface:** Use `slice(make_coord(...), make_shape(...))` to obtain the row view of the current tile. Both source and destination addresses are obtained from Tensor views.
 
-    3. **Data movement interface:** Use `make_copy` to construct `copy_gm_to_ub` and `copy_ub_to_gm`, completing data movement between GM and UB. The NZ destination Tensor layout in the MTE3 stage describes the actual stride between adjacent C0 columns in UB.
+    3. **Data movement interface:** Use `make_copy` to construct `copy_gm_to_ub` and `copy_ub_to_gm`, completing data movement between GM and UB. The Nz destination Tensor layout in the MTE3 stage describes the actual stride between adjacent C0 columns in UB.
 
     4. **Register movement interface:** Use `asc_loadalign` to read one row of 128 half elements and the `block_stride` parameter of `asc_storealign` to control the non-contiguous writes of eight DataBlocks. `block_stride` is the direct control parameter for the bank-conflict comparison in this example.
 
     5. **Pipeline interface:** Use `mutex` to protect the MTE2, Vector, and MTE3 stages, and use two UB buffers to process tiles in ping-pong mode. The sample entry calls `init_soc_state` to initialize the device state first.
 
-  - Core ND-to-NZ implementation:
+  - Core ND-to-Nz implementation:
 
     `src_tensor` and `dst_tensor` are first constructed with the Tensor API. `slice` only obtains the starting address of each row; the non-contiguous destinations of the eight DataBlocks are specified by the `dst_nz_c0_stride` argument of `asc_storealign`.
 
@@ -144,7 +144,7 @@ Data movement between GM and UB uses the Tensor API `copy` interface. Register a
 
     Build with `SCENARIO_NUM=1`. In this scenario, `dst_nz_c0_stride=144`, which is `16 x 9` DataBlocks. For one row, the physical bank number of all eight write destinations remains unchanged, so the eight accesses use the same bank and bank group, causing write-write conflicts.
 
-    **Figure: ND-to-NZ layout with compact placement in Scenario 1**
+    **Figure: ND-to-Nz layout with compact placement in Scenario 1**
 
     <img src="figures/datand2nzS1.png" width="80%">
 
@@ -154,13 +154,13 @@ Data movement between GM and UB uses the Tensor API `copy` interface. Register a
 
     <img src="figures/s1bank3510.png" width="80%">
 
-    **Scenario 2: Increased stride and shifted NZ buffer base**
+    **Scenario 2: Increased stride and shifted Nz buffer base**
 
     Build with `SCENARIO_NUM=2`. In this scenario, `dst_nz_c0_stride=145`, which is `16 x 9 + 1` DataBlocks. The physical bank number increases by one at every jump, so the eight write destinations enter eight different bank groups.
 
-    The code also shifts the initial `nz_ptr` address by eight DataBlocks (`nz_base_shift_data_blocks=8`). For the first row, `asc_loadalign` reads banks 0-7 and `asc_storealign` writes banks 8-15, separating the physical banks used by the initial read and write and reducing same-cycle bank overlap. The additional stride is only used to change UB destinations; the UB-to-GM transfer uses the NZ Tensor layout to skip the padding, so the output remains in compact NZ format.
+    The code also shifts the initial `nz_ptr` address by eight DataBlocks (`nz_base_shift_data_blocks=8`). For the first row, `asc_loadalign` reads banks 0-7 and `asc_storealign` writes banks 8-15, separating the physical banks used by the initial read and write and reducing same-cycle bank overlap. The additional stride is only used to change UB destinations; the UB-to-GM transfer uses the Nz Tensor layout to skip the padding, so the output remains in compact Nz format.
 
-    **Figure: ND-to-NZ layout with increased stride in Scenario 2**
+    **Figure: ND-to-Nz layout with increased stride in Scenario 2**
 
     <img src="figures/datand2nzS2.png" width="80%">
 
@@ -172,12 +172,12 @@ Data movement between GM and UB uses the Tensor API `copy` interface. Register a
 
 | Feature | Example Implementation |
 |---------|------------------------|
-| Tensor representation | Use Tensor objects to describe GM, UB ND tiles, and UB NZ tiles |
+| Tensor representation | Use Tensor objects to describe GM, UB ND tiles, and UB Nz tiles |
 | Tensor slicing | Use `slice` to obtain each tile and row start address |
 | Data movement | Use `copy` for GM-to-UB and UB-to-GM transfers |
-| ND-to-NZ rearrangement | Use `asc_loadalign` and `asc_storealign` for Vector register movement |
+| ND-to-Nz rearrangement | Use `asc_loadalign` and `asc_storealign` for Vector register movement |
 | Bank-conflict comparison | Compare compact and distributed placement with `dst_nz_c0_stride=144/145` |
-| Address offset | Scenario 2 shifts the NZ base by eight DataBlocks to separate the physical banks used by the initial ND read and NZ write |
+| Address offset | Scenario 2 shifts the Nz base by eight DataBlocks to separate the physical banks used by the initial ND read and Nz write |
 | Double buffering | Use ping-pong UB buffers to process tiles alternately |
 | Tail-tile handling | Use `actual_tile_h` to limit the valid rows in the final tile |
 
@@ -229,13 +229,19 @@ Run the following steps in the root directory of this example to build and run t
 
   > **Note:** Clear the CMake cache before switching build modes. Run `rm CMakeCache.txt` in the build directory and then run CMake again.
 
+  To run on Ascend 960DT series products, build with the `dav-9201` architecture:
+
+  ```bash
+  cmake -DCMAKE_ASC_ARCHITECTURES=dav-9201 ..;make -j;                            # Build for Ascend 960DT series products (default npu mode)
+  ```
+
 - Build option description
 
   | Option | Available Values | Description |
   |--------|------------------|-------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution or NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture; dav-3510 corresponds to Ascend 950PR&950DT products |
-  | `SCENARIO_NUM` | 1, 2 | 1: compact placement; 2: increased stride and shifted NZ buffer base |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` (default), `dav-9201` | NPU architecture: dav-3510 corresponds to Ascend 950PR&950DT products, and dav-9201 corresponds to Ascend 960DT products |
+  | `SCENARIO_NUM` | 1, 2 | 1: compact placement; 2: increased stride and shifted Nz buffer base |
 
 - Execution result
 
