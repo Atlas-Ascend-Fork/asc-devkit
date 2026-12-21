@@ -228,15 +228,15 @@ asc_and(dst_mask_reg, src0_mask_reg, src1_mask_reg, mask_reg);
 
 #### 地址迭代寄存器
 
-`addr_reg`用于保存UB访问的地址偏移量。它把原本需要在循环体内反复执行的标量地址计算转化为寄存器化的地址管理，最多支持四维偏移叠加。`AddrReg`通过`asc_update_addr_reg_b*`初始化，偏移量计算公式为：`offset = index0*stride0 + index1*stride1 + ...`。
+`addr_reg`用于保存UB访问的地址偏移量，最多支持四维偏移叠加。[`asc_update_addr_reg`](../../../../../api/SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md)按从内层到外层的顺序接收各层循环的步长，迭代寻址根据各层循环计数计算实际偏移。
 
 ```cpp
 // Allocate address iteration register
 addr_reg a_reg;
-// Use as 2D offset accumulation for b32 elements
+// 外层步长为stride0，内层步长为stride1，实际元素偏移为i * stride0 + j * stride1。
 for (uint16_t i = 0; i < extent1; i++) {
     for (uint16_t j = 0; j < extent2; j++) {
-        a_reg = asc_update_addr_reg_b32(i, stride0, j, stride1);
+        a_reg = asc_update_addr_reg_b32(stride1, stride0);
         asc_loadalign(src_reg, src_addr, a_reg);
     }
 }
@@ -479,13 +479,13 @@ PostUpdate的优势在于：
 
 #### 使用地址寄存器搬运
 
-当循环中存在固定stride或多维索引时，可以使用`addr_reg`管理地址偏移，由硬件自动计算偏移减少标量指令消耗。两层循环示例如下：
+使用`addr_reg`进行两层循环寻址时，先传入内层`j`的步长`stride1`，再传入外层`i`的步长`stride0`，由硬件自动计算偏移减少标量指令消耗。本例的实际元素偏移为`i * stride0 + j * stride1`。
 
 ```cpp
 addr_reg a_reg;
 for (uint16_t i = 0; i < extent1; ++i) {
     for (uint16_t j = 0; j < extent2; ++j) {
-        a_reg = asc_update_addr_reg_b32(i, stride0, j, stride1);
+        a_reg = asc_update_addr_reg_b32(stride1, stride0);
         asc_loadalign(src_reg, src_addr, a_reg);
     }
 }

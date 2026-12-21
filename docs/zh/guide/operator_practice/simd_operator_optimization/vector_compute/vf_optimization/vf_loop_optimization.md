@@ -32,7 +32,7 @@ Ascend 950PR&950DT系列产品对应的架构中，Vector Function（VF）是实
 
     if控制流可使用if constexpr或者for(1)替换。if constexpr在编译时已经完成，无运行时开销，但是需要传入的参数是编译时常量，不能依赖运行时变量；for(1)可以触发编译器的循环优化，在当前硬件条件下，Vector侧执行Loop的性能是远远优于条件分支跳转的。
 
-    [尾块处理示例](#basic_hardware_loop_rules)展示了尾块处理场景，当尾块大小不为0时，hasTail为1，通过for(1)来代替if(hasTail)的判断，提高了Loop的性能。
+    [尾块处理示例](#hardware_loop_capi_tail_process)展示了尾块处理场景，当尾块大小不为0时，hasTail为1，通过for(1)来代替if(hasTail)的判断，提高了Loop的性能。
 
 - 一旦执行，循环计数/边界不允许被更改。
 - 若要利用外层循环的计数作为循环边界，将外层循环计数器移动到另一个寄存器中，然后将其设置为循环边界。
@@ -72,16 +72,21 @@ Ascend 950PR&950DT系列产品对应的架构中，Vector Function（VF）是实
 
 ### C API
 
-保留Hardware Loop编码约束、局部变量传参、不变量外提及地址管理四种手段。以下分别展示循环内不变量外提、尾块判断改为0次或1次循环，以及连续地址访问。NestedLoopC的bound示例取2；输入、输出各预留bound⁴×64个float且起始地址32字节对齐。runtimeStep必须大于0且循环计数不能溢出。CopyTailC的tail范围为0至64，输入仍预留完整64个float；AddressLoopC的stride以float元素为单位，为8的倍数，每行预留至少64个float。结构体字段应在进入VF前复制到局部变量，再作为下面的rows、stride和tail参数传入；不要在VF内反复读取对象成员。
+以下六个用例通过正反例对比，介绍VF循环的优化方法，涵盖嵌套循环的起始值与步长、结构体成员访问、循环不变量外提、尾块处理和地址管理。每个用例先用【Bad】标出可能影响性能的写法，再用【Good】给出推荐写法。
+
+#### 用例1：四层嵌套循环的起始值与步长
 
 ```cpp
-#include "c_api/asc_simd.h"
-template <bool HardwareLoop>
-__simd_vf__ inline void NestedLoopC(
-    __ubuf__ float* src, __ubuf__ float* dst, uint16_t bound, uint16_t runtimeStart, uint16_t runtimeStep)
+// 本例中bound取2，输入和输出各预留bound⁴×64个float，起始地址均按32字节对齐。
+// runtime_step必须大于0，且迭代变量递增时不能溢出。
+// 对比时，反例的runtime_start取0，runtime_step取1。
+
+// 【Bad】外层循环的起始值和步长由运行时参数指定，编译器可能无法确定其取值。
+__simd_vf__ inline void nested_loop_runtime_c(
+    __ubuf__ float* src, __ubuf__ float* dst, uint16_t bound, uint16_t runtime_start, uint16_t runtime_step)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
-    for (uint16_t i = HardwareLoop ? 0 : runtimeStart; i < bound; i += HardwareLoop ? 1 : runtimeStep) {
+    for (uint16_t i = runtime_start; i < bound; i += runtime_step) {
         for (uint16_t j = 0; j < bound; ++j) {
             for (uint16_t k = 0; k < bound; ++k) {
                 for (uint16_t m = 0; m < bound; ++m) {
@@ -95,29 +100,61 @@ __simd_vf__ inline void NestedLoopC(
     }
 }
 
-// 归约有效宽度1～64；srcK至少64且为8的倍数。
-// 源UB覆盖srcM行的完整VL，目的UB至少srcM×8个float。
-struct LastAxisShapeC {
+// 【Good】外层循环从0开始，每次递增1，符合Hardware Loop编码规范。
+__simd_vf__ inline void nested_loop_c(
+    __ubuf__ float* src, __ubuf__ float* dst, uint16_t bound)
+{
+    auto mask = asc_create_mask_b32(PAT_ALL);
+    for (uint16_t i = 0; i < bound; ++i) {
+        for (uint16_t j = 0; j < bound; ++j) {
+            for (uint16_t k = 0; k < bound; ++k) {
+                for (uint16_t m = 0; m < bound; ++m) {
+                    uint32_t offset = (((uint32_t(i) * bound + j) * bound + k) * bound + m) * 64;
+                    vector_float value;
+                    asc_loadalign(value, src + offset);
+                    asc_storealign(dst + offset, value, mask);
+                }
+            }
+        }
+    }
+}
+```
+
+#### 用例2：在进入VF前提取结构体成员
+
+```cpp
+// 归约有效宽度1～64；src_k至少64且为8的倍数。
+// 源UB覆盖src_m行的完整VL，目的UB至少src_m×8个float。
+struct last_axis_shape_c {
     uint16_t k;
 };
-struct SoftMaxTilingC {
-    uint16_t srcM;
-    uint16_t srcK;
+struct soft_max_tiling_c {
+    uint16_t src_m;
+    uint16_t src_k;
 };
-__simd_vf__ inline void ReduceRowsObjectC(
-    __ubuf__ float* src, __ubuf__ float* dst, LastAxisShapeC shape, SoftMaxTilingC tiling)
+
+// 【Bad】将结构体传入VF，循环中反复读取成员，可能影响VF融合。
+__simd_vf__ inline void reduce_rows_object_c(
+    __ubuf__ float* src, __ubuf__ float* dst, last_axis_shape_c shape, soft_max_tiling_c tiling)
 {
-    for (uint16_t i = 0; i < tiling.srcM; ++i) {
+    for (uint16_t i = 0; i < tiling.src_m; ++i) {
         uint32_t remaining = shape.k;
         auto mask = asc_update_mask_b32(remaining);
         vector_float value, result;
-        asc_loadalign(value, src + i * tiling.srcK);
+        asc_loadalign(value, src + uint32_t(i) * tiling.src_k);
         asc_reduce_max(result, value, mask);
-        asc_storealign(dst + i * 8, result, asc_create_mask_b32(PAT_VL1));
+        asc_storealign(dst + uint32_t(i) * 8, result, asc_create_mask_b32(PAT_VL1));
     }
 }
 
-__simd_vf__ inline void ReduceRowsScalarC(
+__aicore__ inline void call_reduce_rows_object_c(
+    __ubuf__ float* src, __ubuf__ float* dst, last_axis_shape_c shape, soft_max_tiling_c tiling)
+{
+    asc_vf_call<reduce_rows_object_c>(src, dst, shape, tiling);
+}
+
+// 【Good】在调用VF前提取成员值，将行数、行步长和归约宽度作为标量传入VF。
+__simd_vf__ inline void reduce_rows_scalar_c(
     __ubuf__ float* src, __ubuf__ float* dst, uint16_t rows, uint16_t stride, uint16_t count)
 {
     for (uint16_t i = 0; i < rows; ++i) {
@@ -130,68 +167,174 @@ __simd_vf__ inline void ReduceRowsScalarC(
     }
 }
 
-template <bool Localize>
-__aicore__ inline void ReduceRowsC(
-    __ubuf__ float* src, __ubuf__ float* dst, LastAxisShapeC shape, SoftMaxTilingC tiling)
+__aicore__ inline void call_reduce_rows_scalar_c(
+    __ubuf__ float* src, __ubuf__ float* dst, last_axis_shape_c shape, soft_max_tiling_c tiling)
 {
-    if constexpr (Localize) {
-        uint16_t rows = tiling.srcM;
-        uint16_t stride = tiling.srcK;
-        uint16_t count = shape.k;
-        asc_vf_call<ReduceRowsScalarC>(src, dst, rows, stride, count);
-    } else {
-        asc_vf_call<ReduceRowsObjectC>(src, dst, shape, tiling);
-    }
+    uint16_t rows = tiling.src_m;
+    uint16_t stride = tiling.src_k;
+    uint16_t count = shape.k;
+    asc_vf_call<reduce_rows_scalar_c>(src, dst, rows, stride, count);
 }
+```
 
-template <bool Hoist>
-__simd_vf__ inline void FillRowsC(__ubuf__ float* dst, float value, uint16_t rows, uint32_t stride)
+#### 用例3：将循环不变量外提
+
+```cpp
+// 【Bad】每写入一行，都要重复广播相同的值。
+__simd_vf__ inline void fill_rows_inside_loop_c(__ubuf__ float* dst, float value, uint16_t rows, uint32_t stride)
 {
     vector_float v;
     auto mask = asc_create_mask_b32(PAT_ALL);
-    if constexpr (Hoist) {
-        asc_duplicate_scalar(v, value);
-    }
     for (uint16_t i = 0; i < rows; ++i) {
-        if constexpr (!Hoist) {
-            asc_duplicate_scalar(v, value);
-        }
+        asc_duplicate_scalar(v, value);
         asc_storealign(dst + i * stride, v, mask);
     }
 }
-template <bool UseLoop>
-__simd_vf__ inline void CopyTailC(__ubuf__ float* src, __ubuf__ float* dst, uint32_t tail)
+
+// 【Good】在循环前广播一次，各行复用同一个向量。
+__simd_vf__ inline void fill_rows_c(__ubuf__ float* dst, float value, uint16_t rows, uint32_t stride)
 {
-    uint16_t hasTail = !!tail;
-    if constexpr (UseLoop) {
-        for (uint16_t i = 0; i < hasTail; ++i) {
-            vector_float v;
-            auto mask = asc_update_mask_b32(tail);
-            asc_loadalign(v, src);
-            asc_storealign(dst, v, mask);
-        }
-    } else {
-        if (hasTail) {
-            vector_float v;
-            auto mask = asc_update_mask_b32(tail);
-            asc_loadalign(v, src);
-            asc_storealign(dst, v, mask);
-        }
+    vector_float v;
+    auto mask = asc_create_mask_b32(PAT_ALL);
+    asc_duplicate_scalar(v, value);
+    for (uint16_t i = 0; i < rows; ++i) {
+        asc_storealign(dst + i * stride, v, mask);
     }
 }
-__simd_vf__ inline void AddressLoopC(__ubuf__ float* src, __ubuf__ float* dst, uint16_t rows, uint32_t stride)
+```
+
+#### 用例4：处理尾块时避免运行时分支<a id="hardware_loop_capi_tail_process"></a>
+
+```cpp
+// tail的取值范围为0～64。加载指令会读取完整向量，输入缓冲区需预留64个float。
+
+// 【Bad】使用运行时if判断是否处理尾块，引入条件分支。
+__simd_vf__ inline void copy_known_tail_if_c(__ubuf__ float* src, __ubuf__ float* dst, uint32_t tail)
 {
+    const uint16_t has_tail = !!tail;
+    vector_float v;
+    if (has_tail) {
+        auto mask = asc_update_mask_b32(tail);
+        asc_loadalign(v, src);
+        asc_storealign(dst, v, mask);
+    }
+}
+
+// 【Good】用has_tail控制循环次数，无尾块时执行0次，有尾块时执行1次。
+__simd_vf__ inline void copy_known_tail_loop_c(__ubuf__ float* src, __ubuf__ float* dst, uint32_t tail)
+{
+    const uint16_t has_tail = !!tail;
+    vector_float v;
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        auto mask = asc_update_mask_b32(tail);
+        asc_loadalign(v, src);
+        asc_storealign(dst, v, mask);
+    }
+}
+```
+
+#### 用例5：按固定步长访问各行
+
+```cpp
+// stride以float元素为单位，须为8的倍数。输入和输出每行均需预留至少64个float。
+
+// 【Bad】在这种固定步长的访问场景下，显式管理地址寄存器可能限制编译器的全局优化。
+__simd_vf__ inline void address_loop_manual_c(__ubuf__ float* src, __ubuf__ float* dst, uint16_t rows, uint32_t stride)
+{
+    vector_float v;
+    auto mask = asc_create_mask_b32(PAT_ALL);
+    addr_reg offset;
+    for (uint16_t i = 0; i < rows; ++i) {
+        // 每轮传入相同的行步长stride，单位为float元素。
+        // 迭代寻址根据循环计数计算偏移，第i轮搬入和搬出的实际偏移均为i * stride。
+        offset = asc_update_addr_reg_b32(stride);
+        asc_loadalign(v, src, offset);
+        asc_storealign(dst, v, offset, mask);
+    }
+}
+
+// 【Good】直接用i * stride表示加载和存储的行偏移量，便于编译器识别寻址模式。
+__simd_vf__ inline void address_loop_c(__ubuf__ float* src, __ubuf__ float* dst, uint16_t rows, uint32_t stride)
+{
+    vector_float v;
     auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < rows; ++i) {
-        vector_float v;
         asc_loadalign(v, src + i * stride);
         asc_storealign(dst + i * stride, v, mask);
     }
 }
-// 【反例】调用NestedLoopC<false>(src, dst, bound, 0, 1)、ReduceRowsC<false>、
-//          FillRowsC<false>、CopyTailC<false>。
-// 【正例】调用NestedLoopC<true>(src, dst, bound, 0, 1)、ReduceRowsC<true>、
-//          FillRowsC<true>、CopyTailC<true>、AddressLoopC。
+```
+
+#### 用例6：根据总元素数处理整块和尾块
+
+```cpp
+// 每个向量容纳64个float，整块和尾块合计不超过65535块。src和dst的起始地址需按32字节对齐。
+// 有尾块时，src从尾块起始位置起需预留64个float，尾块仅写回有效元素。
+
+// 【Bad】在同一个循环中，每轮根据offset判断当前块是整块还是尾块。
+// 循环内的运行时分支可能阻碍编译器生成Hardware Loop。
+__simd_vf__ inline void copy_by_offset_c(__ubuf__ float* src, __ubuf__ float* dst, uint32_t src_k)
+{
+    const uint32_t float_rep_size = 64;
+    const uint32_t block_count = src_k / float_rep_size + (src_k % float_rep_size != 0);
+    vector_float v;
+    vector_bool full_mask = asc_create_mask_b32(PAT_ALL);
+    for (uint16_t i = 0; i < block_count; ++i) {
+        const uint32_t offset = i * float_rep_size;
+        uint32_t remaining = src_k - offset;
+        asc_loadalign(v, src + offset);
+        if (remaining >= float_rep_size) {
+            asc_storealign(dst + offset, v, full_mask);
+        } else {
+            vector_bool tail_mask = asc_update_mask_b32(remaining);
+            asc_storealign(dst + offset, v, tail_mask);
+        }
+    }
+}
+
+// 【Bad】整块复制完成后，使用运行时if判断是否需要复制尾块。
+__simd_vf__ inline void copy_tail_if_c(__ubuf__ float* src, __ubuf__ float* dst, uint32_t src_k)
+{
+    const uint32_t float_rep_size = 64;
+    uint32_t tail_k = src_k % float_rep_size;
+    const uint32_t full_blocks = src_k / float_rep_size;
+    const uint16_t has_tail = !!tail_k;
+    vector_float v;
+    vector_bool full_mask = asc_create_mask_b32(PAT_ALL);
+    for (uint16_t i = 0; i < full_blocks; ++i) {
+        const uint32_t offset = i * float_rep_size;
+        asc_loadalign(v, src + offset);
+        asc_storealign(dst + offset, v, full_mask);
+    }
+    const uint32_t tail_offset = src_k - tail_k;
+    if (has_tail) {
+        vector_bool mask = asc_update_mask_b32(tail_k);
+        asc_loadalign(v, src + tail_offset);
+        asc_storealign(dst + tail_offset, v, mask);
+    }
+}
+
+// 【Good】整块单独循环处理，用has_tail控制尾块循环次数。src_k能被64整除时执行0次，否则执行1次。
+__simd_vf__ inline void copy_tail_loop_c(__ubuf__ float* src, __ubuf__ float* dst, uint32_t src_k)
+{
+    const uint32_t float_rep_size = 64;
+    uint32_t tail_k = src_k % float_rep_size;
+    const uint32_t full_blocks = src_k / float_rep_size;
+    const uint16_t has_tail = !!tail_k;
+    vector_float v;
+    vector_bool full_mask = asc_create_mask_b32(PAT_ALL);
+    for (uint16_t i = 0; i < full_blocks; ++i) {
+        const uint32_t offset = i * float_rep_size;
+        asc_loadalign(v, src + offset);
+        asc_storealign(dst + offset, v, full_mask);
+    }
+    const uint32_t tail_offset = src_k - tail_k;
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        vector_bool mask = asc_update_mask_b32(tail_k);
+        asc_loadalign(v, src + tail_offset);
+        asc_storealign(dst + tail_offset, v, mask);
+    }
+}
 ```
 
 <!-- end id50 -->
