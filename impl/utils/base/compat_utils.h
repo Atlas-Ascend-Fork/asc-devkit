@@ -46,13 +46,15 @@ constexpr uint64_t COMPATIBLE_L1_SLOT_SIZE = 0;
 constexpr uint64_t COMPATIBLE_METADATA_HEADTAIL_REGION_OFFSET = 0;
 constexpr uint32_t COMPATIBLE_METADATA_HEADTAIL_SLOT_SIZE = 0;
 constexpr uint64_t COMPATIBLE_METADATA_QUEUE_REGION_OFFSET = 0;
-constexpr uint32_t COMPATIBLE_METADATA_QUEUE_DEPTH = 0;
+constexpr uint32_t COMPATIBLE_METADATA_QUEUE_DEPTH = 64;
 constexpr uint32_t COMPATIBLE_METADATA_MSG_STRUCT_SIZE = 0;
 constexpr uint64_t COMPATIBLE_SYNC_COUNTER_REGION_OFFSET = 0;
 constexpr uint64_t COMPATIBLE_SYNC_MODE4_COUNTER_REGION_OFFSET = 0;
 constexpr uint32_t COMPATIBLE_SYNC_SLOT_SIZE = 0;
 // Keep this placeholder nonzero for compatibility code that uses it as a divisor.
 constexpr uint32_t COMPATIBLE_MAX_PHY_CORE_NUM = 1;
+constexpr uint64_t COMPATIBLE_FIXPIPE_ODD_REGION_OFFSET = 0;
+constexpr uint32_t COMPATIBLE_FIXPIPE_ODD_SLOT_SIZE = 0;
 } // namespace AscendC
 
 inline __gm__ uint8_t* g_sysCV11CompatCV12WorkSpace = nullptr;

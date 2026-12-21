@@ -31,16 +31,42 @@ public:
     MSG_POS KfcMsg* msgRcvHead;
     uint8_t msgRcvPos;
     uint8_t subBlockID; // 为AIC核上的subBlockID;
-
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201) && defined(ASCEND_OP_COMPATIBILITY_MODE) && \
+    ASCEND_OP_COMPATIBILITY_MODE == 1
+    KfcConsumerRole consumerRole;
+    uint32_t consumedCnt;
+    MSG_POS volatile uint32_t* slaveConsumed;
+#endif
 public:
     __aicore__ inline void Init(GM_ADDR workspace, int i)
     {
         this->msgRcvHead = (MSG_POS KfcMsg*)GetMsgHead(i);
         this->msgRcvPos = 0;
         this->subBlockID = i;
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201) && defined(ASCEND_OP_COMPATIBILITY_MODE) && \
+    ASCEND_OP_COMPATIBILITY_MODE == 1
+        this->consumerRole = GetKfcConsumerRole();
+        this->consumedCnt = 0;
+        this->slaveConsumed = reinterpret_cast<MSG_POS volatile uint32_t*>(GetSlaveConsumedAddr(i));
+#endif
     }
 
-    __aicore__ inline void FreeMessage(MSG_POS KfcMsg* msg) { *(reinterpret_cast<MSG_POS uint64_t*>(msg)) = 0; }
+    __aicore__ inline void FreeMessage(MSG_POS KfcMsg* msg)
+    {
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201) && defined(ASCEND_OP_COMPATIBILITY_MODE) && \
+    ASCEND_OP_COMPATIBILITY_MODE == 1
+        if (consumerRole == KfcConsumerRole::SLAVE) {
+            *(this->slaveConsumed) = ++consumedCnt;
+            return;
+        }
+        if (consumerRole == KfcConsumerRole::MASTER) {
+            while (*(this->slaveConsumed) <= consumedCnt) {
+            }
+        }
+        consumedCnt++;
+#endif
+        *(reinterpret_cast<MSG_POS uint64_t*>(msg)) = 0;
+    }
 
     __aicore__ inline MSG_POS KfcMsg* RcvMessage(uint32_t& msgHead)
     {

@@ -245,6 +245,18 @@ __aicore__ inline void FixpipeL0cToL1(
     bool nz2dnEn = false;
     GetFixpipeLoopOffset<DstT, config>(intriParams, fixpipeTiling, nIterIndex, srcOffset, dstOffset, nz2ndEn, nz2dnEn);
     // LOC -> L1 only n direction need fixpipeTiling, m no need fixpipeTiling
+    if (IsCompatibleTo3510()) {
+        if (static_cast<UnitFlagMode>(intriParams.unitFlag) == UnitFlagMode::ENABLE_KEEP ||
+            static_cast<UnitFlagMode>(intriParams.unitFlag) == UnitFlagMode::ENABLE_UPDATE) {
+            set_flag(PIPE_M, PIPE_FIX, EVENT_ID5);
+            wait_flag(PIPE_M, PIPE_FIX, EVENT_ID5);
+        }
+        return copy_matrix_cc_to_cbuf(
+            (__cbuf__ DstT*)(dst + dstOffset), (__cc__ SrcT*)(src + srcOffset), calNSize, intriParams.mSize,
+            intriParams.dstStride, intriParams.srcStride, 0, 0, 0, static_cast<uint64_t>(intriParams.quantPre),
+            static_cast<uint8_t>(intriParams.reluEn), false, nz2ndEn, static_cast<uint64_t>(QuantMode_post::NoConv), 0,
+            false, false, 0, false, false, false, false, false, nz2dnEn);
+    }
     return copy_matrix_cc_to_cbuf(
         (__cbuf__ DstT*)(dst + dstOffset), (__cc__ SrcT*)(src + srcOffset), calNSize, intriParams.mSize,
         intriParams.dstStride, intriParams.srcStride, 0, 0, intriParams.unitFlag,
@@ -301,11 +313,16 @@ __aicore__ inline void FixpipeL0cToUB(
     // LOC -> UB only n direction need fixpipeTiling, m no need fixpipeTiling
     if (IsCompatibleTo3510()) {
         bool blockId = get_block_idx() % 2 == 1;
+        if (static_cast<UnitFlagMode>(intriParams.unitFlag) == UnitFlagMode::ENABLE_KEEP ||
+            static_cast<UnitFlagMode>(intriParams.unitFlag) == UnitFlagMode::ENABLE_UPDATE) {
+            set_flag(PIPE_M, PIPE_FIX, EVENT_ID5);
+            wait_flag(PIPE_M, PIPE_FIX, EVENT_ID5);
+        }
         if (intriParams.dualDstCtl == 1) {
             srcOffset += blockId ? BLOCK_CUBE * intriParams.mSize / 2 : 0;
             return copy_matrix_cc_to_ub(
                 (__ubuf__ DstT*)(dst + dstOffset), (__cc__ SrcT*)(src + srcOffset), calNSize, intriParams.mSize / 2,
-                intriParams.dstStride, intriParams.srcStride, 0, 0, 0, 0, intriParams.unitFlag,
+                intriParams.dstStride, intriParams.srcStride, 0, 0, 0, 0, 0,
                 static_cast<uint64_t>(intriParams.quantPre), static_cast<uint8_t>(intriParams.reluEn), false, nz2ndEn,
                 static_cast<uint64_t>(QuantMode_post::NoConv), 0, false, false, 0, false, false, false, false, false,
                 nz2dnEn);
@@ -313,7 +330,7 @@ __aicore__ inline void FixpipeL0cToUB(
             srcOffset += blockId ? calNSize / 2 * intriParams.srcStride : 0;
             return copy_matrix_cc_to_ub(
                 (__ubuf__ DstT*)(dst + dstOffset), (__cc__ SrcT*)(src + srcOffset), calNSize / 2, intriParams.mSize,
-                intriParams.dstStride, intriParams.srcStride, 0, 0, 0, 0, intriParams.unitFlag,
+                intriParams.dstStride, intriParams.srcStride, 0, 0, 0, 0, 0,
                 static_cast<uint64_t>(intriParams.quantPre), static_cast<uint8_t>(intriParams.reluEn), false, nz2ndEn,
                 static_cast<uint64_t>(QuantMode_post::NoConv), 0, false, false, 0, false, false, false, false, false,
                 nz2dnEn);
@@ -322,10 +339,9 @@ __aicore__ inline void FixpipeL0cToUB(
                 return copy_matrix_cc_to_ub(
                     (__ubuf__ DstT*)(dst + dstOffset), (__cc__ SrcT*)(src + srcOffset), calNSize, intriParams.mSize,
                     intriParams.dstStride, intriParams.srcStride, intriParams.dualDstCtl, intriParams.subBlockId, 0, 0,
-                    intriParams.unitFlag, static_cast<uint64_t>(intriParams.quantPre),
-                    static_cast<uint8_t>(intriParams.reluEn), false, nz2ndEn,
-                    static_cast<uint64_t>(QuantMode_post::NoConv), 0, false, false, 0, false, false, false, false,
-                    false, nz2dnEn);
+                    0, static_cast<uint64_t>(intriParams.quantPre), static_cast<uint8_t>(intriParams.reluEn), false,
+                    nz2ndEn, static_cast<uint64_t>(QuantMode_post::NoConv), 0, false, false, 0, false, false, false,
+                    false, false, nz2dnEn);
             }
             return;
         }
@@ -391,6 +407,28 @@ __aicore__ inline void FixpipeL0cToOut(
         AscendCUtils::CheckGmMemOverflow((__gm__ DstT*)(dst + dstOffset), isSrc, gmLen);
     }
     // LOC -> GM only n direction need fixpipeTiling, m no need fixpipeTiling
+    if (IsCompatibleTo3510()) {
+        if (static_cast<UnitFlagMode>(intriParams.unitFlag) == UnitFlagMode::ENABLE_KEEP ||
+            static_cast<UnitFlagMode>(intriParams.unitFlag) == UnitFlagMode::ENABLE_UPDATE) {
+            set_flag(PIPE_M, PIPE_FIX, EVENT_ID5);
+            wait_flag(PIPE_M, PIPE_FIX, EVENT_ID5);
+        }
+        if (get_block_idx() % 2 == 0) {
+            return copy_matrix_cc_to_gm(
+                (__gm__ DstT*)(dst + dstOffset), (__cc__ SrcT*)(src + srcOffset), 0, calNSize, intriParams.mSize,
+                intriParams.dstStride, intriParams.srcStride, cacheMode, 0, 0, 0,
+                static_cast<uint64_t>(intriParams.quantPre), static_cast<uint8_t>(intriParams.reluEn),
+                intriParams.isChannelSplit, nz2ndEn, static_cast<uint64_t>(QuantMode_post::NoConv), 0, false, false, 0,
+                false, false, false, false, false, nz2dnEn);
+        } else {
+            __gm__ uint32_t* dstPtr =
+                (__gm__ uint32_t*)(g_sysCV11CompatCV12WorkSpace + COMPATIBLE_FIXPIPE_ODD_REGION_OFFSET +
+                                   get_only_coreid() * COMPATIBLE_FIXPIPE_ODD_SLOT_SIZE);
+            return copy_matrix_cc_to_gm(
+                (__gm__ DstT*)dstPtr, (__cc__ SrcT*)(src + srcOffset), 0, 16, 1, 0, 0, cacheMode, 0, 0, 0, 0, 0, 0, 0,
+                0, 0, false, false, 0, false, false, false, false, false, 0);
+        }
+    }
     return copy_matrix_cc_to_gm(
         (__gm__ DstT*)(dst + dstOffset), (__cc__ SrcT*)(src + srcOffset), 0, calNSize, intriParams.mSize,
         intriParams.dstStride, intriParams.srcStride, cacheMode, 0, 0, intriParams.unitFlag,

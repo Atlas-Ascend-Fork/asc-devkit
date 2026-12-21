@@ -398,3 +398,23 @@ target_link_libraries(ascendc_ut_basic_api_kfc_comm_9201 PRIVATE
     -Wl,--no-as-needed error_manager mmpa c_sec -Wl,--as-needed
 )
 run_llt_test(TARGET ascendc_ut_basic_api_kfc_comm_9201 TASK_NUM 1)
+
+# Test the dav_9201 KFC compatible-mode (ASCEND_OP_COMPATIBILITY_MODE=1) code paths
+# in a second isolated executable: the macro changes struct layouts (MIX_NUM,
+# SsbufWorkspaceDesc::slaveConsumed) and must not leak into other targets.
+add_executable(ascendc_ut_basic_api_kfc_compat_9201
+    ascendc_case_kfc_comm/KfcCompat9201Test.cpp
+    ${ASCENDC_TEST_COMMON_SRC_FILES}
+)
+target_compile_definitions(ascendc_ut_basic_api_kfc_compat_9201 PRIVATE
+    UT_TEST ASCENDC_OOM=1 ASCENDC_DUMP=0
+    __NPU_ARCH__=9201 __DAV_920R1__ __DAV_CUBE__
+    ASCEND_OP_COMPATIBILITY_MODE=1
+)
+target_include_directories(ascendc_ut_basic_api_kfc_compat_9201 PRIVATE ${ASCENDC_TEST_HEADER_FILES})
+target_compile_options(ascendc_ut_basic_api_kfc_compat_9201 PRIVATE -fno-access-control -UASCENDC_DEBUG)
+target_link_libraries(ascendc_ut_basic_api_kfc_compat_9201 PRIVATE
+    intf_llt_pub_basic kernel_tiling tikicpulib::ascend950pr_9599
+    -Wl,--no-as-needed error_manager mmpa c_sec -Wl,--as-needed
+)
+run_llt_test(TARGET ascendc_ut_basic_api_kfc_compat_9201 TASK_NUM 1)

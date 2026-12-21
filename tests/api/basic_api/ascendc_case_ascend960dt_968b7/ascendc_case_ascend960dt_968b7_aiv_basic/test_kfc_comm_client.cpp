@@ -58,3 +58,41 @@ TEST_P(TestKfcClientSuite, TestKfcClientConstruct)
     uint16_t instID = 0x1234;
     uint32_t KfcMsgFlag = KfcMsgMakeFlag(funID, instID);
 }
+
+namespace {
+uint32_t g_setIntraBlockCnt = 0;
+uint64_t g_lastIntraFlagId = 0;
+
+void StubSetIntraBlock(pipe_t pipe, uint64_t flagId)
+{
+    (void)pipe;
+    g_setIntraBlockCnt++;
+    g_lastIntraFlagId = flagId;
+}
+} // namespace
+
+// Cover the hard-poll path of KfcCommClient::PostMessage (enableHardPoll == 1):
+// it must notify the AIC server through CrossCoreSetFlag with the intra mode-4
+// KFC_SYNC_ID flag instead of the legacy set_intra_block(PIPE_S, 15) call.
+TEST_P(TestKfcClientSuite, HardPollPostMessageRaisesIntraSyncFlag)
+{
+    auto param = GetParam();
+    MOCKER_CPP(GetBlockIdxImpl).stubs().will(returnValue(param.blockIdx));
+    g_setIntraBlockCnt = 0;
+    g_lastIntraFlagId = 0;
+    MOCKER_CPP(set_intra_block, void (*)(pipe_t, uint64_t)).stubs().will(invoke(StubSetIntraBlock));
+    int32_t gCoreTypeTemp = g_coreType;
+    AscendC::SetGCoreType(2);
+    {
+        KfcCommClient kfcAIV(workspace, param.blockIdx, 1, 0);
+        KfcMsg msg;
+        msg.head = KfcMsgMakeFlag(KFC_Enum::MMFUN_INIT, 0);
+        kfcAIV.PostMessage<false>(&msg);
+    }
+    AscendC::SetGCoreType(gCoreTypeTemp);
+    // the explicit PostMessage and the destructor's SERVICE_QUIT message both
+    // pass through the hard-poll notify
+    EXPECT_EQ(g_setIntraBlockCnt, 2U);
+    EXPECT_EQ(g_lastIntraFlagId, static_cast<uint64_t>(KFC_SYNC_ID));
+    GlobalMockObject::verify();
+}

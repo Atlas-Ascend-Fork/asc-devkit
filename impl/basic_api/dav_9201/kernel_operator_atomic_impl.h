@@ -17,6 +17,8 @@
 #ifndef ASCENDC_MODULE_OPERATOR_ATOMIC_IMPL_H
 #define ASCENDC_MODULE_OPERATOR_ATOMIC_IMPL_H
 
+#include "../kernel_utils.h"
+
 namespace AscendC {
 // atomic_add
 template <typename T>
@@ -25,6 +27,17 @@ __aicore__ inline T AtomicAddImpl(__gm__ T* address, T value)
     static_assert(
         SupportType<T, uint32_t, int32_t, uint64_t, int64_t, float>(),
         "AtomicAdd only support uint32_t/int32_t/uint64_t/int64_t/float data type on current device!");
+    if (IsCompatibleTo3510()) {
+        if ASCEND_IS_AIC {
+            if (get_block_idx() % 2 == 0) {
+                return atomicAdd(address, value);
+            } else {
+                return 0;
+            }
+        } else {
+            return atomicAdd(address, value);
+        }
+    }
     return atomicAdd(address, value);
 }
 

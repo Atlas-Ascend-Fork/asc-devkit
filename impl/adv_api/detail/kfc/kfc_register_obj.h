@@ -42,6 +42,9 @@ __aicore__ inline void ClearWorkspace(__gm__ uint8_t* workspace)
         ClearSSbufImpl();
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
         CrossCoreSetFlag<KFC_INTRA_MODE, PIPE_S>(KFC_SYNC_ID);
+#if defined(ASCEND_OP_COMPATIBILITY_MODE) && ASCEND_OP_COMPATIBILITY_MODE == 1
+        CrossCoreSetFlag<KFC_INTRA_MODE, PIPE_S>(KFC_SYNC_ID + 16);
+#endif
 #else
         CrossCoreSetFlag<KFC_INTRA_MODE, PIPE_S>(KFC_SYNC_ID);
         CrossCoreSetFlag<KFC_INTRA_MODE, PIPE_S>(KFC_SYNC_ID + 16);

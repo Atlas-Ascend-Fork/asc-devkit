@@ -22,6 +22,7 @@
 #define __KERNEL_KFC_COMM_CLIENT_H__
 
 #include "kfc_comm.h"
+#include "../../../../include/basic_api/kernel_operator_block_sync_intf.h"
 #include "../../../../include/basic_api/kernel_tpipe.h"
 #if !defined(__ASCENDC_INCLUDE_INTERNAL_HEADERS__)
 #define __ASCENDC_INCLUDE_INTERNAL_HEADERS__
@@ -56,7 +57,7 @@ public:
     __aicore__ inline void PostMessage(MSG_POS KfcMsg* msg)
     {
         if (enableHardPoll == 1) {
-            set_intra_block(PIPE_S, 15);
+            CrossCoreSetFlag<KFC_INTRA_MODE, PIPE_S>(KFC_SYNC_ID);
         }
     }
 

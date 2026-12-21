@@ -739,7 +739,7 @@ __aicore__ inline void NotifyEventCompatibleMode4Impl(uint16_t flagId)
             }
 
             // notify opposite cube core
-            uint8_t oppositeBlockId = get_block_idx() % 2 == 0 ? get_block_idx() + 1 : get_block_idx() - 1;
+            uint16_t oppositeBlockId = get_block_idx() % 2 == 0 ? get_block_idx() + 1 : get_block_idx() - 1;
             uint8_t oppositeWriteCoreId = ld_dev(
                 g_sysCV11CompatCV12WorkSpace + COMPATIBLE_COREID_MAP_REGION_OFFSET +
                     COMPATIBLE_COREID_MAP_SLOT_SIZE * streamId + oppositeBlockId * sizeof(CompatibleCoreIdInfo),
@@ -765,7 +765,7 @@ __aicore__ inline void NotifyEventCompatibleMode4Impl(uint16_t flagId)
                 }
 
                 // notify opposite vec core
-                uint8_t oppositeBlockId = get_block_idx() % 2 == 0 ? get_block_idx() + 1 : get_block_idx() - 1;
+                uint16_t oppositeBlockId = get_block_idx() % 2 == 0 ? get_block_idx() + 1 : get_block_idx() - 1;
                 uint8_t oppositeWriteCoreId = ld_dev(
                     g_sysCV11CompatCV12WorkSpace + COMPATIBLE_COREID_MAP_REGION_OFFSET +
                         COMPATIBLE_COREID_MAP_SLOT_SIZE * streamId + oppositeBlockId * sizeof(CompatibleCoreIdInfo) +
@@ -799,7 +799,7 @@ __aicore__ inline void NotifyEventCompatibleMode2Impl(uint16_t flagId)
             }
 
             // write two cube core sync counter
-            uint8_t oppositeBlockId = get_block_idx() % 2 == 0 ? get_block_idx() + 1 : get_block_idx() - 1;
+            uint16_t oppositeBlockId = get_block_idx() % 2 == 0 ? get_block_idx() + 1 : get_block_idx() - 1;
             uint8_t oppositeWriteCoreId = ld_dev(
                 g_sysCV11CompatCV12WorkSpace + COMPATIBLE_COREID_MAP_REGION_OFFSET +
                     COMPATIBLE_COREID_MAP_SLOT_SIZE * streamId + oppositeBlockId * sizeof(CompatibleCoreIdInfo),
@@ -824,7 +824,7 @@ __aicore__ inline void NotifyEventCompatibleMode2Impl(uint16_t flagId)
             }
 
             // write two vec core sync counter
-            uint8_t oppositeBlockId = get_block_idx() % 2 == 0 ? get_block_idx() + 1 : get_block_idx() - 1;
+            uint16_t oppositeBlockId = get_block_idx() % 2 == 0 ? get_block_idx() + 1 : get_block_idx() - 1;
             uint8_t oppositeWriteCoreId = ld_dev(
                 g_sysCV11CompatCV12WorkSpace + COMPATIBLE_COREID_MAP_REGION_OFFSET +
                     COMPATIBLE_COREID_MAP_SLOT_SIZE * streamId + oppositeBlockId * sizeof(CompatibleCoreIdInfo) +
@@ -858,7 +858,7 @@ __aicore__ inline void NotifyEventCompatibleMode1Impl(uint16_t flagId)
             }
 
             // write opposite vector sync counter
-            uint8_t oppositeBlockId = get_block_idx() % 2 == 0 ? get_block_idx() + 1 : get_block_idx() - 1;
+            uint16_t oppositeBlockId = get_block_idx() % 2 == 0 ? get_block_idx() + 1 : get_block_idx() - 1;
             uint8_t oppositeWriteCoreId = ld_dev(
                 g_sysCV11CompatCV12WorkSpace + COMPATIBLE_COREID_MAP_REGION_OFFSET +
                     COMPATIBLE_COREID_MAP_SLOT_SIZE * streamId + oppositeBlockId * sizeof(CompatibleCoreIdInfo) +

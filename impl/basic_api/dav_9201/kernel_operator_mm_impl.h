@@ -548,10 +548,24 @@ __aicore__ constexpr bool IsMmadMxType()
         Tuple<float, bfloat16_t, fp4x2_e2m1_t>>();
 }
 
+__aicore__ inline uint8_t GetCompatibleUnitFlag(const uint8_t unitFlag)
+{
+    if (static_cast<UnitFlagMode>(unitFlag) == UnitFlagMode::ENABLE_KEEP ||
+        static_cast<UnitFlagMode>(unitFlag) == UnitFlagMode::ENABLE_UPDATE) {
+        set_flag(PIPE_FIX, PIPE_M, event_t::EVENT_ID5);
+        wait_flag(PIPE_FIX, PIPE_M, event_t::EVENT_ID5);
+    }
+    return 0;
+}
+
 template <typename DstT, typename Src0T, typename Src1T>
-__aicore__ inline void MmadCal(__cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, const MmadParams& mmadParams)
+__aicore__ inline void MmadCal(__cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, const MmadParams& mmadParamsIn)
 {
     if ASCEND_IS_AIC {
+        MmadParams mmadParams = mmadParamsIn;
+        if (IsCompatibleTo3510()) {
+            mmadParams.unitFlag = GetCompatibleUnitFlag(mmadParamsIn.unitFlag);
+        }
         bool cmatrixInitVal = mmadParams.cmatrixInitVal && (!mmadParams.isBias);
         constexpr bool isMx = IsMmadMxType<DstT, Src0T, Src1T>();
         if constexpr (isMx) {
@@ -587,9 +601,13 @@ __aicore__ inline void MmadCal(__cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b,
 
 template <typename DstT, typename Src0T, typename Src1T>
 __aicore__ inline void MmadCal(
-    __cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, uint64_t bias, const MmadParams& mmadParams, bool cmatrixSource)
+    __cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, uint64_t bias, const MmadParams& mmadParamsIn, bool cmatrixSource)
 {
     if ASCEND_IS_AIC {
+        MmadParams mmadParams = mmadParamsIn;
+        if (IsCompatibleTo3510()) {
+            mmadParams.unitFlag = GetCompatibleUnitFlag(mmadParamsIn.unitFlag);
+        }
         bool cmatrixInitVal = mmadParams.cmatrixInitVal && (!mmadParams.isBias);
         constexpr bool isMx = IsMmadMxType<DstT, Src0T, Src1T>();
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
@@ -638,9 +656,13 @@ __aicore__ inline void MmadCal(
 }
 
 template <typename DstT, typename Src0T, typename Src1T>
-__aicore__ inline void MmadCal(__cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, const MmadBitModeParams& mmadParams)
+__aicore__ inline void MmadCal(__cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, const MmadBitModeParams& mmadParamsIn)
 {
     if ASCEND_IS_AIC {
+        MmadBitModeParams mmadParams = mmadParamsIn;
+        if (IsCompatibleTo3510()) {
+            mmadParams.SetUnitFlag(GetCompatibleUnitFlag(mmadParamsIn.GetUnitFlag()));
+        }
         constexpr bool isMx = IsMmadMxType<DstT, Src0T, Src1T>();
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
         if constexpr (isMx) {
@@ -699,9 +721,13 @@ __aicore__ inline void MmadCal(__cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b,
 
 template <typename DstT, typename Src0T, typename Src1T>
 __aicore__ inline void MmadCal(
-    __cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, uint64_t bias, MmadBitModeParams& mmadParams)
+    __cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, uint64_t bias, MmadBitModeParams& mmadParamsIn)
 {
     if ASCEND_IS_AIC {
+        MmadBitModeParams mmadParams = mmadParamsIn;
+        if (IsCompatibleTo3510()) {
+            mmadParams.SetUnitFlag(GetCompatibleUnitFlag(mmadParamsIn.GetUnitFlag()));
+        }
         mmadParams.SetCmatrixInitVal(false);
         constexpr bool isMx = IsMmadMxType<DstT, Src0T, Src1T>();
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
@@ -764,9 +790,13 @@ __aicore__ constexpr bool IsMmadMxCalType()
 }
 
 template <typename DstT, typename Src0T, typename Src1T>
-__aicore__ inline void MmadMxCal(__cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, const MmadParams& mmadParams)
+__aicore__ inline void MmadMxCal(__cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, const MmadParams& mmadParamsIn)
 {
     if ASCEND_IS_AIC {
+        MmadParams mmadParams = mmadParamsIn;
+        if (IsCompatibleTo3510()) {
+            mmadParams.unitFlag = GetCompatibleUnitFlag(mmadParamsIn.unitFlag);
+        }
         bool cmatrixInitVal = mmadParams.cmatrixInitVal && (!mmadParams.isBias);
         constexpr bool isMx = IsMmadMxCalType<DstT, Src0T, Src1T>();
         static_assert(isMx, "MmadMx not support data type on current device!");
@@ -781,9 +811,13 @@ __aicore__ inline void MmadMxCal(__cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* 
 
 template <typename DstT, typename Src0T, typename Src1T>
 __aicore__ inline void MmadMxCal(
-    __cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, uint64_t bias, const MmadParams& mmadParams, bool cmatrixSource)
+    __cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, uint64_t bias, const MmadParams& mmadParamsIn, bool cmatrixSource)
 {
     if ASCEND_IS_AIC {
+        MmadParams mmadParams = mmadParamsIn;
+        if (IsCompatibleTo3510()) {
+            mmadParams.unitFlag = GetCompatibleUnitFlag(mmadParamsIn.unitFlag);
+        }
         constexpr bool isMx = IsMmadMxCalType<DstT, Src0T, Src1T>();
         static_assert(isMx, "MmadMx not support data type on current device!");
         bool cmatrixInitVal = mmadParams.cmatrixInitVal && (!mmadParams.isBias);
@@ -803,9 +837,13 @@ __aicore__ inline void MmadMxCal(
 }
 
 template <typename DstT, typename Src0T, typename Src1T>
-__aicore__ inline void MmadMxCal(__cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, MmadBitModeParams& mmadParams)
+__aicore__ inline void MmadMxCal(__cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, MmadBitModeParams& mmadParamsIn)
 {
     if ASCEND_IS_AIC {
+        MmadBitModeParams mmadParams = mmadParamsIn;
+        if (IsCompatibleTo3510()) {
+            mmadParams.SetUnitFlag(GetCompatibleUnitFlag(mmadParamsIn.GetUnitFlag()));
+        }
         constexpr bool isMx = IsMmadMxCalType<DstT, Src0T, Src1T>();
         static_assert(isMx, "MmadMx not support data type on current device!");
         constexpr uint32_t MX_BUFFER_SCALE = 8; // mx buffer size is 8KB
@@ -820,9 +858,13 @@ __aicore__ inline void MmadMxCal(__cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* 
 
 template <typename DstT, typename Src0T, typename Src1T>
 __aicore__ inline void MmadMxCal(
-    __cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, uint64_t bias, MmadBitModeParams& mmadParams)
+    __cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b, uint64_t bias, MmadBitModeParams& mmadParamsIn)
 {
     if ASCEND_IS_AIC {
+        MmadBitModeParams mmadParams = mmadParamsIn;
+        if (IsCompatibleTo3510()) {
+            mmadParams.SetUnitFlag(GetCompatibleUnitFlag(mmadParamsIn.GetUnitFlag()));
+        }
         constexpr bool isMx = IsMmadMxCalType<DstT, Src0T, Src1T>();
         static_assert(isMx, "MmadMx not support data type on current device!");
         mmadParams.SetCmatrixInitVal(false);

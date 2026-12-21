@@ -112,6 +112,8 @@ constexpr int32_t MM_LAYOUT_MODE_BIT = 51;
 constexpr int32_t LEAKY_RELU_MODE_BIT = 50;
 constexpr int32_t CAST_MODE_BIT = 59;
 
+enum class UnitFlagMode : uint8_t { DISABLE = 0, ENABLE_KEEP = 2, ENABLE_UPDATE = 3 };
+
 } // namespace AscendC
 
 #if defined(ASCENDC_CPU_DEBUG)

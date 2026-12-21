@@ -313,10 +313,14 @@ __aicore__ inline void CopyUbufToCbufCompatibleImpl(
     ASCENDC_ASSERT((dst != nullptr), { KERNEL_LOG(KERNEL_ERROR, "dst ptr can not be nullptr"); });
     ASCENDC_ASSERT((src != nullptr), { KERNEL_LOG(KERNEL_ERROR, "Source pointer must not be null."); });
 
+    // atomic setting
+    int64_t ctrlValue = get_ctrl();
+    set_atomic_none();
+
     // core id info
-    uint8_t blockIdx = get_block_idx();
+    uint16_t blockIdx = get_block_idx();
     uint8_t streamId = get_acsqid();
-    uint8_t oppositeBlockId = blockIdx % 2 == 0 ? blockIdx + 1 : blockIdx - 1;
+    uint16_t oppositeBlockId = blockIdx % 2 == 0 ? blockIdx + 1 : blockIdx - 1;
     uint8_t oppositeOnlyCoreId = ld_dev(
         g_sysCV11CompatCV12WorkSpace + COMPATIBLE_COREID_MAP_REGION_OFFSET +
             COMPATIBLE_COREID_MAP_SLOT_SIZE * streamId + oppositeBlockId * sizeof(CompatibleCoreIdInfo),
@@ -364,6 +368,9 @@ __aicore__ inline void CopyUbufToCbufCompatibleImpl(
     dsb((mem_dsb_t)AscendC::MemDsbT::DDR);
     st_dev((tail + 1) % COMPATIBLE_METADATA_QUEUE_DEPTH, tailSlot, 0);
     dsb((mem_dsb_t)AscendC::MemDsbT::DDR);
+
+    // roll back atomic setting
+    set_ctrl(ctrlValue);
 }
 
 // only support VecCore   PIPE_MTE3

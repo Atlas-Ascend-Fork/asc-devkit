@@ -81,7 +81,11 @@ enum class CUBE_WAIT_INTRA_Enum : uint16_t {
 #ifdef __MIX_CORE_AIC_RATION__
 constexpr int32_t MIX_NUM = __MIX_CORE_AIC_RATION__;
 #elif defined(__DAV_310R6__) || (defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201 || __NPU_ARCH__ == 9202))
+#if (__NPU_ARCH__ == 9201) && defined(ASCEND_OP_COMPATIBILITY_MODE) && ASCEND_OP_COMPATIBILITY_MODE == 1
+constexpr int32_t MIX_NUM = 2;
+#else
 constexpr int32_t MIX_NUM = 1; // solomon 1:1
+#endif
 #else
 constexpr int32_t MIX_NUM = 2; // david 1:2
 #endif
@@ -200,7 +204,35 @@ struct SsbufWorkspaceDesc {
     KfcMsg kfcMsg[MIX_NUM * BIDIRECTION_NUM * MAX_MSG_COUNT_Arch3510];
     MsgMatmulL1Addr matmulL1AddrMsg[MIX_NUM * MAX_MSG_COUNT_Arch3510];
     TilingInfo tilingInfo[MIX_NUM];
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201) && defined(ASCEND_OP_COMPATIBILITY_MODE) && \
+    ASCEND_OP_COMPATIBILITY_MODE == 1
+    uint32_t slaveConsumed[MIX_NUM];
+#endif
 };
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201) && defined(ASCEND_OP_COMPATIBILITY_MODE) && \
+    ASCEND_OP_COMPATIBILITY_MODE == 1
+enum class KfcConsumerRole : uint8_t {
+    SINGLE = 0, // 非兼容模式, 单消费者, 保持原行为
+    MASTER,
+    SLAVE
+};
+
+__aicore__ inline KfcConsumerRole GetKfcConsumerRole()
+{
+    return ((get_block_idx() & 1U) == 1U) ? KfcConsumerRole::SLAVE : KfcConsumerRole::MASTER;
+}
+
+__aicore__ inline MEM_ADDR GetSlaveConsumedAddr(int subblockID)
+{
+#if ASCENDC_CPU_DEBUG
+    auto ptr = reinterpret_cast<__ssbuf__ struct SsbufWorkspaceDesc*>(ConstDefiner::Instance().cpuSSbuf);
+#else
+    auto ptr = reinterpret_cast<__ssbuf__ struct SsbufWorkspaceDesc*>(0);
+#endif
+    return reinterpret_cast<MEM_ADDR>(&ptr->slaveConsumed[subblockID]);
+}
+#endif
 
 __aicore__ inline MEM_ADDR GetTilingAddr(int subblockID)
 {
@@ -259,6 +291,14 @@ __aicore__ inline void ClearSSbufImpl()
     }
     *(ptr + kfcSSbufSize + l1MsgSize) = 0;
     *(ptr + kfcSSbufSize + l1MsgSize + tilingSize) = 0;
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201) && defined(ASCEND_OP_COMPATIBILITY_MODE) && \
+    ASCEND_OP_COMPATIBILITY_MODE == 1
+    constexpr uint32_t slaveConsumedOffset = kfcSSbufSize + l1MsgSize + MIX_NUM * tilingSize;
+#pragma unroll
+    for (int i = 0; i < MIX_NUM; i++) {
+        *(ptr + slaveConsumedOffset + i) = 0;
+    }
+#endif
     return;
 }
 } // namespace AscendC
