@@ -45,23 +45,23 @@ TEST_F(tensor_copy_from_ub_9201, UbToGmForwardsByteStrides)
 
 TEST_F(tensor_copy_from_ub_9201, UbToL1ForwardsBlockGaps)
 {
-    MOCKER_CPP(copy_ubuf_to_cbuf, void(__cbuf__ void*, __ubuf__ void*, uint8_t, uint16_t, uint16_t, uint16_t, uint16_t))
-        .expects(once())
-        .with(
-            eq(static_cast<void*>(dst + 128)), eq(static_cast<void*>(src + 32)), eq(uint8_t{0}), eq(uint16_t{2}),
-            eq(uint16_t{1}), eq(uint16_t{1}), eq(uint16_t{2}));
+    lastTransfer = {};
     CopyRegion<location::l1>();
-    GlobalMockObject::verify();
+    EXPECT_EQ(lastTransfer.calls, 1U);
+    EXPECT_STREQ(lastTransfer.instruction, "copy_ubuf_to_cbuf");
+    EXPECT_EQ(lastTransfer.destination, dst + 128);
+    EXPECT_EQ(lastTransfer.source, src + 32);
+    EXPECT_EQ(lastTransfer.arguments, (std::array<uint64_t, 32>{0, 2, 1, 1, 2}));
 }
 
 TEST_F(tensor_copy_from_ub_9201, UbToUbForwardsBlockGaps)
 {
-    MOCKER_CPP(copy_ubuf_to_ubuf, void(__ubuf__ void*, __ubuf__ void*, uint8_t, uint16_t, uint16_t, uint16_t, uint16_t))
-        .expects(once())
-        .with(
-            eq(static_cast<void*>(dst + 128)), eq(static_cast<void*>(src + 32)), eq(uint8_t{0}), eq(uint16_t{2}),
-            eq(uint16_t{1}), eq(uint16_t{1}), eq(uint16_t{2}));
+    lastTransfer = {};
     CopyRegion<location::ub>();
-    GlobalMockObject::verify();
+    EXPECT_EQ(lastTransfer.calls, 1U);
+    EXPECT_STREQ(lastTransfer.instruction, "copy_ubuf_to_ubuf");
+    EXPECT_EQ(lastTransfer.destination, dst + 128);
+    EXPECT_EQ(lastTransfer.source, src + 32);
+    EXPECT_EQ(lastTransfer.arguments, (std::array<uint64_t, 32>{0, 2, 1, 1, 2}));
 }
 } // namespace

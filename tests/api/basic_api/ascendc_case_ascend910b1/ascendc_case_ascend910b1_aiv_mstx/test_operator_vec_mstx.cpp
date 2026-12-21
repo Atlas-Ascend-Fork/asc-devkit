@@ -2283,10 +2283,18 @@ INSTANTIATE_TEST_CASE_P(
 TEST_P(UnarySimpleMstxTestsuite, UnarySimpleMstxTestCase)
 {
     auto param = GetParam();
-    uint8_t srcGm[param.dataSize * param.dataBitSize];
+    uint8_t srcGm[param.dataSize * param.dataBitSize] = {};
     uint8_t dstGm[param.dataSize * param.dataBitSize];
 
     param.CalFunc(srcGm, dstGm, param.dataSize);
+    if (param.CalFunc == MainVecUnaryMstx10<int16_t>) {
+        for (int32_t i = 0; i < param.dataSize; ++i) {
+            int16_t index;
+            std::memcpy(&index, dstGm + i * sizeof(index), sizeof(index));
+            EXPECT_EQ(index, i);
+        }
+        return;
+    }
     for (int32_t i = 0; i < param.dataSize; i++) {
         EXPECT_EQ(dstGm[i], 0x00);
     }

@@ -7,6 +7,7 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
+#include <cstring>
 #include <gtest/gtest.h>
 #include "kernel_operator.h"
 #include "../normal_dma_stub.h"
@@ -59,7 +60,7 @@ void MainDataCopyPadKernel(
     TBuffAddr tbufOut;
     tbufOut.logicPos = static_cast<uint8_t>(TPosition::VECCALC);
     outputLocal.SetAddr(tbufOut);
-    outputLocal.InitBuffer(0, dataSize);
+    outputLocal.InitBuffer(dataSize * sizeof(T), dataSize);
     DataCopyParams datacopyParams{1, 2, 0, 0};
     DataCopyPadParams datacopyPadParams{false, 0, 0, 0};
     DataCopyExtParams copyParams{1, 20 * sizeof(T), 0, 0, 0};
@@ -100,6 +101,8 @@ TEST_P(TestDataCopyPadSuite, TestDataCopyPadCases)
     auto param = GetParam();
     uint8_t srcGm[param.dataSize * param.typeSize];
     uint8_t dstGm[param.dataSize * param.typeSize];
+    std::memset(srcGm, 0, sizeof(srcGm));
+    std::memset(dstGm, 0xA5, sizeof(dstGm));
     param.cal_func(srcGm, dstGm, param.dataSize);
     for (uint32_t i = 0; i < 20; i++) {
         EXPECT_EQ(dstGm[i], 0x00);

@@ -31,16 +31,10 @@ import os
 import re
 import sys
 import time
-from dataclasses import asdict
 from typing import Dict, List, Any, Optional, TextIO
-
-# 添加脚本目录到路径
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, SCRIPT_DIR)
 
 from ut_generator import (
     ApiType,
-    ChipArch,
     TestCase,
     UTConfig,
     create_generator,
@@ -51,6 +45,8 @@ from ut_generator import (
     API_TYPE_MAP,
     API_TYPE_CHOICES,
     API_RESTRICTIONS,
+    check_registration,
+    registered_chips,
     AIV_GENERIC_SCALAR_TENSOR_DISPATCH_APIS,
     CHIP_ARCH_BY_NAME,
     REFERENCE_CONSTRAINT_FILES,
@@ -287,11 +283,11 @@ def validate_config(config: Dict[str, Any]) -> List[str]:
     chip = config.get("chip")
     api_type = config.get("api_type")
 
-    restriction = API_RESTRICTIONS.get(api_type, {})
-    allowed_chips = restriction.get("allowed_chips", [])
-    if allowed_chips and chip not in allowed_chips:
-        message = restriction.get("message", f"{api_type} API 不支持当前芯片: {{chip}}")
-        errors.append(message.format(chip=chip))
+    if chip in valid_chips and api_type in API_TYPE_CHOICES:
+        try:
+            check_registration(api_type, chip)
+        except (OSError, ValueError) as exc:
+            errors.append(str(exc))
 
     # 验证数据类型
     valid_dtypes = list(GENERATOR_DTYPE_MAP.keys())
@@ -336,29 +332,12 @@ def get_output_path(config: UTConfig) -> str:
     if config.output_dir:
         return config.output_dir
 
-    # 根据 API 类型和芯片架构计算默认路径
-    base_dir = ARCH_DIR_MAP[config.chip]
-
-    if config.api_type == ApiType.AIV:
-        return f"tests/api/basic_api/{base_dir}/{base_dir}_aiv/test_operator_{config.api_name.lower()}.cpp"
-    elif config.api_type == ApiType.AIC:
-        return f"tests/api/basic_api/{base_dir}/{base_dir}_aic/test_operator_{config.api_name.lower()}.cpp"
-    elif config.api_type == ApiType.C_API:
-        npu_arch = NPU_ARCH_MAP[config.chip]
-        return f"tests/api/c_api/npu_arch_{npu_arch}/vector_compute/test_{config.api_name.lower()}.cpp"
-    elif config.api_type == ApiType.ADV:
+    generator = create_generator(config)
+    if config.api_type == ApiType.ADV:
         profile_output = get_adv_profile_output_path(config.api_name, config.kernel_params)
         if profile_output:
             return profile_output
-        return f"tests/api/adv_api/{config.api_name.lower()}/test_operator_{config.api_name.lower()}.cpp"
-    elif config.api_type == ApiType.SIMT:
-        return f"tests/api/simt_api/{base_dir}_simt/test_operator_simt_{config.api_name.lower()}.cpp"
-    elif config.api_type == ApiType.REG_COMPUTE:
-        return f"tests/api/reg_compute_api/{base_dir}_reg_compute/test_operator_reg_{config.api_name.lower()}.cpp"
-    elif config.api_type == ApiType.UTILS:
-        return f"tests/api/utils/test_{config.api_name.lower()}.cpp"
-
-    return f"tests/api/test_{config.api_name.lower()}.cpp"
+    return f"{generator.get_test_dir()}/{generator.get_test_filename()}"
 
 
 def main():
@@ -452,7 +431,7 @@ def main():
         write_line("\n=== 支持的芯片架构 ===")
         for chip, arch_dir in ARCH_DIR_MAP.items():
             npu_arch = NPU_ARCH_MAP[chip]
-            write_line(f"  - {chip.value}: impl={arch_dir}, NPU_ARCH={npu_arch}")
+            write_line(f"  - {chip.value}: test_dir_prefix={arch_dir}, NPU_ARCH={npu_arch}")
 
         write_line("\n=== 文档内置数据类型 ===")
         for dtype, info in DTYPE_MAP.items():
@@ -463,10 +442,14 @@ def main():
         for dtype, info in GENERATOR_DTYPE_MAP.items():
             write_line(f"  - {dtype}: size={info['size']}")
 
-        write_line("\n=== 架构限制 ===")
-        for api_type, restriction in API_RESTRICTIONS.items():
-            allowed = ", ".join(restriction.get("allowed_chips", []))
-            write_line(f"  - {api_type}: {allowed}")
+        write_line("\n=== 已登记产品目标（不代表通用模板可执行） ===")
+        try:
+            for api_type in API_RESTRICTIONS:
+                allowed = ", ".join(registered_chips(api_type))
+                write_line(f"  - {api_type}: {allowed}")
+        except (OSError, ValueError) as exc:
+            write_line(f"LLT 注册清单读取失败: {exc}", sys.stderr)
+            return 1
 
         return 0
 

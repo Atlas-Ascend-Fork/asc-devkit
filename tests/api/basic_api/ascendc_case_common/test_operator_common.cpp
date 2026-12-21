@@ -106,10 +106,10 @@ INSTANTIATE_TEST_CASE_P(
 TEST_P(SyncAllTestsuite, SyncAllOpTestCase)
 {
     auto param = GetParam();
-    uint8_t srcGm[256 * param.typeSize];
+    uint8_t srcGm[256 * param.typeSize] = {};
     uint8_t dstGm[256 * param.typeSize];
     uint8_t workGm[256 * param.typeSize];
-    uint8_t syncGm[8 * 4];
+    uint8_t syncGm[8 * 4] = {};
 
     param.cal_func(dstGm, srcGm, workGm, syncGm);
     for (int32_t i = 0; i < 256 * param.typeSize; i++) {

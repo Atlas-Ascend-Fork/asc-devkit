@@ -121,8 +121,8 @@ Fixpipe 输出异常或测试失败。
 3. 测试目录按 API 类型选择，不要只凭 API 名称判断：
    - membase AIC/AIV：`tests/api/basic_api/${arch_dir}/${arch_dir}_aic/` 或 `${arch_dir}_aiv/`
    - regbase：`tests/api/reg_compute_api/`
-   - SIMT：`tests/api/simt_api/ascend950pr_9599/`
-   - utils：`tests/api/utils_api/`
+   - SIMT：`tests/api/simt_api/ascendc_case_<product>_simt/`
+   - utils：`tests/api/utils/`
 
 ---
 

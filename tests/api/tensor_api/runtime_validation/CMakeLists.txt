@@ -8,14 +8,6 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
 
-set(ASCENDC_UT_RUNTIME_VALIDATION_COMMON_SRC
-    ${ASCENDC_DIR}/tests/main.cpp
-    ${ASCENDC_DIR}/tests/api/common/common.cpp
-    ${ASCENDC_DIR}/tests/api/common/alog_stub.cpp
-    ${ASCENDC_DIR}/tests/api/common/dlog_stub.cpp
-    ${ASCENDC_DIR}/tests/api/common/k3_pvwrap.cpp
-)
-
 set(ASCENDC_UT_RUNTIME_VALIDATION_NPU_ARCH_3510_AIC_CASE_SRC
     test_tensor_api_cube_runtime_validation.cpp
     test_tensor_api_cube_in_additional.cpp
@@ -38,45 +30,14 @@ set(ASCENDC_UT_RUNTIME_VALIDATION_PRODUCT_TYPE_LIST
 
 foreach(product_type ${ASCENDC_UT_RUNTIME_VALIDATION_PRODUCT_TYPE_LIST})
     set(target_name ascendc_ut_tensor_api_runtime_validation_${product_type})
-    add_executable(${target_name}
-        ${ASCENDC_UT_RUNTIME_VALIDATION_COMMON_SRC}
-        ${ASCENDC_UT_RUNTIME_VALIDATION_${product_type}_CASE_SRC}
-    )
-
-    target_compile_definitions(${target_name} PRIVATE
-        UT_TEST
-        ASCENDC_DEBUG=1
-        ASCENDC_OOM=1
-        ASCENDC_DUMP=0
-        __NPU_ARCH__=3510
-        __disable_kernel_type_autoinfer__=
-    )
-
-    target_include_directories(${target_name} BEFORE PRIVATE
-        ${CMAKE_CURRENT_LIST_DIR}/stub
-        ${CMAKE_CURRENT_LIST_DIR}
-        ${ASCENDC_UT_HEADER}
-        ${ASCEND_CANN_PACKAGE_PATH}/include/base/
-        ${ASCEND_CANN_PACKAGE_PATH}/include/metadef/
-    )
-
-    target_compile_options(${target_name} PRIVATE
-        -fno-access-control
-        -Werror
-    )
-
-    target_link_libraries(${target_name} PRIVATE
-        $<BUILD_INTERFACE:intf_llt_pub_basic>
-        tikicpulib::ascend950pr_9599
-        -Wl,--no-as-needed
-        error_manager
-        mmpa
-        c_sec
-        -Wl,--as-needed
-    )
-
-    run_llt_test(
-        TARGET ${target_name}
-        TASK_NUM 1
-    )
+    set(sources ${ASCENDC_UT_RUNTIME_VALIDATION_${product_type}_CASE_SRC})
+    list(TRANSFORM sources PREPEND "${CMAKE_CURRENT_LIST_DIR}/")
+    if(product_type MATCHES "AIC$")
+        set(core __DAV_CUBE__)
+    else()
+        set(core __DAV_VEC__)
+    endif()
+    add_intrinsic_llt(${target_name} 3510 ${core} ${sources})
+    target_compile_definitions(${target_name} PRIVATE ASC_LLT_TENSOR ASCENDC_DEBUG=1 ASCENDC_OOM=1 ASCENDC_DUMP=0)
+    target_include_directories(${target_name} BEFORE PRIVATE ${CMAKE_CURRENT_LIST_DIR}/stub ${CMAKE_CURRENT_LIST_DIR})
 endforeach()

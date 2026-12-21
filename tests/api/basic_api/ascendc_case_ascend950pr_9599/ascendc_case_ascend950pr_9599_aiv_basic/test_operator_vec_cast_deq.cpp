@@ -52,7 +52,7 @@ void MainVecCastDeqDemo(__gm__ uint8_t* __restrict__ dstGm, __gm__ uint8_t* __re
     TBuffAddr tbuf2;
     tbuf2.logicPos = static_cast<uint8_t>(TPosition::VECCALC);
     dstLocal.SetAddr(tbuf2);
-    dstLocal.InitBuffer(0, dstSize);
+    dstLocal.InitBuffer(dataSize * sizeof(PrimT<T>), dstSize);
     DataCopy(inputLocal, inputGlobal, dataSize);
 
     set_flag(PIPE_MTE2, PIPE_V, EVENT_ID0);
@@ -210,7 +210,7 @@ void MainVecCastDeqDemo(__gm__ uint8_t* __restrict__ dstGm, __gm__ uint8_t* __re
     {                                                                                                                 \
         uint32_t dataSize = 2048;                                                                                     \
         uint32_t selMaskSize = dataSize / AscendCUtils::GetBitSize(sizeof(uint8_t));                                  \
-        uint8_t inputGm[dataSize * sizeof(PrimT<t>)];                                                                 \
+        uint8_t inputGm[dataSize * sizeof(PrimT<t>)] = {};                                                            \
         uint8_t outputGm[dataSize * 2 * sizeof(PrimT<u>)];                                                            \
         MainVecCastDeqDemo<t, u, testMode, isSetMask, isCounterMode, isVecDeq, halfBlock, true>(                      \
             outputGm, inputGm, dataSize);                                                                             \
@@ -223,7 +223,7 @@ void MainVecCastDeqDemo(__gm__ uint8_t* __restrict__ dstGm, __gm__ uint8_t* __re
     {                                                                                                                 \
         uint32_t dataSize = 2048;                                                                                     \
         uint32_t selMaskSize = dataSize / AscendCUtils::GetBitSize(sizeof(uint8_t));                                  \
-        uint8_t inputGm[dataSize * sizeof(PrimT<t>)];                                                                 \
+        uint8_t inputGm[dataSize * sizeof(PrimT<t>)] = {};                                                            \
         uint8_t outputGm[dataSize * 2 * sizeof(PrimT<u>)];                                                            \
         MainVecCastDeqDemo<t, u, testMode, isSetMask, isCounterMode, isVecDeq, halfBlock, false>(                     \
             outputGm, inputGm, dataSize);                                                                             \

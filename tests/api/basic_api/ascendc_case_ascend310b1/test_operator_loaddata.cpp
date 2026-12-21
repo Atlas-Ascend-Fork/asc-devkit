@@ -113,6 +113,7 @@ private:
         }
 
         if (doLoadData3dv2Pro) {
+            MOCKER(raise).expects(atLeast(2)).will(returnValue(int(0)));
             SetLoadDataBoundary(static_cast<uint64_t>(0));
             SetLoadDataPaddingValue(static_cast<uint64_t>(0));
             LoadData3DParamsV2Pro loadData3DV2;
@@ -131,7 +132,6 @@ private:
             TBuf<TPosition::C2> tbufFailed;
             pipe.InitBuffer(tbufFailed, featureMapA1Size * sizeof(Src0T));
             LocalTensor<Src0T> fmLocal = tbufFailed.Get<Src0T>();
-            MOCKER(raise).stubs().will(returnValue(int(0)));
             AscendC::LoadData<Src0T>(fmLocal, featureMapA1, loadData3DV2);
         } else {
             LoadData(
@@ -268,7 +268,7 @@ struct LoadDataTestParams {
 class LoadDataTestsuite : public testing::Test, public testing::WithParamInterface<LoadDataTestParams> {
 protected:
     void SetUp() {}
-    void TearDown() {}
+    void TearDown() { GlobalMockObject::verify(); }
 };
 
 INSTANTIATE_TEST_CASE_P(

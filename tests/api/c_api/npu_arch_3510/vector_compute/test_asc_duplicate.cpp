@@ -88,7 +88,7 @@ TEST_VECTOR_COMPUTE_DUPLICATE_RETURN_INSTR(asc_duplicate, vdup, vector_float);
     namespace {                                                                                                       \
     void vdup_highest_##data_type##_Stub(data_type& dst, data_type src0, vector_bool mask, int32_t pos, Literal mode) \
     {                                                                                                                 \
-        EXPECT_EQ(pos, static_cast<int32_t>(POS_HIGHEST.value));                                                      \
+        EXPECT_EQ(pos, static_cast<int32_t>(POS_HIGHEST));                                                            \
         EXPECT_EQ(mode, MODE_ZEROING);                                                                                \
     }                                                                                                                 \
     }                                                                                                                 \
@@ -132,7 +132,7 @@ TEST_VECTOR_COMPUTE_DUPLICATE_HIGHEST_INSTR(vector_float)
     void cce_name##_merging_##data_type##_Stub(                                                         \
         data_type& dst, data_type src0, vector_bool mask, int32_t pos, Literal mode)                    \
     {                                                                                                   \
-        EXPECT_EQ(pos, static_cast<int32_t>(POS_LOWEST.value));                                         \
+        EXPECT_EQ(pos, static_cast<int32_t>(POS_LOWEST));                                               \
         EXPECT_EQ(mode, MODE_MERGING);                                                                  \
     }                                                                                                   \
     }                                                                                                   \
@@ -169,7 +169,7 @@ TEST_VECTOR_COMPUTE_DUPLICATE_MERGE_INSTR(Vdup, asc_duplicate_merge, vdup, vecto
     void vdup_highest_merge_##data_type##_Stub(                                      \
         data_type& dst, data_type src0, vector_bool mask, int32_t pos, Literal mode) \
     {                                                                                \
-        EXPECT_EQ(pos, static_cast<int32_t>(POS_HIGHEST.value));                     \
+        EXPECT_EQ(pos, static_cast<int32_t>(POS_HIGHEST));                           \
         EXPECT_EQ(mode, MODE_MERGING);                                               \
     }                                                                                \
     }                                                                                \

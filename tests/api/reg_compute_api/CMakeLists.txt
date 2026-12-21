@@ -10,17 +10,17 @@
 project(ascendc_reg_compute_tests)
 cmake_minimum_required(VERSION 3.16.0)
 set(CMAKE_CXX_STANDARD 17)
-find_package(tikicpulib REQUIRED)
+
 
 add_subdirectory(ascendc_reg_header_checker)
 
-set(MICRO_PRODUCT_TYPE_LIST_INIT ascend950pr_9599 ${KIRIN_PRODUCT_TYPE_LIST})
+set(previous_micro_default ascend950pr_9599 mc62cm12aa ${KIRIN_PRODUCT_TYPE_LIST})
+set(MICRO_PRODUCT_TYPE_LIST_INIT ascend960dt_968b7 ${previous_micro_default})
 set(MICRO_PRODUCT_TYPE_LIST ${MICRO_PRODUCT_TYPE_LIST_INIT} CACHE STRING "Supported product types")
-foreach(_kirin_type ${KIRIN_PRODUCT_TYPE_LIST})
-    if(NOT TARGET tikicpulib::${_kirin_type})
-        list(REMOVE_ITEM MICRO_PRODUCT_TYPE_LIST ${_kirin_type})
-    endif()
-endforeach()
+if(MICRO_PRODUCT_TYPE_LIST STREQUAL previous_micro_default)
+    set(MICRO_PRODUCT_TYPE_LIST ${MICRO_PRODUCT_TYPE_LIST_INIT} CACHE STRING "Supported product types" FORCE)
+endif()
+filter_unavailable_kirin_products(MICRO_PRODUCT_TYPE_LIST)
 
 set(ASCENDC_TEST_HEADER_FILES
     ../common
@@ -35,24 +35,16 @@ set(ASCENDC_TEST_HEADER_FILES
 )
 
 # # ================ reg_compute_api kernel ut ================
-# ascend950pr_9599 micro test cases
-file(GLOB ASCENDC_TEST_ascend950pr_9599_MICRO_CASE_SRC_FILES
-    ascendc_case_ascend950pr_9599_reg_compute/*.cpp
-)
-
-# mc62cm12aa micro test cases
-file(GLOB ASCENDC_TEST_mc62cm12aa_MICRO_CASE_SRC_FILES
-    ascendc_case_mc62cm12aa_reg_compute/*.cpp
-)
-
 # kirinx90 reg_compute test cases
 file(GLOB ASCENDC_TEST_kirinx90_MICRO_CASE_SRC_FILES
     ascendc_case_kirinx90_reg_compute/*.cpp
+    test_kirin_mask.cpp
 )
 
 # kirin9030 reg_compute test cases
 file(GLOB ASCENDC_TEST_kirin9030_MICRO_CASE_SRC_FILES
     ascendc_case_kirin9030_reg_compute/*.cpp
+    test_kirin_mask.cpp
 )
 
 # kirin9050 reg_compute test cases
@@ -76,6 +68,9 @@ file(GLOB ASCENDC_TEST_kirindev0003_MICRO_CASE_SRC_FILES
 )
 
 foreach(product_type ${MICRO_PRODUCT_TYPE_LIST})
+    if(NOT product_type IN_LIST KIRIN_PRODUCT_TYPE_LIST)
+        continue() # Built with the repository runtime in tests/stub.
+    endif()
     add_executable(ascendc_ut_reg_compute_${product_type}
         ${ASCENDC_DIR}/tests/main_global.cpp
         ../common/k3_pvwrap.cpp
@@ -86,8 +81,6 @@ foreach(product_type ${MICRO_PRODUCT_TYPE_LIST})
         UT_TEST
         ASCENDC_OOM=1
         ASCENDC_DUMP=0
-        $<$<STREQUAL:${product_type},ascend950pr_9599>:__NPU_ARCH__=3510;__DAV_C310__;__DAV_C310_VEC__>
-        $<$<STREQUAL:${product_type},mc62cm12aa>:__NPU_ARCH__=5102>
         $<$<STREQUAL:${product_type},kirinx90>:__NPU_ARCH__=3003;__DAV_L300__;__DAV_L300_VEC__;__DAV_L300_VEC__>
         $<$<STREQUAL:${product_type},kirin9030>:__NPU_ARCH__=3113;__DAV_L311__;__DAV_L311_VEC__;__DAV_L311_VEC__>
         $<$<STREQUAL:${product_type},kirin9050>:__NPU_ARCH__=5101>
@@ -118,8 +111,6 @@ foreach(product_type ${MICRO_PRODUCT_TYPE_LIST})
 
     target_link_libraries(ascendc_ut_reg_compute_${product_type} PRIVATE
         $<BUILD_INTERFACE:intf_llt_pub_basic>
-        $<$<STREQUAL:${product_type},ascend950pr_9599>:tikicpulib::ascend950pr_9599>
-        $<$<STREQUAL:${product_type},mc62cm12aa>:tikicpulib::mc62cm12aa>
         $<$<STREQUAL:${product_type},kirinx90>:tikicpulib::kirinx90>
         $<$<STREQUAL:${product_type},kirin9030>:tikicpulib::kirin9030>
         $<$<STREQUAL:${product_type},kirin9050>:tikicpulib::kirin9050>

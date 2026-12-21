@@ -173,7 +173,7 @@ TEST_P(TestDataCopyPadSuite, TestDataCopyPadCases)
 {
     AscendC::SetGCoreType(2);
     auto param = GetParam();
-    uint8_t srcGm[param.dataSize * param.typeSize];
+    uint8_t srcGm[param.dataSize * param.typeSize] = {};
     uint8_t dstGm[param.dataSize * param.typeSize];
     param.CalFunc(srcGm, dstGm, param.dataSize);
     for (uint32_t i = 0; i < 20; i++) {

@@ -223,7 +223,7 @@ INSTANTIATE_TEST_CASE_P(
 TEST_P(UnarySimpleTestsuite, UnarySimpleTestCase)
 {
     auto param = GetParam();
-    uint8_t srcGm[param.dataSize * param.dataBitSize];
+    uint8_t srcGm[param.dataSize * param.dataBitSize] = {};
     uint8_t dstGm[param.dataSize * param.dataBitSize];
 
     param.cal_func(srcGm, dstGm, param.dataSize);
@@ -242,8 +242,11 @@ protected:
 TEST_F(TEST_VEC_UNARY_F, VecUnaryCase)
 {
     int32_t dataSize = 128;
-    int16_t src[dataSize * sizeof(int16_t)];
-    int16_t dst[dataSize * sizeof(int16_t)];
+    int16_t src[dataSize];
+    for (int32_t i = 0; i < dataSize; ++i) {
+        src[i] = -i;
+    }
+    int16_t dst[dataSize];
     uint16_t AbsSrcBlkStride = 1;
     uint16_t AbsDstBlkStride = 1;
     uint16_t AbsSrcRepStride = 8;
@@ -251,6 +254,6 @@ TEST_F(TEST_VEC_UNARY_F, VecUnaryCase)
     set_vector_mask(UINT64_MAX, UINT64_MAX);
     vabs(dst, src, 1, AbsDstBlkStride, AbsSrcBlkStride, AbsDstRepStride, AbsSrcRepStride);
     for (int32_t i = 0; i < dataSize; i++) {
-        EXPECT_EQ(dst[i], 0x0000);
+        EXPECT_EQ(dst[i], i);
     }
 }

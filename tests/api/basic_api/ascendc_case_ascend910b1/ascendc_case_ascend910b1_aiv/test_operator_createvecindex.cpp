@@ -108,7 +108,7 @@ INSTANTIATE_TEST_CASE_P(
     ::testing::Values(
         createVecIndexParams{2, 128, 1, 1, 8, true, testCreateVecIndex<half>},
         // dtype只支持 half / int16_t / float / int32_t
-        createVecIndexParams{4, 24, 1, 1, 8, true, testCreateVecIndex<half>},
+        createVecIndexParams{2, 24, 1, 1, 8, true, testCreateVecIndex<half>},
         createVecIndexParams{4, 64, 1, 1, 8, true, testCreateVecIndex<int32_t>},
         createVecIndexParams{4, 64, 1, 1, 8, true, testCreateVecIndex<float>}));
 
@@ -119,6 +119,18 @@ TEST_P(CreateVecIndexTestsuite, testCreateVecIndex)
     param.CalFunc(dstGm, param.mask, param.repeatTimes, param.dstBlkStride, param.dstRepStride);
 
     for (int32_t i = 0; i < param.repeatTimes * 256 / param.typeSize; i++) {
-        EXPECT_EQ(dstGm[i], 0x00);
+        if (param.CalFunc == testCreateVecIndex<half>) {
+            half value;
+            std::memcpy(&value, dstGm + i * sizeof(value), sizeof(value));
+            EXPECT_EQ(static_cast<float>(value), i);
+        } else if (param.CalFunc == testCreateVecIndex<float>) {
+            float value;
+            std::memcpy(&value, dstGm + i * sizeof(value), sizeof(value));
+            EXPECT_EQ(value, i);
+        } else {
+            int32_t value;
+            std::memcpy(&value, dstGm + i * sizeof(value), sizeof(value));
+            EXPECT_EQ(value, i);
+        }
     }
 }

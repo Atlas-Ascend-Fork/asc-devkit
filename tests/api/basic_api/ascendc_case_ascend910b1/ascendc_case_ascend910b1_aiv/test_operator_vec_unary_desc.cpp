@@ -198,7 +198,7 @@ INSTANTIATE_TEST_CASE_P(
 TEST_P(UnarySimpleDescTestsuite, UnarySimpleDescTestCase)
 {
     auto param = GetParam();
-    uint8_t srcGm[param.dataSize * param.dataBitSize];
+    uint8_t srcGm[param.dataSize * param.dataBitSize] = {};
     uint8_t dstGm[param.dataSize * param.dataBitSize];
 
     param.CalFunc(srcGm, dstGm, param.dataSize);
@@ -217,7 +217,7 @@ protected:
 TEST_F(TEST_VEC_UNARY_DESC_F, VecUnaryDescCase)
 {
     int32_t dataSize = 128;
-    int16_t src[dataSize * sizeof(int16_t)];
+    int16_t src[dataSize * sizeof(int16_t)] = {};
     int16_t dst[dataSize * sizeof(int16_t)];
     uint16_t AbsSrcBlkStride = 1;
     uint16_t AbsDstBlkStride = 1;

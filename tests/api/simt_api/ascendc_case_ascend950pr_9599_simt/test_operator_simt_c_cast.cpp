@@ -470,7 +470,7 @@ TEST_F(TypeCastApiHif82Testsuite, TypeCastApiHif82Test)
 
     result2 = __half22hif82_rna_sat(h2x2);
     EXPECT_EQ(result2.x.ToFloat(), 1.0f);
-    EXPECT_EQ(result1.y.ToFloat(), 2.0f);
+    EXPECT_EQ(result2.y.ToFloat(), 2.0f);
 
     result2 = __half22hif82_rh(h2x2);
     EXPECT_EQ(result2.x.ToFloat(), 1.0f);
@@ -511,8 +511,8 @@ TEST_F(TypeCastApiHif82Testsuite, TypeCastApiHif82Test)
 
     half2 result5;
     result5 = __hif822half2(hif8x);
-    EXPECT_EQ(result5.x.ToFloat(), 1.0f);
-    EXPECT_EQ(result5.y.ToFloat(), 2.0f);
+    EXPECT_EQ(static_cast<float>(result5.x), 1.0f);
+    EXPECT_EQ(static_cast<float>(result5.y), 2.0f);
 
     float2 result6;
     float8_e4m3x2_t e4m3x = {1, 2};

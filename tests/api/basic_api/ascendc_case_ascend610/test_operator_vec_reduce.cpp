@@ -293,7 +293,7 @@ INSTANTIATE_TEST_CASE_P(
 TEST_P(ReduceSimpleTestsuite, ReduceSimpleTestCase)
 {
     auto param = GetParam();
-    uint8_t srcGm[param.srcDataSize * param.dtypeSize];
+    uint8_t srcGm[param.srcDataSize * param.dtypeSize] = {};
     uint8_t dstGm[param.dstDataSize * param.dtypeSize];
 
     param.calFunc(srcGm, dstGm, param.srcDataSize, param.dstDataSize, param.level);
@@ -477,8 +477,8 @@ INSTANTIATE_TEST_CASE_P(
 TEST_P(RepeatReduceSumTestsuite, RepeatReduceSumTestCase)
 {
     auto param = GetParam();
-    uint8_t dstGm[param.datasize1 * param.typeByte];
-    uint8_t srcGm[param.datasize2 * param.typeByte];
+    uint8_t dstGm[param.datasize2 * param.typeByte];
+    uint8_t srcGm[param.datasize1 * param.typeByte] = {};
 
     param.cal_func(
         dstGm, srcGm, param.repeatIn, param.elemsInOneRepeatIn, param.dstBlkStrideIn, param.srcBlkStrideIn,

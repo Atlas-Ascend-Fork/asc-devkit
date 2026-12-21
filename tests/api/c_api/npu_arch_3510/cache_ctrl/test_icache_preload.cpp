@@ -14,7 +14,7 @@
 #include <gtest/gtest.h>
 #include <mockcpp/mockcpp.hpp>
 #include "c_api/stub/cce_stub.h"
-#include "c_api/asc_simd.h"
+#include "c_api/cache_ctrl/cache_ctrl.h"
 
 class TestCacheCtrlIcachePreload3510 : public testing::Test {
 protected:

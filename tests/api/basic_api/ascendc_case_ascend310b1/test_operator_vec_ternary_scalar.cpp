@@ -126,8 +126,8 @@ TEST_P(TernarySimpleTestsuite, TernarySimpleTestCase)
 {
     TPipe tpipe;
     auto param = GetParam();
-    uint8_t srcGm[param.dataSize * param.srcDatabitSize];
-    uint8_t dstGm[param.dataSize * param.dstDatabitSize];
+    uint8_t srcGm[param.dataSize * param.srcDatabitSize] = {};
+    uint8_t dstGm[param.dataSize * param.dstDatabitSize] = {};
 
     param.cal_func(dstGm, srcGm, param.dataSize, param.testMode);
     for (int32_t i = 0; i < param.dataSize; i++) {

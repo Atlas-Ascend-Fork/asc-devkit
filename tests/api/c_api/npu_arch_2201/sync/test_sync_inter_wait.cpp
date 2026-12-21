@@ -11,7 +11,7 @@
 #include <gtest/gtest.h>
 #include <mockcpp/mockcpp.hpp>
 #include "c_api/stub/cce_stub.h"
-#include "c_api/asc_simd.h"
+#include "c_api/sync/sync.h"
 #include "c_api/defs/union.h"
 #include "c_api/defs/enum.h"
 

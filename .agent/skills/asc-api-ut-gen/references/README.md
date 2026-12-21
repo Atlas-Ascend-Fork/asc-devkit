@@ -54,3 +54,8 @@
 - `foundations/` 只维护跨 API 通用材料，不固化具体 API 的 dtype 支持范围。
 - 脚本可读取 `foundations/generation-constraints.json` 和 `../asc-npu-arch/references/npu-arch-facts.json`，不要解析 Markdown 表格或在脚本中复制芯片/dtype/API profile 表；通用模板可直接初始化的 dtype 也应从结构化 facts 派生。
 - 常见错误先沉淀到 `troubleshooting/faq.md`，稳定后再回链到对应 API guide 或 workflow。
+
+## LLT 构建与调度
+
+- [仓内桩开发指南](foundations/local-stub-guide.md)
+- [目标注册与精准触发](workflows/llt-target-registration-guide.md)

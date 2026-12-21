@@ -36,6 +36,9 @@ description: Ascend NPU 架构知识技能。触发：当用户需要确认芯�
 | `ascend610` | 2002 | ASCEND310P | Atlas 推理系列 / Ascend610 | 与 `ascend310p` 共用 2002 |
 | `ascend310b1` | 3002 | ASCEND310B | Atlas 200I/500 A2 / Ascend310B1~B4 | 推理架构 |
 | `ascend950pr_9599` | 3510 | ASCEND950 | Atlas A5 推理 / Ascend950PR | 当前 regbase / SIMT 主入口 |
+| `ascend610lite` | 3102 | ASCEND610Lite | Ascend610Lite | Basic |
+| `mc62cm12aa` | 5102 | MC62 | MC62CM12AA | 按 API 实现核对 |
+| `ascend960dt_968b7` | 9201 | ASCEND960DT | Ascend960DT_968B7 | C API 和 SIMT 产品名为 ascend960dt |
 
 > **注意**：`Ascend910_93` 的 SocVersion 字符串在运行时映射到 `SocVersion::ASCEND910B`，不是独立运行时 SocVersion；NpuArch 同为 `DAV_2201`。
 
@@ -50,6 +53,9 @@ description: Ascend NPU 架构知识技能。触发：当用户需要确认芯�
 | 3002 | ASCEND310B | Atlas 200I/500 A2推理产品 | Ascend310B1~B4 |
 | 3510 | ASCEND950 | Atlas A5 训练系列 | Ascend950DT |
 | 3510 | ASCEND950 | Atlas A5 推理系列 | Ascend950PR |
+| 3102 | ASCEND610Lite | Ascend610Lite | Ascend610Lite |
+| 5102 | MC62 | MC62 | MC62CM12AA |
+| 9201 | ASCEND960DT | Ascend960DT | Ascend960DT_968B7 |
 
 ## 统一数据类型视图
 

@@ -16,10 +16,10 @@
 | 高阶 API (`adv`) | `include/adv_api/` | `impl/adv_api/detail/`, `impl/adv_api/tiling/` | `tests/api/adv_api/` | 覆盖算子功能 UT、tiling UT 和 `api_check` UT。`impl/adv_api/cmake/` 是构建辅助目录，不作为 API 实现目录。 |
 | 高阶 API 参数/合法性检查 | `include/adv_api/` | `impl/adv_api/detail/api_check/kernel_check/` | `tests/api/adv_api/api_check/` | 属于高阶 API 的检查分支，目录结构与功能 UT 并行。 |
 | membase 基础 API - AIV/AIC/common/framework (`aiv`, `aic`) | `include/basic_api/`, `include/basic_api/core_mng/`, `include/basic_api/op_frame/` | `impl/basic_api/dav_*`, `impl/basic_api/utils/` | `tests/api/basic_api/ascendc_case_*` | 排除 `include/basic_api/reg_compute/`。按芯片、AIV/AIC/framework/basic 子目录拆分。 |
-| regbase 基础 API (`reg`) | `include/basic_api/reg_compute/` | `impl/basic_api/reg_compute/` | `tests/api/reg_compute_api/` | 当前有 `ascendc_case_ascend950pr_9599_reg_compute/`。 |
-| C API (`c_api`) | `include/c_api/` | `impl/c_api/memory_base_impl/`, `impl/c_api/reg_base_impl/` | `tests/api/c_api/npu_arch_2201/`, `tests/api/c_api/npu_arch_3510/` | AIC/AIV 由 CMake 按产品目标拆分；`tests/api/c_api/stub/` 为支撑目录。 |
+| regbase 基础 API (`reg`) | `include/basic_api/reg_compute/` | `impl/basic_api/reg_compute/` | `tests/api/reg_compute_api/` | 按产品查找 `ascendc_case_<product>_reg_compute/`。 |
+| C API (`c_api`) | `include/c_api/` | `impl/c_api/memory_base_impl/`, `impl/c_api/reg_base_impl/` | `tests/api/c_api/npu_arch_<arch>/` | AIC/AIV 由 CMake 按产品目标拆分；`tests/api/c_api/stub/` 为支撑目录。 |
 | C API register 子类 | `include/c_api/reg_compute/` | `impl/c_api/reg_base_impl/reg_arith_intf_impl.h`, `impl/c_api/reg_base_impl/npu_arch_3510/reg_convert_intf_impl.h`, 现用接口与废弃接口按重载分别归属 | `tests/api/c_api/npu_arch_3510/vector_datamove/`, `tests/api/c_api/npu_arch_3510/vector_compute/`；2201 现有 reg 相关用例在 `tests/api/c_api/npu_arch_2201/vector_compute/` | 这是 C API 内部 register 风格接口，不等同于 `tests/api/reg_compute_api/`。 |
-| SIMT API (`simt`) | `include/simt_api/`, `include/simt_api/cpp/` | `impl/simt_api/cpp/dav_3510/` | `tests/api/simt_api/ascendc_case_ascend950pr_9599_simt/`, `tests/api/simt_api/math*` | `common_simt/` 是共用测试支撑目录。默认 CMake 初始化产品为 `ascend950pr_9599`。 |
+| SIMT API (`simt`) | `include/simt_api/`, `include/simt_api/cpp/` | `impl/simt_api/` | `tests/api/simt_api/ascendc_case_<product>_simt/`, `tests/api/simt_api/math*` | `common_simt/` 是共用测试支撑目录。核对各目标源列表。 |
 | 工具类 API (`utils`) | `include/utils/` | `impl/utils/` | `tests/api/utils/` | 包含 context、debug、std、tiling、stub 等子类；`tests/api/utils/std/` 和 `tests/api/utils/tiling/` 有独立 CMake。 |
 | AICPU API | `include/aicpu_api/` | `impl/aicpu_api/` | `tests/api/aicpu_api/` | 独立于当前 `asc-api-ut-gen` 默认 API 类型。 |
 
@@ -60,11 +60,16 @@
 | ascend950pr_9599 AIC | `__NPU_ARCH__=3510`, `__DAV_C310__`, `__DAV_C310_CUBE__` | `impl/basic_api/dav_3510/` | `tests/api/basic_api/ascendc_case_ascend950pr_9599/ascendc_case_ascend950pr_9599_aic/` |
 | ascend950pr_9599 AIV basic | `__NPU_ARCH__=3510`, `__DAV_C310__`, `__DAV_C310_VEC__` | `impl/basic_api/dav_3510/` | `tests/api/basic_api/ascendc_case_ascend950pr_9599/ascendc_case_ascend950pr_9599_aiv_basic/` |
 | ascend950pr_9599 AIV framework | `__NPU_ARCH__=3510`, `__DAV_C310__`, `__DAV_C310_VEC__` | `impl/basic_api/dav_3510/` | `tests/api/basic_api/ascendc_case_ascend950pr_9599/ascendc_case_ascend950pr_9599_aiv_framework/` |
+| ascend610lite | 3102 | `impl/basic_api/dav_m310/` | `tests/api/basic_api/ascendc_case_ascend610lite/` |
+| mc62cm12aa | 5102 | `impl/basic_api/dav_m510/` | `tests/api/basic_api/ascendc_case_mc62cm12aa/` 下的 aic、basic、framework |
+| ascend960dt_968b7 | 9201 | `impl/basic_api/dav_9201/` | `tests/api/basic_api/ascendc_case_ascend960dt_968b7/` 下的 aic、aiv_basic、aiv_framework |
 | common/header check | 多架构 | `impl/basic_api/`, `include/basic_api/` | `tests/api/basic_api/ascendc_case_common/`, `tests/api/basic_api/common/`, `tests/api/basic_api/ascendc_header_checker/` |
 
 `impl/basic_api/dav_l300/` 和 `impl/basic_api/dav_l311/` 当前也被接口实现聚合头引用，但本次扫描未发现同名 `tests/api/basic_api/ascendc_case_*` 顶层 UT 目录；新增相关 UT 前必须先确认产品目标和 CMake 配置。
 
 ## C API 子目录映射
+
+下表举例说明 2201 和 3510。9201 从 `tests/api/c_api/npu_arch_9201/` 和仓内桩 CMake 源列表核对。
 
 实现目录保持扁平，每个实际声明接口的公开头 `<header>.h` 对应 `<header>_intf_impl.h`。下表列出各类代表文件；atomic 另有 `scalar_atomic_intf_impl.h`，scalar_compute 按 bit/convert/load/store 拆分，vector_compute 按各公开头拆分。公共内部辅助代码位于各架构组的 `utils_impl.h`；聚合头、纯类型头和无独立函数实现的宏别名不生成空实现头。
 

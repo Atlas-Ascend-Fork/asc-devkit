@@ -113,6 +113,8 @@ TEST_P(CreateVecIndexTestsuite, TestCreateVecIndex)
     param.cal_func(dstGm, param.mask, param.repeatTimes, param.dstBlkStride, param.dstRepStride);
 
     for (int32_t i = 0; i < param.repeatTimes * 256 / param.typeSize; i++) {
-        EXPECT_EQ(dstGm[i], 0x00);
+        half value;
+        std::memcpy(&value, dstGm + i * sizeof(value), sizeof(value));
+        EXPECT_EQ(static_cast<float>(value), i);
     }
 }

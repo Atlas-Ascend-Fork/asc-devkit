@@ -1,5 +1,7 @@
 # membase 基础 API - AIV (Vector 核心) UT 生成指南
 
+仓内桩的 Add、Sub 模板仅核验 API 调用内的指令计数。Duplicate 在 1001、2002 上使用功能桩，验证所有输出字节与首元素一致，其他后端核验指令计数。参见[仓内桩开发指南](../foundations/local-stub-guide.md)。
+
 ## 1. API 概述
 
 AIV (AI Vector) 核心 API 是 membase 基础 API 中的向量计算类接口，用于执行向量运算、数据搬运、类型转换等操作。

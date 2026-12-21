@@ -10,9 +10,18 @@
 function(run_llt_test)
     cmake_parse_arguments(LLT "" "TARGET;TASK_NUM;ENV_FILE" "" ${ARGN})
 
+    if(DEFINED ENV{ASC_LLT_SELECT})
+        get_target_property(llt_dir ${LLT_TARGET} SOURCE_DIR)
+        set(prefix "${LLT_TARGET}\t${llt_dir}\t")
+        set_property(GLOBAL APPEND_STRING PROPERTY ASC_LLT_SOURCES
+            "${prefix}$<JOIN:$<TARGET_PROPERTY:${LLT_TARGET},SOURCES>,\n${prefix}>\n")
+    endif()
+
     string(REPLACE "," ";" TARGET_LIST "${TEST_MOD}")
     list(REMOVE_ITEM TARGET_LIST "")
-    if (NOT "${TEST_MOD}" STREQUAL "all" AND NOT ${LLT_TARGET} IN_LIST TARGET_LIST)
+    # CI-only C API executables belong to the same part as their original target.
+    string(REGEX REPLACE "__part_[a-z0-9_]+$" "" part_target "${LLT_TARGET}")
+    if (NOT "${TEST_MOD}" STREQUAL "all" AND NOT part_target IN_LIST TARGET_LIST)
         return()
     endif()
 
@@ -32,17 +41,17 @@ function(run_llt_test)
         endif()
         # 谨慎修改 ASAN_OPTIONS_ 取值, 当前出现 ASAN 告警会使 UT 失败.
         set(ASAN_OPTIONS_ "ASAN_OPTIONS=detect_leaks=0:halt_on_error=0")
-        add_custom_command(
-            TARGET ${LLT_TARGET} POST_BUILD
-            COMMAND ${ENV_PREFIX} export LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH} && ${LD_PRELOAD_} && ulimit -s 32768 && ${ASAN_OPTIONS_} $<TARGET_FILE:${LLT_TARGET}>
-            COMMENT "Run ${LLT_TARGET} with asan"
-        )
+        set(run_prefix ${LD_PRELOAD_} && ulimit -s 32768 && ${ASAN_OPTIONS_})
     else()
-        add_custom_command(
-            TARGET ${LLT_TARGET} POST_BUILD
-            COMMAND ${ENV_PREFIX} export LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH} && $<TARGET_FILE:${LLT_TARGET}>
-            COMMENT "Run ${LLT_TARGET}"
-        )
+        set(run_prefix "")
+    endif()
+    set(llt_command ${ENV_PREFIX} export LD_LIBRARY_PATH=$ENV{LD_LIBRARY_PATH} && ${run_prefix} $<TARGET_FILE:${LLT_TARGET}>)
+    if(DEFINED ENV{ASC_LLT_RERUN})
+        add_custom_target(run_${LLT_TARGET} COMMAND ${llt_command} DEPENDS ${LLT_TARGET}
+            COMMENT "Run ${LLT_TARGET}")
+    else()
+        add_custom_command(TARGET ${LLT_TARGET} POST_BUILD COMMAND ${llt_command}
+            COMMENT "Run ${LLT_TARGET}")
     endif()
 
     if(ENABLE_GCOV)
@@ -61,7 +70,11 @@ function(run_llt_test)
             )
         endif()
 
-        add_dependencies(${_collect_coverage_data_target} ${LLT_TARGET})
+        # In selection mode build.sh runs the chosen tests before collection.
+        # Depending on all candidates here also builds unselected C API children.
+        if(NOT DEFINED ENV{ASC_LLT_RERUN})
+            add_dependencies(${_collect_coverage_data_target} ${LLT_TARGET})
+        endif()
     endif()
 endfunction(run_llt_test)
 

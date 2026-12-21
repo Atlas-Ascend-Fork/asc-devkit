@@ -125,13 +125,15 @@ Mock 函数签名必须与底层指令完全一致，并在 stub 中断言所有
 tests/api/c_api/
 ├── npu_arch_2201/    # ascend910b1
 ├── npu_arch_3510/    # ascend950pr_9599
-└── ...
+└── npu_arch_9201/    # ascend960dt
 ```
+
+按实际核类型确认 AIC/AIV 父目标。默认 vector_compute 路径只适合对应向量用例，其他类型需要明确指定目录。分片目标按[父目标注册规则](../workflows/llt-target-registration-guide.md)核验。
 
 ### 3.6 自动生成边界
 
 C API 的 mock 形状必须先按目标架构和真实签名确认。即使 API 名称相近，
-2201 与 3510 的底层签名、地址空间和 mock 对象也可能不同；不能把单一
+2201、3510 与 9201 的底层签名、地址空间和 mock 对象也可能不同；不能把单一
 `dst, src0, src1, mask` 的 vector 形状套给归约、scalar、搬运、cube 或
 跨架构接口。
 

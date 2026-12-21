@@ -13,8 +13,6 @@
 #include "simt_api/asc_bf16.h"
 #include "simt_api/math_functions.h"
 using namespace std;
-using namespace AscendC;
-using namespace AscendC::Simt;
 
 #define THREAD_DIM 128
 

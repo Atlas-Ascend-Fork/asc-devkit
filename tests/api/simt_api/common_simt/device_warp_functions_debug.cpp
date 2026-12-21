@@ -16,7 +16,11 @@
 #if defined(ASCENDC_CPU_DEBUG)
 #include "stub_def.h"
 #include "kernel_simt_cpu.h"
+#ifdef ASC_LLT_SIMT_WARP
+#include "tests/stub/simt/simt_stub.h"
+#else
 #include "kernel_process_lock.h"
+#endif
 
 constexpr int32_t MAX_SHLF_OFFSET = 31;
 constexpr int32_t WARP_SIZE = 32;

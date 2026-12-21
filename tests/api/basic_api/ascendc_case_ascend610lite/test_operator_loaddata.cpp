@@ -297,8 +297,8 @@ TEST_P(LoadData610LiteTestsuite, LoadDataTestCase)
 {
     auto param = GetParam();
     uint8_t dstGm[param.m * param.n * param.sizeofDst];
-    uint8_t src0Gm[param.m * param.k * param.sizeofSrc0];
-    uint8_t src1Gm[param.k * param.n * param.sizeofSrc1];
+    uint8_t src0Gm[param.m * param.k * param.sizeofSrc0] = {};
+    uint8_t src1Gm[param.k * param.n * param.sizeofSrc1] = {};
     param.cal_func(dstGm, src0Gm, src1Gm, param.m, param.n, param.k, param.channelSize);
     for (int32_t i = 0; i < param.m * param.n * param.sizeofDst; i++) {
         EXPECT_EQ(dstGm[i], 0x00);

@@ -47,6 +47,11 @@ generate_coverage() {
 
   # 获取lcov版本号
   LCOV_MAJOR=$(lcov --version 2>/dev/null | grep -oE '[0-9]+' | head -n 1)
+  # LCOV 1.x lacks --parallel. Only the segmented CI collector opts in.
+  PARALLEL_ARGS=()
+  if [[ "${LCOV_MAJOR}" -ge 2 && "${ASC_LLT_COV_JOBS:-1}" =~ ^[2-4]$ ]]; then
+    PARALLEL_ARGS=(--parallel "$ASC_LLT_COV_JOBS")
+  fi
   # 初始化额外参数字符串
   REMOVE_ARGS=""
   EXTRA_ARGS=""
@@ -60,7 +65,7 @@ generate_coverage() {
     EXTRA_ARGS="--ignore-errors mismatch --ignore-errors source --ignore-errors negative"
   fi
 
-  lcov -c -d "${_source_dir}" -o "${_coverage_file}" $EXTRA_ARGS
+  lcov -c -d "${_source_dir}" -o "${_coverage_file}" $EXTRA_ARGS "${PARALLEL_ARGS[@]}" || exit 1
   lcov -r "${_coverage_file}" "${_cann_pkg_path}/*" "/home/jenkins/opensource/*" "${_src}/build/*" "${_src}/build_out/*" "${_src}/output/*" "${_src}/tests/*" -o "${_coverage_file}" $REMOVE_ARGS
   logging "generated coverage file ${_coverage_file}"
 }
@@ -113,7 +118,7 @@ generate_html() {
   if [[ ! -d "${_out_path}" ]]; then
     mk_dir "${_out_path}"
   fi
-  genhtml "${_filtered_file}" -o "${_out_path}"
+  genhtml "${_filtered_file}" -o "${_out_path}" "${PARALLEL_ARGS[@]}"
 }
 
 

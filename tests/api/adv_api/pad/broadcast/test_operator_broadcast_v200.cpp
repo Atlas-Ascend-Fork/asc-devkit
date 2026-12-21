@@ -79,9 +79,9 @@ void main_vec_broadcast_demo(
     {                                                                                                     \
         uint32_t srcShape[] = {firstDim, 1};                                                              \
         uint32_t dstShape[] = {firstDim, lastDim};                                                        \
-        uint32_t srcSize = firstDim;                                                                      \
+        constexpr uint32_t srcSize = firstDim;                                                            \
         uint32_t dstSize = firstDim * lastDim;                                                            \
-        DATA_TYPE input_gm[srcSize];                                                                      \
+        DATA_TYPE input_gm[srcSize] = {};                                                                 \
         DATA_TYPE output_gm[firstDim][lastDim];                                                           \
         main_vec_broadcast_demo<DATA_TYPE, 2, 1>(                                                         \
             (uint8_t*)output_gm, (uint8_t*)input_gm, dstShape, srcShape, TEST_MODE);                      \
@@ -114,9 +114,9 @@ VEC_BROADCAST_LASTDIM_TESTCASE(2528, 3, float, MODE_TMPBUFFER);
     {                                                                                                      \
         uint32_t srcShape[] = {1, lastDim};                                                                \
         uint32_t dstShape[] = {firstDim, lastDim};                                                         \
-        uint32_t srcSize = lastDim;                                                                        \
+        constexpr uint32_t srcSize = lastDim;                                                              \
         uint32_t dstSize = firstDim * lastDim;                                                             \
-        DATA_TYPE input_gm[srcSize];                                                                       \
+        DATA_TYPE input_gm[srcSize] = {};                                                                  \
         DATA_TYPE output_gm[firstDim][lastDim];                                                            \
         main_vec_broadcast_demo<DATA_TYPE, 2, 0>(                                                          \
             (uint8_t*)output_gm, (uint8_t*)input_gm, dstShape, srcShape, TEST_MODE);                       \
@@ -143,9 +143,8 @@ VEC_BROADCAST_FIRSTDIM_TESTCASE(32, 32, uint8_t, MODE_TMPBUFFER);
     {                                                                                                    \
         uint32_t srcShape[] = {firstDim, lastDim};                                                       \
         uint32_t dstShape[] = {firstDim, lastDim};                                                       \
-        uint32_t srcSize = lastDim;                                                                      \
         uint32_t dstSize = firstDim * lastDim;                                                           \
-        DATA_TYPE input_gm[srcSize];                                                                     \
+        DATA_TYPE input_gm[firstDim * lastDim] = {};                                                     \
         DATA_TYPE output_gm[firstDim][lastDim];                                                          \
         main_vec_broadcast_demo<DATA_TYPE, 2, 1>(                                                        \
             (uint8_t*)output_gm, (uint8_t*)input_gm, dstShape, srcShape, TEST_MODE);                     \
@@ -168,7 +167,7 @@ VEC_NO_BROADCAST_TESTCASE(32, 1, uint8_t, MODE_NORMAL);
         uint32_t srcShape[] = {1};                                                        \
         uint32_t dstShape[] = {dstDim};                                                   \
         uint32_t dstSize = dstDim;                                                        \
-        DATA_TYPE input_gm[1];                                                            \
+        DATA_TYPE input_gm[32] = {};                                                      \
         DATA_TYPE output_gm[dstDim];                                                      \
         main_vec_broadcast_demo<DATA_TYPE, 1, 0>(                                         \
             (uint8_t*)output_gm, (uint8_t*)input_gm, dstShape, srcShape, TEST_MODE);      \

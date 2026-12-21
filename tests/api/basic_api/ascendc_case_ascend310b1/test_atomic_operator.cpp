@@ -90,6 +90,21 @@ private:
     GlobalTensor<T> dstGm;
 };
 
+template <class T>
+void CheckAtomicResult(const uint8_t* data, uint32_t count, bool atomicAdd)
+{
+    const auto type = std::is_same_v<T, float>   ? atomic_type_t::ATOMIC_F32 :
+                      std::is_same_v<T, half>    ? atomic_type_t::ATOMIC_F16 :
+                      std::is_same_v<T, int16_t> ? atomic_type_t::ATOMIC_S16 :
+                                                   atomic_type_t::ATOMIC_S32;
+    for (uint32_t i = 0; i < count; ++i) {
+        T value;
+        std::memcpy(&value, data + i * sizeof(T), sizeof(T));
+        const auto expected = !atomicAdd && i == 0 ? static_cast<uint16_t>(type) : 0;
+        EXPECT_EQ(static_cast<float>(value), expected);
+    }
+}
+
 #define KERNEL_ATOMIC(type, isAtomicAdd)                                      \
     TEST_F(TEST_ATOMIC_OPERATOR, atomic_kernel_##type##_##isAtomicAdd##_case) \
     {                                                                         \
@@ -99,9 +114,7 @@ private:
         KernelAtomic<type, isAtomicAdd> op;                                   \
         op.Init(srcGm, dstGm);                                                \
         op.Process();                                                         \
-        for (uint32_t i = 0; i < dataSize; i++) {                             \
-            EXPECT_EQ(dstGm[i], 0x00);                                        \
-        }                                                                     \
+        CheckAtomicResult<type>(dstGm, dataSize, isAtomicAdd);                \
     }
 
 KERNEL_ATOMIC(float, true)

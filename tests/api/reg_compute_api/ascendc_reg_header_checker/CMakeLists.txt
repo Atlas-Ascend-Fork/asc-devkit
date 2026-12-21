@@ -1,3 +1,12 @@
+# ----------------------------------------------------------------------------------------------------------
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------------------------------------
 cmake_minimum_required(VERSION 3.16)
 project(HeaderChecker)
 
@@ -23,16 +32,11 @@ else()
     message(WARNING "tikcfw_headers target does not exist")
 endif()
 
-find_package(tikicpulib REQUIRED)
-if(tikicpulib_FOUND)
-    message(STATUS "tikicpulib found, adding include directories")
-    message(STATUS "tikicpulib cmake path: ${tikicpulib_DIR}")
-    get_target_property(TIKICPULIB_INCLUDE_DIRS tikicpulib_ascend910 INTERFACE_INCLUDE_DIRECTORIES)
-    message(STATUS "tikicpulib include dirs: ${TIKICPULIB_INCLUDE_DIRS}")
-    if(TIKICPULIB_INCLUDE_DIRS)
-        list(APPEND INCLUDE_PATHS ${TIKICPULIB_INCLUDE_DIRS})
-    endif()
-endif()
+list(APPEND INCLUDE_PATHS "${CMAKE_BINARY_DIR}")
+set(REG_STUB_DIR "${ASCENDC_DIR}/tests/stub")
+set(REG_CPU_FLAGS "-I${REG_STUB_DIR}/headers" "-I${REG_STUB_DIR}/intrinsics"
+    -include kernel_fp16.h -idirafter "${REG_STUB_DIR}/simt"
+    -idirafter "${ASCENDC_DIR}/tests/api/simt_api/common_simt")
 
 # ==========================================
 # 编译配置 (CONFIGS)
@@ -91,7 +95,7 @@ function(create_check_targets NPU_MODE MODE_SUFFIX MODE_DEFINES)
         set(COMPILER_TYPE "NPU")
     else()
         set(COMPILER "g++")
-        set(COMPILER_FLAGS -x c++ -std=c++17 -w)
+        set(COMPILER_FLAGS -x c++ -std=c++17 -w ${REG_CPU_FLAGS})
         set(COMPILER_TYPE "CPU")
     endif()
 
@@ -157,6 +161,9 @@ function(create_check_targets NPU_MODE MODE_SUFFIX MODE_DEFINES)
                 USES_TERMINAL
             )
 
+            if(TARGET generate_kernel_headers AND MODE_SUFFIX STREQUAL "" AND REL_TEST_FILE MATCHES "/kernel_reg_compute_intf[.]cpp$")
+                add_dependencies(${TARGET_NAME} generate_kernel_headers)
+            endif()
             list(APPEND ${TARGET_VAR} ${TARGET_NAME})
         endforeach()
     endforeach()

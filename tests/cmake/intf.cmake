@@ -52,11 +52,14 @@ set(GEN_TILING_SCRIPT ${ASCENDC_DIR}/impl/adv_api/cmake/scripts/gen_kernel_tilin
 set(TILING_DEF_DIR ${ASCENDC_DIR}/include/adv_api)
 set(KERNEL_TILING_FILE ${CMAKE_BINARY_DIR}/kernel_tiling/kernel_tiling.h)
 
-if (NOT EXISTS "${KERNEL_TILING_FILE}")
+# Keep the producer in incremental configurations even when the header already exists.
+if(NOT TARGET generate_kernel_headers)
+    file(GLOB_RECURSE tiling_inputs CONFIGURE_DEPENDS "${TILING_DEF_DIR}/*tilingdata.h")
     add_custom_command(
         OUTPUT ${KERNEL_TILING_FILE}
         COMMAND ${Python3_EXECUTABLE} ${GEN_TILING_SCRIPT} ${TILING_DEF_DIR} ${KERNEL_TILING_FILE}
-        DEPENDS ${GEN_TILING_SCRIPT} ${TILING_DEF_DIR}
+        DEPENDS ${GEN_TILING_SCRIPT} ${tiling_inputs}
+        VERBATIM
         COMMENT "Generating kernel tiling configuration header"
     )
     add_custom_target(generate_kernel_headers ALL

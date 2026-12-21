@@ -150,6 +150,40 @@ CHIP_ARCH_BY_NAME = {chip.value: chip for chip in ChipArch}
 ARCH_DIR_MAP = dict((CHIP_ARCH_BY_NAME[chip_name], fact["arch_dir"]) for chip_name, fact in CHIP_FACTS.items())
 NPU_ARCH_MAP = dict((CHIP_ARCH_BY_NAME[chip_name], str(fact["npu_arch"])) for chip_name, fact in CHIP_FACTS.items())
 SOC_VERSION_MAP = dict((CHIP_ARCH_BY_NAME[chip_name], fact["soc_version"]) for chip_name, fact in CHIP_FACTS.items())
+
+
+def ut_product(api_type: str, chip: str) -> str:
+    aliases = GENERATION_CONSTRAINTS.get("product_aliases", {})
+    return aliases.get(chip, {}).get(api_type, chip)
+
+
+def registered_chips(api_type: str) -> List[str]:
+    """Match exact product targets and backends, independent of CI partition names."""
+    patterns = API_RESTRICTIONS[api_type]["targets"]
+    registry = REPO_ROOT / "tests" / "llt_chip_tasks.tsv"
+    targets = set()
+    for number, line in enumerate(registry.read_text(encoding="utf-8").splitlines(), 1):
+        fields = line.split()
+        if not fields or fields[0].startswith("#"):
+            continue
+        if len(fields) != 5 or not fields[0].isdigit():
+            raise ValueError(f"Invalid LLT registration at {registry}:{number}")
+        targets.add((fields[0], fields[1].lower()))
+    return [
+        chip
+        for chip, fact in CHIP_FACTS.items()
+        if any(
+            (fact["npu_arch"], pattern.format(product=ut_product(api_type, chip)).lower()) in targets
+            for pattern in patterns
+        )
+    ]
+
+
+def check_registration(api_type: str, chip: str) -> None:
+    if api_type in API_RESTRICTIONS and chip not in registered_chips(api_type):
+        raise ValueError(f"No matching {api_type} LLT target for {chip} in tests/llt_chip_tasks.tsv")
+
+
 DTYPE_MAP = dict(
     (
         dtype_name,
@@ -350,7 +384,10 @@ private:
         LocalTensor<Src1T> src1Local = inQueueSrc1.DeQue<Src1T>();
         LocalTensor<T> dstLocal = outQueueDst.AllocTensor<T>();
 
+        // Only count instructions emitted inside the API call.
+        const auto before = llt::instructionCount;
         ${API_CALL}
+        EXPECT_GT(llt::instructionCount, before);
 
         outQueueDst.EnQue<T>(dstLocal);
         inQueueSrc0.FreeTensor(src0Local);
@@ -419,14 +456,9 @@ protected:
 
     // 执行测试
     param.cal_func(dstGm.data(), src0Gm.data(), src1Gm.data(), param.data_size);
-
-    // 验证结果
-    for (uint32_t i = 0; i < param.data_size; i++) {
-        // TODO: 添加实际验证逻辑
-        // EXPECT_NEAR(...);
-    }
 }""",
     "aiv_scalar_tensor_dispatch_basic": """${COPYRIGHT}
+#include <algorithm>
 #include <gtest/gtest.h>
 #include <vector>
 #include "kernel_operator.h"
@@ -485,11 +517,17 @@ private:
         SetFlag<HardEvent::S_V>(eventIdSToV);
         WaitFlag<HardEvent::S_V>(eventIdSToV);
 
+#if __NPU_ARCH__ != 1001 && __NPU_ARCH__ != 2002
+        const auto before = llt::instructionCount;
+#endif
         if constexpr (IsSameType<PrimT<T>, T>::value) {
             ${RAW_API_CALL}
         } else {
             ${TENSOR_API_CALL}
         }
+#if __NPU_ARCH__ != 1001 && __NPU_ARCH__ != 2002
+        EXPECT_GT(llt::instructionCount, before);
+#endif
 
         outQueueDst.EnQue<T>(dstLocal);
         inQueueSrc.FreeTensor(srcLocal);
@@ -537,9 +575,16 @@ protected:
     std::vector<uint8_t> srcGm(param.data_size * param.data_bit_size, 0);
     std::vector<uint8_t> dstGm(param.data_size * param.data_bit_size, 0);
 
+    // The functional vector_dup stub broadcasts the first element.
+    ASSERT_GT(param.data_bit_size, 0U);
+    ASSERT_GE(srcGm.size(), param.data_bit_size);
+    std::fill_n(srcGm.begin(), param.data_bit_size, 0x3c);
     param.cal_func(srcGm.data(), dstGm.data(), param.data_size);
-
-    EXPECT_EQ(dstGm[0], 0x00);
+#if __NPU_ARCH__ == 1001 || __NPU_ARCH__ == 2002
+    for (auto byte : dstGm) {
+        ASSERT_EQ(byte, 0x3c);
+    }
+#endif
 }""",
     # -------------------------------------------------------------------------
     # AIC (Cube 核心) API 模板
@@ -551,124 +596,40 @@ protected:
 using namespace std;
 using namespace AscendC;
 
-${KERNEL_CLASS}
-
-${TEST_CLASS}
-
-${TEST_CASE}
-""",
-    "aic_kernel_class": """template <typename Src0T, typename Src1T, typename DstT, typename L1OutT>
-class Kernel${API_NAME} {
-public:
-    __aicore__ inline Kernel${API_NAME}() {}
-
-    __aicore__ inline void Init(
-        __gm__ uint8_t* a, __gm__ uint8_t* b, __gm__ uint8_t* c, uint16_t mVal, uint16_t kVal, uint16_t nVal)
-    {
-        this->m = mVal;
-        this->k = kVal;
-        this->n = nVal;
-
-        aGM.SetGlobalBuffer(reinterpret_cast<__gm__ Src0T*>(a));
-        bGM.SetGlobalBuffer(reinterpret_cast<__gm__ Src1T*>(b));
-        cGM.SetGlobalBuffer(reinterpret_cast<__gm__ DstT*>(c));
-
-        pipe.InitBuffer(inQueueA1, 1, m * k * sizeof(Src0T));
-        pipe.InitBuffer(inQueueB1, 1, k * n * sizeof(Src1T));
-        pipe.InitBuffer(outQueueCO1, 1, m * n * sizeof(L1OutT));
-    }
-
-    __aicore__ inline void Process()
-    {
-        CopyIn();
-        Compute();
-        CopyOut();
-    }
-
-private:
-    __aicore__ inline void CopyIn()
-    {
-        LocalTensor<Src0T> a1Local = inQueueA1.AllocTensor<Src0T>();
-        LocalTensor<Src1T> b1Local = inQueueB1.AllocTensor<Src1T>();
-        DataCopy(a1Local, aGM, m * k);
-        DataCopy(b1Local, bGM, k * n);
-        inQueueA1.EnQue(a1Local);
-        inQueueB1.EnQue(b1Local);
-    }
-
-    __aicore__ inline void Compute()
-    {
-        LocalTensor<Src0T> a1Local = inQueueA1.DeQue<Src0T>();
-        LocalTensor<Src1T> b1Local = inQueueB1.DeQue<Src1T>();
-        LocalTensor<L1OutT> co1Local = outQueueCO1.AllocTensor<L1OutT>();
-
-        ${API_CALL}
-
-        outQueueCO1.EnQue<L1OutT>(co1Local);
-        inQueueA1.FreeTensor(a1Local);
-        inQueueB1.FreeTensor(b1Local);
-    }
-
-    __aicore__ inline void CopyOut()
-    {
-        LocalTensor<L1OutT> co1Local = outQueueCO1.DeQue<L1OutT>();
-        DataCopy(cGM, co1Local, m * n);
-        outQueueCO1.FreeTensor(co1Local);
-    }
-
-    TPipe pipe;
-    TQue<TPosition::A1, 1> inQueueA1;
-    TQue<TPosition::B1, 1> inQueueB1;
-    TQue<TPosition::CO1, 1> outQueueCO1;
-    GlobalTensor<Src0T> aGM;
-    GlobalTensor<Src1T> bGM;
-    GlobalTensor<DstT> cGM;
-    uint16_t m, k, n;
-};""",
-    "aic_test_class": """class TEST_${API_NAME_UPPER} : public testing::Test {
+class TEST_${API_NAME_UPPER} : public testing::Test {
 protected:
-    void SetUp() { g_coreType = AscendC::AIC_TYPE; }
-    void TearDown()
+    void SetUp() override { g_coreType = AscendC::AIC_TYPE; }
+    void TearDown() override
     {
         AscendC::CheckSyncState();
         g_coreType = AscendC::MIX_TYPE;
     }
-};""",
-    "aic_test_case": """TEST_F(TEST_${API_NAME_UPPER}, ${API_NAME}_Basic)
+};
+
+TEST_F(TEST_${API_NAME_UPPER}, ${API_NAME}_Basic)
 {
-    uint16_t m = ${M_SIZE};
-    uint16_t n = ${N_SIZE};
-    uint16_t k = ${K_SIZE};
+    MmadParams params;
+    params.m = ${M_SIZE};
+    params.n = ${N_SIZE};
+    params.k = ${K_SIZE};
 
-    // 跳过非目标核心
-    if ASCEND_IS_AIV {
-        return;
-    }
+    TPipe pipe;
+    TBuf<TPosition::A2> a;
+    TBuf<TPosition::B2> b;
+    TBuf<TPosition::CO1> c;
+    pipe.InitBuffer(a, params.m * params.k * sizeof(half));
+    pipe.InitBuffer(b, params.k * params.n * sizeof(half));
+    pipe.InitBuffer(c, params.m * params.n * sizeof(float));
+    auto lhs = a.Get<half>();
+    auto rhs = b.Get<half>();
+    auto dst = c.Get<float>();
 
-    // 分配内存
-    uint8_t a[m * k * sizeof(${SRC0_TYPE})] = {0};
-    uint8_t b[k * n * sizeof(${SRC1_TYPE})] = {0};
-    uint8_t c[m * n * sizeof(${DST_TYPE})] = {0};
-
-    // 初始化输入数据
-    for (int i = 0; i < m * k; i++) {
-        reinterpret_cast<${SRC0_TYPE}*>(a)[i] = static_cast<${SRC0_TYPE}>(i % 10);
-    }
-    for (int i = 0; i < k * n; i++) {
-        reinterpret_cast<${SRC1_TYPE}*>(b)[i] = static_cast<${SRC1_TYPE}>((i + 1) % 10);
-    }
-
-    // 执行 Kernel
-    Kernel${API_NAME}<${SRC0_TYPE}, ${SRC1_TYPE}, ${DST_TYPE}, ${L1OUT_TYPE}> op;
-    op.Init(a, b, c, m, k, n);
-    op.Process();
-
-    // 验证结果
-    for (int32_t i = 0; i < m * n; i++) {
-        // TODO: 添加实际验证逻辑
-        ${DST_TYPE} val = reinterpret_cast<${DST_TYPE}*>(c)[i];
-    }
-}""",
+    const auto before = llt::instructionCount;
+    ${API_NAME}(dst, lhs, rhs, params);
+    ASSERT_GT(llt::instructionCount, before);
+    EXPECT_STREQ(llt::lastInstruction, "mad");
+}
+""",
     # -------------------------------------------------------------------------
     # C API 模板
     # -------------------------------------------------------------------------
@@ -1014,17 +975,22 @@ class UTGenerator:
         """获取测试目录路径"""
         base_dir = ARCH_DIR_MAP[self.config.chip]
 
-        if self.config.api_type == ApiType.AIV:
-            return f"tests/api/basic_api/{base_dir}/{base_dir}_aiv"
-        elif self.config.api_type == ApiType.AIC:
-            return f"tests/api/basic_api/{base_dir}/{base_dir}_aic"
+        if self.config.api_type in (ApiType.AIV, ApiType.AIC):
+            root = Path("tests/api/basic_api") / base_dir
+            suffixes = ("aiv", "aiv_basic", "basic") if self.config.api_type == ApiType.AIV else ("aic",)
+            for suffix in suffixes:
+                candidate = root / f"{base_dir}_{suffix}"
+                if (REPO_ROOT / candidate).is_dir():
+                    return candidate.as_posix()
+            return root.as_posix()
         elif self.config.api_type == ApiType.C_API:
             npu_arch = NPU_ARCH_MAP[self.config.chip]
             return f"tests/api/c_api/npu_arch_{npu_arch}/vector_compute"
         elif self.config.api_type == ApiType.ADV:
             return f"tests/api/adv_api/{self.config.api_name.lower()}"
         elif self.config.api_type == ApiType.SIMT:
-            return f"tests/api/simt_api/{base_dir}_simt"
+            product = ut_product("simt", self.config.chip.value)
+            return f"tests/api/simt_api/ascendc_case_{product}_simt"
         elif self.config.api_type == ApiType.REG_COMPUTE:
             return f"tests/api/reg_compute_api/{base_dir}_reg_compute"
         elif self.config.api_type == ApiType.UTILS:
@@ -1035,8 +1001,10 @@ class UTGenerator:
     def get_test_filename(self) -> str:
         """获取测试文件名"""
         api_name = self.config.api_name.lower()
-        if self.config.api_type == ApiType.C_API:
+        if self.config.api_type in (ApiType.C_API, ApiType.UTILS):
             return f"test_{api_name}.cpp"
+        if self.config.api_type in (ApiType.SIMT, ApiType.REG_COMPUTE):
+            return f"test_operator_{self.config.api_type.value}_{api_name}.cpp"
         return f"test_operator_{api_name}.cpp"
 
     def generate(self) -> str:
@@ -1137,6 +1105,8 @@ class AIVUTGenerator(UTGenerator):
 
     def _generate_scalar_tensor_dispatch(self) -> str:
         self._validate_scalar_tensor_dispatch_cases()
+        if self.config.api_name.lower() != "duplicate":
+            raise ValueError("The scalar broadcast assertion is specific to Duplicate. Write an API-specific UT.")
         variables = {
             "COPYRIGHT": TEMPLATES["copyright"],
             "API_NAME": self.config.api_name,
@@ -1182,37 +1152,17 @@ class AICUTGenerator(UTGenerator):
         if template_kind != "mmad":
             raise ValueError(f"unsupported AIC template kind: {template_kind}")
 
-        kernel_params = self.config.kernel_params
-        m = kernel_params.get("m", 16)
-        k = kernel_params.get("k", 64)
-        n = kernel_params.get("n", 16)
-
-        variables = {
-            "COPYRIGHT": TEMPLATES["copyright"],
-            "API_NAME": self.config.api_name,
-            "API_NAME_UPPER": self.config.api_name.upper(),
-            "API_CALL": "Mmad(co1Local, a1Local, b1Local, {m, k, n}, {1, 1, 1});",
-            "M_SIZE": str(m),
-            "N_SIZE": str(n),
-            "K_SIZE": str(k),
-            "SRC0_TYPE": "half",
-            "SRC1_TYPE": "half",
-            "DST_TYPE": "float",
-            "L1OUT_TYPE": "float",
-        }
-
-        parts = [
-            self.render(
-                "aic_basic",
-                {
-                    **variables,
-                    "KERNEL_CLASS": self.render("aic_kernel_class", variables),
-                    "TEST_CLASS": self.render("aic_test_class", variables),
-                    "TEST_CASE": self.render("aic_test_case", variables),
-                },
-            )
-        ]
-        return "\n".join(parts)
+        return self.render(
+            "aic_basic",
+            {
+                "COPYRIGHT": TEMPLATES["copyright"],
+                "API_NAME": self.config.api_name,
+                "API_NAME_UPPER": self.config.api_name.upper(),
+                "M_SIZE": self.config.kernel_params.get("m", 16),
+                "K_SIZE": self.config.kernel_params.get("k", 64),
+                "N_SIZE": self.config.kernel_params.get("n", 16),
+            },
+        )
 
     def _get_template_kind(self) -> str:
         explicit_template = self.config.kernel_params.get("aic_template")
@@ -1359,4 +1309,5 @@ def create_generator(config: UTConfig) -> UTGenerator:
     if not generator_class:
         raise ValueError(f"Unsupported API type: {config.api_type}")
 
+    check_registration(config.api_type.value, config.chip.value)
     return generator_class(config)

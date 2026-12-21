@@ -132,9 +132,16 @@ TEST_F(TestScalarInstr, ScalarInstrCase)
     float maxMinFp32Val = 0;
     GetReduceMaxMinCount<float>(maxMinFp32Val);
 
-    set_cond(u64XnVal);
     EXPECT_EQ(get_cond(), 0);
+    EXPECT_EQ(get_condition_flag(), 0);
+    set_cond(u64XnVal);
+    EXPECT_EQ(get_cond(), u64XnVal);
+    EXPECT_EQ(get_condition_flag(), 0);
     set_condition_flag(u64XnVal);
+    EXPECT_EQ(get_condition_flag(), u64XnVal);
+    set_cond(0);
+    set_condition_flag(0);
+    EXPECT_EQ(get_cond(), 0);
     EXPECT_EQ(get_condition_flag(), 0);
 }
 
@@ -248,8 +255,15 @@ TEST_F(TestScalarInstr, ScalarInstrCastCase)
     float maxMinFp32Val = 0;
     GetReduceRepeatMaxMinSpr<float>(maxMinFp32Val);
 
-    set_cond(u64XnVal);
     EXPECT_EQ(get_cond(), 0);
+    EXPECT_EQ(get_condition_flag(), 0);
+    set_cond(u64XnVal);
+    EXPECT_EQ(get_cond(), u64XnVal);
+    EXPECT_EQ(get_condition_flag(), 0);
     set_condition_flag(u64XnVal);
+    EXPECT_EQ(get_condition_flag(), u64XnVal);
+    set_cond(0);
+    set_condition_flag(0);
+    EXPECT_EQ(get_cond(), 0);
     EXPECT_EQ(get_condition_flag(), 0);
 }

@@ -7,7 +7,10 @@
  * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
-#include "kernel_operator.h"
+#include <cstddef>
+#include <cstdint>
+#include "tests/stub/host_types.h"
+#include "utils/std/utility.h"
 #include <gtest/gtest.h>
 #include <iostream>
 

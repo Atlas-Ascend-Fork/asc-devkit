@@ -337,7 +337,8 @@ private:
         constexpr uint32_t dataBlockSize = GetDataBlockSizeInBytes();
         EXPECT_EQ(dataBlockSize, 32);
         constexpr uint32_t ubSize = GetUBSizeInBytes();
-        EXPECT_EQ(ubSize, 376 * 1024);
+        // 9201 exposes 248 KiB through GetUBSizeInBytes in kernel_utils_constants.h.
+        EXPECT_EQ(ubSize, 248U * 1024);
         constexpr uint32_t vecLen = GetVecLen();
         EXPECT_EQ(vecLen, 256);
         LocalTensor<T> dstLocal = outQueue.AllocTensor<T>();

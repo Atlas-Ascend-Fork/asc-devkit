@@ -14,7 +14,7 @@ project(TensorApiHeaderChecker)
 if(NOT ASCEND_CANN_PACKAGE_PATH)
     set(ASCEND_CANN_PACKAGE_PATH "$ENV{ASCEND_HOME_PATH}")
 endif()
-set(INCLUDE_PATHS ${ASCENDC_DIR}/include ${ASCENDC_DIR})
+set(INCLUDE_PATHS ${ASCENDC_DIR}/include ${ASCENDC_DIR} ${CMAKE_BINARY_DIR})
 if(ASCEND_CANN_PACKAGE_PATH)
     list(APPEND INCLUDE_PATHS "${ASCEND_CANN_PACKAGE_PATH}/asc/include"
         "${ASCEND_CANN_PACKAGE_PATH}/asc" "${ASCEND_CANN_PACKAGE_PATH}/include")
@@ -38,17 +38,6 @@ if (TARGET tikcfw_headers)
     endif()
 else()
     message(WARNING "tikcfw_headers target does not exist")
-endif()
-
-find_package(tikicpulib REQUIRED)
-if(tikicpulib_FOUND)
-    message(STATUS "tikicpulib found, adding include directories")
-    message(STATUS "tikicpulib cmake path: ${tikicpulib_DIR}")
-    get_target_property(TIKICPULIB_INCLUDE_DIRS tikicpulib_ascend910 INTERFACE_INCLUDE_DIRECTORIES)
-    message(STATUS "tikicpulib include dirs: ${TIKICPULIB_INCLUDE_DIRS}")
-    if(TIKICPULIB_INCLUDE_DIRS)
-        list(APPEND INCLUDE_PATHS ${TIKICPULIB_INCLUDE_DIRS})
-    endif()
 endif()
 
 set(ARCH_LIST 3510)
@@ -144,6 +133,7 @@ function(create_check_targets MODE_SUFFIX MODE_DEFINES)
                 USES_TERMINAL
             )
 
+            add_dependencies(${TARGET_NAME} kernel_tiling)
             list(APPEND ${TARGET_VAR} ${TARGET_NAME})
         endforeach()
     endforeach()
@@ -190,6 +180,7 @@ function(create_host_check_targets MODE_SUFFIX MODE_DEFINES)
             USES_TERMINAL
         )
 
+        add_dependencies(${TARGET_NAME} kernel_tiling)
         list(APPEND ${TARGET_VAR} ${TARGET_NAME})
     endforeach()
 

@@ -69,11 +69,19 @@ INSTANTIATE_TEST_CASE_P(
 TEST_P(BinaryScalarSimpleTestsuite, BinaryScalarSimpleTestCase)
 {
     auto param = GetParam();
-    uint8_t srcGm[param.dataSize * param.dataBitSize];
+    uint8_t srcGm[param.dataSize * param.dataBitSize] = {};
     uint8_t dstGm[param.dataSize * param.dataBitSize];
 
     param.cal_func(srcGm, dstGm, param.dataSize);
     for (int32_t i = 0; i < param.dataSize; i++) {
-        EXPECT_EQ(dstGm[i], 0x00);
+        if (param.dataBitSize == sizeof(half)) {
+            half value;
+            std::memcpy(&value, dstGm + i * sizeof(value), sizeof(value));
+            EXPECT_EQ(static_cast<float>(value), 4.0f);
+        } else {
+            float value;
+            std::memcpy(&value, dstGm + i * sizeof(value), sizeof(value));
+            EXPECT_EQ(value, 4.0f);
+        }
     }
 }

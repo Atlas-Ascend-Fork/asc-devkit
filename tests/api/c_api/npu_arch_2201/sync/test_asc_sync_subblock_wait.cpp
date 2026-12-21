@@ -11,7 +11,7 @@
 #include <gtest/gtest.h>
 #include <mockcpp/mockcpp.hpp>
 #include "c_api/stub/cce_stub.h"
-#include "c_api/asc_simd.h"
+#include "c_api/sync/sync.h"
 
 __aicore__ inline void wait_flag_dev_subblock_stub(int64_t flag_id) { EXPECT_EQ(flag_id, static_cast<int64_t>(11)); }
 

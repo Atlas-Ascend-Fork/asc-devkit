@@ -25,7 +25,7 @@ int64_t asc_get_program_counter_stub() { return 2; }
 
 TEST_F(TestSysVarGetProgramCounter, get_program_counter_Succ)
 {
-    MOCKER_CPP(asc_get_program_counter, int64_t(void)).times(1).will(invoke(asc_get_program_counter_stub));
+    MOCKER_CPP(get_pc, int64_t(void)).times(1).will(invoke(asc_get_program_counter_stub));
 
     int64_t val = asc_get_program_counter();
     EXPECT_EQ(2, val);

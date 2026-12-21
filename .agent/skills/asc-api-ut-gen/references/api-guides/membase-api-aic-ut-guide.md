@@ -66,8 +66,9 @@ tests/api/basic_api/${arch_dir}/${arch_dir}_aic/
 
 ### 2.5 自动生成边界
 
-当前通用生成器只覆盖**已验证的 MMAD-like 形态**。`Mmad` 这类可复用
-`A1 + B1 -> CO1` 骨架的 API 可以走自动模板；`LoadData`、`Fixpipe`
+当前 Mmad 模板使用 A2、B2 的 half 输入及 CO1 的 float 输出，逐项设置 MmadParams，验证调用计数和 mad 指令。矩阵结果精度需要独立验证。
+
+`LoadData`、`Fixpipe`
 这类参数结构、数据流和目标位置明显不同的 API，必须先读实际 impl 和同类 UT，
 再编写 API-specific UT。
 

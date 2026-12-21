@@ -26,5 +26,11 @@ add_custom_target(ascendc_ut_fwk_modules ALL
 )
 
 add_subdirectory(api)
+add_subdirectory(stub)
 add_subdirectory(tools)
 add_subdirectory(python)
+
+if(DEFINED ENV{ASC_LLT_SELECT})
+    get_property(llt_sources GLOBAL PROPERTY ASC_LLT_SOURCES)
+    file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/llt_sources.tsv" CONTENT "${llt_sources}")
+endif()

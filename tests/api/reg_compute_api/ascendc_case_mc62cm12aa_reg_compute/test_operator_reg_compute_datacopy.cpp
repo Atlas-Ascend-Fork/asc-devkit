@@ -81,7 +81,7 @@ private:
         uint16_t repeatTimes = CeilDivision(dstSize, sregLower);
         for (uint16_t i = 0; i < (uint16_t)repeatTimes; ++i) {
             preg = Reg::UpdateMask<T>(sreg);
-            auto aReg = Reg::CreateAddrReg<T>(sregLower);
+            auto aReg = Reg::CreateAddrReg<T>(i, sregLower);
             Reg::DataCopy(vreg0, src + i * sregLower);
             Reg::DataCopy(dst, vreg0, aReg, preg);
         }
@@ -96,7 +96,7 @@ private:
         uint16_t repeatTimes = CeilDivision(dstSize, sregLower);
         for (uint16_t i = 0; i < (uint16_t)repeatTimes; ++i) {
             preg = Reg::UpdateMask<T>(sreg);
-            auto aReg = Reg::CreateAddrReg<T>(sregLower);
+            auto aReg = Reg::CreateAddrReg<T>(i, sregLower);
             Reg::DataCopy(vreg0, src, aReg);
             Reg::DataCopy(dst, vreg0, aReg, preg);
         }

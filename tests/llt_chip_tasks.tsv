@@ -1,0 +1,106 @@
+# ----------------------------------------------------------------------------------------------------------
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------------------------------------
+# arch	target	manual_part	ci_part	arm_guard
+1001	ascendc_ut_basic_api_ascend910	basic_test_two	basic_test_two	-
+1001	ascendc_ut_ceil_div_1001	basic_test_four	basic_test_four	-
+2002	ascendc_ut_adv_api_kernel_ascend310p	adv_test	adv_test	-
+2002	ascendc_ut_adv_api_kernel_ascend610	adv_test	adv_test	-
+2002	ascendc_ut_basic_api_ascend310p	basic_test_two	basic_test_two	-
+2002	ascendc_ut_basic_api_ascend610	basic_test_two	basic_test_one	-
+2002	ascendc_ut_ceil_div_2002	basic_test_four	basic_test_four	-
+2103	ascendc_ut_ceil_div_2103	basic_test_four	basic_test_four	-
+2201	ascendc_ut_adv_api_kernel_ascend910B1_AIC	adv_test	adv_test	-
+2201	ascendc_ut_adv_api_kernel_ascend910B1_AIV	adv_test	adv_test	-
+2201	ascendc_ut_basic_api_ascend910B1_AIC	basic_test_two	basic_test_two	-
+2201	ascendc_ut_basic_api_ascend910B1_AIV	basic_test_two	basic_test_three	-
+2201	ascendc_ut_basic_api_ascend910B1_AIV_MSTX	basic_test_two	basic_test_two	-
+2201	ascendc_ut_basic_api_ascend910B1_atomic	basic_test_two	basic_test_two	-
+2201	ascendc_ut_c_api_ascend910B1_AIC	basic_test_five	adv_test_two	-
+2201	ascendc_ut_c_api_ascend910B1_AIV	basic_test_five	basic_test_two	-
+2201	ascendc_ut_cache_api_2201	basic_test_five	basic_test_five	-
+2201	ascendc_ut_cache_ctrl_2201	basic_test_five	basic_test_five	-
+2201	ascendc_ut_ceil_div_2201	basic_test_four	basic_test_four	-
+2201	ascendc_ut_scalar_compute_2201	basic_test_five	basic_test_five	-
+2201	ascendc_ut_std_api_ascend910B1	basic_test_four	basic_test_four	-
+2201	ascendc_ut_sync_2201	basic_test_five	basic_test_five	-
+2201	ascendc_ut_type_traits_2201	basic_test_four	basic_test_five	-
+3002	ascendc_ut_adv_api_kernel_ascend310B1	adv_test	adv_test	-
+3002	ascendc_ut_basic_api_ascend310B1	basic_test_two	basic_test_one	-
+3002	ascendc_ut_ceil_div_3002	basic_test_four	basic_test_four	-
+3003	ascendc_ut_ceil_div_3003	basic_test_four	basic_test_four	-
+3102	ascendc_ut_basic_api_ascend610Lite	basic_test_two	basic_test_two	-
+3102	ascendc_ut_ceil_div_3102	basic_test_four	basic_test_four	-
+3103	ascendc_ut_ceil_div_3103	basic_test_four	basic_test_four	-
+3113	ascendc_ut_ceil_div_3113	basic_test_four	basic_test_four	-
+3510	ascendc_ut_adv_api_kernel_ascend950pr_9599_AIC	basic_test_one	basic_test_one	-
+3510	ascendc_ut_adv_api_kernel_ascend950pr_9599_AIV	basic_test_one	basic_test_one	-
+3510	ascendc_ut_basic_api_ascend950pr_9599_AIC	basic_test_two	basic_test_two	-
+3510	ascendc_ut_basic_api_ascend950pr_9599_AIV_BASIC	basic_test_four	basic_test_four	-
+3510	ascendc_ut_basic_api_ascend950pr_9599_AIV_FRAMEWORK	basic_test_one	basic_test_one	-
+3510	ascendc_ut_c_api_ascend950pr_9599_AIC	basic_test_five	basic_test_three	-
+3510	ascendc_ut_c_api_ascend950pr_9599_AIV	basic_test_five	basic_test_three	-
+3510	ascendc_ut_cache_api_3510	basic_test_five	basic_test_five	-
+3510	ascendc_ut_cache_ctrl_3510	basic_test_five	basic_test_five	-
+3510	ascendc_ut_ceil_div_3510	basic_test_four	basic_test_four	-
+3510	ascendc_ut_reg_compute_ascend950pr_9599	basic_test_five	basic_test_five	-
+3510	ascendc_ut_simt_api_ascend950pr_9599	basic_test_five	basic_test_five	arm_test
+3510	ascendc_ut_simt_atomic_3510	basic_test_five	basic_test_five	arm_test
+3510	ascendc_ut_simt_cast_sat_3510	basic_test_five	basic_test_five	arm_test
+3510	ascendc_ut_simt_cpp_3510	basic_test_five	basic_test_five	arm_test
+3510	ascendc_ut_simt_device_3510	basic_test_five	basic_test_five	arm_test
+3510	ascendc_ut_simt_groups_3510	basic_test_five	basic_test_five	arm_test
+3510	ascendc_ut_simt_math_3510	basic_test_five	basic_test_five	arm_test
+3510	ascendc_ut_simt_subnormal_ftz_false_prec_false	basic_test_five	basic_test_five	arm_test
+3510	ascendc_ut_simt_subnormal_ftz_false_prec_true	basic_test_five	basic_test_five	arm_test
+3510	ascendc_ut_simt_subnormal_ftz_true_prec_false	basic_test_five	basic_test_five	arm_test
+3510	ascendc_ut_simt_subnormal_ftz_true_prec_true	basic_test_five	basic_test_five	arm_test
+3510	ascendc_ut_simt_vector_3510	basic_test_five	basic_test_five	arm_test
+3510	ascendc_ut_simt_warp_3510	basic_test_five	basic_test_five	arm_test
+3510	ascendc_ut_std_api_ascend950pr_9599	basic_test_four	basic_test_four	-
+3510	ascendc_ut_tensor_api_NPU_ARCH_3510_AIC	basic_test_five	basic_test_five	-
+3510	ascendc_ut_tensor_api_NPU_ARCH_3510_AIV	basic_test_five	basic_test_five	-
+3510	ascendc_ut_tensor_api_print	basic_test_five	basic_test_five	-
+3510	ascendc_ut_tensor_api_print_cube	basic_test_five	basic_test_five	-
+3510	ascendc_ut_tensor_api_runtime_validation_NPU_ARCH_3510_AIC	basic_test_five	basic_test_five	-
+3510	ascendc_ut_tensor_api_runtime_validation_NPU_ARCH_3510_AIV	basic_test_five	basic_test_five	-
+3510	ascendc_ut_tensor_basic_3510_AIC	basic_test_five	basic_test_five	-
+3510	ascendc_ut_tensor_basic_3510_AIV	basic_test_five	basic_test_five	-
+3510	ascendc_ut_type_traits_3510	basic_test_four	basic_test_five	-
+5101	ascendc_ut_ceil_div_5101	basic_test_four	basic_test_four	-
+5102	ascendc_ut_basic_api_mc62cm12aa_AIC	basic_test_two	adv_test_two	-
+5102	ascendc_ut_basic_api_mc62cm12aa_BASIC	basic_test_two	adv_test_two	-
+5102	ascendc_ut_basic_api_mc62cm12aa_FRAMEWORK	basic_test_two	adv_test_two	-
+5102	ascendc_ut_ceil_div_5102	basic_test_four	basic_test_four	-
+5102	ascendc_ut_reg_compute_mc62cm12aa	basic_test_two	adv_test	-
+5102	ascendc_ut_simt_api_mc62cm12aa	basic_test_two	adv_test_two	-
+5102	ascendc_ut_simt_atomic_5102	basic_test_five	basic_test_five	arm_test
+5102	ascendc_ut_simt_vector_5102	basic_test_five	basic_test_five	arm_test
+5161	ascendc_ut_ceil_div_5161	basic_test_four	basic_test_four	-
+5162	ascendc_ut_ceil_div_5162	basic_test_four	basic_test_four	-
+5163	ascendc_ut_ceil_div_5163	basic_test_four	basic_test_four	-
+5165	ascendc_ut_ceil_div_5165	basic_test_four	basic_test_four	-
+9201	ascendc_ut_basic_api_ascend960dt_968b7_AIC	basic_test_two	basic_test_two	-
+9201	ascendc_ut_basic_api_ascend960dt_968b7_AIV_BASIC	basic_test_four	basic_test_two	-
+9201	ascendc_ut_basic_api_ascend960dt_968b7_AIV_FRAMEWORK	basic_test_one	basic_test_one	-
+9201	ascendc_ut_basic_api_kfc_comm_9201	basic_test_two	basic_test_two	-
+9201	ascendc_ut_basic_api_kfc_compat_9201	basic_test_two	basic_test_two	-
+9201	ascendc_ut_c_api_ascend960dt_AIC	basic_test_five	basic_test_five	-
+9201	ascendc_ut_c_api_ascend960dt_AIV	basic_test_five	basic_test_five	-
+9201	ascendc_ut_c_api_ascend960dt_compat_sync	basic_test_five	basic_test_five	-
+9201	ascendc_ut_cache_ctrl_9201	basic_test_five	basic_test_five	-
+9201	ascendc_ut_ceil_div_9201	basic_test_four	basic_test_four	-
+9201	ascendc_ut_reg_compute_ascend960dt_968b7	basic_test_five	basic_test_five	-
+9201	ascendc_ut_simt_api_ascend960dt	basic_test_five	basic_test_five	-
+9201	ascendc_ut_simt_atomic_9201	basic_test_five	basic_test_five	arm_test
+9201	ascendc_ut_simt_vector_9201	basic_test_five	basic_test_five	arm_test
+9201	ascendc_ut_tensor_api_NPU_ARCH_9201_AIV	basic_test_five	basic_test_five	-
+9202	ascendc_ut_ceil_div_9202	basic_test_four	basic_test_four	-
+9202	ascendc_ut_simt_atomic_9202	basic_test_five	basic_test_five	arm_test
+9202	ascendc_ut_simt_vector_9202	basic_test_five	basic_test_five	arm_test

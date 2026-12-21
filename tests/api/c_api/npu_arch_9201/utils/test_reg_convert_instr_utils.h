@@ -68,9 +68,11 @@
     {                                                                                  \
         dst_data_type dst;                                                             \
         src_data_type src0;                                                            \
-        vector_bool mask;                                                              \
-                                                                                       \
+        vector_bool mask = 0x1234;                                                     \
+        lastConversion = {};                                                           \
         asc_cast_merge(dst, src0, mask, __VA_ARGS__);                                  \
+        EXPECT_EQ(lastConversion.calls, 1U);                                           \
+        EXPECT_EQ(lastConversion.mask, mask);                                          \
         GlobalMockObject::verify();                                                    \
     }
 

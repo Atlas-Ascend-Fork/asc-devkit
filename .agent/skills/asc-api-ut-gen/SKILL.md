@@ -16,7 +16,7 @@ description: AscendC API 单元测试技能。当用户需要为新 API 编写 U
 
 ### 1.1 UT 代码生成方式
 
-**本技能使用 Python 脚本自动生成 UT 代码**，核心脚本位于 `scripts/` 目录：
+**优先使用已验证的 Python 模板。未开放通用模板的接口按同类用例编写专用 UT**，核心脚本位于 `scripts/` 目录：
 
 | 脚本文件 | 功能 |
 |---------|------|
@@ -28,7 +28,8 @@ description: AscendC API 单元测试技能。当用户需要为新 API 编写 U
 | 约束文件 | 用途 |
 |---------|------|
 | `../asc-npu-arch/references/npu-arch-facts.json` | 芯片调用名、`__NPU_ARCH__`、SocVersion、测试目录前缀、dtype 大小和通用模板可直接初始化规则 |
-| `references/foundations/generation-constraints.json` | API 类型列表及 regbase / SIMT 等生成限制 |
+| `references/foundations/generation-constraints.json` | API 类型、目标命名规则、产品别名与模板能力 |
+| 仓根 `tests/llt_chip_tasks.tsv` | 仓内桩父目标、后端和分组。生成器按产品及后端匹配 Basic、Reg、SIMT 和 C API |
 
 ### 1.2 API 类别说明
 
@@ -40,7 +41,7 @@ description: AscendC API 单元测试技能。当用户需要为新 API 编写 U
 | **C API** | `asc-devkit/include/c_api` | C 风格 API，底层硬件操作接口 |
 | **SIMT API** | `asc-devkit/include/simt_api` | SIMT 编程模型 API |
 
-> **架构限制**：regbase基础API 仅支持 `ascend950pr_9599` (3510)；SIMT API 当前仅支持 `ascend950pr_9599` (3510)。
+> **架构检查** 先核对目标后端、产品注册和实际 API 实现。Reg、SIMT 的产品范围可用 CLI `--list-supported` 查询。
 >
 > **统一事实来源**：通用芯片调用名、`__NPU_ARCH__` 映射、基础 dtype 视图、dtype 大小和直接初始化限制统一由 [`../asc-npu-arch/SKILL.md`](../asc-npu-arch/SKILL.md) 和 [`../asc-npu-arch/references/npu-arch-guide.md`](../asc-npu-arch/references/npu-arch-guide.md) 维护；本 skill 只保留 UT 场景特有的限制。
 
@@ -55,32 +56,13 @@ description: AscendC API 单元测试技能。当用户需要为新 API 编写 U
 
 ---
 
-## 2. 首次使用环境配置
+## 2. 环境选择
 
-**核心原则：首次使用时，只需要确认 CANN 包安装路径。**
+从当前工作区或技能位置向上定位仓根，记录 `ASC_DEVKIT_PATH`。下文命令均从仓根执行。生成、静态扫描、读取已有覆盖率报告和仓内桩独立构建无需先配置 CANN。
 
-1. **CANN 包安装路径** - 用于设置编译环境
-
-asc-devkit 仓路径不再向用户询问。本 skill 已位于 asc-devkit 仓内，`ASC_DEVKIT_PATH` 必须从当前 workspace 或本 skill 所在目录向上定位仓根；推导出的 `ASC_DEVKIT_PATH` 必须记录到执行日志中；无法定位仓根时直接报错，不要求用户输入仓路径。
-
-```mermaid
-flowchart TD
-    Start["/asc-api-ut-gen 调用"] --> CheckCann{"是否已获取 CANN 包路径？"}
-    CheckCann -->|否| AskCann["必须先询问用户<br/>仅询问 CANN 包安装路径"]
-    CheckCann -->|是| DeriveRepo
-    AskCann --> DeriveRepo["从当前 workspace 或 skill 所在仓推导 ASC_DEVKIT_PATH"]
-    DeriveRepo --> LogPath["将推导出的 ASC_DEVKIT_PATH 记录到执行日志"]
-    LogPath --> Continue["继续后续流程"]
-```
-
-**禁止行为：**
-- ❌ 向用户询问 asc-devkit 仓路径
-- ❌ 在 UT 生成阶段询问用户是否允许生成或写入 UT；用户触发本 skill 即代表授权进入生成流程
-- ❌ 在未获取 CANN 路径时声称构建、UT 或覆盖率验证已完成
-- ❌ 假设默认 CANN 路径
-- ❌ 使用缓存的 CANN 路径而不重新确认
-
----
+- 非麒麟按[仓内桩开发指南](references/foundations/local-stub-guide.md)选择本地环境。完整 build.sh 流程仍需满足项目依赖。
+- 麒麟沿用原有模拟环境。需要 CANN 时先检查用户提供的路径和已激活环境，缺失时再询问。记录未完成的验证项。
+- 生成前核对 API 声明和实现。保留已有用例，避免覆盖同名文件。
 
 ## 3. 工作流程概览
 
@@ -97,14 +79,14 @@ flowchart TD
     CovReportMode --> Env
     ExactMode --> Env
 
-    Env["Phase 0 首次使用环境配置<br/>只询问 CANN 包路径<br/>推导并记录 ASC_DEVKIT_PATH"] --> Activate
-    Activate["Phase 1 环境激活<br/>source CANN_PATH/set_env.sh<br/>进入 asc-devkit 目录"] --> NeedGitScan{"是否为 Git 扫描模式？"}
+    Env["Phase 0 定位仓根并检查依赖"] --> Activate
+    Activate["Phase 1 按验证入口选择环境"] --> NeedGitScan{"是否为 Git 扫描模式？"}
     NeedGitScan -->|是| GitScan["Phase 2 Git 状态扫描<br/>分析 include/impl/tests 目录修改<br/>生成 UT 任务列表"]
     NeedGitScan -->|否| Analyze
     GitScan --> Analyze
 
     Analyze["Phase 3 API 分析<br/>定位头文件和 impl 文件<br/>分析分支覆盖"] --> Generate
-    Generate["Phase 4 UT 生成<br/>调用 ut_generator_cli.py<br/>写入目标测试文件<br/>不询问用户是否允许生成或写入 UT"] --> BuildTest
+    Generate["Phase 4 UT 生成<br/>使用已验证模板或编写专用用例<br/>核对源码归属与目标注册"] --> BuildTest
     BuildTest["Phase 5-6 编译验证 + 测试执行"] --> BuildOk{"编译和测试通过？"}
     BuildOk -->|否| FixBuild["分析错误并修复 UT、配置或期望值"]
     FixBuild --> Generate
@@ -159,10 +141,10 @@ flowchart TD
 # 示例
 /asc-api-ut-gen ascend910b1 membase Add aiv      # membase基础API AIV 测试
 /asc-api-ut-gen ascend910b1 membase Mmad aic     # membase基础API AIC 测试
-/asc-api-ut-gen ascend950pr_9599 regbase RegAdd  # regbase基础API 测试（仅支持 3510）
+/asc-api-ut-gen ascend950pr_9599 regbase RegAdd  # regbase基础API 测试
 /asc-api-ut-gen ascend910b1 adv Softmax          # 高阶API，需按目标 API 分析并生成专属 UT
 /asc-api-ut-gen ascend950pr_9599 c asc_mmul      # C API 测试
-/asc-api-ut-gen ascend950pr_9599 simt vector_add # SIMT API 测试（仅支持 3510）
+/asc-api-ut-gen ascend950pr_9599 simt vector_add # SIMT API 测试
 /asc-api-ut-gen ascend910b1 utils check_align    # 工具类API 测试
 ```
 
@@ -175,7 +157,7 @@ flowchart TD
 | API 名称 | 具体 API 名 | API 类名或函数名 |
 | 核心类型 | AIC/AIV | `aic`, `aiv`（可选，仅 membase API 适用） |
 
-> **架构限制**：`regbase` API 仅支持 `ascend950pr_9599` (3510)；`simt` API 当前仅支持 `ascend950pr_9599` (3510)。
+> **架构检查** 先核对目标后端、产品注册和实际 API 实现。Reg、SIMT 的产品范围可用 CLI `--list-supported` 查询。
 
 ### 5.3 芯片架构映射
 
@@ -202,7 +184,7 @@ flowchart TD
 调用方式示例：
 
 ```bash
-python scripts/ut_generator_cli.py \
+python3 .agent/skills/asc-api-ut-gen/scripts/ut_generator_cli.py \
     --type aiv \
     --api Add \
     --chip ascend910b1 \
@@ -210,13 +192,15 @@ python scripts/ut_generator_cli.py \
 ```
 
 ```python
+import sys
+sys.path.insert(0, ".agent/skills/asc-api-ut-gen/scripts")
 from ut_generator import create_generator, UTConfig, TestCase, ApiType, ChipArch
 
 config = UTConfig(
     api_type=ApiType.AIV,
     api_name="Add",
     chip=ChipArch.ASCEND910B1,
-    test_cases=[TestCase(...), ...]
+    test_cases=[TestCase(name="Add_half", input_count=2)]
 )
 generator = create_generator(config)
 code = generator.generate()
@@ -226,27 +210,29 @@ code = generator.generate()
 
 ```bash
 # 从配置文件生成
-python scripts/ut_generator_cli.py --config ut_config.json
+python3 .agent/skills/asc-api-ut-gen/scripts/ut_generator_cli.py --config ut_config.json
 
 # 命令行参数生成
-python scripts/ut_generator_cli.py --type aiv --api Add --chip ascend910b1
+python3 .agent/skills/asc-api-ut-gen/scripts/ut_generator_cli.py --type aiv --api Add --chip ascend910b1
 
 # 指定输出路径
-python scripts/ut_generator_cli.py --type aiv --api Add --chip ascend910b1 --output /path/to/test.cpp
+python3 .agent/skills/asc-api-ut-gen/scripts/ut_generator_cli.py --type aiv --api Add --chip ascend910b1 --output /path/to/test.cpp
 
 # 输出配置文件模板
-python scripts/ut_generator_cli.py --template-config
+python3 .agent/skills/asc-api-ut-gen/scripts/ut_generator_cli.py --template-config
 
 # 列出支持的配置
-python scripts/ut_generator_cli.py --list-supported
+python3 .agent/skills/asc-api-ut-gen/scripts/ut_generator_cli.py --list-supported
 
 # 仅验证配置
-python scripts/ut_generator_cli.py --config ut_config.json --validate
+python3 .agent/skills/asc-api-ut-gen/scripts/ut_generator_cli.py --config ut_config.json --validate
 ```
 
 ### 6.3 支持的配置
 
-**API 类型：** `aiv`, `aic`, `c_api`, `adv`, `simt`, `reg`
+**API 类型：** `aiv`, `aic`, `c_api`, `adv`, `simt`, `reg`, `utils`
+
+配置验证只检查参数及适用的产品注册。`reg` 和 `simt` 保留通用模板保护，按目标目录的实际用例编写专用测试。AIV 二元模板使用调用计数，Duplicate 在功能桩上检查广播结果。Mmad 核验 mad 指令。按桩能力另行补充精度测试。
 
 **芯片调用名与映射：** 统一使用 `asc-npu-arch` skill 中的“统一芯片调用名”。
 
@@ -254,35 +240,11 @@ python scripts/ut_generator_cli.py --config ut_config.json --validate
 
 ---
 
-## 7. 编译与执行命令
+## 7. 编译与执行
 
-执行策略必须以仓内当前 `build.sh`、`tests/test_parts.sh` 和 `tests/**/CMakeLists.txt` 为准。`build.sh --<part>` 会读取 `tests/test_parts.sh` 中对应 target 列表并构建/运行这些 target；`--changed_file` 只判断是否跳过编译测试，不能替代 API UT 分组选择。
-
-每次 API 相关修改都要先从 CMake 的 `add_subdirectory`、target 定义、产品列表和 source glob 确认受影响 target，再反查 `tests/test_parts.sh` 的 part；如果 CMake target 未纳入 build.sh 分片，要在报告中记录缺口。Tensor API 除外，不纳入当前 `asc-api-ut-gen` 的 UT 生成或覆盖闭环。
-
-Basic API 的 `impl/basic_api/**/*.h` 通常是 header-only 实现，会通过 `include/basic_api/*.h` 的公开入口被 NPU/CPU 多形态编译。只要修改会被公开头文件 include，尤其涉及 assert/log 宏、`SupportType`、条件编译、模板签名或跨架构公共路径，必须在对应功能 UT part 之外叠加 `--basic_test_three`，以覆盖 `ascendc_run_all_header_checks`。不要把 gtest 运行通过等同于 header checker 通过。
-
-```bash
-# 设置环境
-source {CANN_PATH}/set_env.sh
-cd {ASC_DEVKIT_PATH}
-
-# 根据 API 类型、目标芯片、核心类型和修改文件选择所有受影响 test part
-bash build.sh --basic_test_two -j8    # 示例：多数 membase basic API
-bash build.sh --basic_test_three -j8  # 示例：Basic API public/header-only impl 编译检查
-bash build.sh --basic_test_five -j8   # 示例：C API / regbase / SIMT
-bash build.sh --adv_test -j8          # 示例：非 3510 Advanced API 或 adv 公共变更的一部分
-bash build.sh --adv_test_two -j8      # 示例：3510 Advanced API
-bash build.sh -t -j8                  # 无法可靠收敛分组时执行全部测试
-
-# 定位到实际可执行文件后，可追加 gtest filter 做问题复现；不能替代上面的 build.sh part
-cd {ASC_DEVKIT_PATH}/build/tests/api/basic_api
-./ascendc_ut_basic_api_ascend910B1_AIV --gtest_filter="*Add*"
-```
-
-详细选择表见 [自动化验证流程](references/workflows/automation-guide.md)。生成或补齐 UT 后，必须运行所有受影响的 part；如果 `tests/test_parts.sh` 未包含目标芯片/target，最终报告必须明确说明未覆盖原因，不能声称已验证。
-
----
+1. 按[目标注册与精准触发](references/workflows/llt-target-registration-guide.md)核对源码归属、编译后端、手动分段和 CI 分段。新增父目标时更新注册清单。
+2. 按[自动化验证流程](references/workflows/automation-guide.md)执行受影响分段。确认新用例实际运行，记录缺失依赖或未注册目标。公开头及其依赖同时核验头文件检查。
+3. 用完整改动列表验证 CI 初筛和目标筛选。区分跳过、构建通过和用例通过。Tensor API 保持在本技能的生成范围之外。
 
 ## 8. 分支覆盖分析
 
@@ -310,13 +272,15 @@ cd {ASC_DEVKIT_PATH}/build/tests/api/basic_api
 
 ### 9.2 regbase基础API 检查
 
-- [ ] 已确认目标架构支持（仅 3510）
+- [ ] 已确认目标架构支持
 - [ ] 已确认数据类型支持
 - [ ] 已参考 `tests/api/reg_compute_api/` 下的测试模式
 
 ### 9.3 编译验证检查（自动执行）
 
-- [ ] 已设置 CANN 环境变量
+- [ ] 已确认后端、实际源码归属和父目标注册
+- [ ] 非麒麟使用仓内桩，麒麟沿用原环境
+- [ ] 已分别检查手动分段与 CI 筛选报告
 - [ ] 编译成功，无错误
 - [ ] 或已修复编译错误并重新编译通过
 
@@ -397,9 +361,9 @@ cd {ASC_DEVKIT_PATH}/build/tests/api/basic_api
 | [高阶 API UT 指南](references/api-guides/adv-api-ut-guide.md) | 高阶 API (Advanced API) UT 生成指南 |
 | [membase AIV API UT 指南](references/api-guides/membase-api-aiv-ut-guide.md) | membase 基础 API - AIV (Vector 核心) UT 生成指南 |
 | [membase AIC API UT 指南](references/api-guides/membase-api-aic-ut-guide.md) | membase 基础 API - AIC (Cube 核心) UT 生成指南 |
-| [regbase 基础 API UT 指南](references/api-guides/regbase-api-ut-guide.md) | regbase 基础 API UT 生成指南（仅 3510） |
+| [regbase 基础 API UT 指南](references/api-guides/regbase-api-ut-guide.md) | regbase 基础 API UT 生成指南 |
 | [C API UT 指南](references/api-guides/c-api-ut-guide.md) | C API UT 生成指南 |
-| [SIMT API UT 指南](references/api-guides/simt-api-ut-guide.md) | SIMT API UT 生成指南（仅 3510） |
+| [SIMT API UT 指南](references/api-guides/simt-api-ut-guide.md) | SIMT API UT 生成指南 |
 | [工具类 API UT 指南](references/api-guides/utils-api-ut-guide.md) | 工具类 API UT 生成指南 |
 
 #### 11.1.3 通用基础资料
@@ -431,6 +395,6 @@ cd {ASC_DEVKIT_PATH}/build/tests/api/basic_api
 ### 11.3 项目资源
 
 - asc-devkit 仓库: `{ASC_DEVKIT_PATH}`
-- CANN 包路径: `{CANN_PATH}`
-- 环境设置脚本: `{CANN_PATH}/set_env.sh`
+- CANN 包路径（按需）: `{CANN_PATH}`
+- 环境设置脚本（按需）: `{CANN_PATH}/set_env.sh`
 - 基础 API 贡献指南: `{ASC_DEVKIT_PATH}/docs/zh/contributing/asc_basic_api_contributing.md`

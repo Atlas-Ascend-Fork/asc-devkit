@@ -13,11 +13,30 @@
 #include "c_api/stub/cce_stub.h"
 
 using float8_e8m0_t = fp8_e8m0_t;
+#if defined(TESTS_STUB_INTRINSICS_STUB_FUN_H)
+#define __simd_vf__
+inline uint32_t block_idx = 0;
+namespace AscendC {
+constexpr int32_t AIC_TYPE = 1;
+constexpr int32_t AIV_TYPE = 2;
+inline void SetGCoreType(int32_t type)
+{
+#if defined(__DAV_CUBE__)
+    g_coreType = type ? type : AIC_TYPE;
+#else
+    g_coreType = type ? type : AIV_TYPE;
+#endif
+}
+} // namespace AscendC
+#endif
 
+#if !defined(TESTS_STUB_INTRINSICS_STUB_FUN_H) || __NPU_ARCH__ != 3510
 inline void vgather2(vector_s16& dst, __ubuf__ int8_t* src, vector_u16 index, vector_bool mask) {}
 inline void vgather2(vector_u16& dst, __ubuf__ uint8_t* src, vector_u16 index, vector_bool mask) {}
+#endif
 inline void vgather2(vector_s8& dst, __ubuf__ int8_t* src, vector_u16 index, vector_bool mask) {}
 inline void vgather2(vector_u8& dst, __ubuf__ uint8_t* src, vector_u16 index, vector_bool mask) {}
+#if !defined(TESTS_STUB_INTRINSICS_STUB_FUN_H) || __NPU_ARCH__ != 3510
 inline void vgather2(vector_s16& dst, __ubuf__ int16_t* src, vector_u16 index, vector_bool mask) {}
 inline void vgather2(vector_u16& dst, __ubuf__ uint16_t* src, vector_u16 index, vector_bool mask) {}
 inline void vgather2(vector_s32& dst, __ubuf__ int32_t* src, vector_u32 index, vector_bool mask) {}
@@ -26,7 +45,11 @@ inline void vgather2(vector_f16& dst, __ubuf__ half* src, vector_u16 index, vect
 inline void vgather2(vector_f32& dst, __ubuf__ float* src, vector_u32 index, vector_bool mask) {}
 inline void vgather2(vector_bf16& dst, __ubuf__ bfloat16_t* src, vector_u16 index, vector_bool mask) {}
 inline void vgather2(vector_f8e4m3& dst, __ubuf__ float8_e4m3_t* src, vector_u16 index, vector_bool mask) {}
+#endif
+#if !defined(TESTS_STUB_INTRINSICS_STUB_FUN_H)
 inline void vgather2(vector_f8e5m2& dst, __ubuf__ float8_e5m2_t* src, vector_u16 index, vector_bool mask) {}
+#endif
+#if !defined(TESTS_STUB_INTRINSICS_STUB_FUN_H) || __NPU_ARCH__ != 3510
 inline void vgather2(vector_f8e8m0& dst, __ubuf__ float8_e8m0_t* src, vector_u16 index, vector_bool mask) {}
 inline void vselr(vector_s8& dst, vector_s8 src, vector_u8 index) {}
 inline void vselr(vector_u8& dst, vector_u8 src, vector_u8 index) {}
@@ -44,6 +67,7 @@ inline void vci(vector_s16& dst, int16_t offset, Literal order) {}
 inline void vci(vector_s32& dst, int32_t offset, Literal order) {}
 inline void vci(vector_f16& dst, half offset, Literal order) {}
 inline void vci(vector_f32& dst, float offset, Literal order) {}
+#endif
 
 template <typename T>
 inline void asc_mem_bar(T)

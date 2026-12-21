@@ -8,7 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include <gtest/gtest.h>
-#include "kernel_operator.h"
+#include "tests/stub/tuple_types.h"
 
 class TupleTest : public testing::Test {
 protected:
@@ -52,7 +52,7 @@ TEST_F(TupleTest, InitTupleValue)
     AscendC::Std::tuple<
         AscendC::int4b_t, int8_t, uint8_t, half, int16_t, uint16_t, int32_t, uint32_t, uint64_t, int64_t, float,
         bfloat16_t, double>
-        testMultiTypeInit{1, 2, 3, 4.4, 5, 6, 7, 8, 9, 10, 11.11, 12.12, 13.13};
+        testMultiTypeInit{1, 2, 3, static_cast<half>(4.4), 5, 6, 7, 8, 9, 10, 11.11, 12.12, 13.13};
     EXPECT_EQ(sizeof(testMultiTypeInit), 56);
 
     // 1.7 multiple composite type definitions

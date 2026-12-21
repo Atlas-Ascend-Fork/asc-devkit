@@ -30,8 +30,8 @@ constexpr uint64_t GridSyncPhaseBit = 1ULL << 63;
 
 class CooperativeGroupsTestsuite : public testing::Test {
 protected:
-    void SetUp() {}
-    void TearDown() {}
+    void SetUp() override { AscendC::Simt::ThreadBlock::GetBlockInstance().Init(AscendC::Simt::THREAD_PER_WARP); }
+    void TearDown() override { AscendC::Simt::ThreadBlock::GetBlockInstance().FinishJobs(); }
 };
 
 class SimtDimGuard {
@@ -833,6 +833,7 @@ TEST_F(CooperativeGroupsTestsuite, NestedMultiWarpThreadBlockTileMetadataTest)
 
 TEST_F(CooperativeGroupsTestsuite, MultiWarpThreadBlockTile2048ShflTest)
 {
+    MOCKER_CPP(__activemask, uint32_t(void)).stubs().will(returnValue(0xFFFFFFFFU));
     SimtDimGuard guard(cce::dim3(2048u, 1u, 1u), cce::dim3(0u, 0u, 0u));
     block_tile_memory<2048> memory{};
     thread_block block = this_thread_block(memory);
@@ -843,6 +844,7 @@ TEST_F(CooperativeGroupsTestsuite, MultiWarpThreadBlockTile2048ShflTest)
     EXPECT_EQ(tile2048.meta_group_rank(), 0u);
     EXPECT_EQ(tile2048.meta_group_size(), 1u);
     EXPECT_EQ(tile2048.shfl(123u, 0), 123u);
+    GlobalMockObject::verify();
 }
 
 TEST_F(CooperativeGroupsTestsuite, MultiWarpBarrierHelpersTest)

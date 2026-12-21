@@ -567,7 +567,7 @@ public:
         intriParams = intriParamsIn;
         srcGlobal.SetGlobalBuffer((__gm__ T*)srcGm);
         dstGlobal.SetGlobalBuffer((__gm__ T*)dstGm);
-        pipe.InitBuffer(inQueueSrcVecIn, 1, 65568);
+        pipe.InitBuffer(inQueueSrcVecIn, 1, 68 * 1024);
     }
     __aicore__ inline void Process()
     {
@@ -580,7 +580,10 @@ private:
     __aicore__ inline void CopyIn()
     {
         LocalTensor<T> srcLocal = inQueueSrcVecIn.AllocTensor<T>();
-        Nd2NzParams nd2nzPrams = {intriParams.ndNum, intriParams.nValue, intriParams.dValue, 32, 32, 32, 32, 32};
+        // The GM row pitch is measured in 32-byte blocks on these backends.
+        const uint16_t rowBlocks = intriParams.dValue * sizeof(T) / 32;
+        Nd2NzParams nd2nzPrams = {
+            intriParams.ndNum, intriParams.nValue, intriParams.dValue, 0, rowBlocks, intriParams.nValue, 32, 0};
         DataCopy(srcLocal, srcGlobal, nd2nzPrams);
         inQueueSrcVecIn.EnQue(srcLocal);
     }
@@ -641,8 +644,10 @@ TEST_P(DataCopyUb2GmNz2NdTestsuite, DataCopyUb2GmNz2NdTestsuiteOpTestCase)
     uint8_t srcGm[intriParams.nValue * intriParams.dValue * param.typeSize];
     uint8_t dstGm[intriParams.nValue * intriParams.dValue * param.typeSize];
 
+    std::memset(srcGm, 0, sizeof(srcGm));
+    std::memset(dstGm, 0xff, sizeof(dstGm));
     param.cal_func(dstGm, srcGm, intriParams);
-    for (int32_t i = 0; i < (intriParams.nValue * intriParams.dValue); i++) {
+    for (int32_t i = 0; i < sizeof(dstGm); i++) {
         EXPECT_EQ(dstGm[i], 0x00);
     }
 }

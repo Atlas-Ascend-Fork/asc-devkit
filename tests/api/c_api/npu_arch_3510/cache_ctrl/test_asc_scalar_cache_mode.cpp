@@ -11,7 +11,7 @@
 #include <gtest/gtest.h>
 #include <mockcpp/mockcpp.hpp>
 #include "tests/api/c_api/stub/cce_stub.h"
-#include "include/c_api/asc_simd.h"
+#include "include/c_api/cache_ctrl/cache_ctrl.h"
 
 class TestScalarCacheModeCAPI : public testing::Test {
 protected:

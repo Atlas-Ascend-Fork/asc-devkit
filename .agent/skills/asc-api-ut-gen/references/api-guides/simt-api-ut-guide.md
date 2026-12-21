@@ -12,15 +12,9 @@ SIMT (Single Instruction Multiple Threads) API 是 AscendC 提供的 SIMT 编程
 | **实现文件** | `{ASC_DEVKIT_PATH}/impl/simt_api/` |
 | **测试目录** | `{ASC_DEVKIT_PATH}/tests/api/simt_api/` |
 
-### 1.2 架构支持限制
+### 1.2 架构与产品
 
-**重要：SIMT API 当前仅支持以下架构：**
-
-| 架构 | NPU_ARCH | 芯片名 | 测试目录 |
-|------|----------|--------|----------|
-| dav_3510 | 3510 | **ascend950pr_9599** | ascendc_case_ascend950pr_9599 |
-
-> **不支持其他架构（如 ascend910、ascend910b1、ascend310p 等）**
+从仓根运行 `python3 .agent/skills/asc-api-ut-gen/scripts/ut_generator_cli.py --list-supported`，核对产品目标与后端。详见[目标注册指南](../workflows/llt-target-registration-guide.md)。每个接口仍需确认声明、impl 分支和源列表。通用模板尚未开放，按同类测试编写专用用例。
 
 ### 1.3 典型 API 示例
 
@@ -73,7 +67,7 @@ __device__ inline void simt_function(...) {
 | 特性 | SIMT API | membase API | regbase API |
 |------|---------|-------------|-------------|
 | 编程模型 | 线程级 | 向量级 | 寄存器级 |
-| 架构支持 | 仅 3510 | 所有架构 | 仅 3510 |
+| 架构支持 | 按具体 API 确认 | 所有架构 | 按具体 API 确认 |
 | 并行方式 | SIMT | SIMD | SIMD |
 | 抽象层级 | 较低 | 较高 | 较低 |
 
@@ -83,22 +77,11 @@ __device__ inline void simt_function(...) {
 
 ### 3.1 架构限制检查
 
-**生成 UT 前必须确认目标架构：**
-
-```bash
-# 仅以下架构可生成 SIMT API UT
-/ascend950pr_9599    # NPU_ARCH=3510
-```
+按目标芯片核对 `__NPU_ARCH__`、核类型和编译宏。避免将某一架构的条件编译分支用于其他产品。
 
 ### 3.2 测试目录结构
 
-```
-tests/api/simt_api/
-└── ascend950pr_9599/
-    ├── test_simt_vector_add.cpp
-    ├── test_simt_vector_mul.cpp
-    └── ...
-```
+从 `tests/api/simt_api/ascendc_case_<product>_simt/` 选择同类用例。核对 `tests/stub/CMakeLists.txt` 中的源列表，显式列举的目标需要追加新文件。
 
 ### 3.3 Kernel 声明方式
 
@@ -114,7 +97,7 @@ extern "C" __global__ __aicore__ void kernel_simt_function(...) {
 
 ### 3.4 参考现有测试
 
-**必须参考 `tests/api/simt_api/ascend950pr_9599/` 下的现有测试：**
+**必须参考 `tests/api/simt_api/ascendc_case_<product>_simt/` 下的现有测试：**
 
 - 查看同类 API 的测试模式
 - 了解内存分配和数据初始化方式
@@ -136,7 +119,6 @@ SIMT API 的函数族差异很大：有直接 host 侧断言的数学函数，�
 通用 gtest、参数化测试和结果校验骨架见 [测试模板参考](../foundations/test-templates.md)。SIMT guide 只维护 SIMT 特有约束：
 
 - SIMT Kernel 需要显式覆盖线程索引、block/grid 配置和同步语义。
-- 当前仅为 `ascend950pr_9599` 生成 SIMT UT。
 - 数据类型和参数组合必须从 SIMT API 声明、impl 分支、设计文档或已有同类 UT 确认。
 
 ---
@@ -145,7 +127,7 @@ SIMT API 的函数族差异很大：有直接 host 侧断言的数学函数，�
 
 ### 5.1 架构条件编译
 
-SIMT API 仅支持 3510 架构：
+以下是 3510 的条件编译示例。
 
 ```cpp
 // impl 文件中
@@ -177,7 +159,7 @@ SIMT API 仅支持 3510 架构：
 
 ## 6. 编译与执行
 
-SIMT 的编译、执行、失败修复和验证报告统一按 [自动化验证流程](../workflows/automation-guide.md) 处理。执行前确认 `build/tests/api/simt_api/ascend950pr_9599/` 下的实际测试可执行文件名。
+SIMT 的编译、执行、失败修复和验证报告统一按 [自动化验证流程](../workflows/automation-guide.md) 处理。执行前核对选择报告、实际可执行文件路径及用例名称。
 
 ---
 
@@ -204,14 +186,14 @@ SIMT 的架构支持和参考测试查找统一查看 [常见问题与解决方�
 
 ### 8.1 架构确认
 
-- [ ] 已确认目标架构是 ascend950pr_9599 (NPU_ARCH=3510)
+- [ ] 已确认目标架构和 SIMT 产品名匹配
 - [ ] 已确认 API 在该架构下有实现
 
 ### 8.2 分析阶段
 
 - [ ] 已读取 SIMT API 头文件
 - [ ] 已确认数据类型支持
-- [ ] 已参考 `tests/api/simt_api/ascend950pr_9599/` 下现有测试
+- [ ] 已参考 `tests/api/simt_api/ascendc_case_<product>_simt/` 下现有测试
 
 ### 8.3 编写阶段
 

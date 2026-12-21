@@ -8,7 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include <gtest/gtest.h>
-#include "kernel_operator.h"
+#include "tests/stub/host_types.h"
 
 class IsBaseOfTest : public testing::Test {
 protected:

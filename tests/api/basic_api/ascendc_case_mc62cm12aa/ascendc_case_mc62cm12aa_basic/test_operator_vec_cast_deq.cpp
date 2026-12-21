@@ -53,7 +53,7 @@ void main_vec_cast_deq_demo(
     TBuffAddr tbuf2;
     tbuf2.logicPos = (uint8_t)TPosition::VECCALC;
     dst_local.SetAddr(tbuf2);
-    dst_local.InitBuffer(0, dstSize);
+    dst_local.InitBuffer(data_size * sizeof(T), dstSize);
     DataCopy(input_local, input_global, data_size);
 
     set_flag(PIPE_MTE2, PIPE_V, EVENT_ID0);
@@ -215,7 +215,7 @@ void main_vec_cast_deq_demo(
     {                                                                                                          \
         uint32_t data_size = 2048;                                                                             \
         uint32_t sel_mask_size = data_size / AscendCUtils::GetBitSize(sizeof(uint8_t));                        \
-        uint8_t input_gm[data_size * sizeof(T)];                                                               \
+        uint8_t input_gm[data_size * sizeof(T)] = {};                                                          \
         uint8_t output_gm[data_size * 2 * sizeof(U)];                                                          \
         main_vec_cast_deq_demo<T, U, TEST_MODE, IS_SET_MASK, IS_COUNTER_MODE, IS_VEC_DEQ, HALF_BLOCK, true>(   \
             output_gm, input_gm, data_size);                                                                   \
@@ -229,7 +229,7 @@ void main_vec_cast_deq_demo(
     {                                                                                                          \
         uint32_t data_size = 2048;                                                                             \
         uint32_t sel_mask_size = data_size / AscendCUtils::GetBitSize(sizeof(uint8_t));                        \
-        uint8_t input_gm[data_size * sizeof(T)];                                                               \
+        uint8_t input_gm[data_size * sizeof(T)] = {};                                                          \
         uint8_t output_gm[data_size * 2 * sizeof(U)];                                                          \
         main_vec_cast_deq_demo<T, U, TEST_MODE, IS_SET_MASK, IS_COUNTER_MODE, IS_VEC_DEQ, HALF_BLOCK, false>(  \
             output_gm, input_gm, data_size);                                                                   \

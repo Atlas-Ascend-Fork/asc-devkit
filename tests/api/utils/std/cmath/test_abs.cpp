@@ -9,38 +9,20 @@
  */
 
 #include <gtest/gtest.h>
-#include "kernel_operator.h"
-
-using namespace std;
-using namespace AscendC;
-
-class TEST_ABS : public testing::Test {
-protected:
-    void SetUp() { AscendC::SetGCoreType(2); }
-    void TearDown() { AscendC::SetGCoreType(0); }
-};
+#include <cmath>
+#include <cstdint>
+#include "tests/stub/host_types.h"
+#include "impl/utils/std/cmath/abs.h"
 
 template <typename T>
-void main_abs_demo(__gm__ uint8_t* __restrict__ dst_gm, const uint64_t dataSize)
-{
-    TPipe tpipe;
-    GlobalTensor<T> dst_global;
-    dst_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(dst_gm), dataSize);
-    Std::abs(dst_global.GetValue(0));
-    PipeBarrier<PIPE_ALL>();
-}
-#define VEC_ABS_TESTCASE(DATASIZE, DATA_TYPE)                  \
-    TEST_F(TEST_ABS, ABS##_##DATASIZE##_##DATA_TYPE##_##Case)  \
-    {                                                          \
-        uint8_t output_gm[DATASIZE * sizeof(DATA_TYPE)] = {0}; \
-        main_abs_demo<DATA_TYPE>(output_gm, DATASIZE);         \
-        for (uint32_t i = 0; i < DATASIZE; i++) {              \
-            EXPECT_EQ(output_gm[i], 0x00);                     \
-        }                                                      \
-    }
+using AbsoluteValue = testing::Test;
 
-VEC_ABS_TESTCASE(8192, int8_t);
-VEC_ABS_TESTCASE(8192, float);
-VEC_ABS_TESTCASE(8192, int16_t);
-VEC_ABS_TESTCASE(8192, int32_t);
-VEC_ABS_TESTCASE(8192, int64_t);
+using AbsTypes = testing::Types<int8_t, int16_t, int32_t, int64_t, float>;
+TYPED_TEST_SUITE(AbsoluteValue, AbsTypes);
+
+TYPED_TEST(AbsoluteValue, PreservesMagnitude)
+{
+    EXPECT_EQ(AscendC::Std::abs(TypeParam{0}), TypeParam{0});
+    EXPECT_EQ(AscendC::Std::abs(TypeParam{-17}), TypeParam{17});
+    EXPECT_EQ(AscendC::Std::abs(TypeParam{17}), TypeParam{17});
+}

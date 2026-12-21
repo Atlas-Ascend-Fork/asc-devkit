@@ -744,7 +744,9 @@ TEST_F(tensor_api_frame_layout, nn_layout_with_c0_element_half)
     EXPECT_EQ((get<0, 1>(layout.stride())), 8);
     EXPECT_EQ((get<1, 0>(layout.stride())), c0_element_half{});
     EXPECT_EQ((get<1, 1>(layout.stride())), 512);
-    EXPECT_EQ(layout(make_coord(1, 1)), 8 + 512);
+    EXPECT_EQ(layout(make_coord(1, 1)), 2 * 8 + 1);
+    EXPECT_EQ(layout(make_coord(1, 16)), 2 * 8 + 512);
+    EXPECT_EQ(layout(make_coord(make_coord(0, 1), make_coord(0, 1))), 8 + 512);
 }
 #else
 TEST_F(tensor_api_frame_layout, nn_layout_with_c0_element_half_unsupported_on_3510) { GTEST_SUCCEED(); }

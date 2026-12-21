@@ -97,7 +97,7 @@ TEST_P(TestDataCopyPadSuite, TestDataCopyPadCases)
 {
     SetGCoreType(2);
     auto param = GetParam();
-    uint8_t srcGm[param.dataSize * param.typeSize];
+    uint8_t srcGm[param.dataSize * param.typeSize] = {};
     uint8_t dstGm[param.dataSize * param.typeSize];
     param.cal_func(srcGm, dstGm, param.dataSize);
     for (uint32_t i = 0; i < 20; i++) {

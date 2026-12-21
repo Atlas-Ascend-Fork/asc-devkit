@@ -16,8 +16,6 @@
 #include <thread>
 #include <condition_variable>
 
-#include "kernel_log.h"
-
 namespace AscendC {
 namespace Simt {
 Warp::~Warp() { Done(); }
@@ -59,11 +57,17 @@ void ThreadBlock::SyncAllThreads() {}
 
 void ThreadBlock::ThreadFinished() {}
 
+#if __NPU_ARCH__ == 5102
+uint32_t GetThreadIdx() { return threadIdx.x + blockDim.x * (threadIdx.y + blockDim.y * threadIdx.z); }
+uint32_t GetLaneId() { return GetThreadIdx() % THREAD_PER_WARP; }
+uint32_t GetWarpId() { return GetThreadIdx() / THREAD_PER_WARP; }
+#else
 uint32_t GetThreadIdx() { return 1024; }
 
 uint32_t GetLaneId() { return 0; }
 
 uint32_t GetWarpId() { return 0; }
+#endif
 
 void Sync() { ThreadBlock::GetBlockInstance().SyncAllThreads(); }
 } // namespace Simt

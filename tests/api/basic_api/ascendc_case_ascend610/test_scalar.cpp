@@ -120,9 +120,16 @@ TEST_F(TestScalarInstr, ScalarInstrCase)
     VdeqInfo vdeqInfo(vdeqScale, vdeqOffset, vdeqSignMode);
     SetDeqScale<uint64_t>(tmpBuffer, vdeqInfo);
 
-    set_cond(u64XnVal);
     EXPECT_EQ(get_cond(), 0);
+    EXPECT_EQ(get_condition_flag(), 0);
+    set_cond(u64XnVal);
+    EXPECT_EQ(get_cond(), u64XnVal);
+    EXPECT_EQ(get_condition_flag(), 0);
     set_condition_flag(u64XnVal);
+    EXPECT_EQ(get_condition_flag(), u64XnVal);
+    set_cond(0);
+    set_condition_flag(0);
+    EXPECT_EQ(get_cond(), 0);
     EXPECT_EQ(get_condition_flag(), 0);
 }
 
@@ -224,8 +231,15 @@ TEST_F(TestScalarInstr, ScalarInstrCastCase)
     VdeqInfo vdeqInfo(vdeqScale, vdeqOffset, vdeqSignMode);
     SetDeqScale<uint64_t>(tmpBuffer, vdeqInfo);
 
-    set_cond(u64XnVal);
     EXPECT_EQ(get_cond(), 0);
+    EXPECT_EQ(get_condition_flag(), 0);
+    set_cond(u64XnVal);
+    EXPECT_EQ(get_cond(), u64XnVal);
+    EXPECT_EQ(get_condition_flag(), 0);
     set_condition_flag(u64XnVal);
+    EXPECT_EQ(get_condition_flag(), u64XnVal);
+    set_cond(0);
+    set_condition_flag(0);
+    EXPECT_EQ(get_cond(), 0);
     EXPECT_EQ(get_condition_flag(), 0);
 }

@@ -78,7 +78,7 @@ TEST_F(TEST_VEC_REDUCE, OperatorVecReduceFloatCase)
     const int32_t srcDataSize = 128;
     const int32_t dstDataSize = 64;
 
-    uint8_t srcGm[srcDataSize * sizeof(float)];
+    uint8_t srcGm[srcDataSize * sizeof(float)] = {};
     uint8_t dstGm[dstDataSize * sizeof(float)];
 
     MainVecReduce<float>(srcGm, dstGm, srcDataSize, dstDataSize);
@@ -93,7 +93,7 @@ TEST_F(TEST_VEC_REDUCE, OperatorVecReduceHalfCase)
     const int32_t srcDataSize = 128;
     const int32_t dstDataSize = 64;
 
-    uint8_t srcGm[srcDataSize * sizeof(half)];
+    uint8_t srcGm[srcDataSize * sizeof(half)] = {};
     uint8_t dstGm[dstDataSize * sizeof(half)];
 
     MainVecReduce<half>(srcGm, dstGm, srcDataSize, dstDataSize);
@@ -108,7 +108,7 @@ TEST_F(TEST_VEC_REDUCE, OperatorVecReduceTensorTraitFloatCase)
     const int32_t srcDataSize = 128;
     const int32_t dstDataSize = 64;
 
-    uint8_t srcGm[srcDataSize * sizeof(float)];
+    uint8_t srcGm[srcDataSize * sizeof(float)] = {};
     uint8_t dstGm[dstDataSize * sizeof(float)];
 
     MainVecReduce<TensorTrait<float>>(srcGm, dstGm, srcDataSize, dstDataSize);
@@ -123,7 +123,7 @@ TEST_F(TEST_VEC_REDUCE, OperatorVecReduceTensorTraitHalfCase)
     const int32_t srcDataSize = 128;
     const int32_t dstDataSize = 64;
 
-    uint8_t srcGm[srcDataSize * sizeof(half)];
+    uint8_t srcGm[srcDataSize * sizeof(half)] = {};
     uint8_t dstGm[dstDataSize * sizeof(half)];
 
     MainVecReduce<TensorTrait<half>>(srcGm, dstGm, srcDataSize, dstDataSize);
@@ -368,7 +368,7 @@ INSTANTIATE_TEST_CASE_P(
 TEST_P(ReduceSimpleTestsuite, ReduceSimpleTestCase)
 {
     auto param = GetParam();
-    uint8_t srcGm[param.srcDataSize * param.dtypeSize];
+    uint8_t srcGm[param.srcDataSize * param.dtypeSize] = {};
     uint8_t dstGm[param.dstDataSize * param.dtypeSize];
 
     param.calFunc(srcGm, dstGm, param.srcDataSize, param.dstDataSize, param.level, param.count);
@@ -382,7 +382,7 @@ TEST_F(ReduceSimpleTestsuite, GetMaxMinCntCase)
     int32_t dstDataSize = 16;
     int32_t dtypeSize = 4;
 
-    uint8_t srcGm[srcDataSize * dtypeSize];
+    uint8_t srcGm[srcDataSize * dtypeSize] = {};
     uint8_t dstGm[dstDataSize * dtypeSize];
     TPipe tpipe;
     int32_t mask = 64;
@@ -444,7 +444,7 @@ TEST_F(ReduceSimpleTestsuite, GetReduceRepeatMaxMinSprCase)
     int32_t dstDataSize = 16;
     int32_t dtypeSize = 4;
 
-    uint8_t srcGm[srcDataSize * dtypeSize];
+    uint8_t srcGm[srcDataSize * dtypeSize] = {};
     uint8_t dstGm[dstDataSize * dtypeSize];
     TPipe tpipe;
     int32_t mask = 64;

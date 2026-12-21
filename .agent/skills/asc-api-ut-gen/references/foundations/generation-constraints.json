@@ -41,18 +41,15 @@
     }
   },
   "api_restrictions": {
-    "simt": {
-      "allowed_chips": [
-        "ascend950pr_9599"
-      ],
-      "message": "SIMT API only supports ascend950pr_9599 (3510), current: {chip}"
-    },
-    "reg": {
-      "allowed_chips": [
-        "ascend950pr_9599"
-      ],
-      "message": "regbase API only supports ascend950pr_9599 (3510), current: {chip}"
-    }
+    "aiv": {"targets": ["ascendc_ut_basic_api_{product}", "ascendc_ut_basic_api_{product}_AIV",
+                         "ascendc_ut_basic_api_{product}_AIV_BASIC", "ascendc_ut_basic_api_{product}_BASIC"]},
+    "aic": {"targets": ["ascendc_ut_basic_api_{product}", "ascendc_ut_basic_api_{product}_AIC"]},
+    "simt": {"targets": ["ascendc_ut_simt_api_{product}"]},
+    "reg": {"targets": ["ascendc_ut_reg_compute_{product}"]},
+    "c_api": {"targets": ["ascendc_ut_c_api_{product}_AIV", "ascendc_ut_c_api_{product}_AIC"]}
+  },
+  "product_aliases": {
+    "ascend960dt_968b7": {"simt": "ascend960dt", "c_api": "ascend960dt"}
   },
   "aiv_generation": {
     "generic_binary_apis": [

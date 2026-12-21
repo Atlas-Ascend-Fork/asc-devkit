@@ -9,14 +9,7 @@
  */
 #include <gtest/gtest.h>
 #include "mockcpp/mockcpp.hpp"
-#include "stub_reg.h"
 #include "securec.h"
-
-// Host stand-in for the device-only intrinsic queried by IsCompatibleTo3510().
-// Must be declared before any AscendC internal header parses kernel_utils.h.
-// Returning COMPATIBLE_MODE_TASK_RATIO (2) keeps the whole translation unit in
-// the compatible state, matching the ASCEND_OP_COMPATIBILITY_MODE=1 build.
-inline uint64_t __get_mix_vector_num() { return 2; }
 
 #include "kernel_operator.h"
 #include "impl/basic_api/dav_9201/kfc/kfc_comm_server.h"
@@ -213,10 +206,3 @@ TEST_F(KfcCompat9201Test, ClearWorkspaceRaisesMasterAndCompatSyncFlags)
     g_sysCV11CompatCV12WorkSpace = oldWs;
 }
 } // namespace
-
-int main(int argc, char** argv)
-{
-    AscendC::StubInit();
-    testing::InitGoogleTest(&argc, argv);
-    return RUN_ALL_TESTS();
-}

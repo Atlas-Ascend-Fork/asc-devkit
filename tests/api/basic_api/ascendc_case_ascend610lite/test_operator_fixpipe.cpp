@@ -161,21 +161,19 @@ struct FixpipeInputParams {
         DataCopy(weight_l1, weightGm, {1, static_cast<uint16_t>(weightSize * wTSize / 32), 0, 0});                    \
         set_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID2);                                                                    \
         uint8_t padList[PAD_SIZE] = {0, 0, 0, 0};                                                                     \
+        wait_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID1);                                                                   \
         LoadData<fmT>(                                                                                                \
             feature_map_l0a, feature_map_l1,                                                                          \
             {padList, h, w, 36, 128, 16, 0, 0, kw, kh, dilationW, dilationH, 2, 2, false, false, 0});                 \
-        wait_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID1);                                                                   \
                                                                                                                       \
         LoadData2DParamsV2 params(0, 0, 1, 1, 0, 0, false, 0);                                                        \
+        wait_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID2);                                                                   \
         LoadData(weight_l0b, weight_l1, params);                                                                      \
                                                                                                                       \
         set_flag(PIPE_MTE1, PIPE_M, EVENT_ID0);                                                                       \
         wait_flag(PIPE_MTE1, PIPE_M, EVENT_ID0);                                                                      \
                                                                                                                       \
         Mmad(dst_l0c, feature_map_l0a, weight_l0b, {m, n, k, 0, false, true});                                        \
-                                                                                                                      \
-        wait_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID2);                                                                   \
-        wait_flag(PIPE_MTE2, PIPE_MTE1, EVENT_ID3);                                                                   \
                                                                                                                       \
         set_flag(PIPE_M, PIPE_FIX, EVENT_ID0);                                                                        \
         wait_flag(PIPE_M, PIPE_FIX, EVENT_ID0);                                                                       \

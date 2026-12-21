@@ -46,3 +46,45 @@ TEST_F(test_power, Int32NegativeExponent)
         EXPECT_EQ(result.GetValue(idx), expected[idx % cases]) << "lane " << idx;
     }
 }
+
+TEST_F(test_power, Int32SplitAndTail)
+{
+    constexpr uint32_t count = 131;
+    constexpr int32_t bases[] = {0, -2, 2, -1, 3};
+    constexpr int32_t exponents[] = {0, 5, 3, -4, 2};
+    constexpr int32_t expected[] = {1, -32, 8, 1, 9};
+    TPipe pipe;
+    TBuf<TPosition::VECCALC> baseBuf;
+    TBuf<TPosition::VECCALC> expBuf;
+    TBuf<TPosition::VECCALC> dstBuf;
+    pipe.InitBuffer(baseBuf, count * sizeof(int32_t));
+    pipe.InitBuffer(expBuf, count * sizeof(int32_t));
+    pipe.InitBuffer(dstBuf, (count + 1) * sizeof(int32_t));
+    auto base = baseBuf.Get<int32_t>();
+    auto exponent = expBuf.Get<int32_t>();
+    auto result = dstBuf.Get<int32_t>();
+    result.SetValue(count, 12345);
+    for (uint32_t i = 0; i < count; ++i) {
+        base.SetValue(i, bases[i % 5]);
+        exponent.SetValue(i, exponents[i % 5]);
+    }
+    Power<int32_t, false>(result, base, exponent, count);
+    for (uint32_t i = 0; i < count; ++i) {
+        EXPECT_EQ(result.GetValue(i), expected[i % 5]) << "lane " << i;
+    }
+    EXPECT_EQ(result.GetValue(count), 12345);
+
+    Power<int32_t, false>(result, base, 3, count);
+    for (uint32_t i = 0; i < count; ++i) {
+        const auto x = bases[i % 5];
+        EXPECT_EQ(result.GetValue(i), x * x * x) << "lane " << i;
+    }
+    EXPECT_EQ(result.GetValue(count), 12345);
+
+    Power<int32_t, false>(result, 2, exponent, count);
+    constexpr int32_t powersOfTwo[] = {1, 32, 8, 0, 4};
+    for (uint32_t i = 0; i < count; ++i) {
+        EXPECT_EQ(result.GetValue(i), powersOfTwo[i % 5]) << "lane " << i;
+    }
+    EXPECT_EQ(result.GetValue(count), 12345);
+}

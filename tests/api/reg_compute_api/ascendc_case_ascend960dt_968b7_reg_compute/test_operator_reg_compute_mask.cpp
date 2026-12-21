@@ -137,8 +137,8 @@ private:
         Reg::MaskReg maskAllF = Reg::CreateMask<T, Reg::MaskPattern::ALLF>();
         Reg::MaskReg newMaskLow;
         Reg::MaskReg newMaskHigh;
-        Reg::MaskInterleaveV2<T, Reg::HighLowPart::LOWEST>(newMaskLow, maskFull, maskAllF);
-        Reg::MaskInterleaveV2<T, Reg::HighLowPart::HIGHEST>(newMaskHigh, maskFull, maskAllF);
+        Reg::Interleave<T, Reg::HighLowPart::LOWEST>(newMaskLow, maskFull, maskAllF);
+        Reg::Interleave<T, Reg::HighLowPart::HIGHEST>(newMaskHigh, maskFull, maskAllF);
         constexpr uint32_t sregLower = static_cast<uint32_t>(VECTOR_REG_WIDTH / sizeof(T));
         uint16_t repeatTimes = CeilDivision(dstSize, sregLower);
         for (uint16_t i = 0; i < static_cast<uint16_t>(repeatTimes); ++i) {
@@ -159,8 +159,8 @@ private:
         Reg::MaskReg maskAllF = Reg::CreateMask<T, Reg::MaskPattern::ALLF>();
         Reg::MaskReg newMaskLow;
         Reg::MaskReg newMaskHigh;
-        Reg::MaskDeInterleaveV2<T, Reg::HighLowPart::LOWEST>(newMaskLow, maskFull, maskAllF);
-        Reg::MaskDeInterleaveV2<T, Reg::HighLowPart::HIGHEST>(newMaskHigh, maskFull, maskAllF);
+        Reg::DeInterleave<T, Reg::HighLowPart::LOWEST>(newMaskLow, maskFull, maskAllF);
+        Reg::DeInterleave<T, Reg::HighLowPart::HIGHEST>(newMaskHigh, maskFull, maskAllF);
         constexpr uint32_t sregLower = static_cast<uint32_t>(VECTOR_REG_WIDTH / sizeof(T));
         uint16_t repeatTimes = CeilDivision(dstSize, sregLower);
         for (uint16_t i = 0; i < static_cast<uint16_t>(repeatTimes); ++i) {

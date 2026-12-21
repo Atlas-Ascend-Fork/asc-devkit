@@ -10,8 +10,8 @@
 #include <cstring>
 #include <gtest/gtest.h>
 #include "mockcpp/mockcpp.hpp"
-#include "kernel_tpipe_impl.h"
 #include "kernel_operator.h"
+#include "kernel_tpipe_impl.h"
 
 namespace AscendC {
 // T, U for gm->l1 nd2nz

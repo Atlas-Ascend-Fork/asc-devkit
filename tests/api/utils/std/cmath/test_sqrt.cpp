@@ -9,35 +9,21 @@
  */
 
 #include <gtest/gtest.h>
-#include "kernel_operator.h"
+#include <cmath>
+#include <cstdint>
+#include "tests/stub/host_types.h"
+#include "impl/utils/std/cmath/sqrt.h"
 
-using namespace std;
-using namespace AscendC;
-
-class TEST_SQRT : public testing::Test {
-protected:
-    void SetUp() { AscendC::SetGCoreType(2); }
-    void TearDown() { AscendC::SetGCoreType(0); }
-};
-
-template <typename T>
-void main_sqrt_demo(__gm__ uint8_t* __restrict__ dst_gm, const uint64_t dataSize)
+TEST(SquareRoot, Float)
 {
-    TPipe tpipe;
-    GlobalTensor<T> dst_global;
-    dst_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(dst_gm), dataSize);
-    Std::sqrt(dst_global.GetValue(0));
-    PipeBarrier<PIPE_ALL>();
+    EXPECT_FLOAT_EQ(AscendC::Std::sqrt(0.0f), 0.0f);
+    EXPECT_FLOAT_EQ(AscendC::Std::sqrt(2.25f), 1.5f);
+    EXPECT_TRUE(std::isnan(AscendC::Std::sqrt(-1.0f)));
 }
-#define VEC_SQRT_TESTCASE(DATASIZE, DATA_TYPE)                  \
-    TEST_F(TEST_SQRT, SQRT##_##DATASIZE##_##DATA_TYPE##_##Case) \
-    {                                                           \
-        uint8_t output_gm[DATASIZE * sizeof(DATA_TYPE)] = {0};  \
-        main_sqrt_demo<DATA_TYPE>(output_gm, DATASIZE);         \
-        for (uint32_t i = 0; i < DATASIZE; i++) {               \
-            EXPECT_EQ(output_gm[i], 0x00);                      \
-        }                                                       \
-    }
 
-VEC_SQRT_TESTCASE(8192, float);
-VEC_SQRT_TESTCASE(8192, int64_t);
+TEST(SquareRoot, Integer)
+{
+    EXPECT_EQ(AscendC::Std::sqrt(int64_t{0}), 0);
+    EXPECT_EQ(AscendC::Std::sqrt(int64_t{64}), 8);
+    EXPECT_EQ(AscendC::Std::sqrt(int64_t{80}), 8);
+}

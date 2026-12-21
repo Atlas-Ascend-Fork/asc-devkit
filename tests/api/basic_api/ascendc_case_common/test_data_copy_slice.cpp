@@ -144,7 +144,7 @@ TEST_P(TestDataCopySliceSuite, TestDataCopySliceCases)
     int32_t gCoreTypeTemp = g_coreType;
     AscendC::SetGCoreType(2);
     auto param = GetParam();
-    uint8_t srcGm[param.srcdataSize * param.typeSize];
+    uint8_t srcGm[param.srcdataSize * param.typeSize] = {};
     uint8_t dstGm[param.dstdataSize * param.typeSize];
     param.cal_func(srcGm, dstGm, param.dstdataSize, param.srcdataSize, param.dstSliceInfoList, param.srcSliceInfoList);
     for (uint32_t i = 0; i < param.dstdataSize; i++) {

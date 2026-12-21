@@ -24,7 +24,7 @@ void main_vec_binary_operator_simple_demo(
     GlobalTensor<T> input1_global;
     GlobalTensor<T> output_global;
     input0_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(src0_gm), data_size);
-    input0_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(src1_gm), data_size);
+    input1_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(src1_gm), data_size);
     output_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(dst_gm), data_size);
 
     TBuf<TPosition::VECCALC> tbuf;
@@ -75,7 +75,7 @@ void main_vec_binary_operator_div_demo(
     GlobalTensor<T> input1_global;
     GlobalTensor<T> output_global;
     input0_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(src0_gm), data_size);
-    input0_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(src1_gm), data_size);
+    input1_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(src1_gm), data_size);
     output_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(dst_gm), data_size);
 
     TBuf<TPosition::VECCALC> tbuf;
@@ -122,7 +122,7 @@ void main_vec_binary_operator_and_or_demo(
     GlobalTensor<T> input1_global;
     GlobalTensor<T> output_global;
     input0_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(src0_gm), data_size);
-    input0_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(src1_gm), data_size);
+    input1_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(src1_gm), data_size);
     output_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(dst_gm), data_size);
 
     TBuf<TPosition::VECCALC> tbuf;
@@ -170,7 +170,7 @@ void main_vec_binary_operator_addrelu_demo(
     GlobalTensor<T> input1_global;
     GlobalTensor<T> output_global;
     input0_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(src0_gm), data_size);
-    input0_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(src1_gm), data_size);
+    input1_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(src1_gm), data_size);
     output_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(dst_gm), data_size);
 
     TBuf<TPosition::VECCALC> tbuf;
@@ -216,7 +216,7 @@ void main_vec_binary_operator_subrelu_demo(
     GlobalTensor<T> input1_global;
     GlobalTensor<T> output_global;
     input0_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(src0_gm), data_size);
-    input0_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(src1_gm), data_size);
+    input1_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(src1_gm), data_size);
     output_global.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(dst_gm), data_size);
 
     TBuf<TPosition::VECCALC> tbuf;

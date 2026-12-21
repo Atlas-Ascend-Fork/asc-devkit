@@ -12,15 +12,9 @@ regbase 基础 API 是 AscendC 中基于 register 的基础接口，提供底层
 | **实现文件** | `{ASC_DEVKIT_PATH}/impl/basic_api/reg_compute/` |
 | **测试目录** | `{ASC_DEVKIT_PATH}/tests/api/reg_compute_api/` |
 
-### 1.2 架构支持限制
+### 1.2 架构与产品
 
-**重要：regbase 基础 API 仅支持以下架构：**
-
-| 架构 | NPU_ARCH | 芯片名 | 测试目录 |
-|------|----------|--------|----------|
-| dav_3510 | 3510 | **ascend950pr_9599** | ascendc_case_ascend950pr_9599_reg_compute |
-
-> **不支持 ascend910、ascend910b1、ascend310p、ascend310b1 等架构**
+从仓根运行 `python3 .agent/skills/asc-api-ut-gen/scripts/ut_generator_cli.py --list-supported`，核对产品目标与后端。详见[目标注册指南](../workflows/llt-target-registration-guide.md)。每个接口仍需确认声明、impl 分支和源列表。通用模板尚未开放，按同类测试编写专用用例。
 
 ### 1.3 典型 API 示例
 
@@ -57,7 +51,7 @@ __aicore__ inline void RegAdd(const LocalTensor<T>& dst,
 | 特性 | membase 基础 API | regbase 基础 API |
 |------|-----------------|-----------------|
 | 数据位置 | Memory (UB, L1 等) | Register |
-| 架构支持 | 所有架构 | 仅 3510 |
+| 架构支持 | 所有架构 | 按具体 API 确认 |
 | 抽象层级 | 较高 | 较低 |
 | 性能 | 通用优化 | 特定架构优化 |
 
@@ -67,23 +61,11 @@ __aicore__ inline void RegAdd(const LocalTensor<T>& dst,
 
 ### 3.1 架构限制检查
 
-**生成 UT 前必须确认目标架构支持：**
-
-```bash
-# 确认架构支持
-# 仅以下架构可生成 regbase API UT
-/ascend950pr_9599    # NPU_ARCH=3510
-```
+按目标芯片核对 `__NPU_ARCH__`、核类型和编译宏。避免将某一架构的条件编译分支用于其他产品。
 
 ### 3.2 测试目录结构
 
-```
-tests/api/reg_compute_api/
-└── ascendc_case_ascend950pr_9599_reg_compute/
-    ├── test_operator_reg_compute_add.cpp
-    ├── test_operator_reg_compute_mul.cpp
-    └── ...
-```
+从 `tests/api/reg_compute_api/ascendc_case_<product>_reg_compute/` 选择同类用例。核对 `tests/stub/CMakeLists.txt` 中的源列表，显式列举的目标需要追加新文件。
 
 ### 3.3 参考现有测试模式
 
@@ -117,7 +99,6 @@ regbase API 按 register family 的参数、寄存器类型和 mask 语义差异
 
 通用 gtest、参数化测试和结果校验骨架见 [测试模板参考](../foundations/test-templates.md)。regbase guide 只维护 regbase 特有约束：
 
-- 只为 `ascend950pr_9599` 生成 regbase UT。
 - 先从目标架构 impl、设计文档或 `SupportType` 确认真实支持类型。
 - 测试目录必须落到对应架构的 reg_compute 目录。
 
@@ -155,7 +136,7 @@ regbase API 按 register family 的参数、寄存器类型和 mask 语义差异
 
 ## 6. 编译与执行
 
-regbase 的编译、执行、失败修复和验证报告统一按 [自动化验证流程](../workflows/automation-guide.md) 处理。执行前根据目标芯片确认 `build/tests/api/reg_compute_api/` 下的实际架构目录和测试可执行文件名。
+regbase 的编译、执行、失败修复和验证报告统一按 [自动化验证流程](../workflows/automation-guide.md) 处理。执行前核对选择报告、实际可执行文件路径及用例名称。
 
 ---
 
@@ -165,10 +146,10 @@ regbase 的编译、执行、失败修复和验证报告统一按 [自动化验�
 
 **问题**：编译报错找不到 API 定义
 
-**原因**：regbase API 仅支持 3510 架构
+**原因**：目标架构缺少对应实现，或编译宏与产品不匹配
 
 **解决**：
-- 确认目标芯片是 ascend950pr_9599
+- 确认目标芯片与注册后端一致
 - 使用正确的测试目录
 - 芯片与目录映射统一参考 [架构或测试目录不匹配](../troubleshooting/faq.md#5-架构或测试目录不匹配)
 
@@ -185,7 +166,7 @@ regbase 测试目录和参考测试查找统一查看 [常见问题与解决方�
 
 ### 8.1 架构确认
 
-- [ ] 已确认目标架构是 ascend950pr_9599
+- [ ] 已确认目标架构和 Reg 产品名匹配
 - [ ] 已确认 API 在该架构下有实现
 
 ### 8.2 分析阶段

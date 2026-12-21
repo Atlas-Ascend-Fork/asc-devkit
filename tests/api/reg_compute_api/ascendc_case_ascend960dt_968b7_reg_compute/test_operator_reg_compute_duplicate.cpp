@@ -64,11 +64,11 @@ private:
             } else if (computeMode == 2) {
                 Reg::DeInterleave(vDstReg, vDstReg1, vSrcReg, vSrcReg1);
             } else if (computeMode == 3) {
-                Reg::InterleaveV2<T, Reg::HighLowPart::LOWEST>(vDstReg, vSrcReg, vSrcReg1);
-                Reg::InterleaveV2<T, Reg::HighLowPart::HIGHEST>(vDstReg1, vSrcReg, vSrcReg1);
+                Reg::Interleave<T, Reg::HighLowPart::LOWEST>(vDstReg, vSrcReg, vSrcReg1);
+                Reg::Interleave<T, Reg::HighLowPart::HIGHEST>(vDstReg1, vSrcReg, vSrcReg1);
             } else if (computeMode == 4) {
-                Reg::DeInterleaveV2<T, Reg::HighLowPart::LOWEST>(vDstReg, vSrcReg, vSrcReg1);
-                Reg::DeInterleaveV2<T, Reg::HighLowPart::HIGHEST>(vDstReg1, vSrcReg, vSrcReg1);
+                Reg::DeInterleave<T, Reg::HighLowPart::LOWEST>(vDstReg, vSrcReg, vSrcReg1);
+                Reg::DeInterleave<T, Reg::HighLowPart::HIGHEST>(vDstReg1, vSrcReg, vSrcReg1);
             }
         }
 

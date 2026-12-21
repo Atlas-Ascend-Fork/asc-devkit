@@ -1,7 +1,16 @@
+# ----------------------------------------------------------------------------------------------------------
+# Copyright (c) 2026 Huawei Technologies Co., Ltd.
+# This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+# CANN Open Software License Agreement Version 2.0 (the "License").
+# Please refer to the License for details. You may not use this file except in compliance with the License.
+# THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+# INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+# See LICENSE in the root of the software repository for the full text of the License.
+# ----------------------------------------------------------------------------------------------------------
 cmake_minimum_required(VERSION 3.16)
 project(CApiHostHeaderChecker)
 
-set(INCLUDE_PATHS ${ASCENDC_DIR})
+set(INCLUDE_PATHS ${ASCENDC_DIR}/include ${ASCENDC_DIR} ${CMAKE_BINARY_DIR})
 
 if (TARGET tikcfw_headers)
     message(STATUS "tikcfw_headers target exists, gathering its include dirs")
@@ -23,18 +32,10 @@ else()
     message(WARNING "tikcfw_headers target does not exist")
 endif()
 
-find_package(tikicpulib REQUIRED)
-if(tikicpulib_FOUND)
-    message(STATUS "tikicpulib found, adding include directories")
-    message(STATUS "tikicpulib cmake path: ${tikicpulib_DIR}")
-    get_target_property(TIKICPULIB_INCLUDE_DIRS tikicpulib_ascend910 INTERFACE_INCLUDE_DIRECTORIES)
-    message(STATUS "tikicpulib include dirs: ${TIKICPULIB_INCLUDE_DIRS}")
-    if(TIKICPULIB_INCLUDE_DIRS)
-        list(APPEND INCLUDE_PATHS ${TIKICPULIB_INCLUDE_DIRS})
-    endif()
-endif()
-
 set(ARCH_LIST 3510 2201)
+if(ASCEND_CANN_PACKAGE_PATH)
+    list(APPEND INCLUDE_PATHS "${ASCEND_CANN_PACKAGE_PATH}/asc/include" "${ASCEND_CANN_PACKAGE_PATH}/include")
+endif()
 
 # ==========================================
 # 测试文件
@@ -104,6 +105,7 @@ function(create_check_targets MODE_SUFFIX MODE_DEFINES)
                 USES_TERMINAL
             )
 
+            add_dependencies(${TARGET_NAME} kernel_tiling)
             list(APPEND ${TARGET_VAR} ${TARGET_NAME})
         endforeach()
     endforeach()

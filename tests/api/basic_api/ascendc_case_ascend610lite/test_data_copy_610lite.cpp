@@ -62,7 +62,7 @@ INSTANTIATE_TEST_CASE_P(
 TEST_P(DataCopySimpleTestsuite, DataCopy610LiteSimpleTestCase)
 {
     auto param = GetParam();
-    uint8_t srcGm[param.dataSize * param.dataBitSize];
+    uint8_t srcGm[param.dataSize * param.dataBitSize] = {};
     uint8_t dstGm[param.dataSize * param.dataBitSize];
 
     param.cal_func(srcGm, dstGm, param.dataSize);
@@ -143,7 +143,7 @@ INSTANTIATE_TEST_CASE_P(
 TEST_P(TestDataCopyPadSuite, TestDataCopyPadCases)
 {
     auto param = GetParam();
-    uint8_t srcGm[param.dataSize * param.typeSize];
+    uint8_t srcGm[param.dataSize * param.typeSize] = {};
     uint8_t dstGm[param.dataSize * param.typeSize];
     param.cal_func(srcGm, dstGm, param.dataSize);
     for (uint32_t i = 0; i < 20; i++) {

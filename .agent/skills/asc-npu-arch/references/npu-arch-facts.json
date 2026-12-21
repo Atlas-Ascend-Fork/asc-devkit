@@ -38,6 +38,24 @@
       "npu_arch": "3510",
       "soc_version": "ASCEND950",
       "arch_dir": "ascendc_case_ascend950pr_9599"
+    },
+    "ascend610lite": {
+      "enum_name": "ASCEND610LITE",
+      "npu_arch": "3102",
+      "soc_version": "ASCEND610Lite",
+      "arch_dir": "ascendc_case_ascend610lite"
+    },
+    "mc62cm12aa": {
+      "enum_name": "MC62CM12AA",
+      "npu_arch": "5102",
+      "soc_version": "MC62",
+      "arch_dir": "ascendc_case_mc62cm12aa"
+    },
+    "ascend960dt_968b7": {
+      "enum_name": "ASCEND960DT_968B7",
+      "npu_arch": "9201",
+      "soc_version": "ASCEND960DT",
+      "arch_dir": "ascendc_case_ascend960dt_968b7"
     }
   },
   "dtype_shorthands": {

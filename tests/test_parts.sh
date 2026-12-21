@@ -13,11 +13,6 @@ set -e
 
 # @target_arrays_begin
 adv_test_targets=(
-    ascendc_ut_adv_api_kernel_ascend310p
-    ascendc_ut_adv_api_kernel_ascend610
-    ascendc_ut_adv_api_kernel_ascend310B1
-    ascendc_ut_adv_api_kernel_ascend910B1_AIC
-    ascendc_ut_adv_api_kernel_ascend910B1_AIV
     ascendc_ut_adv_api_kernel_kirinx90
     ascendc_ut_adv_api_kernel_kirin9030
     # ascendc_ut_adv_api_kernel_kirin9050
@@ -44,8 +39,6 @@ adv_test_two_targets=(
 )
 
 basic_test_one_targets=(
-    ascendc_ut_adv_api_kernel_ascend950pr_9599_AIC
-    ascendc_ut_adv_api_kernel_ascend950pr_9599_AIV
     ascendc_ut_tiling_utils_ascend910
     ascendc_ut_tiling_utils_ascend310p
     ascendc_ut_tiling_utils_ascend610
@@ -63,30 +56,11 @@ basic_test_one_targets=(
     ascendc_ut_tiling_utils_ascend950pr_9599_AIV_FRAMEWORK
     ascendc_ut_tiling_utils_ascend950pr_9599_AIV_MICRO
     ascendc_ut_tiling_utils_ascend950pr_9599_AIV_SIMT
-    ascendc_ut_basic_api_ascend950pr_9599_AIV_FRAMEWORK
-    ascendc_ut_basic_api_ascend960dt_968b7_AIV_FRAMEWORK
     ascendc_run_all_header_checks_npu
     ascendc_run_all_header_checks_npu_single
 )
 
 basic_test_two_targets=(
-    ascendc_ut_basic_api_kfc_comm_9201
-    ascendc_ut_basic_api_kfc_compat_9201
-    ascendc_ut_basic_api_ascend910
-    ascendc_ut_basic_api_ascend310p
-    ascendc_ut_basic_api_ascend610
-    ascendc_ut_basic_api_ascend310B1
-    # ascendc_ut_basic_api_ascend610Lite
-    ascendc_ut_basic_api_ascend910B1_AIC
-    ascendc_ut_basic_api_ascend910B1_AIV
-    ascendc_ut_basic_api_ascend910B1_AIV_MSTX
-    # ascendc_ut_basic_api_mc62cm12aa_AIC
-    # ascendc_ut_basic_api_mc62cm12aa_BASIC
-    # ascendc_ut_basic_api_mc62cm12aa_FRAMEWORK
-    # ascendc_ut_reg_compute_mc62cm12aa
-    # ascendc_ut_simt_api_mc62cm12aa
-    ascendc_ut_basic_api_ascend950pr_9599_AIC
-    ascendc_ut_basic_api_ascend960dt_968b7_AIC
     ascendc_ut_basic_api_kirinx90
     ascendc_ut_basic_api_kirin9030
     # ascendc_ut_basic_api_kirin9050
@@ -114,8 +88,6 @@ basic_test_three_targets=(
 
 basic_test_four_targets=(
     ascendc_ut_debug_api
-    ascendc_ut_std_api_ascend910B1
-    ascendc_ut_std_api_ascend950pr_9599
     ascendc_pyut_asc_compile_common
     ascendc_pyut_asc_op_compiler
     ascendc_pyut_aclrt_launch_kernel
@@ -125,47 +97,25 @@ basic_test_four_targets=(
     run_all_tests_and_clean
     asc_opc_unittest
     ascendc_ut_fwk_modules
-    ascendc_ut_basic_api_ascend950pr_9599_AIV_BASIC
-    ascendc_ut_basic_api_ascend960dt_968b7_AIV_BASIC
 )
 
 basic_test_five_targets=(
-    ascendc_ut_c_api_ascend910B1_AIC
-    ascendc_ut_c_api_ascend910B1_AIV
-    ascendc_ut_c_api_ascend950pr_9599_AIC
-    ascendc_ut_c_api_ascend950pr_9599_AIV
-    ascendc_ut_c_api_ascend960dt_AIC
-    ascendc_ut_c_api_ascend960dt_AIV
-    ascendc_ut_c_api_ascend960dt_compat_sync
-    ascendc_ut_reg_compute_ascend950pr_9599
     ascendc_ut_reg_compute_kirinx90
     ascendc_ut_reg_compute_kirin9030
     # ascendc_ut_reg_compute_kirin9050
     ascendc_ut_reg_compute_kirindev0001
     ascendc_ut_reg_compute_kirindev0002
     ascendc_ut_reg_compute_kirindev0003
-    ascendc_ut_tensor_api_NPU_ARCH_3510_AIC
-    ascendc_ut_tensor_api_NPU_ARCH_3510_AIV
     ascendc_run_all_tensor_api_header_checks_npu
     ascendc_run_all_tensor_api_header_checks_npu_single
     ascendc_run_all_tensor_api_header_checks_host
     ascendc_run_all_tensor_api_header_checks_host_single
-    ascendc_ut_simt_api_ascend950pr_9599
-    ascendc_ut_simt_subnormal_ftz_false_prec_false
-    ascendc_ut_simt_subnormal_ftz_false_prec_true
-    ascendc_ut_simt_subnormal_ftz_true_prec_false
-    ascendc_ut_simt_subnormal_ftz_true_prec_true
 )
 
 arm_test_targets=(
     ascendc_ut_aclrtc
     ascendc_ut_elf_tool
     ascendc_ut_pack_kernel
-    ascendc_ut_simt_api_ascend950pr_9599
-    ascendc_ut_simt_subnormal_ftz_false_prec_false
-    ascendc_ut_simt_subnormal_ftz_false_prec_true
-    ascendc_ut_simt_subnormal_ftz_true_prec_false
-    ascendc_ut_simt_subnormal_ftz_true_prec_true
     ascendc_run_all_host_header_checks
     ascendc_run_all_host_header_checks_npu
     ascendc_run_all_host_header_checks_npu_single
@@ -174,6 +124,44 @@ arm_test_targets=(
     adv_api_run_all_host_header_checks_npu_single
 )
 # @target_arrays_end
+
+# The seven x64 jobs share one registry. Reduced branch pipelines and local
+# commands keep the original partition. ARM runs only explicitly opted-in tests.
+chip_layout=legacy
+if [[ "${CI_MODE:-}" == TRUE && "${COV:-}" == true &&
+      "${TEST_PART:-}" =~ ^(adv_test(_two)?|basic_test_(one|two|three|four|five))$ ]]; then
+    chip_layout=${LLT_CI_LAYOUT:-balanced}
+    if [[ "$chip_layout" != balanced && "$chip_layout" != legacy ]]; then
+        echo "Invalid LLT_CI_LAYOUT: $chip_layout" >&2
+        exit 1
+    fi
+fi
+
+register_chip_tasks() {
+    local arch target manual ci guard extra part
+    local valid='^(adv_test(_two)?|basic_test_(one|two|three|four|five))$'
+    local -A seen=()
+    while read -r arch target manual ci guard extra || [[ -n "$arch" ]]; do
+        [[ -z "$arch" || "$arch" == \#* ]] && continue
+        if [[ ! "$arch" =~ ^[0-9]+$ || ! "$target" =~ ^ascendc_ut_[A-Za-z0-9_]+$ ||
+              ! "$manual" =~ $valid || ! "$ci" =~ $valid || ! "$guard" =~ ^(-|arm_test)$ ||
+              -n "$extra" || -n "${seen[$target]:-}" ]]; then
+            echo "Invalid or duplicate LLT registration: $arch $target $manual $ci $guard $extra" >&2
+            return 1
+        fi
+        seen[$target]=1
+        part=$manual
+        if [[ "$chip_layout" == balanced ]]; then
+            part=$ci
+        fi
+        local -n targets="${part}_targets"
+        targets+=("$target")
+        if [[ "$guard" == arm_test ]]; then
+            arm_test_targets+=("$target")
+        fi
+    done < "$(dirname "${BASH_SOURCE[0]}")/llt_chip_tasks.tsv"
+}
+register_chip_tasks
 
 all_test_targets=()
 while IFS= read -r arr_name; do

@@ -11,6 +11,7 @@
 #ifndef KERNEL_SIMT_CPU_DEBUG
 #define KERNEL_SIMT_CPU_DEBUG
 #ifdef ASCENDC_CPU_DEBUG
+#include <cstring>
 #include <vector>
 #include <atomic>
 #include <mutex>
@@ -56,6 +57,7 @@ void FuncWrapper(Func func, uint32_t warpId, uint32_t threadIndex);
 class Warp {
 public:
     Warp() {}
+    void SetActiveThreads(uint32_t count) { activeThreads = count; }
     ~Warp();
 
     template <typename Func>
@@ -73,9 +75,14 @@ public:
         std::unique_lock<std::mutex> lck(mtx_);
         auto currGeneration = syncGeneration;
         void* temp = reinterpret_cast<void*>(&data[currGeneration % MEMORY_PIECE]);
-        T& dataToUpdate = *reinterpret_cast<T*>(temp);
-
-        return dataToUpdate;
+        static_assert(sizeof(T) <= sizeof(uint64_t));
+        T reduced;
+        std::memcpy(&reduced, temp, sizeof(T));
+        reduced = arrived == 0 ? val : action(reduced, val);
+        std::memcpy(temp, &reduced, sizeof(T));
+        waitForLanes(lck);
+        std::memcpy(&reduced, temp, sizeof(T));
+        return reduced;
     }
 
     template <typename T>
@@ -86,15 +93,33 @@ public:
         auto currGeneration = syncGeneration;
         void* temp = reinterpret_cast<void*>(&shuffleData[laneToWrite][currGeneration % MEMORY_PIECE]);
 
+        static_assert(sizeof(T) <= sizeof(uint64_t));
+        std::memcpy(temp, &val, sizeof(T));
+        waitForLanes(lck);
         void* temp2 = reinterpret_cast<void*>(&shuffleData[laneToRead][currGeneration % MEMORY_PIECE]);
-        return *reinterpret_cast<T*>(temp2);
+        T result;
+        std::memcpy(&result, temp2, sizeof(T));
+        return result;
     }
 
 private:
-    uint32_t activeThreads{THREAD_PER_WARP};
+    // Alternating slots protect readers until every lane reaches the next operation.
+    void waitForLanes(std::unique_lock<std::mutex>& lock)
+    {
+        const auto generation = syncGeneration;
+        if (++arrived == activeThreads) {
+            arrived = 0;
+            ++syncGeneration;
+            cv_.notify_all();
+        } else {
+            cv_.wait(lock, [&] { return generation != syncGeneration; });
+        }
+    }
+    uint32_t arrived{0};
+    uint32_t activeThreads{1};
     uint32_t syncGeneration{0};
     bool isReset{false};
-    uint32_t shuffleData[THREAD_PER_WARP][MEMORY_PIECE];
+    uint64_t shuffleData[THREAD_PER_WARP][MEMORY_PIECE]{};
     uint64_t data[MEMORY_PIECE]{0};
 
     std::mutex mtx_;

@@ -59,7 +59,7 @@ __global__ __aicore__ void MainNchwconv(
     SetFlag<HardEvent::V_MTE3>(eventIdVToMTE3);
     WaitFlag<HardEvent::V_MTE3>(eventIdVToMTE3);
 
-    DataCopy(output_global, output_local, dataSize * 2);
+    DataCopy(output_global, output_local, dataSize);
 
     pipe_barrier(PIPE_ALL);
 }

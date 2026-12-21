@@ -247,6 +247,8 @@ class MyBufPool {
 public:
     __aicore__ inline MyBufPool() { Init(); }
 
+    MutexID ids[BUF_ID_SIZE];
+
     template <class T>
     __aicore__ inline bool InitBuffer(T& que)
     {
@@ -258,6 +260,15 @@ public:
             que.InitBufHandle(this, i, this->GetBufHandle(i), curPoolAddr + i * BUFFER_LENGTH, BUFFER_LENGTH);
         }
 
+        // The three queues share the same slots. Reserve one mutex per slot.
+        for (int32_t i = 0; i < BUF_ID_SIZE; ++i) {
+            if (this->GetCurBufSize() == 0) {
+                ids[i] = GetTPipePtr()->AllocMutexID();
+            }
+            auto* slot = reinterpret_cast<TBufType*>(this->GetBufHandle(i));
+            slot->bufId = ids[i];
+            slot->bufIdAlt = INVALID_TBUFID;
+        }
         this->SetCurBufSize(BUF_ID_SIZE);
 
         return true;

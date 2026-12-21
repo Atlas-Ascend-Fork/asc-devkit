@@ -13,8 +13,6 @@
 #include "simt_api/device_functions.h"
 
 using namespace std;
-using namespace AscendC;
-using namespace AscendC::Simt;
 
 struct DeviceFuncParams {
     int32_t mode;

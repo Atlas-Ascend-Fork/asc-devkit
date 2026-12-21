@@ -201,6 +201,7 @@ TEST_F(TestMatmulServerC310, IterateSetMessage)
 
 TEST_F(TestMatmulServerC310, GetLocalTensor)
 {
+    TPipe pipe;
     MatmulService<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE> mmServer;
     uint64_t ubAddr = 0x1111;
     uint64_t ubSize = 512U;

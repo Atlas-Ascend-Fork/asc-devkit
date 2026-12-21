@@ -116,8 +116,12 @@ struct AtomicDataCopyParams {
 
 class AtomicDataCopyTestsuite : public testing::Test, public testing::WithParamInterface<AtomicDataCopyParams> {
 protected:
-    void SetUp() {}
-    void TearDown() { AscendC::CheckSyncState(); }
+    void SetUp() { AscendC::SetGCoreType(GetParam().pipeType == 0 ? AscendC::AIV_TYPE : AscendC::AIC_TYPE); }
+    void TearDown()
+    {
+        AscendC::SetGCoreType(0);
+        AscendC::CheckSyncState();
+    }
 };
 
 INSTANTIATE_TEST_CASE_P(

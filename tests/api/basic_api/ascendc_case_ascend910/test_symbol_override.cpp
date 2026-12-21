@@ -37,8 +37,9 @@ TEST_P(SymbolOverrideTestsuite, SymbolOverrideTestCase)
 {
     TPipe tpipe;
     auto param = GetParam();
-    uint8_t src0Gm[param.data_size * param.type_bit_size];
+    uint8_t src0Gm[param.data_size * param.type_bit_size] = {};
     uint8_t src1Gm[param.data_size * param.type_bit_size];
+    std::memset(src1Gm, 0x3c, sizeof(src1Gm));
     uint8_t dstGm[param.data_size * param.type_bit_size];
 
     param.cal_func(src0Gm, src1Gm, dstGm, param.data_size);

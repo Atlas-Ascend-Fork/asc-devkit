@@ -75,6 +75,9 @@ __simt_vf__ LAUNCH_BOUND(1024) inline __aicore__ void KernelWarpLevelComputeComp
     }
 }
 
+template <>
+inline constexpr bool cce::needsWarp<KernelWarpLevelComputeCompute<int32_t>> = true;
+
 template <typename T>
 __aicore__ inline void KernelWarpLevelCompute<T>::Process(
     const int mode, __gm__ T* dst, const int predicate, const int laneOp, const int width)

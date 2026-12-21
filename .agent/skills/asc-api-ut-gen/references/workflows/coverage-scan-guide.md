@@ -60,11 +60,8 @@
 
 ```mermaid
 flowchart TD
-    Start["/asc-api-ut-gen coverage"] --> Env["Phase 0 环境配置检查<br/>检查 CANN 路径<br/>从当前 workspace 或 skill 所在仓推导 ASC_DEVKIT_PATH"]
-    Env --> CannOk{"CANN 是否已配置？"}
-    CannOk -->|否| AskCann["询问用户 CANN 包安装路径"]
-    CannOk -->|是| ApiScan
-    AskCann --> ApiScan["Phase 1 API 接口扫描<br/>遍历 include/ 目录<br/>提取 API 声明，类名/函数名<br/>识别架构条件编译<br/>构建 API 清单"]
+    Start["/asc-api-ut-gen coverage"] --> Env["Phase 0 环境配置检查<br/>从当前 workspace 或 skill 所在仓推导 ASC_DEVKIT_PATH"]
+    Env --> ApiScan["Phase 1 API 接口扫描<br/>遍历 include/ 目录<br/>提取 API 声明，类名/函数名<br/>识别架构条件编译<br/>构建 API 清单"]
     ApiScan --> UtScan["Phase 2 UT 文件扫描<br/>遍历 tests/api/ 目录<br/>提取测试文件中的 API 名<br/>构建 UT 覆盖清单"]
     UtScan --> Analyze["Phase 3 覆盖率分析<br/>按 API 类型分组<br/>按架构分组<br/>计算覆盖率统计"]
     Analyze --> Report["Phase 4 输出报告<br/>生成缺失 API 列表<br/>生成覆盖率统计<br/>可选创建 UT 任务"]
@@ -252,11 +249,13 @@ flowchart TD
 
 ```bash
 # 校验 API 存在性
-Grep -n "{API_NAME}" include/c_api/  # 无结果 = API 不存在
+rg -n -F "$API_NAME" include/c_api/
 
 # 校验 UT 覆盖性
-Grep -n "{API_NAME}" tests/api/c_api/npu_arch_3510/  # 有结果 = 已覆盖
+rg -n -F "$API_NAME" "tests/api/c_api/npu_arch_${arch}/"
 ```
+
+命中源码仅表示存在候选。按[目标注册指南](llt-target-registration-guide.md)核对编译分支和用例是否实际执行，覆盖率从对应报告读取。
 
 **规则 4：Impl 为空的 API 无需增加 UT**
 
@@ -297,20 +296,21 @@ tests/api/
 │
 ├── c_api/                                        # C API 测试
 │   ├── npu_arch_2201/    # ascend910b1
-│   └── npu_arch_3510/    # ascend950pr_9599
+│   ├── npu_arch_3510/    # ascend950pr_9599
+│   └── npu_arch_9201/    # ascend960dt
 │
 ├── reg_compute_api/                              # regbase基础API 测试
-│   └── ascendc_case_ascend950pr_9599_reg_compute/
+│   └── ascendc_case_<product>_reg_compute/
 │
 ├── simt_api/                                     # SIMT API 测试
-│   └── ascend950pr_9599/
+│   └── ascendc_case_<product>_simt/
 │
-└── utils_api/                                    # 工具类API 测试
+└── utils/                                    # 工具类API 测试
 ```
 
 **关键注意事项：**
 - regbase基础API 测试位于 `tests/api/reg_compute_api/`（非 basic_api 目录）
-- SIMT API 当前仅支持 ascend950pr_9599
+- SIMT 按实际产品目录和 CMake 源列表扫描，独立的原子和向量目标需单独确认
 
 ---
 
@@ -381,7 +381,7 @@ Grep: pattern="{APIName}" path="tests/api/{arch_dir}/"
 
 ### 12.1 扫描前检查
 
-- [ ] 已获取 CANN 包路径；ASC_DEVKIT_PATH 已从当前 workspace 或 skill 所在仓推导
+- [ ] ASC_DEVKIT_PATH 已从当前 workspace 或 skill 所在仓推导
 
 ### 12.2 API 提取检查
 

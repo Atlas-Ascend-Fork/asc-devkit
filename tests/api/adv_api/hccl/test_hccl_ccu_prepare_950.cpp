@@ -161,6 +161,7 @@ protected:
         handle.sendBuf = reinterpret_cast<GM_ADDR>(0x100000);
         handle.recvBuf = reinterpret_cast<GM_ADDR>(0x200000);
         handle.strideCount = 0;
+        impl.ccuParam_.repeatIndex = 0;
         impl.InitCcuParam(0);
     }
 

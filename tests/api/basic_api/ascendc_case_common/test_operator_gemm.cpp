@@ -42,11 +42,11 @@ extern "C" __global__ __aicore__ void main_gemm_test(
     tpipe.InitBuffer(tbuf1, roundk * roundn * sizeof(half));
     LocalTensor<half> input1 = tbuf1.Get<half>();
 
-    TBuf<TPosition::C2> tbuf2;
+    TBuf<TPosition::CO1> tbuf2;
     tpipe.InitBuffer(tbuf2, roundm * roundn * sizeof(float));
     LocalTensor<float> output = tbuf2.Get<float>();
 
-    TBuf<TPosition::C1> tbuf3;
+    TBuf<TPosition::VECCALC> tbuf3;
     tpipe.InitBuffer(tbuf3, roundm * roundn * sizeof(float));
     LocalTensor<float> ublocal = tbuf3.Get<float>();
 
@@ -101,9 +101,9 @@ TEST_P(GemmTestSuite, GemmTestCase)
     int32_t roundk = DivCeil(param.k, param.c0Size) * param.c0Size;
     half input0Gm[roundm * roundk]{0x0000};
     half input1Gm[roundn * roundk]{0x0000};
-    float outputGm[roundm * roundn]{0x00000000};
-    // main_gemm_test(input0Gm, input1Gm, outputGm, param.m, param.k, param.n, param.c0Size, param.initValue,
-    // param.mode);
+    float outputGm[roundm * roundn];
+    std::fill_n(outputGm, roundm * roundn, -1.0f);
+    main_gemm_test(input0Gm, input1Gm, outputGm, param.m, param.k, param.n, param.c0Size, param.initValue, param.mode);
     for (int32_t i = 0; i < param.m * param.n; i++) {
         EXPECT_EQ(outputGm[i], 0x00);
     }

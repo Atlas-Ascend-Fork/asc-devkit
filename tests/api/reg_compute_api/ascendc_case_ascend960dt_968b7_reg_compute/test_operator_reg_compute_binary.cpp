@@ -142,11 +142,11 @@ private:
                 } else if constexpr (mD == 24) {
                     Reg::MulAddDst(vDstReg0, vSrcReg0, vSrcReg1, maskReg);
                 } else if constexpr (mD == 25) {
-                    Reg::FusedMulDstSub(vDstReg0, vSrcReg0, vSrcReg1, maskReg);
+                    Reg::MulDstSub(vDstReg0, vSrcReg0, vSrcReg1, maskReg);
                 } else if constexpr (mD == 26) {
-                    Reg::FusedNegMulDstAdd(vDstReg0, vSrcReg0, vSrcReg1, maskReg);
+                    Reg::NegMulDstAdd(vDstReg0, vSrcReg0, vSrcReg1, maskReg);
                 } else if constexpr (mD == 27) {
-                    Reg::FusedNegMulDstSub(vDstReg0, vSrcReg0, vSrcReg1, maskReg);
+                    Reg::NegMulDstSub(vDstReg0, vSrcReg0, vSrcReg1, maskReg);
                 } else if constexpr (mD == 28) {
                     Reg::FusedMulSubDst(vDstReg0, vSrcReg0, vSrcReg1, maskReg);
                 } else if constexpr (mD == 29) {

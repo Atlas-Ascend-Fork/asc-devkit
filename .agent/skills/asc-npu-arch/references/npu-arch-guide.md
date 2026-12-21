@@ -64,6 +64,9 @@
 | `ascend610` | 2002 | ASCEND310P | Atlas 推理系列 / Ascend610 | 与 `ascend310p` 共用 2002 |
 | `ascend310b1` | 3002 | ASCEND310B | Atlas 200I/500 A2 / Ascend310B1~B4 | 推理架构 |
 | `ascend950pr_9599` | 3510 | ASCEND950 | Atlas A5 推理 / Ascend950PR | 当前 regbase / SIMT 主入口 |
+| `ascend610lite` | 3102 | ASCEND610Lite | Ascend610Lite | Basic |
+| `mc62cm12aa` | 5102 | MC62 | MC62CM12AA | 按 API 实现核对 |
+| `ascend960dt_968b7` | 9201 | ASCEND960DT | Ascend960DT_968B7 | C API 和 SIMT 产品名为 ascend960dt |
 
 说明：
 
@@ -81,6 +84,9 @@
 | Atlas A3 训练/推理 | ASCEND910B | 2201 | Ascend910_93 | 训练/推理芯片 |
 | Atlas A5 训练 | ASCEND950 | 3510 | Ascend950DT | Decode |
 | Atlas A5 推理 | ASCEND950 | 3510 | Ascend950PR | Prefill |
+| Ascend610Lite | ASCEND610Lite | 3102 | Ascend610Lite | Basic |
+| MC62 | MC62 | 5102 | MC62CM12AA | 按实现核对 |
+| Ascend960DT | ASCEND960DT | 9201 | Ascend960DT_968B7 | 按实现核对 |
 | Atlas 训练系列 | ASCEND910 | 1001 | Ascend910 | 初代训练架构 |
 | Atlas 推理系列 | ASCEND310P | 2002 | Ascend310P1, Ascend310P3, Ascend610 | 推理芯片 |
 | Atlas 200I/500 A2 推理 | ASCEND310B | 3002 | Ascend310B1~B4 | 推理芯片 |

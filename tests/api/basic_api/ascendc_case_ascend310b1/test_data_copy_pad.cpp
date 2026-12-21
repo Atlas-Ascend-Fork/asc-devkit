@@ -24,7 +24,7 @@ struct TestDataCopyPadParams {
 class TestDataCopyPadSuite : public testing::Test, public testing::WithParamInterface<TestDataCopyPadParams> {
 protected:
     void SetUp() {}
-    void TearDown() {}
+    void TearDown() { GlobalMockObject::verify(); }
 };
 
 template <typename T>
@@ -118,7 +118,7 @@ INSTANTIATE_TEST_CASE_P(
 TEST_P(TestDataCopyPadSuite, TestDataCopyPadCases)
 {
     auto param = GetParam();
-    uint8_t srcGm[param.dataSize * param.typeSize];
+    uint8_t srcGm[param.dataSize * param.typeSize] = {};
     uint8_t dstGm[param.dataSize * param.typeSize];
     param.cal_func(srcGm, dstGm, param.dataSize);
     for (uint32_t i = 0; i < 20; i++) {

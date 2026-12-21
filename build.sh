@@ -392,13 +392,6 @@ check_param_pkg_type_usage() {
   fi
 }
 
-check_param_cov() {
-  if [[ "$COV" == "true" && "$TEST" != "all" ]]; then
-    log "[ERROR] --cov must be used with test(-t, --test)."
-    exit 1
-  fi
-}
-
 set_options() {
   while [[ $# -gt 0 ]]; do
     case $1 in
@@ -696,7 +689,8 @@ function build_test() {
 }
 
 function build_test_part() {
-  source ${CURRENT_DIR}/tests/test_parts.sh
+  local start=$SECONDS
+  source "${CURRENT_DIR}/tests/test_parts.sh"
 
   if [ "$TEST_PART" == "adv_test" ]; then
     TEST_TARGET_LIST=("${adv_test_targets[@]}")
@@ -718,23 +712,74 @@ function build_test_part() {
     TEST_TARGET_LIST=("${all_test_targets_exclude_kirin[@]}")
   fi
 
+  local configured=false has_native=false candidates=${#TEST_TARGET_LIST[@]}
+  # ARM is an independent instruction guard. Keep its original coverage run.
+  if [[ "$CI_MODE" == TRUE && "$CI_ACTION" == COMPILE &&
+        ( "$COV" != true || "$chip_layout" == balanced ) ]]; then
+    local part_modules selected gcov=OFF
+    if [[ "$COV" == true ]]; then
+      gcov=ON
+    fi
+    part_modules=$(IFS=,; echo "${TEST_TARGET_LIST[*]}")
+    ASC_LLT_SELECT=1 ASC_LLT_RERUN=1 cmake_config "-DTEST_MOD=${part_modules} -DENABLE_GCOV=$gcov"
+    configured=true
+    if selected=$(ASC_LLT_PART="$TEST_PART" python3 "${CURRENT_DIR}/scripts/util/select_llt_targets.py" \
+        "$CHANGED_FILES" "${BUILD_DIR}/llt_sources.tsv" "${TEST_TARGET_LIST[@]}"); then
+      if [[ "${LLT_SHADOW}" == "1" ]]; then
+        log "[INFO] LLT shadow mode: keep complete ${TEST_PART}"
+      elif [[ -z "$selected" ]]; then
+        log "[INFO] LLT: no affected targets in ${TEST_PART}"
+        # ut.sh interprets 200 as a clean skip with no coverage artifact.
+        if [[ "$COV" == true ]]; then
+          return 200
+        fi
+        return 0
+      else
+        mapfile -t TEST_TARGET_LIST <<< "$selected"
+      fi
+    else
+      log "[WARNING] LLT selection failed, keep complete ${TEST_PART}"
+    fi
+  fi
+
   for tag in "${TEST_TARGET_LIST[@]}"; do
     if [ "${tag}" == "hccl_checker_ops_stest" ]; then
       local hccl_st_dir="${CURRENT_DIR}/tests/api/adv_api/hccl/cc/st/algorithm"
       bash ${hccl_st_dir}/build.sh
     else
-      TARGETS="${TARGETS} --target ${tag}"
+      if [[ "$configured" == "true" ]] && grep -q "^${tag}"$'\t' "${BUILD_DIR}/llt_sources.tsv"; then
+        has_native=true
+        TARGETS="${TARGETS} --target run_${tag}"
+      else
+        TARGETS="${TARGETS} --target ${tag}"
+      fi
       TEST_MOD="${tag},${TEST_MOD}"
     fi
   done
 
   CUSTOM_OPTION="${CUSTOM_OPTION} -DTEST_MOD=${TEST_MOD}"
-  if [ "${COV}" == "true" ]; then
+  if [[ "$COV" == true && "$configured" == false ]]; then
     TARGETS="${TARGETS} --target collect_coverage_data"
   fi
 
-  cmake_config
+  if [[ "$configured" == "false" ]]; then
+    cmake_config
+  fi
+  local ready=$SECONDS
   cmake --build . ${TARGETS} -j ${THREAD_NUM}
+  local tested=$SECONDS
+  if [[ "$COV" == true && "$configured" == true ]]; then
+    # Header-only checks can be the only consumers of a changed public header.
+    if [[ "$has_native" == false && -s llt_sources.tsv && -z "$(find . -name '*.gcda' -print -quit)" ]]; then
+      log "[INFO] LLT: checks passed without native coverage data in $TEST_PART"
+      return 200
+    fi
+    # The selected run_* targets must finish before LCOV reads the counters.
+    local collectors=$((THREAD_NUM < 4 ? THREAD_NUM : 4))
+    ASC_LLT_COV_JOBS=$collectors cmake --build . --target collect_coverage_data -j "${THREAD_NUM}"
+  fi
+  local timing="prepare_s=$((ready-start)) build_test_s=$((tested-ready)) collect_s=$((SECONDS-tested))"
+  log "[INFO] LLT part=$TEST_PART layout=$chip_layout targets=${#TEST_TARGET_LIST[@]}/$candidates $timing total_s=$((SECONDS-start))"
   return 0
 }
 
@@ -786,6 +831,12 @@ main() {
   CUSTOM_OPTION="${CUSTOM_OPTION} -DASCEND_CANN_PACKAGE_PATH=${ASCEND_CANN_PACKAGE_PATH}"
   if [ -n "${CCACHE_PROGRAM}" ];then
     CUSTOM_OPTION="${CUSTOM_OPTION} -DCMAKE_C_COMPILER_LAUNCHER=${CCACHE_PROGRAM} -DCMAKE_CXX_COMPILER_LAUNCHER=${CCACHE_PROGRAM}"
+  fi
+
+  if [[ "$TEST_PART" == "test_exclude_kirin" ]]; then
+    CUSTOM_OPTION="${CUSTOM_OPTION} -DASC_LLT_EXCLUDE_KIRIN=ON"
+  elif [[ -n "$TEST" || -n "$TEST_PART" ]]; then
+    CUSTOM_OPTION="${CUSTOM_OPTION} -DASC_LLT_EXCLUDE_KIRIN=OFF"
   fi
 
   if [ -n "${TEST}" ];then

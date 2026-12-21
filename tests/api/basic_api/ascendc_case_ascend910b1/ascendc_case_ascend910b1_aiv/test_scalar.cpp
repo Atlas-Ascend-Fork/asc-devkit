@@ -119,18 +119,25 @@ TEST_F(TestScalarInstr, ScalarInstrCase)
     uint16_t type = 1;
     uint16_t op = 1;
     GetStoreAtomicConfig(type, op);
-    EXPECT_EQ(type, 0);
+    EXPECT_EQ(type, static_cast<uint16_t>(AtomicDtype::ATOMIC_F16));
     EXPECT_EQ(op, 0);
     int64_t stAtomicCfg = GetStoreAtomicConfig();
-    EXPECT_EQ(stAtomicCfg, 0);
+    EXPECT_EQ(stAtomicCfg, static_cast<int64_t>(AtomicDtype::ATOMIC_F16));
 
     SetHF32Mode(true);
     SetHF32TransMode(true);
     SetMMLayoutTransform(true);
 
-    set_cond(u64XnVal);
     EXPECT_EQ(get_cond(), 0);
+    EXPECT_EQ(get_condition_flag(), 0);
+    set_cond(u64XnVal);
+    EXPECT_EQ(get_cond(), u64XnVal);
+    EXPECT_EQ(get_condition_flag(), 0);
     set_condition_flag(u64XnVal);
+    EXPECT_EQ(get_condition_flag(), u64XnVal);
+    set_cond(0);
+    set_condition_flag(0);
+    EXPECT_EQ(get_cond(), 0);
     EXPECT_EQ(get_condition_flag(), 0);
 }
 
@@ -231,17 +238,24 @@ TEST_F(TestScalarInstr, ScalarInstrNewCase)
     uint16_t type = 1;
     uint16_t op = 1;
     GetStoreAtomicConfig(type, op);
-    EXPECT_EQ(type, 0);
+    EXPECT_EQ(type, static_cast<uint16_t>(AtomicDtype::ATOMIC_F16));
     EXPECT_EQ(op, 0);
     int64_t stAtomicCfg = GetStoreAtomicConfig();
-    EXPECT_EQ(stAtomicCfg, 0);
+    EXPECT_EQ(stAtomicCfg, static_cast<int64_t>(AtomicDtype::ATOMIC_F16));
 
     SetHF32Mode(AscendC::HF32Mode::ENABLE);
     SetHF32TransMode(AscendC::HF32TransMode::NEAREST_AWAY);
     SetMMRowMajor();
 
-    set_cond(u64XnVal);
     EXPECT_EQ(get_cond(), 0);
+    EXPECT_EQ(get_condition_flag(), 0);
+    set_cond(u64XnVal);
+    EXPECT_EQ(get_cond(), u64XnVal);
+    EXPECT_EQ(get_condition_flag(), 0);
     set_condition_flag(u64XnVal);
+    EXPECT_EQ(get_condition_flag(), u64XnVal);
+    set_cond(0);
+    set_condition_flag(0);
+    EXPECT_EQ(get_cond(), 0);
     EXPECT_EQ(get_condition_flag(), 0);
 }

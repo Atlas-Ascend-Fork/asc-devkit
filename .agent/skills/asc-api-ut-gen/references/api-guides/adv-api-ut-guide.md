@@ -157,8 +157,7 @@ public:
 高阶 API 有按架构拆分的实现和 UT，例如 `*_v200`、`*_v220`、`*_v300`、`*_c310`、`ascend950pr_9599`。生成或补充 UT 时：
 
 - 先看目标实现文件里的 `__NPU_ARCH__`、文件名后缀和现有 UT 命名。
-- 非 3510 高阶 API 通常走 `--adv_test` 相关 target。
-- 3510 高阶 API 可能需要 `--adv_test_two` 或同时覆盖 AIC/AIV tiling target，具体 target 见 [自动化验证指南](../workflows/automation-guide.md)。
+- 分别核对 Kernel、Tiling 和其他关联目标，按[实际注册](../workflows/llt-target-registration-guide.md)选择所有命中分段。
 
 ### 3.6 测试目录结构
 
