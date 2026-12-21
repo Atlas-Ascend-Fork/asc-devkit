@@ -20,6 +20,16 @@
 
 __aicore__ inline void asc_get_arch_ver(uint32_t& core_version) { core_version = 3510U; }
 
+__aicore__ inline int64_t asc_get_sub_block_num()
+{
+    if ASC_IS_AIC {
+        return 1;
+    }
+    return get_subblockdim();
+}
+
+__aicore__ inline int64_t asc_get_sub_block_id() { return get_subblockid(); }
+
 #if (ASC_DEVKIT_VERSION_NUM >= 90200000)
 ASC_DEPRECATED(9.2.0, "2027/09/07", block_idx and asc_get_sub_block_num and asc_get_sub_block_id)
 #endif

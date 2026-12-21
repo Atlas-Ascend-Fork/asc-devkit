@@ -135,6 +135,7 @@ basic_test_five_targets=(
     ascendc_ut_c_api_ascend950pr_9599_AIV
     ascendc_ut_c_api_ascend960dt_AIC
     ascendc_ut_c_api_ascend960dt_AIV
+    ascendc_ut_c_api_ascend960dt_compat_sync
     ascendc_ut_reg_compute_ascend950pr_9599
     ascendc_ut_reg_compute_kirinx90
     ascendc_ut_reg_compute_kirin9030

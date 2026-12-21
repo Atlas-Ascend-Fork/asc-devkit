@@ -18,6 +18,18 @@
 #ifndef IMPL_C_API_REG_BASE_IMPL_NPU_ARCH_3510_SCALAR_ATOMIC_INTF_IMPL_H
 #define IMPL_C_API_REG_BASE_IMPL_NPU_ARCH_3510_SCALAR_ATOMIC_INTF_IMPL_H
 
+namespace __asc_aicore {
+__aicore__ inline int32_t asc_atomic_add(__gm__ int32_t* address, int32_t val) { return atomicAdd(address, val); }
+
+__aicore__ inline uint32_t asc_atomic_add(__gm__ uint32_t* address, uint32_t val) { return atomicAdd(address, val); }
+
+__aicore__ inline float asc_atomic_add(__gm__ float* address, float val) { return atomicAdd(address, val); }
+
+__aicore__ inline int64_t asc_atomic_add(__gm__ int64_t* address, int64_t val) { return atomicAdd(address, val); }
+
+__aicore__ inline uint64_t asc_atomic_add(__gm__ uint64_t* address, uint64_t val) { return atomicAdd(address, val); }
+} // namespace __asc_aicore
+
 /// \deprecated Use asc_atomic_add for atomic add operation instead.
 ASC_DEPRECATED(9.1.0, "2027/09/07", asc_atomic_add)
 __aicore__ inline void asc_set_store_atomic_config_v2(uint16_t type, uint16_t op)

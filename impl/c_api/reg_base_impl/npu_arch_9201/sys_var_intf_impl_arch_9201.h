@@ -18,7 +18,64 @@
 #ifndef IMPL_C_API_REG_BASE_IMPL_NPU_ARCH_9201_SYS_VAR_INTF_IMPL_ARCH_9201_H
 #define IMPL_C_API_REG_BASE_IMPL_NPU_ARCH_9201_SYS_VAR_INTF_IMPL_ARCH_9201_H
 
+#include "impl/c_api/reg_base_impl/npu_arch_9201/compat_utils_impl.h"
+
 __aicore__ inline void asc_get_arch_ver(uint32_t& core_version) { core_version = 9201U; }
+
+__aicore__ inline int64_t asc_get_sub_block_num()
+{
+    if ASC_IS_AIC {
+        return 1;
+    }
+    if (asc_is_compatible_to_3510()) {
+        constexpr int64_t compatibleSubBlockNum = 2;
+        return compatibleSubBlockNum;
+    }
+    return get_subblockdim();
+}
+
+__aicore__ inline int64_t asc_get_sub_block_id()
+{
+    if ASC_IS_AIV {
+        if (asc_is_compatible_to_3510()) {
+            constexpr int64_t compatibleSubBlockNum = 2;
+            return get_block_idx() % compatibleSubBlockNum;
+        }
+    }
+    return get_subblockid();
+}
+
+ASC_DEPRECATED(9.2.0, "2027/09/07", block_idx and asc_get_sub_block_num and asc_get_sub_block_id)
+__aicore__ inline int64_t asc_get_block_idx()
+{
+#if defined(__ASCENDC_ENABLE_SUPER_KERNEL__) && defined(ASCENDC_C_API_SK_LOGICAL_BLOCK_IDX) && \
+    ASCENDC_C_API_SK_LOGICAL_BLOCK_IDX
+    if ASC_IS_AIV {
+        return get_block_idx() * get_subblockdim() + get_subblockid();
+    }
+#endif
+    if (asc_is_compatible_to_3510()) {
+        constexpr int64_t compatibleGroupPairSize = 2;
+        return get_block_idx() / compatibleGroupPairSize;
+    }
+    return get_block_idx();
+}
+
+ASC_DEPRECATED(9.2.0, "2027/09/07", block_num)
+__aicore__ inline int64_t asc_get_block_num()
+{
+#ifdef __SUPER_KERNEL_STATIC_BLOCK_NUM__
+    return __SUPER_KERNEL_STATIC_BLOCK_NUM__;
+#elif defined(__SUPER_KERNEL_DYNAMIC_BLOCK_NUM__)
+    return g_super_kernel_dynamic_block_num;
+#else
+    if (asc_is_compatible_to_3510()) {
+        constexpr int64_t compatibleGroupPairSize = 2;
+        return get_block_num() / compatibleGroupPairSize;
+    }
+    return get_block_num();
+#endif
+}
 
 #endif
 

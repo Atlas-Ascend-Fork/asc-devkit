@@ -23,6 +23,123 @@
 ASC_DEPRECATED(9.2.0, "2027/09/07", asc_sync)
 __aicore__ inline void asc_sync_vec() { pipe_barrier(pipe_t::PIPE_ALL); }
 
+__aicore__ inline void asc_sync_block_arrive(pipe_t pipe, int64_t flag_id)
+{
+    constexpr uint16_t SYNC_MODE_SHIFT_VALUE = 4;
+    constexpr uint16_t SYNC_FLAG_SHIFT_VALUE = 8;
+    uint16_t mode = 0x02;
+    uint64_t config = (0x1 + ((mode & 0x3) << SYNC_MODE_SHIFT_VALUE) + ((flag_id & 0xf) << SYNC_FLAG_SHIFT_VALUE));
+
+    if ASC_IS_AIC {
+        if (pipe == pipe_t::PIPE_M) {
+            ffts_cross_core_sync(pipe_t::PIPE_M, config);
+        } else if (pipe == pipe_t::PIPE_MTE1) {
+            ffts_cross_core_sync(pipe_t::PIPE_MTE1, config);
+        } else if (pipe == pipe_t::PIPE_MTE2) {
+            ffts_cross_core_sync(pipe_t::PIPE_MTE2, config);
+        } else if (pipe == pipe_t::PIPE_FIX) {
+            ffts_cross_core_sync(pipe_t::PIPE_FIX, config);
+        }
+    } else if ASC_IS_AIV {
+        if (pipe == pipe_t::PIPE_MTE2) {
+            ffts_cross_core_sync(pipe_t::PIPE_MTE2, config);
+        } else if (pipe == pipe_t::PIPE_MTE3) {
+            ffts_cross_core_sync(pipe_t::PIPE_MTE3, config);
+        } else if (pipe == pipe_t::PIPE_V) {
+            ffts_cross_core_sync(pipe_t::PIPE_V, config);
+        }
+    }
+}
+
+__aicore__ inline void asc_sync_subblock_arrive(pipe_t pipe, int64_t flag_id)
+{
+    constexpr uint16_t SYNC_MODE_SHIFT_VALUE = 4;
+    constexpr uint16_t SYNC_FLAG_SHIFT_VALUE = 8;
+    uint16_t mode = 0x01;
+    uint64_t config = (0x1 + ((mode & 0x3) << SYNC_MODE_SHIFT_VALUE) + ((flag_id & 0xf) << SYNC_FLAG_SHIFT_VALUE));
+
+    if ASC_IS_AIC {
+        if (pipe == pipe_t::PIPE_M) {
+            ffts_cross_core_sync(pipe_t::PIPE_M, config);
+        } else if (pipe == pipe_t::PIPE_MTE1) {
+            ffts_cross_core_sync(pipe_t::PIPE_MTE1, config);
+        } else if (pipe == pipe_t::PIPE_MTE2) {
+            ffts_cross_core_sync(pipe_t::PIPE_MTE2, config);
+        } else if (pipe == pipe_t::PIPE_FIX) {
+            ffts_cross_core_sync(pipe_t::PIPE_FIX, config);
+        }
+    } else if ASC_IS_AIV {
+        if (pipe == pipe_t::PIPE_MTE2) {
+            ffts_cross_core_sync(pipe_t::PIPE_MTE2, config);
+        } else if (pipe == pipe_t::PIPE_MTE3) {
+            ffts_cross_core_sync(pipe_t::PIPE_MTE3, config);
+        } else if (pipe == pipe_t::PIPE_V) {
+            ffts_cross_core_sync(pipe_t::PIPE_V, config);
+        }
+    }
+}
+
+__aicore__ inline void asc_sync_intra_arrive(pipe_t pipe, uint64_t sync_id)
+{
+    if ASC_IS_AIC {
+        if (pipe == pipe_t::PIPE_S) {
+            set_intra_block(pipe_t::PIPE_S, sync_id);
+        } else if (pipe == pipe_t::PIPE_M) {
+            set_intra_block(pipe_t::PIPE_M, sync_id);
+        } else if (pipe == pipe_t::PIPE_MTE1) {
+            set_intra_block(pipe_t::PIPE_MTE1, sync_id);
+        } else if (pipe == pipe_t::PIPE_MTE2) {
+            set_intra_block(pipe_t::PIPE_MTE2, sync_id);
+        } else if (pipe == pipe_t::PIPE_FIX) {
+            set_intra_block(pipe_t::PIPE_FIX, sync_id);
+        }
+    } else if ASC_IS_AIV {
+        if (pipe == pipe_t::PIPE_S) {
+            set_intra_block(pipe_t::PIPE_S, sync_id);
+        } else if (pipe == pipe_t::PIPE_MTE2) {
+            set_intra_block(pipe_t::PIPE_MTE2, sync_id);
+        } else if (pipe == pipe_t::PIPE_MTE3) {
+            set_intra_block(pipe_t::PIPE_MTE3, sync_id);
+        } else if (pipe == pipe_t::PIPE_V) {
+            set_intra_block(pipe_t::PIPE_V, sync_id);
+        }
+    }
+}
+
+__aicore__ inline void asc_sync_intra_wait(pipe_t pipe, uint64_t sync_id)
+{
+    if ASC_IS_AIC {
+        if (pipe == pipe_t::PIPE_S) {
+            wait_intra_block(pipe_t::PIPE_S, sync_id);
+        } else if (pipe == pipe_t::PIPE_M) {
+            wait_intra_block(pipe_t::PIPE_M, sync_id);
+        } else if (pipe == pipe_t::PIPE_MTE1) {
+            wait_intra_block(pipe_t::PIPE_MTE1, sync_id);
+        } else if (pipe == pipe_t::PIPE_MTE2) {
+            wait_intra_block(pipe_t::PIPE_MTE2, sync_id);
+        } else if (pipe == pipe_t::PIPE_FIX) {
+            wait_intra_block(pipe_t::PIPE_FIX, sync_id);
+        }
+    } else if ASC_IS_AIV {
+        if (pipe == pipe_t::PIPE_S) {
+            wait_intra_block(pipe_t::PIPE_S, sync_id);
+        } else if (pipe == pipe_t::PIPE_MTE2) {
+            wait_intra_block(pipe_t::PIPE_MTE2, sync_id);
+        } else if (pipe == pipe_t::PIPE_MTE3) {
+            wait_intra_block(pipe_t::PIPE_MTE3, sync_id);
+        } else if (pipe == pipe_t::PIPE_V) {
+            wait_intra_block(pipe_t::PIPE_V, sync_id);
+        }
+    }
+}
+
+__aicore__ inline void asc_sync_subblock_wait(pipe_t pipe, int64_t flag_id)
+{
+    asc_sync_wait_flag_dev_impl(pipe, flag_id);
+}
+
+__aicore__ inline void asc_sync_block_wait(pipe_t pipe, int64_t flag_id) { asc_sync_wait_flag_dev_impl(pipe, flag_id); }
+
 #endif
 
 #if defined(UNDEF_ASCENDC_C_API_INCLUDE_COMPILER_INTERNAL_HEADERS_ASCENDC)

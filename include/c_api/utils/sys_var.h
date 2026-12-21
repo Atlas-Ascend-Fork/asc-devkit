@@ -164,7 +164,7 @@ ASC_DEPRECATED(9.2.0, "2027/09/07", block_num)
  * @brief Deprecated getter returning the number of cores configured for the current task.
  *
  * @override_id asc_get_block_num__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  */
 __aicore__ inline int64_t asc_get_block_num();
 

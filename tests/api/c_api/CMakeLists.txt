@@ -21,6 +21,7 @@ set(ASCENDC_UT_PRODUCT_TYPE_LIST
     ascend950pr_9599_AIV
     ascend960dt_AIC
     ascend960dt_AIV
+    ascend960dt_compat_sync
 )
 
 set(ASCENDC_UT_HEADER
@@ -95,6 +96,8 @@ file(GLOB ASCENDC_UT_ascend960dt_AIV_CASE_SRC
     npu_arch_9201/vector_datamove/*.cpp
 )
 
+set(ASCENDC_UT_ascend960dt_compat_sync_CASE_SRC npu_arch_9201/sync/test_compat_sync.cpp)
+
 foreach(product_type ${ASCENDC_UT_PRODUCT_TYPE_LIST})
     add_executable(ascendc_ut_c_api_${product_type}
         ${ASCENDC_DIR}/tests/main.cpp
@@ -112,6 +115,8 @@ foreach(product_type ${ASCENDC_UT_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIV>:__NPU_ARCH__=3510;__DAV_C310__;__DAV_C310_VEC__;__DAV_VEC__>
         $<$<STREQUAL:${product_type},ascend960dt_AIC>:__NPU_ARCH__=9201;__DAV_CUBE__;ASC_DEVKIT_VERSION_NUM=90300000>
         $<$<STREQUAL:${product_type},ascend960dt_AIV>:__NPU_ARCH__=9201;__DAV_VEC__;ASC_DEVKIT_VERSION_NUM=90300000>
+        $<$<STREQUAL:${product_type},ascend960dt_compat_sync>:__NPU_ARCH__=9201;__DAV_CUBE__;ASC_DEVKIT_VERSION_NUM=90300000>
+        $<$<STREQUAL:${product_type},ascend960dt_compat_sync>:ASCEND_OP_COMPATIBILITY_MODE=1>
         __disable_kernel_type_autoinfer__=
         __callee__=
     )
@@ -136,6 +141,7 @@ foreach(product_type ${ASCENDC_UT_PRODUCT_TYPE_LIST})
         $<$<STREQUAL:${product_type},ascend950pr_9599_AIV>:tikicpulib::ascend950pr_9599>
         $<$<STREQUAL:${product_type},ascend960dt_AIC>:tikicpulib::ascend950pr_9599>
         $<$<STREQUAL:${product_type},ascend960dt_AIV>:tikicpulib::ascend950pr_9599>
+        $<$<STREQUAL:${product_type},ascend960dt_compat_sync>:tikicpulib::ascend950pr_9599>
         -Wl,--no-as-needed
         error_manager
         mmpa

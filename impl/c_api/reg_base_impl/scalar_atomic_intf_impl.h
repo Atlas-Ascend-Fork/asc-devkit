@@ -25,26 +25,6 @@
 #endif
 
 namespace __asc_aicore {
-__aicore__ inline int32_t asc_atomic_add(__gm__ int32_t* address, int32_t val) { return atomicAdd(address, val); }
-} // namespace __asc_aicore
-
-namespace __asc_aicore {
-__aicore__ inline uint32_t asc_atomic_add(__gm__ uint32_t* address, uint32_t val) { return atomicAdd(address, val); }
-} // namespace __asc_aicore
-
-namespace __asc_aicore {
-__aicore__ inline float asc_atomic_add(__gm__ float* address, float val) { return atomicAdd(address, val); }
-} // namespace __asc_aicore
-
-namespace __asc_aicore {
-__aicore__ inline int64_t asc_atomic_add(__gm__ int64_t* address, int64_t val) { return atomicAdd(address, val); }
-} // namespace __asc_aicore
-
-namespace __asc_aicore {
-__aicore__ inline uint64_t asc_atomic_add(__gm__ uint64_t* address, uint64_t val) { return atomicAdd(address, val); }
-} // namespace __asc_aicore
-
-namespace __asc_aicore {
 __aicore__ inline int32_t asc_atomic_sub(__gm__ int32_t* address, int32_t val) { return atomicSub(address, val); }
 } // namespace __asc_aicore
 
