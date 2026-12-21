@@ -97,7 +97,7 @@ __aicore__ inline void LoadData2DGM2L0BCal(__cb__ T* dst, __gm__ T* src, const L
             (!SupportType<T, int4b_t>()),
             KERNEL_LOG_INTERNAL(
                 KERNEL_ERROR, "Failed to check dtype in "
-                              "LoadData with LoadData2DParams, GM -> L0B Buffer(B2) does not support int4b_t.\n"));
+                              "LoadData with LoadData2DParams, GM -> L0B Buffer(B2) does not support int4b_t."));
         using U = typename Conditional<SupportType<T, uint16_t, int16_t>(), half, T>::type;
         load_gm_to_cb(
             (__cb__ U*)dst, (__gm__ U*)src, loadDataParam.startIndex, loadDataParam.repeatTimes,
@@ -113,7 +113,7 @@ __aicore__ inline void LoadData2DGM2L1Cal(__cbuf__ T* dst, __gm__ T* src, const 
             (!SupportType<T, int4b_t>()),
             KERNEL_LOG_INTERNAL(
                 KERNEL_ERROR, "Failed to check dtype in "
-                              "LoadData with LoadData2DParams, GM -> L1 Buffer(A1/B1) does not support int4b_t.\n"));
+                              "LoadData with LoadData2DParams, GM -> L1 Buffer(A1/B1) does not support int4b_t."));
         using U = typename Conditional<SupportType<T, uint16_t, int16_t>(), half, T>::type;
         if (loadDataParam.addrMode == 0) {
             load_gm_to_cbuf(
@@ -373,11 +373,9 @@ __aicore__ inline void MmadCal(__cc__ T* c, __ca__ U* a, __cb__ S* b, const Mmad
                 Tuple<T, U, S>, Tuple<int32_t, int8_t, int8_t>, Tuple<float, half, half>, Tuple<float, float, float>,
                 Tuple<float, bfloat16_t, bfloat16_t>, Tuple<int32_t, int4b_t, int4b_t>>()),
             KERNEL_LOG_INTERNAL(
-                KERNEL_ERROR,
-                "Failed to check dtype in "
-                "Mmad, current api support dtype combination is dst: int32_t, fm: int8_t, filter: int8_t; dst: "
-                "float, fm: half, filter: half; dst: float, fm: float, filter: float; dst: float, fm: "
-                "bfloat16_t, filter: bfloat16_t; dst: int32_t, fm: int4b_t, filter: int4b_t"));
+                KERNEL_ERROR, "Unsupported Mmad dtype combination. Supported (dst, fm, filter) combinations: "
+                              "(int32_t, int8_t, int8_t), (float, half, half), (float, float, float), "
+                              "(float, bfloat16_t, bfloat16_t), (int32_t, int4b_t, int4b_t)."));
         bool cmatrixInitVal = mmadParams.cmatrixInitVal && (!mmadParams.isBias);
         if constexpr ((IsSameType<U, int4b_t>::value) && (IsSameType<S, int4b_t>::value)) {
             ASCENDC_DEBUG_ASSERT(
@@ -405,10 +403,9 @@ __aicore__ inline void MmadCal(
                 Tuple<T, U, S>, Tuple<int32_t, int8_t, int8_t>, Tuple<float, half, half>, Tuple<float, float, float>,
                 Tuple<float, bfloat16_t, bfloat16_t>>()),
             KERNEL_LOG_INTERNAL(
-                KERNEL_ERROR,
-                "Failed to check dtype in Mmad, current api support dtype "
-                "combination is dst: int32_t, fm: int8_t, filter: int8_t; dst: float, fm: half, filter: half; dst: "
-                "float, fm: float, filter: float; dst: float, fm: bfloat16_t, filter: bfloat16_t;"));
+                KERNEL_ERROR, "Unsupported Mmad dtype combination. Supported (dst, fm, filter) combinations: "
+                              "(int32_t, int8_t, int8_t), (float, half, half), (float, float, float), "
+                              "(float, bfloat16_t, bfloat16_t)."));
         if constexpr ((IsSameType<U, int4b_t>::value) && (IsSameType<S, int4b_t>::value)) {
             mad_s4(
                 c, (__ca__ void*)a, (__cb__ void*)b, mmadParams.m, mmadParams.k, mmadParams.n, mmadParams.unitFlag,
@@ -645,9 +642,8 @@ __aicore__ inline void InitL1BufferCal(__cbuf__ T* dst, const InitConstValuePara
         } else {
             ASCENDC_ASSERT(false, {
                 KERNEL_LOG(
-                    KERNEL_ERROR,
-                    "Failed to check dtype in InitConstValue, current api "
-                    "support dtype combination is dst: half, int16_t, uint16_t, bfloat16_t, int32_t, uint32_t, float");
+                    KERNEL_ERROR, "InitConstValue supports the following destination types: "
+                                  "half, int16_t, uint16_t, bfloat16_t, int32_t, uint32_t, float.");
             });
         }
     }
@@ -677,9 +673,8 @@ __aicore__ inline void InitL0ANzMatrixCal(__ca__ T* dst, const InitConstValuePar
         } else {
             ASCENDC_ASSERT(false, {
                 KERNEL_LOG(
-                    KERNEL_ERROR,
-                    "Failed to check dtype in InitConstValue, current api "
-                    "support dtype combination is dst: half, int16_t, uint16_t, bfloat16_t, int32_t, uint32_t, float");
+                    KERNEL_ERROR, "InitConstValue supports the following destination types: "
+                                  "half, int16_t, uint16_t, bfloat16_t, int32_t, uint32_t, float.");
             });
         }
     }
@@ -709,9 +704,8 @@ __aicore__ inline void InitL0BNzMatrixCal(__cb__ T* dst, const InitConstValuePar
         } else {
             ASCENDC_ASSERT(false, {
                 KERNEL_LOG(
-                    KERNEL_ERROR,
-                    "Failed to check dtype in InitConstValue, current api "
-                    "support dtype combination is dst: half, int16_t, uint16_t, bfloat16_t, int32_t, uint32_t, float");
+                    KERNEL_ERROR, "InitConstValue supports the following destination types: "
+                                  "half, int16_t, uint16_t, bfloat16_t, int32_t, uint32_t, float.");
             });
         }
     }
@@ -747,9 +741,7 @@ __aicore__ inline void LoadImageToLocalCal(__cbuf__ T* dst, const LoadImageToLoc
 {
     if ASCEND_IS_AIC {
         ASCENDC_ASSERT((SupportType<T, int8_t, half>()), {
-            KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check dtype in "
-                              "LoadImageToLocal, current api support dtype combination is dst: int8_t / half.");
+            KERNEL_LOG(KERNEL_ERROR, "LoadImageToLocal supports only int8_t and half as destination types.");
         });
         load_image_to_cbuf(
             dst, static_cast<uint16_t>(loadDataParams.horizSize - 1),

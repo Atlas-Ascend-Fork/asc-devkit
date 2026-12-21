@@ -207,7 +207,11 @@ template <typename T, typename U, typename S>
 __aicore__ inline void MmadCal(__cc__ T* c, __ca__ U* a, __cb__ S* b, const MmadParams& mmadParams)
 {
     ASCENDC_ASSERT(mmadParams.cmatrixSource == 0, {
-        KERNEL_LOG(KERNEL_ERROR, "The C matrix source does not support BT buffer on current device");
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "Mmad requires cmatrixSource = 0 on this device because the BT buffer is not supported. "
+            "Actual cmatrixSource = %d.",
+            static_cast<int>(mmadParams.cmatrixSource));
     });
     bool cmatrixInitVal = mmadParams.cmatrixInitVal && (!mmadParams.isBias);
     return mad(c, a, b, mmadParams.m, mmadParams.k, mmadParams.n, cmatrixInitVal);
@@ -286,7 +290,13 @@ __aicore__ inline void Load3DSetPaddingCal(const T padValue)
     if constexpr (sizeof(T) == B16_BYTE_SIZE) {
         paddingValue = static_cast<uint16_t>(GetScalarBitcodeValue((T)padValue));
     } else if constexpr (sizeof(T) == B32_BYTE_SIZE) {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Load3DSetPaddingCal does not support sizeof(T) = 4"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Load3DSetPaddingCal requires a padding element size of 1 or 2 bytes. "
+                "Actual size: %u bytes.",
+                static_cast<unsigned int>(sizeof(T)));
+        });
     } else {
         paddingValue = ((static_cast<uint16_t>(padValue)) << padValueShiftBit) | static_cast<uint16_t>(padValue);
     }

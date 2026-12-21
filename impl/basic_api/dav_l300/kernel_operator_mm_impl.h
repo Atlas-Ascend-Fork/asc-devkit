@@ -364,10 +364,12 @@ __aicore__ inline void MmadCal(__cc__ DstT* c, __ca__ Src0T* a, __cb__ Src1T* b,
             Tuple<int32_t, int8_t, int4b_t>>()),
         {
             KERNEL_LOG(
-                KERNEL_ERROR, "Failed to check dtype in Mmad, supported dtype combinations are: "
-                              "dst: int32_t, fm: uint8_t, filter: uint8_t; dst: int32_t, fm: int8_t, filter: int8_t; "
-                              "dst: half, fm: half, filter: half; dst: int32_t, fm: uint8_t, filter: int8_t; "
-                              "dst: int32_t, fm: int16_t, filter: int8_t; dst: int32_t, fm: int8_t, filter: int4b_t.");
+                KERNEL_ERROR,
+                "Unsupported Mmad dtype combination. Instantiation: %s. "
+                "Supported (dst, fm, filter) combinations: (int32_t, uint8_t, uint8_t), "
+                "(int32_t, int8_t, int8_t), (half, half, half), (int32_t, uint8_t, int8_t), "
+                "(int32_t, int16_t, int8_t), (int32_t, int8_t, int4b_t).",
+                __PRETTY_FUNCTION__);
         });
     uint64_t config = 0;
     config |= ((static_cast<uint64_t>(mmadParams.m) & 0xfff) << 0);

@@ -1358,19 +1358,22 @@ __aicore__ inline __gm__ typename GlobalTensor<T>::PrimType* GlobalTensor<T>::Ge
     (__NPU_ARCH__ == 9202)
     if constexpr (SupportType<PrimType, int4b_t, fp4x2_e2m1_t, fp4x2_e1m2_t>()) {
         ASCENDC_DEBUG_ASSERT(
-            (offset % 2 == 0),
-            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "The offset for int4b_t GetPhyAddr should be an even num."));
+            (offset % 2 == 0), KERNEL_LOG_INTERNAL(
+                                   KERNEL_ERROR, "GetPhyAddr offset %llu must be even for 4-bit types.",
+                                   static_cast<unsigned long long>(offset)));
         return ExtractL2CacheGmAddr(this->address_ + offset / INT4_TWO);
 #if (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162)
     } else if constexpr (SupportType<PrimType, int2b_t>()) {
         ASCENDC_DEBUG_ASSERT(
-            (offset % 4 == 0),
-            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "The offset for int2b_t GetPhyAddr should be multiples of 4."));
+            (offset % 4 == 0), KERNEL_LOG_INTERNAL(
+                                   KERNEL_ERROR, "GetPhyAddr offset %llu must be a multiple of 4 for int2b_t.",
+                                   static_cast<unsigned long long>(offset)));
         return ExtractL2CacheGmAddr(this->address_ + offset / INT2_FOUR);
     } else if constexpr (SupportType<PrimType, uint1b_t>()) {
         ASCENDC_DEBUG_ASSERT(
-            (offset % 8 == 0),
-            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "The offset for uint1b_t GetPhyAddr should be multiples of 8."));
+            (offset % 8 == 0), KERNEL_LOG_INTERNAL(
+                                   KERNEL_ERROR, "GetPhyAddr offset %llu must be a multiple of 8 for uint1b_t.",
+                                   static_cast<unsigned long long>(offset)));
         return ExtractL2CacheGmAddr(this->address_ + offset / INT1_EIGHT);
 #endif
     } else {
@@ -1379,21 +1382,24 @@ __aicore__ inline __gm__ typename GlobalTensor<T>::PrimType* GlobalTensor<T>::Ge
 #else
     if constexpr (IsHalfByteDataType<PrimType>()) {
         ASCENDC_DEBUG_ASSERT(
-            (offset % 2 == 0),
-            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "The offset for int4b_t GetPhyAddr should be an even num."));
+            (offset % 2 == 0), KERNEL_LOG_INTERNAL(
+                                   KERNEL_ERROR, "GetPhyAddr offset %llu must be even for 4-bit types.",
+                                   static_cast<unsigned long long>(offset)));
         return this->address_ + offset / INT4_TWO;
 #if defined(__NPU_ARCH__) &&                                                                         \
     (__NPU_ARCH__ == 3003 || __NPU_ARCH__ == 3103 || __NPU_ARCH__ == 3113 || __NPU_ARCH__ == 5101 || \
      __NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163)
     } else if constexpr (IsSameType<PrimType, uint4b_t>::value) {
         ASCENDC_DEBUG_ASSERT(
-            (offset % 2 == 0),
-            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "The offset for uint4b_t GetPhyAddr should be an even num."));
+            (offset % 2 == 0), KERNEL_LOG_INTERNAL(
+                                   KERNEL_ERROR, "GetPhyAddr offset %llu must be even for uint4b_t.",
+                                   static_cast<unsigned long long>(offset)));
         return this->address_ + offset / INT4_TWO;
     } else if constexpr (IsSameType<PrimType, uint2b_t>::value) {
         ASCENDC_DEBUG_ASSERT(
-            (offset % 4 == 0),
-            KERNEL_LOG_INTERNAL(KERNEL_ERROR, "The offset for uint2b_t GetPhyAddr should be divisible by 4."));
+            (offset % 4 == 0), KERNEL_LOG_INTERNAL(
+                                   KERNEL_ERROR, "GetPhyAddr offset %llu must be a multiple of 4 for uint2b_t.",
+                                   static_cast<unsigned long long>(offset)));
         return this->address_ + offset / INT2_FOUR;
 #endif
     } else {

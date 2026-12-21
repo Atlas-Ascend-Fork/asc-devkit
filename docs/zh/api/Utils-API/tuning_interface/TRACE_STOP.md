@@ -25,9 +25,12 @@
 
 ## 功能说明
 
-SIMD场景下，通过仿真器进行算子性能仿真时，可对算子任意运行阶段打点，从而分析不同指令的流水图，以便进一步性能调优。
+SIMD场景下，在核函数（Kernel）中标记指定代码段的结束位置，需与[TRACE\_START](TRACE_START.md)配套使用，便于分析该代码段的运行流水并定位性能瓶颈。
 
-用于表示终止位置打点，一般与[TRACE\_START](TRACE_START.md)配套使用。
+- 仿真场景：通过仿真器查看指定代码段的指令流水图。
+<!-- npu="950" id8 -->
+- 上板场景：针对Ascend 950PR&950DT系列产品，可使用msOpProf采集Pipe流水图。打点区间按流水类型显示在不同轨道上，不同的apid对应不同的颜色。
+<!-- end id8 -->
 
 > [!CAUTION]注意
 >该功能主要用于**调试和性能分析**，开启后会对算子性能产生一定影响，通常在调测阶段使用，**生产环境建议关闭**。
@@ -52,8 +55,8 @@ SIMD场景下，通过仿真器进行算子性能仿真时，可对算子任意�
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| apid | 输入 | 取值需与[TRACE_START](TRACE_START.md)参数取值保持一致，否则影响打点结果。 |
-| pipe | 输入 | 取值需与[TRACE_START](TRACE_START.md)的pipe参数取值保持一致，pipe取值请参考[硬件流水类型](../../SIMD-API/basic_api/sync_control/intra_core_sync/intra_core_sync_overview.md#zh-cn_topic_0000002542725361_section1272612276459)，否则影响打点结果。<!-- npu="950" id7 --><br>仅Ascend 950PR&950DT系列产品生效，其他产品上不生效。<!-- end id7 --> |
+| apid | 输入 | 用户自定义的打点ID。取值需与[TRACE\_START](TRACE_START.md)的apid一致。<!-- npu="950" id9 --><br>上板场景：针对Ascend 950PR&950DT系列产品，apid的取值范围为[0, 1023]。<!-- end id9 --> |
+| pipe | 输入 | 指定打点所在的流水类型，取值请参考[硬件流水类型](../../SIMD-API/basic_api/sync_control/intra_core_sync/intra_core_sync_overview.md#zh-cn_topic_0000002542725361_section1272612276459)。<!-- npu="950" id7 --><br>在Ascend 950PR&950DT系列产品上，pipe参数生效。未指定时，默认在PIPE_S流水上打点。<!-- end id7 --><!-- npu="A3,910b,310b,310p,910" id12 --><br>在Atlas A3系列产品、Atlas A2系列产品、Atlas 200I/500 A2推理产品、Atlas推理系列产品AI Core和Atlas训练系列产品上，pipe参数不生效。<!-- end id12 --> |
 
 ## 返回值说明
 
@@ -61,17 +64,33 @@ SIMD场景下，通过仿真器进行算子性能仿真时，可对算子任意�
 
 ## 约束说明
 
--   TRACE\_START/TRACE\_STOP需配套使用，若Trace图上未显示打点，则说明两者没有配对。
--   不支持跨核使用，例如TRACE\_START在AI Cube打点，则TRACE\_STOP打点也需要在AI Cube上，不能在AI Vector上。
--   宏支持所有的产品型号，但实际调用时需与调测工具支持的型号保持一致。
--   仅支持核函数（Kernel）直调工程，不支持自定义算子工程下开启打点功能。
+- TRACE\_START和TRACE\_STOP需配套使用，且apid需保持一致。<!-- npu="950" id17 -->针对Ascend 950PR&950DT系列产品，指定流水类型时，两者的pipe也需保持一致。<!-- end id17 -->
+- 不支持跨核打点。例如，在AI Cube上调用TRACE\_START时，需在同一个AI Cube上调用TRACE\_STOP。
+- 实际使用时，需确认调测工具支持当前产品型号。
+- 仅支持核函数（Kernel）直调工程，不支持自定义算子工程下开启打点功能。
+<!-- npu="950" id10 -->
+- 目前仅Ascend 950PR&950DT系列产品支持上板自定义打点。上板时，不建议与[asc\_mark\_stamp](asc_mark_stamp.md)一起使用。
+<!-- end id10 -->
 
 ## 调用示例
 
-在核函数（Kernel）代码中特定指令位置打上TRACE\_START/TRACE\_STOP：
+未指定流水类型时，在待分析的代码段前后使用相同的打点ID：
 
-```
+```cpp
 TRACE_START(0x1);
 DataCopy(zGm, zLocal, this->totalLength);
 TRACE_STOP(0x1);
 ```
+
+<!-- npu="950" id11 -->
+在Ascend 950PR&950DT系列产品上，指定矢量计算流水（PIPE_V）进行上板打点：
+
+```cpp
+// 在矢量计算流水上标记Add操作的起始和结束位置
+TRACE_START(PIPE_V, 13);
+Add(zLocal, xLocal, yLocal, dataSize);
+TRACE_STOP(PIPE_V, 13);
+```
+
+针对Ascend 950PR&950DT系列产品，可在运行msOpProf时设置`--aic-metrics=PipeTimeline`采集Pipe流水图，在VECTOR轨道上查看打点ID为13的区间。具体操作请参见[《msOpProf用户指南》中的“Pipe流水图”章节](https://gitcode.com/Ascend/msopprof/blob/master/docs/zh/user_guide/msopprof_user_guide.md#pipe流水图)。
+<!-- end id11 -->
