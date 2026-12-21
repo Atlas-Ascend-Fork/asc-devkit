@@ -2,6 +2,9 @@
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
+<!-- npu="960" id21 -->
+- Ascend 960DT系列产品：支持
+<!-- end id21 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -58,27 +61,35 @@ ReduceType::MAX：根据mask，计算源操作数srcReg内有效元素中的最�
 
 ReduceType::MIN：根据mask，计算源操作数srcReg内有效元素中的最小值和索引，将结果写入目的操作数dstReg，当存在多个最小值时，会将第一个最小值的索引保存在dstReg中。
 
+<!-- npu="960" id22 -->
+针对Ascend 960DT系列产品，可通过`ReduceSpecificMode`的`pos`指定归约结果的分布方式。上述说明以默认的连续分布为例。
+
+- 连续分布（`CONTINUOUS`，默认）：归约结果从`dstReg`的低位开始连续存放。求最大值或最小值时，索引紧随极值存放。
+- 离散分布（`DATABLOCK_DISCRETE`）：归约结果按DataBlock分散存放在`dstReg`中。调用时仍需传入`mask`，但不使用它筛选源元素。
+<!-- end id22 -->
+
 ## 函数原型<a name="section620mcpsimp"></a>
 
 ```cpp
-template <ReduceType type = ReduceType::SUM, typename T = DefaultType, typename U = DefaultType, MaskMergeMode mode = MaskMergeMode::ZEROING, typename S, typename V>
+template <ReduceType type = ReduceType::SUM, typename T = DefaultType, typename U = DefaultType,
+    auto mode = MaskMergeMode::ZEROING, typename S, typename V>
 __simd_callee__ inline void Reduce(S& dstReg, V srcReg, MaskReg mask)
 ```
 
 ## 参数说明<a name="section622mcpsimp"></a>
 
-**表1** 模板参数说明
+**表** 模板参数说明
 
 | 参数名 | 描述 |
 | --- | --- |
 | type | ReduceType类型，支持SUM、MAX、MIN。<br>enum class ReduceType {<br>    SUM = 0,<br>    MAX,<br>    MIN,<br>}; |
 | T | 目的操作数dstReg的数据类型。 |
 | U | 源操作数srcReg的数据类型。 |
-| mode | [MaskMergeMode](../aux_data_types/MaskMergeMode.md)，选择MERGING模式或ZEROING模式。<br>&bull; ZEROING，mask未选中的元素在dst中置零。<br>&bull; MERGING，当前不支持。 |
+| mode | 指定[掩码合并模式](../aux_data_types/MaskMergeMode.md)。使用枚举值时，仅支持`MaskMergeMode::ZEROING`（默认值）。 |
 | S | 目的操作数的[RegTensor](../register_data_types/RegTensor.md)类型，例如RegTensor&lt;half&gt;，由编译器自动推导，用户不需要填写。 |
 | V | 源操作数的RegTensor类型，例如RegTensor&lt;half&gt;，由编译器自动推导，用户不需要填写。 |
 
-**表2** 函数参数说明
+**表** 函数参数说明
 
 | 参数名 | 描述 |
 | --- | --- |
@@ -86,10 +97,43 @@ __simd_callee__ inline void Reduce(S& dstReg, V srcReg, MaskReg mask)
 | srcReg | 源操作数。<br>类型为RegTensor。 |
 | mask | 源操作数元素操作的有效指示，详细说明请参考[MaskReg](../register_data_types/MaskReg.md)。 |
 
+<!-- npu="960" id24 -->
+<a id="reduce-specific-mode"></a>
+**Ascend 960DT系列产品的分布配置**
+
+将具有静态存储期的`constexpr`配置对象的地址`&mode`作为编译期模板实参传入，类型为`const ReduceSpecificMode*`。
+使用枚举值时，分布方式为`CONTINUOUS`。
+
+```cpp
+enum class DistributionPos { CONTINUOUS, DATABLOCK_DISCRETE };
+
+struct ReduceSpecificMode {
+    MaskMergeMode mrgMode = MaskMergeMode::ZEROING;
+    DistributionPos pos = DistributionPos::CONTINUOUS;
+};
+```
+
+- `mrgMode`指定掩码合并模式，仅支持`MaskMergeMode::ZEROING`。
+- `pos`指定分布方式，默认为`DistributionPos::CONTINUOUS`，也可设为`DistributionPos::DATABLOCK_DISCRETE`。
+<!-- end id24 -->
+
 ## 数据类型
 
+<!-- npu="960" id25 -->
+**表** Ascend 960DT系列产品，不同分布方式下的数据类型支持情况
+
+箭头从源类型指向目的类型。单独列出的类型要求源和目的类型相同。
+
+| 操作 | 分布方式 | 支持的元素类型 |
+| --- | --- | --- |
+| `SUM` | 连续 | half、int32_t、uint32_t、float、int64_t、uint64_t、int16_t → int32_t、uint16_t → uint32_t |
+| `SUM` | 离散 | half、int32_t、uint32_t、float |
+| `MAX`、`MIN` | 连续 | half、int16_t、uint16_t、int32_t、uint32_t、float、int64_t、uint64_t |
+| `MAX`、`MIN` | 离散 | half、int16_t、uint16_t、int32_t、uint32_t、float |
+<!-- end id25 -->
+
 <!-- npu="950" id19 -->
-**表3** Ascend 950PR&950DT系列产品，ReduceType::SUM数据类型支持情况
+**表** Ascend 950PR&950DT系列产品，ReduceType::SUM数据类型支持情况
 
 | dstReg | srcReg |
 | --- | --- |
@@ -102,7 +146,7 @@ __simd_callee__ inline void Reduce(S& dstReg, V srcReg, MaskReg mask)
 | int64_t | int64_t |
 | uint64_t | uint64_t |
 
-**表4** Ascend 950PR&950DT系列产品，ReduceType::MAX或ReduceType::MIN数据类型支持情况
+**表** Ascend 950PR&950DT系列产品，ReduceType::MAX或ReduceType::MIN数据类型支持情况
 
 | dstReg | srcReg |
 | --- | --- |
@@ -118,7 +162,7 @@ __simd_callee__ inline void Reduce(S& dstReg, V srcReg, MaskReg mask)
 
 
 <!-- npu="x90,9030" id13 -->
-**表7** KirinX90/Kirin9030处理器系列产品，版本ReduceType::SUM、ReduceType::MAX、ReduceType::MIN数据类型支持情况
+**表** KirinX90/Kirin9030处理器系列产品，版本ReduceType::SUM、ReduceType::MAX、ReduceType::MIN数据类型支持情况
 
 | dstReg | srcReg |
 | --- | --- |
@@ -127,7 +171,7 @@ __simd_callee__ inline void Reduce(S& dstReg, V srcReg, MaskReg mask)
 <!-- end id13 -->
 
 <!-- npu="9020" id14 -->
-**表8** Kirin9020处理器系列产品，ReduceType::SUM数据类型支持情况
+**表** Kirin9020处理器系列产品，ReduceType::SUM数据类型支持情况
 
 | dstReg | srcReg |
 | --- | --- |
@@ -141,7 +185,7 @@ __simd_callee__ inline void Reduce(S& dstReg, V srcReg, MaskReg mask)
 | uint32_t | uint32_t |
 
 
-**表9** Kirin9020处理器系列产品，ReduceType::MAX或ReduceType::MIN数据类型支持情况
+**表** Kirin9020处理器系列产品，ReduceType::MAX或ReduceType::MIN数据类型支持情况
 
 | dstReg | srcReg |
 | --- | --- |
@@ -156,7 +200,7 @@ __simd_callee__ inline void Reduce(S& dstReg, V srcReg, MaskReg mask)
 <!-- end id14 -->
 
 <!-- npu="9050" id20 -->
-**表5** Kirin9050处理器系列产品，ReduceType::SUM数据类型支持情况
+**表** Kirin9050处理器系列产品，ReduceType::SUM数据类型支持情况
 
 | dstReg | srcReg |
 | --- | --- |
@@ -168,7 +212,7 @@ __simd_callee__ inline void Reduce(S& dstReg, V srcReg, MaskReg mask)
 | uint32_t | uint32_t |
 
 
-**表6** Kirin9050处理器系列产品，ReduceType::MAX或ReduceType::MIN数据类型支持情况
+**表** Kirin9050处理器系列产品，ReduceType::MAX或ReduceType::MIN数据类型支持情况
 
 | dstReg | srcReg |
 | --- | --- |
@@ -187,6 +231,12 @@ __simd_callee__ inline void Reduce(S& dstReg, V srcReg, MaskReg mask)
 无
 
 ## 约束说明<a name="section177921451558"></a>
+
+<!-- npu="960" id26 -->
+- 针对Ascend 960DT系列产品，`mask`的作用取决于结果的分布方式。
+  - 连续分布（`CONTINUOUS`）时，`mask`指定参与归约的源元素，具体规则见下文。
+  - 离散分布（`DATABLOCK_DISCRETE`）时，调用接口仍需传入`mask`，但`SUM`、`MAX`和`MIN`均不使用该参数筛选源元素。如需排除部分源元素，请使用连续分布。
+<!-- end id26 -->
 
 - 对于归约求数据总和，mask指定源操作数是否参与计算，不参与计算的元素，被当作0进行处理。
 - 对于归约求最大值，mask指定源操作数是否参与计算，不参与计算的元素，被当作数据类型的最小值进行处理。
@@ -275,42 +325,65 @@ AscendC::Reg::StoreAlign(dstAddr, dstReg, pregVL1);
 
 ## 调用示例<a name="section642mcpsimp"></a>
 
-- 归约求和：
+- 连续分布示例
 
-    ```cpp
-    template<typename T, typename U>
-    __simd_vf__ inline void ReduceVF(__ubuf__ T* dstAddr, __ubuf__ U* srcAddr, uint32_t count, 
-     uint32_t srcRepeatSize, uint32_t dstRepeatSize, uint16_t repeatTimes)
-    {
-        AscendC::Reg::RegTensor<U> srcReg;
-        AscendC::Reg::RegTensor<T> dstReg;
-        AscendC::Reg::MaskReg mask;
-        for (uint16_t i = 0; i < repeatTimes; i++) {
-            AscendC::Reg::LoadAlign(srcReg, srcAddr + i * srcRepeatSize);
-            mask = AscendC::Reg::UpdateMask<U>(count);
-            AscendC::Reg::Reduce<AscendC::Reg::ReduceType::SUM>(dstReg, srcReg, mask);
-            AscendC::Reg::StoreAlign(dstAddr + i * dstRepeatSize, dstReg, mask);
-        }
-    }
-    ```
+  - 归约求和：
 
-- 归约求最大值或者最小值：
+      ```cpp
+      template<typename T, typename U>
+      __simd_vf__ inline void ReduceVF(__ubuf__ T* dstAddr, __ubuf__ U* srcAddr, uint32_t count,
+       uint32_t srcRepeatSize, uint32_t dstRepeatSize, uint16_t repeatTimes)
+      {
+          AscendC::Reg::RegTensor<U> srcReg;
+          AscendC::Reg::RegTensor<T> dstReg;
+          AscendC::Reg::MaskReg mask;
+          for (uint16_t i = 0; i < repeatTimes; i++) {
+              AscendC::Reg::LoadAlign(srcReg, srcAddr + i * srcRepeatSize);
+              mask = AscendC::Reg::UpdateMask<U>(count);
+              AscendC::Reg::Reduce<AscendC::Reg::ReduceType::SUM>(dstReg, srcReg, mask);
+              AscendC::Reg::StoreAlign(dstAddr + i * dstRepeatSize, dstReg, mask);
+          }
+      }
+      ```
 
-    ```cpp
-    template<typename T>
-    __aicore__ inline void ReduceVF(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint32_t count, uint16_t oneRepeatSize, uint16_t repeatTimes)
-    {
-        AscendC::Reg::RegTensor<T> srcReg;
-        AscendC::Reg::RegTensor<T> dstReg;
-        AscendC::Reg::MaskReg mask;
-        for (uint16_t i = 0; i < repeatTimes; i++) {
-            AscendC::Reg::LoadAlign(srcReg, srcAddr + i * oneRepeatSize);
-            mask = AscendC::Reg::UpdateMask<T>(count);
-            // type = ReduceType::MAX
-            AscendC::Reg::Reduce<AscendC::Reg::ReduceType::MAX>(dstReg, srcReg, mask);
-            // type = ReduceType::MIN
-            // AscendC::Reg::Reduce<AscendC::Reg::ReduceType::MIN>(dstReg, srcReg, mask);
-            AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
-        }
-    }
-    ```
+  - 归约求最大值或者最小值：
+
+      ```cpp
+      template<typename T>
+      __aicore__ inline void ReduceVF(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr,
+          uint32_t count, uint16_t oneRepeatSize, uint16_t repeatTimes)
+      {
+          AscendC::Reg::RegTensor<T> srcReg;
+          AscendC::Reg::RegTensor<T> dstReg;
+          AscendC::Reg::MaskReg mask;
+          for (uint16_t i = 0; i < repeatTimes; i++) {
+              AscendC::Reg::LoadAlign(srcReg, srcAddr + i * oneRepeatSize);
+              mask = AscendC::Reg::UpdateMask<T>(count);
+              // type = ReduceType::MAX
+              AscendC::Reg::Reduce<AscendC::Reg::ReduceType::MAX>(dstReg, srcReg, mask);
+              // type = ReduceType::MIN
+              // AscendC::Reg::Reduce<AscendC::Reg::ReduceType::MIN>(dstReg, srcReg, mask);
+              AscendC::Reg::StoreAlign(dstAddr + i * oneRepeatSize, dstReg, mask);
+          }
+      }
+      ```
+
+<!-- npu="960" id27 -->
+- 按DataBlock离散分布示例
+
+  针对Ascend 960DT系列产品，以下示例通过`&mode`指定离散分布，并使用全掩码。
+
+  ```cpp
+  #include "kernel_operator.h"
+
+  using namespace AscendC::Reg;
+  static constexpr ReduceSpecificMode mode{
+      MaskMergeMode::ZEROING, DistributionPos::DATABLOCK_DISCRETE};
+
+  __simd_callee__ inline void ReduceDiscrete(RegTensor<float>& dstReg, RegTensor<float> srcReg)
+  {
+      MaskReg mask = CreateMask<float, MaskPattern::ALL>();
+      Reduce<ReduceType::SUM, float, float, &mode>(dstReg, srcReg, mask);
+  }
+  ```
+<!-- end id27 -->

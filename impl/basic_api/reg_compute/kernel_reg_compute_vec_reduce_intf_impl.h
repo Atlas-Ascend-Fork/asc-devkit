@@ -45,7 +45,7 @@
 
 namespace AscendC {
 namespace Reg {
-template <ReduceType type, typename T, typename U, MaskMergeMode mode, typename S, typename V>
+template <ReduceType type, typename T, typename U, auto mode, typename S, typename V>
 __simd_callee__ inline void Reduce(S& dstReg, V srcReg, MaskReg mask)
 {
     if constexpr (type == ReduceType::SUM) {
@@ -57,7 +57,7 @@ __simd_callee__ inline void Reduce(S& dstReg, V srcReg, MaskReg mask)
     }
 }
 
-template <ReduceType type, typename T, MaskMergeMode mode, typename U>
+template <ReduceType type, typename T, auto mode, typename U>
 __simd_callee__ inline void ReduceDataBlock(U& dstReg, U srcReg, MaskReg mask)
 {
     if constexpr (type == ReduceType::SUM) {
@@ -69,7 +69,7 @@ __simd_callee__ inline void ReduceDataBlock(U& dstReg, U srcReg, MaskReg mask)
     }
 }
 
-template <ReduceType type, typename T, typename U, MaskMergeMode mode, typename S, typename V>
+template <ReduceType type, typename T, typename U, auto mode, typename S, typename V>
 __simd_callee__ inline void ReduceDataBlock(S& dstReg, V srcReg, MaskReg mask)
 {
     if constexpr (type == ReduceType::SUM) {
@@ -85,7 +85,7 @@ __simd_callee__ inline void ReduceDataBlock(S& dstReg, V srcReg, MaskReg mask)
     }
 }
 
-template <PairReduce type, typename T, MaskMergeMode mode, typename U>
+template <PairReduce type, typename T, auto mode, typename U>
 __simd_callee__ inline void PairReduceElem(U& dstReg, U srcReg, MaskReg mask)
 {
     if constexpr (type == PairReduce::SUM) {

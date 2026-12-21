@@ -32,22 +32,18 @@ namespace AscendC {
 namespace Reg {
 template <
     ReduceType type = ReduceType::SUM, typename T = DefaultType, typename U = DefaultType,
-    MaskMergeMode mode = MaskMergeMode::ZEROING, typename S, typename V>
+    auto mode = MaskMergeMode::ZEROING, typename S, typename V>
 __simd_callee__ inline void Reduce(S& dstReg, V srcReg, MaskReg mask);
 
-template <
-    ReduceType type = ReduceType::SUM, typename T = DefaultType, MaskMergeMode mode = MaskMergeMode::ZEROING,
-    typename U>
+template <ReduceType type = ReduceType::SUM, typename T = DefaultType, auto mode = MaskMergeMode::ZEROING, typename U>
 __simd_callee__ inline void ReduceDataBlock(U& dstReg, U srcReg, MaskReg mask);
 
 template <
     ReduceType type = ReduceType::SUM, typename T = DefaultType, typename U = DefaultType,
-    MaskMergeMode mode = MaskMergeMode::ZEROING, typename S, typename V>
+    auto mode = MaskMergeMode::ZEROING, typename S, typename V>
 __simd_callee__ inline void ReduceDataBlock(S& dstReg, V srcReg, MaskReg mask);
 
-template <
-    PairReduce type = PairReduce::SUM, typename T = DefaultType, MaskMergeMode mode = MaskMergeMode::ZEROING,
-    typename U>
+template <PairReduce type = PairReduce::SUM, typename T = DefaultType, auto mode = MaskMergeMode::ZEROING, typename U>
 __simd_callee__ inline void PairReduceElem(U& dstReg, U srcReg, MaskReg mask);
 } // namespace Reg
 } // namespace AscendC

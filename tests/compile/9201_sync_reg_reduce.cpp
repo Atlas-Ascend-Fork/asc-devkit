@@ -19,6 +19,7 @@ __simd_callee__ inline void CheckUpcast(MaskReg mask)
     RegTensor<D> dst;
     ReduceDataBlock<ReduceType::SUM>(dst, src, mask);
     ReduceDataBlock<ReduceType::SUM, D, S>(dst, src, mask);
+    ReduceDataBlock<ReduceType::SUM, D, S, &discreteMode>(dst, src, mask);
     ReduceSumWithDataBlock(dst, src, mask);
     ReduceSumWithDataBlock<D, S>(dst, src, mask);
     ReduceSumWithDataBlock<D, S, &discreteMode>(dst, src, mask);
@@ -34,5 +35,12 @@ __simd_vf__ void CheckReduce()
     CheckUpcast<half, half>(mask);
     RegTensor<float> src, dst;
     ReduceDataBlock<ReduceType::SUM>(dst, src, mask);
+    ReduceDataBlock<ReduceType::SUM, float, &discreteMode>(dst, src, mask);
+    Reduce<ReduceType::SUM, float, float, &discreteMode>(dst, src, mask);
+    Reduce<ReduceType::MAX, float, float, &discreteMode>(dst, src, mask);
+    Reduce<ReduceType::MIN, float, float, &discreteMode>(dst, src, mask);
+    ReduceDataBlock<ReduceType::MAX, float, &discreteMode>(dst, src, mask);
+    ReduceDataBlock<ReduceType::MIN, float, &discreteMode>(dst, src, mask);
+    PairReduceElem<PairReduce::SUM, float, &discreteMode>(dst, src, mask);
     ReduceSumWithDataBlock<float, &discreteMode>(dst, src, mask);
 }
