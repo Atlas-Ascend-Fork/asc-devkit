@@ -2,6 +2,10 @@
 
 - **[fp8类型](fp8_type/fp8_type.md)**
 
+<!-- npu="960" id1 -->
+- **[fp4类型](fp4_type/fp4_type.md)**
+<!-- end id1 -->
+
 - **[half类型](half_type/half_type.md)**
 
 - **[bfloat16类型](bfloat16_type/bfloat16_type.md)**

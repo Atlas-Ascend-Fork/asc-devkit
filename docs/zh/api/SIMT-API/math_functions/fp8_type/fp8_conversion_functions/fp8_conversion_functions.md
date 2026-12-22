@@ -27,3 +27,21 @@
 - **[\_\_e4m3x22float2](__e4m3x22float2.md)**
 
 - **[\_\_e5m2x22float2](__e5m2x22float2.md)**
+
+<!-- npu="960" id1 -->
+- **[\_\_fp8x2\_e8m02bfloat162](__fp8x2_e8m02bfloat162.md)**
+
+- **[\_\_fp8x2\_e6m22bfloat162](__fp8x2_e6m22bfloat162.md)**
+
+- **[\_\_rcp\_fp8x2\_e6m22bfloat162](__rcp_fp8x2_e6m22bfloat162.md)**
+
+- **[\_\_bfloat1622fp8x2\_e8m0\_ru](__bfloat1622fp8x2_e8m0_ru.md)**
+
+- **[\_\_bfloat1622fp8x2\_e8m0\_ru\_sat](__bfloat1622fp8x2_e8m0_ru_sat.md)**
+
+- **[\_\_bfloat1622fp8x2\_e8m0\_rz](__bfloat1622fp8x2_e8m0_rz.md)**
+
+- **[\_\_bfloat1622fp8x2\_e8m0\_rz\_sat](__bfloat1622fp8x2_e8m0_rz_sat.md)**
+
+- **[\_\_bfloat1622fp8x2\_e6m2\_rn](__bfloat1622fp8x2_e6m2_rn.md)**
+<!-- end id1 -->

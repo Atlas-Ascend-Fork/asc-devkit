@@ -93,8 +93,33 @@
 | [__hif822half2](../math_functions/fp8_type/fp8_conversion_functions/__hif822half2.md) | 获取hifloat8x2_t类型输入转换成的half2类型数据。 |
 | [__e4m3x22float2](../math_functions/fp8_type/fp8_conversion_functions/__e4m3x22float2.md) | 获取float8_e4m3x2_t类型输入转换成的float2类型数据。 |
 | [__e5m2x22float2](../math_functions/fp8_type/fp8_conversion_functions/__e5m2x22float2.md) | 获取float8_e5m2x2_t类型输入转换成的float2类型数据。 |
+| [__fp8x2_e8m02bfloat162](../math_functions/fp8_type/fp8_conversion_functions/__fp8x2_e8m02bfloat162.md) | 获取float8_e8m0x2_t类型输入转换成的bfloat16x2_t类型数据。 |
+| [__fp8x2_e6m22bfloat162](../math_functions/fp8_type/fp8_conversion_functions/__fp8x2_e6m22bfloat162.md) | 获取float8_e6m2x2_t类型输入转换成的bfloat16x2_t类型数据。 |
+| [__rcp_fp8x2_e6m22bfloat162](../math_functions/fp8_type/fp8_conversion_functions/__rcp_fp8x2_e6m22bfloat162.md) | 获取float8_e6m2x2_t类型输入取倒数后转换成的bfloat16x2_t类型数据。 |
+| [__bfloat1622fp8x2_e8m0_ru](../math_functions/fp8_type/fp8_conversion_functions/__bfloat1622fp8x2_e8m0_ru.md) | 获取输入的两个分量遵循CAST_CEIL模式转换成的float8_e8m0x2_t类型数据。 |
+| [__bfloat1622fp8x2_e8m0_ru_sat](../math_functions/fp8_type/fp8_conversion_functions/__bfloat1622fp8x2_e8m0_ru_sat.md) | 饱和模式下获取输入的两个分量遵循CAST_CEIL模式转换成的float8_e8m0x2_t类型数据。 |
+| [__bfloat1622fp8x2_e8m0_rz](../math_functions/fp8_type/fp8_conversion_functions/__bfloat1622fp8x2_e8m0_rz.md) | 获取输入的两个分量遵循CAST_TRUNC模式转换成的float8_e8m0x2_t类型数据。 |
+| [__bfloat1622fp8x2_e8m0_rz_sat](../math_functions/fp8_type/fp8_conversion_functions/__bfloat1622fp8x2_e8m0_rz_sat.md) | 饱和模式下获取输入的两个分量遵循CAST_TRUNC模式转换成的float8_e8m0x2_t类型数据。 |
+| [__bfloat1622fp8x2_e6m2_rn](../math_functions/fp8_type/fp8_conversion_functions/__bfloat1622fp8x2_e6m2_rn.md) | 获取输入的两个分量遵循CAST_RINT模式转换成的float8_e6m2x2_t类型数据。 |
 
-**表9**  half类型算术函数
+**表9**  fp4数据转换函数
+
+| 接口名 | 功能描述 |
+| --- | --- |
+| [__fp4x2_e1m22bfloat162](../math_functions/fp4_type/fp4_conversion_functions/__fp4x2_e1m22bfloat162.md) | 获取float4_e1m2x2_t类型输入转换成的bfloat16x2_t类型数据。 |
+| [__fp4x2_e2m12bfloat162](../math_functions/fp4_type/fp4_conversion_functions/__fp4x2_e2m12bfloat162.md) | 获取float4_e2m1x2_t类型输入转换成的bfloat16x2_t类型数据。 |
+| [__bfloat1622fp4x2_e1m2_rn](../math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e1m2_rn.md) | 获取输入的两个分量遵循CAST_RINT模式转换成的float4_e1m2x2_t类型数据。 |
+| [__bfloat1622fp4x2_e1m2_rna](../math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e1m2_rna.md) | 获取输入的两个分量遵循CAST_ROUND模式转换成的float4_e1m2x2_t类型数据。 |
+| [__bfloat1622fp4x2_e1m2_rd](../math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e1m2_rd.md) | 获取输入的两个分量遵循CAST_FLOOR模式转换成的float4_e1m2x2_t类型数据。 |
+| [__bfloat1622fp4x2_e1m2_ru](../math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e1m2_ru.md) | 获取输入的两个分量遵循CAST_CEIL模式转换成的float4_e1m2x2_t类型数据。 |
+| [__bfloat1622fp4x2_e1m2_rz](../math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e1m2_rz.md) | 获取输入的两个分量遵循CAST_TRUNC模式转换成的float4_e1m2x2_t类型数据。 |
+| [__bfloat1622fp4x2_e2m1_rn](../math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e2m1_rn.md) | 获取输入的两个分量遵循CAST_RINT模式转换成的float4_e2m1x2_t类型数据。 |
+| [__bfloat1622fp4x2_e2m1_rna](../math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e2m1_rna.md) | 获取输入的两个分量遵循CAST_ROUND模式转换成的float4_e2m1x2_t类型数据。 |
+| [__bfloat1622fp4x2_e2m1_rd](../math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e2m1_rd.md) | 获取输入的两个分量遵循CAST_FLOOR模式转换成的float4_e2m1x2_t类型数据。 |
+| [__bfloat1622fp4x2_e2m1_ru](../math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e2m1_ru.md) | 获取输入的两个分量遵循CAST_CEIL模式转换成的float4_e2m1x2_t类型数据。 |
+| [__bfloat1622fp4x2_e2m1_rz](../math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e2m1_rz.md) | 获取输入的两个分量遵循CAST_TRUNC模式转换成的float4_e2m1x2_t类型数据。 |
+
+**表10**  half类型算术函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -107,7 +132,7 @@
 | [__hneg](../math_functions/half_type/half_arithmetic_functions/__hneg.md) | 获取输入half类型数据的负值。 |
 | [__hfma_relu](../math_functions/half_type/half_arithmetic_functions/__hfma_relu.md) | 对输入half类型数据x、y、z，计算x与y相乘加上z的结果，并遵循CAST_RINT模式舍入。负数结果置为0。 |
 
-**表10**  half类型比较函数
+**表11**  half类型比较函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -130,7 +155,7 @@
 | [__hmax_nan](../math_functions/half_type/half_compare_functions/__hmax_nan.md) | 获取两个输入数据中的最大值。任一输入为nan时返回nan。 |
 | [__hmin_nan](../math_functions/half_type/half_compare_functions/__hmin_nan.md) | 获取两个输入数据中的最小值。任一输入为nan时返回nan。 |
 
-**表11**  half类型数学库函数
+**表12**  half类型数学库函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -151,7 +176,7 @@
 | [hceil](../math_functions/half_type/half_math_functions/hceil.md) | 获取大于或等于输入数据的最小整数值。 |
 | [htrunc](../math_functions/half_type/half_math_functions/htrunc.md) | 获取对输入数据的浮点数截断后的整数。 |
 
-**表12**  half类型精度转换函数
+**表13**  half类型精度转换函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -283,7 +308,7 @@
 | [__short_as_half](../math_functions/half_type/half_precision_conversion_functions/__short_as_half.md) | 将short int的按位重新解释为half，即将short int的数据存储的位按照half的格式进行读取。 |
 | [__ushort_as_half](../math_functions/half_type/half_precision_conversion_functions/__ushort_as_half.md) | 将unsigned short int的按位重新解释为half，即将unsigned short int的数据存储的位按照half的格式进行读取。 |
 
-**表13**  half2类型算术函数
+**表14**  half2类型算术函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -297,7 +322,7 @@
 | [__hfmax2_relu](../math_functions/half_type/half2_arithmetic_functions/__hfmax2_relu.md) | 计算两个half2类型数据各分量的乘加结果（前两个输入相乘后与第三个输入相加），并遵循CAST_RINT模式舍入。负数结果置为0。 |
 | [__hcmadd](../math_functions/half_type/half2_arithmetic_functions/__hcmadd.md) | 将三个half2输入视为复数（第一个分量为实部，第二个分量为虚部），执行复数乘加运算x*y+z。 |
 
-**表14**  half2类型比较函数
+**表15**  half2类型比较函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -343,7 +368,7 @@
 | [__hminx2](../math_functions/half_type/half2_compare_functions/__hminx2.md) | 获取两个half2类型数据各分量的最小值。 |
 | [__hminx2_nan](../math_functions/half_type/half2_compare_functions/__hminx2_nan.md) | 获取两个half2类型数据各分量的最小值。任一分量为nan时对应结果为nan。 |
 
-**表15**  half2类型数学库函数
+**表16**  half2类型数学库函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -364,7 +389,7 @@
 | [h2ceil](../math_functions/half_type/half2_math_functions/h2ceil.md) | 获取大于或等于输入数据各元素的最小整数值。 |
 | [h2trunc](../math_functions/half_type/half2_math_functions/h2trunc.md) | 获取对输入数据各元素的浮点数截断后的整数。 |
 
-**表16**  bfloat16类型算术函数
+**表17**  bfloat16类型算术函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -377,7 +402,7 @@
 | [__hneg](../math_functions/bfloat16_type/bfloat16_arithmetic_functions/__hneg.md) | 获取输入bfloat16类型数据的负值。 |
 | [__hfma_relu](../math_functions/bfloat16_type/bfloat16_arithmetic_functions/__hfma_relu.md) | 对输入bfloat16类型数据x、y、z，计算x与y相乘加上z的结果，并遵循CAST_RINT模式舍入。负数结果置为0。 |
 
-**表17**  bfloat16类型比较函数
+**表18**  bfloat16类型比较函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -400,7 +425,7 @@
 | [__hmax_nan](../math_functions/bfloat16_type/bfloat16_compare_functions/__hmax_nan.md) | 获取两个输入数据中的最大值。任一输入为nan时返回nan。 |
 | [__hmin_nan](../math_functions/bfloat16_type/bfloat16_compare_functions/__hmin_nan.md) | 获取两个输入数据中的最小值。任一输入为nan时返回nan。 |
 
-**表18**  bfloat16类型数学库函数
+**表19**  bfloat16类型数学库函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -421,7 +446,7 @@
 | [hceil](../math_functions/bfloat16_type/bfloat16_math_functions/hceil.md) | 获取大于或等于输入数据的最小整数值。 |
 | [htrunc](../math_functions/bfloat16_type/bfloat16_math_functions/htrunc.md) | 获取对输入数据的浮点数截断后的整数。 |
 
-**表19**  bfloat16类型精度转换函数
+**表20**  bfloat16类型精度转换函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -534,7 +559,7 @@
 | [__short_as_bfloat16](../math_functions/bfloat16_type/bfloat16_precision_conversion_functions/__short_as_bfloat16.md) | 将short int的按位重新解释为bfloat16，即将short int的数据存储的位按照bfloat16的格式进行读取。 |
 | [__ushort_as_bfloat16](../math_functions/bfloat16_type/bfloat16_precision_conversion_functions/__ushort_as_bfloat16.md) | 将unsigned short int按位重新解释为bfloat16，即将unsigned short int的数据存储的位按照bfloat16的格式进行读取。 |
 
-**表20**  bfloat16x2类型算术函数
+**表21**  bfloat16x2类型算术函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -548,7 +573,7 @@
 | [__hfmax2_relu](../math_functions/bfloat16_type/bfloat16x2_arithmetic_functions/__hfmax2_relu.md) | 计算两个bfloat16x2_t类型数据各分量的乘加结果（前两个输入相乘后与第三个输入相加），并遵循CAST_RINT模式舍入。负数结果置为0。 |
 | [__hcmadd](../math_functions/bfloat16_type/bfloat16x2_arithmetic_functions/__hcmadd.md) | 将三个bfloat16x2_t输入视为复数（第一个分量为实部，第二个分量为虚部），执行复数乘加运算x*y+z。 |
 
-**表21**  bfloat16x2类型比较函数
+**表22**  bfloat16x2类型比较函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -594,7 +619,7 @@
 | [__hminx2](../math_functions/bfloat16_type/bfloat16x2_compare_functions/__hminx2.md) | 获取两个bfloat16x2_t类型数据各分量的最小值。 |
 | [__hminx2_nan](../math_functions/bfloat16_type/bfloat16x2_compare_functions/__hminx2_nan.md) | 获取两个bfloat16x2_t类型数据各分量的最小值。任一分量为nan时对应结果为nan。 |
 
-**表22**  bfloat16x2类型数学库函数
+**表23**  bfloat16x2类型数学库函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -615,7 +640,7 @@
 | [h2ceil](../math_functions/bfloat16_type/bfloat16x2_math_functions/h2ceil.md) | 获取大于或等于输入数据各元素的最小整数值。 |
 | [h2trunc](../math_functions/bfloat16_type/bfloat16x2_math_functions/h2trunc.md) | 获取对输入数据各元素的浮点数截断后的整数。 |
 
-**表23**  float类型数学库函数
+**表24**  float类型数学库函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -714,7 +739,7 @@
 | [isnan](../math_functions/float_math_functions/isnan.md) | 判断浮点数是否为nan。 |
 | [isinf](../math_functions/float_math_functions/isinf.md) | 判断浮点数是否为无穷。 |
 
-**表24**  类型转换函数
+**表25**  类型转换函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -768,7 +793,7 @@
 | [__float_as_int](../math_functions/data_type_conversion/type_conversion_functions/__float_as_int.md) | 将浮点数中的位重新解释为有符号整数。 |
 | [__float_as_uint](../math_functions/data_type_conversion/type_conversion_functions/__float_as_uint.md) | 将浮点数中的位重新解释为无符号整数。 |
 
-**表25**  整型数学库函数
+**表26**  整型数学库函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -805,7 +830,7 @@
 
 ## 访存函数
 
-**表26**  访存函数
+**表27**  访存函数
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -819,7 +844,7 @@
 
 ## 协作组<a name="section_cooperative_groups"></a>
 
-**表27**  thread_group接口
+**表28**  thread_group接口
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -830,7 +855,7 @@
 | [thread_rank](../cooperative_groups/thread_group/thread_rank.md) | 获取当前线程在thread_group组内的排名。 |
 | [get_type](../cooperative_groups/thread_group/get_type.md) | 获取thread_group对象表示的协作组类型。 |
 
-**表28**  thread_block接口
+**表29**  thread_block接口
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -844,7 +869,7 @@
 | [group_dim](../cooperative_groups/thread_block/group_dim.md) | 获取线程块的维度。 |
 | [dim_threads](../cooperative_groups/thread_block/dim_threads.md) | 获取线程块内线程的三维维度。 |
 
-**表29**  thread_block_tile接口
+**表30**  thread_block_tile接口
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -863,7 +888,7 @@
 | [any](../cooperative_groups/thread_block_tile/any.md) | 判断是否有组内线程的输入不为0。 |
 | [all](../cooperative_groups/thread_block_tile/all.md) | 判断是否所有组内线程的输入均不为0。 |
 
-**表30**  coalesced_group接口
+**表31**  coalesced_group接口
 
 | 接口名 | 功能描述 |
 | --- | --- |
@@ -881,7 +906,7 @@
 | [any](../cooperative_groups/coalesced_group/any.md) | 判断是否有组内线程的输入不为0。 |
 | [all](../cooperative_groups/coalesced_group/all.md) | 判断是否所有组内线程的输入均不为0。 |
 
-**表31**  协作组通用与划分接口
+**表32**  协作组通用与划分接口
 
 | 接口名 | 功能描述 |
 | --- | --- |
