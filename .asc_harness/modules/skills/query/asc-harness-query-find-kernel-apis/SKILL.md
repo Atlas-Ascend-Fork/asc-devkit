@@ -9,7 +9,7 @@ description: 只读查询 Ascend C Kernel API 的精确声明、重载、参数�
 
 核对优化范例时，按目标版本确认源和目的类型、地址空间、参数单位、VF 内调用位置和同步方向。返回证据路径与未验证项，详细步骤见 [C API 索引查询指南](references/capi-index-guide.md)。
 
-本 Skill 通过内置脚本 `scripts/api_query.py` 查询 C API 注释增强 4 级索引与受白名单约束的 `asc-devkit` 头文件。脚本会自动定位当前所在的 `asc-devkit` 仓库根目录（也可由 `ASC_DEVKIT_ROOT` 或 `--root` 指定），按需在用户缓存目录（`~/.cache/asc-devkit/api-index/`）构建或增量刷新 4 级索引，并在内存中实时注入 Schema v6 注释，始终保持上游 SDK 头文件只读洁净。
+本 Skill 通过内置脚本 `scripts/api_query.py` 查询 C API 注释增强 4 级索引与受白名单约束的 `asc-devkit` 头文件。脚本会自动定位当前所在的 `asc-devkit` 仓库根目录（也可由 `ASC_DEVKIT_ROOT` 或 `--root` 指定），按需在用户缓存目录（`~/.cache/asc-devkit/api-index/`）构建或增量刷新 4 级索引，直接解析原生 `include/c_api/` 头文件中的 Schema v6 注释，始终保持上游 SDK 头文件只读洁净。
 
 ## 适用分工
 

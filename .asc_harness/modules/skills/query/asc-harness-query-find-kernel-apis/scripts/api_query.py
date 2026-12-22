@@ -45,7 +45,7 @@ HERE = Path(__file__).resolve().parent
 QUERY_COMMANDS = frozenset({"rules", "catalog", "search", "lookup", "read", "discover", "status"})
 MAINTENANCE_COMMANDS = frozenset({"build", "index-build", "prepare", "audit", "generate", "refresh"})
 DEFAULT_ARCH = "dav-3510"
-DEFAULT_COMMENT_MODE = "upstream_plus_local"
+DEFAULT_COMMENT_MODE = "upstream_only"
 
 
 def _apis_candidates():
@@ -206,11 +206,6 @@ def _build_parser() -> argparse.ArgumentParser:
     p_read.add_argument("path", help="checkout-relative POSIX path allowed by modules/apis/skills.json")
     p_read.add_argument("--offset", type=int, default=0)
     p_read.add_argument("--limit", type=int, default=120)
-    p_read.add_argument(
-        "--annotations",
-        choices=("auto", "on", "off"),
-        default=(os.environ.get("ASC_API_COMMENTS") or os.environ.get("ASC_HARNESS_API_COMMENTS") or "auto"),
-    )
 
     p_disc = sub.add_parser("discover", help="print the allowlisted asc-devkit paths from skills.json")
     _add_shared_args(p_disc)
@@ -404,15 +399,11 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("nonnegative --offset and --limit 1..500 required")
         if sdk_root is None:
             return _require_sdk_root_error("read")
-        effective_root = api_access._select_effective_sdk_root(
-            str(sdk_root), annotations_mode=args.annotations, arch=args.arch, comment_mode=args.comment_mode
-        )
-        target_path = api_access.allowed(effective_root, args.path)
-        raw_text = target_path.read_text(encoding="utf-8")
-        rendered, annotation_meta = api_access._maybe_inject_comments(
-            args.path, raw_text, annotations_mode=args.annotations, arch=args.arch, comment_mode=args.comment_mode
-        )
-        lines = rendered.splitlines()
+        try:
+            target_path = api_access.allowed(sdk_root, args.path)
+            lines = target_path.read_text(encoding="utf-8").splitlines()
+        except (OSError, ValueError) as error:
+            parser.error(str(error))
         slice_start = args.offset
         slice_end = args.offset + args.limit
         payload = {
@@ -421,8 +412,6 @@ def main(argv: list[str] | None = None) -> int:
             "next_offset": min(slice_end, len(lines)),
             "content": "\n".join(lines[slice_start:slice_end]),
         }
-        if annotation_meta is not None:
-            payload["annotations"] = annotation_meta
         print(json.dumps(payload, ensure_ascii=False))
         return 0
 

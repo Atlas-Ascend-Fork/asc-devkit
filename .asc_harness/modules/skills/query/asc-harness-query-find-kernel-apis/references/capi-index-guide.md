@@ -13,7 +13,7 @@
 | 查看 C API 16 类目录或 SIMT 头文件目录 | `catalog [--scope c_api\|simt\|all] [--profile ID] [--domain VF\|AIV\|AIC\|Scalar\|Core] [--header SUB] [--format text\|json]` |
 | 关键词/子词 + 结构化字段联合检索 | `search [QUERY] [--scope c_api\|simt\|all] [--api PAT] [--profile ID] [--domain DOM] [--dtype T] [--pipeline P] [--vf-pipeline VP] [--num-mode SUB] [--paired-api SUB] [--call-scope SUB] [--header SUB] [--arity N] [--limit N] [--format text\|json]` |
 | 精确查符号族或 `override_id`（加 `--read` 直出切片） | `lookup <api_name\|override_id> [--scope c_api\|simt\|all] [--dtype T] [--arity N] [--header SUB] [--read]` |
-| 读取白名单内 SDK 文件指定行区间 | `read <仓内相对路径> --offset N --limit M [--annotations auto\|on\|off]` |
+| 读取白名单内 SDK 文件指定行区间 | `read <仓内相对路径> --offset N --limit M` |
 | 查看允许读取的 SDK 白名单目录 | `discover` |
 
 ### 常用检索组合示例

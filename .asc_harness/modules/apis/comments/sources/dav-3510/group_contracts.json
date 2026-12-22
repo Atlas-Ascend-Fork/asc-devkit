@@ -1,0 +1,354 @@
+{
+  "schema_version": 6,
+  "architecture": "dav-3510",
+  "rule_doc": "modules/apis/comments/rule.md",
+  "groups": [
+    {
+      "group_id": "simd_c_api",
+      "title": "Ascend SIMD C API (dav-3510)",
+      "qualifier": "__aicore__ / __simd_callee__",
+      "profile": null,
+      "brief": "Public SIMD C API umbrella entry for dav-3510: includes asc_cube.h (AIC Cube), asc_memory_vector.h (UB datamove/sync/utils), and asc_reg_vector.h (AIV register vector compute).",
+      "fields": {
+        "call_scope": "Two execution tiers: __simd_callee__ APIs (simd_c_api.reg_compute.*) run strictly inside __simd_vf__ free functions launched via asc_vf_call<vf_fn>(args...) on outer PIPE_V; __aicore__ APIs run in kernel scope outside __simd_vf__ (exception: any device-qualified constexpr function such as __aicore__/__simd_callee__ constexpr asc_get_vf_len() and compile-time constexpr expressions/if constexpr are callable inside __simd_vf__; unqualified host constexpr functions fail compilation). SIMD C API is unsupported in pure SIMT mode.",
+        "alignment": "Allocate on-chip UB staging buffers in kernel scope as 1D fixed-size arrays (__ubuf__ T buf[N]; multidimensional and dynamic arrays are unsupported); default usable UB capacity is 248 KiB (exact per-API byte alignment and range fault rules are declared on each VF/DMA/sort API).",
+        "sync": "Standard AIV kernel pipeline: asc_init(); asc_copy_gm2ub_align (PIPE_MTE2); cross-pipe sync via asc_sync() or asc_sync_notify/asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0); asc_vf_call<vf_fn>(...); cross-pipe sync (PIPE_V -> PIPE_MTE3); asc_copy_ub2gm_align (PIPE_MTE3); asc_sync()."
+      }
+    },
+    {
+      "group_id": "simd_c_api.reg_compute",
+      "parent": "simd_c_api",
+      "title": "AIV Register-Vector Compute (__simd_callee__)",
+      "qualifier": "__simd_callee__",
+      "profile": null,
+      "extra_leaf_headers": [
+        "include/c_api/asc_reg_vector.h"
+      ],
+      "brief": "AIV register-vector operations executed inside __simd_vf__ free functions via asc_vf_call<vf_fn>(args...).",
+      "fields": {
+        "call_scope": "All simd_c_api.reg_compute APIs are __simd_callee__ running on outer PIPE_V inside __simd_vf__ free functions (not class methods) invoked via asc_vf_call<vf_fn>(args...) (never directly in __aicore__/__global__ kernel scope; device-qualified __aicore__/__simd_callee__ constexpr functions like asc_get_vf_len() are callable inside VF). Pure register-compute APIs have no UB sub-pipeline (hardware-ordered on same register); VL = asc_get_vf_len() = 256B (64 FP32 / 128 FP16 / 256 B8); avoid scalar if/else branches inside VF loops.",
+        "alignment": "Stage GM data into 1D fixed-size __ubuf__ arrays (default 248 KiB usable UB capacity; per-API alignment varies across load/store APIs) via vector_datamove.h before loading into 256-byte vector registers.",
+        "sync": "Insert asc_mem_bar(VST_VST|VST_VLD|VLD_VST|VV_ALL) between overlapping UB accesses using distinct registers across VEC_LOAD/VEC_STORE/SCALAR_* sub-pipelines inside the same __simd_vf__."
+      },
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.reg_compute (__simd_callee__, outer PIPE_V): call only inside __simd_vf__ free functions via asc_vf_call<vf_fn>(args...); VL = asc_get_vf_len() / sizeof(T) (64 FP32 / 128 FP16 / 256 B8)."
+      }
+    },
+    {
+      "group_id": "simd_c_api.reg_compute.load",
+      "parent": "simd_c_api.reg_compute",
+      "title": "Intra-VF UB-to-Register Vector Load",
+      "qualifier": "__simd_callee__",
+      "profile": "vf_ub_mem",
+      "fields": {
+        "call_scope": "Group simd_c_api.reg_compute (__simd_callee__): call inside __simd_vf__ via asc_vf_call; bitwise UB-to-register load preserves all IEEE 754 bit patterns including subnormals and NaN.",
+        "alignment": "src must be a 32-byte-aligned __ubuf__ pointer (never __gm__) with the full accessed 256-byte range inside usable UB capacity (default 248 KiB after 6 KiB VF stack and 2 KiB reserve; reduced if Data Cache is active).",
+        "sync": "Synchronize preceding GM->UB transfers (PIPE_MTE2, e.g. via asc_sync()) before entering the VF; insert asc_mem_bar(VST_VLD) before reading UB written by a prior different-register store in the same VF."
+      },
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.reg_compute (__simd_callee__): call inside __simd_vf__ via asc_vf_call; bitwise UB-to-register load preserves all IEEE 754 bit patterns including subnormals and NaN.",
+        "alignment": "src must be a 32-byte-aligned __ubuf__ pointer (never __gm__) with the full accessed range inside usable UB capacity (default 248 KiB after 6 KiB VF stack and 2 KiB reserve).",
+        "sync": "Synchronize preceding GM->UB transfers (PIPE_MTE2) before entering the VF; insert asc_mem_bar(VST_VLD) after a prior different-register store to overlapping UB bytes in the same VF."
+      }
+    },
+    {
+      "group_id": "simd_c_api.reg_compute.store",
+      "parent": "simd_c_api.reg_compute",
+      "title": "Intra-VF Register-to-UB Vector Store",
+      "qualifier": "__simd_callee__",
+      "profile": "vf_ub_mem",
+      "fields": {
+        "call_scope": "Group simd_c_api.reg_compute (__simd_callee__): call inside __simd_vf__ via asc_vf_call; bitwise register-to-UB store preserves all IEEE 754 bit patterns including subnormals and NaN.",
+        "alignment": "dst must be a 32-byte-aligned __ubuf__ pointer (never __gm__) with the full accessed 256-byte range inside usable UB capacity (default 248 KiB after 6 KiB VF stack and 2 KiB reserve; reduced if Data Cache is active).",
+        "sync": "When two UB stores inside the same VF touch overlapping UB byte ranges (even under disjoint masks), official dependency rules evaluate WAW hazards by UB byte address range; insert asc_mem_bar(VST_VST) between overlapping stores. Synchronize before subsequent UB->GM PIPE_MTE3 transfers."
+      },
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.reg_compute (__simd_callee__): call inside __simd_vf__ via asc_vf_call; bitwise register-to-UB store preserves all IEEE 754 bit patterns including subnormals and NaN.",
+        "alignment": "dst must be a 32-byte-aligned __ubuf__ pointer (never __gm__) with the full accessed range inside usable UB capacity (default 248 KiB after 6 KiB VF stack and 2 KiB reserve).",
+        "sync": "Insert asc_mem_bar(VST_VST) between overlapping UB byte-range stores from distinct registers in the same VF (even under disjoint masks). Synchronize before subsequent UB->GM PIPE_MTE3 transfers."
+      }
+    },
+    {
+      "group_id": "simd_c_api.reg_compute.ub_gather",
+      "parent": "simd_c_api.reg_compute",
+      "title": "Intra-VF UB Gather",
+      "qualifier": "__simd_callee__",
+      "profile": "vf_ub_mem",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.reg_compute (__simd_callee__): call inside __simd_vf__ via asc_vf_call.",
+        "alignment": "UB source pointers (__ubuf__, never __gm__) and indexed element addresses must stay within usable UB capacity (default 248 KiB).",
+        "sync": "Synchronize preceding GM->UB PIPE_MTE2 before entering the VF; insert asc_mem_bar(VST_VLD) after overlapping different-register stores in the same VF."
+      }
+    },
+    {
+      "group_id": "simd_c_api.reg_compute.scatter",
+      "parent": "simd_c_api.reg_compute",
+      "title": "Intra-VF UB Scatter",
+      "qualifier": "__simd_callee__",
+      "profile": "vf_ub_mem",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.reg_compute (__simd_callee__): call inside __simd_vf__ via asc_vf_call.",
+        "alignment": "UB destination pointers (__ubuf__, never __gm__) and scattered element addresses must stay within usable UB capacity (default 248 KiB).",
+        "sync": "Insert asc_mem_bar(VST_VST) between overlapping UB stores from distinct registers in the same VF; synchronize before subsequent UB->GM PIPE_MTE3 transfers."
+      }
+    },
+    {
+      "group_id": "simd_c_api.reg_compute.reg_addr_reg",
+      "parent": "simd_c_api.reg_compute",
+      "title": "Intra-VF UB Auto-Increment Address Register",
+      "qualifier": "__simd_callee__",
+      "profile": "vf_ub_mem",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.reg_compute (__simd_callee__): call inside __simd_vf__ via asc_vf_call to seed addr_reg strides for post-update UB load/store.",
+        "alignment": "Offsets are in elements (b8=1B, b16=2B, b32=4B) and resulting UB post-update pointers must preserve the target loadalign/storealign 32-byte alignment inside usable UB (248 KiB)."
+      }
+    },
+    {
+      "group_id": "simd_c_api.reg_compute.reg_sync",
+      "parent": "simd_c_api.reg_compute",
+      "title": "Intra-VF UB Memory Barrier",
+      "qualifier": "__simd_callee__ (macro)",
+      "profile": "vf_sync",
+      "extra_leaf_headers": [
+        "include/c_api/reg_compute/reg_sync.h"
+      ],
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.reg_compute: AIV __simd_vf__ function only; synchronizes intra-VF UB load/store sub-pipelines (not cross-pipe MTE2/V/MTE3 sync, which uses asc_sync)."
+      }
+    },
+    {
+      "group_id": "simd_c_api.vector_datamove",
+      "parent": "simd_c_api",
+      "title": "AIV Asynchronous GM<->UB DMA",
+      "qualifier": "__aicore__",
+      "profile": "vector_dma",
+      "brief": "AIV kernel-scope asynchronous GM<->UB DMA transfers (GM->UB on PIPE_MTE2, UB->GM on PIPE_MTE3; declared per API).",
+      "fields": {
+        "call_scope": "All simd_c_api.vector_datamove APIs are __aicore__ and run in AIV kernel scope outside __simd_vf__.",
+        "alignment": "UB pointers (__ubuf__) require 32-byte alignment and must stay within usable UB capacity (default 248 KiB); GM pointers (__gm__) require 1-byte alignment. 3-argument continuous overloads take size in BYTES (not elements).",
+        "sync": "DMA copies execute asynchronously (GM->UB on PIPE_MTE2, UB->GM on PIPE_MTE3). Synchronize via asc_sync() or paired asc_sync_notify/asc_sync_wait before reading UB in asc_vf_call and before/after UB->GM transfers."
+      },
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.vector_datamove (__aicore__): AIV kernel-scope asynchronous GM<->UB DMA (outside __simd_vf__)."
+      }
+    },
+    {
+      "group_id": "simd_c_api.vector_compute",
+      "parent": "simd_c_api",
+      "title": "AIV Memory-Based Vector Operations",
+      "qualifier": "__aicore__",
+      "profile": null,
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.vector_compute (__aicore__): AIV kernel-scope UB memory-vector operations (outside __simd_vf__; distinct from __simd_callee__ reg_compute APIs)."
+      }
+    },
+    {
+      "group_id": "simd_c_api.vector_compute.vector_sort",
+      "parent": "simd_c_api.vector_compute",
+      "title": "AIV UB Sorting and Merge-Sort",
+      "qualifier": "__aicore__",
+      "profile": "ub_sort_transpose",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.vector_compute (__aicore__): AIV kernel-scope PIPE_V UB sorting (outside __simd_vf__).",
+        "alignment": "UB dst/src0/src1 require 32-byte alignment (asc_mrgsort4 source queues require 8-byte alignment) within usable UB capacity (default 248 KiB).",
+        "sync": "Asynchronous PIPE_V execution on UB; synchronize preceding PIPE_MTE2 loads before sorting and synchronize PIPE_V before reading sorted UB records."
+      }
+    },
+    {
+      "group_id": "simd_c_api.vector_compute.vector_permute_sel",
+      "parent": "simd_c_api.vector_compute",
+      "title": "AIV UB 5HD Transpose and VA Registers",
+      "qualifier": "__aicore__",
+      "profile": "ub_sort_transpose",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.vector_compute (__aicore__): AIV kernel-scope PIPE_V UB 5HD transpose and VA-register setup (outside __simd_vf__).",
+        "alignment": "UB source/destination DataBlocks require 32-byte alignment (16 DataBlocks = 512B per repeat) within usable UB capacity (default 248 KiB).",
+        "sync": "Asynchronous PIPE_V execution on UB; synchronize preceding PIPE_MTE2 loads and VA register setup before transpose, and PIPE_V before UB->GM stores."
+      }
+    },
+    {
+      "group_id": "simd_c_api.vector_compute.vector_mask_config",
+      "parent": "simd_c_api.vector_compute",
+      "title": "AIV Vector Mask Register Config",
+      "qualifier": "__aicore__",
+      "profile": "sys_config",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.vector_compute (__aicore__): AIV kernel-scope global vector mask SPR configuration (outside __simd_vf__)."
+      }
+    },
+    {
+      "group_id": "simd_c_api.cube_datamove",
+      "parent": "simd_c_api",
+      "title": "AIC Asynchronous Cube Matrix Data Movement",
+      "qualifier": "__aicore__",
+      "profile": "cube_dma",
+      "brief": "AIC kernel-scope asynchronous GM<->L1<->L0A/L0B and L0C->GM/L1/UB matrix transfers (each API declares its own PIPE_MTE2/PIPE_MTE1/PIPE_FIX/PIPE_S pipeline).",
+      "fields": {
+        "call_scope": "All simd_c_api.cube_datamove APIs are __aicore__ and execute in AIC kernel scope.",
+        "alignment": "GM requires 1-byte alignment; L1 (__cbuf__) requires 32-byte alignment; L0A (__ca__, 64 KiB) and L0B (__cb__, 64 KiB) require 512-byte alignment; L0C (__cc__, 256 KiB) requires 1024-byte alignment. Direct L1->GM path does not exist on dav-3510.",
+        "sync": "Synchronize PIPE_MTE2 -> PIPE_MTE1 between GM->L1 and L1->L0 loads, PIPE_MTE1 -> PIPE_M before Cube compute, and PIPE_M -> PIPE_FIX (or matching UnitFlag) before L0C copy-out."
+      },
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.cube_datamove (__aicore__): AIC kernel-scope asynchronous matrix DMA."
+      }
+    },
+    {
+      "group_id": "simd_c_api.cube_compute",
+      "parent": "simd_c_api",
+      "title": "AIC Cube Matrix Multiply-Accumulate",
+      "qualifier": "__aicore__",
+      "profile": "cube_compute",
+      "brief": "AIC kernel-scope Cube matrix multiply-accumulate (mmad_compute on PIPE_M) and auxiliary config APIs (mmad_compute_aux_config on PIPE_S).",
+      "fields": {
+        "call_scope": "All simd_c_api.cube_compute APIs are __aicore__ for AIC Cube (calling on AIV returns immediately as no-op); compute instructions execute asynchronously.",
+        "alignment": "L0A (__ca__, 64 KiB) and L0B (__cb__, 64 KiB) require 512-byte alignment; L0C (__cc__, 256 KiB) requires 1024-byte alignment; BiasTable is 4 KiB; accesses must stay within buffer capacity.",
+        "sync": "Synchronize L1->L0A/L0B loads (PIPE_MTE1) before Cube compute and synchronize PIPE_M (or matching UnitFlag mode) before L0C->GM Fixpipe copy-out."
+      },
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.cube_compute (__aicore__): AIC Cube matrix compute (no-op on AIV)."
+      }
+    },
+    {
+      "group_id": "simd_c_api.sync",
+      "parent": "simd_c_api",
+      "title": "Intra-Core and Inter-Core Pipeline Synchronization",
+      "qualifier": "__aicore__",
+      "profile": "core_sync",
+      "brief": "AIC/AIV kernel-scope intra-core event/barrier synchronization (intra_core_sync) and cross-core scheduler synchronization (inter_core_sync).",
+      "fields": {
+        "call_scope": "All simd_c_api.sync APIs are __aicore__ and run in kernel scope outside __simd_vf__ inner loops. Inter-core sync APIs (simd_c_api.sync.inter_core_sync) additionally require __mix__ kernel qualifiers (__vector__ and __cube__ do not enable the scheduler)."
+      },
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.sync (__aicore__): AIC/AIV kernel-scope synchronization (outside __simd_vf__)."
+      }
+    },
+    {
+      "group_id": "simd_c_api.scalar_compute",
+      "parent": "simd_c_api",
+      "title": "Scalar Pipeline Compute and Uncached GM Access",
+      "qualifier": "__aicore__",
+      "profile": null,
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.scalar_compute (__aicore__): kernel-scope scalar PIPE_S helpers (outside __simd_vf__)."
+      }
+    },
+    {
+      "group_id": "simd_c_api.scalar_compute.scalar_convert",
+      "parent": "simd_c_api.scalar_compute",
+      "title": "Scalar Type Conversion",
+      "qualifier": "__aicore__",
+      "profile": "scalar_convert",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.scalar_compute (__aicore__): kernel-scope scalar PIPE_S float-to-half/int32 rounding conversions (outside __simd_vf__)."
+      }
+    },
+    {
+      "group_id": "simd_c_api.scalar_compute.scalar_bit",
+      "parent": "simd_c_api.scalar_compute",
+      "title": "Scalar Bit Manipulation",
+      "qualifier": "__aicore__",
+      "profile": "scalar_bit",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.scalar_compute (__aicore__): kernel-scope scalar PIPE_S 64-bit integer bit operations (outside __simd_vf__)."
+      }
+    },
+    {
+      "group_id": "simd_c_api.scalar_compute.scalar_load",
+      "parent": "simd_c_api.scalar_compute",
+      "title": "Scalar Uncached GM Load",
+      "qualifier": "__aicore__",
+      "profile": "scalar_mem_atomic",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.scalar_compute (__aicore__): kernel-scope PIPE_S direct GM scalar load bypassing DCache.",
+        "alignment": "GM pointer (__gm__) must be naturally aligned to sizeof(T) bytes.",
+        "sync": "Bypasses DCache; flush/clean dirty DCache lines (asc_dcci_*) before reading GM recently written via cached scalar stores."
+      }
+    },
+    {
+      "group_id": "simd_c_api.scalar_compute.scalar_store",
+      "parent": "simd_c_api.scalar_compute",
+      "title": "Scalar Uncached GM Store",
+      "qualifier": "__aicore__",
+      "profile": "scalar_mem_atomic",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.scalar_compute (__aicore__): kernel-scope PIPE_S direct GM scalar store bypassing DCache.",
+        "alignment": "GM pointer (__gm__) must be naturally aligned to sizeof(T) bytes.",
+        "sync": "Bypasses DCache; invalidate stale DCache lines (asc_dcci_*) if subsequent cached scalar reads inspect the same GM address."
+      }
+    },
+    {
+      "group_id": "simd_c_api.atomic",
+      "parent": "simd_c_api",
+      "title": "Scalar and DMA Atomic Operations",
+      "qualifier": "__aicore__",
+      "profile": null,
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.atomic (__aicore__): kernel-scope scalar GM atomics and DMA atomic mode configuration."
+      }
+    },
+    {
+      "group_id": "simd_c_api.atomic.scalar_atomic",
+      "parent": "simd_c_api.atomic",
+      "title": "GM Scalar Atomic Read-Modify-Write",
+      "qualifier": "__aicore__",
+      "profile": "scalar_mem_atomic",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.atomic (__aicore__): kernel-scope PIPE_S atomic RMW on Global Memory.",
+        "alignment": "GM pointer (__gm__) must be naturally aligned to sizeof(T) (4B/8B).",
+        "sync": "Maintain DCache coherence around GM atomic targets via asc_dcci_entire_atomic / asc_dcci_single before mixing cached scalar accesses."
+      }
+    },
+    {
+      "group_id": "simd_c_api.atomic.datamove_atomic",
+      "parent": "simd_c_api.atomic",
+      "title": "DMA Atomic Mode Configuration",
+      "qualifier": "__aicore__",
+      "profile": "sys_config",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.atomic (__aicore__): stateful DMA atomic mode SPR config for subsequent GM-destined DMA writes; always pair with asc_disable_dma_atomic()."
+      }
+    },
+    {
+      "group_id": "simd_c_api.cache_ctrl",
+      "parent": "simd_c_api",
+      "title": "Cache Maintenance and Preload Control",
+      "qualifier": "__aicore__",
+      "profile": "scalar_mem_atomic",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.cache_ctrl (__aicore__): kernel-scope DCache/ICache invalidation, writeback, and preload control.",
+        "alignment": "DCache maintenance/preload operates on 64-byte cache lines; ICache preload operates in 2 KiB units.",
+        "sync": "Clean/invalidate DCache lines before DMA or cross-core consumers read scalar-written GM/UB/atomic addresses."
+      }
+    },
+    {
+      "group_id": "simd_c_api.utils",
+      "parent": "simd_c_api",
+      "title": "System Initialization and Hardware Queries",
+      "qualifier": "__aicore__",
+      "profile": "sys_config",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.utils (__aicore__): AIC/AIV kernel-scope system initialization and compile-time/runtime hardware queries (device-qualified constexpr functions like asc_get_vf_len() are also callable inside __simd_vf__)."
+      }
+    },
+    {
+      "group_id": "simd_c_api.spr",
+      "parent": "simd_c_api",
+      "title": "Special Purpose Register Access",
+      "qualifier": "__aicore__",
+      "profile": "sys_config",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.spr (__aicore__): kernel-scope hardware control/status SPR configuration and inspection."
+      }
+    },
+    {
+      "group_id": "simd_c_api.experimental",
+      "parent": "simd_c_api",
+      "title": "Experimental Hardware Query Interfaces",
+      "qualifier": "__aicore__",
+      "profile": "sys_config",
+      "leaf_fields": {
+        "call_scope": "Group simd_c_api.experimental (__aicore__): kernel-scope experimental hardware pipe-slot query APIs."
+      }
+    }
+  ]
+}

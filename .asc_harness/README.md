@@ -151,7 +151,7 @@ ls "$ASC_WORKSPACE/.asc_harness/repos/ops-nn/"
 
 | 模块目录 | 职责 | 入口文档 |
 | --- | --- | --- |
-| `modules/apis/` | 预留占位目录（后续按需补充 `asc-devkit` API 索引与元数据） | —（预留占位） |
+| [`modules/apis/`](modules/apis/README.md) | `asc-devkit` 只读访问清单、C API 本地注释规则与 4 级头文件索引 | [apis/README.md](modules/apis/README.md) |
 | [`modules/facts/`](modules/facts/README.md) | 昇腾 NPU 硬件事实模型（SQLite/CSV 数据、Schema、查询脚本与建模文档） | [facts/README.md](modules/facts/README.md) |
 | [`modules/samples/`](modules/samples/README.md) | C API 算子样例与可检索阅读面 | [samples/README.md](modules/samples/README.md) |
 | [`modules/wikis/`](modules/wikis/README.md) | 精选 Markdown 知识卡、优化范式分册与两级索引 | [wikis/README.md](modules/wikis/README.md) |

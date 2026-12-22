@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "roots": [
+    {
+      "name": "asc-devkit",
+      "path_env": "ASC_DEVKIT_ROOT",
+      "allowed_paths": [
+        "docs/zh/asc_c_api_contributing.md",
+        "docs/zh/contributing/asc_c_api_contributing.md",
+        "docs/zh/asc_how_to_choose_api.md",
+        "docs/zh/api/SIMD-API/c_api",
+        "docs/zh/api/SIMT-API/overview.md",
+        "docs/zh/api/SIMT-API/SIMD_SIMT_hybrid_programming_intro",
+        "include/c_api",
+        "include/simt_api",
+        "include/basic_api",
+        "impl/c_api",
+        "impl/simt_api",
+        "impl/basic_api",
+        "examples/02_simd_c_api/03_c_api",
+        "examples/03_simt_api",
+        "examples/05_simd_simt_hybrid"
+      ],
+      "mode": "read-only"
+    }
+  ]
+}

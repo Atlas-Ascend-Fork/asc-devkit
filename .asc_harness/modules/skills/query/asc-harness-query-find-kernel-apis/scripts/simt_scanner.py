@@ -68,23 +68,48 @@ DTYPE_ALIASES: dict[str, tuple[str, ...]] = {
     "double": ("double", "fp64"),
     "fp8": ("fp8", "hifloat8", "hifloat8x2_t", "float8_e4m3x2_t", "float8_e5m2x2_t", "hif8", "e4m3", "e5m2"),
     "i32": ("int32_t", "int"),
+    "int": ("int32_t", "int"),
     "int32": ("int32_t", "int"),
     "int32_t": ("int32_t", "int"),
-    "u32": ("uint32_t", "unsigned int"),
-    "uint32": ("uint32_t", "unsigned int"),
-    "uint32_t": ("uint32_t", "unsigned int"),
-    "i64": ("int64_t", "long long"),
-    "int64": ("int64_t", "long long"),
-    "int64_t": ("int64_t", "long long"),
-    "u64": ("uint64_t", "unsigned long long"),
-    "uint64": ("uint64_t", "unsigned long long"),
-    "uint64_t": ("uint64_t", "unsigned long long"),
-    "i16": ("int16_t", "short"),
-    "u16": ("uint16_t", "unsigned short"),
-    "i8": ("int8_t", "signed char"),
-    "u8": ("uint8_t", "unsigned char"),
+    "u32": ("uint32_t",),
+    "uint32": ("uint32_t",),
+    "uint32_t": ("uint32_t",),
+    "i64": ("int64_t",),
+    "int64": ("int64_t",),
+    "int64_t": ("int64_t",),
+    "u64": ("uint64_t",),
+    "uint64": ("uint64_t",),
+    "uint64_t": ("uint64_t",),
+    "i16": ("int16_t",),
+    "int16": ("int16_t",),
+    "int16_t": ("int16_t",),
+    "u16": ("uint16_t",),
+    "uint16": ("uint16_t",),
+    "uint16_t": ("uint16_t",),
+    "i8": ("int8_t",),
+    "int8": ("int8_t",),
+    "int8_t": ("int8_t",),
+    "u8": ("uint8_t",),
+    "uint8": ("uint8_t",),
+    "uint8_t": ("uint8_t",),
+    "long": ("long", "slongtype"),
+    "slongtype": ("long", "slongtype"),
+    "ulongtype": ("ulongtype",),
     "bool": ("bool",),
 }
+
+_C_TYPE_NORMALIZERS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"(?<![a-z0-9_])unsigned\s+long\s+long(?:\s+int)?(?![a-z0-9_])"), "uint64_t"),
+    (re.compile(r"(?<![a-z0-9_])(?:signed\s+)?long\s+long(?:\s+int)?(?![a-z0-9_])"), "int64_t"),
+    (re.compile(r"(?<![a-z0-9_])unsigned\s+short(?:\s+int)?(?![a-z0-9_])"), "uint16_t"),
+    (re.compile(r"(?<![a-z0-9_])(?:signed\s+)?short(?:\s+int)?(?![a-z0-9_])"), "int16_t"),
+    (re.compile(r"(?<![a-z0-9_])unsigned\s+long(?:\s+int)?(?![a-z0-9_])"), "ulongtype"),
+    (re.compile(r"(?<![a-z0-9_])(?:signed\s+long(?:\s+int)?|long\s+int)(?![a-z0-9_])"), "slongtype"),
+    (re.compile(r"(?<![a-z0-9_])unsigned\s+int(?![a-z0-9_])"), "uint32_t"),
+    (re.compile(r"(?<![a-z0-9_])signed\s+int(?![a-z0-9_])"), "int32_t"),
+    (re.compile(r"(?<![a-z0-9_])unsigned\s+char(?![a-z0-9_])"), "uint8_t"),
+    (re.compile(r"(?<![a-z0-9_])signed\s+char(?![a-z0-9_])"), "int8_t"),
+)
 
 INTERNAL_NAMESPACES = frozenset({"__asc_simt_vf"})
 SKIPPED_NAMESPACES = frozenset({"details", "detail"})
@@ -744,12 +769,21 @@ def scan_simt_headers(sdk_root: Path, *, header_filter: str | None = None) -> tu
     return headers, records
 
 
+def _normalize_c_types(text: str) -> str:
+    """Normalize multi-word C integer types into canonical single-token names."""
+    norm = text.lower()
+    for pat, repl in _C_TYPE_NORMALIZERS:
+        norm = pat.sub(repl, norm)
+    return norm
+
+
 def _dtype_matches(record: dict, dtype: str) -> bool:
-    d_low = dtype.strip().lower()
+    d_low = _normalize_c_types(dtype.strip())
     if not d_low:
         return True
     aliases = DTYPE_ALIASES.get(d_low, (d_low,))
-    haystack = f"{record['signature']} {record['api_name']} {record['header']}".lower()
+    norm_sig = _normalize_c_types(record["signature"])
+    haystack = f"{norm_sig} {record['api_name'].lower()} {record['header'].lower()}"
     for alias in aliases:
         if re.search(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", haystack):
             return True

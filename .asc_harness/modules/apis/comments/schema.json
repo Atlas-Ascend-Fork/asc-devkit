@@ -1,0 +1,423 @@
+{
+  "schema_version": 6,
+  "rule_doc": "modules/apis/comments/rule.md",
+  "description": "Self-contained, @ingroup-profiled, per-overload atomic Doxygen C API comment schema (3 functional pillars, 16 pure-domain profiles; zero mixed VF/Core cards). Each declaration comment describes strictly its own overload (no cross-overload or sibling-API parenthetical spillover). All 14 L2 extension fields have one unambiguous global meaning across every profile: @num_mode (global numeric mode switches), @paired_api (non-sync pre/post companion public APIs), @call_scope (core side & function qualifiers). Outer core @pipeline lives on __aicore__ profiles only; pure VF compute profiles omit @pipeline/@vf_pipeline (constant PIPE_V in rule.md); only vf_ub_mem and vf_sync declare @vf_pipeline. Numeric @boundary stays strictly in 6 float/arithmetic/compare compute profiles; memory/DMA profiles use @alignment, @overlap, and @param zero-length NOP.",
+  "upstream_preserved_fields": [
+    "ingroup",
+    "brief",
+    "override_id",
+    "archs",
+    "param"
+  ],
+  "header_default_allowed_fields": [
+    "call_scope",
+    "alignment",
+    "sync"
+  ],
+  "fields": [
+    {
+      "name": "return",
+      "scope": "universal_non_void",
+      "summary": "Return value type, active/masked-off lane fill values, subnormal output behavior, atomic wraparound, bit-scan zero-input return, and side effects (required on non-void overloads/macros; omitted on void, where output behavior lives in @param [out])."
+    },
+    {
+      "name": "call_scope",
+      "scope": "rule_core_sync_or_sys_config",
+      "summary": "Legal caller scope: execution core side (AIC/AIV/Scalar) and required function qualifiers (__simd_callee__/__simd_vf__/asc_vf_call, __aicore__, __mix__, __global__, device constexpr; group-level in rule.md, per-API in core_sync and sys_config)."
+    },
+    {
+      "name": "pipeline",
+      "scope": "aicore_profiles_only",
+      "summary": "Fixed outer core hardware execution pipeline of __aicore__ instructions (PIPE_V, PIPE_S, PIPE_M, PIPE_MTE1/2/3, PIPE_FIX). Strictly declaration-level and omitted on pure VF (__simd_callee__) profiles (whose entire __simd_vf__ runs on PIPE_V per rule.md)."
+    },
+    {
+      "name": "vf_pipeline",
+      "scope": "vf_ub_mem_and_vf_sync_only",
+      "summary": "Intra-VF (PIPE_V) UB sub-pipeline per asc_mem_bar.md: VEC_LOAD (UB->Reg), VEC_STORE (Reg->UB), or SCALAR_LOAD/SCALAR_STORE (synchronized by asc_mem_bar). Exclusive to vf_ub_mem and vf_sync; omitted on pure register compute and __aicore__ profiles."
+    },
+    {
+      "name": "max_ulp",
+      "scope": "arith_basic_or_fused_reduce",
+      "summary": "Maximum ULP error bound over normal inputs producing normal outputs (arith_basic and fused_reduce)."
+    },
+    {
+      "name": "rounding",
+      "scope": "convert_profiles_only",
+      "summary": "Exact hardware rounding rule for numeric type conversion: IEEE 754 RN, RNA, RZ, RD, RU, RO, RH (exclusive to reg_convert and scalar_convert; no approximate ULP error)."
+    },
+    {
+      "name": "math_model",
+      "scope": "fused_reduce_or_cube_compute",
+      "summary": "Cube HF32/MX formulas & scale granularity, or composite/reduction mathematical equivalence (e.g. Fma(x,y,z), Exp(Sub(x,y)), binary-tree pairwise sum)."
+    },
+    {
+      "name": "num_mode",
+      "scope": "numeric_mode_compute_profiles",
+      "summary": "Global hardware numeric-mode switch APIs that alter computation results (e.g. asc_set_saturation_flag(FLOAT/INT/CAST), asc_set_saturation_strategy, asc_enable_hf32, asc_set_mmad_direction_m/n); explicitly 'None' when unaffected."
+    },
+    {
+      "name": "alignment",
+      "scope": "memory_dma_sort_profiles_required",
+      "summary": "Per-API address space (__gm__/__ubuf__/__cbuf__/__ca__/__cb__/__cc__), byte alignment (32B/16B/8B/4B/1B/dtype/64B/128B), valid buffer address range, and unaligned/out-of-range fault or truncation behavior."
+    },
+    {
+      "name": "overlap",
+      "scope": "memory_to_memory_profiles_only",
+      "summary": "Source/destination memory address overlap rules for multi-pointer UB/L1/L0/GM operations (ub_sort_transpose, vector_dma, cube_dma; e.g. forbidden src/dst overlap, forward-safe, or disjoint memory spaces)."
+    },
+    {
+      "name": "layout",
+      "scope": "cube_only",
+      "summary": "Cube fractal format (Zz/Nn/Nz/Zn), transpose support, matrix dimension padding (M/N 16, K k0), and stride units (exclusive to Cube)."
+    },
+    {
+      "name": "sync",
+      "scope": "cube_dma_and_sync_profiles_only",
+      "summary": "Intra-VF memory barriers (UB overlap VST_VST/VST_VLD/VLD_VST), cross-pipe event pairs, deadlock/pairing rules, and inter-core allowed pipe sets."
+    },
+    {
+      "name": "paired_api",
+      "scope": "paired_companion_profiles",
+      "summary": "Non-sync public companion C APIs that must be called before or after this API (data prep, finalize/flush, aux config, VA/Bias/Scale setup, or DCache coherence: e.g. asc_loadunalign_pre, asc_storeunalign_post, asc_set_va_reg, asc_copy_l12bt, asc_set_copy_pad_val, asc_set_gm2l1_nz_para, asc_dcci_*); explicitly 'None' when standalone."
+    },
+    {
+      "name": "boundary",
+      "scope": "numeric_compute_profiles_only",
+      "summary": "Strict numeric special-value and extreme-value behavior: +/-Inf, NaN, divide-by-zero, and overflow/saturation (mask=0 / all-zero mask belongs in @param [in] mask and @return; never memory OOB/overlap, zero-length DMA NOP, bit-scan return values, or sync deadlocks)."
+    },
+    {
+      "name": "alt_impl",
+      "scope": "arith_basic_only",
+      "summary": "Public-C-API algorithmic composition when native arithmetic hardware behavior is limited (exclusive to arith_basic, e.g. FP32 asc_exp subnormals, asc_ln change-of-base)."
+    }
+  ],
+  "pillars": [
+    {"id": "compute", "title": "计算与变换"},
+    {"id": "memory_dma", "title": "数据搬运与缓存"},
+    {"id": "sync_sys", "title": "同步与配置"}
+  ],
+  "profiles": {
+    "arith_basic": {
+      "pillar": "compute",
+      "domains": ["VF"],
+      "description": "AIV __simd_callee__ basic elementwise arithmetic & transcendental APIs (reg_arith); outer PIPE_V lives in rule.md, subnormal in/out on @param/@return, half/int saturation control via asc_set_saturation_flag on @num_mode.",
+      "required_fields": ["max_ulp", "boundary", "num_mode", "alt_impl"],
+      "rule_fields": ["call_scope"],
+      "allowed_fields": [
+        "return",
+        "max_ulp",
+        "num_mode",
+        "boundary",
+        "alt_impl"
+      ]
+    },
+    "fused_reduce": {
+      "pillar": "compute",
+      "domains": ["VF"],
+      "description": "AIV __simd_callee__ composite arithmetic (reg_fused) and vector reduction (reg_reduce) APIs governed by mathematical equivalence / tree summation models; half overloads controlled by asc_set_saturation_flag(FLOAT) on @num_mode.",
+      "required_fields": ["max_ulp", "math_model", "boundary", "num_mode"],
+      "rule_fields": ["call_scope"],
+      "allowed_fields": [
+        "return",
+        "max_ulp",
+        "math_model",
+        "num_mode",
+        "boundary"
+      ]
+    },
+    "reg_convert": {
+      "pillar": "compute",
+      "domains": ["VF"],
+      "description": "AIV __simd_callee__ register numeric type-conversion APIs (reg_convert) strictly bound to exact hardware rounding and saturation mode APIs (asc_set_saturation_strategy / asc_set_saturation_flag) on @num_mode.",
+      "required_fields": ["rounding", "boundary", "num_mode"],
+      "rule_fields": ["call_scope"],
+      "allowed_fields": [
+        "return",
+        "rounding",
+        "num_mode",
+        "boundary"
+      ]
+    },
+    "reg_compare": {
+      "pillar": "compute",
+      "domains": ["VF"],
+      "description": "AIV __simd_callee__ vector predicate comparison APIs (reg_compare) with IEEE 754 NaN / +/-0.0 / +/-Inf comparison rules; unaffected by saturation flags.",
+      "required_fields": ["boundary"],
+      "rule_fields": ["call_scope"],
+      "allowed_fields": [
+        "return",
+        "boundary"
+      ]
+    },
+    "reg_move_logic": {
+      "pillar": "compute",
+      "domains": ["VF"],
+      "description": "AIV __simd_callee__ mask register ops, bitwise logic/shifts, register copy, broadcast, permute/select, register gather, index generation, and histogram counting. Pure L0 + rule.md suffice (all-zero mask and shift bounds live in @param/@return; UB-writing asc_squeeze_and_storeunalign* and half asc_arange exceptions permit @vf_pipeline/@alignment/@overlap/@sync/@paired_api/@num_mode/@boundary).",
+      "required_fields": [],
+      "rule_fields": ["call_scope"],
+      "allowed_fields": [
+        "return",
+        "vf_pipeline",
+        "alignment",
+        "overlap",
+        "sync",
+        "paired_api",
+        "num_mode",
+        "boundary"
+      ]
+    },
+    "scalar_convert": {
+      "pillar": "compute",
+      "domains": ["Scalar"],
+      "description": "Kernel-scope __aicore__ PIPE_S scalar float-to-half/int32 rounding conversions (scalar_convert) with saturation mode control on @num_mode.",
+      "required_fields": ["pipeline", "rounding", "boundary", "num_mode"],
+      "rule_fields": ["call_scope"],
+      "allowed_fields": [
+        "return",
+        "pipeline",
+        "rounding",
+        "num_mode",
+        "boundary"
+      ]
+    },
+    "scalar_bit": {
+      "pillar": "compute",
+      "domains": ["Scalar"],
+      "description": "Kernel-scope __aicore__ PIPE_S 64-bit scalar bit manipulation APIs (scalar_bit: ffs, ffz, clz, popc, sflbits, bit set/clear); zero-input return values live in @return and idx mod 64 lives in @param.",
+      "required_fields": ["pipeline"],
+      "rule_fields": ["call_scope"],
+      "allowed_fields": [
+        "return",
+        "pipeline"
+      ]
+    },
+    "ub_sort_transpose": {
+      "pillar": "compute",
+      "domains": ["AIV"],
+      "description": "Kernel-scope __aicore__ PIPE_V UB sorting (asc_bitsort/asc_mrgsort4) and 5HD transpose (asc_transto5hd_*, asc_set_va_reg) with per-API alignment, address overlap rules, and paired companion APIs (repeat==0 NOP lives on @param).",
+      "required_fields": ["pipeline", "alignment", "overlap", "paired_api"],
+      "rule_fields": ["call_scope", "sync"],
+      "allowed_fields": [
+        "pipeline",
+        "alignment",
+        "overlap",
+        "sync",
+        "paired_api"
+      ]
+    },
+    "cube_compute": {
+      "pillar": "compute",
+      "domains": ["AIC"],
+      "description": "AIC __aicore__ Cube matrix multiply-accumulate instructions (asc_mmad, asc_mmad_mx, asc_mmad_sparse) with numeric mode switches (@num_mode) and BiasTable/Scale companion APIs (@paired_api); m/k/n==0 NOP lives on @param.",
+      "required_fields": ["pipeline", "math_model", "layout", "boundary", "num_mode", "paired_api"],
+      "rule_fields": ["call_scope", "alignment", "sync"],
+      "allowed_fields": [
+        "pipeline",
+        "math_model",
+        "alignment",
+        "layout",
+        "sync",
+        "num_mode",
+        "paired_api",
+        "boundary"
+      ]
+    },
+    "vf_ub_mem": {
+      "pillar": "memory_dma",
+      "domains": ["VF"],
+      "description": "Intra-VF __simd_callee__ UB load (VEC_LOAD), store (VEC_STORE), UB gather/scatter, and address-register helpers with per-API alignment/UB-range fault checks and pre/post companion APIs (@paired_api).",
+      "required_fields": ["vf_pipeline", "alignment", "paired_api"],
+      "rule_fields": ["call_scope", "sync"],
+      "allowed_fields": [
+        "return",
+        "vf_pipeline",
+        "alignment",
+        "sync",
+        "paired_api"
+      ]
+    },
+    "vector_dma": {
+      "pillar": "memory_dma",
+      "domains": ["AIV"],
+      "description": "AIV __aicore__ kernel-scope asynchronous GM<->UB, UB<->UB, and UB->L1 DMA transfers with per-API alignment, address overlap rules, and padding/loop companion APIs (@paired_api; size==0 NOP lives on @param).",
+      "required_fields": ["pipeline", "alignment", "overlap", "paired_api"],
+      "rule_fields": ["call_scope", "sync"],
+      "allowed_fields": [
+        "pipeline",
+        "alignment",
+        "overlap",
+        "sync",
+        "paired_api"
+      ]
+    },
+    "scalar_mem_atomic": {
+      "pillar": "memory_dma",
+      "domains": ["Scalar"],
+      "description": "Kernel-scope __aicore__ uncached GM scalar load/store (asc_load_dev/asc_store_dev), GM scalar atomics, and DCache/ICache maintenance with alignment/truncation and cache-coherence paired APIs (@paired_api; atomic wraparound lives on @return).",
+      "required_fields": ["pipeline", "alignment", "paired_api"],
+      "rule_fields": ["call_scope", "sync"],
+      "allowed_fields": [
+        "return",
+        "pipeline",
+        "alignment",
+        "sync",
+        "paired_api"
+      ]
+    },
+    "cube_dma": {
+      "pillar": "memory_dma",
+      "domains": ["AIC"],
+      "description": "AIC __aicore__ kernel-scope asynchronous matrix DMA transfers (GM<->L1<->L0A/L0B, L0C->GM/UB/L1) bound to per-path alignment, fractal layout, sync pairs, address overlap rules, and aux-config companion APIs (@paired_api; zero-step NOP lives on @param).",
+      "required_fields": ["pipeline", "alignment", "layout", "sync", "overlap", "paired_api"],
+      "rule_fields": ["call_scope"],
+      "allowed_fields": [
+        "pipeline",
+        "alignment",
+        "layout",
+        "sync",
+        "overlap",
+        "paired_api"
+      ]
+    },
+    "core_sync": {
+      "pillar": "sync_sys",
+      "domains": ["Core"],
+      "description": "Kernel-scope __aicore__ intra-core and inter-core pipeline synchronization and memory barrier (sync.intra_core_sync, sync.inter_core_sync); pairing/deadlock rules live directly in @sync and caller scope in @call_scope.",
+      "required_fields": ["pipeline", "sync", "call_scope"],
+      "rule_fields": ["call_scope"],
+      "allowed_fields": [
+        "call_scope",
+        "pipeline",
+        "sync",
+        "paired_api"
+      ]
+    },
+    "vf_sync": {
+      "pillar": "sync_sys",
+      "domains": ["VF"],
+      "description": "Intra-VF __simd_callee__ UB memory barrier (reg_sync.h / asc_mem_bar) synchronizing VEC_LOAD / VEC_STORE / SCALAR_LOAD / SCALAR_STORE sub-pipelines; outer PIPE_V and VF-only execution live in rule.md.",
+      "required_fields": ["vf_pipeline", "sync"],
+      "rule_fields": ["call_scope"],
+      "allowed_fields": [
+        "vf_pipeline",
+        "sync"
+      ]
+    },
+    "sys_config": {
+      "pillar": "sync_sys",
+      "domains": ["Core"],
+      "description": "Kernel-scope __aicore__ system init/query (device constexpr functions such as asc_get_vf_len are also callable inside __simd_vf__), SPR, experimental pipe-slot queries, DMA atomic mode config, vector mask config, and Cube aux config.",
+      "required_fields": ["pipeline", "call_scope", "paired_api"],
+      "rule_fields": ["call_scope"],
+      "allowed_fields": [
+        "return",
+        "call_scope",
+        "pipeline",
+        "alignment",
+        "overlap",
+        "sync",
+        "paired_api"
+      ]
+    }
+  },
+  "ingroup_profile_rules": [
+    {"prefix": "simd_c_api.reg_compute.reg_arith", "profile": "arith_basic"},
+    {"prefix": "simd_c_api.reg_compute.reg_fused", "profile": "fused_reduce"},
+    {"prefix": "simd_c_api.reg_compute.reg_reduce", "profile": "fused_reduce"},
+    {"prefix": "simd_c_api.reg_compute.reg_convert", "profile": "reg_convert"},
+    {"prefix": "simd_c_api.reg_compute.reg_compare", "profile": "reg_compare"},
+    {"prefix": "simd_c_api.reg_compute.reg_mask", "profile": "reg_move_logic"},
+    {"prefix": "simd_c_api.reg_compute.reg_logic", "profile": "reg_move_logic"},
+    {"prefix": "simd_c_api.reg_compute.reg_copy", "profile": "reg_move_logic"},
+    {"prefix": "simd_c_api.reg_compute.reg_broadcast", "profile": "reg_move_logic"},
+    {"prefix": "simd_c_api.reg_compute.reg_permute_sel", "profile": "reg_move_logic"},
+    {"prefix": "simd_c_api.reg_compute.reg_gather", "profile": "reg_move_logic"},
+    {"prefix": "simd_c_api.reg_compute.reg_index", "profile": "reg_move_logic"},
+    {"prefix": "simd_c_api.reg_compute.reg_histogram", "profile": "reg_move_logic"},
+
+    {"prefix": "simd_c_api.scalar_compute.scalar_convert", "profile": "scalar_convert"},
+    {"prefix": "simd_c_api.scalar_compute.scalar_bit", "profile": "scalar_bit"},
+
+    {"prefix": "simd_c_api.vector_compute.vector_sort", "profile": "ub_sort_transpose"},
+    {"prefix": "simd_c_api.vector_compute.vector_permute_sel", "profile": "ub_sort_transpose"},
+
+    {"prefix": "simd_c_api.cube_compute.mmad_compute_aux_config", "profile": "sys_config"},
+    {"prefix": "simd_c_api.cube_compute.mmad_compute", "profile": "cube_compute"},
+    {"prefix": "simd_c_api.cube_compute", "profile": "cube_compute"},
+
+    {"prefix": "simd_c_api.reg_compute.load", "profile": "vf_ub_mem"},
+    {"prefix": "simd_c_api.reg_compute.store", "profile": "vf_ub_mem"},
+    {"prefix": "simd_c_api.reg_compute.ub_gather", "profile": "vf_ub_mem"},
+    {"prefix": "simd_c_api.reg_compute.scatter", "profile": "vf_ub_mem"},
+    {"prefix": "simd_c_api.reg_compute.reg_addr_reg", "profile": "vf_ub_mem"},
+
+    {"prefix": "simd_c_api.vector_datamove", "profile": "vector_dma"},
+
+    {"prefix": "simd_c_api.scalar_compute.scalar_load", "profile": "scalar_mem_atomic"},
+    {"prefix": "simd_c_api.scalar_compute.scalar_store", "profile": "scalar_mem_atomic"},
+    {"prefix": "simd_c_api.atomic.scalar_atomic", "profile": "scalar_mem_atomic"},
+    {"prefix": "simd_c_api.cache_ctrl", "profile": "scalar_mem_atomic"},
+
+    {"prefix": "simd_c_api.cube_datamove.cube_load_aux_config", "profile": "sys_config"},
+    {"prefix": "simd_c_api.cube_datamove.cube_store_aux_config", "profile": "sys_config"},
+    {"prefix": "simd_c_api.cube_datamove", "profile": "cube_dma"},
+
+    {"prefix": "simd_c_api.sync", "profile": "core_sync"},
+    {"prefix": "simd_c_api.reg_compute.reg_sync", "profile": "vf_sync"},
+
+    {"prefix": "simd_c_api.utils", "profile": "sys_config"},
+    {"prefix": "simd_c_api.spr", "profile": "sys_config"},
+    {"prefix": "simd_c_api.experimental", "profile": "sys_config"},
+    {"prefix": "simd_c_api.atomic.datamove_atomic", "profile": "sys_config"},
+    {"prefix": "simd_c_api.vector_compute.vector_mask_config", "profile": "sys_config"}
+  ],
+  "forbidden_ambiguous_fields": [
+    "precision",
+    "subnormal",
+    "subnormal_in",
+    "subnormal_out",
+    "boundary_values",
+    "memory_alignment",
+    "param_constraints",
+    "software_workaround",
+    "exec_context",
+    "exec_pipeline",
+    "ulp_error",
+    "rounding_mode",
+    "precision_mode",
+    "addr_alignment",
+    "data_layout",
+    "sync_requirement",
+    "special_values",
+    "ftz_control",
+    "arch_scope",
+    "mask_behavior",
+    "common_pitfalls",
+    "related_apis",
+    "return_semantics",
+    "accuracy_ulp",
+    "subnormal_behavior",
+    "compensation_recipe",
+    "throughput_peak",
+    "oob_overlap",
+    "depend",
+    "context",
+    "prereq",
+    "mode_cfg",
+    "note",
+    "notes",
+    "warning",
+    "warnings",
+    "pre",
+    "post",
+    "remark",
+    "remarks",
+    "detail",
+    "details",
+    "info",
+    "misc",
+    "attention",
+    "todo",
+    "bug"
+  ]
+}
