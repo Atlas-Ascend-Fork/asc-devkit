@@ -19,36 +19,38 @@
 
 <style scoped>
 .home-learning-head {
-  width: min(1392px, calc(100% - 48px));
-  margin: 52px auto 0;
-  padding: 0 4px;
+  width: 100%;
+  margin: 36px 0 0;
+  padding: 0;
 }
 
 .home-learning-head__title {
   margin: 0;
   color: var(--vp-c-text-1);
-  font-size: 26px;
+  font-size: 22px;
   line-height: 1.3;
   font-weight: 750;
 }
 
 .home-learning-head__desc {
   max-width: 820px;
-  margin: 10px 0 0;
+  margin: 6px 0 0;
   color: var(--vp-c-text-2);
-  font-size: 14px;
-  line-height: 1.75;
+  font-size: 13.5px;
+  line-height: 1.6;
   font-weight: 500;
 }
 
 @media (max-width: 760px) {
   .home-learning-head {
-    width: min(100%, calc(100% - 32px));
+    width: 100%;
     margin-top: 36px;
   }
+}
 
-  .home-learning-head__title {
-    font-size: 22px;
+@media (max-height: 940px) {
+  .home-learning-head {
+    margin-top: 16px;
   }
 }
 </style>

@@ -19,10 +19,7 @@ import ApiDownload from './ApiDownload.vue'
 import EditOnGitcode from './EditOnGitcode.vue'
 import PageBreadcrumb from './PageBreadcrumb.vue'
 import DocumentBuildInfo from './DocumentBuildInfo.vue'
-import HomeApiGuide from './HomeApiGuide.vue'
-import HomeLearningHeader from './HomeLearningHeader.vue'
-import HomeAgent from './HomeAgent.vue'
-import HomeHeroVisual from './HomeHeroVisual.vue'
+import HomePage from './HomePage.vue'
 import { renderMermaidDiagrams } from './mermaid.mjs'
 
 let sidebarScrollRequest = 0
@@ -74,13 +71,8 @@ onBeforeUnmount(() => { sidebarScrollRequest += 1 })
     <template #nav-bar-content-after>
       <FilterToggle />
     </template>
-    <template #home-hero-image>
-      <HomeHeroVisual />
-    </template>
     <template #home-features-before>
-      <HomeAgent />
-      <HomeApiGuide />
-      <HomeLearningHeader />
+      <HomePage />
     </template>
     <template #aside-outline-before>
       <CustomOutline />

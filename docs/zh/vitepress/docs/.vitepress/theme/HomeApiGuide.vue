@@ -66,7 +66,7 @@ const systems = [
 </script>
 
 <template>
-  <section id="home-docs" class="home-api-guide" aria-label="Ascend C 编程体系引导">
+  <section class="home-api-guide" aria-label="Ascend C 编程体系引导">
     <header class="home-api-guide__header">
       <h2 class="home-api-guide__title">选择编程体系与接口</h2>
       <p class="home-api-guide__desc">
@@ -123,14 +123,13 @@ const systems = [
 
 <style scoped>
 .home-api-guide {
-  width: min(1392px, calc(100% - 48px));
-  margin: 32px auto 0;
-  scroll-margin-top: 88px;
+  width: 100%;
+  margin: 0;
 }
 
 .home-api-guide__header {
-  margin-bottom: 20px;
-  padding: 0 4px;
+  margin-bottom: 24px;
+  padding: 0;
 }
 
 .home-api-guide__eyebrow {
@@ -148,32 +147,32 @@ const systems = [
 .home-api-guide__title {
   margin: 0;
   color: var(--vp-c-text-1);
-  font-size: 26px;
+  font-size: 22px;
   line-height: 1.3;
   font-weight: 750;
 }
 
 .home-api-guide__desc {
   max-width: 820px;
-  margin: 10px 0 0;
+  margin: 6px 0 0;
   color: var(--vp-c-text-2);
-  font-size: 14px;
-  line-height: 1.75;
+  font-size: 13.5px;
+  line-height: 1.6;
   font-weight: 500;
 }
 
 .home-api-guide__systems {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
-  gap: 18px;
+  gap: 22px;
   align-items: stretch;
 }
 
 .api-system {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px;
+  gap: 16px;
+  padding: 18px 20px;
   border-radius: 14px;
 }
 
@@ -252,7 +251,7 @@ const systems = [
 .api-system__cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
   flex: 1;
 }
 
@@ -296,9 +295,9 @@ const systems = [
 .api-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
   min-width: 0;
-  padding: 16px 16px 14px;
+  padding: 18px 20px;
   border: 1px solid color-mix(in srgb, var(--series) 26%, var(--vp-c-divider));
   border-radius: 12px;
   background: linear-gradient(
@@ -348,7 +347,7 @@ const systems = [
   margin: 0;
   color: var(--vp-c-text-2);
   font-size: 13px;
-  line-height: 1.65;
+  line-height: 1.55;
   font-weight: 500;
 }
 
@@ -442,8 +441,8 @@ html.dark .api-card__tags span {
 
 @media (max-width: 760px) {
   .home-api-guide {
-    width: min(100%, calc(100% - 32px));
-    margin-top: 24px;
+    width: 100%;
+    margin-top: 0;
   }
 
   .home-api-guide__title {
@@ -452,6 +451,30 @@ html.dark .api-card__tags span {
 
   .api-system__cards {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-height: 940px) {
+  .home-api-guide__header {
+    margin-bottom: 12px;
+  }
+
+  .home-api-guide__systems {
+    gap: 14px;
+  }
+
+  .api-system {
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .api-system__cards {
+    gap: 12px;
+  }
+
+  .api-card {
+    gap: 8px;
+    padding: 14px;
   }
 }
 </style>

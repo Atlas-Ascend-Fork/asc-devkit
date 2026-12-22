@@ -12,7 +12,6 @@
 import { onMounted, onUnmounted, ref } from 'vue'
 
 const AGENT_FEATURES_ENABLED = false
-const MAIN_CMD = '阅读 https://asc.gitcode.com/README.md，接入 Ascend C 能力，帮我开发验证算子。'
 
 const modules = [
   {
@@ -60,10 +59,8 @@ const modules = [
 ]
 
 const modal = ref(null)
-const copied = ref(false)
 const toast = ref('')
 
-let copyTimer = null
 let toastTimer = null
 
 function showToast(message) {
@@ -95,17 +92,6 @@ function fallbackCopy(text) {
   document.body.removeChild(textarea)
 }
 
-function copyMainCommand() {
-  if (!AGENT_FEATURES_ENABLED) return
-  copyText(MAIN_CMD)
-  copied.value = true
-  showToast('已复制一键接入指令，可直接粘贴给 AI Agent')
-  clearTimeout(copyTimer)
-  copyTimer = setTimeout(() => {
-    copied.value = false
-  }, 1600)
-}
-
 function openModule(module) {
   if (!AGENT_FEATURES_ENABLED) return
   modal.value = module
@@ -130,36 +116,12 @@ function onKeydown(event) {
 onMounted(() => document.addEventListener('keydown', onKeydown))
 onUnmounted(() => {
   document.removeEventListener('keydown', onKeydown)
-  clearTimeout(copyTimer)
   clearTimeout(toastTimer)
 })
 </script>
 
 <template>
   <div class="home-agent">
-    <section id="home-prompt" class="home-agent-prompt" aria-label="一键接入 AI 指令">
-      <div class="home-agent-prompt__bar" :class="{ 'is-flash': copied }">
-        <div class="home-agent-prompt__left">
-          <span class="home-agent-prompt__icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="4 17 10 11 4 5" />
-              <line x1="12" y1="19" x2="20" y2="19" />
-            </svg>
-          </span>
-          <div class="home-agent-prompt__text">
-            阅读 <span class="home-agent-prompt__url">https://asc.gitcode.com/README.md</span>，接入 Ascend C 能力，帮我开发验证算子。
-          </div>
-        </div>
-        <button class="home-agent-copy" :class="{ 'is-copied': copied }" type="button" :disabled="!AGENT_FEATURES_ENABLED" @click="copyMainCommand">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2" />
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-          </svg>
-          <span>{{ copied ? '已复制' : '复制指令' }}</span>
-        </button>
-      </div>
-    </section>
-
     <section class="home-agent-modules" aria-label="原子化能力模块">
       <h2>原子化能力模块</h2>
       <p>将知识问答、原子 Skills、事实卡、知识库、算子样例和审计与工具拆分为 Agent 可调用的独立能力。</p>
@@ -231,10 +193,9 @@ onUnmounted(() => {
   --ha-brand-border: #bfdbfe;
   --ha-card-shadow: 0 4px 16px rgba(15, 23, 42, 0.045);
   --ha-card-hover-shadow: 0 10px 26px rgba(0, 110, 255, 0.11);
-  --ha-prompt-shadow: 0 10px 28px rgba(0, 110, 255, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
-  width: min(1180px, calc(100% - 48px));
-  margin: 16px auto 0;
-  padding: 0 32px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 html.dark .home-agent {
@@ -250,108 +211,10 @@ html.dark .home-agent {
   --ha-brand-border: rgba(56, 189, 248, 0.32);
   --ha-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
   --ha-card-hover-shadow: 0 10px 26px rgba(56, 189, 248, 0.18);
-  --ha-prompt-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-}
-
-.home-agent-prompt {
-  scroll-margin-top: 88px;
-}
-
-.home-agent-prompt__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 18px 14px 20px;
-  border: 1.5px solid var(--ha-brand-border);
-  border-radius: 14px;
-  background: var(--ha-surface);
-  box-shadow: var(--ha-prompt-shadow);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.home-agent-prompt__bar.is-flash {
-  border-color: var(--ha-brand);
-  box-shadow: 0 0 0 4px rgba(0, 110, 255, 0.14);
-}
-
-.home-agent-prompt__left {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-  flex: 1;
-}
-
-.home-agent-prompt__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--ha-brand-border);
-  border-radius: 9px;
-  background: var(--ha-brand-soft);
-  color: var(--ha-brand);
-}
-
-.home-agent-prompt__text {
-  color: var(--ha-text);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.home-agent-prompt__url {
-  display: inline-block;
-  margin: 0 2px;
-  padding: 2px 8px;
-  border: 1px solid var(--ha-brand-border);
-  border-radius: 6px;
-  background: var(--ha-brand-soft);
-  color: var(--ha-brand);
-  font-family: var(--vp-font-family-mono);
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.home-agent-copy {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border: 1.5px solid var(--ha-brand);
-  border-radius: 9px;
-  background: var(--ha-brand-soft);
-  color: var(--ha-brand);
-  font-size: 14.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease;
-}
-
-.home-agent-copy:hover,
-.home-agent-copy.is-copied {
-  background: var(--ha-brand);
-  color: #ffffff;
-}
-
-.home-agent-copy:disabled {
-  cursor: not-allowed;
-  opacity: 0.72;
-}
-
-.home-agent-copy:disabled:hover {
-  background: var(--ha-brand-soft);
-  color: var(--ha-brand);
 }
 
 .home-agent-modules {
-  margin-top: 44px;
+  margin-top: 0;
 }
 
 .home-agent-modules h2 {
@@ -380,8 +243,8 @@ html.dark .home-agent {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  min-height: 150px;
-  padding: 22px 12px 20px;
+  min-height: clamp(160px, 20vh, 205px);
+  padding: clamp(22px, 3vh, 32px) 12px clamp(20px, 2.6vh, 28px);
   border: 1px solid var(--ha-border);
   border-radius: 14px;
   background: var(--ha-surface);
@@ -555,23 +418,9 @@ html.dark .home-agent {
   .home-agent-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-
-  .home-agent-prompt__bar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .home-agent-copy {
-    justify-content: center;
-  }
 }
 
 @media (max-width: 700px) {
-  .home-agent {
-    width: calc(100% - 24px);
-    padding: 0;
-  }
-
   .home-agent-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
