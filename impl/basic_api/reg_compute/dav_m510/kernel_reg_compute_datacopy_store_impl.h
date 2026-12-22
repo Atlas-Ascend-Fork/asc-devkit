@@ -25,8 +25,34 @@
 
 #include "../../../../include/basic_api/kernel_operator_sys_var_intf.h"
 
+#if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
+#include "stub_fun.h"
+#endif
+
 namespace AscendC {
 namespace Reg {
+__simd_callee__ inline void StoreAlignSqueezeStatusImpl(__ubuf__ uint32_t* dstAddr, int32_t offset)
+{
+#if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
+    auto* byteAddr = reinterpret_cast<uint8_t*>(dstAddr) + offset;
+    *reinterpret_cast<uint32_t*>(byteAddr) = static_cast<uint32_t>(get_ar());
+#else
+    sprsts(SPR_AR, dstAddr, offset);
+#endif
+}
+
+template <PostLiteral postMode>
+__simd_callee__ inline void StoreAlignSqueezeStatusImpl(__ubuf__ uint32_t*& dstAddr, int32_t offset)
+{
+    static_assert(postMode == PostLiteral::POST_MODE_UPDATE, "only POST_MODE_UPDATE is supported");
+#if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
+    StoreAlignSqueezeStatusImpl(dstAddr, 0);
+    dstAddr = reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(dstAddr) + offset);
+#else
+    sprsts(SPR_AR, dstAddr, offset, POST_UPDATE);
+#endif
+}
+
 template <int InputNum, StoreDist dist>
 __simd_callee__ inline void CheckStoreDist()
 {

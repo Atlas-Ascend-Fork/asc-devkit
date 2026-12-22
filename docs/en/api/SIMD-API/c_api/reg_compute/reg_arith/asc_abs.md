@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "Computes the absolute value of each element in the source vector data register according to mask and writes the result to the destination operand or returns it through the function return value; the minimum negative value of a signed integer type remains unchanged."
+description: "Computes the absolute value of each selected vector element and writes the result to the destination operand or returns it. The result for the minimum signed integer depends on the INT saturation setting."
 tag:
   - roles: [compute]
   - operations: [absolute]
@@ -95,7 +95,7 @@ For details about vector data registers and mask registers, see [Register Type D
 - For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
 - The data types of `dst` and `src` must be consistent.
 - When the `mask` bit is 0, the corresponding element of the result is set to 0.
-- When `src` is the minimum negative value of a signed integer type, the result retains the original value.
+- When `src` is the minimum value of `int8_t`, `int16_t`, or `int32_t`, its mathematical absolute value exceeds the range of that type. With INT saturation enabled, the result is the maximum value of the type. With INT saturation disabled, truncation to the destination bit width yields the original minimum value. For configuration details, see [asc_set_saturation_flag](../../spr/asc_set_saturation_flag.md).
 
 ## Examples
 

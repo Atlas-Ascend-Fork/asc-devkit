@@ -161,8 +161,11 @@ Reg矢量计算接口在边界值输入下，有两类输出结果：
 | float | nan | nan | nan |
 | float | inf | -inf | -inf |
 | float | -inf | inf | inf |
+| int8_t | -128（MIN） | -128（MIN） | 127（MAX） |
+| int16_t | -32768（MIN） | -32768（MIN） | 32767（MAX） |
+| int32_t | -2147483648（MIN） | -2147483648（MIN） | 2147483647（MAX） |
 
-注：dst的元素取值（INF/NAN模式）列结果，与IEEE754理论结果一致。
+注：整数行适用于C API `asc_neg`，两种模式分别对应关闭和开启INT饱和。浮点数在INF/NAN模式下的结果与IEEE754理论结果一致。
 
 **表7** Abs特殊值/边界值输入的计算结果说明
 
@@ -184,8 +187,11 @@ Reg矢量计算接口在边界值输入下，有两类输出结果：
 | float | nan | nan | nan |
 | float | inf | inf | inf |
 | float | -inf | inf | inf |
+| int8_t | -128（MIN） | -128（MIN） | 127（MAX） |
+| int16_t | -32768（MIN） | -32768（MIN） | 32767（MAX） |
+| int32_t | -2147483648（MIN） | -2147483648（MIN） | 2147483647（MAX） |
 
-注：dst的元素取值（INF/NAN模式）列结果，与IEEE754理论结果一致。
+注：整数行适用于C API `asc_abs`，两种模式分别对应关闭和开启INT饱和。浮点数在INF/NAN模式下的结果与IEEE754理论结果一致。
 
 **表8** Sqrt特殊值/边界值输入的计算结果说明
 

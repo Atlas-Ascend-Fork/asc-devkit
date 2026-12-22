@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "按掩码对矢量数据寄存器逐元素取相反数，可通过目的寄存器或函数返回值输出，浮点按符号位翻转且保留 nan 与最小负整数语义。"
+description: "按掩码对矢量数据寄存器逐元素取相反数，可通过目的寄存器或函数返回值输出。浮点输入翻转符号位，最小有符号整数的结果取决于INT饱和设置。"
 tag:
   - roles: [compute]
   - operations: [negate]
@@ -117,7 +117,7 @@ __simd_callee__ inline void asc_neg(vector_half& dst,
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
 - `src`为矢量数据寄存器；无返回值原型中的`dst`为矢量数据寄存器。
 - `mask`比特位为0时，计算结果对应比特位写0。
-- 整数输入为有符号整数类型的最小负值时，结果保留原值不变。
+- 当`src`为`int8_t`、`int16_t`或`int32_t`的最小值时，其数学相反数超出对应类型的表示范围。开启INT饱和时，结果为该类型的最大值。关闭INT饱和时，结果按目标类型的位宽截断，得到原最小值。INT饱和设置请参见[asc_set_saturation_flag](../../spr/asc_set_saturation_flag.md)。
 - 浮点输入通过翻转符号位实现取反：正数变为对应负数，负数变为对应正数，+0.0变为-0.0，-0.0变为+0.0，+inf变为-inf，-inf变为+inf。
 - 浮点输入nan，取反结果为nan。
 

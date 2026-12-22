@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "Negates elements of a vector data register element-wise according to a mask; the result can be output through the destination register or the function return value, and floating-point values flip the sign bit while preserving nan and minimum negative integer semantics."
+description: "Negates each selected vector element and writes the result to the destination operand or returns it. Floating-point inputs have their sign bit flipped. The result for the minimum signed integer depends on the INT saturation setting."
 tag:
   - roles: [compute]
   - operations: [negate]
@@ -118,7 +118,7 @@ For details about vector data registers and mask registers, see [Register Type D
 - For the general constraints on Reg vector computation C APIs, see [General Constraints](../overview.md#general-constraints).
 - `src` is a vector data register; `dst` in the prototype without a return value is a vector data register.
 - When a bit of `mask` is 0, the corresponding bit of the computation result is written as 0.
-- When the integer input is the minimum negative value of a signed integer type, the result remains unchanged.
+- When `src` is the minimum value of `int8_t`, `int16_t`, or `int32_t`, its mathematical negation exceeds the range of that type. With INT saturation enabled, the result is the maximum value of the type. With INT saturation disabled, truncation to the destination bit width yields the original minimum value. For configuration details, see [asc_set_saturation_flag](../../spr/asc_set_saturation_flag.md).
 - Floating-point inputs are negated by flipping the sign bit: a positive number becomes the corresponding negative number, a negative number becomes the corresponding positive number, +0.0 becomes -0.0, -0.0 becomes +0.0, +inf becomes -inf, and -inf becomes +inf.
 - If the floating-point input is nan, the negation result is nan.
 

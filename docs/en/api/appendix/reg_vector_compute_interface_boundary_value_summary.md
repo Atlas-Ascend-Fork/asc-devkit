@@ -168,9 +168,11 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float | nan | nan | nan |
 | float | inf | -inf | -inf |
 | float | -inf | inf | inf |
+| int8_t | -128 (MIN) | -128 (MIN) | 127 (MAX) |
+| int16_t | -32768 (MIN) | -32768 (MIN) | 32767 (MAX) |
+| int32_t | -2147483648 (MIN) | -2147483648 (MIN) | 2147483647 (MAX) |
 
-
-Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
+Note: The integer rows apply to the `asc_neg` C API. For those rows, the two columns show the results with INT saturation disabled and enabled, respectively. The floating-point results in INF/NAN mode agree with IEEE 754.
 
 **Table 7** Description of calculation results for Abs special value/boundary value inputs
 
@@ -192,9 +194,11 @@ Note: The results in the Element Values of dst (INF/NAN Mode) column are consist
 | float | nan | nan | nan |
 | float | inf | inf | inf |
 | float | -inf | inf | inf |
+| int8_t | -128 (MIN) | -128 (MIN) | 127 (MAX) |
+| int16_t | -32768 (MIN) | -32768 (MIN) | 32767 (MAX) |
+| int32_t | -2147483648 (MIN) | -2147483648 (MIN) | 2147483647 (MAX) |
 
-
-Note: The results in the Element Values of dst (INF/NAN Mode) column are consistent with the IEEE 754 theoretical result.
+Note: The integer rows apply to the `asc_abs` C API. For those rows, the two columns show the results with INT saturation disabled and enabled, respectively. The floating-point results in INF/NAN mode agree with IEEE 754.
 
 **Table 8** Sqrt special value/boundary value input calculation result description
 

@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "按掩码对int8_t、int16_t、half、int32_t或float矢量逐元素取绝对值，结果写入引用参数或作为函数返回值。掩码未选中的元素置零，有符号整数的最小负值保持原值。"
+description: "按掩码对int8_t、int16_t、half、int32_t或float矢量逐元素取绝对值，结果写入引用参数或作为函数返回值。掩码未选中的元素置零，最小有符号整数的结果取决于INT饱和设置。"
 tag:
   - roles: [compute]
   - operations: [absolute]
@@ -124,7 +124,7 @@ __simd_callee__ inline void asc_abs(vector_half& dst,
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
 - `dst`与`src`的数据类型需要保持一致。
 - `mask`掩码位为0时，结果对应元素置0。
-- 当`src`为有符号整数类型的最小负值时，结果保留原值不变。
+- 当`src`为`int8_t`、`int16_t`或`int32_t`的最小值时，其数学绝对值超出对应类型的表示范围。开启INT饱和时，结果为该类型的最大值。关闭INT饱和时，结果按目标类型的位宽截断，得到原最小值。INT饱和设置请参见[asc_set_saturation_flag](../../spr/asc_set_saturation_flag.md)。
 
 ## 调用示例
 

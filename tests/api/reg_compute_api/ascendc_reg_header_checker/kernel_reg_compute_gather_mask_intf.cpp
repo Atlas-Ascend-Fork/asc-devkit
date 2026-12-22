@@ -44,7 +44,7 @@ extern "C" __global__ __aicore__ void gather_mask_test_2()
     auto res = AscendC::Reg::GetSpr<AscendC::SpecialPurposeReg::AR>();
 }
 
-#if __NPU_ARCH__ == 3510 && defined(__DAV_C310_VEC__)
+#if (__NPU_ARCH__ == 3510 && defined(__DAV_C310_VEC__)) || (__NPU_ARCH__ == 5102)
 extern "C" __simd_vf__ void squeeze_and_store_unalign_test(__ubuf__ uint8_t* dstAddr)
 {
     AscendC::Reg::RegTensor<uint8_t> dstReg, srcReg;

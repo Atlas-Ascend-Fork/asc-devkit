@@ -232,7 +232,7 @@ extern "C" __simd_vf__ void datacopy_test()
     AscendC::Reg::StoreUnalign(bAddr, mask, u1);
 }
 
-#if __NPU_ARCH__ == 3510 && defined(__DAV_C310_VEC__)
+#if (__NPU_ARCH__ == 3510 && defined(__DAV_C310_VEC__)) || (__NPU_ARCH__ == 5102)
 extern "C" __simd_vf__ void store_align_squeeze_status_test(__ubuf__ uint32_t* dstAddr, int32_t offset)
 {
     AscendC::Reg::StoreAlignSqueezeStatus(dstAddr);
