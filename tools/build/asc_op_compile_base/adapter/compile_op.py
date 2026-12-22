@@ -182,7 +182,10 @@ def _gen_kernel_func_declare_head_with_workspace(tiling_info: TilingInfo, super_
                 super_kernel_params.append("workspace")
         else:
             func_params.append("GM_ADDR workspace")
-            if CommonUtility.is_920r1() or CommonUtility.is_920r2():
+            # SK unpacks tiling into a local variable. The early-read attribute requires a kernel parameter.
+            if (CommonUtility.is_920r1() or CommonUtility.is_920r2()) and global_var_storage.get_variable(
+                "ascendc_enable_super_kernel"
+            ) is not True:
                 func_params.append("GM_ADDR __early_read_before_pre_task_done__ tiling")
             else:
                 func_params.append("GM_ADDR tiling")
@@ -1015,6 +1018,10 @@ def compile_sk_bind(compile_info: CompileInfo, compile_info_origin: CompileInfo,
         arch = "dav-c310-cube"
     elif CommonUtility.is_v220():
         arch = "dav-c220-cube"
+    elif CommonUtility.is_920r1():
+        arch = "dav-920r1-cube"
+    elif CommonUtility.is_920r2():
+        arch = "dav-920r2-cube"
     else:
         raise_tbe_python_err(TBE_DEFAULT_PYTHON_ERROR_CODE, "Unsupported architecture")
 

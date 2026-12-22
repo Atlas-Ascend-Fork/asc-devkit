@@ -28,6 +28,7 @@ from tbe.tvm.contrib.ccec import _build_aicore_compile_cmd, switching_compilatio
 from tbe.common.buildcfg import get_current_build_config
 from tbe.tvm.error_mgr import raise_tbe_python_err, TBE_DEFAULT_PYTHON_ERROR_CODE
 from tbe.common.utils.op_tiling import tiling_so_arch_path
+from tbe.common.context import get_context
 from .log_utils import LogUtil, AscendCLogLevel, CompileStage
 from .global_storage import global_var_storage
 from .ascendc_constants import (
@@ -486,6 +487,10 @@ class CommonUtility:
             res: True means current soc support super kernel
         """
         short_soc_version = global_var_storage.get_variable("ascendc_short_soc_version")
+        if short_soc_version in ["Ascend960DT", "Ascend960PR"]:
+            # On A6 only ACLGraph combines normal and SK kernels. GE relocatable builds stay on the normal path.
+            context = get_context()
+            return context is not None and context.get_addition("super_kernel_sub_combine") is True
         if short_soc_version in ["Ascend910B", "Ascend910_93", "Ascend950"]:
             return True
         return False

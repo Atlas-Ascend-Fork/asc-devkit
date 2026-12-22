@@ -127,6 +127,23 @@ class TestGeneratedKernelParamSections(unittest.TestCase):
         self.assertIn("void auto_gen_add_kernel(", source)
         self.assertNotIn("g_ascendc_param_metadata_", source)
 
+    def test_a6_dynamic_tiling_early_read_only_on_normal_kernel(self):
+        ctx = mock.Mock()
+        ctx.get_addition.return_value = True
+        for dt in (True, False):
+            with self.subTest(dt=dt), mock.patch.object(CommonUtility, "is_920r1", return_value=dt), mock.patch.object(
+                CommonUtility, "is_920r2", return_value=not dt
+            ), mock.patch.object(compile_op, "get_context", return_value=ctx):
+                for sk in (True, False):
+                    global_var_storage.set_variable("ascendc_enable_super_kernel", sk)
+                    DFXSectionGenerator().dfx_info_reset(self.op)
+                    source = compile_op._gen_kernel_func_declare_head(False, False, self.op, self.tiling)[0]
+                    if sk:
+                        self.assertIn("GM_ADDR tiling = (GM_ADDR)param[__asc_index++];", source)
+                        self.assertNotIn("__early_read_before_pre_task_done__", source)
+                    else:
+                        self.assertIn("GM_ADDR __early_read_before_pre_task_done__ tiling", source)
+
     def test_sk_generation_emits_no_ordinary_metadata(self):
         self.generate_source()
         self.info.super_kernel_info = {"sp_options": {}}

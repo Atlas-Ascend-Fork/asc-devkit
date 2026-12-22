@@ -38,10 +38,20 @@ class TestCompileUtility(unittest.TestCase):
 
     def test_is_support_super_kernel(self):
         get_soc = global_var_storage.get_variable("ascendc_short_soc_version")
-        global_var_storage.set_variable("ascendc_short_soc_version", "Ascend910_93")
-        res = CommonUtility.is_support_super_kernel()
-        self.assertEqual(res, True)
-        global_var_storage.set_variable("ascendc_short_soc_version", get_soc)
+        try:
+            for soc in ("Ascend910B", "Ascend910_93", "Ascend950"):
+                with self.subTest(soc=soc):
+                    global_var_storage.set_variable("ascendc_short_soc_version", soc)
+                    self.assertTrue(CommonUtility.is_support_super_kernel())
+            for soc in ("Ascend960DT", "Ascend960PR"):
+                global_var_storage.set_variable("ascendc_short_soc_version", soc)
+                for combine in (None, False, True):
+                    with self.subTest(soc=soc, combine=combine), OpContext() as ctx:
+                        if combine is not None:
+                            ctx.add_addition("super_kernel_sub_combine", combine)
+                        self.assertEqual(CommonUtility.is_support_super_kernel(), combine is True)
+        finally:
+            global_var_storage.set_variable("ascendc_short_soc_version", get_soc)
 
     def test_code_test_align_parser(self):
         tmp = CodeTextAlignParser("func-align")
