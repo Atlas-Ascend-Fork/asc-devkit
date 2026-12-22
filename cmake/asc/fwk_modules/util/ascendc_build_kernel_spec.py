@@ -9,12 +9,11 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
 
-"""Collect Kernel Spec resources and bind source installation paths for RUN delivery."""
+"""Collect Kernel Spec resources with compiler-provided source paths for RUN delivery."""
 
 import argparse
 from dataclasses import dataclass, field
 import fcntl
-import hashlib
 import json
 import logging
 import os
@@ -22,25 +21,46 @@ from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 import tempfile
-from kernel_spec_resources import BundleError, KernelSpecSourceMapper, _checked_path, _relative
 
 
-def task_directory(root, current_op_type, soc):
-    """Return the resource directory for one operator and chip in this build."""
-    if not root or not os.path.isabs(root):
-        raise ValueError("kernel-spec-dir must be an absolute path")
-    return Path(root) / soc.lower() / current_op_type
+def _default_export_jobs():
+    return max(1, len(os.sched_getaffinity(0)) * 7 // 10)
 
 
-def load_build_context(config_path):
-    """Load the package's single kernel build configuration."""
-    context = json.loads(Path(config_path).read_text(encoding="utf-8"))
-    if not isinstance(context, dict):
-        raise BundleError("build configuration must be a JSON object")
-    return context
+class BundleError(RuntimeError):
+    pass
 
 
-def _files(root, include_directories=False):
+def _checked_path(value):
+    path = Path(os.path.abspath(value))
+    if any(parent.is_symlink() for parent in (path, *path.parents)):
+        raise BundleError(f"symlink is not permitted: {path}")
+    return path
+
+
+def _relative(value):
+    if not isinstance(value, str) or not value or "\\" in value or any(c in value for c in "\n\r\0"):
+        raise BundleError(f"invalid relative path: {value!r}")
+    path = PurePosixPath(value)
+    if path.is_absolute() or ".." in path.parts or path == PurePosixPath("."):
+        raise BundleError(f"path must stay below its root: {value}")
+    return path
+
+
+def _bound_source(value, binding):
+    installed = _relative(value)
+    if len(installed.parts) == 1:
+        raise BundleError(f"source_file must include the package directory: {value}")
+    if not binding:
+        raise BundleError(f"missing producer source for {value}")
+    source = _checked_path(binding)
+    if source.name != installed.name:
+        raise BundleError(f"source_file does not match producer source: {value}: {source}")
+    if not source.is_file():
+        raise BundleError(f"source file is missing: {source}")
+
+
+def _files(root):
     root = _checked_path(root)
     if not root.is_dir():
         raise BundleError(f"directory is missing: {root}")
@@ -49,25 +69,18 @@ def _files(root, include_directories=False):
         raise error
 
     for directory, dirs, files in os.walk(root, onerror=walk_error):
-        if len(Path(directory).relative_to(root).parts) > 64:
+        if len(Path(os.path.relpath(directory, root)).parts) > 64:
             raise BundleError(f"directory nesting exceeds 64: {directory}")
         dirs.sort()
         for name in sorted(dirs + files):
-            path = _checked_path(Path(directory) / name)
-            if name in dirs and include_directories:
-                yield path
-            elif name in files:
+            path = Path(directory) / name
+            # Ancestors were checked at the root or when os.walk visited their parent.
+            if path.is_symlink():
+                raise BundleError(f"symlink is not permitted: {path}")
+            if name in files:
                 if not path.is_file():
                     raise BundleError(f"non-regular file: {path}")
                 yield path
-
-
-def _hash_file(path):
-    digest = hashlib.sha256()
-    with open(path, "rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _tool(value):
@@ -75,21 +88,6 @@ def _tool(value):
     if not found:
         raise BundleError(f"executable tool is missing: {value}")
     return Path(found).resolve()
-
-
-def _keep_temp(config):
-    if not config:
-        return False
-    path = _checked_path(config)
-    if not path.is_file():
-        raise BundleError(f"OPC config is missing: {path}")
-    for line in path.read_text(encoding="utf-8").splitlines():
-        for option in line.split("@")[2:]:
-            if option.startswith("--op_debug_config=") and "dump_cce" in option.split("=", 1)[1].replace(
-                ",", ";"
-            ).split(";"):
-                return True
-    return False
 
 
 def _atomic_write(output, write):
@@ -110,13 +108,20 @@ def _atomic_write(output, write):
             os.unlink(name)
 
 
+def _link_or_copy_resource(source, destination):
+    # Published resources are immutable; stage their contents without copying them again.
+    try:
+        os.link(source, destination)
+    except OSError:
+        shutil.copy2(source, destination)
+    return destination
+
+
 @dataclass
 class ResourceUnit:
     manifest_path: Path
     manifest_json: bytes
     resource_root: Path
-    installed_source: str
-    source_hash: str
 
 
 @dataclass
@@ -129,44 +134,41 @@ class KernelSpecBundleBuilder:
     exporter: str
     cxx: str
     make: str
-    source_map: list = field(default_factory=list)
-    source_file: list = field(default_factory=list)
-    opc_config: str = None
-    jobs: int = 8
+    keep_temp: bool = False
+    jobs: int = field(default_factory=_default_export_jobs)
     source_bindings: dict = field(default_factory=dict)
 
-    def _collect(self, mapper):
+    def _collect(self):
         units = []
-        source_hashes = {}
         bindings = self.source_bindings
         for directory in sorted(set(self.input_dir)):
-            manifests = [p for p in _files(directory) if p.name.endswith("_manifest.json")]
+            root = _checked_path(directory)
+            is_manifest = root.is_file()
+            manifests = [root] if is_manifest else [p for p in _files(root) if p.name.endswith("_manifest.json")]
             if not manifests:
                 logging.warning("Kernel Spec: no manifests in input directory, skipping: %s", directory)
                 continue
             for path in manifests:
                 manifest = json.loads(path.read_text(encoding="utf-8"))
                 resource_id = manifest.get("resource_id")
-                source, package_source = mapper.resolve(
-                    manifest.get("source_file"), bindings.get(str(_checked_path(directory)))
-                )
+                if is_manifest and resource_id != path.parent.name:
+                    raise BundleError(f"Kernel Spec resource ID does not match its directory: {path}")
+                _bound_source(manifest.get("source_file"), bindings.get(str(root)))
                 resource_root = _checked_path(path.parent / _relative(manifest.get("resource_path")))
-                manifest["source_file"] = package_source
                 encoded = json.dumps(manifest, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
-                if source not in source_hashes:
-                    source_hashes[source] = _hash_file(source)
-                unit = ResourceUnit(path, encoded, resource_root, package_source, source_hashes[source])
+                unit = ResourceUnit(path, encoded, resource_root)
                 # Forward every candidate so exporter owns duplicate-ID selection.
                 units.append((resource_id, unit))
         # Preserve valid-ID ordering and let exporter diagnose missing or malformed IDs.
         return sorted(units, key=lambda item: (item[0] if isinstance(item[0], str) else "", str(item[1].manifest_path)))
 
     @staticmethod
-    def write_install_entry(install_script, output=None):
-        if output is None:
-            command = 'file(REMOVE "$ENV{DESTDIR}${spec_destination}/libcust_compile_resource.so")\n'
+    def write_install_entry(install_script, output, exported=True):
+        path = str(output) if exported else Path(output).name
+        path = path.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$")
+        if not exported:
+            command = 'file(REMOVE "$ENV{DESTDIR}${spec_destination}/' + path + '")\n'
         else:
-            output_string = str(output).replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$")
             # CMake's timestamp comparison can skip changed resources generated within the same second.
             command = (
                 "unset(_spec_install_always)\n"
@@ -174,7 +176,7 @@ class KernelSpecBundleBuilder:
                 '  set(_spec_install_always "$ENV{CMAKE_INSTALL_ALWAYS}")\n'
                 "endif()\n"
                 "set(ENV{CMAKE_INSTALL_ALWAYS} 1)\n"
-                'file(INSTALL DESTINATION "${spec_destination}" TYPE FILE FILES "' + output_string + '")\n'
+                'file(INSTALL DESTINATION "${spec_destination}" TYPE FILE FILES "' + path + '")\n'
                 "unset(ENV{CMAKE_INSTALL_ALWAYS})\n"
                 "if(DEFINED _spec_install_always)\n"
                 '  set(ENV{CMAKE_INSTALL_ALWAYS} "${_spec_install_always}")\n'
@@ -201,43 +203,31 @@ class KernelSpecBundleBuilder:
         work.mkdir(parents=True, exist_ok=True)
         # Output ownership, rather than work-dir ownership, serializes separate callers.
         lock_root = output.parent
-        lock_root.mkdir(parents=True, exist_ok=True)
         with open(_checked_path(lock_root / ("." + output.name + ".lock")), "a+") as lock:
             fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
             exported = self._export(output, work)
             if install:
-                self.write_install_entry(install, output if exported else None)
+                self.write_install_entry(install, output, exported)
             return exported
-
-    @staticmethod
-    def _resource_fingerprint(units, tools):
-        fingerprint = hashlib.sha256()
-        for name, tool in sorted(tools.items()):
-            fingerprint.update((name + str(tool) + _hash_file(tool)).encode())
-        for resource_id, unit in units:
-            fingerprint.update(json.dumps([resource_id, unit.installed_source, unit.source_hash]).encode())
-            fingerprint.update(unit.manifest_json)
-            for path in _files(unit.resource_root, include_directories=True):
-                relative = str(path.relative_to(unit.resource_root))
-                if path.is_dir():
-                    fingerprint.update(json.dumps(["directory", relative]).encode())
-                else:
-                    fingerprint.update(json.dumps(["file", relative, _hash_file(path)]).encode())
-        return fingerprint.hexdigest()
 
     @staticmethod
     def _stage_resource_units(units, bundle_dir):
         collected = bundle_dir / "collected"
         for index, (_resource_id, unit) in enumerate(units):
+            # Validate the resource tree before staging it.
+            for _ in _files(unit.resource_root):
+                pass
             # Use private ordinal directories; resource IDs are data, never filesystem paths.
             destination = collected / f"{index:08d}"
             destination.mkdir(parents=True)
             resource_path = unit.resource_root.relative_to(unit.manifest_path.parent)
-            shutil.copytree(unit.resource_root, destination / resource_path, symlinks=True)
+            shutil.copytree(
+                unit.resource_root, destination / resource_path, symlinks=True, copy_function=_link_or_copy_resource
+            )
             (destination / "resource_manifest.json").write_bytes(unit.manifest_json)
         return collected
 
-    def _run_exporter(self, tools, bundle_dir, collected, output, keep):
+    def _run_exporter(self, tools, bundle_dir, collected, output):
         argv = [
             str(tools["exporter"]),
             "--input-dir",
@@ -251,7 +241,7 @@ class KernelSpecBundleBuilder:
             "--jobs",
             str(self.jobs),
         ]
-        if keep:
+        if self.keep_temp:
             argv.append("--save-temp-files")
         env = dict(os.environ, TMPDIR=str(bundle_dir))
         with open(bundle_dir / "build.log", "wb") as log:
@@ -263,84 +253,96 @@ class KernelSpecBundleBuilder:
             raise BundleError(f"exporter failed ({result.returncode}): {detail}")
 
     def _export(self, output, work):
-        mapper = KernelSpecSourceMapper(self.source_map, self.source_file)
-        units = self._collect(mapper)
+        units = self._collect()
         if not units:
+            logging.info("Kernel Spec: no resources to export for %s", output)
             output.unlink(missing_ok=True)
-            output.with_suffix(output.suffix + ".cache.json").unlink(missing_ok=True)
             return False
         tools = {name: _tool(getattr(self, name)) for name in ("exporter", "cxx", "make")}
-        keep = _keep_temp(self.opc_config)
         if self.jobs < 1:
             raise BundleError("jobs must be positive")
-        signature = self._resource_fingerprint(units, tools)
-        cache = _checked_path(output.with_suffix(output.suffix + ".cache.json"))
-        if not keep and cache.is_file() and output.is_file():
-            try:
-                saved = json.loads(cache.read_text(encoding="utf-8"))
-            except json.JSONDecodeError:
-                saved = None
-            if saved == {"input": signature, "output": _hash_file(output)}:
-                return True
         bundle_dir = Path(tempfile.mkdtemp(prefix=".bundle-", dir=work))
         try:
+            logging.info(
+                "Kernel Spec: building %s from %d manifests (requested jobs=%d)", output, len(units), self.jobs
+            )
             collected = self._stage_resource_units(units, bundle_dir)
-            self._run_exporter(tools, bundle_dir, collected, output, keep)
+            self._run_exporter(tools, bundle_dir, collected, output)
             # asc_compile_exporter owns atomic publication and cross-filesystem handling.
             if not output.is_file():
                 raise BundleError(f"exporter succeeded without publishing output: {output}")
-            contents = json.dumps({"input": signature, "output": _hash_file(output)}).encode()
-            _atomic_write(cache, lambda stream: stream.write(contents))
             return True
         finally:
-            if keep:
+            if self.keep_temp:
                 print(f"Kernel Spec diagnostics retained: {bundle_dir}")
             else:
                 shutil.rmtree(bundle_dir)
 
 
-def bundle_resources(build_config, work_dir, exporter, cxx, make):
-    context = load_build_context(build_config)
-    work = _checked_path(work_dir)
-    install_script = work / "install.cmake"
-    install_script.unlink(missing_ok=True)
-    directory = work / "input"
-    output = work / "op_spec/libcust_compile_resource.so"
+def _producer_resources(context, directory):
+    if not directory.is_dir():
+        raise BundleError(f"Kernel Spec input directory is missing: {directory}")
     inputs = []
     source_bindings = {}
-    source_root = Path(context["source_root"]).resolve()
-    copied_root = Path(context["copied_source_root"])
-    for op_type, soc in context["tasks"]:
-        task_root = task_directory(str(directory), op_type, soc)
-        receipt = task_root / ".producer-result.json"
-        if not receipt.is_file():
-            raise BundleError(f"Kernel Spec producer result is missing: {op_type}/{soc}")
+    source_root = _checked_path(context.source_root)
+    copied_root = _checked_path(context.copied_source_root)
+    receipts = []
+    for root, directories, files in os.walk(directory):
+        if ".producer-result.json" in files:
+            receipts.append(Path(root) / ".producer-result.json")
+            directories.clear()
+    receipts.sort()
+    failed_groups = set()
+    records = []
+    for receipt in receipts:
         result = json.loads(receipt.read_text(encoding="utf-8"))
         status = result.get("status")
-        if status == "filtered" or (status == "failed" and context.get("allow_failed") is True):
-            logging.warning("Kernel Spec producer %s, skipping %s/%s: %s", status, op_type, soc, result["reason"])
+        group = receipt.relative_to(directory).parts[:2]
+        if status == "failed" and context.allow_failed:
+            failed_groups.add(group)
+        records.append((receipt, result, group))
+    for receipt, result, group in records:
+        if group in failed_groups:
+            logging.warning("Kernel Spec: skipping failed producer group %s", "/".join(group))
             continue
-        if status != "completed":
-            raise BundleError(f"Kernel Spec producer {op_type}/{soc}: {status}: {result.get('reason', '')}")
-        if not any(task_root.rglob("*_manifest.json")):
-            raise BundleError(f"Kernel Spec producer completed without manifests: {op_type}/{soc}")
-        source = Path(result["source"])
-        relative = source.relative_to(source_root)
-        # The source map describes the existing source installation, not a guessed new layout.
-        if not (copied_root / relative).is_file():
-            raise ValueError("Kernel Spec source is missing from the install input: " + str(source))
-        input_root = str(_checked_path(task_root))
-        source_bindings[input_root] = str(source)
-        inputs.append(input_root)
+        status = result.get("status")
+        if status not in {"completed", "filtered"}:
+            raise BundleError(f"Kernel Spec producer {receipt.parent}: {status}: {result.get('reason', '')}")
+        resources = result.get("resources")
+        if not isinstance(resources, list) or (status == "completed" and not resources):
+            raise BundleError(f"Kernel Spec producer has no resource records: {receipt}")
+        if status == "filtered" and not result.get("reason"):
+            raise BundleError(f"Kernel Spec filtered producer has no reason: {receipt}")
+        for resource in resources:
+            resource_directory = _checked_path(receipt.parent / _relative(resource["directory"]))
+            manifests = sorted(resource_directory.glob("*_manifest.json"))
+            if not manifests:
+                raise BundleError(f"Kernel Spec resource is missing: {resource_directory}")
+            source = _checked_path(resource["source"])
+            relative = source.relative_to(source_root)
+            if not (copied_root / relative).is_file():
+                raise BundleError(f"Kernel Spec source is missing from the install input: {source}")
+            for manifest in manifests:
+                inputs.append(str(manifest))
+                source_bindings[str(manifest)] = str(source)
+    return inputs, source_bindings
+
+
+def bundle_resources(request):
+    work = _checked_path(request.work_dir)
+    install_script = work / "install.cmake"
+    install_script.unlink(missing_ok=True)
+    output = request.output or work / "op_jit/libcust_opjit.so"
+    inputs, source_bindings = _producer_resources(request, work / "input")
     KernelSpecBundleBuilder(
         input_dir=inputs,
-        source_map=context.get("source_maps") or [(context["source_root"], context["source_destination"])],
         output=str(output),
         work_dir=str(work / "work"),
-        exporter=exporter,
-        cxx=cxx,
-        make=make,
-        opc_config=context.get("opc_config"),
+        exporter=request.exporter,
+        cxx=request.cxx,
+        make=request.make,
+        keep_temp=request.keep_temp,
+        jobs=request.jobs,
         source_bindings=source_bindings,
     ).build(install_script)
 
@@ -348,13 +350,21 @@ def bundle_resources(build_config, work_dir, exporter, cxx, make):
 def main():
     """Build the resources produced by the package's kernel targets."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--build-config", required=True)
+    parser.add_argument("--source-root", required=True)
+    parser.add_argument("--copied-source-root", required=True)
+    parser.add_argument("--keep-temp", action="store_true")
+    parser.add_argument("--allow-failed", action="store_true")
     parser.add_argument("--work-dir", required=True)
+    parser.add_argument("--output", help="Output shared library path (default: <work-dir>/op_jit/libcust_opjit.so)")
+    parser.add_argument(
+        "--jobs", type=int, default=_default_export_jobs(), help="Parallel exporter build jobs (default: %(default)s)"
+    )
     for name in ("exporter", "cxx", "make"):
         parser.add_argument("--" + name, required=True)
     request = parser.parse_args()
+    logging.basicConfig(level=logging.INFO)
     try:
-        bundle_resources(request.build_config, request.work_dir, request.exporter, request.cxx, request.make)
+        bundle_resources(request)
     except (BundleError, OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         parser.exit(1, f"Kernel Spec build failed: {error}\n")
 

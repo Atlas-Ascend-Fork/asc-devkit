@@ -97,7 +97,8 @@ def generate_resource_id_object(object_path, output_path, compile_command, cce_a
             os.unlink(output_path)
         CommonUtility.run_cmd_inner(
             list(compile_command)
-            + ["-c", "-O3", "-xcce", source_path]
+            # Metadata-only resource-id objects must not declare the kernel workgroup-local g_tilingKey.
+            + ["-c", "-O3", "-DTILING_KEY_VAR=0", "-xcce", source_path]
             + _asc_include_options()
             + ["--cce-aicore-arch=" + cce_arch, "--cce-aicore-only", "-std=c++17", "-o", output_path],
             CompileStage.SPECIALIZATION,

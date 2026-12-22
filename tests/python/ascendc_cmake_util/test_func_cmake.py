@@ -42,12 +42,17 @@ set_property(GLOBAL PROPERTY _ASC_PKG_demo_TYPE RUN)
 set_property(GLOBAL PROPERTY _ASC_PKG_demo_KERNEL_SPEC_MODE {kernel_spec_mode})
 set_property(GLOBAL PROPERTY _ASC_PKG_demo_KERNEL_SPEC_BUILD_DIR "${{CMAKE_BINARY_DIR}}/kernel_spec")
 set_property(GLOBAL PROPERTY _ASC_PKG_demo_CODE_GEN_DIRS "${{CMAKE_BINARY_DIR}}/autogen")
+set_property(GLOBAL PROPERTY ASCENDC_AUTO_GEN_PATH "${{CMAKE_BINARY_DIR}}/autogen")
+set(CUSTOM_COMPILE_OPTIONS "custom_compile_options.ini")
+file(MAKE_DIRECTORY "${{CMAKE_BINARY_DIR}}/autogen")
+npu_op_kernel_options(kernel_b ALL OPTIONS --save-temp-files)
 set_property(GLOBAL PROPERTY _ASC_PKG_demo_VENDOR_NAME demo)
 foreach(flag IN ITEMS ENABLE_CPACK ENABLE_SOURCE_PACKAGE ENABLE_BINARY_PACKAGE)
   set_property(GLOBAL PROPERTY _ASC_PKG_demo_${{flag}} ON)
 endforeach()
 set_property(GLOBAL PROPERTY ASCENDC_KERNEL_TARGET kernel_a kernel_b)
 foreach(kernel IN ITEMS kernel_a kernel_b)
+  set_property(GLOBAL PROPERTY _ASC_TGT_KERNEL_${{kernel}}_SRC_BASE "${{CMAKE_SOURCE_DIR}}")
   set_property(GLOBAL PROPERTY _ASC_TGT_KERNEL_${{kernel}}_BINARY_DIR "${{CMAKE_BINARY_DIR}}/${{kernel}}")
   add_custom_target(${{kernel}}_copy_kernel_srcs)
 endforeach()
@@ -67,8 +72,9 @@ endforeach()
         assert "CMake Warning" in error
         assert "Received 'kernel_a' and 'kernel_b'; using 'kernel_b'" in error
     if kernel_spec_mode == "Normal":
-        context = json.loads((tmp_path / "build/kernel_spec/kernel_spec_build_config.json").read_text())
-        assert Path(context["copied_source_root"]) == tmp_path / "build/kernel_b/binary/dynamic"
+        recipe = (tmp_path / "build/CMakeFiles/demo_kernel_spec.dir/build.make").read_text()
+        assert "--keep-temp" in recipe
+        assert f"--copied-source-root {tmp_path}/build/kernel_b/binary/dynamic" in recipe
     else:
         install = (tmp_path / "build/cmake_install.cmake").read_text()
         assert "/kernel_b/binary/dynamic/" in install
@@ -278,7 +284,7 @@ def test_kernel_spec_parameters_reach_compile_command_directly(tmp_path, cross_c
     (tmp_path / "stub.cpp").write_text("int stub() { return 0; }\n")
     (tmp_path / "CMakeLists.txt").write_text(
         f'''cmake_minimum_required(VERSION 3.16)
-project(direct_spec_options CXX)
+project(direct_spec_options NONE)
 set(CMAKE_CXX_COMPILER_LAUNCHER "{launcher if use_ccache else ""}")
 include("{FWK_MODULES_DIR / "func.cmake"}")
 set(ASCENDC_CMAKE_SCRIPTS_PATH "{scripts}")
@@ -291,8 +297,11 @@ set_property(GLOBAL PROPERTY _ASC_PKG_demo_KERNEL_SPEC_MODE SK)
 set_property(GLOBAL PROPERTY _ASC_PKG_demo_KERNEL_SPEC_BUILD_DIR "{root}")
 set_property(GLOBAL PROPERTY _ASC_PKG_demo_CODE_GEN_DIRS "${{CMAKE_BINARY_DIR}}/autogen")
 set_property(GLOBAL PROPERTY _ASC_PKG_demo_ENABLE_BINARY_PACKAGE ON)
-add_library(demo_ascendc_tiling SHARED stub.cpp)
+add_library(demo_ascendc_tiling SHARED IMPORTED)
+set_property(TARGET demo_ascendc_tiling PROPERTY IMPORTED_LOCATION "${{CMAKE_BINARY_DIR}}/unused.so")
 add_custom_target(kernel_ops_info_gen_ascend910b)
+set_property(GLOBAL PROPERTY _ASC_PKG_demo_VENDOR_NAME acme)
+_ascendc_kernel_spec_layout(demo "packages/vendors/acme/my kernels")
 simple_kernel_compile(OP_TYPE AddCustom SRC "${{CMAKE_CURRENT_SOURCE_DIR}}/add.cpp"
     COMPUTE_UNIT ascend910b TARGET_NAME kernel PACKAGE_NAME demo TILING_LIB tiling)
 '''
@@ -310,6 +319,7 @@ simple_kernel_compile(OP_TYPE AddCustom SRC "${{CMAKE_CURRENT_SOURCE_DIR}}/add.c
     arguments = recorded["args"]
     assert "--kernel-spec-mode=SK" in arguments
     assert f"--kernel-spec-dir={root}/input" in arguments
+    assert "--kernel-spec-source-destination=my kernels" in arguments
 
 
 @pytest.mark.parametrize(

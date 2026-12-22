@@ -1465,3 +1465,146 @@ class Op:
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNativeKernelSpecInvocation(unittest.TestCase):
+    def make_compiler(self, directory, mode):
+        args = {
+            OpcOptions.KERNEL_SPEC: mode,
+            OpcOptions.KERNEL_SPEC_DIR: str(directory),
+            OpcOptions.OP_COMPILE_MODE: OpcCompileMode.SINGLE_OP_DICT_MODE,
+            OpcOptions.SOC_VERSION: "Ascend910B1",
+        }
+        return OpCompilation(args), args
+
+    def test_native_result_preserves_original_return_and_inner_resource_identities(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            compiler, args = self.make_compiler(temporary, "SK")
+
+            def compile_inner():
+                with op_context.OpContext("dynamic") as context:
+                    SingleOpCompile({}, {}, args).set_kernel_spec_for_context(context)
+                    result = context.get_addition("kernel_spec_result")
+                    self.assertIs(result, args["_kernel_spec_result"])
+                    for identity in ("a" * 64, "b" * 64):
+                        result["resources"].append(
+                            {"directory": "same_kernel/" + identity, "source": "/actual/source.cpp"}
+                        )
+                return True
+
+            with patch.object(compiler, "single_op_dict_compile", side_effect=compile_inner):
+                self.assertIs(compiler.op_compilation(), True)
+            result = json.loads(Path(temporary, ".producer-result.json").read_text())
+            self.assertEqual(result["status"], "completed")
+            self.assertEqual(len(result["resources"]), 2)
+            self.assertEqual(set(result), {"status", "resources", "reason"})
+            self.assertNotIn("_kernel_spec_result", args)
+
+    def test_native_result_distinguishes_failure_and_missing_publication(self):
+        for outcome in ("failure", "missing"):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as temporary:
+                compiler, args = self.make_compiler(temporary, "Normal")
+
+                def compile_inner():
+                    result = args["_kernel_spec_result"]
+                    return outcome != "failure"
+
+                with patch.object(compiler, "single_op_dict_compile", side_effect=compile_inner):
+                    self.assertEqual(compiler.op_compilation(), outcome != "failure")
+                result = json.loads(Path(temporary, ".producer-result.json").read_text())
+                self.assertEqual(result["status"], "failed")
+                self.assertTrue(result["reason"])
+
+    def test_actual_tiling_filter_keeps_system_exit_and_native_reason(self):
+        from types import SimpleNamespace
+        import importlib
+
+        module = importlib.import_module("asc_op_compile_base.asc_op_compiler.compile_op")
+        with tempfile.TemporaryDirectory() as temporary:
+            compiler, args = self.make_compiler(temporary, "SK")
+            tiling = SimpleNamespace(save_file=lambda _path: None, static_shape_flag=False)
+            info = SimpleNamespace(kernel_name="filtered_kernel", op_type="Add", inputs=[], outputs=[])
+            inferred = SimpleNamespace(tiling_key_list=[1], tiling_key_group_map={})
+
+            def compile_inner():
+                with op_context.OpContext("dynamic") as context:
+                    SingleOpCompile({}, {}, args).set_kernel_spec_for_context(context)
+                    context.add_addition("tiling_key", [999])
+                    module.compile_op_common_part(
+                        "source.cpp", "add", info, SimpleNamespace(compile_options=[]), inferred, {}
+                    )
+
+            with patch.object(compiler, "single_op_dict_compile", side_effect=compile_inner):
+                with patch.object(module, "get_tiling_info_by_tiling", return_value=tiling), patch.object(
+                    module.CommonUtility, "get_kernel_meta_dir", return_value=temporary
+                ), patch.object(module.CommonUtility, "get_distinct_filename_tag", return_value=""):
+                    with self.assertRaises(SystemExit) as error:
+                        compiler.op_compilation()
+            self.assertEqual(error.exception.code, 1)
+            record = json.loads(Path(temporary, ".producer-result.json").read_text())
+            self.assertEqual(record["status"], "filtered")
+            self.assertIn("None of the given tiling keys", record["reason"])
+
+    def test_adapter_selects_same_actual_invocation_context(self):
+        import importlib.util
+        from tbe.common.context import op_context as legacy_context
+
+        source = Path(TOP_PATH, "tools/build/asc_op_compile_base/adapter/static_compile_resource_generator.py")
+        spec = importlib.util.spec_from_file_location(
+            "asc_op_compile_base.asc_op_compiler._native_adapter_test", source
+        )
+        adapter = importlib.util.module_from_spec(spec)
+        import tbe.tvm
+        from asc_op_compile_base.common import error_mgr
+
+        with patch.object(tbe.tvm, "error_mgr", error_mgr, create=True), patch.dict(sys.modules, {spec.name: adapter}):
+            spec.loader.exec_module(adapter)
+        result = {"status": "failed", "resources": [], "reason": "started"}
+        args = {OpcOptions.KERNEL_SPEC: "SK", OpcOptions.KERNEL_SPEC_DIR: "/unused", "_kernel_spec_result": result}
+        with legacy_context.OpContext("dynamic") as legacy, op_context.OpContext("dynamic") as modern:
+            SingleOpCompile({}, {}, args).set_kernel_spec_for_context(modern)
+            self.assertIs(adapter.KernelSpecCompilation._context(), modern)
+            self.assertIs(adapter.KernelSpecCompilation._context().get_addition("kernel_spec_result"), result)
+            legacy.add_addition("kernel_spec_result", result)
+            self.assertIs(adapter.KernelSpecCompilation._context(), legacy)
+
+    def test_actual_static_shape_and_empty_input_are_intentionally_filtered(self):
+        from types import SimpleNamespace
+        from asc_op_compile_base.asc_op_compiler.static_compile_resource_generator import KernelSpecCompilation
+
+        for kind in ("static", "empty"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as temporary:
+                compiler, args = self.make_compiler(temporary, "Normal")
+
+                def compile_inner():
+                    if kind == "static":
+                        with op_context.OpContext("static") as context:
+                            SingleOpCompile({}, {}, args).set_kernel_spec_for_context(context)
+                            compilation = KernelSpecCompilation(
+                                SimpleNamespace(), SimpleNamespace(), SimpleNamespace(static_shape_flag=True)
+                            )
+                            self.assertFalse(compilation.enabled)
+                            self.assertIs(compilation._result, args["_kernel_spec_result"])
+                        return True
+                    with patch(
+                        "asc_opc_tool.op_compilation.get_enable_vector_core_from_opstore", return_value=False
+                    ), patch.object(compiler, "set_current_compile_soc_info_before_compile"), patch.object(
+                        compiler, "set_optional_and_dynamic_mode"
+                    ):
+                        return compiler.single_op_compilation({CompileParam.OP_TYPE: "Add", CompileParam.OP_LIST: []})
+
+                with patch.object(compiler, "single_op_dict_compile", side_effect=compile_inner):
+                    self.assertIs(compiler.op_compilation(), True)
+                record = json.loads(Path(temporary, ".producer-result.json").read_text())
+                self.assertEqual(record["status"], "filtered")
+                self.assertTrue(record["reason"])
+                self.assertEqual(record["resources"], [])
+
+    def test_none_does_not_create_native_state_or_directory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary, "not-created")
+            compiler, args = self.make_compiler(str(directory), "None")
+            with patch.object(compiler, "single_op_dict_compile", return_value=False):
+                self.assertIs(compiler.op_compilation(), False)
+            self.assertNotIn("_kernel_spec_result", args)
+            self.assertFalse(directory.exists())

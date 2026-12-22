@@ -39,11 +39,11 @@ using namespace mockcpp;
 constexpr uint64_t TEST_MAX_PATH_SIZE = 4096U;
 constexpr uint64_t TEST_MAX_RESOURCE_FILE_SIZE = 256U * 1024U * 1024U;
 constexpr uint64_t TEST_MAX_MANIFEST_RESOURCE_SIZE = 512U * 1024U * 1024U;
-constexpr uint64_t TEST_MAX_REGISTRY_RESOURCE_SIZE = 1024U * 1024U * 1024U;
-constexpr uint64_t TEST_MAX_MANIFEST_COUNT = 4096U;
+constexpr uint64_t TEST_MAX_REGISTRY_RESOURCE_SIZE = 2ULL * 1024U * 1024U * 1024U;
+constexpr uint64_t TEST_MAX_MANIFEST_COUNT = 8192U;
 constexpr uint64_t TEST_MAX_EXTENSION_COUNT = 4096U;
 constexpr uint64_t TEST_MAX_FILE_COUNT = 65536U;
-constexpr uint64_t TEST_MAX_REGISTRY_FILE_COUNT = 131072U;
+constexpr uint64_t TEST_MAX_REGISTRY_FILE_COUNT = 524288U;
 
 static_assert(
     std::is_same<std::underlying_type_t<ResourceStatus>, uint32_t>::value, "ResourceStatus must have a stable width");
@@ -294,35 +294,41 @@ TEST_F(ResourceRegistryTest, AutomaticSearchRootsParsesCustomVendorAndBuiltInPat
     EXPECT_EQ(
         roots.custom,
         (std::vector<std::string>{
-            "/custom/one/op_spec", "/custom/two/op_spec", (canonicalOpp / "vendors/vendor_a/op_spec").string(),
+            "/custom/one/op_impl/ai_core/tbe/op_jit", "/custom/one/op_spec", "/custom/two/op_impl/ai_core/tbe/op_jit",
+            "/custom/two/op_spec", (canonicalOpp / "vendors/vendor_a/op_impl/ai_core/tbe/op_jit").string(),
+            (canonicalOpp / "vendors/vendor_a/op_spec").string(),
+            (canonicalOpp / "vendors/vendor_b/op_impl/ai_core/tbe/op_jit").string(),
             (canonicalOpp / "vendors/vendor_b/op_spec").string()}));
-    EXPECT_EQ(roots.builtIn, (std::vector<std::string>{(canonicalOpp / "built-in/op_spec").string()}));
+    EXPECT_EQ(
+        roots.builtIn, (std::vector<std::string>{(canonicalOpp / "built-in/op_impl/ai_core/tbe/op_jit").string()}));
 
     SetEnvironment("ASCEND_OPP_PATH", Path("missing-opp").string());
     const AutomaticRoots missingOpp = ResourceRegistry::AutomaticSearchRoots();
-    EXPECT_EQ(missingOpp.custom.size(), 2U);
+    EXPECT_EQ(missingOpp.custom.size(), 4U);
     EXPECT_TRUE(missingOpp.builtIn.empty());
 
     const fs::path oppWithoutVendorConfig = Path("opp-without-vendor-config");
     MakeDirectory(oppWithoutVendorConfig);
     SetEnvironment("ASCEND_OPP_PATH", oppWithoutVendorConfig.string());
     const AutomaticRoots missingVendorConfig = ResourceRegistry::AutomaticSearchRoots();
-    EXPECT_EQ(missingVendorConfig.custom.size(), 2U);
+    EXPECT_EQ(missingVendorConfig.custom.size(), 4U);
     ASSERT_EQ(missingVendorConfig.builtIn.size(), 1U);
-    EXPECT_EQ(missingVendorConfig.builtIn[0], (fs::canonical(oppWithoutVendorConfig) / "built-in/op_spec").string());
+    EXPECT_EQ(
+        missingVendorConfig.builtIn[0],
+        (fs::canonical(oppWithoutVendorConfig) / "built-in/op_impl/ai_core/tbe/op_jit").string());
 
     UnsetEnvironment("ASCEND_OPP_PATH");
     const AutomaticRoots noOpp = ResourceRegistry::AutomaticSearchRoots();
-    EXPECT_EQ(noOpp.custom.size(), 2U);
+    EXPECT_EQ(noOpp.custom.size(), 4U);
     EXPECT_TRUE(noOpp.builtIn.empty());
 }
 
 TEST_F(ResourceRegistryTest, LibraryHelpersFilterFilesDirectoriesAndSymlinks)
 {
-    const fs::path valid = Path("libs/op_spec/libcust_compile_resource.so");
-    const fs::path wrong = Path("libs/op_spec/libx_compile_database.so");
-    const fs::path directory = Path("dir/op_spec/libcust_compile_resource.so");
-    const fs::path symlink = Path("link/op_spec/libcust_compile_resource.so");
+    const fs::path valid = Path("libs/op_impl/ai_core/tbe/op_jit/libcust_opjit.so");
+    const fs::path wrong = Path("libs/op_impl/ai_core/tbe/op_jit/libx_compile_database.so");
+    const fs::path directory = Path("dir/op_impl/ai_core/tbe/op_jit/libcust_opjit.so");
+    const fs::path symlink = Path("link/op_impl/ai_core/tbe/op_jit/libcust_opjit.so");
     MakeDirectory(symlink.parent_path());
     WriteFile(valid);
     WriteFile(wrong);
@@ -341,11 +347,25 @@ TEST_F(ResourceRegistryTest, LibraryHelpersFilterFilesDirectoriesAndSymlinks)
     EXPECT_EQ(*found.begin(), fs::canonical(valid).string());
 }
 
+TEST_F(ResourceRegistryTest, OpJitLibraryNamesAcceptRepositorySuffixes)
+{
+    const fs::path root = Path("opp/built-in/op_impl/ai_core/tbe/op_jit/lib/linux/aarch64");
+    for (const char* name : {"libopjit_nn.so", "libopjit_math.so", "libopjit_transformer.so"}) {
+        EXPECT_TRUE(ResourceRegistry::IsLibraryName((root / name).string()));
+    }
+    for (const char* name : {"libopjit_.so", "libopjit_nn.so.cache.json", "libcust_compile_resource.so"}) {
+        EXPECT_FALSE(ResourceRegistry::IsLibraryName((root / name).string()));
+    }
+    EXPECT_TRUE(ResourceRegistry::IsLibraryName(Path("opp/vendors/demo/op_spec/libcust_compile_resource.so").string()));
+    EXPECT_FALSE(ResourceRegistry::IsLibraryName(Path("opp/vendors/demo/op_spec/libcust_opjit.so").string()));
+    EXPECT_FALSE(ResourceRegistry::IsLibraryName(Path("opp/vendors/demo/other/libcust_compile_resource.so").string()));
+}
+
 TEST_F(ResourceRegistryTest, CollectAndDiscoverLibrariesHandleExplicitAndAutomaticPaths)
 {
-    const fs::path explicitRoot = Path("built-in/op_spec");
-    const fs::path top = explicitRoot / "libcust_compile_resource.so";
-    const fs::path nested = explicitRoot / "ops_nested/libcust_compile_resource.so";
+    const fs::path explicitRoot = Path("built-in/op_impl/ai_core/tbe/op_jit");
+    const fs::path top = explicitRoot / "libcust_opjit.so";
+    const fs::path nested = explicitRoot / "ops_nested/libcust_opjit.so";
     WriteFile(top);
     WriteFile(nested);
     WriteFile(explicitRoot / "bad.so");
@@ -390,8 +410,8 @@ TEST_F(ResourceRegistryTest, CollectAndDiscoverLibrariesHandleExplicitAndAutomat
     EXPECT_EQ(
         ResourceRegistry::DiscoverLibraries(fileLink.string().c_str(), libraries), ResourceStatus::InvalidResource);
 
-    const fs::path custom = Path("custom/op_spec/libcust_compile_resource.so");
-    const fs::path builtIn = Path("opp/built-in/op_spec/ops_demo/libcust_compile_resource.so");
+    const fs::path custom = Path("custom/op_impl/ai_core/tbe/op_jit/libcust_opjit.so");
+    const fs::path builtIn = Path("opp/built-in/op_impl/ai_core/tbe/op_jit/lib/linux/aarch64/libcust_opjit.so");
     WriteFile(custom);
     WriteFile(builtIn);
     CreateLayout("custom");
@@ -770,6 +790,24 @@ TEST_F(ResourceRegistryTest, LoadManifestValidatesJsonOwnershipSourceAndDuplicat
 
     AcCompileResourceManifest invalidString{{nullptr, 1U}, nullptr, 0U};
     EXPECT_EQ(ResourceRegistry::LoadManifest(invalidString, spec, 1U, stage), ResourceStatus::InvalidResource);
+}
+
+TEST_F(ResourceRegistryTest, LoadManifestAcceptsManifestAboveLegacyEightMiBLimit)
+{
+    const SourceLayout layout = CreateLayout("large-manifest");
+    const LibrarySpec spec{layout.soPath, ResourceSourceType::External};
+    std::string json = R"({"resource_id":"large"})";
+    json.resize(8U * 1024U * 1024U + 1U, ' ');
+    AcCompileResourceManifest unit{StringView(json), nullptr, 0U};
+    StageState stage;
+    EXPECT_EQ(ResourceRegistry::LoadManifest(unit, spec, 0U, stage), ResourceStatus::Success);
+    ASSERT_EQ(stage.external.resources.size(), 1U);
+
+    json.resize(64U * 1024U * 1024U + 1U, ' ');
+    unit.json = StringView(json);
+    StageState rejected;
+    EXPECT_EQ(ResourceRegistry::LoadManifest(unit, spec, 0U, rejected), ResourceStatus::InvalidResource);
+    EXPECT_TRUE(rejected.external.resources.empty());
 }
 
 TEST_F(ResourceRegistryTest, LoadManifestStagesExternalCustomAndBuiltInResources)
@@ -1508,10 +1546,14 @@ TEST_F(ResourceRegistryTest, LoadAutomaticKeepsDuplicateIdAndLoadsOtherResources
         const fs::path conflictingRoot = customConflict ? custom : builtIn;
         const fs::path validRoot = customConflict ? builtIn : custom;
         const fs::path secondCustom = base / "second-custom";
-        WriteFile(conflictingRoot / (customConflict ? "op_spec" : "op_spec/ops_a") / "libcust_compile_resource.so");
         WriteFile(
-            (customConflict ? secondCustom / "op_spec" : builtIn / "op_spec/ops_b") / "libcust_compile_resource.so");
-        WriteFile(validRoot / "op_spec/libcust_compile_resource.so");
+            conflictingRoot / (customConflict ? "op_impl/ai_core/tbe/op_jit" : "op_impl/ai_core/tbe/op_jit/ops_a") /
+            "libcust_opjit.so");
+        WriteFile(
+            (customConflict ? secondCustom / "op_impl/ai_core/tbe/op_jit" :
+                              builtIn / "op_impl/ai_core/tbe/op_jit/ops_b") /
+            "libcust_opjit.so");
+        WriteFile(validRoot / "op_impl/ai_core/tbe/op_jit/libcust_opjit.so");
         SetEnvironment("ASCEND_CUSTOM_OPP_PATH", custom.string() + ":" + secondCustom.string());
         SetEnvironment("ASCEND_OPP_PATH", (base / "opp").string());
 
@@ -1564,11 +1606,13 @@ namespace ascendc {
 namespace specialization_compile {
 namespace {
 
-TEST_F(ResourceRegistryTest, OpSpecUsesExactSourcePathAndSourceDirectory)
+TEST_F(ResourceRegistryTest, InstalledBundlesUseExactSourcePathAndSourceDirectory)
 {
-    for (const std::string& relativeLibrary :
-         {std::string("vendors/custom/op_spec/libcust_compile_resource.so"),
-          std::string("built-in/op_spec/ops_demo/libcust_compile_resource.so")}) {
+    const std::string relativeLibraries[] = {
+        "vendors/custom/op_impl/ai_core/tbe/op_jit/libcust_opjit.so",
+        "vendors/custom/op_spec/libcust_compile_resource.so",
+        "built-in/op_impl/ai_core/tbe/op_jit/lib/linux/aarch64/libcust_opjit.so"};
+    for (const std::string& relativeLibrary : relativeLibraries) {
         const fs::path library = Path(relativeLibrary);
         const fs::path root = relativeLibrary.rfind("vendors/", 0U) == 0U ? Path("vendors/custom") : Path("built-in");
         WriteFile(library);
@@ -1598,10 +1642,10 @@ TEST_F(ResourceRegistryTest, OpSpecUsesExactSourcePathAndSourceDirectory)
     }
 }
 
-TEST_F(ResourceRegistryTest, OpSpecRejectsSourceSymlinksAndMisplacedLibrary)
+TEST_F(ResourceRegistryTest, OpJitRejectsSourceSymlinksAndMisplacedLibrary)
 {
     const fs::path root = Path("vendor");
-    const fs::path library = root / "op_spec/libcust_compile_resource.so";
+    const fs::path library = root / "op_impl/ai_core/tbe/op_jit/libcust_opjit.so";
     WriteFile(library);
     WriteFile(Path("outside/source.cpp"), "outside");
     fs::create_directory_symlink(Path("outside"), root / "redirect");
@@ -1610,17 +1654,57 @@ TEST_F(ResourceRegistryTest, OpSpecRejectsSourceSymlinksAndMisplacedLibrary)
     EXPECT_EQ(
         ResourceRegistry::LocateSourceFile(spec, "resource", "redirect/source.cpp", located),
         ResourceStatus::InvalidResource);
-    EXPECT_FALSE(ResourceRegistry::IsLibraryName(Path("libcust_compile_resource.so").string()));
+    EXPECT_FALSE(ResourceRegistry::IsLibraryName(Path("libcust_opjit.so").string()));
     EXPECT_FALSE(
-        ResourceRegistry::IsLibraryName(Path("built-in/op_spec/unknown/libcust_compile_resource.so").string()));
+        ResourceRegistry::IsLibraryName(Path("built-in/op_impl/ai_core/tbe/unknown/libcust_opjit.so").string()));
+}
+
+TEST_F(ResourceRegistryTest, AutomaticallyLoadsLegacyCustomBundleAndPrefersNewDuplicate)
+{
+    const fs::path opp = Path("opp");
+    const fs::path vendor = opp / "vendors/demo";
+    const fs::path legacy = vendor / "op_spec/libcust_compile_resource.so";
+    const fs::path current = vendor / "op_impl/ai_core/tbe/op_jit/libcust_opjit.so";
+    WriteFile(opp / "vendors/config.ini", "load_priority=demo\n");
+    WriteFile(legacy);
+    WriteFile(vendor / "op_impl/source.cpp", "source");
+    SetEnvironment("ASCEND_OPP_PATH", opp.string());
+    UnsetEnvironment("ASCEND_CUSTOM_OPP_PATH");
+
+    const std::string sharedJson = R"({"resource_id":"shared","source_file":"op_impl/source.cpp"})";
+    const std::string oldOnlyJson = R"({"resource_id":"old-only","source_file":"op_impl/source.cpp"})";
+    const AcCompileResourceManifest legacyManifests[] = {
+        {StringView(sharedJson), nullptr, 0U}, {StringView(oldOnlyJson), nullptr, 0U}};
+    AcCompileResourceBundle legacyBundle = MakeBundle(legacyManifests, 2U);
+    const AcCompileResourceManifest currentManifest{StringView(sharedJson), nullptr, 0U};
+    AcCompileResourceBundle currentBundle = MakeBundle(&currentManifest, 1U);
+    MockSuccessfulLoader();
+    gBundleHeader = &legacyBundle.header;
+
+    EXPECT_EQ(registry_->Load(nullptr), ResourceStatus::Success);
+    const ResourceEntry* resource = nullptr;
+    ASSERT_EQ(registry_->Lookup("old-only", resource), ResourceStatus::Success);
+    EXPECT_EQ(resource->sourceSoPath, fs::canonical(legacy).string());
+    EXPECT_EQ(resource->data.sourceFilePath, fs::canonical(vendor / "op_impl").string());
+
+    WriteFile(current);
+    registry_.reset(new ResourceRegistry());
+    ResetLoaderState();
+    gBundleHeaders = {&currentBundle.header, &legacyBundle.header};
+
+    EXPECT_EQ(registry_->Load(nullptr), ResourceStatus::Success);
+    ASSERT_EQ(registry_->Lookup("shared", resource), ResourceStatus::Success);
+    EXPECT_EQ(resource->sourceSoPath, fs::canonical(current).string());
+    ASSERT_EQ(registry_->Lookup("old-only", resource), ResourceStatus::Success);
+    EXPECT_EQ(resource->sourceSoPath, fs::canonical(legacy).string());
 }
 
 TEST_F(ResourceRegistryTest, AutomaticDiscoveryFindsNewCustomAndBuiltInBundles)
 {
     const fs::path custom = Path("custom");
     const fs::path opp = Path("opp");
-    const fs::path customLibrary = custom / "op_spec/libcust_compile_resource.so";
-    const fs::path builtinLibrary = opp / "built-in/op_spec/ops_demo/libcust_compile_resource.so";
+    const fs::path customLibrary = custom / "op_impl/ai_core/tbe/op_jit/libcust_opjit.so";
+    const fs::path builtinLibrary = opp / "built-in/op_impl/ai_core/tbe/op_jit/lib/linux/aarch64/libopjit_nn.so";
     WriteFile(customLibrary);
     WriteFile(builtinLibrary);
     SetEnvironment("ASCEND_CUSTOM_OPP_PATH", custom.string());

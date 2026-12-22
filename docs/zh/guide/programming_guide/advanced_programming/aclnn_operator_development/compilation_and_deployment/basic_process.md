@@ -101,7 +101,7 @@ npu_op_package(${vendor_name}
 )
 ```
 
-按[执行编译](#执行编译)中的步骤构建算子包。生成的资源库`libcust_compile_resource.so`随算子包一起发布；[安装算子包](#安装算子包)后，可在`vendors/<vendor_name>/op_spec/`目录下找到该资源库。启用此配置时，每个算子包只能通过`npu_op_package_add`添加一个由`npu_op_kernel_library`创建的`KERNEL`类型目标，该目标可包含多个算子的核函数源码。
+按[执行编译](#执行编译)中的步骤构建算子包。生成的资源库`libcust_opjit.so`随算子包一起发布；[安装算子包](#安装算子包)后，可在`vendors/<vendor_name>/op_impl/ai_core/tbe/op_jit/`目录下找到该资源库。启用此配置时，每个算子包只能通过`npu_op_package_add`添加一个由`npu_op_kernel_library`创建的`KERNEL`类型目标，该目标可包含多个算子的核函数源码。
 
 ### 方式二：使用CMakePresets.json<a id="cmake-presets"></a>
 

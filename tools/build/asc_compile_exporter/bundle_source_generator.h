@@ -32,9 +32,13 @@ public:
 private:
     static bool EmitAbiHeader(const std::string& path);
     static void EmitByteArray(
-        std::ostream& output, const std::string& name, const uint8_t* data, size_t size, bool nulTerminate);
-    static void EmitString(std::ostream& output, const std::string& name, const std::string& value);
-    static bool EmitManifestSource(const std::string& path, size_t unitIndex, const ManifestUnit& unit);
+        std::ostream& source, const std::string& name, const uint8_t* data, size_t size, std::ostream& payload,
+        size_t& payloadOffset);
+    static void EmitString(
+        std::ostream& source, const std::string& name, const std::string& value, std::ostream& payload,
+        size_t& payloadOffset);
+    static void EmitManifestSource(
+        std::ostream& output, size_t unitIndex, const ManifestUnit& unit, std::ostream& payload, size_t& payloadOffset);
     bool EmitBundleSource(const std::string& path) const;
     bool EmitMakefile(const std::string& path) const;
 

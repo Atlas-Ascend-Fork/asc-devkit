@@ -14,6 +14,7 @@ import argparse
 import sys
 import os
 import shlex
+from pathlib import Path
 from collections import defaultdict
 
 import opdesc_parser
@@ -35,7 +36,6 @@ from opc_config import (
     parse_op_debug_config,
     gen_option_config,
 )
-from ascendc_build_kernel_spec import task_directory
 
 PYF_PATH = os.path.dirname(os.path.realpath(__file__))
 
@@ -68,12 +68,11 @@ def _set_kernel_spec_options(op_desc, kernel_spec_mode, kernel_spec_dir, soc):
         raise ValueError("kernel-spec must be None, Normal or SK")
     op_desc.kernel_spec_options = ""
     if kernel_spec_mode != "None":
-        directory = task_directory(kernel_spec_dir, op_desc.op_type, soc)
-        directory.mkdir(parents=True, exist_ok=True)
+        if not kernel_spec_dir or not os.path.isabs(kernel_spec_dir):
+            raise ValueError("kernel-spec-dir must be an absolute path")
+        directory = Path(kernel_spec_dir) / soc.lower() / op_desc.op_type
         op_desc.kernel_spec_directory = directory
-        op_desc.kernel_spec_options = " " + " ".join(
-            shlex.quote(arg) for arg in ["--kernel-spec=" + kernel_spec_mode, "--kernel-spec-dir=" + str(directory)]
-        )
+        op_desc.kernel_spec_options = " " + " ".join(shlex.quote(arg) for arg in ["--kernel-spec=" + kernel_spec_mode])
 
 
 def gen_bin_param_file(

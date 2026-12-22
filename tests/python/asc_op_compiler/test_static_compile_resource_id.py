@@ -113,7 +113,7 @@ class TestStaticCompileResourceId(unittest.TestCase):
                 self.object_path, output_path, ["fake-ccec"], "dav-c220-cube", "compile.log"
             )
         self.assertEqual(len(resource_id), MODULE._RESOURCE_ID_VALUE_SIZE)
-        self.assertEqual(commands[0][:4], ["fake-ccec", "-c", "-O3", "-xcce"])
+        self.assertEqual(commands[0][:5], ["fake-ccec", "-c", "-O3", "-DTILING_KEY_VAR=0", "-xcce"])
         self.assertIn("--cce-aicore-arch=dav-c220-cube", commands[0])
         self.assertIn("-std=c++17", commands[0])
         self.assertEqual(commands[0][-1], output_path)

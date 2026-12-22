@@ -43,7 +43,9 @@ TEST_F(ModuleTest, SourceGeneratorEmitsBundleManifestAbiAndMakefile)
     EXPECT_NE(bundleSource.find("GetManifest0()"), std::string::npos);
     EXPECT_NE(bundleSource.find("1ULL, nullptr, 0ULL"), std::string::npos);
     EXPECT_NE(manifestSource.find("#include \"ascendc_manifest_abi.h\""), std::string::npos);
-    EXPECT_NE(manifestSource.find("0, 127, 255"), std::string::npos);
+    EXPECT_NE(manifestSource.find(".incbin"), std::string::npos);
+    const std::string payload = ReadTestFile(FileUtils::JoinPath(work, "resource_data.bin"));
+    EXPECT_EQ(payload.substr(payload.size() - 3U), std::string("\0\x7f\xff", 3));
     EXPECT_NE(manifestSource.find("g_manifest_0_file_0_path_bytes"), std::string::npos);
     EXPECT_NE(manifestSource.find("g_manifest_0_file_0_path ="), std::string::npos);
     EXPECT_NE(manifestSource.find("20ULL"), std::string::npos);

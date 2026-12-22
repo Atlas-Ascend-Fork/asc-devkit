@@ -67,16 +67,18 @@ namespace {
 namespace fs = boost::filesystem;
 using Json = nlohmann::json;
 
-constexpr char RESOURCE_LIBRARY_NAME[] = "libcust_compile_resource.so";
-constexpr uint64_t MAX_MANIFEST_SIZE = 8U * 1024U * 1024U;
+constexpr char LEGACY_CUSTOM_RESOURCE_NAME[] = "libcust_compile_resource.so";
+constexpr char LEGACY_CUSTOM_RESOURCE_DIR[] = "op_spec";
+
+constexpr uint64_t MAX_MANIFEST_SIZE = 64U * 1024U * 1024U;
 constexpr uint64_t MAX_PATH_SIZE = 4096U;
 constexpr uint64_t MAX_RESOURCE_FILE_SIZE = 256U * 1024U * 1024U;
 constexpr uint64_t MAX_MANIFEST_RESOURCE_SIZE = 512U * 1024U * 1024U;
-constexpr uint64_t MAX_REGISTRY_RESOURCE_SIZE = 1024U * 1024U * 1024U;
-constexpr uint64_t MAX_MANIFEST_COUNT = 4096U;
+constexpr uint64_t MAX_REGISTRY_RESOURCE_SIZE = 2ULL * 1024U * 1024U * 1024U;
+constexpr uint64_t MAX_MANIFEST_COUNT = 8192U;
 constexpr uint64_t MAX_EXTENSION_COUNT = 4096U;
 constexpr uint64_t MAX_FILE_COUNT = 65536U;
-constexpr uint64_t MAX_REGISTRY_FILE_COUNT = 131072U;
+constexpr uint64_t MAX_REGISTRY_FILE_COUNT = 524288U;
 
 const char* SourceTypeName(ResourceSourceType sourceType) noexcept
 {
@@ -332,19 +334,29 @@ ResourceStatus ParseResourceId(
     return ResourceStatus::Success;
 }
 
-// New bundles resolve source_file relative to the vendor/built-in root.
-// Legacy bundles keep the sibling kernel/<soc> basename lookup below.
+// Installed bundles resolve source_file relative to the vendor or built-in root.
 fs::path InstalledSourceRoot(const std::string& libraryPath)
 {
-    const fs::path directory = fs::path(libraryPath).parent_path();
-    if (directory.filename() == "op_spec") {
-        return directory.parent_path();
+    const fs::path library(libraryPath);
+    const fs::path directory = library.parent_path();
+    if (library.filename() == LEGACY_CUSTOM_RESOURCE_NAME) {
+        return directory.filename() == LEGACY_CUSTOM_RESOURCE_DIR ? directory.parent_path() : fs::path();
     }
-    const fs::path specRoot = directory.parent_path();
-    const std::string repository = directory.filename().string();
-    if (specRoot.filename() == "op_spec" && specRoot.parent_path().filename() == "built-in" && repository.size() > 4U &&
-        repository.rfind("ops_", 0U) == 0U) {
-        return specRoot.parent_path();
+    for (fs::path current = directory; !current.empty();) {
+        if (current.filename() == "op_jit") {
+            const fs::path tbe = current.parent_path();
+            const fs::path aiCore = tbe.parent_path();
+            const fs::path opImpl = aiCore.parent_path();
+            if (tbe.filename() == "tbe" && aiCore.filename() == "ai_core" && opImpl.filename() == "op_impl") {
+                return opImpl.parent_path();
+            }
+            return {};
+        }
+        const fs::path parent = current.parent_path();
+        if (parent == current) {
+            break;
+        }
+        current = parent;
     }
     return {};
 }
@@ -618,8 +630,12 @@ ResourceStatus MergeStagedLibrary(const LibrarySpec& spec, StagedResources& inco
 AutomaticRoots ResourceRegistry::AutomaticSearchRoots()
 {
     AutomaticRoots roots;
+    const auto addCustomRoots = [&roots](const std::string& vendorRoot) {
+        roots.custom.push_back(FileUtils::JoinPath(vendorRoot, "op_impl/ai_core/tbe/op_jit"));
+        roots.custom.push_back(FileUtils::JoinPath(vendorRoot, LEGACY_CUSTOM_RESOURCE_DIR));
+    };
     for (const std::string& path : SplitList(std::getenv("ASCEND_CUSTOM_OPP_PATH"), ':')) {
-        roots.custom.push_back(FileUtils::JoinPath(path, "op_spec"));
+        addCustomRoots(path);
     }
     const char* environment = std::getenv("ASCEND_OPP_PATH");
     if (environment == nullptr || *environment == '\0') {
@@ -659,8 +675,7 @@ AutomaticRoots ResourceRegistry::AutomaticSearchRoots()
             }
             for (const std::string& vendor : SplitList(line.substr(separator + 1U).c_str(), ',')) {
                 if (IsPlainName(vendor)) {
-                    const std::string vendorRoot = FileUtils::JoinPath(oppRoot, "vendors/" + vendor);
-                    roots.custom.push_back(FileUtils::JoinPath(vendorRoot, "op_spec"));
+                    addCustomRoots(FileUtils::JoinPath(oppRoot, "vendors/" + vendor));
                 } else {
                     ASCENDLOGW(
                         "Ignoring unsafe compile resource vendor name: path=%s vendor=%s expected=plain directory name",
@@ -670,7 +685,8 @@ AutomaticRoots ResourceRegistry::AutomaticSearchRoots()
             break;
         }
     }
-    roots.builtIn.push_back(FileUtils::JoinPath(FileUtils::JoinPath(oppRoot, "built-in"), "op_spec"));
+    roots.builtIn.push_back(
+        FileUtils::JoinPath(FileUtils::JoinPath(oppRoot, "built-in"), "op_impl/ai_core/tbe/op_jit"));
     ASCENDLOGD(
         "Automatic compile resource roots collected: custom_roots=%zu built_in_roots=%zu opp_root=%s",
         roots.custom.size(), roots.builtIn.size(), oppRoot.c_str());
@@ -679,7 +695,11 @@ AutomaticRoots ResourceRegistry::AutomaticSearchRoots()
 
 bool ResourceRegistry::IsLibraryName(const std::string& path)
 {
-    return FileUtils::FileName(path) == RESOURCE_LIBRARY_NAME && !InstalledSourceRoot(path).empty();
+    const std::string name = FileUtils::FileName(path);
+    const bool supportedName =
+        name == LEGACY_CUSTOM_RESOURCE_NAME || name == "libcust_opjit.so" ||
+        (name.size() > 12U && name.rfind("libopjit_", 0U) == 0U && name.compare(name.size() - 3U, 3U, ".so") == 0);
+    return supportedName && !InstalledSourceRoot(path).empty();
 }
 
 void ResourceRegistry::AddLibrary(const std::string& path, std::set<std::string>& found)
@@ -786,14 +806,18 @@ ResourceStatus ResourceRegistry::DiscoverLibraries(const char* directory, std::v
     for (const std::string& path : custom) {
         libraries.push_back({path, ResourceSourceType::Custom});
     }
+    // Prefer the current custom layout if an upgrade leaves both copies of a Resource ID installed.
+    std::stable_partition(libraries.begin(), libraries.end(), [](const LibrarySpec& spec) {
+        return FileUtils::FileName(spec.path) != LEGACY_CUSTOM_RESOURCE_NAME;
+    });
     for (const std::string& path : builtIn) {
         libraries.push_back({path, ResourceSourceType::BuiltIn});
     }
     if (libraries.empty()) {
         ASCENDLOGW(
             "No compile resource libraries found by automatic discovery: custom_roots=%zu built_in_roots=%zu "
-            "name=%s",
-            roots.custom.size(), roots.builtIn.size(), RESOURCE_LIBRARY_NAME);
+            "name=libcust_opjit.so, libopjit_*.so or %s",
+            roots.custom.size(), roots.builtIn.size(), LEGACY_CUSTOM_RESOURCE_NAME);
         return ResourceStatus::NotFound;
     }
     ASCENDLOGI(

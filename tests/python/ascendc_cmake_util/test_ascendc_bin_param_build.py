@@ -26,95 +26,6 @@ UTIL_DIR = REPO_ROOT / "cmake/asc/fwk_modules/util"
 sys.path.insert(0, str(UTIL_DIR))
 
 import ascendc_bin_param_build
-import ascendc_compile_kernel
-
-
-@pytest.mark.parametrize(
-    "returncode,message,skip_marker,status",
-    [
-        (0, "compiled", False, "completed"),
-        (0, "compiled", True, "filtered"),
-        (1, "None of the given tiling keys are in the supported list", False, "filtered"),
-        (1, "compile failed", False, None),
-        (2, "compile failed", True, None),
-    ],
-)
-def test_kernel_spec_shell_reports_variant_result(tmp_path, returncode, message, skip_marker, status):
-    for suffix in (".o", ".json"):
-        (tmp_path / ("add" + suffix)).touch()
-    builder = ascendc_bin_param_build.BinParamBuilder("Add")
-    builder.kernel_spec_directory = tmp_path / "resources"
-    if skip_marker:
-        kernel_directory = builder.kernel_spec_directory / "add"
-        kernel_directory.mkdir(parents=True)
-        (kernel_directory / ".manifest-skipped").write_text("Static shape compilation\n", encoding="utf-8")
-    checks = builder._generate_check_result(True, "add", True)
-    script = f"res={shlex.quote(message)}\n(exit {returncode})\n" + checks
-    result = subprocess.run(["bash", "-c", script, "_", "unused", str(tmp_path)], text=True, capture_output=True)
-    assert result.returncode == (0 if status else returncode)
-    outcomes = [line for line in result.stdout.splitlines() if line.startswith("ASCENDC_KERNEL_SPEC_RESULT=")]
-    assert outcomes == (["ASCENDC_KERNEL_SPEC_RESULT=" + status] if status else [])
-
-
-@pytest.mark.parametrize("status", ["completed", "filtered", "mixed", None])
-def test_kernel_spec_producer_reads_make_results(tmp_path, monkeypatch, status):
-    monkeypatch.chdir(tmp_path)
-    args = SimpleNamespace(
-        op_type="Add",
-        compute_unit="ascend910b",
-        src_file=str(tmp_path / "add.cpp"),
-        kernel_spec_mode="Normal",
-        kernel_spec_dir=str(tmp_path / "resources"),
-        compile_options="",
-        debug_config="",
-        config_ini=str(tmp_path / "ops.ini"),
-        tiling_lib=str(tmp_path / "tiling.so"),
-        output_path=str(tmp_path / "output"),
-        target_name="kernel",
-        auto_gen_path=str(tmp_path),
-        dynamic_dir=None,
-        json_file=None,
-    )
-    builder = ascendc_compile_kernel.CompileKernel(args)
-    monkeypatch.setattr(
-        ascendc_compile_kernel.ascendc_op_info, "OpInfo", lambda *_: SimpleNamespace(get_op_file=lambda: "add")
-    )
-    for index, value in enumerate(["completed", "filtered"] if status == "mixed" else [status]):
-        script = tmp_path / f"variant{index}.sh"
-        script.write_text(
-            "# --kernel-spec=Normal\n" + (f"echo ASCENDC_KERNEL_SPEC_RESULT={value}\n" if value else "true\n")
-        )
-        builder.compile_sh.append(str(script))
-    if status is None:
-        with pytest.raises(RuntimeError, match="did not report complete results"):
-            builder.ascendc_build()
-    else:
-        builder.ascendc_build()
-        builder.record_kernel_spec_result(builder.kernel_spec_status)
-        result = json.loads((tmp_path / "resources/ascend910b/Add/.producer-result.json").read_text())
-        assert result["status"] == ("completed" if status == "mixed" else status)
-        assert result["source"] == args.src_file
-
-
-def test_kernel_spec_initialization_failure_is_recorded(tmp_path, monkeypatch):
-    args = SimpleNamespace(
-        kernel_spec_mode="Normal",
-        kernel_spec_dir=str(tmp_path),
-        op_type="Add",
-        compute_unit="ascend910b",
-        src_file="add.cpp",
-    )
-    monkeypatch.setattr(ascendc_compile_kernel, "args_parse", lambda: args)
-
-    def fail(_args):
-        raise ValueError("invalid source selection")
-
-    monkeypatch.setattr(ascendc_compile_kernel, "CompileKernel", fail)
-    with pytest.raises(ValueError, match="invalid source selection"):
-        ascendc_compile_kernel.main()
-    result = json.loads((tmp_path / "ascend910b/Add/.producer-result.json").read_text())
-    assert result["status"] == "failed"
-    assert result["reason"] == "invalid source selection"
 
 
 def test_parse_keeps_simplified_key_mode_as_text_until_final_resolution():
@@ -186,7 +97,7 @@ def test_relocatable_command_skips_kernel_spec_options_and_logs_once(tmp_path, c
     builder.soc = "ascend910b"
     builder.out_path = str(tmp_path)
     builder.op_super_config = ["--op_relocatable_kernel_binary=true"]
-    builder.kernel_spec_options = f" --kernel-spec=Normal --kernel-spec-dir={tmp_path}/kernel_spec/ascend910b"
+    ascendc_bin_param_build._set_kernel_spec_options(builder, "Normal", str(tmp_path / "kernel_spec"), "ascend910b")
 
     builder._write_build_cmd(str(tmp_path / "normal.json"), "AddCustomTemplate_FP16", 0, str(tmp_path))
     builder._write_build_cmd(
@@ -243,11 +154,7 @@ def test_bin_param_receives_kernel_spec_directly(tmp_path, monkeypatch, mode):
         kernel_spec_mode=mode,
         kernel_spec_dir=str(tmp_path / "resources with spaces") if mode != "None" else None,
     )
-    assert shlex.split(op_desc.kernel_spec_options) == (
-        [f"--kernel-spec={mode}", f"--kernel-spec-dir={tmp_path}/resources with spaces/ascend910b/AddCustomTemplate"]
-        if mode != "None"
-        else []
-    )
+    assert shlex.split(op_desc.kernel_spec_options) == ([f"--kernel-spec={mode}"] if mode != "None" else [])
     assert "kernel-spec" not in opc_file.read_text()
 
 
@@ -264,6 +171,12 @@ def test_bin_param_validates_kernel_spec_mode_and_root(tmp_path, monkeypatch, mo
         ascendc_bin_param_build.gen_bin_param_file(
             str(cfg_file), str(tmp_path), "ascend910b", kernel_spec_mode=mode, kernel_spec_dir=root
         )
+
+
+def _run_receipt_initializer(text):
+    start = text.index("mkdir -p -- ")
+    end = text.index("res=$(asc_opc ")
+    subprocess.run(["bash", "-c", text[start:end]], check=True)
 
 
 def test_direct_cli_forwards_kernel_spec_options(tmp_path):
@@ -293,9 +206,9 @@ def test_direct_cli_forwards_kernel_spec_options(tmp_path):
     assert "res=$(asc_opc " in script.read_text()
     assert "--kernel-spec=SK" in script.read_text()
     assert str(tmp_path / "resources/ascend910b/AddCustom") in script.read_text()
-    cleanup = next(line for line in script.read_text().splitlines() if line.startswith("rm -rf -- "))
-    first_variant = Path(shlex.split(cleanup)[3])
-    first_variant.mkdir()
+    text = script.read_text()
+    _run_receipt_initializer(text)
+    first_variant = next((tmp_path / "resources").rglob(".producer-result.json")).parent
     marker = first_variant / "first-batch-resource"
     marker.write_text("float32 resource")
     config.write_text(config.read_text().replace("float32", "float16"))
@@ -337,3 +250,71 @@ def test_tiling_key_ranges_merge_and_other_soc_is_ignored(tmp_path):
     config.write_text("Add@ALL@--tiling_key=0;3-5\nAdd@ALL@--tiling_key=4;9\nAdd@ascend310p@--tiling_key\n")
     result = ascendc_bin_param_build.parse_op_debug_config(str(config), "ascend910b")
     assert result.tiling_key_info["Add"] == {0, 3, 4, 5, 9}
+
+
+def test_native_pending_registration_is_unique_and_resets_on_execution(tmp_path):
+    builder = ascendc_bin_param_build.BinParamBuilder("Add")
+    builder.op_file = "add"
+    builder.op_intf = "add"
+    builder.set_soc_version("ascend910b")
+    builder.set_out_path(str(tmp_path / "scripts"))
+    (tmp_path / "scripts").mkdir()
+    ascendc_bin_param_build._set_kernel_spec_options(builder, "SK", str(tmp_path / "input"), "ascend910b")
+    for index in (0, 1):
+        builder._write_build_cmd("input.json", "same_kernel", index, str(tmp_path))
+    assert not list((tmp_path / "input").rglob(".producer-result.json"))
+    for script in sorted((tmp_path / "scripts").glob("*.sh")):
+        text = script.read_text()
+        _run_receipt_initializer(text)
+    receipts = sorted((tmp_path / "input").rglob(".producer-result.json"))
+    assert len(receipts) == 2
+    assert all(json.loads(path.read_text()) == {"status": "pending"} for path in receipts)
+    receipts[0].write_text('{"status":"completed","resources":[],"reason":"kept"}')
+    builder._write_build_cmd("input.json", "same_kernel", 0, str(tmp_path))
+    text = sorted((tmp_path / "scripts").glob("*.sh"))[0].read_text()
+    _run_receipt_initializer(text)
+    assert json.loads(receipts[0].read_text()) == {"status": "pending"}
+    for script in (tmp_path / "scripts").glob("*.sh"):
+        text = script.read_text()
+        assert "res=$(asc_opc " in text
+        assert "ASCENDC_KERNEL_SPEC_RESULT" not in text
+        assert "--kernel-spec=SK" in text
+        assert "--kernel-spec-dir=" in text
+
+
+@pytest.mark.parametrize(
+    "exit_code,tiling,stale,expected",
+    [
+        (1, False, True, 1),
+        (2, False, True, 2),
+        (2, True, True, 2),
+        (1, True, False, 0),
+        (0, False, False, 1),
+        (0, False, True, 0),
+    ],
+)
+def test_generated_script_checks_opc_before_artifacts(tmp_path, exit_code, tiling, stale, expected):
+    builder = ascendc_bin_param_build.BinParamBuilder("Add")
+    builder.op_file = "add"
+    builder.op_intf = "add"
+    builder.set_soc_version("ascend910b")
+    builder.set_out_path(str(tmp_path))
+    builder.tiling_keys = {3} if tiling else set()
+    ascendc_bin_param_build._set_kernel_spec_options(builder, "SK", str(tmp_path / "input"), "ascend910b")
+    builder._write_build_cmd("input.json", "add", 0, str(tmp_path))
+    if stale:
+        (tmp_path / "add.o").touch()
+        (tmp_path / "add.json").touch()
+    script = next(tmp_path.glob("*.sh"))
+    opc = f"asc_opc() {{ return {exit_code}; }}"
+    if tiling and exit_code == 1:
+        opc = """asc_opc() {
+    echo '{"status":"filtered","resources":[],"reason":"tiling keys"}' > "$receipt"
+    echo "None of the given tiling keys are in the supported list."
+    return 1
+}"""
+    result = subprocess.run(["bash", "-c", opc + '\nsource "$0"', str(script), "add.py", str(tmp_path)])
+    assert result.returncode == expected
+    if exit_code:
+        receipt = next((tmp_path / "input").rglob(".producer-result.json"))
+        assert json.loads(receipt.read_text())["status"] == ("filtered" if expected == 0 else "failed")

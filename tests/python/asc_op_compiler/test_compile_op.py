@@ -8056,22 +8056,18 @@ Contents of section .ascendc_tiling.struct1_1234UL.0:
                     with mock.patch.object(
                         asc_op_compile_base.common.context.get_context(),
                         "get_addition",
-                        side_effect=lambda key: None if key.startswith("deterministic_") else ["2"],
+                        side_effect=lambda key: ["2"] if key == "tiling_key" else None,
                     ):
-                        self.assertRaises(
-                            Exception,
-                            compile_op,
-                            cce_file,
-                            origin_func_name,
-                            op_info,
-                            compile_options,
-                            code_channel,
-                            op_compile_option,
+                        compile_op(
+                            cce_file, origin_func_name, op_info, compile_options, code_channel, op_compile_option
                         )
+                    self.assertTrue(os.path.exists(binary_file))
+                    os.remove(binary_file)
+                    os.remove(json_file)
                     with mock.patch.object(
                         asc_op_compile_base.common.context.get_context(),
                         "get_addition",
-                        side_effect=lambda key: None if key.startswith("deterministic_") else ["3"],
+                        side_effect=lambda key: ["3"] if key == "tiling_key" else None,
                     ):
                         self.assertRaises(
                             SystemExit,

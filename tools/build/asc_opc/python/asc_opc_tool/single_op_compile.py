@@ -93,6 +93,9 @@ class SingleOpCompile:
         kernel_spec_dir = self.__opc_compile_args.get(OpcOptions.KERNEL_SPEC_DIR)
         context.add_addition("kernel_spec_mode", kernel_spec_mode)
         context.add_addition("kernel_spec_dir", kernel_spec_dir)
+        result = self.__opc_compile_args.get("_kernel_spec_result")
+        if result is not None:
+            context.add_addition("kernel_spec_result", result)
         if kernel_spec_mode == "SK":
             context.add_addition("super_kernel_sub_combine", True)
             if context.get_addition("super_kernel_sub_info") is None:

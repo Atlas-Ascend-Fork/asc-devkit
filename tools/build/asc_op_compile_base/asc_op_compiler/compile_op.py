@@ -1158,6 +1158,10 @@ def compile_op_common_part(
         if len(tiling_key_list) == 0:
             msg_info = "None of the given tiling keys are in the supported list."
             LogUtil.log_print(op_info.kernel_name, msg_info, AscendCLogLevel.LOG_WARNING)
+            result = KernelSpecCompilation._context().get_addition("kernel_spec_result")
+            if result is not None:
+                result["_tiling_filtered"] = True
+                result["_filtered_reason"] = msg_info
             sys.exit(1)
     code_channel = infered_info_from_ifile.code_channel
     hardware_sync_in_asm = False
@@ -1327,7 +1331,7 @@ def compile_op_common_part(
         )
         if kernel_spec.record_sk_commands:
             _record_kernel_spec_sk_commands(kernel_spec, op_info, infered_info_from_ifile, tiling_info, distinct_tag)
-        kernel_spec.publish_manifest(tiling_info, workspace_idx)
+        kernel_spec.publish_manifest(tiling_info, workspace_idx, extend_options.get("source_maps"))
         if not global_var_storage.get_variable("ascendc_compile_debug_config"):
             tiling_info.remove_file()
             CommonUtility.remove_temp_file(compile_info.gen_kernel_func_file)

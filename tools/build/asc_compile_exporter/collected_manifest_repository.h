@@ -11,6 +11,7 @@
 #ifndef ASCENDC_COLLECTED_MANIFEST_REPOSITORY_H
 #define ASCENDC_COLLECTED_MANIFEST_REPOSITORY_H
 
+#include <cstddef>
 #include <string>
 #include <vector>
 
@@ -21,12 +22,13 @@ namespace manifest_generator {
 
 class CollectedManifestRepository final {
 public:
-    explicit CollectedManifestRepository(std::string manifestSearchRoot) noexcept;
+    explicit CollectedManifestRepository(std::string manifestSearchRoot, size_t jobs = 1U) noexcept;
 
     bool Load(std::vector<ManifestUnit>& units) const;
 
 private:
     std::string manifestSearchRoot_;
+    size_t jobs_;
 };
 
 } // namespace manifest_generator

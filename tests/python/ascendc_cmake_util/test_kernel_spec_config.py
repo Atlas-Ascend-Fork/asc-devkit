@@ -65,3 +65,57 @@ endif()
         assert "KERNEL_SPEC_MODE must be None, Normal or SK" in result.stderr
     else:
         assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_shared_native_helpers_configure_without_loading_normal_sdk_functions(tmp_path):
+    spec_module = REPO_ROOT / "cmake/asc/fwk_modules/kernel_spec.cmake"
+    (tmp_path / "CMakeLists.txt").write_text(f'''cmake_minimum_required(VERSION 3.16)
+project(native_helpers CXX)
+set(ASCEND_PYTHON_EXECUTABLE "{sys.executable}")
+set(KERNEL_SPEC_JOBS 2)
+function(npu_op_package)
+  set_property(GLOBAL PROPERTY sentinel_preserved TRUE)
+endfunction()
+include("{spec_module}")
+npu_op_package()
+get_property(preserved GLOBAL PROPERTY sentinel_preserved)
+if(NOT preserved)
+  message(FATAL_ERROR "normal SDK functions were redefined")
+endif()
+ascendc_prepare_kernel_spec(TARGET prepare WORK_DIR "{tmp_path}/work")
+add_custom_target(original_generator DEPENDS prepare)
+ascendc_add_kernel_spec(TARGET resources WORK_DIR "{tmp_path}/work"
+  MODULE_NAME cv INSTALL_DIR "op_jit" KEEP_TEMP
+  SOURCE_ROOT "{tmp_path}"
+  DEPENDS original_generator)
+''')
+    result = subprocess.run(
+        ["cmake", "-S", str(tmp_path), "-B", str(tmp_path / "build")], text=True, capture_output=True
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert not (tmp_path / "work/input").exists()
+    assert not (tmp_path / "work/install.cmake").exists()
+    graph = (tmp_path / "build/CMakeFiles/Makefile2").read_text()
+    assert "CMakeFiles/original_generator.dir/all: CMakeFiles/prepare.dir/all" in graph
+    assert "CMakeFiles/resources.dir/all: CMakeFiles/original_generator.dir/all" in graph
+    recipe = (tmp_path / "build/CMakeFiles/resources.dir/build.make").read_text()
+    assert f"--output {tmp_path}/work/op_jit/libopjit_cv.so" in recipe
+    assert f"--copied-source-root {tmp_path}" in recipe
+    assert "--keep-temp" in recipe and "--jobs 2" in recipe
+    assert "--source-map" not in recipe
+    assert "ascendc_ops_kernel_spec" not in recipe
+    install = (tmp_path / "build/cmake_install.cmake").read_text()
+    assert f'include("{tmp_path}/work/install.cmake")' in install
+
+
+@pytest.mark.parametrize("args", ["OUTPUT old.so", "MODULE_NAME bad/name", "MODULE_NAME", "SOURCE_MAPS src dest"])
+def test_invalid_kernel_spec_arguments_fail_at_configure(tmp_path, args):
+    spec_module = REPO_ROOT / "cmake/asc/fwk_modules/kernel_spec.cmake"
+    (tmp_path / "CMakeLists.txt").write_text(f'''cmake_minimum_required(VERSION 3.16)
+project(invalid_args NONE)
+include("{spec_module}")
+ascendc_add_kernel_spec(TARGET resources WORK_DIR "{tmp_path}" {args})
+''')
+    result = subprocess.run(["cmake", "-S", tmp_path, "-B", tmp_path / "build"], text=True, capture_output=True)
+    assert result.returncode != 0
+    assert "Kernel Spec" in result.stderr

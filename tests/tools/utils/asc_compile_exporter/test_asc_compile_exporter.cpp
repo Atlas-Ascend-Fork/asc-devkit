@@ -20,12 +20,14 @@
 #include <cstring>
 #include <fstream>
 #include <iterator>
+#include <map>
 #include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
+#include <nlohmann/json.hpp>
 
 #include "ascendc_manifest_abi.h"
 #include "manifest_bundle_compiler.h"
@@ -432,6 +434,53 @@ TEST_F(AscCompileExporterTest, BuildsLoadableBundleAndCleansTemporaryWorkspace)
     EXPECT_TRUE(foundNestedHeader);
     EXPECT_FALSE(foundEmptyFile);
     EXPECT_TRUE(foundFirstSource);
+    EXPECT_EQ(dlclose(handle), 0);
+}
+
+TEST_F(AscCompileExporterTest, PreservesBinaryBytesAndUniqueManifestsAcrossBatches)
+{
+    const size_t sizes[] = {1U, 255U, 256U, 257U, 511U, 512U, 513U, 1024U};
+    std::map<std::string, std::string> expected;
+    for (size_t index = 0U; index < 33U; ++index) {
+        const std::string name = "Batch" + std::to_string(index);
+        const std::string resourcePath = "resources/" + name;
+        const std::string unit = JoinTestPath(root_, "collection/" + name);
+        const size_t size = sizes[index % (sizeof(sizes) / sizeof(sizes[0]))];
+        std::string bytes(size, '\0');
+        for (size_t offset = 0U; offset < size; ++offset) {
+            bytes[offset] = static_cast<char>((offset + index) % 256U);
+        }
+        WriteFile(JoinTestPath(unit, resourcePath + "/kernel.cpp"), bytes);
+        CreateManifest(unit, name, resourcePath);
+        expected.emplace(name, bytes);
+    }
+
+    BuildCollectedBundleRequest request = Request();
+    request.jobs = 4U;
+    ASSERT_TRUE(ManifestBundleCompiler(request).Compile());
+    void* handle = dlopen(request.outputPath.c_str(), RTLD_NOW | RTLD_LOCAL);
+    const char* loadError = handle == nullptr ? dlerror() : nullptr;
+    ASSERT_NE(handle, nullptr) << (loadError == nullptr ? "dlopen failed" : loadError);
+    auto getter = reinterpret_cast<AscendcGetCompileResourceBundleFn>(dlsym(handle, "AscendcGetCompileResourceBundle"));
+    ASSERT_NE(getter, nullptr);
+    const auto* bundle = reinterpret_cast<const AcCompileResourceBundle*>(getter());
+    ASSERT_NE(bundle, nullptr);
+    ASSERT_EQ(bundle->manifestCount, expected.size());
+
+    for (uint64_t index = 0U; index < bundle->manifestCount; ++index) {
+        const AcCompileResourceManifest& manifest = bundle->manifests[index];
+        const std::string name = nlohmann::json::parse(ToString(manifest.json)).at("resource_id").get<std::string>();
+        ASSERT_EQ(manifest.json.data[manifest.json.size], '\0');
+        const auto matched = expected.find(name);
+        ASSERT_NE(matched, expected.end());
+        ASSERT_EQ(manifest.fileCount, 1U);
+        const AcCompileResourceFile& file = manifest.files[0];
+        EXPECT_EQ(ToString(file.filePath), "resources/" + name + "/kernel.cpp");
+        ASSERT_EQ(file.size, matched->second.size());
+        EXPECT_EQ(std::string(reinterpret_cast<const char*>(file.data), file.size), matched->second);
+        expected.erase(matched);
+    }
+    EXPECT_TRUE(expected.empty());
     EXPECT_EQ(dlclose(handle), 0);
 }
 

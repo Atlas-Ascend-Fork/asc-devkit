@@ -47,7 +47,7 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         self.input_root = os.path.join(self.root, "inputs")
         self.output_root = os.path.join(self.root, "output")
         self.resource_id = "a" * 64
-        self.output_dir = os.path.join(self.output_root, "add_custom")
+        self.output_dir = os.path.join(self.output_root, "add_custom", self.resource_id)
         self.manifest_name = "add_custom_manifest.json"
         self.cann_root = os.path.join(self.root, "cann")
         os.makedirs(os.path.join(self.cann_root, "bin"))
@@ -283,6 +283,74 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
             if sk_bind_command is not None:
                 snapshot.sk_compile_info.compile_command_session.submit_sk_bind(sk_bind_command)
         return snapshot
+
+    def test_native_publication_preserves_same_kernel_resource_ids(self):
+        result = {"resources": []}
+
+        def publish(identity, options=None, source_maps=None):
+            snapshot = self.make_request(self.make_records(basic_options=options))
+            info = snapshot.compile_info
+            info.is_debug = False
+            info.compile_log_path = None
+            compilation = generator.KernelSpecCompilation.__new__(generator.KernelSpecCompilation)
+            compilation.enabled = True
+            compilation._requested = True
+            compilation._kernel_spec_mode = "Normal"
+            compilation._result = result
+            compilation.compile_info = info
+            compilation.basic_compile_info = snapshot.basic_compile_info
+            compilation.sk_compile_info = None
+            compilation.kernel_spec_dir = snapshot.kernel_spec_dir
+            with mock.patch.object(generator.static_compile_resource_id, "embed_resource_id", return_value=identity):
+                compilation.generate_resource_id(info)
+            compilation.publish_manifest(snapshot.tiling_info, snapshot.workspace_idx, source_maps)
+            directory = Path(self.output_root, "add_custom", identity)
+            return directory
+
+        identities = ("a" * 64, "b" * 64)
+        published = {}
+        for identity in identities:
+            directory = publish(identity)
+            manifest = json.loads(next(directory.glob("*_manifest.json")).read_text())
+            published[identity] = (directory, next(directory.glob("*_manifest.json")).read_bytes())
+            self.assertEqual(manifest["resource_id"], identity)
+            self.assertEqual(manifest["source_file"], "add_custom.cpp")
+        self.assertEqual(
+            result["resources"],
+            [{"directory": "add_custom/" + identity, "source": self.source_path} for identity in identities],
+        )
+        self.assertNotEqual(published[identities[0]][0], published[identities[1]][0])
+
+        stale = published[identities[0]][0] / "stale-resource"
+        stale.touch()
+        result["resources"].clear()
+        directory = publish(identities[0])
+        self.assertFalse(stale.exists())
+        self.assertEqual(directory, published[identities[0]][0])
+        self.assertEqual(next(directory.glob("*_manifest.json")).read_bytes(), published[identities[0]][1])
+        self.assertEqual(
+            next(published[identities[1]][0].glob("*_manifest.json")).read_bytes(), published[identities[1]][1]
+        )
+
+        options = self.make_options()
+        options.compile_options.append("-I" + os.path.join(self.root, "external"))
+        directory = publish(identities[1], options)
+        self.assertEqual([path.name for path in directory.iterdir()], [".manifest-skipped"])
+        self.assertEqual(result["_filtered_reason"], "unmapped external include directories")
+        self.assertEqual([item["directory"] for item in result["resources"]], ["add_custom/" + identities[0]])
+
+        source_maps = {
+            self.root: "ascendc",
+            self.input_root: "ascendc/add/op_kernel",
+            os.path.join(self.root, "external"): "ascendc/common/catlass",
+        }
+        options.compile_options.extend(["-iquote", os.path.join(self.root, "external", "include")])
+        directory = publish(identities[1], options, source_maps)
+        manifest = next(directory.glob("*_manifest.json")).read_text()
+        self.assertEqual(json.loads(manifest)["source_file"], "ascendc/add/op_kernel/add_custom.cpp")
+        self.assertIn("-I${source_file_path}/../../common/catlass", manifest)
+        self.assertIn("${source_file_path}/../../common/catlass/include", manifest)
+        self.assertNotIn(self.root, manifest)
 
     def generate(self, snapshot):
         return generator.ManifestPackageWriter(snapshot).write()
@@ -1138,7 +1206,7 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         real_replace = os.replace
 
         def fail_stage_publish(source, destination):
-            if destination == self.output_dir and os.path.basename(source).startswith(".add_custom.stage."):
+            if destination == self.output_dir and os.path.basename(source).startswith(f".{self.resource_id}.stage."):
                 raise OSError("publish failed")
             return real_replace(source, destination)
 
@@ -1188,6 +1256,7 @@ class TestManifestPublication(unittest.TestCase):
     def compilation(self, mode="Normal"):
         compilation = generator.KernelSpecCompilation.__new__(generator.KernelSpecCompilation)
         compilation.enabled = mode != "None"
+        compilation._result = None
         compilation._requested = mode != "None"
         compilation._kernel_spec_mode = mode
         compilation.kernel_spec_dir = str(self.root)
@@ -1226,6 +1295,25 @@ class TestManifestPublication(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "kernel=AddTest.*mode=Normal.*output_dir=.*disk full"):
                 with self.compilation() as compilation:
                     compilation.publish_manifest(None, 4)
+
+    def test_static_shape_receipt_keeps_other_resource_variants(self):
+        variant = self.root / "AddTest" / ("a" * 64)
+        variant.mkdir(parents=True)
+        manifest = variant / "AddTest_manifest.json"
+        manifest.write_text("{}\n", encoding="utf-8")
+        result = {"resources": []}
+        with OpContext() as context:
+            context.add_addition("kernel_spec_mode", "SK")
+            context.add_addition("kernel_spec_dir", str(self.root))
+            context.add_addition("kernel_spec_result", result)
+            tiling_info = SimpleNamespace(static_shape_flag=True)
+            compile_info = SimpleNamespace(kernel_name="AddTest")
+            compilation = generator.KernelSpecCompilation(compile_info, None, tiling_info)
+            compilation.publish_manifest(tiling_info, 0)
+
+        self.assertEqual(result["resources"], [])
+        self.assertEqual(result["_filtered_reason"], "static-shape kernel does not produce Kernel Spec resources")
+        self.assertEqual(manifest.read_text(encoding="utf-8"), "{}\n")
 
     def test_publication_uses_writer_without_rechecking_files(self):
         with mock.patch.object(generator, "ManifestPackageWriter") as writer, mock.patch.object(

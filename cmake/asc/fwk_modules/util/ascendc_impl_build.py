@@ -380,6 +380,7 @@ class AdpBuilder(opdesc_parser.OpDesc):
     def __init__(self: any, op_type: str):
         self.argsdefv = []
         self.op_compile_option: str = "{}"
+        self.kernel_spec_source_dir = None
         super().__init__(op_type)
 
     def write_adapt(self: any, impl_path, path: str, op_compile_option_all: list = None, src_ini_config=None):
@@ -778,6 +779,10 @@ class AdpBuilder(opdesc_parser.OpDesc):
                 )
             )
         else:
+            options = repr(extend_opt)
+            if self.kernel_spec_source_dir:
+                # The adapter is also installed. Resolve the build directory only when it runs.
+                options = f"dict({options}, source_maps={{os.path.dirname(src): {self.kernel_spec_source_dir!r}}})"
             fd.write(
                 COMPILE_OP_API.format(
                     self.op_type,
@@ -788,7 +793,7 @@ class AdpBuilder(opdesc_parser.OpDesc):
                     self.param_type_dynamic,
                     self.input_type + self.output_type,
                     self.op_compile_option,
-                    repr(extend_opt),
+                    options,
                 )
             )
 
@@ -826,6 +831,7 @@ def write_scripts(
         cfgfile, batch_lists, iterator_lists, AdpBuilder, ops, dirs.get(const_var.AUTO_GEN_DIR)
     )
     for op_desc in op_descs:
+        op_desc.kernel_spec_source_dir = dirs.get("kernel_spec_source_dir")
         op_desc.write_adapt(
             dirs.get(const_var.CFG_IMPL_DIR), dirs.get(const_var.CFG_OUT_DIR), op_compile_option, src_ini_config
         )

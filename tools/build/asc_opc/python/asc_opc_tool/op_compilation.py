@@ -23,6 +23,7 @@ import importlib
 import inspect
 import json
 import re
+from pathlib import Path
 
 from asc_op_compile_base.common.buildcfg import build_config
 from asc_op_compile_base.common.context import op_context
@@ -778,6 +779,10 @@ class OpCompilation:
             self.set_l2_mode_flag(self.get_l2_mode())
             logger.info("End set_flag_before_compile")
 
+            if json_dict.get(CompileParam.OP_LIST) == []:
+                result = self.__opc_compile_args.get("_kernel_spec_result")
+                if result is not None:
+                    result["_filtered_reason"] = "empty OPC input"
             for idx, op in enumerate(json_dict.get(CompileParam.OP_LIST)):
                 op_info = self.__single_op_info(op, op_type, op_func_attr, status_check, enable_vector_core)
                 # enable_level_auto_fill gates the level/deterministic completion
@@ -925,6 +930,8 @@ class OpCompilation:
         """
         Operator compiler entry in opc tools
         """
+        kernel_spec = self._begin_kernel_spec_result()
+        succeeded = False
         try:
             op_compile_func = {
                 OpcCompileMode.SINGLE_OP_CONFIG_FILE_MODE: self.single_op_config_file_compile,
@@ -933,14 +940,45 @@ class OpCompilation:
             op_compile_mode = self.__opc_compile_args.get(OpcOptions.OP_COMPILE_MODE)  # Validity has been checked
             if op_compile_mode in op_compile_func.keys():
                 compile_func = op_compile_func.get(op_compile_mode)
-                return compile_func()
+                result = compile_func()
+                succeeded = result is True
+                return result
             return False
 
         except Exception as e:
             raise RuntimeError("Opc Compile fail, : %s.", str(e)) from e
 
         finally:
-            self.clear_debug_dir()
+            try:
+                self._finish_kernel_spec_result(kernel_spec, succeeded)
+            finally:
+                self.clear_debug_dir()
+
+    def _begin_kernel_spec_result(self):
+        if self.__opc_compile_args.get(OpcOptions.KERNEL_SPEC, "None") == "None":
+            return None
+        result = {"status": "failed", "resources": [], "reason": "OPC task has not completed"}
+        self.__opc_compile_args["_kernel_spec_result"] = result
+        directory = Path(self.__opc_compile_args[OpcOptions.KERNEL_SPEC_DIR])
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / ".producer-result.json").write_text(json.dumps(result), encoding="utf-8")
+        return result
+
+    def _finish_kernel_spec_result(self, result, succeeded):
+        if result is None:
+            return
+        filtered_exit = result.pop("_tiling_filtered", False) and isinstance(sys.exc_info()[1], SystemExit)
+        filtered_reason = result.pop("_filtered_reason", "")
+        if succeeded or filtered_exit:
+            if result["resources"]:
+                result.update(status="completed", reason="")
+            elif filtered_reason:
+                result.update(status="filtered", reason=filtered_reason)
+            else:
+                result.update(status="failed", reason="OPC completed without Kernel Spec resources")
+        directory = Path(self.__opc_compile_args[OpcOptions.KERNEL_SPEC_DIR])
+        (directory / ".producer-result.json").write_text(json.dumps(result), encoding="utf-8")
+        self.__opc_compile_args.pop("_kernel_spec_result")
 
     def clear_debug_dir(self):
         """

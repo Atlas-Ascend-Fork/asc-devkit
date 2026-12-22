@@ -405,53 +405,31 @@ class BinParamBuilder(opdesc_parser.OpDesc):
         with os.fdopen(os.open(param_file, const_var.WFLAGS, const_var.WMODES), "w") as fd:
             json.dump(param, fd, indent="  ")
 
-    def _generate_check_result(self: any, enable_tiling_keys: bool, bin_file: str, kernel_spec_enabled=False):
-        check_result = ""
-        if kernel_spec_enabled:
-            # Capture OPC status before echo or stale output checks can overwrite it.
-            check_result += "opc_status=$?\n"
-            check_result += 'echo "${res}"\n'
-            check_result += 'if [ "${opc_status}" -ne 0 ]; then\n'
-            if enable_tiling_keys:
-                check_result += '    if [ "${opc_status}" -eq 1 ] && echo "${res}" | '
-                check_result += 'grep -q "None of the given tiling keys are in the supported list"; then\n'
-                check_result += f'        echo "{const_var.KERNEL_SPEC_RESULT_PREFIX}filtered"\n'
-                check_result += "        exit 0\n"
-                check_result += "    fi\n"
-            check_result += '    exit "${opc_status}"\n'
-            check_result += "fi\n"
-            check_result += const_var.CHK_CMD.format(bin_file=shlex.quote(bin_file))
-            directory = getattr(self, "kernel_spec_directory", None)
-            if directory is not None:
-                skipped = shlex.quote(str(directory / bin_file / ".manifest-skipped"))
-                check_result += f"if [ -f {skipped} ]; then\n"
-                check_result += f'    echo "{const_var.KERNEL_SPEC_RESULT_PREFIX}filtered"\n    exit 0\nfi\n'
-            check_result += f'echo "{const_var.KERNEL_SPEC_RESULT_PREFIX}completed"\n'
-            return check_result
-        if enable_tiling_keys is False:
-            check_result += 'echo "${res}"\n'
-            check_result += const_var.CHK_CMD.format(bin_file=shlex.quote(bin_file))
-        else:
-            check_result += "if [ $? -eq 1 ]; then\n"
-            check_result += '    if echo "${res}" | \
-grep -q "None of the given tiling keys are in the supported list"; then\n'
-            check_result += '        echo "${res}"\n'
-            check_result += "    else\n"
-            check_result += '        echo "${res}"\n'
-            check_result += "        exit 1\n"
-            check_result += "    fi\n"
-            check_result += "else\n"
-            check_result += 'echo "${res}"\n'
-            check_result += const_var.CHK_CMD.format(bin_file=shlex.quote(bin_file))
-            check_result += "fi\n"
-        return check_result
+    def _generate_check_result(self, enable_tiling_keys, bin_file, has_receipt):
+        check = 'opc_status=$?\necho "$res"\n'
+        if enable_tiling_keys:
+            check += (
+                "if [[ $opc_status == 1 && $res == "
+                '*"None of the given tiling keys are in the supported list"*'
+                " ]]; then\n"
+                "    exit 0\n"
+                "fi\n"
+            )
+        check += 'if [ "$opc_status" -ne 0 ]; then\n'
+        if has_receipt:
+            check += """    if [ "$(<"$receipt")" = "$pending" ]; then
+        echo '{"status":"failed","resources":[],"reason":"OPC failed before compilation"}' > "$receipt"
+    fi
+"""
+        check += '    exit "$opc_status"\nfi\n'
+        return check + const_var.CHK_CMD.format(bin_file=shlex.quote(bin_file))
 
     def _get_compile_file(self: any, index: int):
         file_name = self.op_file if os.path.dirname(self.op_file) == "" else os.path.basename(self.op_file)
         name = "-".join([self.op_type, file_name, str(index)]) + ".sh"
         return os.path.realpath(os.path.join(self.out_path, name))
 
-    def _append_optional_compile_options(self: any, command: str, super_mode: bool):
+    def _append_optional_compile_options(self: any, command: str, super_mode: bool, resource_directory=None):
         if self.tiling_keys:
             tiling_key_str = ",".join(str(key) for key in sorted(self.tiling_keys))
             command += f' --tiling_key="{tiling_key_str}"'
@@ -470,9 +448,13 @@ grep -q "None of the given tiling keys are in the supported list"; then\n'
                 self._kernel_spec_skip_logged = True
         else:
             command += self.kernel_spec_options
+            if resource_directory is not None:
+                command += " --kernel-spec-dir=" + shlex.quote(str(resource_directory))
         return command, enable_tiling_keys
 
-    def _build_opc_command(self: any, param_file: str, auto_gen_path: str, hard_soc: str, super_mode: bool):
+    def _build_opc_command(
+        self: any, param_file: str, auto_gen_path: str, hard_soc: str, super_mode: bool, resource_directory=None
+    ):
         command = (
             'res=$(asc_opc "$1" --main_func={fun} --input_param={param} --soc_version={soc}                 '
             '--output="$2" --impl_mode={impl} --op_mode=dynamic '
@@ -480,7 +462,7 @@ grep -q "None of the given tiling keys are in the supported list"; then\n'
         command += f" --simplified_key_mode={self.simplified_key_mode}"
         if hard_soc == "Ascend610Lite":
             command = f"export ASCEND_CUSTOM_OPP_PATH={auto_gen_path}:$ASCEND_CUSTOM_OPP_PATH \n" + command
-        return self._append_optional_compile_options(command, super_mode)
+        return self._append_optional_compile_options(command, super_mode, resource_directory)
 
     def _write_build_cmd(self: any, param_file: str, bin_file: str, index: int, auto_gen_path: str, super_mode=False):
         hard_soc = const_var.conv_soc_ver(self.soc)
@@ -497,20 +479,20 @@ grep -q "None of the given tiling keys are in the supported list"; then\n'
         if plog_stdout is None:
             build_cmd_var += const_var.SET_PLOG_STDOUT
         build_cmd_var += const_var.SRC_ENV
+        resource_directory = None
         if self.kernel_spec_options and not super_mode:
-            directory = getattr(self, "kernel_spec_directory", None)
-            if directory is not None:
-                build_cmd_var += "rm -rf -- " + shlex.quote(str(directory / bin_file)) + " || exit $?\n"
-        command, enable_tiling_keys = self._build_opc_command(param_file, auto_gen_path, hard_soc, super_mode)
-        build_cmd_var += command
-
-        build_cmd_var += ")\n"
-        build_cmd_var += "\n"
-
-        check_result = self._generate_check_result(
-            enable_tiling_keys, bin_file, kernel_spec_enabled=bool(self.kernel_spec_options) and not super_mode
+            resource_directory = self.kernel_spec_directory / Path(compile_file).stem
+            result = shlex.quote(str(resource_directory / ".producer-result.json"))
+            build_cmd_var += "mkdir -p -- " + shlex.quote(str(resource_directory)) + " || exit $?\n"
+            build_cmd_var += f"receipt={result}\n"
+            build_cmd_var += """pending='{"status":"pending"}'
+echo "$pending" > "$receipt" || exit $?
+"""
+        command, enable_tiling_keys = self._build_opc_command(
+            param_file, auto_gen_path, hard_soc, super_mode, resource_directory
         )
-        build_cmd_var += check_result
+        build_cmd_var += command + ")\n"
+        build_cmd_var += self._generate_check_result(enable_tiling_keys, bin_file, resource_directory is not None)
         build_cmd_var += f'echo "[{self.soc}] Generating {bin_file} Done"\n'
 
         if not os.path.isfile(compile_file) or Path(compile_file).read_text() != build_cmd_var:

@@ -10,6 +10,7 @@
 
 #include "bundle_source_generator.h"
 
+#include <algorithm>
 #include <fstream>
 #include <ostream>
 #include <utility>
@@ -22,13 +23,15 @@ namespace ascendc {
 namespace manifest_generator {
 namespace {
 
+constexpr size_t MANIFESTS_PER_SOURCE = 16U;
+
 bool OpenGeneratedOutput(const std::string& path, std::ofstream& output)
 {
     if (FileUtils::IsSymlink(path)) {
         ASCENDLOGE("Rejected symlink generated output: %s", path.c_str());
         return false;
     }
-    output.open(path.c_str(), std::ios::trunc);
+    output.open(path.c_str(), std::ios::binary | std::ios::trunc);
     if (!output.is_open()) {
         ASCENDLOGE("Failed to create generated output: %s", path.c_str());
         return false;
@@ -70,13 +73,28 @@ bool BundleSourceGenerator::Generate() const
     if (!EmitBundleSource(bundleSource)) {
         return false;
     }
-    for (size_t unitIndex = 0; unitIndex < units_.size(); ++unitIndex) {
-        const std::string manifestSource =
-            FileUtils::JoinPath(resolvedWorkDir, "manifest_" + std::to_string(unitIndex) + ".cpp");
-        ASCENDLOGD("Generating manifest source %s", manifestSource.c_str());
-        if (!EmitManifestSource(manifestSource, unitIndex, units_[unitIndex])) {
+    const std::string payloadPath = FileUtils::JoinPath(resolvedWorkDir, "resource_data.bin");
+    std::ofstream payload;
+    if (!OpenGeneratedOutput(payloadPath, payload)) {
+        return false;
+    }
+    size_t payloadOffset = 0U;
+    for (size_t first = 0; first < units_.size(); first += MANIFESTS_PER_SOURCE) {
+        const std::string path = FileUtils::JoinPath(resolvedWorkDir, "manifest_" + std::to_string(first) + ".cpp");
+        std::ofstream source;
+        if (!OpenGeneratedOutput(path, source)) {
             return false;
         }
+        const size_t end = std::min(first + MANIFESTS_PER_SOURCE, units_.size());
+        for (size_t unitIndex = first; unitIndex < end; ++unitIndex) {
+            EmitManifestSource(source, unitIndex, units_[unitIndex], payload, payloadOffset);
+        }
+        if (!FinishGeneratedOutput(source, path)) {
+            return false;
+        }
+    }
+    if (!FinishGeneratedOutput(payload, payloadPath)) {
+        return false;
     }
     const std::string makefile = FileUtils::JoinPath(resolvedWorkDir, "Makefile");
     ASCENDLOGD("Generating build file %s", makefile.c_str());
@@ -98,43 +116,49 @@ bool BundleSourceGenerator::EmitAbiHeader(const std::string& path)
 }
 
 void BundleSourceGenerator::EmitByteArray(
-    std::ostream& output, const std::string& name, const uint8_t* data, size_t size, bool nulTerminate)
+    std::ostream& source, const std::string& name, const uint8_t* data, size_t size, std::ostream& payload,
+    size_t& payloadOffset)
 {
-    output << "static const uint8_t " << name << "[] = {";
-    for (size_t index = 0; index < size; ++index) {
-        if (index % 16U == 0U) {
-            output << "\n    ";
-        }
-        output << static_cast<unsigned int>(data[index]) << ", ";
+    if (size != 0U) {
+        payload.write(reinterpret_cast<const char*>(data), static_cast<std::streamsize>(size));
     }
-    if (nulTerminate) {
-        output << "0";
-    }
-    output << "\n};\n";
+    // The assembler embeds bytes directly, including large manifests, without parsing C++ literals.
+    // GCC 15 mangles declarations in anonymous namespaces; bind the declaration to the assembler label explicitly.
+    source << "extern \"C\" __attribute__((visibility(\"hidden\"))) const uint8_t " << name << "[] asm(\"" << name
+           << "\");\n"
+           << "asm(\".pushsection .rodata\\n\"\n"
+           << "    \".local " << name << "\\n\"\n"
+           << "    \".type " << name << ", %object\\n\"\n"
+           << "    \"" << name << ":\\n\"\n"
+           << "    \".incbin \\\"resource_data.bin\\\", " << payloadOffset << ", " << size << "\\n\"\n"
+           << "    \".byte 0\\n\"\n"
+           << "    \".size " << name << ", . - " << name << "\\n\"\n"
+           << "    \".popsection\\n\");\n";
+    payloadOffset += size;
 }
 
-void BundleSourceGenerator::EmitString(std::ostream& output, const std::string& name, const std::string& value)
+void BundleSourceGenerator::EmitString(
+    std::ostream& source, const std::string& name, const std::string& value, std::ostream& payload,
+    size_t& payloadOffset)
 {
-    EmitByteArray(output, name + "_bytes", reinterpret_cast<const uint8_t*>(value.data()), value.size(), true);
-    output << "static const AcString " << name << " = { reinterpret_cast<const char *>(" << name << "_bytes), "
+    EmitByteArray(
+        source, name + "_bytes", reinterpret_cast<const uint8_t*>(value.data()), value.size(), payload, payloadOffset);
+    source << "static const AcString " << name << " = { reinterpret_cast<const char *>(" << name << "_bytes), "
            << value.size() << "ULL };\n";
 }
 
-bool BundleSourceGenerator::EmitManifestSource(const std::string& path, size_t unitIndex, const ManifestUnit& unit)
+void BundleSourceGenerator::EmitManifestSource(
+    std::ostream& output, size_t unitIndex, const ManifestUnit& unit, std::ostream& payload, size_t& payloadOffset)
 {
-    std::ofstream output;
-    if (!OpenGeneratedOutput(path, output)) {
-        return false;
-    }
     const std::string prefix = "g_manifest_" + std::to_string(unitIndex);
     output << "#include \"ascendc_manifest_abi.h\"\n\nnamespace {\n";
-    EmitString(output, prefix + "_json", unit.json);
+    EmitString(output, prefix + "_json", unit.json, payload, payloadOffset);
     for (size_t fileIndex = 0; fileIndex < unit.files.size(); ++fileIndex) {
         const ResourceFile& file = unit.files[fileIndex];
         const std::string filePrefix = prefix + "_file_" + std::to_string(fileIndex);
-        EmitString(output, filePrefix + "_name", file.fileName);
-        EmitString(output, filePrefix + "_path", file.filePath);
-        EmitByteArray(output, filePrefix + "_data", file.data.data(), file.data.size(), false);
+        EmitString(output, filePrefix + "_name", file.fileName, payload, payloadOffset);
+        EmitString(output, filePrefix + "_path", file.filePath, payload, payloadOffset);
+        EmitByteArray(output, filePrefix + "_data", file.data.data(), file.data.size(), payload, payloadOffset);
     }
     if (!unit.files.empty()) {
         output << "static const AcCompileResourceFile " << prefix << "_files[] = {\n";
@@ -151,7 +175,6 @@ bool BundleSourceGenerator::EmitManifestSource(const std::string& path, size_t u
            << unit.files.size()
            << "ULL };\n}\n} // namespace generated\n"
               "} // namespace resource\n} // namespace ascendc\n";
-    return FinishGeneratedOutput(output, path);
 }
 
 bool BundleSourceGenerator::EmitBundleSource(const std::string& path) const
@@ -188,7 +211,7 @@ bool BundleSourceGenerator::EmitMakefile(const std::string& path) const
         return false;
     }
     output << "SOURCES := compile_resource_bundle.cpp";
-    for (size_t unitIndex = 0; unitIndex < units_.size(); ++unitIndex) {
+    for (size_t unitIndex = 0; unitIndex < units_.size(); unitIndex += MANIFESTS_PER_SOURCE) {
         output << " manifest_" << unitIndex << ".cpp";
     }
     output << "\nOBJECTS := $(SOURCES:.cpp=.o)\n\n"

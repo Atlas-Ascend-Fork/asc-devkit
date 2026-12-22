@@ -277,6 +277,28 @@ TEST_F(ModuleTest, RepositoryAcceptsResourceAboveLegacyOneMiBLimit)
     EXPECT_EQ(units[0].files[0].data.size(), 1024U * 1024U + 1U);
 }
 
+TEST_F(ModuleTest, RepositoryAcceptsManifestAboveLegacyEightMiBLimit)
+{
+    const std::string collection = FileUtils::JoinPath(root_, "large-manifest");
+    const std::string unit = FileUtils::JoinPath(collection, "Unit");
+    CreateManifest(unit, "Unit");
+    const std::string manifestPath = FileUtils::JoinPath(unit, "Unit_manifest.json");
+    std::string manifest = ReadTestFile(manifestPath);
+    const std::string resourcePath = "\"resource_path\":\"resources\"";
+    manifest.replace(manifest.find(resourcePath), resourcePath.size(), "\"resource_path\":\"\"");
+    manifest.resize(8U * 1024U * 1024U + 1U, ' ');
+    WriteTestFile(manifestPath, manifest);
+
+    std::vector<ManifestUnit> units;
+    ASSERT_TRUE(CollectedManifestRepository(collection).Load(units));
+    ASSERT_EQ(units.size(), 1U);
+    EXPECT_EQ(Json::parse(units[0].json).at("resource_id"), "Unit");
+
+    manifest.resize(64U * 1024U * 1024U + 1U, ' ');
+    WriteTestFile(manifestPath, manifest);
+    EXPECT_FALSE(CollectedManifestRepository(collection).Load(units));
+}
+
 TEST_F(ModuleTest, RepositoryRejectsResourceAboveConsumerFileLimit)
 {
     const std::string unit = FileUtils::JoinPath(root_, "oversized/Unit");

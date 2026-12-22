@@ -139,7 +139,7 @@ bool ManifestBundleCompiler::Compile() const
 
     // Load and validate the complete collection before allocating a private build workspace.
     std::vector<ManifestUnit> units;
-    if (!CollectedManifestRepository(request_.manifestSearchRoot).Load(units)) {
+    if (!CollectedManifestRepository(request_.manifestSearchRoot, request_.jobs).Load(units)) {
         return false;
     }
     DirectoryCleanupGuard buildWorkspace;

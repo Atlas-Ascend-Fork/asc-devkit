@@ -601,18 +601,11 @@ if [ $? -ne 0 ];then
     exit 1
 fi
 
-# Resource SOs are a separate delivery directory from kernel binaries.
-log "[INFO] upgrade kernel spec resources"
-if [ -f "${sourcedir}/${vendordir}/op_spec/libcust_compile_resource.so" ]; then
-    upgrade op_spec
+# An updated package without JIT resources removes its previous resource database.
+if [ ! -f "${sourcedir}/${vendordir}/op_impl/ai_core/tbe/op_jit/libcust_opjit.so" ]; then
+    rm -f "${targetdir}/${vendordir}/op_impl/ai_core/tbe/op_jit/libcust_opjit.so"
     if [ $? -ne 0 ]; then
-        exit 1
-    fi
-elif [ -f "${targetdir}/${vendordir}/op_spec/libcust_compile_resource.so" ]; then
-    # A package without exported resources must not keep the previous resource database.
-    rm -f "${targetdir}/${vendordir}/op_spec/libcust_compile_resource.so"
-    if [ $? -ne 0 ]; then
-        log "[ERROR] remove stale kernel spec resource SO failed"
+        log "[ERROR] remove stale JIT resource SO failed"
         exit 1
     fi
 fi

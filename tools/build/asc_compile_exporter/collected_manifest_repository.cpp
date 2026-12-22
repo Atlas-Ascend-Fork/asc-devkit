@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
+#include <future>
 #include <unordered_set>
 #include <utility>
 
@@ -32,13 +33,13 @@ namespace {
 
 namespace fs = boost::filesystem;
 
-constexpr uint32_t MAX_MANIFEST_BYTES = 8U * 1024U * 1024U;
+constexpr uint32_t MAX_MANIFEST_BYTES = 64U * 1024U * 1024U;
 constexpr uint32_t MAX_RESOURCE_FILE_BYTES = 256U * 1024U * 1024U;
 constexpr uint32_t MAX_MANIFEST_RESOURCE_BYTES = 512U * 1024U * 1024U;
-constexpr uint32_t MAX_BUNDLE_BYTES = 1024U * 1024U * 1024U;
-constexpr size_t MAX_MANIFEST_COUNT = 4096U;
+constexpr uint32_t MAX_BUNDLE_BYTES = 2U * 1024U * 1024U * 1024U;
+constexpr size_t MAX_MANIFEST_COUNT = 8192U;
 constexpr size_t MAX_FILES_PER_MANIFEST = 65536U;
-constexpr size_t MAX_FILES_PER_BUNDLE = 131072U;
+constexpr size_t MAX_FILES_PER_BUNDLE = 262144U;
 constexpr size_t MAX_DIRECTORY_DEPTH = 64U;
 
 class ResourceBudget final {
@@ -82,7 +83,8 @@ private:
     size_t fileCount_{0U};
 };
 
-bool ValidateAndExtractResourcePath(std::string& text, const std::string& manifestPath, std::string& resourcePath)
+bool ValidateAndExtractResourcePath(
+    std::string& text, const std::string& manifestPath, std::string& resourcePath, std::string& resourceId)
 {
     Json manifest = Json::parse(text, nullptr, false);
     if (manifest.is_discarded()) {
@@ -104,6 +106,7 @@ bool ValidateAndExtractResourcePath(std::string& text, const std::string& manife
         return false;
     }
     resourcePath = resourcePathValue->get<std::string>();
+    resourceId = manifest.at("resource_id").get<std::string>();
     manifest["schema_version"] = "1.0";
     text = manifest.dump();
     return true;
@@ -195,12 +198,10 @@ bool LoadResourceFile(
     if (!budget.AddResource(static_cast<uint32_t>(data.size()), "manifest resource " + source.string())) {
         return false;
     }
-    boost::system::error_code error;
-    const fs::path relative = fs::relative(source, fs::path(manifestRoot), error);
-    if (error || relative.empty()) {
+    const fs::path relative = source.lexically_relative(fs::path(manifestRoot));
+    if (relative.empty()) {
         ASCENDLOGE(
-            "Failed to make manifest resource path relative: path=%s root=%s error=%s", source.c_str(),
-            manifestRoot.c_str(), error ? error.message().c_str() : "empty relative path");
+            "Failed to make manifest resource path relative: path=%s root=%s", source.c_str(), manifestRoot.c_str());
         return false;
     }
     ResourceFile file;
@@ -255,7 +256,7 @@ bool LoadResourceFiles(
     return true;
 }
 
-bool LoadUnit(const std::string& manifestPath, ResourceBudget& budget, ManifestUnit& unit)
+bool LoadUnit(const std::string& manifestPath, ResourceBudget& budget, ManifestUnit& unit, std::string& resourceId)
 {
     ASCENDLOGD("Loading manifest %s", manifestPath.c_str());
     std::vector<uint8_t> manifestBytes;
@@ -268,7 +269,7 @@ bool LoadUnit(const std::string& manifestPath, ResourceBudget& budget, ManifestU
     }
     unit.json.assign(manifestBytes.begin(), manifestBytes.end());
     std::string resourcePath;
-    if (!ValidateAndExtractResourcePath(unit.json, manifestPath, resourcePath)) {
+    if (!ValidateAndExtractResourcePath(unit.json, manifestPath, resourcePath, resourceId)) {
         return false;
     }
     if (resourcePath.empty()) {
@@ -276,7 +277,10 @@ bool LoadUnit(const std::string& manifestPath, ResourceBudget& budget, ManifestU
         return true;
     }
 
-    const std::string manifestRoot = FileUtils::ParentPath(manifestPath);
+    std::string manifestRoot;
+    if (!FileUtils::ResolveDirectory(FileUtils::ParentPath(manifestPath), manifestRoot)) {
+        return false;
+    }
     const fs::path resourcePathValue(resourcePath);
     const std::string resourceInput =
         resourcePathValue.is_absolute() ? resourcePath : FileUtils::JoinPath(manifestRoot, resourcePath);
@@ -299,8 +303,8 @@ bool LoadUnit(const std::string& manifestPath, ResourceBudget& budget, ManifestU
 
 } // namespace
 
-CollectedManifestRepository::CollectedManifestRepository(std::string manifestSearchRoot) noexcept
-    : manifestSearchRoot_(std::move(manifestSearchRoot))
+CollectedManifestRepository::CollectedManifestRepository(std::string manifestSearchRoot, size_t jobs) noexcept
+    : manifestSearchRoot_(std::move(manifestSearchRoot)), jobs_(std::max<size_t>(1U, std::min<size_t>(jobs, 32U)))
 {}
 
 bool CollectedManifestRepository::Load(std::vector<ManifestUnit>& units) const
@@ -314,23 +318,41 @@ bool CollectedManifestRepository::Load(std::vector<ManifestUnit>& units) const
     ASCENDLOGI("Discovered %zu manifest(s)", manifests.size());
     units.clear();
     units.reserve(manifests.size());
-    std::unordered_set<std::string> resources;
-    for (const std::string& manifest : manifests) {
+    struct LoadedUnit {
         ManifestUnit unit;
-        ResourceBudget unitBudget;
-        if (!LoadUnit(manifest, unitBudget, unit)) {
+        ResourceBudget budget;
+        std::string resourceId;
+        bool valid;
+    };
+    const auto load = [&manifests](size_t index) {
+        LoadedUnit result;
+        result.valid = LoadUnit(manifests[index], result.budget, result.unit, result.resourceId);
+        return result;
+    };
+    std::vector<std::future<LoadedUnit>> pending;
+    const size_t jobs = std::min(jobs_, manifests.size());
+    for (size_t index = 0U; index < jobs; ++index) {
+        pending.emplace_back(std::async(std::launch::async, load, index));
+    }
+    std::unordered_set<std::string> resources;
+    for (size_t index = 0U; index < manifests.size(); ++index) {
+        LoadedUnit result = pending[index % jobs].get();
+        if (!result.valid) {
             return false;
         }
-        const std::string resourceId = Json::parse(unit.json).at("resource_id").get<std::string>();
-        if (!resources.emplace(resourceId).second) {
-            ASCENDLOGW("Deduplicated duplicate resource_id %s from %s", resourceId.c_str(), manifest.c_str());
-            continue;
+        if (resources.emplace(result.resourceId).second) {
+            if (!budget.Merge(result.budget)) {
+                ASCENDLOGE("Collected resources exceed bundle limits at manifest: %s", manifests[index].c_str());
+                return false;
+            }
+            units.push_back(std::move(result.unit));
+        } else {
+            ASCENDLOGW(
+                "Deduplicated duplicate resource_id %s from %s", result.resourceId.c_str(), manifests[index].c_str());
         }
-        if (!budget.Merge(unitBudget)) {
-            ASCENDLOGE("Collected resources exceed bundle limits at manifest: %s", manifest.c_str());
-            return false;
+        if (index + jobs < manifests.size()) {
+            pending[index % jobs] = std::async(std::launch::async, load, index + jobs);
         }
-        units.push_back(std::move(unit));
     }
     return true;
 }

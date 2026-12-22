@@ -89,6 +89,7 @@ class ManifestInputSnapshot:
     sk_compile_info: Optional[object] = None
     constant_infos: Optional[Tuple[ConstantInfoRecord, ...]] = None
     constant_info_size_by_tiling_key: Optional[dict] = None
+    source_maps: Optional[dict] = None
 
 
 @dataclass(frozen=True)
@@ -536,10 +537,15 @@ class ManifestSourcePaths:
     _FLAGS = ("-isystem", "-iquote", "-idirafter", "-include", "-I")
     _MARKER = "${source_file_path}"
 
-    def __init__(self, source_file):
+    def __init__(self, source_file, source_maps=None):
         source = Path(os.path.abspath(source_file))
         self._source_dir = source.parent
         self._source_name = source.name
+        self._source_maps = {Path(os.path.abspath(root)): Path(dest) for root, dest in (source_maps or {}).items()}
+        self._installed_dir = self._installed_path(self._source_dir)
+        self.source_file = source.name
+        if self._installed_dir is not None:
+            self.source_file = (self._installed_dir / source.name).as_posix()
         self.warned = set()
         self._source_roots = [source.parent]
 
@@ -586,10 +592,22 @@ class ManifestSourcePaths:
                 return marker if not tail.parts else marker + "/" + tail.as_posix()
         return None
 
+    def _installed_path(self, path):
+        # A per-operator mapping takes precedence over the shared source root.
+        for root in (path, *path.parents):
+            if root in self._source_maps:
+                return self._source_maps[root] / path.relative_to(root)
+        return None
+
     def _path(self, value, forced_include=False):
         if not os.path.isabs(value):
             return value
         path = Path(os.path.abspath(value))
+        if self._installed_dir is not None:
+            installed = self._installed_path(path)
+            if installed is not None:
+                relative = os.path.relpath(installed, self._installed_dir)
+                return self._MARKER if relative == "." else self._MARKER + "/" + relative
         mapped = self._mapped(path)
         if mapped is not None:
             return mapped
@@ -651,7 +669,7 @@ class _ManifestPackageBuilder:
         self._wrapper_paths = {}
         self._constant_info_logicals = {}
         self._wrapper_commands = []
-        self._source_paths = ManifestSourcePaths(self._source_file_path)
+        self._source_paths = ManifestSourcePaths(self._source_file_path, snapshot.source_maps)
 
     @staticmethod
     def _append_sk_objcopy_commands(commands, rewrite_specs, split_specs):
@@ -783,7 +801,7 @@ class _ManifestPackageBuilder:
         return {
             "soc_version": self._snapshot.soc_version,
             "resource_id": self._snapshot.resource_id,
-            "source_file": os.path.basename(self._source_file_path),
+            "source_file": self._source_paths.source_file,
             "resource_path": self._resource_path,
             "options": {"common_compile": common_compile},
             "kernels": manifest_kernels,
@@ -967,7 +985,10 @@ class ManifestPackageWriter:
     def __init__(self, snapshot: ManifestInputSnapshot):
         self._snapshot = snapshot
         self._manifest_name = f"{snapshot.compile_info.kernel_name}_manifest.json"
-        self._target_dir = os.path.abspath(os.path.join(snapshot.kernel_spec_dir, snapshot.compile_info.kernel_name))
+        target_dir = os.path.join(snapshot.kernel_spec_dir, snapshot.compile_info.kernel_name)
+        if snapshot.resource_id is not None:
+            target_dir = os.path.join(target_dir, snapshot.resource_id)
+        self._target_dir = os.path.abspath(target_dir)
         self._parent_dir = os.path.dirname(self._target_dir)
         self._kernel_name = os.path.basename(self._target_dir)
 
@@ -1009,11 +1030,12 @@ class KernelSpecCompilation:
     )
 
     def __init__(self, compile_info, compile_option_tuple, tiling_info):
-        context = context_module.get_context()
+        context = self._context()
         global_var_storage = storage_module.global_var_storage
         self.compile_info = compile_info
         self.basic_compile_info = compile_info
         self.kernel_spec_dir = context.get_addition("kernel_spec_dir")
+        self._result = context.get_addition("kernel_spec_result")
         self.resource_id = None
         self._cleaned = False
         # Save process-global SK state before the record-only replay changes it.
@@ -1025,6 +1047,8 @@ class KernelSpecCompilation:
         self._kernel_spec_mode = context.get_addition("kernel_spec_mode") or "None"
         self._requested = self._kernel_spec_mode in {"Normal", "SK"}
         self.enabled = self._requested and not tiling_info.static_shape_flag
+        if self._result is not None and tiling_info.static_shape_flag:
+            self._result["_filtered_reason"] = "static-shape kernel does not produce Kernel Spec resources"
         self._validate_configuration()
         self.record_sk_commands = self.enabled and self._kernel_spec_mode == "SK" and is_sk_double_compile
         self.sk_compile_info = None
@@ -1050,6 +1074,10 @@ class KernelSpecCompilation:
             f"Kernel Spec manifest generation failed: kernel={self.compile_info.kernel_name}, "
             f"mode={self._kernel_spec_mode}, output_dir={self.kernel_spec_dir}; {reason}",
         )
+
+    @staticmethod
+    def _context():
+        return context_module.get_context()
 
     @classmethod
     def create(cls, compile_info, compile_option_tuple, tiling_info):
@@ -1090,7 +1118,7 @@ class KernelSpecCompilation:
         global_var_storage.set_variable("ascendc_sk_sub_combine_norm_workflow", False)
         return True
 
-    def publish_manifest(self, tiling_info, workspace_idx):
+    def publish_manifest(self, tiling_info, workspace_idx, source_maps=None):
         if not self._requested:
             return
         soc_version = storage_module.global_var_storage.get_variable("ascendc_short_soc_version")
@@ -1106,6 +1134,7 @@ class KernelSpecCompilation:
                     tiling_info=tiling_info,
                     workspace_idx=workspace_idx,
                     sk_compile_info=self.sk_compile_info,
+                    source_maps=source_maps,
                 )
             )
             if self.enabled:
@@ -1121,8 +1150,20 @@ class KernelSpecCompilation:
                         "requested=SK, effective=Normal, reason=SDK does not enable SuperKernel for this SoC",
                         flush=True,
                     )
+                if self._result is None:
+                    return
+                if manifest_path is None:
+                    self._result["_filtered_reason"] = "unmapped external include directories"
+                    return
+                self._result["resources"].append(
+                    {
+                        "directory": self.compile_info.kernel_name + "/" + self.resource_id,
+                        "source": os.path.abspath(self.compile_info.src_file),
+                    }
+                )
             else:
-                writer.write(skip_reason="Static shape compilation")
+                if self._result is None:
+                    writer.write(skip_reason="Static shape compilation")
                 logging.warning(
                     "Kernel Spec skipped manifest generation for kernel '%s' (mode=%s) compiled with a static shape.",
                     self.compile_info.kernel_name,
