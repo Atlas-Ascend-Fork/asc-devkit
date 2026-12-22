@@ -1072,3 +1072,21 @@ html.home-ppt-mode body {
 .home-layout .VPFooter {
   display: none !important;
 }
+
+@media (max-width: 959px) {
+  html.home-ppt-mode,
+  html.home-ppt-mode body {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .home-layout .VPContent {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+
+  .home-layout .VPHome {
+    height: auto;
+  }
+}

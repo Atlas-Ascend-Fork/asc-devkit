@@ -16,8 +16,9 @@ import HomeApiGuide from './HomeApiGuide.vue'
 import HomeHeroVisual from './HomeHeroVisual.vue'
 import HomeLearningHeader from './HomeLearningHeader.vue'
 
-const AGENT_FEATURES_ENABLED = false
+const AGENT_FEATURES_ENABLED = true
 const MAIN_CMD = '阅读 https://asc.gitcode.com/README.md，接入 Ascend C 能力，帮我开发验证算子。'
+const MOBILE_MEDIA_QUERY = '(max-width: 959px)'
 
 const { frontmatter, theme } = useData()
 const features = computed(() => frontmatter.value.features || [])
@@ -78,9 +79,22 @@ function isOverlayOpen() {
   return !!document.querySelector('.home-agent-modal, div[command-dialog-mask]')
 }
 
+function isMobileLayout() {
+  return window.matchMedia(MOBILE_MEDIA_QUERY).matches
+}
+
 function goToSlide(index) {
-  if (!slidesRoot || index < 0 || index > 1) return
-  if (slideLocked) return
+  if (index < 0 || index > 1) return
+  if (isMobileLayout()) {
+    currentSlide = index
+    if (index === 1) {
+      document.getElementById('home-docs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+    return
+  }
+  if (!slidesRoot || slideLocked) return
   if (index === currentSlide) return
   currentSlide = index
   slideLocked = true
@@ -93,7 +107,7 @@ function goToSlide(index) {
 }
 
 function handleWheel(event) {
-  if (isOverlayOpen() || !slidesRoot || !docsScroll) return
+  if (isMobileLayout() || isOverlayOpen() || !slidesRoot || !docsScroll) return
   const delta = event.deltaY
   if (Math.abs(delta) < 1) return
   if (slideLocked) {
@@ -129,7 +143,7 @@ function handleWheel(event) {
 }
 
 function handleKeydown(event) {
-  if (isOverlayOpen()) return
+  if (isMobileLayout() || isOverlayOpen()) return
   const target = event.target
   if (target instanceof HTMLElement && target.closest('input, textarea, select')) return
   if (event.key === 'ArrowDown' || event.key === 'PageDown') {
@@ -156,12 +170,12 @@ function handleKeydown(event) {
 }
 
 function handleResize() {
-  if (!slidesRoot) return
+  if (!slidesRoot || isMobileLayout()) return
   slidesRoot.scrollTo({ top: currentSlide * slidesRoot.clientHeight, behavior: 'auto' })
 }
 
 function handleRootScroll() {
-  if (!slidesRoot || slideLocked) return
+  if (!slidesRoot || slideLocked || isMobileLayout()) return
   const index = Math.round(slidesRoot.scrollTop / slidesRoot.clientHeight)
   if (index !== currentSlide) currentSlide = index
 }
@@ -176,9 +190,11 @@ onMounted(() => {
   slidesRoot?.addEventListener('scroll', handleRootScroll, { passive: true })
   if (location.hash === '#home-docs') {
     currentSlide = 1
-    nextTick(() => {
-      if (slidesRoot) slidesRoot.scrollTop = slidesRoot.clientHeight
-    })
+    if (!isMobileLayout()) {
+      nextTick(() => {
+        if (slidesRoot) slidesRoot.scrollTop = slidesRoot.clientHeight
+      })
+    }
   }
 })
 
@@ -737,6 +753,60 @@ html.dark .wp-feature:hover {
 }
 
 @media (max-width: 959px) {
+  .home-ppt {
+    height: auto;
+    overflow: visible;
+  }
+
+  .ppt-slides {
+    height: auto;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .wp-slide {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    scroll-snap-align: none;
+    scroll-snap-stop: normal;
+  }
+
+  .wp-slide--top {
+    padding-top: calc(var(--vp-nav-height, 64px) + 16px);
+    padding-bottom: 32px;
+  }
+
+  .wp-slide--top .wp-main {
+    flex: none;
+    justify-content: flex-start;
+    gap: 24px;
+    padding: 8px 0 24px;
+  }
+
+  .wp-slide--docs {
+    padding-top: 24px;
+    scroll-margin-top: var(--vp-nav-height, 64px);
+  }
+
+  .wp-slide__scroll {
+    height: auto;
+    overflow: visible;
+    padding: 0 0 16px;
+  }
+
+  .wp-slide__body {
+    justify-content: flex-start;
+  }
+
+  .wp-backdrop {
+    height: 420px;
+  }
+
+  .wp-dots {
+    height: 380px;
+  }
+
   .wp-main,
   .wp-section-transition,
   .wp-legacy {

@@ -11,8 +11,6 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
 
-const AGENT_FEATURES_ENABLED = false
-
 const modules = [
   {
     key: 'qa',
@@ -20,6 +18,7 @@ const modules = [
     desc: '查询 Ascend C API 规格、硬件限制与报错排查信息。',
     detail: '面向 Ascend C API 规格、硬件限制与报错排查的结构化检索问答入口，可按需接入只读 QA 服务。',
     command: '阅读 https://asc.gitcode.com/README.md，仅接入 Ascend C 知识问答能力，帮我查询接口规格与参数约束。',
+    enabled: true,
   },
   {
     key: 'skills',
@@ -93,7 +92,7 @@ function fallbackCopy(text) {
 }
 
 function openModule(module) {
-  if (!AGENT_FEATURES_ENABLED) return
+  if (!module.enabled) return
   modal.value = module
 }
 
@@ -126,7 +125,7 @@ onUnmounted(() => {
       <h2>原子化能力模块</h2>
       <p>将知识问答、原子 Skills、事实卡、知识库、算子样例和审计与工具拆分为 Agent 可调用的独立能力。</p>
       <div class="home-agent-grid">
-        <button v-for="module in modules" :key="module.key" class="home-agent-card" type="button" :disabled="!AGENT_FEATURES_ENABLED" @click="openModule(module)">
+        <button v-for="module in modules" :key="module.key" class="home-agent-card" type="button" :disabled="!module.enabled" @click="openModule(module)">
           <svg class="home-agent-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <template v-if="module.key === 'qa'">
               <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -309,6 +308,8 @@ html.dark .home-agent {
   gap: 16px;
   width: 100%;
   max-width: 560px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
   padding: 24px;
   border: 1px solid var(--ha-border-strong);
   border-radius: 16px;
@@ -423,6 +424,25 @@ html.dark .home-agent {
 @media (max-width: 700px) {
   .home-agent-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 460px) {
+  .home-agent-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-agent-card {
+    min-height: 0;
+    padding: 18px 14px;
+  }
+
+  .home-agent-modal__card {
+    padding: 18px;
+  }
+
+  .home-agent-modal__actions {
+    flex-wrap: wrap;
   }
 }
 </style>

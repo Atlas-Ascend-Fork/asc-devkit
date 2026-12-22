@@ -115,10 +115,13 @@ function parseMdSidebar(filePath, urlPrefix) {
     const m = line.match(/^(\s*)-\s+\[(.+?)\]\((.+)\)/)
     if (!m) continue
     const indent = m[1].length
-    const text = m[2].replace(/\\([\\`*_{}[\]()#+\-.!|~&<>])/g, '$1')
-    let link = m[3].replace(/^\.\//, '')
-    link = link.replace(/\.md$/, '')
-    rawEntries.push({ indent, text, link })
+    const text = m[2]
+      .replace(/\\([\\`*_{}[\]()#+\-.!|~&<>])/g, '$1')
+      .replace(/<[^>]*>/g, '')
+    const rawLink = m[3]
+    const isExternal = /^https?:\/\//i.test(rawLink)
+    const link = isExternal ? rawLink : rawLink.replace(/^\.\//, '').replace(/\.md$/, '')
+    rawEntries.push({ indent, text, link, isExternal })
   }
 
   if (rawEntries.length === 0) return []
@@ -131,7 +134,7 @@ function parseMdSidebar(filePath, urlPrefix) {
 
   for (const entry of rawEntries) {
     const depth = entry.indent
-    const current = { text: entry.text, link: urlPrefix + entry.link }
+    const current = { text: entry.text, link: entry.isExternal ? entry.link : urlPrefix + entry.link }
 
     while (stack.length > 1 && stack[stack.length - 1].depth >= depth) {
       stack.pop()
