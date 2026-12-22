@@ -1695,7 +1695,7 @@ __aicore__ inline void ShiftLeft(Operand0 dst, Operand1 src0, Operand2 src1, con
          Detail::VectorOperand::FitsCount(dst, count)),
         {
             KERNEL_LOG(
-                KERNEL_ERROR, "count is %u, which should not larger than tensor size of dst / src0 / src1", count);
+                KERNEL_ERROR, "count is %u, which should not be larger than tensor size of dst / src0 / src1", count);
         });
     ShiftLeftImpl<Src0PrimType, Src1PrimType>(
         (__ubuf__ Src0PrimType*)Detail::GetUnderlyingPtr(dst), (__ubuf__ Src0PrimType*)Detail::GetUnderlyingPtr(src0),
@@ -3083,7 +3083,7 @@ __aicore__ inline void Mull(Operand0 dst0, Operand1 dst1, Operand2 src0, Operand
          Detail::VectorOperand::FitsCount(dst0, count) && Detail::VectorOperand::FitsCount(dst1, count)),
         {
             KERNEL_LOG(
-                KERNEL_ERROR, "count is %u, which should not larger than tensor size of dst0 / dst1 / src0 / src1",
+                KERNEL_ERROR, "count is %u, which should not be larger than tensor size of dst0 / dst1 / src0 / src1",
                 count);
         });
     MullImpl(
