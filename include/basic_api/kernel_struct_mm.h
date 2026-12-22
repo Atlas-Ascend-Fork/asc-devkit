@@ -559,8 +559,13 @@ struct LoadImageToLocalParams {
 
     __aicore__ LoadImageToLocalParams(
         const uint16_t horizSizeIn, const uint16_t vertSizeIn, const uint16_t horizStartPosIn,
-        const uint16_t vertStartPosIn, const uint16_t srcHorizSizeIn, const uint8_t topPadSizeIn,
-        const uint8_t botPadSizeIn, const uint16_t leftPadSizeIn, const uint16_t rightPadSizeIn)
+        const uint16_t vertStartPosIn, const uint16_t srcHorizSizeIn,
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163))
+        const uint16_t topPadSizeIn, const uint16_t botPadSizeIn,
+#else
+        const uint8_t topPadSizeIn, const uint8_t botPadSizeIn,
+#endif
+        const uint16_t leftPadSizeIn, const uint16_t rightPadSizeIn)
         : horizSize(horizSizeIn),
           vertSize(vertSizeIn),
           horizStartPos(horizStartPosIn),
@@ -577,8 +582,13 @@ struct LoadImageToLocalParams {
     uint16_t horizStartPos = 0;
     uint16_t vertStartPos = 0;
     uint16_t srcHorizSize = 0;
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163))
+    uint16_t topPadSize = 0;
+    uint16_t botPadSize = 0;
+#else
     uint8_t topPadSize = 0;
     uint8_t botPadSize = 0;
+#endif
     uint16_t leftPadSize = 0;
     uint16_t rightPadSize = 0;
     uint8_t sid = 0;

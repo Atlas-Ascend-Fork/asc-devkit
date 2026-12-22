@@ -491,7 +491,12 @@ struct LoadImageToLocalApiParams {
 
     __aicore__ LoadImageToLocalApiParams(
         uint64_t dstAddrIn, uint16_t horizSizeIn, uint16_t vertSizeIn, uint16_t horizStartPosIn,
-        uint16_t vertStartPosIn, uint16_t srcHorizSizeIn, uint8_t topPadSizeIn, uint8_t botPadSizeIn,
+        uint16_t vertStartPosIn, uint16_t srcHorizSizeIn,
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163))
+        uint16_t topPadSizeIn, uint16_t botPadSizeIn,
+#else
+        uint8_t topPadSizeIn, uint8_t botPadSizeIn,
+#endif
         uint16_t leftPadSizeIn, uint16_t rightPadSizeIn, uint32_t dstDtypeBytesIn, uint64_t dstSizeIn, uint8_t dstPosIn)
     {
         dstAddr = dstAddrIn;
@@ -516,8 +521,13 @@ struct LoadImageToLocalApiParams {
     uint16_t horizStartPos = 0;
     uint16_t vertStartPos = 0;
     uint16_t srcHorizSize = 0;
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163))
+    uint16_t topPadSize = 0;
+    uint16_t botPadSize = 0;
+#else
     uint8_t topPadSize = 0;
     uint8_t botPadSize = 0;
+#endif
     uint16_t leftPadSize = 0;
     uint16_t rightPadSize = 0;
     uint32_t dstDtypeBytes = 0;

@@ -710,10 +710,17 @@ __aicore__ inline __inout_pipe__(MTE2) void LoadImageToLocal(
     ASCENDC_CHECK_VALUE_RANGE(loadDataParams.horizStartPos, 0, UINT12_MAX, "horizStartPos", "LoadImageToLocal");
     ASCENDC_CHECK_VALUE_RANGE(loadDataParams.vertStartPos, 0, UINT12_MAX, "vertStartPos", "LoadImageToLocal");
     ASCENDC_CHECK_VALUE_RANGE(loadDataParams.srcHorizSize, 2, UINT12_MAX, "srcHorizSize", "LoadImageToLocal");
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163))
+    ASCENDC_CHECK_VALUE_RANGE(loadDataParams.topPadSize, 0, 640, "topPadSize", "LoadImageToLocal");
+    ASCENDC_CHECK_VALUE_RANGE(loadDataParams.botPadSize, 0, 640, "botPadSize", "LoadImageToLocal");
+    ASCENDC_CHECK_VALUE_RANGE(loadDataParams.leftPadSize, 0, 640, "leftPadSize", "LoadImageToLocal");
+    ASCENDC_CHECK_VALUE_RANGE(loadDataParams.rightPadSize, 0, 640, "rightPadSize", "LoadImageToLocal");
+#else
     ASCENDC_CHECK_VALUE_RANGE(loadDataParams.topPadSize, 0, 32, "topPadSize", "LoadImageToLocal");
     ASCENDC_CHECK_VALUE_RANGE(loadDataParams.botPadSize, 0, 32, "botPadSize", "LoadImageToLocal");
     ASCENDC_CHECK_VALUE_RANGE(loadDataParams.leftPadSize, 0, 32, "leftPadSize", "LoadImageToLocal");
     ASCENDC_CHECK_VALUE_RANGE(loadDataParams.rightPadSize, 0, 32, "rightPadSize", "LoadImageToLocal");
+#endif
     const Hardware dstScope = GetPhyType((TPosition)dst.GetPosition());
     if (dstScope == Hardware::L1) {
         LoadImageToLocalCal((__cbuf__ PrimT<T>*)dst.GetPhyAddr(), loadDataParams);

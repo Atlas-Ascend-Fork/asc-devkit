@@ -31,7 +31,8 @@ enum class AippInputFormat : uint8_t {
     XRGB8888_U8 = 1,
     RGB888_U8 = 4,
     YUV400_U8 = 9,
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162)
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || \
+                              (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163))
     NC1HWC0_DI_FP16 = 2,
     NC1HWC0_DI_U8 = 3,
     ARGB8888_U8 = 5,
@@ -125,9 +126,16 @@ enum class AippPatternIndicator : uint8_t { BAYER_PATTERN = 0, QUADRA_PATTERN };
 enum class AippStartComponent : uint8_t { R_COMPONENT = 0, Gr_COMPONENT = 1, Gb_COMPONENT = 2, B_COMPONENT = 3 };
 
 struct AippDataTypeConvParams {
+#if defined(__NPU_ARCH__) && \
+    ((__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163))
+    float dtcMeanCh0{0.0f};
+    float dtcMeanCh1{0.0f};
+    float dtcMeanCh2{0.0f};
+#else
     uint8_t dtcMeanCh0{0};
     uint8_t dtcMeanCh1{0};
     uint8_t dtcMeanCh2{0};
+#endif
     half dtcMinCh0{0};
     half dtcMinCh1{0};
     half dtcMinCh2{0};
@@ -135,6 +143,12 @@ struct AippDataTypeConvParams {
     half dtcVarCh1{1.0};
     half dtcVarCh2{1.0};
     uint32_t dtcRoundMode{0};
+#if defined(__NPU_ARCH__) && \
+    ((__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163))
+    float dtcMeanCh3{0.0f};
+    half dtcMinCh3{0};
+    half dtcVarCh3{1.0};
+#endif
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162)
     bool isDtcBypass{true};
     AippDtcPadMode dtcPadMode{AippDtcPadMode::PAD_AS_4ZERO_U12};
@@ -168,7 +182,8 @@ struct AippColorSpaceConvParams {
     int16_t cscMatrixR2C0{0};
     int16_t cscMatrixR2C1{0};
     int16_t cscMatrixR2C2{0};
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162)
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || \
+                              (__NPU_ARCH__ == 5163) || (__NPU_ARCH__ == 5101))
     int16_t cscBiasIn0{0}; /* use low 10bit */
     int16_t cscBiasIn1{0}; /* use low 10bit */
     int16_t cscBiasIn2{0}; /* use low 10bit */
@@ -197,6 +212,11 @@ struct AippParams {
     AippStartComponent startComponent{AippStartComponent::R_COMPONENT};
     AippScalingParams scalingParams;
     AippConcatMode concatMode{AippConcatMode::NONE};
+    uint32_t outputStride{0};
+#elif defined(__NPU_ARCH__) && \
+    ((__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163) || (__NPU_ARCH__ == 5101))
+    AippFlipParams flipParams;
+    AippScalingParams scalingParams;
     uint32_t outputStride{0};
 #endif
 };

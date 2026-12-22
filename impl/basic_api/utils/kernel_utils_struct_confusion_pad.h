@@ -473,6 +473,8 @@ constexpr int32_t AIPP_YUV400_OUTPUT_CHANNEL_NUM = 1;
 constexpr int32_t AIPP_YUV420_SRC0_CHANNEL_NUM = 1;
 constexpr int32_t AIPP_XRGB8888_OUTPUT_CHANNEL_NUM = 4;
 constexpr int32_t AIPP_OUTPUT_PADDING_MODE0_CHANNEL_NUM = 4;
+// aipp config offset for 5101 5161 5165 5163
+constexpr int32_t AIPP_OFFSET_DTC_CH3 = 32;
 
 } // namespace AscendC
 #endif // ASCENDC_MODULE_UTILS_STRUCT_CONFUSION_PAD_H

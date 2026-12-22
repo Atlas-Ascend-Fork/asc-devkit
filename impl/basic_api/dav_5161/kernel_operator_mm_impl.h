@@ -637,6 +637,22 @@ __aicore__ inline void SetLoadDataBoundaryCal(uint32_t boundaryValue)
 {
     ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "unsupported SetLoadDataBoundary!"); });
 }
+
+/* **************************************************************************************************
+ * Aipp/Waipp                                                                                        *
+ * ************************************************************************************************* */
+template <typename T>
+__aicore__ inline void LoadImageToLocalCal(__cbuf__ T* dst, const LoadImageToLocalParams& params, const uint8_t sid = 6)
+{
+    static_assert(
+        (SupportType<T, uint8_t, int8_t, int16_t, half>()),
+        "LoadImageToLocal only support uint8_t/int8_t/int16_t/half on current device");
+
+    load_image_to_cbuf(
+        dst, static_cast<uint16_t>(params.horizSize - 1), static_cast<uint16_t>(params.vertSize - 1),
+        params.horizStartPos, params.vertStartPos, static_cast<uint16_t>(params.srcHorizSize - 1), params.topPadSize,
+        params.botPadSize, params.leftPadSize, params.rightPadSize, sid);
+}
 } // namespace AscendC
 #endif // ASCENDC_MODULE_OPERATOR_MM_IMPL_H
 #if defined(__UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_KERNEL_OPERATOR_MM_IMPL_H__)

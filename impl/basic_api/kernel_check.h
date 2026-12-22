@@ -268,8 +268,13 @@ bool CheckFuncLoadImageToLocal(
         static_cast<uint16_t>(loadDataParams.horizStartPos),
         static_cast<uint16_t>(loadDataParams.vertStartPos),
         static_cast<uint16_t>(loadDataParams.srcHorizSize),
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163))
+        static_cast<uint16_t>(loadDataParams.topPadSize),
+        static_cast<uint16_t>(loadDataParams.botPadSize),
+#else
         static_cast<uint8_t>(loadDataParams.topPadSize),
         static_cast<uint8_t>(loadDataParams.botPadSize),
+#endif
         static_cast<uint16_t>(loadDataParams.leftPadSize),
         static_cast<uint16_t>(loadDataParams.rightPadSize),
         static_cast<uint32_t>(sizeof(PrimT<T>)),
