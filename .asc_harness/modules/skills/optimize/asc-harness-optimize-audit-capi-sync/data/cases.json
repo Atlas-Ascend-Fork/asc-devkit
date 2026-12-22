@@ -1,0 +1,23 @@
+[
+  {
+    "id": "add-notify-deletion",
+    "rule": "CAPI-SYNC-003",
+    "source": "tests/fixtures/capi_3510/add_3510.asc",
+    "kind": "mutation",
+    "change": "Delete the notify preceding the first wait. Restore the producer-side notify with matching direction and ID."
+  },
+  {
+    "id": "add-pair-deletion",
+    "rule": "CAPI-SYNC-005",
+    "source": "tests/fixtures/capi_3510/add_3510.asc",
+    "kind": "mutation",
+    "change": "Delete the MTE2 to V pair. Trace first and second buffers from GM copy to VF reads."
+  },
+  {
+    "id": "crosscore-peer-deletion",
+    "rule": "CAPI-SYNC-004",
+    "source": "tests/fixtures/capi_3510/crosscore_3510.asc",
+    "kind": "mutation",
+    "change": "Remove the AIV block arrive. Check launch topology and the AIC peer wait."
+  }
+]

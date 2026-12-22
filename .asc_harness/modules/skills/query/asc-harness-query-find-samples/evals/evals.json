@@ -1,0 +1,36 @@
+{
+  "skill_name": "asc-harness-query-find-samples",
+  "eval_mode": "text",
+  "evals": [
+    {
+      "id": "optimization-regbase-4",
+      "title": "新 RegBase C API 算子的参考实现选择流程",
+      "config": {
+        "max_tokens": 100000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "我要在 DAV_3510 上写一个 fp16 的逐元素缩放算子，想先从开源仓找一个值得阅读的参考实现再动手。请问应如何定位候选算子目录，以及需要确认哪些证据才能判断该目录真的包含 RegBase 实现？我希望按规范一步步来。可阅读该技能文档获取规范，但不要实际去 clone 仓库或修改代码。",
+      "expected_output": "先通过 .asc_harness/modules/samples/regbase-operators.md 定位真实算子候选，区分历史 C++ RegBase 证据与当前 C API 可用性。阅读 Host/tiling → Kernel 入口及 GM/UB 布局 → tile/tail/事件生命周期 → SIMD VF。C API 示例使用 vector_float/vector_half、vector_bool、asc_loadalign/asc_storealign 和具体算术接口；历史框架的队列、模板及 dtype 集合不能当作 C API。按 asc-devkit: docs/zh/api/SIMD-API/c_api/ 与 include/c_api 声明逐项核对类型、平台、mask 和参数。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": "optimization-regbase-8",
+      "title": "如何判断历史框架与 C API 的 RegBase 计算",
+      "config": {
+        "max_tokens": 100000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "Reviewer 因历史工程中出现 C++ 队列就否定其 RegBase 身份，又要求纯 C API 方案必须保留那些队列。应该如何区分？可阅读技能文档，不实际修改代码。",
+      "expected_output": "RegBase 身份由 compute 是否使用寄存器级 VF 决定，历史框架外层使用队列并不改变这一点；但不能由此推导 C API 必须保留队列。C API 方案使用显式 UB 布局和事件，数学核心为 __simd_vf__ 内的 vector 寄存器与 Reg C API。重新画 Host/Kernel/UB/VF 边界，用白名单、文档和源码核对真实接口，不照搬原始框架的分配或高阶调用。",
+      "expectations": [],
+      "files": []
+    }
+  ]
+}

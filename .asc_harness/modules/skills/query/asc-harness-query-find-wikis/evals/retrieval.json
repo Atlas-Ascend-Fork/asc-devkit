@@ -1,0 +1,2979 @@
+{
+  "schema_version": 1,
+  "k": 8,
+  "min_recall": 0.97,
+  "min_mrr": 0.95,
+  "note": "每个问题标注应当命中的卡片；回归测试对随包索引计算 recall@k 和 MRR。问题由卡片作者撰写，数值偏乐观。",
+  "questions": [
+    {
+      "q": "dav-3510 是不是不支持 64 位除法，tiling 传进来的 int64 偏移怎么安全地除",
+      "expect": [
+        "debugging/compile-errors/arch35-64bit-div-mod-bitwidth"
+      ]
+    },
+    {
+      "q": "__simd_vf__ kernel 里 uint64_t 做取模求索引，前端不报错 backend 阶段挂",
+      "expect": [
+        "debugging/compile-errors/arch35-64bit-div-mod-bitwidth"
+      ]
+    },
+    {
+      "q": "报 no member named 'FIX_V' in 'AscendC::HardEvent'，Fixpipe 之后想同步给 Vector 侧",
+      "expect": [
+        "debugging/compile-errors/arch35-hard-event-no-fix-v"
+      ]
+    },
+    {
+      "q": "arch35 上 Cube 到 Vector 的同步该用什么写法，能照抄别的架构样例的事件名吗",
+      "expect": [
+        "debugging/compile-errors/arch35-hard-event-no-fix-v"
+      ]
+    },
+    {
+      "q": "编译报 no member named 'PIPE_MTE2' in namespace 'AscendC'，还提示 did you mean simply 'PIPE_MTE2'，为什么",
+      "expect": [
+        "debugging/compile-errors/ascendc-prefix-on-global-symbols"
+      ]
+    },
+    {
+      "q": "bfloat16_t、CubeFormat、CFG_MDL 加了 AscendC:: 前缀就编译不过，哪些符号属于全局命名空间",
+      "expect": [
+        "debugging/compile-errors/ascendc-prefix-on-global-symbols"
+      ]
+    },
+    {
+      "q": "310P 编译 kernel 报 global constant not allowed in aicore，namespace 里的 constexpr int32_t 常量怎么改",
+      "expect": [
+        "debugging/compile-errors/bisheng-310p-backend-name"
+      ]
+    },
+    {
+      "q": "310p bisheng 的 kernel 头常量要写 static constexpr 吗，用 #define 可以吗",
+      "expect": [
+        "debugging/compile-errors/bisheng-310p-backend-name"
+      ]
+    },
+    {
+      "q": "构建报 Exec format error: bisheng，或者 Python 报 OSError: [Errno 8]，指向 build/gen_bisheng_dir/bisheng",
+      "expect": [
+        "debugging/compile-errors/bisheng-exec-format-error"
+      ]
+    },
+    {
+      "q": "rm -rf build 重新 cmake 后 bisheng 又执行不了，是不是每轮都要手动 sed",
+      "expect": [
+        "debugging/compile-errors/bisheng-exec-format-error"
+      ]
+    },
+    {
+      "q": "kernel 头 __gm__ half* 那行报 half 不存在，要不要听编译器改成 half2",
+      "expect": [
+        "debugging/compile-errors/half-macro-undefined-aic-obj"
+      ]
+    },
+    {
+      "q": "aic_obj 编译目标报 unknown type name 'half'; did you mean 'half2'?，算子是 KERNEL_TYPE_AIV_ONLY 没有 AIC，怎么回事",
+      "expect": [
+        "debugging/compile-errors/half-macro-undefined-aic-obj"
+      ]
+    },
+    {
+      "q": "host golden 代码里 using half_t = __fp16 在 x86_64 编译不过，换什么类型",
+      "expect": [
+        "debugging/compile-errors/host-fp16-type-by-arch"
+      ]
+    },
+    {
+      "q": "手写 fp16 位转换把 inf 变成了 0x7e00 的 NaN",
+      "expect": [
+        "debugging/compile-errors/host-fp16-type-by-arch"
+      ]
+    },
+    {
+      "q": "cust_optiling_obj 补了 op_kernel 的 include 还是报找不到 tiling_struct.h，换个入口又失败",
+      "expect": [
+        "debugging/compile-errors/host-tiling-struct-include-path"
+      ]
+    },
+    {
+      "q": "打包构建报 Failed to compile libascend_all_ops.so: fatal error: xxx_tiling_struct.h: No such file or directory，头明明在 op_kernel/arch35 下，CMake 怎么改",
+      "expect": [
+        "debugging/compile-errors/host-tiling-struct-include-path"
+      ]
+    },
+    {
+      "q": "kernel 里 floorf/rintf/INFINITY 全报 undeclared identifier，要自己实现吗，half 的 inf 怎么构造",
+      "expect": [
+        "debugging/compile-errors/kernel-no-host-std-math"
+      ]
+    },
+    {
+      "q": "kernel 报 no member named 'max' in namespace 'std'; did you mean simply 'max'?，note 指向 half max 内建",
+      "expect": [
+        "debugging/compile-errors/kernel-no-host-std-math"
+      ]
+    },
+    {
+      "q": "-j8 并行构建失败且构建目录里找不到任何 .log/.err，只有 FATBIN 报错",
+      "expect": [
+        "debugging/compile-errors/ld-lld-cannot-open-object"
+      ]
+    },
+    {
+      "q": "算子仓构建失败但 stdout 和 kernel_meta 日志 grep error 全空，怎么逼出真错",
+      "expect": [
+        "debugging/compile-errors/ld-lld-cannot-open-object"
+      ]
+    },
+    {
+      "q": "编译报 not support bf16 type cast，kernel 里 static_cast<float>(bfloat16_t) 怎么改",
+      "expect": [
+        "debugging/compile-errors/low-precision-scalar-cast-and-ops"
+      ]
+    },
+    {
+      "q": "ascend910b 构建报 half precision operation is not allowed in aicore function，NaN 检测怎么写",
+      "expect": [
+        "debugging/compile-errors/low-precision-scalar-cast-and-ops"
+      ]
+    },
+    {
+      "q": "编译报 macro \"OP_CHECK\" passed 4 arguments, but takes just 3，我在第三参写了 return {nullptr, nullptr}",
+      "expect": [
+        "debugging/compile-errors/op-check-macro-pitfalls"
+      ]
+    },
+    {
+      "q": "OP_CHECK 和 OP_CHECK_IF 的条件方向怎么区分？为什么合法 dtype 和 shape 的输入全被参数校验拒掉",
+      "expect": [
+        "debugging/compile-errors/op-check-macro-pitfalls"
+      ]
+    },
+    {
+      "q": "AscendC::MicroAPI 和 AscendC::Reg 什么关系，namespace MicroAPI = Reg 在哪个头文件",
+      "expect": [
+        "debugging/compile-errors/regbase-vf-compile-fix-order"
+      ]
+    },
+    {
+      "q": "VF 化求逆后编译过了但精度用例挂了，是不是舍入变了",
+      "expect": [
+        "debugging/compile-errors/regbase-vf-compile-fix-order"
+      ]
+    },
+    {
+      "q": "报 no matching function for call，note 是 simt_vf function can only call simt_callee function，怎么改",
+      "expect": [
+        "debugging/compile-errors/simt-vf-helper-attribute-misuse"
+      ]
+    },
+    {
+      "q": "SIMT kernel 里被调用的 helper 函数该标 __simt_vf__ 还是 __simt_callee__",
+      "expect": [
+        "debugging/compile-errors/simt-vf-helper-attribute-misuse"
+      ]
+    },
+    {
+      "q": "BEGIN_TILING_DATA_DEF 在 tilingdata_base.h 内部报 expected class-name before '{'，这个宏族还能用吗，还是得改纯 POD",
+      "expect": [
+        "debugging/compile-errors/tiling-data-macro-compile-errors"
+      ]
+    },
+    {
+      "q": "kernel 构建报 Only one default tiling structure can be configured，新分支注册了不同的 TilingData struct",
+      "expect": [
+        "debugging/compile-errors/tiling-data-macro-compile-errors"
+      ]
+    },
+    {
+      "q": "用 CPU 位真模拟定位精度问题前，怎么证明模拟器本身是保真的",
+      "expect": [
+        "debugging/diagnosis-methods/bit-exact-simulator-fidelity-check"
+      ]
+    },
+    {
+      "q": "位真模拟器的结论和上板实测对不上，该信哪个",
+      "expect": [
+        "debugging/diagnosis-methods/bit-exact-simulator-fidelity-check"
+      ]
+    },
+    {
+      "q": "报错里有 include/driver 路径段，CANN 9.1 工具链是不是缺依赖",
+      "expect": [
+        "debugging/diagnosis-methods/compile-failure-diagnosis-flow"
+      ]
+    },
+    {
+      "q": "编译失败同一个错修了两轮还不行，接下来查什么",
+      "expect": [
+        "debugging/diagnosis-methods/compile-failure-diagnosis-flow"
+      ]
+    },
+    {
+      "q": "UB 到 UB 拷贝探针用 DataCopyPad 报 no matching function，该用什么",
+      "expect": [
+        "debugging/diagnosis-methods/garbage-output-layered-probe-chain"
+      ]
+    },
+    {
+      "q": "输出只有尾部几个位置是 12752.0 这种垃圾值，其余逐位一致，怎么定位污染在哪一层",
+      "expect": [
+        "debugging/diagnosis-methods/garbage-output-layered-probe-chain"
+      ]
+    },
+    {
+      "q": "aclrtSynchronizeEventWithTimeout 传 timeout=0 返回 107000，但 Event 明明已完成",
+      "expect": [
+        "debugging/diagnosis-methods/host-runtime-evidence-and-error-routing"
+      ]
+    },
+    {
+      "q": "aclGetRecentErrMsg 读到的错误文本属于哪个线程，err_msg_mode 进程级怎么关联",
+      "expect": [
+        "debugging/diagnosis-methods/host-runtime-evidence-and-error-routing"
+      ]
+    },
+    {
+      "q": "kernel 里写了 assert 却从不触发，算子继续跑出错结果，是 NDEBUG 还是 ASCENDC_DUMP=0 的问题",
+      "expect": [
+        "debugging/diagnosis-methods/kernel-assert-trap-and-debug-api-routing"
+      ]
+    },
+    {
+      "q": "SIMT 线程发现非法索引想立刻停 kernel，用 assert、ascendc_assert 还是 __trap",
+      "expect": [
+        "debugging/diagnosis-methods/kernel-assert-trap-and-debug-api-routing"
+      ]
+    },
+    {
+      "q": "带 PRINTF 的调试构建精度全对，去掉 PRINTF 就失败，结论还能信吗",
+      "expect": [
+        "debugging/diagnosis-methods/kernel-printf-discipline"
+      ]
+    },
+    {
+      "q": "asc_dump 打出的值和同位置预期对不上，怎么先排除 dump 通道自身错了",
+      "expect": [
+        "debugging/diagnosis-methods/kernel-printf-discipline"
+      ]
+    },
+    {
+      "q": "kernel 能跑但数值错，输出比期望小 4 到 5 个数量级，按什么顺序二分",
+      "expect": [
+        "debugging/diagnosis-methods/on-device-precision-failure-bisection"
+      ]
+    },
+    {
+      "q": "上板精度失败先改代码还是先恒等搬运，部署新鲜度怎么一次上板确认",
+      "expect": [
+        "debugging/diagnosis-methods/on-device-precision-failure-bisection"
+      ]
+    },
+    {
+      "q": "把 op_debug_config=oom 加到 release 命令上，为什么还是没有越界检测",
+      "expect": [
+        "debugging/diagnosis-methods/oob-instrumentation-release-unknown"
+      ]
+    },
+    {
+      "q": "动态插桩套件里个别用例 UNKNOWN，tiling 拒收和插桩失败怎么区分",
+      "expect": [
+        "debugging/diagnosis-methods/oob-instrumentation-release-unknown"
+      ]
+    },
+    {
+      "q": "精度比对只报 flat index 0 一个元素错，其余全对，换三种 kernel 写法都一样",
+      "expect": [
+        "debugging/diagnosis-methods/single-element-pollution-host-readback-first"
+      ]
+    },
+    {
+      "q": "ref 与 cand 之间加 torch.npu.synchronize 就逐位通过，去掉就稳定复现，算谁的错",
+      "expect": [
+        "debugging/diagnosis-methods/single-element-pollution-host-readback-first"
+      ]
+    },
+    {
+      "q": "没有 ASCENDC_TPL 的单 binary kernel，host 传非零 tilingKey 报 361001 且输出全 0，分支分发怎么写",
+      "expect": [
+        "debugging/host-and-tiling/361001-tilingkey-funcentry-mapping"
+      ]
+    },
+    {
+      "q": "加了 SetTilingKey(1) 后冒烟全挂 361001，kernel 入口只有 REGISTER_TILING_DEFAULT 怎么办",
+      "expect": [
+        "debugging/host-and-tiling/361001-tilingkey-funcentry-mapping"
+      ]
+    },
+    {
+      "q": "GetLibApiWorkSpaceSize 和手写 16MB 常量哪个对，2201 和 3510 的 RESERVED_WORKSPACE 分别是多少",
+      "expect": [
+        "debugging/host-and-tiling/507035-workspace-reserved-region"
+      ]
+    },
+    {
+      "q": "REGISTER_NONE_TILING 算子所有 ST 用例不分 shape 全部 507035，workspace 大小该填多少",
+      "expect": [
+        "debugging/host-and-tiling/507035-workspace-reserved-region"
+      ]
+    },
+    {
+      "q": "plog 里 tiling 报错文件是另一个算子工程的路径，aclnn 报 561002 Failed to execute tiling function",
+      "expect": [
+        "debugging/host-and-tiling/561002-multi-vendor-tilingfunc-symbol-collision"
+      ]
+    },
+    {
+      "q": "全量跑 INVALID_TILING 单例 PASS，改了 config.ini load_priority 又被改回",
+      "expect": [
+        "debugging/host-and-tiling/561002-multi-vendor-tilingfunc-symbol-collision"
+      ]
+    },
+    {
+      "q": "aclnnLarsV2Update 报 errno[561002] do tiling failed, ret is -1，几乎全部用例 NO_OUTPUT，先查什么",
+      "expect": [
+        "debugging/host-and-tiling/561002-scalar-input-shape-and-rank"
+      ]
+    },
+    {
+      "q": "torch adapter 报 softplus_v2_grad: rank(gradOutput)=0 != rank(self)=2，标量广播被 tiling 拒了怎么改",
+      "expect": [
+        "debugging/host-and-tiling/561002-scalar-input-shape-and-rank"
+      ]
+    },
+    {
+      "q": "GetWorkspaceSize 返回 561103 ACLNN_ERR_INNER_NULLPTR，errMsg 里 W_out 是 -1e17 垃圾值且用例间只差小常数，怎么定位",
+      "expect": [
+        "debugging/host-and-tiling/561103-attr-read-with-wrong-type"
+      ]
+    },
+    {
+      "q": "tiling 打印 beta=0.000000 而传入是 1.0，GetAttrPointer 该按什么类型读",
+      "expect": [
+        "debugging/host-and-tiling/561103-attr-read-with-wrong-type"
+      ]
+    },
+    {
+      "q": "同进程连跑 ST 单跑全过、第二个用例在 GetWorkspaceSize 里 Segmentation fault（exit 139），是不是 cleanup 销毁了框架缓存的对象",
+      "expect": [
+        "debugging/host-and-tiling/acl-object-lifetime-contracts"
+      ]
+    },
+    {
+      "q": "aclDestroyTensorList 之后还要逐个 aclDestroyTensor 吗？进程收尾报 tcache abort",
+      "expect": [
+        "debugging/host-and-tiling/acl-object-lifetime-contracts"
+      ]
+    },
+    {
+      "q": "GetWorkspaceSize 失败: 1 是什么错误，CheckParams 返回 bool 有影响吗",
+      "expect": [
+        "debugging/host-and-tiling/aclnn-returns-bare-1-bool-as-error-code"
+      ]
+    },
+    {
+      "q": "CHECK_COND 在 bool 函数里 return 161001，外面拿到的却是 1，校验错误码丢了",
+      "expect": [
+        "debugging/host-and-tiling/aclnn-returns-bare-1-bool-as-error-code"
+      ]
+    },
+    {
+      "q": "新加 int32 dtype 后 ST 上板 GetWorkspaceSize 失败 561103，别的 dtype 都正常",
+      "expect": [
+        "debugging/host-and-tiling/add-input-dtype-linkage-checklist"
+      ]
+    },
+    {
+      "q": "op_api UT 断言 ret != 161002 失败，新 dtype 在 CheckParams 被拒",
+      "expect": [
+        "debugging/host-and-tiling/add-input-dtype-linkage-checklist"
+      ]
+    },
+    {
+      "q": "算子单跑通过批量跑失败，失败用例随执行顺序漂移，actual 等于按前一个用例的属性算的结果",
+      "expect": [
+        "debugging/host-and-tiling/batch-run-fails-single-run-passes"
+      ]
+    },
+    {
+      "q": "负向用例期望 161002 却返回成功，先跑过一批正常用例之后才出现，AbandonCache 和 DFX_IN 补全选哪个",
+      "expect": [
+        "debugging/host-and-tiling/batch-run-fails-single-run-passes"
+      ]
+    },
+    {
+      "q": "plog 只有 TilingParse 注册、看不到 tiling 函数 OP_LOGI，kernel 没被 dispatch 是什么原因",
+      "expect": [
+        "debugging/host-and-tiling/l2-missing-l0-launcher-output-all-zero"
+      ]
+    },
+    {
+      "q": "kernel 直调穿刺结果正确，走 aclnn 输出全零且无任何报错，哪里漏了",
+      "expect": [
+        "debugging/host-and-tiling/l2-missing-l0-launcher-output-all-zero"
+      ]
+    },
+    {
+      "q": "MatmulApiTiling 的 transB 在 host SetBType 和 kernel SetTensorB 两边不一致会怎样",
+      "expect": [
+        "debugging/host-and-tiling/matmulapitiling-host-recipe-pitfalls"
+      ]
+    },
+    {
+      "q": "attention 算子大 seq 4096 以上流同步超时 507015，小 seq 正常",
+      "expect": [
+        "debugging/host-and-tiling/matmulapitiling-host-recipe-pitfalls"
+      ]
+    },
+    {
+      "q": "对 TensorList 无条件调 l0op::Contiguous 后连续大张量用例挂起超时，守卫怎么写",
+      "expect": [
+        "debugging/host-and-tiling/non-contiguous-input-strides-and-autocontiguous"
+      ]
+    },
+    {
+      "q": "aclnn 报 errno[226808025] non-contiguous tensor, policy not configured 然后 561000，怎么声明处理策略",
+      "expect": [
+        "debugging/host-and-tiling/non-contiguous-input-strides-and-autocontiguous"
+      ]
+    },
+    {
+      "q": "可选输出 return_inverse=false 的用例统一 sync stream 507035，plog errcode 95，参数位是个占位地址",
+      "expect": [
+        "debugging/host-and-tiling/optional-input-output-placeholders"
+      ]
+    },
+    {
+      "q": "plog 里 161001 报 workspaceSize found nullptr 但调用方传了合法地址，CheckNotNull 为什么触发",
+      "expect": [
+        "debugging/host-and-tiling/optional-input-output-placeholders"
+      ]
+    },
+    {
+      "q": "只设 SetBlockDim 的 TilingFunc 会让空 kernel 崩吗",
+      "expect": [
+        "debugging/host-and-tiling/stub-kernel-tiling-buffer-uninitialized"
+      ]
+    },
+    {
+      "q": "stub kernel 冒烟 aclrtSynchronizeStream 报 507035，GetWorkspaceSize 和 launch 都正常，tiling 要怎么初始化",
+      "expect": [
+        "debugging/host-and-tiling/stub-kernel-tiling-buffer-uninitialized"
+      ]
+    },
+    {
+      "q": "多 RANK 模板 kernel 大档输出全 NaN 小档正常，kernel json 的 opParaSize 比手算 struct 小，怎么修",
+      "expect": [
+        "debugging/host-and-tiling/tiling-data-truncated-missing-setdatasize"
+      ]
+    },
+    {
+      "q": "ST 几乎全红、kernel 能 dispatch 但 GET_TILING_DATA 读出 perCoreCount=0，是不是没调 rawTilingData->SetDataSize",
+      "expect": [
+        "debugging/host-and-tiling/tiling-data-truncated-missing-setdatasize"
+      ]
+    },
+    {
+      "q": "make install 报 file INSTALL cannot find ascendc_kernels/binary 怎么办",
+      "expect": [
+        "debugging/host-and-tiling/tiling-layout-change-stale-kernel-meta"
+      ]
+    },
+    {
+      "q": "单例跑 PASS 全量跑 FAIL，kernel_meta 缓存要不要清",
+      "expect": [
+        "debugging/host-and-tiling/tiling-layout-change-stale-kernel-meta"
+      ]
+    },
+    {
+      "q": "gert::TilingContextPara 的 compileInfo 传 nullptr 会发生什么，faker ExecuteTiling 段错误",
+      "expect": [
+        "debugging/host-and-tiling/tiling-ut-compileinfo-nullptr-segfault"
+      ]
+    },
+    {
+      "q": "容器里 gdb ptrace 不可用，Tiling UT 段错误怎么二分",
+      "expect": [
+        "debugging/host-and-tiling/tiling-ut-compileinfo-nullptr-segfault"
+      ]
+    },
+    {
+      "q": "faker 设 48 核，GetCoreNumAiv() 却返回 34，UT 断言 blockDim 失败",
+      "expect": [
+        "debugging/host-and-tiling/tiling-ut-mock-platform-resources"
+      ]
+    },
+    {
+      "q": "SetPlatformRes 写了 ub_size，GetCoreMemSize(UB) 返回 0，GetPlatformRes 还返回 ok",
+      "expect": [
+        "debugging/host-and-tiling/tiling-ut-mock-platform-resources"
+      ]
+    },
+    {
+      "q": "UT 里怎么测可选输入缺失的分支",
+      "expect": [
+        "debugging/host-and-tiling/tiling-ut-optional-input-encoding"
+      ]
+    },
+    {
+      "q": "tiling gtest 可选输入槽传 nullptr，第一个用例就 Segmentation fault",
+      "expect": [
+        "debugging/host-and-tiling/tiling-ut-optional-input-encoding"
+      ]
+    },
+    {
+      "q": "TilingFunc 里 GetInputTensor(1)->GetData 读 axes，aclnn ST 段错误 exit 139 而 UT 全绿，为什么",
+      "expect": [
+        "debugging/host-and-tiling/tilingfunc-axes-segfault-dependency"
+      ]
+    },
+    {
+      "q": "UT 全过但上板 ST 输出全 0，先查什么",
+      "expect": [
+        "debugging/host-and-tiling/tilingfunc-axes-segfault-dependency"
+      ]
+    },
+    {
+      "q": "TilingFunc 打印 currentWorkspace[0] 是 626688，aclnnGetWorkspaceSize 却返回 512，tiling 的 workspace 没传导",
+      "expect": [
+        "debugging/host-and-tiling/workspace-size-not-propagated"
+      ]
+    },
+    {
+      "q": "报 The DDR address of the MTE instruction is out of range，host tiling 里写的是 max(usr, sys) 还是求和",
+      "expect": [
+        "debugging/host-and-tiling/workspace-size-not-propagated"
+      ]
+    },
+    {
+      "q": "310P MatmulImpl 把权重预转置成 [K,N] 用 transB=false，输出整表全错 matched=0",
+      "expect": [
+        "debugging/runtime-faults/310p-matmulimpl-usage-constraints"
+      ]
+    },
+    {
+      "q": "310P 上 kernel 挂死 exit 124 但 plog 没有 aicore 错误、设备也没坏，MatmulImpl 哪里不对",
+      "expect": [
+        "debugging/runtime-faults/310p-matmulimpl-usage-constraints"
+      ]
+    },
+    {
+      "q": "tmpBuffer 按 float32 分配却用 bfloat16 的对齐步长访问，越界算式怎么对",
+      "expect": [
+        "debugging/runtime-faults/341-tmpbuffer-stride-mismatch"
+      ]
+    },
+    {
+      "q": "errcode 341 The address for VEC to access UB is out of bounds，56 个核全报怎么定位",
+      "expect": [
+        "debugging/runtime-faults/341-tmpbuffer-stride-mismatch"
+      ]
+    },
+    {
+      "q": "host tiling 全部通过、个别 plan 设备侧 507015 硬崩，几十例 sweep 只有单例崩",
+      "expect": [
+        "debugging/runtime-faults/507015-basek-ceiling-after-realize"
+      ]
+    },
+    {
+      "q": "baseN 被调大后 baseK 没跟着重算，导致 L0 预算超限报 507015",
+      "expect": [
+        "debugging/runtime-faults/507015-basek-ceiling-after-realize"
+      ]
+    },
+    {
+      "q": "errcode 0x8000004000 和 0x4000000800 是什么冲突，blk 每次不一样",
+      "expect": [
+        "debugging/runtime-faults/507015-l0a-l0b-event-window-conflict"
+      ]
+    },
+    {
+      "q": "批量跑随机报 507015，plog 解码 L0B read/write conflict in the MTE (same address)，单跑精度全过",
+      "expect": [
+        "debugging/runtime-faults/507015-l0a-l0b-event-window-conflict"
+      ]
+    },
+    {
+      "q": "aclrtSynchronizeStream 返回 507035，stdout 只有错误码，plog 里该搜哪几类键",
+      "expect": [
+        "debugging/runtime-faults/507035-plog-triage"
+      ]
+    },
+    {
+      "q": "Bit map is 行的 aivmap/aicmap 怎么判读，aicore exception 报文一定是 AIC 核故障吗",
+      "expect": [
+        "debugging/runtime-faults/507035-plog-triage"
+      ]
+    },
+    {
+      "q": "tiling 打印的 ubMaxTaskNum 是六亿多，远超 UB 容量",
+      "expect": [
+        "debugging/runtime-faults/507035-tiling-ub-budget-mismatch"
+      ]
+    },
+    {
+      "q": "fp32 大 shape 报 507035、fp16 同 shape 不崩、tiling UT 全绿，怎么查",
+      "expect": [
+        "debugging/runtime-faults/507035-tiling-ub-budget-mismatch"
+      ]
+    },
+    {
+      "q": "标量加指令能不能直接写 TQue 的输出队列张量",
+      "expect": [
+        "debugging/runtime-faults/adds-to-output-queue-tensor-hangs"
+      ]
+    },
+    {
+      "q": "AscendC::Adds 以 AllocTensor 的输出张量为目的挂死，换 Muls 就正常",
+      "expect": [
+        "debugging/runtime-faults/adds-to-output-queue-tensor-hangs"
+      ]
+    },
+    {
+      "q": "ReduceMax calIndex=true 遇 NaN chunk 返回的索引是 0xFFFFFFFF，怎么恢复有效索引",
+      "expect": [
+        "debugging/runtime-faults/argmax-nan-calindex-invalid-index"
+      ]
+    },
+    {
+      "q": "argmax 含 NaN 用例期望首个 NaN 索引 333，实际输出 0，修了合并又变成 4294967296",
+      "expect": [
+        "debugging/runtime-faults/argmax-nan-calindex-invalid-index"
+      ]
+    },
+    {
+      "q": "hist_zr=0 new_zr 很大这种分桶结果说明什么，该换 at::empty 还是加同步",
+      "expect": [
+        "debugging/runtime-faults/at-zeros-async-cross-stream-overwrite"
+      ]
+    },
+    {
+      "q": "kernel 输出批量跑整段变成 0、单跑通过，hist 区全对只有 new 区丢，是 stream 竞争吗",
+      "expect": [
+        "debugging/runtime-faults/at-zeros-async-cross-stream-overwrite"
+      ]
+    },
+    {
+      "q": "GetBlockDim 编译报 use of undeclared identifier，dav_3510 kernel 里怎么取核数",
+      "expect": [
+        "debugging/runtime-faults/core-count-and-task-dispatch-mismatch"
+      ]
+    },
+    {
+      "q": "56 个 AIV block 全启动但任务只有 4 个，多余核在跑主循环然后 507035，怎么守卫",
+      "expect": [
+        "debugging/runtime-faults/core-count-and-task-dispatch-mismatch"
+      ]
+    },
+    {
+      "q": "CrossCoreWaitFlag 不写管道模板参数会怎样？默认 PIPE_S 有没有竞速问题",
+      "expect": [
+        "debugging/runtime-faults/cross-core-flag-id-and-pipe-pitfalls"
+      ]
+    },
+    {
+      "q": "SYNC_AIC_AIV_FLAG 是 9 还是 13？从别的算子 tool.h 抄 flag 值能用吗",
+      "expect": [
+        "debugging/runtime-faults/cross-core-flag-id-and-pipe-pitfalls"
+      ]
+    },
+    {
+      "q": "kernel 首次 launch 有单元素污染、同一输入第二次跑就对了，怎么找到脏的 UB 块",
+      "expect": [
+        "debugging/runtime-faults/datacopypad-32b-packing-offset-and-first-launch-garbage"
+      ]
+    },
+    {
+      "q": "DataCopyPad 搬 4B 小块做完成标志，轮询每次都撞满上界但结果是对的，偏移哪里错了",
+      "expect": [
+        "debugging/runtime-faults/datacopypad-32b-packing-offset-and-first-launch-garbage"
+      ]
+    },
+    {
+      "q": "SetGlobalBuffer 第二个参数只声明可读元素数吗，改大能解决 DMA 越界吗",
+      "expect": [
+        "debugging/runtime-faults/datacopypad-copyin-32b-dma-overrun"
+      ]
+    },
+    {
+      "q": "小输入算子 torch 通路报 CopyKernelOpApi.cpp:57 device error type 3, error code is 507035",
+      "expect": [
+        "debugging/runtime-faults/datacopypad-copyin-32b-dma-overrun"
+      ]
+    },
+    {
+      "q": "errcode 264 The address for scalar to access GM is invalid，kernel 里写 workspace 就崩，怎么绕",
+      "expect": [
+        "debugging/runtime-faults/errcode-264-workspace-scalar-access"
+      ]
+    },
+    {
+      "q": "SetValue 写 GM workspace 报 aiv task exception，同样的写法在 x/y 上却正常",
+      "expect": [
+        "debugging/runtime-faults/errcode-264-workspace-scalar-access"
+      ]
+    },
+    {
+      "q": "TPipe::AllocEventID 的事件 id 有多少个？超过 QUE_MAX_EVENT 会报错吗",
+      "expect": [
+        "debugging/runtime-faults/event-id-pool-exhaustion-hang"
+      ]
+    },
+    {
+      "q": "L0A、L0B 的 buffer 各没超 8 个为什么还会事件 id 耗尽",
+      "expect": [
+        "debugging/runtime-faults/event-id-pool-exhaustion-hang"
+      ]
+    },
+    {
+      "q": "Gather 的 srcOffset 该填元素索引还是字节偏移，为什么 2*i 不对",
+      "expect": [
+        "debugging/runtime-faults/gather-offset-buffer-256b-overread"
+      ]
+    },
+    {
+      "q": "Gather 做 interleaved 重排，小 D 用例全部流同步失败 507035、大 D 不崩，plog 报 error code = 340",
+      "expect": [
+        "debugging/runtime-faults/gather-offset-buffer-256b-overread"
+      ]
+    },
+    {
+      "q": "同一 case 上次 PASS 这次大量 op_bound violations 且 max_abs 超容差，是不是跨 launch 竞态",
+      "expect": [
+        "debugging/runtime-faults/l0b-race-across-launches"
+      ]
+    },
+    {
+      "q": "kernel 退出补了 PIPE_ALL 全排空、事件 id 也拆了还是 507015，下一步查什么",
+      "expect": [
+        "debugging/runtime-faults/l0b-race-across-launches"
+      ]
+    },
+    {
+      "q": "HardEvent::M_MTE3 不存在编译报错，M_S 插了没效果，L0C 读出怎么等 Mmad 完成",
+      "expect": [
+        "debugging/runtime-faults/l0c-read-before-mmad-drain-and-fractal-layout"
+      ]
+    },
+    {
+      "q": "L0C 读到 UB 后按行主序 reshape 误差 0.2 且每次一样，按 16x16 块解码就对了",
+      "expect": [
+        "debugging/runtime-faults/l0c-read-before-mmad-drain-and-fractal-layout"
+      ]
+    },
+    {
+      "q": "arch35 上在 __aicore__ 函数里调 Reg::LocalMemBar<VEC_STORE, VEC_LOAD>，上板报 507035 AIV error 怎么修",
+      "expect": [
+        "debugging/runtime-faults/localmembar-context-507035"
+      ]
+    },
+    {
+      "q": "RegBase kernel 想在 Compare 和 Select 之间插一条 UB 内存屏障，编译过了运行就崩，LocalMemBar 能不能这么用",
+      "expect": [
+        "debugging/runtime-faults/localmembar-context-507035"
+      ]
+    },
+    {
+      "q": "同一输入跑两遍结果不同、max_abs 0.8 量级，怎么定位是哪一级开始的竞争",
+      "expect": [
+        "debugging/runtime-faults/loop-carried-buffer-reuse-race"
+      ]
+    },
+    {
+      "q": "循环累加里 DataCopyPad 后已有 MTE2_V 事件对，为什么下轮迭代还会覆写竞争",
+      "expect": [
+        "debugging/runtime-faults/loop-carried-buffer-reuse-race"
+      ]
+    },
+    {
+      "q": "910B2C 上 LoadData3D 从 L1 装到 L0 的操作数全零、输出恒为 0，是不是只能走 MatmulImpl",
+      "expect": [
+        "debugging/runtime-faults/manual-mmad-silent-errors"
+      ]
+    },
+    {
+      "q": "手写 Mmad 只在 16x16x16 identity 上正确，32x128、32x48 这类真实 shape 静默出错，无编译错误无报错",
+      "expect": [
+        "debugging/runtime-faults/manual-mmad-silent-errors"
+      ]
+    },
+    {
+      "q": "MIX kernel 里 pipe Reset 之后 Cube 内部同步挂死，事件是不是被 Reset 清掉了",
+      "expect": [
+        "debugging/runtime-faults/mix-cube-event-pool-and-handshake"
+      ]
+    },
+    {
+      "q": "AIC↔AIV 结果握手手写总差一个维度（507015、统计量在 0 与 64 间漂移），有没有托管抽象可用",
+      "expect": [
+        "debugging/runtime-faults/mix-cube-event-pool-and-handshake"
+      ]
+    },
+    {
+      "q": "CalcTschBlockDim 返回的 blockDim 只有 slice 一半，8 个 slice 只算了 4 个还没有报错",
+      "expect": [
+        "debugging/runtime-faults/mix-kernel-role-and-block-dim"
+      ]
+    },
+    {
+      "q": "MIX kernel 一到 SyncAll 就挂起报 507046 aicore timeout，AIC 和 AIV 各自该跑什么",
+      "expect": [
+        "debugging/runtime-faults/mix-kernel-role-and-block-dim"
+      ]
+    },
+    {
+      "q": "同一个 kernel 两次运行结果不一样，精度比对每次失败的用例都不同，误差忽大忽小，是哪里的问题",
+      "expect": [
+        "debugging/runtime-faults/nondeterminism-four-hazards"
+      ]
+    },
+    {
+      "q": "把标量循环向量化之后精度突然挂了，回退优化就恢复，是不是优化引入的数值错误",
+      "expect": [
+        "debugging/runtime-faults/nondeterminism-four-hazards"
+      ]
+    },
+    {
+      "q": "纯 AIV kernel 加了 TBuf<TPosition::A1> 和 UB↔L1 的 DataCopy，编译零告警，运行报 aivec error 259 Illegal instruction",
+      "expect": [
+        "debugging/runtime-faults/pure-aiv-ub-l1-datacopy-illegal"
+      ]
+    },
+    {
+      "q": "950 上想把 L1 当 UB 溢出缓冲，errcode 259 的报文说 unaligned UUB addresses 但我的地址是 32B 对齐的",
+      "expect": [
+        "debugging/runtime-faults/pure-aiv-ub-l1-datacopy-illegal"
+      ]
+    },
+    {
+      "q": "argmax kernel 只有 innerChunk 非 64 倍数（1016、368）时精度失败，手工展开后余数行只累加了第一个块",
+      "expect": [
+        "debugging/runtime-faults/regbase-mask-counter-scope"
+      ]
+    },
+    {
+      "q": "RegBase 里 UpdateMask 的 sreg 计数器声明在块循环内，非整除长度末块越界写 UB，输出首列尾列同时错",
+      "expect": [
+        "debugging/runtime-faults/regbase-mask-counter-scope"
+      ]
+    },
+    {
+      "q": "REGIST_MATMUL_OBJ 放在 Init 里，单测超时 exit 124，StreamSynchronize 之后没有日志",
+      "expect": [
+        "debugging/runtime-faults/regist-matmul-obj-entry-contract"
+      ]
+    },
+    {
+      "q": "plog 里 SelectBin、LaunchKernel 正常且 task ration 1:2，kernel 却永远不结束",
+      "expect": [
+        "debugging/runtime-faults/regist-matmul-obj-entry-contract"
+      ]
+    },
+    {
+      "q": "CrossCoreSetFlag 流水单次调用正常、同进程第二次开始错乱，是不是 flag 信用跨 launch 残留",
+      "expect": [
+        "debugging/runtime-faults/same-launch-gm-write-read-unreliable-910b2c"
+      ]
+    },
+    {
+      "q": "多相位纯 AIV 算子的 GM 中间量怎么保证跨相位可见",
+      "expect": [
+        "debugging/runtime-faults/same-launch-gm-write-read-unreliable-910b2c"
+      ]
+    },
+    {
+      "q": "多 chunk 用例 chunk=1 全过、chunk=2 首量子挂死报 RTS_HWTS Aicore timeout 507014，是不是 SetFlag 没配平",
+      "expect": [
+        "debugging/runtime-faults/setflag-waitflag-pairing-across-iterations"
+      ]
+    },
+    {
+      "q": "ND=2 时随机 EE9999 aicpu exception 或整批错值、ND=1 正常，该查什么",
+      "expect": [
+        "debugging/runtime-faults/setflag-waitflag-pairing-across-iterations"
+      ]
+    },
+    {
+      "q": "950 上 cube 到 vector 经 GM 的握手该用什么做数据可见性 fence，DataSyncBarrier 可靠吗",
+      "expect": [
+        "debugging/runtime-faults/sync-that-is-not-a-sync-arch35"
+      ]
+    },
+    {
+      "q": "arch35 上 DataCacheCleanAndInvalid 当 GM fence 用还有竞态，cube 写 GM 消费者 MTE2 读",
+      "expect": [
+        "debugging/runtime-faults/sync-that-is-not-a-sync-arch35"
+      ]
+    },
+    {
+      "q": "MIX kernel 时间步循环里加 SyncAll 后 ST 挂死 600 秒超时，去掉又变 507015，怎么办",
+      "expect": [
+        "debugging/runtime-faults/syncall-participation-deadlock"
+      ]
+    },
+    {
+      "q": "kernel 用 SyncAll 时 tiling 侧要不要 SetScheduleMode？BATCH_MODE_SCHEDULE 的取值是多少",
+      "expect": [
+        "debugging/runtime-faults/syncall-participation-deadlock"
+      ]
+    },
+    {
+      "q": "507035 静默崩溃、换各种屏障都不消失，检查是不是用了 TBuf 没有隐式同步",
+      "expect": [
+        "debugging/runtime-faults/tbuf-pipeline-missing-sync-507015"
+      ]
+    },
+    {
+      "q": "TBuf 流水 MTE2 搬入后直接做向量计算，需要 SetFlag<HardEvent::MTE2_V> 吗，事件 id 怎么取",
+      "expect": [
+        "debugging/runtime-faults/tbuf-pipeline-missing-sync-507015"
+      ]
+    },
+    {
+      "q": "kernel 循环次数多了就无输出、小循环正常，是不是输入队列少了 FreeTensor",
+      "expect": [
+        "debugging/runtime-faults/tque-alloc-without-free-hangs"
+      ]
+    },
+    {
+      "q": "TQue AllocTensor 当临时内存用，kernel 首个用例就挂起、600 秒超时，加队列深度也没用怎么办",
+      "expect": [
+        "debugging/runtime-faults/tque-alloc-without-free-hangs"
+      ]
+    },
+    {
+      "q": "AR pattern ReduceMax/ReduceSum 的 srcShape 传 align 值还是 valid 值？srcInnerPad 该填什么",
+      "expect": [
+        "debugging/runtime-faults/uninitialized-padding-read-nan"
+      ]
+    },
+    {
+      "q": "softmax 三趟大 R 路径精度失败，打印归约输出 pad 行 lane 是 nan，怎么修",
+      "expect": [
+        "debugging/runtime-faults/uninitialized-padding-read-nan"
+      ]
+    },
+    {
+      "q": "plog 报 errcode:(340) The instruction access UB address is not aligned subErrType 0x4，是哪个访问没对齐",
+      "expect": [
+        "debugging/runtime-faults/vector-api-32b-base-alignment"
+      ]
+    },
+    {
+      "q": "Sub(nnzLocal, rpLocal[1], rpLocal[0], count) 用 operator[] 偏移切片做相邻差分为什么运行时 507035",
+      "expect": [
+        "debugging/runtime-faults/vector-api-32b-base-alignment"
+      ]
+    },
+    {
+      "q": "__simt_vf__ 函数里能不能声明局部数组缓存 GM 读、用运行期变量下标访问",
+      "expect": [
+        "debugging/runtime-faults/vf-local-array-dynamic-index"
+      ]
+    },
+    {
+      "q": "RegTensor 数组加 pragma unroll 在 __simd_vf__ 里后端编译失败，怎么改写",
+      "expect": [
+        "debugging/runtime-faults/vf-local-array-dynamic-index"
+      ]
+    },
+    {
+      "q": "CMakeLists 没写 find_package(ASC)，审查要求补，但工程用的是 ascendc.cmake 加 ascendc_library 的 legacy 形态，要改吗",
+      "expect": [
+        "environment/build-and-package/build-config-prevention-rules"
+      ]
+    },
+    {
+      "q": "引用 include/driver 旧头文件报 fatal error: No such file or directory，CANN 9.1.0 的工程该不该改 include 路径",
+      "expect": [
+        "environment/build-and-package/build-config-prevention-rules"
+      ]
+    },
+    {
+      "q": "只清了 kernel 产物再重建，编译显示 [100%] Built target binary 但 .run 包生成失败",
+      "expect": [
+        "environment/build-and-package/cpack-fails-after-partial-clean"
+      ]
+    },
+    {
+      "q": "CPack 报 file INSTALL cannot copy file ... binary/dynamic ... Success. 是什么问题，怎么修",
+      "expect": [
+        "environment/build-and-package/cpack-fails-after-partial-clean"
+      ]
+    },
+    {
+      "q": "多 kernel 方案里连之前验证可用的 vector kernel 也输出全零了，是不是 kernel binary 没被注册",
+      "expect": [
+        "environment/build-and-package/multi-kernel-single-binary-registration"
+      ]
+    },
+    {
+      "q": "910B2C 上把 5 个 extern \"C\" __global__ kernel 写在一个 op_kernel cpp 里，编译运行都没报错但输出全零",
+      "expect": [
+        "environment/build-and-package/multi-kernel-single-binary-registration"
+      ]
+    },
+    {
+      "q": "怎么确认进程实际加载哪一份 libcust_opapi.so？LD_DEBUG=libs 的 trying file= 落在别人的 vendor 路径",
+      "expect": [
+        "environment/build-and-package/multi-vendor-library-conflicts"
+      ]
+    },
+    {
+      "q": "两个 vendors 目录有同名同 hash 的 kernel .o，大小差 60 倍，怎么确认跑的是哪份、它是不是当前故障根因",
+      "expect": [
+        "environment/build-and-package/multi-vendor-library-conflicts"
+      ]
+    },
+    {
+      "q": "op_api UT 一跑就报 error while loading shared libraries: libascend_hal.so: cannot open shared object file，LD_LIBRARY_PATH 指了 CANN lib64 也没用",
+      "expect": [
+        "environment/build-and-package/op-api-ut-link-libraries"
+      ]
+    },
+    {
+      "q": "libascend_hal.so 拷到二进制旁边还是找不到，RUNPATH 里有 $ORIGIN 为什么不生效",
+      "expect": [
+        "environment/build-and-package/op-api-ut-link-libraries"
+      ]
+    },
+    {
+      "q": "安装器报 Shared library validation failed 提示 --force 跳过，能不能强装",
+      "expect": [
+        "environment/build-and-package/op-host-libruntime-internal-symbol"
+      ]
+    },
+    {
+      "q": "安装自定义算子包报 libcust_opsproto_rt2.0.so: undefined symbol: rtSetDevice 被拒装，代码里只是 extern C 声明了 rtMemcpy",
+      "expect": [
+        "environment/build-and-package/op-host-libruntime-internal-symbol"
+      ]
+    },
+    {
+      "q": "调用方编译报 cannot convert 'aclScalar*' to 'double'，vendors 安装头和源码 op_api 头签名不一样",
+      "expect": [
+        "environment/build-and-package/stale-installed-artifacts-shadow-build"
+      ]
+    },
+    {
+      "q": "按安装头把标量参数改成 double 后编译通过，NPU 首个用例就段错误",
+      "expect": [
+        "environment/build-and-package/stale-installed-artifacts-shadow-build"
+      ]
+    },
+    {
+      "q": "构建日志里同时有 error: 行和 Build completed successfully，是不是假成功、旧 .o 被打包了",
+      "expect": [
+        "environment/build-and-package/stale-kernel-binary-after-rebuild"
+      ]
+    },
+    {
+      "q": "make help 里 kernel 目标全是 ascend910b 前缀而目标芯片是 ascend950，打出的包装上去 kernel 不更新",
+      "expect": [
+        "environment/build-and-package/stale-kernel-binary-after-rebuild"
+      ]
+    },
+    {
+      "q": "custom_opp run 包安装显示 SUCCESS，但 opp/vendors 下找不到算子目录，ST cmake 报 Custom operator include directory not found，落点怎么对齐",
+      "expect": [
+        "environment/build-and-package/vendor-install-layout"
+      ]
+    },
+    {
+      "q": "自定义算子的 vendor 目录为什么是 xxx_custom 带 _custom 后缀？find_path 按算子名拼路径找不到 aclnn 头",
+      "expect": [
+        "environment/build-and-package/vendor-install-layout"
+      ]
+    },
+    {
+      "q": "aclnn ST 第一条用例 PASS，第二条就 free(): double free detected in tcache 2 或段错误，怎么办",
+      "expect": [
+        "environment/toolchain/acl-fork-isolation-driver-exhaustion"
+      ]
+    },
+    {
+      "q": "fork 子进程跑回归，跑到中段 aclrtMalloc 连 2KB 都失败、后续用例挂起，是不是驱动资源耗尽",
+      "expect": [
+        "environment/toolchain/acl-fork-isolation-driver-exhaustion"
+      ]
+    },
+    {
+      "q": "cmake configure 报 add_subdirectory given source \".../ascendc_kernel_cmake\" which is not an existing directory，一步编译都没跑，怎么排查",
+      "expect": [
+        "environment/toolchain/ascendc-env-a5-cann-path-symlink"
+      ]
+    },
+    {
+      "q": "新装的 950 机器上 verify-only 构建在 cmake 阶段就挂",
+      "expect": [
+        "environment/toolchain/ascendc-env-a5-cann-path-symlink"
+      ]
+    },
+    {
+      "q": "部署脚本按目标拼环境变量名，310P/310B 这类目标名开头是数字，bash 不认怎么办",
+      "expect": [
+        "environment/toolchain/bash-bad-substitution-310p-env-script"
+      ]
+    },
+    {
+      "q": "shell 脚本执行到 export 那一行报 bad substitution，变量名是 ${310P_EXTRA_LD_LIBRARY_PATH:-}，什么原因",
+      "expect": [
+        "environment/toolchain/bash-bad-substitution-310p-env-script"
+      ]
+    },
+    {
+      "q": "自定义 kernel 上板报 aicore exception code 0x40 加 mte error 0x380300007d，未改动的基线内核也在同一处崩，是不是内核写错了",
+      "expect": [
+        "environment/toolchain/cann-version-mismatch-aicore-exception"
+      ]
+    },
+    {
+      "q": "进程内张量用 npu:0，直连 npu:N 跑 kernel 报 507035/507015，是代码问题还是设备映射问题",
+      "expect": [
+        "environment/toolchain/cann-version-mismatch-aicore-exception"
+      ]
+    },
+    {
+      "q": "日志里 get platform info failed, drvErr=87、Failed to drvGetDevNum, ret=87, num=0，aclInit 返回 500000，首错在哪一层",
+      "expect": [
+        "environment/toolchain/container-device-init-failures"
+      ]
+    },
+    {
+      "q": "torch.npu.is_available() 是 True，第一条用例就报 507033，测试框架该怎么判可用性",
+      "expect": [
+        "environment/toolchain/container-device-init-failures"
+      ]
+    },
+    {
+      "q": "性能验收跑了几小时进程一直活着，最后发现全部数据无效，怎么避免",
+      "expect": [
+        "environment/toolchain/profiler-binds-device-at-start"
+      ]
+    },
+    {
+      "q": "msprof 批量测性能每条 case 都报 open device 0 failed, runtime result = 507033，npu-smi 显示目标卡空闲，查哪里",
+      "expect": [
+        "environment/toolchain/profiler-binds-device-at-start"
+      ]
+    },
+    {
+      "q": "批量 ST 进程报 EXIT_CODE=137 被 Killed，free 显示内存充足、HBM 才用 5.4GB，是被谁杀的",
+      "expect": [
+        "environment/toolchain/st-exit-137-oom-vs-unfinished-kernel"
+      ]
+    },
+    {
+      "q": "容器里跑测试被 OOM kill，free -h 显示宿主 754GB，为什么还会内存不足",
+      "expect": [
+        "environment/toolchain/st-exit-137-oom-vs-unfinished-kernel"
+      ]
+    },
+    {
+      "q": "SetAtomicAdd 之后忘了关，后面的普通 DataCopy 结果莫名翻倍，怎么排查",
+      "expect": [
+        "implementation/compute/atomic-add-scatter-accumulation-contracts"
+      ]
+    },
+    {
+      "q": "fp16 输出直接原子累加精度不过，fp32 工作区方案怎么组织",
+      "expect": [
+        "implementation/compute/atomic-add-scatter-accumulation-contracts"
+      ]
+    },
+    {
+      "q": "Compare/Duplicate 传 n=264 计数就错，是不是有 64 倍数要求？",
+      "expect": [
+        "implementation/compute/bitmask-popcount-vectorized-histogram"
+      ]
+    },
+    {
+      "q": "Compare 的标量操作数报只支持 half，int32 的比较值怎么办？",
+      "expect": [
+        "implementation/compute/bitmask-popcount-vectorized-histogram"
+      ]
+    },
+    {
+      "q": "BinaryRepeatParams 里 src1RepStride=0 广播后形状对但数值全错，是不是平台不支持？",
+      "expect": [
+        "implementation/compute/broadcast-scalar-via-brcb-and-batched-vector-ops"
+      ]
+    },
+    {
+      "q": "逐行 GetValue 再 Muls 很慢，Brcb 广播加一次宽 Mul 怎么写？",
+      "expect": [
+        "implementation/compute/broadcast-scalar-via-brcb-and-batched-vector-ops"
+      ]
+    },
+    {
+      "q": "移植 matmul 类算子为什么默认手写 Mmad，而不是接 matmul 库",
+      "expect": [
+        "implementation/compute/cube-restricted-link-no-tiling-lib"
+      ]
+    },
+    {
+      "q": "pybind 启动库链接 MatmulApiTiling::GetTiling 报 undefined symbol，cube kernel 的 tiling 应该在哪里算",
+      "expect": [
+        "implementation/compute/cube-restricted-link-no-tiling-lib"
+      ]
+    },
+    {
+      "q": "多核 SetAtomicAdd 累加同一 GM 地址，两次运行结果差几个 ulp，怎么改成确定",
+      "expect": [
+        "implementation/compute/deterministic-multi-core-reduction"
+      ]
+    },
+    {
+      "q": "私有槽加 SyncAll 归并之后仍偶发微差，是什么原因",
+      "expect": [
+        "implementation/compute/deterministic-multi-core-reduction"
+      ]
+    },
+    {
+      "q": "GatherMask 后面指令读到的还是旧值，是不是少加了屏障",
+      "expect": [
+        "implementation/compute/gathermask-for-filter-and-deinterleave"
+      ]
+    },
+    {
+      "q": "RoPE 奇偶分拆写成两个 for 循环 GetValue 加 SetValue，怎么用 GatherMask 两条指令改掉",
+      "expect": [
+        "implementation/compute/gathermask-for-filter-and-deinterleave"
+      ]
+    },
+    {
+      "q": "分块 Sort 加标量双指针归并 1024us/行、aiv_scalar_ratio 0.9，怎么改",
+      "expect": [
+        "implementation/compute/hardware-sort-and-topk-primitives"
+      ]
+    },
+    {
+      "q": "冒泡排序换成 Sort32 后输出顺序不对，repeat 参数应该按什么算",
+      "expect": [
+        "implementation/compute/hardware-sort-and-topk-primitives"
+      ]
+    },
+    {
+      "q": "多行归约合批后输出槽互相覆盖，怎么排查",
+      "expect": [
+        "implementation/compute/multi-row-strided-reduce-repeat"
+      ]
+    },
+    {
+      "q": "每行调一次归约 API 加逐行屏障，几万行后同步开销线性涨怎么合批",
+      "expect": [
+        "implementation/compute/multi-row-strided-reduce-repeat"
+      ]
+    },
+    {
+      "q": "argmax 手写 Compares/Select 定位链每 tile 两次标量回读，怎么一条归约同时拿最值和索引",
+      "expect": [
+        "implementation/compute/regbase-datablock-reduce-and-calindex"
+      ]
+    },
+    {
+      "q": "DataCopyPad 之后立刻 ReduceMax 读到预填的 -inf 旧值，缺了什么同步",
+      "expect": [
+        "implementation/compute/regbase-datablock-reduce-and-calindex"
+      ]
+    },
+    {
+      "q": "950 上 SIMD 计算链该用 RegBase 还是 Membase，一串 Add 每步落 UB 是不是慢？",
+      "expect": [
+        "implementation/compute/regtensor-resident-compute-chains"
+      ]
+    },
+    {
+      "q": "fp16 数据的 fp32 中转 staging 能不能省掉，DIST_UNPACK_B16 是什么？",
+      "expect": [
+        "implementation/compute/regtensor-resident-compute-chains"
+      ]
+    },
+    {
+      "q": "把索引 Cast 到 float 再比较阈值，边界元素出现 0.01% 到 0.2% 的 mismatch，是精度噪声吗",
+      "expect": [
+        "implementation/compute/scalar-loops-to-vector-ops"
+      ]
+    },
+    {
+      "q": "is_causal 打开后 attention kernel 反而慢 2.9 倍，两个用例 shape 完全一样，哪里退化了",
+      "expect": [
+        "implementation/compute/scalar-loops-to-vector-ops"
+      ]
+    },
+    {
+      "q": "ReduceSum 之后 GetValue(0) 拿到错数据，标量输出 buffer 怎么分配",
+      "expect": [
+        "implementation/compute/scalar-reduction-to-vector-tree"
+      ]
+    },
+    {
+      "q": "WholeReduceSum 单次只吃 64 个 fp32，几千个元素的归约怎么折叠",
+      "expect": [
+        "implementation/compute/scalar-reduction-to-vector-tree"
+      ]
+    },
+    {
+      "q": "SIMT kernel 的 profiling 里 vec 占用 0.95 而 mte2 接近 0，正常吗？",
+      "expect": [
+        "implementation/compute/simd-vs-simt-selection"
+      ]
+    },
+    {
+      "q": "算子里有 index[i] 间接寻址，该写 SIMT 还是 SIMD？",
+      "expect": [
+        "implementation/compute/simd-vs-simt-selection"
+      ]
+    },
+    {
+      "q": "vtranspose 输出错位但不报错，对 16x16 源布局的要求是什么",
+      "expect": [
+        "implementation/compute/transpose-via-vtranspose-fractal"
+      ]
+    },
+    {
+      "q": "转置 kernel 实测 1319us 而带宽时间只要 11us，逐元素 32B 槽 gather 怎么改",
+      "expect": [
+        "implementation/compute/transpose-via-vtranspose-fractal"
+      ]
+    },
+    {
+      "q": "Add 调用前每次都算 repeatTimes 和尾块 mask，scalar_time 占比高，怎么消除",
+      "expect": [
+        "implementation/compute/vector-counter-mode-mask-free-calls"
+      ]
+    },
+    {
+      "q": "Counter 段结束没调 ResetMask，后面模块的向量输出变异常了",
+      "expect": [
+        "implementation/compute/vector-counter-mode-mask-free-calls"
+      ]
+    },
+    {
+      "q": "dav-m200 移植 kernel，输出尾巴不是 32B 对齐怎么安全写回 GM",
+      "expect": [
+        "implementation/data-movement/310p-datacopypad-replacement"
+      ]
+    },
+    {
+      "q": "310P 上 DataCopyPad 报 ASCENDC_REPORT_NOT_SUPPORT 怎么替代",
+      "expect": [
+        "implementation/data-movement/310p-datacopypad-replacement"
+      ]
+    },
+    {
+      "q": "DataCopyPad blockLen=4 搬标量报 ACL error 507015",
+      "expect": [
+        "implementation/data-movement/950-dma-32b-minimum-granularity"
+      ]
+    },
+    {
+      "q": "950 上 DataCopy 搬一个 float，输出像用了上一轮旧值",
+      "expect": [
+        "implementation/data-movement/950-dma-32b-minimum-granularity"
+      ]
+    },
+    {
+      "q": "dim0=100 的 half 输出尾部 4 个元素是 0，其余全对，是不是 DataCopy 丢字节",
+      "expect": [
+        "implementation/data-movement/datacopy-32b-alignment-traps"
+      ]
+    },
+    {
+      "q": "多块 DataCopyPad 一上板就 vector core exception，middle 块 dst 基址怎么算才对齐",
+      "expect": [
+        "implementation/data-movement/datacopy-32b-alignment-traps"
+      ]
+    },
+    {
+      "q": "多核列切分只有相邻块边界出现随机大数，清了 UB padding 还是不对",
+      "expect": [
+        "implementation/data-movement/datacopyextparams-stride-units-and-tail-rounding"
+      ]
+    },
+    {
+      "q": "DataCopyPad 尾块按 32B 上取整多读读到下一行数据污染输出列",
+      "expect": [
+        "implementation/data-movement/datacopyextparams-stride-units-and-tail-rounding"
+      ]
+    },
+    {
+      "q": "cStride 不是 32B 整数倍，UB 内 gather 下标乘对齐行宽还是原步长",
+      "expect": [
+        "implementation/data-movement/high-rank-flatten-batch-copy-recipe"
+      ]
+    },
+    {
+      "q": "rank 4 输入按 (N,C) 连续直读精度全错，cross entropy 类高维算子",
+      "expect": [
+        "implementation/data-movement/high-rank-flatten-batch-copy-recipe"
+      ]
+    },
+    {
+      "q": "NDDMA 广播 mask=[1] 只有第一个元素正确，其余全错值",
+      "expect": [
+        "implementation/data-movement/nddma-config-padding-and-broadcast"
+      ]
+    },
+    {
+      "q": "把 NDDMA 广播 CopyIn 改成逐行 DataCopyPad 循环后报 errcode 263 82",
+      "expect": [
+        "implementation/data-movement/nddma-config-padding-and-broadcast"
+      ]
+    },
+    {
+      "q": "MTE2 占比最高但字节除以 MTE2 时间远低于峰值，NDDMA 描述符开销怎么降",
+      "expect": [
+        "implementation/data-movement/nddma-vs-burst-engine-substitution"
+      ]
+    },
+    {
+      "q": "NDDMA MultiCopy 换 DataCopyPad burst 有哪些正确性红线",
+      "expect": [
+        "implementation/data-movement/nddma-vs-burst-engine-substitution"
+      ]
+    },
+    {
+      "q": "按 8/16 间隔从 UB 取 max 写 GM，MTE3 全是 4B 短传怎么优化",
+      "expect": [
+        "implementation/data-movement/per-element-datacopypad-amplification"
+      ]
+    },
+    {
+      "q": "GM_to_UB_bw_usage_rate 只有 1%，Memory.csv 搬运量是理论的几十倍",
+      "expect": [
+        "implementation/data-movement/per-element-datacopypad-amplification"
+      ]
+    },
+    {
+      "q": "设计文档标了 GM→GM DataCopyPad 已验证，实现时为什么找不到能编译的重载",
+      "expect": [
+        "implementation/data-movement/pure-copy-kernel-needs-vec-bridge"
+      ]
+    },
+    {
+      "q": "纯搬运 kernel 的 CopyIn 直接接 CopyOut 有什么问题，中间要加什么",
+      "expect": [
+        "implementation/data-movement/pure-copy-kernel-needs-vec-bridge"
+      ]
+    },
+    {
+      "q": "DataCopyParams 的 stride 是 uint16_t 超过 65535 怎么办",
+      "expect": [
+        "implementation/data-movement/transpose-via-strided-datacopy"
+      ]
+    },
+    {
+      "q": "转置段在向量管成吞吐墙，怎么折进 MTE 二维描述符",
+      "expect": [
+        "implementation/data-movement/transpose-via-strided-datacopy"
+      ]
+    },
+    {
+      "q": "hidden 上限 8192 怎么从 UB 容量推导，uint32 回绕风险怎么守",
+      "expect": [
+        "implementation/memory-layout/host-ub-budget-derivation"
+      ]
+    },
+    {
+      "q": "双轴 tiling 的 aUbFactor 和 rUbFactor 怎么按 UB 预算反解",
+      "expect": [
+        "implementation/memory-layout/host-ub-budget-derivation"
+      ]
+    },
+    {
+      "q": "Cube kernel 里 Q 每个 N 迭代都重新从 GM 搬进 L1，怎么做成常驻",
+      "expect": [
+        "implementation/memory-layout/l1-seven-buffer-resident-partition"
+      ]
+    },
+    {
+      "q": "L1 512KB 怎么分块，让 KV 的加载、消费、预加载三阶段重叠",
+      "expect": [
+        "implementation/memory-layout/l1-seven-buffer-resident-partition"
+      ]
+    },
+    {
+      "q": "InitBuffer 的 buffer 大小不做 32B 对齐会出什么问题",
+      "expect": [
+        "implementation/memory-layout/ub-partitioning-and-resident-buffers"
+      ]
+    },
+    {
+      "q": "kernel 编译报 UB overflow，InitBuffer 加起来超容量了，按什么次序收缩分区",
+      "expect": [
+        "implementation/memory-layout/ub-partitioning-and-resident-buffers"
+      ]
+    },
+    {
+      "q": "SoftMax 的临时 buffer 能不能和普通计算阶段共用同一块 TBuf",
+      "expect": [
+        "implementation/memory-layout/ub-reuse-pooling-tquebind-shared-scratch"
+      ]
+    },
+    {
+      "q": "TQueBind 把 VECIN VECOUT 合成一块后计算读到旧值，缺了哪段同步",
+      "expect": [
+        "implementation/memory-layout/ub-reuse-pooling-tquebind-shared-scratch"
+      ]
+    },
+    {
+      "q": "groupSize 十五万的 GroupNorm 用例稳定 507035、小 shape 正常，是不是 UB 超容",
+      "expect": [
+        "implementation/memory-layout/when-data-exceeds-ub-stream-through-gm"
+      ]
+    },
+    {
+      "q": "softmax 向量长度超过 UB，怎么分趟经 GM workspace 流式算",
+      "expect": [
+        "implementation/memory-layout/when-data-exceeds-ub-stream-through-gm"
+      ]
+    },
+    {
+      "q": "两条 DataCopy 目的地址重叠结果错，自动同步为什么不覆盖同流水搬运？",
+      "expect": [
+        "implementation/sync-and-pipeline/auto-vs-manual-sync-decision"
+      ]
+    },
+    {
+      "q": "cce-auto-sync 开着还要不要手动插 SetFlag/WaitFlag，哪些跨流水依赖编译器会自动补？",
+      "expect": [
+        "implementation/sync-and-pipeline/auto-vs-manual-sync-decision"
+      ]
+    },
+    {
+      "q": "循环结束后最后一轮输出偶尔没写完，事件收尾怎么排空",
+      "expect": [
+        "implementation/sync-and-pipeline/event-direction-producer-consumer"
+      ]
+    },
+    {
+      "q": "搬出完成该用 MTE3_V 还是 V_MTE3，事件方向怎么定",
+      "expect": [
+        "implementation/sync-and-pipeline/event-direction-producer-consumer"
+      ]
+    },
+    {
+      "q": "删了 kernel 末尾的 MTE2_S 同步后，小数据量带宽测出来虚高 1%",
+      "expect": [
+        "implementation/sync-and-pipeline/kernel-exit-sync-before-return"
+      ]
+    },
+    {
+      "q": "带宽探针结尾要不要留 PipeBarrier 加 SetFlag/WaitFlag，stream sync 能不能兜底",
+      "expect": [
+        "implementation/sync-and-pipeline/kernel-exit-sync-before-return"
+      ]
+    },
+    {
+      "q": "FetchEventID 能不能放进循环里每次取",
+      "expect": [
+        "implementation/sync-and-pipeline/manual-tbuf-pipeline-explicit-events"
+      ]
+    },
+    {
+      "q": "TBuf 加 PipeBarrier<PIPE_ALL> 静默崩 507015，怎么改成显式事件对",
+      "expect": [
+        "implementation/sync-and-pipeline/manual-tbuf-pipeline-explicit-events"
+      ]
+    },
+    {
+      "q": "asc_atomic_add 之后 GetValue 读回的值不对，原子操作绕过 DCache 的缓存一致性怎么处理？",
+      "expect": [
+        "implementation/sync-and-pipeline/memory-consistency-and-cache-flush"
+      ]
+    },
+    {
+      "q": "两个核各写同一条 cache line 的不同字段，DCCI 写回以后字段被旧值覆盖了怎么办？",
+      "expect": [
+        "implementation/sync-and-pipeline/memory-consistency-and-cache-flush"
+      ]
+    },
+    {
+      "q": "host 写好的 index tensor，kernel 里裸 __gm__ 指针读要不要加栅栏",
+      "expect": [
+        "implementation/sync-and-pipeline/scalar-read-after-dma-sync-rules"
+      ]
+    },
+    {
+      "q": "DataCopyPad 之后立刻读索引，只等 MTE2_V 事件够不够",
+      "expect": [
+        "implementation/sync-and-pipeline/scalar-read-after-dma-sync-rules"
+      ]
+    },
+    {
+      "q": "SIMT kernel 里 __gm__ 写完 workspace，后面 MTE 读到的还是旧值，SyncAll 也加了还不行？",
+      "expect": [
+        "implementation/sync-and-pipeline/simt-to-mte-visibility-and-shared-ub-sync"
+      ]
+    },
+    {
+      "q": "SIMT 块内多线程经共享 UB 交换数据，可见性要怎么保证？",
+      "expect": [
+        "implementation/sync-and-pipeline/simt-to-mte-visibility-and-shared-ub-sync"
+      ]
+    },
+    {
+      "q": "tile 放大到填满 UB 后小 shape 反而变慢，是不是双缓冲丢了",
+      "expect": [
+        "implementation/sync-and-pipeline/tque-depth-vs-buffer-count-double-buffering"
+      ]
+    },
+    {
+      "q": "tiling 里 bufNum=2、UT 断言全过，为什么双缓冲收益一直没出现",
+      "expect": [
+        "implementation/sync-and-pipeline/tque-depth-vs-buffer-count-double-buffering"
+      ]
+    },
+    {
+      "q": "AIV 和 AIC 各自 InitBuffer 同一块 L1 报 507015，小 shape 能过大 shape 挂？",
+      "expect": [
+        "implementation/sync-and-pipeline/ub-to-l1-direct-cv-communication"
+      ]
+    },
+    {
+      "q": "改 UB 直通 L1 后精度全对但 mte2、mte3 时间没变，是哪里没生效？",
+      "expect": [
+        "implementation/sync-and-pipeline/ub-to-l1-direct-cv-communication"
+      ]
+    },
+    {
+      "q": "op_host UT 断言 TilingKey 全部失败，期望值怎么算才对",
+      "expect": [
+        "implementation/tiling-and-launch/ascendc-tpl-tilingkey-encoding"
+      ]
+    },
+    {
+      "q": "EXPECT_GT(tilingKey, 0) 把 tiling 函数已通过的用例判失败了",
+      "expect": [
+        "implementation/tiling-and-launch/ascendc-tpl-tilingkey-encoding"
+      ]
+    },
+    {
+      "q": "广播算子的 host tiling 里，广播轴 stride 要不要置 0，相邻轴怎么合并",
+      "expect": [
+        "implementation/tiling-and-launch/broadcast-aligned-tiling"
+      ]
+    },
+    {
+      "q": "DataCopy 多维模板超过 5 维编译失败，怎么拆",
+      "expect": [
+        "implementation/tiling-and-launch/broadcast-aligned-tiling"
+      ]
+    },
+    {
+      "q": "host 每次调用都 cpu().item() 读 device 标量，付出 30 到 100us 同步，怎么省掉",
+      "expect": [
+        "implementation/tiling-and-launch/host-side-caching-of-device-constants"
+      ]
+    },
+    {
+      "q": "E2E 时间不随数据量变化，6MB 和 96MB 的 case 都是约 105us，慢在哪里",
+      "expect": [
+        "implementation/tiling-and-launch/host-side-caching-of-device-constants"
+      ]
+    },
+    {
+      "q": "BEGIN_TILING_DATA_DEF 逐字段抄 SoftMaxTiling 字段太啰嗦，有没有别的写法",
+      "expect": [
+        "implementation/tiling-and-launch/tilingdata-embedding-high-level-api-structs"
+      ]
+    },
+    {
+      "q": "kernel 里能不能自己调 TopKTilingFunc 重算 tiling，省掉传递",
+      "expect": [
+        "implementation/tiling-and-launch/tilingdata-embedding-high-level-api-structs"
+      ]
+    },
+    {
+      "q": "转置后接 Cast、Relu 等逐元素后处理，要不要中间回 GM",
+      "expect": [
+        "implementation/tiling-and-launch/transpose-tiling-with-alignment"
+      ]
+    },
+    {
+      "q": "Gather 输出错位，offset 表该按 tileN 还是 tileNA 构建",
+      "expect": [
+        "implementation/tiling-and-launch/transpose-tiling-with-alignment"
+      ]
+    },
+    {
+      "q": "迁移后 Ln、Exp、Sqrt 小数值和参考不一致，config 怎么配 Subnormal",
+      "expect": [
+        "migration/arch-differences/2201-to-3510-api-and-hardware-differences"
+      ]
+    },
+    {
+      "q": "3510 上 BatchWrite、GetRankId 这些 Hccl 接口还能不能用",
+      "expect": [
+        "migration/arch-differences/2201-to-3510-api-and-hardware-differences"
+      ]
+    },
+    {
+      "q": "A3 迁 950 后算子大面积结果不对，排查先从哪一步入手",
+      "expect": [
+        "migration/arch-differences/a3-to-a5-source-migration"
+      ]
+    },
+    {
+      "q": "怎么确认 fp16 大 shape 实际走的是手写 mmad 还是 MatmulImpl",
+      "expect": [
+        "migration/arch-differences/a3-to-a5-source-migration"
+      ]
+    },
+    {
+      "q": "图像缩放类算子 UB 驻留从整幅降到行缓存后峰值多大",
+      "expect": [
+        "migration/arch-differences/a3-to-a5-ub-capacity-port-decision"
+      ]
+    },
+    {
+      "q": "950 的 ub_size 只有 253952，大 shape 用例还没测性能就撞容量怎么办",
+      "expect": [
+        "migration/arch-differences/a3-to-a5-ub-capacity-port-decision"
+      ]
+    },
+    {
+      "q": "V220 kernel 复制进 arch35/ 后报 ToFloat 类型受限或 dav_c220 头文件冲突要删哪些东西",
+      "expect": [
+        "migration/arch-differences/arch-subdirectory-isolation"
+      ]
+    },
+    {
+      "q": "dav-2201 全量构建 exit=2 但单算子构建通过，错误来自兄弟算子根目录代码怎么隔离",
+      "expect": [
+        "migration/arch-differences/arch-subdirectory-isolation"
+      ]
+    },
+    {
+      "q": "A3 算子迁 950 什么情况下必须 RegBase 重写而不是复制适配",
+      "expect": [
+        "migration/arch-differences/migration-tier-decision-tree"
+      ]
+    },
+    {
+      "q": "tiling 里出现 IsRegbaseSocVersion 判断或 UB 放不下 40KB DCache 预留说明什么",
+      "expect": [
+        "migration/arch-differences/migration-tier-decision-tree"
+      ]
+    },
+    {
+      "q": "FP32 直接 Cast 到 INT8 编译不过，950 上三步量化链怎么写，SatMode 怎么选",
+      "expect": [
+        "migration/arch-differences/regbase-port-l1-l2-rewrite-checklist"
+      ]
+    },
+    {
+      "q": "迁 950 的 tiling 用 UB_REVERSE 或 UB_RESERVED_BYTE 预留 1KB 够不够，标准预留是多少",
+      "expect": [
+        "migration/arch-differences/regbase-port-l1-l2-rewrite-checklist"
+      ]
+    },
+    {
+      "q": "硬件 im2col 输出全零，换了好几个 l1W 都一样，是不是数据没搬进来",
+      "expect": [
+        "migration/platform-capabilities/310p-im2col-stride-filter-silent-zero"
+      ]
+    },
+    {
+      "q": "310P 上 s=2、3x3 卷积核走 LoadData3DParamsV2Pro，A 面板全零也没有报错",
+      "expect": [
+        "migration/platform-capabilities/310p-im2col-stride-filter-silent-zero"
+      ]
+    },
+    {
+      "q": "view_as_complex 能构造成功为什么一参与计算就报错",
+      "expect": [
+        "migration/platform-capabilities/310p-no-fft-direct-dft"
+      ]
+    },
+    {
+      "q": "310P 上 torch.fft.rfft2 报 ERR01007 OPS feature not supported，还有没有路径",
+      "expect": [
+        "migration/platform-capabilities/310p-no-fft-direct-dft"
+      ]
+    },
+    {
+      "q": "310P 上向量 API 的目的地址不是 32B 对齐会不会有问题，要不要拆头尾",
+      "expect": [
+        "migration/platform-capabilities/310p-vec-api-behavior"
+      ]
+    },
+    {
+      "q": "310P 上把手写归约树换成 WholeReduceSum 一点都没变快，是为什么",
+      "expect": [
+        "migration/platform-capabilities/310p-vec-api-behavior"
+      ]
+    },
+    {
+      "q": "910B2C 上 Cube 化之后输出全是垃圾值，日志和返回码都干净，怎么查",
+      "expect": [
+        "migration/platform-capabilities/910b2c-cube-platform-traps"
+      ]
+    },
+    {
+      "q": "MTE2 搬完数据向量这边读到的是 0，PipeBarrier<PIPE_MTE2> 也不管用",
+      "expect": [
+        "migration/platform-capabilities/910b2c-cube-platform-traps"
+      ]
+    },
+    {
+      "q": "910B2C 上小张量算子偶发丢数据，DataCopyPad 的 blockLen 是 88B 不是 32 的倍数",
+      "expect": [
+        "migration/platform-capabilities/910b2c-small-tensor-alignment-hardening"
+      ]
+    },
+    {
+      "q": "kernel 的 scalar 流水占了 40% 以上，热路径全是 GetValue，怎么改",
+      "expect": [
+        "migration/platform-capabilities/910b2c-small-tensor-alignment-hardening"
+      ]
+    },
+    {
+      "q": "A2 上想把 L0C 的 fp32 中间量直接给向量侧，Fixpipe 到 UB 编译都过不了",
+      "expect": [
+        "migration/platform-capabilities/a2-l0c-output-paths"
+      ]
+    },
+    {
+      "q": "Ascend910B3.ini 里搜不到 l0c2ub，L0C 到 UB 到底有没有通路",
+      "expect": [
+        "migration/platform-capabilities/a2-l0c-output-paths"
+      ]
+    },
+    {
+      "q": "attention 融合在 A5 的 GE 内嵌库里找不到，QK^T 和 PV 该走什么",
+      "expect": [
+        "migration/platform-capabilities/a5-library-availability"
+      ]
+    },
+    {
+      "q": "迁到 A5 之后 conv 算子还能用 MatmulImpl 吗，AIV 直接卷积会慢多少",
+      "expect": [
+        "migration/platform-capabilities/a5-library-availability"
+      ]
+    },
+    {
+      "q": "双系数缩放每行标量取值再整行广播，有没有批量写法？",
+      "expect": [
+        "optimization/compute-efficiency/batched-vector-epilogue"
+      ]
+    },
+    {
+      "q": "profiling 里向量核标量与同步管道耗时很高，收尾段逐行循环怎么改？",
+      "expect": [
+        "optimization/compute-efficiency/batched-vector-epilogue"
+      ]
+    },
+    {
+      "q": "aic_mac 贴顶，fp32 累加 matmul 只有窄 dtype 九分之一的速率，怎么提速？",
+      "expect": [
+        "optimization/compute-efficiency/cube-hf32-and-hi-lo-compensated-mmad"
+      ]
+    },
+    {
+      "q": "操作数是从 bf16 cast 来的 fp32，能不能切 HF32 模式，L0C 结果会不会变？",
+      "expect": [
+        "optimization/compute-efficiency/cube-hf32-and-hi-lo-compensated-mmad"
+      ]
+    },
+    {
+      "q": "MatmulImpl IterateAll 一次调用多少 us？K=16 有没有固定地板？",
+      "expect": [
+        "optimization/compute-efficiency/cube-offload-loses-on-small-contraction"
+      ]
+    },
+    {
+      "q": "k=1 的外积和逐元素 Hadamard 积能不能交给 Cube 算？",
+      "expect": [
+        "optimization/compute-efficiency/cube-offload-loses-on-small-contraction"
+      ]
+    },
+    {
+      "q": "scatter 命中几十万次读改写，LocalTensor SetValue 的开销怎么绕开？",
+      "expect": [
+        "optimization/compute-efficiency/direct-ub-pointer-scalar-bypass"
+      ]
+    },
+    {
+      "q": "GetValue 单次要 18ns，标量循环能不能直接 GetPhyAddr 拿指针解引用 UB？",
+      "expect": [
+        "optimization/compute-efficiency/direct-ub-pointer-scalar-bypass"
+      ]
+    },
+    {
+      "q": "CO1 结果量化不想经 workspace 再搬 UB，Fixpipe Buffer 随路量化怎么写？",
+      "expect": [
+        "optimization/compute-efficiency/fixpipe-inline-quantization-and-cast"
+      ]
+    },
+    {
+      "q": "矩阵乘结果转 fp16 还要单独 Cast 一遍，Fixpipe 能不能随路转换，精度差多少？",
+      "expect": [
+        "optimization/compute-efficiency/fixpipe-inline-quantization-and-cast"
+      ]
+    },
+    {
+      "q": "int64 向量运算为什么慢，b64 指令是不是被后端软件分解发射了？",
+      "expect": [
+        "optimization/compute-efficiency/int64-cost-and-split-into-32-bit"
+      ]
+    },
+    {
+      "q": "Compare 没有 int64 重载编译不过，950 上 int64 的比较和归约怎么写？",
+      "expect": [
+        "optimization/compute-efficiency/int64-cost-and-split-into-32-bit"
+      ]
+    },
+    {
+      "q": "Matmul 高阶 API 开 MDL 模板前 depthA1 能设多大，L1 预算怎么算？",
+      "expect": [
+        "optimization/compute-efficiency/matmulimpl-overhead-and-tuning-knobs"
+      ]
+    },
+    {
+      "q": "MatmulImpl 算子 kernel 只有几微秒但端到端慢一个量级，host 侧固定开销怎么消？",
+      "expect": [
+        "optimization/compute-efficiency/matmulimpl-overhead-and-tuning-knobs"
+      ]
+    },
+    {
+      "q": "bf16 调 Reg 的 Div 报类型不支持，dav_3510 有没有 bfloat16_t 的 Div？",
+      "expect": [
+        "optimization/compute-efficiency/native-half-domain-128-lane"
+      ]
+    },
+    {
+      "q": "oneRepSize 被 64 锁死，fp16 逐元素链怎么迁回原生 half 域提到 128 lane？",
+      "expect": [
+        "optimization/compute-efficiency/native-half-domain-128-lane"
+      ]
+    },
+    {
+      "q": "VF 循环里 Load 后一串链式 Adds 再 Store，吞吐上不去是不是没双发？",
+      "expect": [
+        "optimization/compute-efficiency/regbase-vf-dual-issue-register-limits"
+      ]
+    },
+    {
+      "q": "#pragma unroll 展开后反而变慢，src dst 寄存器复用怎么办？",
+      "expect": [
+        "optimization/compute-efficiency/regbase-vf-dual-issue-register-limits"
+      ]
+    },
+    {
+      "q": "热循环里逐 token 取标量再 Muls 广播，每读一次还配一对 MTE2_S 事件，有没有向量广播的写法？",
+      "expect": [
+        "optimization/compute-efficiency/scalar-gm-read-cost-and-preload"
+      ]
+    },
+    {
+      "q": "kernel Init 把整个 tiling 结构体逐字节从 GM 复制进来，标量流水占 90%，怎么瘦身？",
+      "expect": [
+        "optimization/compute-efficiency/scalar-gm-read-cost-and-preload"
+      ]
+    },
+    {
+      "q": "SIMT gather 算子 4886us，Warp 内线程访问不连续，切分该怎么改？",
+      "expect": [
+        "optimization/compute-efficiency/simt-memory-coalescing-and-register-budget"
+      ]
+    },
+    {
+      "q": "histogram 全部线程 asc_atomic_add 到 GM 慢成 424us，怎么分层归约？",
+      "expect": [
+        "optimization/compute-efficiency/simt-memory-coalescing-and-register-budget"
+      ]
+    },
+    {
+      "q": "fp32 归一化 x/rms 能不能安全改成 x*(1/rms)，fp16 呢",
+      "expect": [
+        "optimization/compute-efficiency/vec-instruction-throughput-tiers"
+      ]
+    },
+    {
+      "q": "向量 kernel 里除法开方特别慢，每周期能做几个元素",
+      "expect": [
+        "optimization/compute-efficiency/vec-instruction-throughput-tiers"
+      ]
+    },
+    {
+      "q": "每个 Add 前都要算 repeatTimes 和尾块 mask，标量开销太大怎么消",
+      "expect": [
+        "optimization/compute-efficiency/vector-compute-efficiency-patterns"
+      ]
+    },
+    {
+      "q": "向量计算链的中间结果写回 GM 又读回来，怎么留在 UB 直通",
+      "expect": [
+        "optimization/compute-efficiency/vector-compute-efficiency-patterns"
+      ]
+    },
+    {
+      "q": "输出 buffer 用 at::zeros 预零初始化是不是多余，kernel 会写满所有行？",
+      "expect": [
+        "optimization/memory-and-cache/avoid-memset-on-fully-written-workspace"
+      ]
+    },
+    {
+      "q": "每次 forward 分配几百 MB workspace 都用 at::zeros，画像里清零写是 memory-bound 地板，能换 at::empty 吗？",
+      "expect": [
+        "optimization/memory-and-cache/avoid-memset-on-fully-written-workspace"
+      ]
+    },
+    {
+      "q": "合并成一条多块描述符后输出整行错位，srcStride 和行距该怎么核对？",
+      "expect": [
+        "optimization/memory-and-cache/descriptor-merge-via-32b-padding"
+      ]
+    },
+    {
+      "q": "DataCopyPad 的 PaddingMode::Normal 在 UB 里按 AlignUp(blockLen,32) 推进，能不能借这个把逐行小搬运合成 blockCount=N 的一条？",
+      "expect": [
+        "optimization/memory-and-cache/descriptor-merge-via-32b-padding"
+      ]
+    },
+    {
+      "q": "MTE2/MTE3/Scalar 访问 GM 是按 512 字节粒度处理的吗，相邻核写连续地址会不会互相等？",
+      "expect": [
+        "optimization/memory-and-cache/gm-512b-alignment-and-core-conflict"
+      ]
+    },
+    {
+      "q": "多核 kernel 加了核数没变快，是不是所有核同一时刻访问同一块 GM 地址被串行了？",
+      "expect": [
+        "optimization/memory-and-cache/gm-512b-alignment-and-core-conflict"
+      ]
+    },
+    {
+      "q": "fp16 输入标 CACHE_MODE_PERSISTENT 后有效读带宽从 4.56 TB/s 掉到 2.87 TB/s 是为什么",
+      "expect": [
+        "optimization/memory-and-cache/l2-cache-hints"
+      ]
+    },
+    {
+      "q": "KV cache 数据总量超过 L2 容量 1.2 倍，该禁用还是常驻 L2",
+      "expect": [
+        "optimization/memory-and-cache/l2-cache-hints"
+      ]
+    },
+    {
+      "q": "L2cacheTilePara 的 mTileCntL2、nTileCntL2 怎么算，calOrder 选 ROW_FIRST 还是 COL_FIRST",
+      "expect": [
+        "optimization/memory-and-cache/matmul-l2-tile-sizing"
+      ]
+    },
+    {
+      "q": "matmul host tiling 只有 Block 和 BaseBlock 两级，要不要加 L2 级切分",
+      "expect": [
+        "optimization/memory-and-cache/matmul-l2-tile-sizing"
+      ]
+    },
+    {
+      "q": "UB 到 GM 批量搬出后精度回归 MERE 0.8，回退逐行才对，是哪的问题",
+      "expect": [
+        "optimization/memory-and-cache/merge-small-transfers"
+      ]
+    },
+    {
+      "q": "mte2 利用率 0.78、每行只搬 256B，几百条 DataCopyPad 描述符怎么消",
+      "expect": [
+        "optimization/memory-and-cache/merge-small-transfers"
+      ]
+    },
+    {
+      "q": "随路 ND2NZ 在 N=4095 这类非 256B 对齐内轴上带宽很低，怎么改",
+      "expect": [
+        "optimization/memory-and-cache/nd-to-nz-layout-conversion"
+      ]
+    },
+    {
+      "q": "DataCopyParams 的 stride 按 32B 块算错导致输出整片 NaN，怎么定位",
+      "expect": [
+        "optimization/memory-and-cache/nd-to-nz-layout-conversion"
+      ]
+    },
+    {
+      "q": "decode 场景小 M 大 N，每步都重搬相同的 K、V，怎么常驻片上",
+      "expect": [
+        "optimization/memory-and-cache/on-chip-cache-matmul-preload"
+      ]
+    },
+    {
+      "q": "SetAType 用 TPosition TSCM 加 CubeFormat NZ 的写法和前提是什么",
+      "expect": [
+        "optimization/memory-and-cache/on-chip-cache-matmul-preload"
+      ]
+    },
+    {
+      "q": "weight、gamma 这类小参数每个 tile 都重搬，该常驻在哪一层",
+      "expect": [
+        "optimization/memory-and-cache/on-chip-memory-reuse-hierarchy"
+      ]
+    },
+    {
+      "q": "L2 hit 不到 50% 该开 NORMAL 还是 DISABLE，驻留改造后 L1、L0、UB 预算怎么核",
+      "expect": [
+        "optimization/memory-and-cache/on-chip-memory-reuse-hierarchy"
+      ]
+    },
+    {
+      "q": "随机 gather 已经批量预取索引到 UB 还是慢，每元素 GM→UB→GM 加方向事件的开销怎么消？",
+      "expect": [
+        "optimization/memory-and-cache/random-gather-use-simt-direct-gm"
+      ]
+    },
+    {
+      "q": "垃圾索引算出超过 48 位的 GM 地址触发 ACL 507035 级联故障，随机索引 kernel 怎么防护？",
+      "expect": [
+        "optimization/memory-and-cache/random-gather-use-simt-direct-gm"
+      ]
+    },
+    {
+      "q": "索引数组逐行 GetValue 读 GM，aiv_scalar_ratio 0.9，整块搬进 UB 后小 shape 反而变慢了？",
+      "expect": [
+        "optimization/memory-and-cache/strided-gather-read-superset-window"
+      ]
+    },
+    {
+      "q": "跨步取数读超集再用向量 Gather 压实的选路条件是什么，P×es 大于 32 且不是 32 的倍数怎么办？",
+      "expect": [
+        "optimization/memory-and-cache/strided-gather-read-superset-window"
+      ]
+    },
+    {
+      "q": "2201 和 3510 的 UB bank 结构分别是什么，Adds 跳读连续写为什么冲突",
+      "expect": [
+        "optimization/memory-and-cache/ub-bank-conflict"
+      ]
+    },
+    {
+      "q": "向量指令 Repeat 周期莫名变多，源和目的地址差 16KB 整数倍是不是 bank 冲突",
+      "expect": [
+        "optimization/memory-and-cache/ub-bank-conflict"
+      ]
+    },
+    {
+      "q": "fp16 核内升 fp32 计算后 tile 照搬 fp32 口径报 UB 溢出，scratch 怎么留？",
+      "expect": [
+        "optimization/memory-and-cache/zero-copy-strided-input-offset"
+      ]
+    },
+    {
+      "q": "wrapper 里把 fp16 输入全量 .to(fp32) 再进 kernel，HBM 流量翻倍，能不能 DMA 按原 dtype 直传、核内 Cast 升 fp32？",
+      "expect": [
+        "optimization/memory-and-cache/zero-copy-strided-input-offset"
+      ]
+    },
+    {
+      "q": "逐行发 MTE2_V/V_MTE3 同步，scatter 类算子流水一直排空，能不能攒一批一起同步？",
+      "expect": [
+        "optimization/pipeline/batched-sync-amortization"
+      ]
+    },
+    {
+      "q": "批化之后偶现错误和槽位覆盖，环形槽位复用前要等谁？",
+      "expect": [
+        "optimization/pipeline/batched-sync-amortization"
+      ]
+    },
+    {
+      "q": "FA 算子里 Cube 和 Vector 逐段 SyncAll 交替执行，怎么改成两核流水",
+      "expect": [
+        "optimization/pipeline/cube-vector-handoff-pipeline"
+      ]
+    },
+    {
+      "q": "跨核交接槽深度一、逐任务握手等待累积，批量信用同步怎么写",
+      "expect": [
+        "optimization/pipeline/cube-vector-handoff-pipeline"
+      ]
+    },
+    {
+      "q": "aiv_vec_ratio 0.700、aiv_mte2_ratio 0.480，MTE2 和 VEC 没有重叠怎么改",
+      "expect": [
+        "optimization/pipeline/explicit-prefetch-for-thin-compute-tiles"
+      ]
+    },
+    {
+      "q": "IN_QUE_DEPTH 从 2 加到 4 反而变慢，tile 循环的预取应该怎么写",
+      "expect": [
+        "optimization/pipeline/explicit-prefetch-for-thin-compute-tiles"
+      ]
+    },
+    {
+      "q": "kernel 启动到第一条 DataCopy 之间隔着很长的标量段，怎么把首搬提前",
+      "expect": [
+        "optimization/pipeline/launch-and-init-overhead"
+      ]
+    },
+    {
+      "q": "小 shape 算子耗时远大于理论搬运加计算，头开销怎么拆账",
+      "expect": [
+        "optimization/pipeline/launch-and-init-overhead"
+      ]
+    },
+    {
+      "q": "aic_mte2 只有 0.61 不是带宽墙，重排载入顺序为什么变慢",
+      "expect": [
+        "optimization/pipeline/mte2-in-order-queue-blocking"
+      ]
+    },
+    {
+      "q": "MTE2 是不是按序队列，长搬运会不会挡住排在后面的载入",
+      "expect": [
+        "optimization/pipeline/mte2-in-order-queue-blocking"
+      ]
+    },
+    {
+      "q": "MTE2 占用不高，想用并发拷贝把搬运带宽打满可行吗",
+      "expect": [
+        "optimization/pipeline/mte2-parallel-channels-myth"
+      ]
+    },
+    {
+      "q": "950 单核上并发发两条 DataCopy 没有提速，双 MTE2 通道到底存不存在",
+      "expect": [
+        "optimization/pipeline/mte2-parallel-channels-myth"
+      ]
+    },
+    {
+      "q": "双缓冲收益上界 max(t_copy,t_compute)/(t_copy+t_compute) 怎么用，算出来很小还要不要做？",
+      "expect": [
+        "optimization/pipeline/pipeline-overlap-and-sync-cost"
+      ]
+    },
+    {
+      "q": "画像里 MTE2 和 VECTOR 都只有四成左右，总耗时接近两者之和，是不是搬运和计算没重叠？",
+      "expect": [
+        "optimization/pipeline/pipeline-overlap-and-sync-cost"
+      ]
+    },
+    {
+      "q": "预取队列深度调大后大 shape 用例输出饱和，深度上限怎么定",
+      "expect": [
+        "optimization/pipeline/prefetch-depth-limits"
+      ]
+    },
+    {
+      "q": "矩阵乘常驻一个操作数、另一个沿 K 分槽预取，深度能开多少",
+      "expect": [
+        "optimization/pipeline/prefetch-depth-limits"
+      ]
+    },
+    {
+      "q": "TQue 拼不出 MTE2 到 MTE3 的同步被迫加了 V 复制桥，怎么用 TBuf 替代",
+      "expect": [
+        "optimization/pipeline/remove-relay-hop-with-manual-sync"
+      ]
+    },
+    {
+      "q": "UB 到 UB 的 DataCopy 只是中转没有计算，这一跳能不能删掉",
+      "expect": [
+        "optimization/pipeline/remove-relay-hop-with-manual-sync"
+      ]
+    },
+    {
+      "q": "删了 PIPE_ALL 屏障后精度错误随跑漂移，错误行从第 1 行变第 7 行，是不是删过头了？",
+      "expect": [
+        "optimization/pipeline/safe-redundant-sync-elimination"
+      ]
+    },
+    {
+      "q": "TQue 的 DataCopy、EnQue、DeQue 完整交接后又跟一条 SetFlag/WaitFlag(MTE2_V)，这条是不是多余的？",
+      "expect": [
+        "optimization/pipeline/safe-redundant-sync-elimination"
+      ]
+    },
+    {
+      "q": "MTE2 busy 17%，做双缓冲前怎么知道有多少搬运是真正暴露的？",
+      "expect": [
+        "optimization/profiling/ab-measurement-discipline"
+      ]
+    },
+    {
+      "q": "两个配置只差几个百分点，A/B 测量怎么判能不能下结论？",
+      "expect": [
+        "optimization/profiling/ab-measurement-discipline"
+      ]
+    },
+    {
+      "q": "softplus_v2_grad 带宽验收不达标，精简 sigmoid 计算链有没有用？",
+      "expect": [
+        "optimization/profiling/bandwidth-bound-compute-optimization-no-gain"
+      ]
+    },
+    {
+      "q": "怎么判断 kernel 瓶颈在搬运还是在计算，纯拷贝对照怎么做？",
+      "expect": [
+        "optimization/profiling/bandwidth-bound-compute-optimization-no-gain"
+      ]
+    },
+    {
+      "q": "950 上 HBM 峰值带宽是多少，GetCoreMemBw 返回 31 是什么意思？",
+      "expect": [
+        "optimization/profiling/bandwidth-metrics-caliber"
+      ]
+    },
+    {
+      "q": "msprof 的 GM_to_UB_bw_usage_rate 1.69% 和手动算的 16.2%，哪个是带宽利用率？",
+      "expect": [
+        "optimization/profiling/bandwidth-metrics-caliber"
+      ]
+    },
+    {
+      "q": "两条 RegTensor 指令能否同拍双发，VGATHER2 是单发还是双发",
+      "expect": [
+        "optimization/profiling/instruction-theoretical-throughput"
+      ]
+    },
+    {
+      "q": "RegBase 的 Div、Exp 表里 P=16 elements/cycle，每 VL 折算几拍",
+      "expect": [
+        "optimization/profiling/instruction-theoretical-throughput"
+      ]
+    },
+    {
+      "q": "多个核的 clock 数值能相加或拼成一条时间线吗？",
+      "expect": [
+        "optimization/profiling/kernel-clock-and-timestamp-limits"
+      ]
+    },
+    {
+      "q": "kernel 里 clock() 测的周期差忽大忽小，哪些读数不可信？",
+      "expect": [
+        "optimization/profiling/kernel-clock-and-timestamp-limits"
+      ]
+    },
+    {
+      "q": "op_summary 各 pipe 的 ratio 加起来超过 1 正常吗？",
+      "expect": [
+        "optimization/profiling/msprof-collection-and-csv-fields"
+      ]
+    },
+    {
+      "q": "msprof op 采集多 TilingKey 算子，为什么 OPPROF 目录里只有一个 kernel 的数据？",
+      "expect": [
+        "optimization/profiling/msprof-collection-and-csv-fields"
+      ]
+    },
+    {
+      "q": "Task_Duration 12us 而最慢核主体只有 8us，头开销占比怎么算、先减核还是先优化 kernel",
+      "expect": [
+        "optimization/profiling/multi-core-bound-classification"
+      ]
+    },
+    {
+      "q": "最慢核耗时超过全体均值 1.4 倍，核间长尾怎么判、先排什么",
+      "expect": [
+        "optimization/profiling/multi-core-bound-classification"
+      ]
+    },
+    {
+      "q": "墙钟比自研 kernel 慢 10 倍，怎么知道差额在 kernel 里还是外面？",
+      "expect": [
+        "optimization/profiling/per-operator-time-accounting-before-optimizing"
+      ]
+    },
+    {
+      "q": "理论评估预测 MTE3 bound，上板 pipe 占比为什么全对不上？",
+      "expect": [
+        "optimization/profiling/per-operator-time-accounting-before-optimizing"
+      ]
+    },
+    {
+      "q": "融合 kernel 比非融合的五 kernel 链还慢，MTE2 占比 0.776，怎么区分发射开销和带宽受限？",
+      "expect": [
+        "optimization/profiling/pipe-ratio-high-is-not-bottleneck"
+      ]
+    },
+    {
+      "q": "按字节数除以耗时反推出来的带宽高得离谱，能说明 kernel 已经到带宽下界了吗",
+      "expect": [
+        "optimization/profiling/pipe-ratio-high-is-not-bottleneck"
+      ]
+    },
+    {
+      "q": "每行输出长度由 nnz 决定的稀疏算子，SIMD 写法还有救吗",
+      "expect": [
+        "optimization/profiling/scalar-path-and-rmw-latency-diagnosis"
+      ]
+    },
+    {
+      "q": "msprof op_summary 里 aiv_scalar_time ratio 0.9 而 vec 只有 0.007，热点在哪",
+      "expect": [
+        "optimization/profiling/scalar-path-and-rmw-latency-diagnosis"
+      ]
+    },
+    {
+      "q": "mte2 busy 占比很高但 active_bw 只有峰值三成，优化方向是什么",
+      "expect": [
+        "optimization/profiling/single-core-bound-classification"
+      ]
+    },
+    {
+      "q": "PipeUtilization.csv 里 mte2_ratio 均值 82% 判搬入瓶颈后，先看哪个字段分真假 bound",
+      "expect": [
+        "optimization/profiling/single-core-bound-classification"
+      ]
+    },
+    {
+      "q": "aclnn 带宽基准用 std::chrono 计时，算出的利用率为什么偏低？",
+      "expect": [
+        "optimization/profiling/timing-method-kernel-only-and-median"
+      ]
+    },
+    {
+      "q": "pybind 封装的算子和原生算子比墙钟公平吗，墙钟差距怎么拆解归因？",
+      "expect": [
+        "optimization/profiling/timing-method-kernel-only-and-median"
+      ]
+    },
+    {
+      "q": "tokens 除不尽 blockDim，尾核多一截行导致慢，怎么摊匀？",
+      "expect": [
+        "optimization/tiling-and-dispatch/activate-all-cores-partitioning"
+      ]
+    },
+    {
+      "q": "每核最少行数 MIN_ROWS_PER_CORE 这种地板该不该留？",
+      "expect": [
+        "optimization/tiling-and-dispatch/activate-all-cores-partitioning"
+      ]
+    },
+    {
+      "q": "多核长尾严重、前后半段核负载差 2% 以上，用什么切分策略？",
+      "expect": [
+        "optimization/tiling-and-dispatch/ascendc-tiling-mechanisms"
+      ]
+    },
+    {
+      "q": "matmul 族 M、N 切不满核而 K 很长，能切 K 吗？",
+      "expect": [
+        "optimization/tiling-and-dispatch/ascendc-tiling-mechanisms"
+      ]
+    },
+    {
+      "q": "950 上 KERNEL_TYPE_MIX_AIC_1_1 的 blockNum 上限为什么只有 28，带宽压测打不满",
+      "expect": [
+        "optimization/tiling-and-dispatch/kernel-type-ratio-and-aiv-utilization"
+      ]
+    },
+    {
+      "q": "KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY) 要加在哪些入口，模板算子会不会漏",
+      "expect": [
+        "optimization/tiling-and-dispatch/kernel-type-ratio-and-aiv-utilization"
+      ]
+    },
+    {
+      "q": "scatter 算子耗时跟核数成正比，每核都在扫全量 update 过滤怎么办？",
+      "expect": [
+        "optimization/tiling-and-dispatch/scatter-ops-task-ownership-and-vectorization"
+      ]
+    },
+    {
+      "q": "GatherMask 压缩命中项时 pad lane 读到假索引写出越界怎么处理？",
+      "expect": [
+        "optimization/tiling-and-dispatch/scatter-ops-task-ownership-and-vectorization"
+      ]
+    },
+    {
+      "q": "算子精度全过但加速比只有 0.01，launch 里 for 循环逐 block 启动 <<<1>>> 是问题吗？",
+      "expect": [
+        "optimization/tiling-and-dispatch/serial-block-launch-loses-parallelism"
+      ]
+    },
+    {
+      "q": "GetBlockIdx GetBlockNum 自算行区间怎么替代 host 传 startRow endRow？",
+      "expect": [
+        "optimization/tiling-and-dispatch/serial-block-launch-loses-parallelism"
+      ]
+    },
+    {
+      "q": "tiling 里 16384/sizeof(float) 魔数上限和 UB 方程欠计怎么修？",
+      "expect": [
+        "optimization/tiling-and-dispatch/shape-adaptive-tiling-parameters"
+      ]
+    },
+    {
+      "q": "pybind 里写死 nblk=56 换到 910C 会怎样？",
+      "expect": [
+        "optimization/tiling-and-dispatch/shape-adaptive-tiling-parameters"
+      ]
+    },
+    {
+      "q": "变长 kvSeqlen 的 decode kernel 想一次 launch，均匀切分加除法反解坐标怎么改",
+      "expect": [
+        "optimization/tiling-and-dispatch/variable-length-task-table-scheduling"
+      ]
+    },
+    {
+      "q": "改成任务表调度后输出串台、部分 batch 丢失、尾核拖尾分别是哪里错了",
+      "expect": [
+        "optimization/tiling-and-dispatch/variable-length-task-table-scheduling"
+      ]
+    },
+    {
+      "q": "bf16 用例 got=0.437500 exp=-0.012787 符号翻转，Cast 的 RoundMode 哪里用错了",
+      "expect": [
+        "precision/conversion-and-rounding/cast-rounding-mode-rint-vs-round"
+      ]
+    },
+    {
+      "q": "fp32 转 bf16 该用 CAST_ROUND 还是 CAST_RINT，为什么和 PyTorch 差半值",
+      "expect": [
+        "precision/conversion-and-rounding/cast-rounding-mode-rint-vs-round"
+      ]
+    },
+    {
+      "q": "host 造 bf16 数据时 memcpy 取 fp32 低 16 位对不对",
+      "expect": [
+        "precision/conversion-and-rounding/handwritten-float-cast-rne"
+      ]
+    },
+    {
+      "q": "精度失败 mare 稳定 0.373 跨运行逐位不变，是什么 bug",
+      "expect": [
+        "precision/conversion-and-rounding/handwritten-float-cast-rne"
+      ]
+    },
+    {
+      "q": "fp32 窄化回 fp16 用 CAST_ROUND 后 MARE 0.103 超阈、MERE 只有 1e-7，要换 CAST_RINT 吗？",
+      "expect": [
+        "precision/conversion-and-rounding/low-precision-compute-chain-upcast-fp32"
+      ]
+    },
+    {
+      "q": "fp16 用例与 torch_npu golden 差 1 ULP（max_abs_diff 0.0078125），fp32 用例逐位通过，怎么对齐？",
+      "expect": [
+        "precision/conversion-and-rounding/low-precision-compute-chain-upcast-fp32"
+      ]
+    },
+    {
+      "q": "int8 量化尾部的 f32→i32→f32→half→int8 加两次 clamp 能不能压成两条 cast？",
+      "expect": [
+        "precision/conversion-and-rounding/quantization-cast-chains"
+      ]
+    },
+    {
+      "q": "量化输出要支持 INT8、FLOAT8_E4M3FN、FLOAT8_E5M2、HIFLOAT8，各 dtype 的 Cast 舍入怎么选？",
+      "expect": [
+        "precision/conversion-and-rounding/quantization-cast-chains"
+      ]
+    },
+    {
+      "q": "fp16 归约用例 expected NaN got 65504.000000，Cast 之后 NaN 去哪了？",
+      "expect": [
+        "precision/special-values/cast-satmode-drops-nan-inf"
+      ]
+    },
+    {
+      "q": "castTrait 改成 SatMode::NO_SAT 输出仍然饱和，还有什么办法传播 NaN/Inf？",
+      "expect": [
+        "precision/special-values/cast-satmode-drops-nan-inf"
+      ]
+    },
+    {
+      "q": "用例 Actual=0.000000 而 Golden=2.152225，z 约 -88、gradOutput 是 FLT_MAX，为什么输出 0？",
+      "expect": [
+        "precision/special-values/exp-overflow-and-ftz-subnormal"
+      ]
+    },
+    {
+      "q": "exp 输入 clamp 上界用了 threshold 用户参数，极端值域用例输出 3.403e+38，怎么修？",
+      "expect": [
+        "precision/special-values/exp-overflow-and-ftz-subnormal"
+      ]
+    },
+    {
+      "q": "报错里 actual 与 expected 是同一个有限值还判 mismatch，是什么问题？",
+      "expect": [
+        "precision/special-values/fp16-nan-payload-lost-in-conversion"
+      ]
+    },
+    {
+      "q": "aclFloatToFloat16(NAN) 返回 0x7bff 而不是 0x7e00，测试注入的 NaN 怎么丢了？",
+      "expect": [
+        "precision/special-values/fp16-nan-payload-lost-in-conversion"
+      ]
+    },
+    {
+      "q": "EMA 写成 stat+m*(batch-stat) 后 runningMean 输出 NaN，golden 是 inf，怎么改？",
+      "expect": [
+        "precision/special-values/inf-nan-in-rewritten-formulas"
+      ]
+    },
+    {
+      "q": "手写 Newton 开方输入 inf 输出 NaN 而设计要求 0，早退判据怎么写？",
+      "expect": [
+        "precision/special-values/inf-nan-in-rewritten-formulas"
+      ]
+    },
+    {
+      "q": "GELU 想对齐 CANN 内置实现的数值，AscendC::Tanh 原语要不要换成 Exp 加 Div？",
+      "expect": [
+        "precision/special-values/intrinsic-precision-limits-reciprocal-tanh"
+      ]
+    },
+    {
+      "q": "sigmoid 全部元素 mismatch 且 Max diff 0.0018，Reciprocal 是不是低精度近似指令？",
+      "expect": [
+        "precision/special-values/intrinsic-precision-limits-reciprocal-tanh"
+      ]
+    },
+    {
+      "q": "amax 特殊值用例 golden=-4.445312 actual=nan 和 golden=nan actual=4.031250 成对出现，为什么？",
+      "expect": [
+        "precision/special-values/nan-propagation-in-max-min-and-guards"
+      ]
+    },
+    {
+      "q": "RMSNorm 一行输入含 NaN，golden 整行 NaN，kernel 输出大量有限值，guard 怎么了？",
+      "expect": [
+        "precision/special-values/nan-propagation-in-max-min-and-guards"
+      ]
+    },
+    {
+      "q": "softmax 输入切片含一个 +inf，输出应该是 one-hot 还是整片 NaN？",
+      "expect": [
+        "precision/special-values/softmax-inf-nan-and-precision-model"
+      ]
+    },
+    {
+      "q": "全 -inf 切片的 softmax 输出全 0 还是 NaN，golden 怎么写？",
+      "expect": [
+        "precision/special-values/softmax-inf-nan-and-precision-model"
+      ]
+    },
+    {
+      "q": "torch 的 fp32 matmul 在 CPU 上怎么模拟它的舍入（x.half().float() 加 fp32 累加是什么口径）",
+      "expect": [
+        "precision/verification/310p-vendor-reference-quantized-to-fp16"
+      ]
+    },
+    {
+      "q": "scatter 累加 bf16 用原生链式还是 fp32 影子缓冲，同族算子测出的链表能直接继承吗",
+      "expect": [
+        "precision/verification/310p-vendor-reference-quantized-to-fp16"
+      ]
+    },
+    {
+      "q": "自建比较器近零兜底 epsilon 用 1e-6 魔法数，灾难性消除产物 MARE 超阈 56 倍，近零桶阈值该怎么定",
+      "expect": [
+        "precision/verification/comparator-thresholds-and-relative-error-caliber"
+      ]
+    },
+    {
+      "q": "ST 日志 PASS 行 MARE=2.88e-02 超过 10 倍阈值 9.77e-03，判定逻辑是不是写错了",
+      "expect": [
+        "precision/verification/comparator-thresholds-and-relative-error-caliber"
+      ]
+    },
+    {
+      "q": "交付前怎么证明同一输入连跑多次输出 bit-wise 一致？跑几次、比什么、怎么定位第一次差异？",
+      "expect": [
+        "precision/verification/determinism-and-bitwise-equivalence-measurement"
+      ]
+    },
+    {
+      "q": "迁移验收要求与旧实现逐字节一致，rtol/atol 与独立 golden 为什么不能用？",
+      "expect": [
+        "precision/verification/determinism-and-bitwise-equivalence-measurement"
+      ]
+    },
+    {
+      "q": "Mock 自洽比对近零行 MARE 0.03 到 0.23 判 FAIL，Real 模式同指标能过，该信哪个口径",
+      "expect": [
+        "precision/verification/dtype-stratified-precision-triage"
+      ]
+    },
+    {
+      "q": "黑盒跑批 520 条挂了 26 条、失败散在各用例名之间，第一步怎么定位是不是某个 dtype 的问题",
+      "expect": [
+        "precision/verification/dtype-stratified-precision-triage"
+      ]
+    },
+    {
+      "q": "scatter kernel 跳过越界索引，golden 用 clamp(0, N-1) 比对大索引用例报精度错，差出 1e17？",
+      "expect": [
+        "precision/verification/golden-must-replicate-kernel-semantics"
+      ]
+    },
+    {
+      "q": "golden 是 fp32 精度、NPU 输出是 fp16，denormal 边界一堆 mismatch 且 actual=0，这算 kernel 错吗？",
+      "expect": [
+        "precision/verification/golden-must-replicate-kernel-semantics"
+      ]
+    },
+    {
+      "q": "MERE 达标但 MARE 超阈几十倍，失配全是 near-zero 元素，绝对差才 3e-5，kernel 和 golden 谁不准？",
+      "expect": [
+        "precision/verification/golden-precision-and-error-budget"
+      ]
+    },
+    {
+      "q": "ST 大归约维 fp32 用例精度失败，actual 略大于 golden，小 shape 全过，diff 只有 1.67 这种平滑偏差，要不要放宽容差？",
+      "expect": [
+        "precision/verification/golden-precision-and-error-budget"
+      ]
+    },
+    {
+      "q": "Mock 模式 L0 全部 PASS 且 MERE=0.00e+00，能证明 kernel 正确吗？",
+      "expect": [
+        "precision/verification/mock-mode-and-registry-comparison-blind-spots"
+      ]
+    },
+    {
+      "q": "比对一直 PASS 但怀疑 NaN 没被检出，比较器哪里漏？",
+      "expect": [
+        "precision/verification/mock-mode-and-registry-comparison-blind-spots"
+      ]
+    },
+    {
+      "q": "beta 属性传 NaN 没报错、输出按 IEEE 传播 NaN，这条 exception 用例该判 PASS 还是 FAIL？",
+      "expect": [
+        "precision/verification/negative-cases-expect-error-not-enforced"
+      ]
+    },
+    {
+      "q": "NCHW 输入的负向用例为什么触发不了异常？op_def 里明明只声明了 FORMAT_ND",
+      "expect": [
+        "precision/verification/negative-cases-expect-error-not-enforced"
+      ]
+    },
+    {
+      "q": "INT8 输出的量化算子精度判据是什么，MaxAbsErr 超过 1 先查什么",
+      "expect": [
+        "precision/verification/ops-precision-standard"
+      ]
+    },
+    {
+      "q": "算子精度验收 bf16 的 MERE 阈值是多少，MARE 判定怎么算",
+      "expect": [
+        "precision/verification/ops-precision-standard"
+      ]
+    },
+    {
+      "q": "怎么检查 golden 是否与被测实现复用了同一个有损步骤（同一次 HIF8 取整）",
+      "expect": [
+        "precision/verification/quantization-reference-model-mismatch"
+      ]
+    },
+    {
+      "q": "量化算子验收里全零输出 matched_ratio 0.9995 也过 0.99 门，这个判定档还能用吗",
+      "expect": [
+        "precision/verification/quantization-reference-model-mismatch"
+      ]
+    },
+    {
+      "q": "主精度门 50/50 全 bit-exact，但换任何注意力实现输出都相同，是不是这个门没有鉴别力？",
+      "expect": [
+        "precision/verification/red-baseline-must-fail"
+      ]
+    },
+    {
+      "q": "红基线阶段 kernel 还是桩，为什么有一条期望全零的用例 [PASS] 8 elements match golden？",
+      "expect": [
+        "precision/verification/red-baseline-must-fail"
+      ]
+    },
+    {
+      "q": "跑空 shape 用例时测试进程段错误 EXIT=139，怎么区分 oracle 崩溃和 kernel 异常？",
+      "expect": [
+        "precision/verification/st-empty-tensor-zero-byte-guards"
+      ]
+    },
+    {
+      "q": "空张量用例报 [FAIL] 创建 x tensor 失败，Mock 模式同用例却通过，挂在哪一层？",
+      "expect": [
+        "precision/verification/st-empty-tensor-zero-byte-guards"
+      ]
+    },
+    {
+      "q": "接口冒烟 9/9 全绿但数值 ST 48 用例全挂，读回全是 -nan（fp16 是 -131008），是设备故障吗？",
+      "expect": [
+        "precision/verification/st-false-pass-error-swallowed-by-internal-sync"
+      ]
+    },
+    {
+      "q": "删掉 aclnn 里一段回读逻辑后 ST 通过数从 60 掉到 31，grep 507035 有 16 条，测试侧 sync 却不报错，为什么？",
+      "expect": [
+        "precision/verification/st-false-pass-error-swallowed-by-internal-sync"
+      ]
+    },
+    {
+      "q": "单元素 axes 用例全过、多元素窄 dtype 用例才挂，是什么类型的测试脚手架缺陷",
+      "expect": [
+        "precision/verification/st-list-input-serialized-by-target-dtype"
+      ]
+    },
+    {
+      "q": "aclrtMemcpy 把 int64 数组拷进 int32 张量，多元素读回 {1,0}，怎么修",
+      "expect": [
+        "precision/verification/st-list-input-serialized-by-target-dtype"
+      ]
+    },
+    {
+      "q": "怎么给只支持连续输入的 ST 脚手架补非连续用例，驱动 l0op::Contiguous 真实执行",
+      "expect": [
+        "precision/verification/st-non-contiguous-tensor-construction"
+      ]
+    },
+    {
+      "q": "torch 非连续用例 CPU 转置后 .npu() 再转置回来，用例全过但实际没测到非连续路径，怎么防",
+      "expect": [
+        "precision/verification/st-non-contiguous-tensor-construction"
+      ]
+    },
+    {
+      "q": "VF 里的循环没有生成 Hardware Loop，迭代变量和步长有什么要求",
+      "expect": [
+        "optimization/compute-efficiency/vf-hardware-loop-coding-rules"
+      ]
+    },
+    {
+      "q": "vf 循环里能用 if else 做尾块判断吗",
+      "expect": [
+        "optimization/compute-efficiency/vf-hardware-loop-coding-rules"
+      ]
+    },
+    {
+      "q": "LoadUnAlignPre 要不要每次迭代都调用",
+      "expect": [
+        "implementation/data-movement/vf-continuous-unaligned-load-store"
+      ]
+    },
+    {
+      "q": "VF 从非 32 字节对齐的 UB 地址连续搬入怎么写",
+      "expect": [
+        "implementation/data-movement/vf-continuous-unaligned-load-store"
+      ]
+    },
+    {
+      "q": "两个 __simd_vf__ 函数为什么没有被编译器融合",
+      "expect": [
+        "optimization/compute-efficiency/vf-fusion-conditions-continuous-api"
+      ]
+    },
+    {
+      "q": "Add Mul 用 mask repeatTimes 调用时 VF 不融合",
+      "expect": [
+        "optimization/compute-efficiency/vf-fusion-conditions-continuous-api"
+      ]
+    },
+    {
+      "q": "isSetMask 什么时候可以传 false",
+      "expect": [
+        "optimization/compute-efficiency/mask-reuse-isSetMask-false"
+      ]
+    },
+    {
+      "q": "连续多次 Adds 掩码一样，每次都设 mask 太慢",
+      "expect": [
+        "optimization/compute-efficiency/mask-reuse-isSetMask-false"
+      ]
+    },
+    {
+      "q": "GET_TILING_DATA 拷贝耗时，TilingData 结构太大怎么缩小",
+      "expect": [
+        "implementation/tiling-and-launch/compact-tiling-data-struct"
+      ]
+    },
+    {
+      "q": "TilingData 字段补齐 8 字节浪费怎么排布",
+      "expect": [
+        "implementation/tiling-and-launch/compact-tiling-data-struct"
+      ]
+    },
+    {
+      "q": "TPipe 对象写在算子类里面影响性能吗",
+      "expect": [
+        "optimization/pipeline/kernel-entry-fixed-overhead"
+      ]
+    },
+    {
+      "q": "--cce-no-dcache-flush 编译选项什么时候可以开",
+      "expect": [
+        "optimization/pipeline/kernel-entry-fixed-overhead"
+      ]
+    },
+    {
+      "q": "arch35 上 bf16 转 float 的 Cast 之后 TopK 结果不对，MERE=nan",
+      "expect": [
+        "precision/conversion-and-rounding/arch35-cross-width-cast-reads-by-larger-type"
+      ]
+    },
+    {
+      "q": "Cast<int64_t, float> 输出的 int64 是一个巨大的数，高低 32 位像两个 float",
+      "expect": [
+        "precision/conversion-and-rounding/arch35-cross-width-cast-reads-by-larger-type"
+      ]
+    },
+    {
+      "q": "DataCopyPad 从 UB 往 GM 写，编译运行都不报错，输出却全是接近 0 的值",
+      "expect": [
+        "debugging/runtime-faults/arch35-ub-to-gm-datacopyextparams-write-fails"
+      ]
+    },
+    {
+      "q": "arch35 上 DataCopyExtParams 做 UB 到 GM 拷贝数据没写进去",
+      "expect": [
+        "debugging/runtime-faults/arch35-ub-to-gm-datacopyextparams-write-fails"
+      ]
+    },
+    {
+      "q": "arch35 上 Sqrt 和 Div 想用高精度模式，模板参数怎么配",
+      "expect": [
+        "precision/special-values/exp-overflow-and-ftz-subnormal"
+      ]
+    },
+    {
+      "q": "全量跑挂了，要不要把 Sqrt Div 换成高精度模式",
+      "expect": [
+        "precision/special-values/exp-overflow-and-ftz-subnormal"
+      ]
+    },
+    {
+      "q": "在 Ascend C 算子开发中，如何选择合适的精度标准？请说明决策树的判断流程。",
+      "expect": [
+        "precision/verification/precision-criterion-selection"
+      ]
+    },
+    {
+      "q": "Ascend C FP16 浮点计算的精度验收标准是什么？atol 和 rtol 的参考值是多少？",
+      "expect": [
+        "precision/verification/mixed-tolerance-acceptance"
+      ]
+    },
+    {
+      "q": "按 Wiki 中的混合容差方案，FP16 输出有 99.2% 元素满足 |actual-golden|≤atol+rtol×|golden|，但某个元素绝对误差为 0.5。能否仅凭 matched_ratio≥0.99 判通过？",
+      "expect": [
+        "precision/verification/mixed-tolerance-acceptance"
+      ]
+    },
+    {
+      "q": "一个只做数据搬移、不进行数值计算的 Ascend C 算子，输出与 CPU Golden 数值很接近但有少量 bit 不同。应该用 atol/rtol 放行吗？",
+      "expect": [
+        "precision/verification/integer-exact-comparison"
+      ]
+    },
+    {
+      "q": "按 Wiki 中的整数精确比较方案，整数算子 NPU 输出是 int8，Golden 是 int64，二进制表示不同但逐元素数值完全相等。按精度标准能通过吗？",
+      "expect": [
+        "precision/verification/integer-exact-comparison"
+      ]
+    },
+    {
+      "q": "按 Wiki 中的单标杆量化方案，量化和反量化算子的精度标准是否相同？FP16→INT8 与 INT8→FP16 分别怎么验收？",
+      "expect": [
+        "precision/verification/precision-criterion-selection"
+      ]
+    },
+    {
+      "q": "按 Wiki 中的KS 分布检验方案，均匀随机数算子的每个输出都和 CPU 随机序列不同，能否直接判精度失败？正确的统计验收是什么？",
+      "expect": [
+        "precision/verification/random-distribution-ks"
+      ]
+    }
+  ]
+}

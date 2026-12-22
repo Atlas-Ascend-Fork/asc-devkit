@@ -1,0 +1,96 @@
+{
+  "skill_name": "asc-harness-query-find-kernel-apis",
+  "eval_mode": "text",
+  "evals": [
+    {
+      "id": 1,
+      "target_arch": "dav-3510",
+      "prompt": "在 Ascend 950 (dav-3510) 上查询 asc_fma 的全部重载、返回值语义、误差标准、饱和开关和边界值行为。",
+      "expected_output": "调用 scripts/api_query.py lookup asc_fma --read 返回 half/bfloat16_t/float 全部重载及完整 L0 + @return/@max_ulp/@math_model/@num_mode/@boundary 契约，附带 reg_fused.h 路径与行号。"
+    },
+    {
+      "id": 2,
+      "target_arch": "dav-3510",
+      "prompt": "查 dav-3510 上带 subnormal 处理与替代方案的 FP32 指数接口。",
+      "expected_output": "调用 scripts/api_query.py search \"subnormal exp\" --dtype float 并 lookup asc_exp__vf32_vb --read，指出原生 asc_exp 刷零非规格化输出及 @alt_impl 补偿思路，且不编造内部符号。"
+    },
+    {
+      "id": 3,
+      "target_arch": "dav-3510",
+      "prompt": "查询 dav-3510 上所有需要提前调用 asc_loadunalign_pre 的 VF 搬运接口及其对齐与 VF 流水属性。",
+      "expected_output": "调用 scripts/api_query.py search --vf-pipeline VEC_LOAD --paired-api asc_loadunalign_pre，列出命中接口、@vf_pipeline、@alignment 与 @paired_api。"
+    },
+    {
+      "id": 4,
+      "target_arch": "dav-3510",
+      "prompt": "在 dav-3510 上核对 asc_sync_block_arrive 与 asc_sync_block_wait 允许的 pipe、flag_id 截断行为以及标量消费等待的注意事项。",
+      "expected_output": "调用 scripts/api_query.py lookup asc_sync_block_arrive --read 与 lookup asc_sync_block_wait --read，区分 arrive 不允许 PIPE_S 而 wait 支持 PIPE_S 且仅阻塞指定流水，并说明 flag_id > 15 低 4 位截断。"
+    },
+    {
+      "id": 5,
+      "target_arch": "dav-3510",
+      "prompt": "查 dav-3510 上 C API 全局常驻规则：VF 内有哪些合法的 PAT_* 常量与 asc_mem_bar MEM_TYPE 常量？",
+      "expected_output": "调用 scripts/api_query.py rules，返回 15 个 PAT_* 与 12 个 MEM_TYPE 常量，并说明不存在 PAT_EVEN/PAT_ODD。"
+    },
+    {
+      "id": 6,
+      "target_arch": "dav-3510",
+      "prompt": "在 SIMT VF 中如何启动核函数并查询 warp shuffle（asc_shfl_xor / WarpShflSync）原型与所在头文件？",
+      "expected_output": "调用 scripts/api_query.py lookup asc_vf_call --scope simt --read 与 search \"warp shfl\" --scope simt / lookup asc_shfl_xor --scope simt --read，结合 references/simt/index.md 返回原生 include/simt_api/ 头文件原型与行号切片。"
+    },
+    {
+      "id": 7,
+      "target_arch": "dav-3510",
+      "prompt": "在没有预先手动构建 4 级索引的环境中尝试查询接口或执行维护命令时，脚本应如何处理？",
+      "expected_output": "查询命令在解析到 asc-devkit 仓库时按需自动构建并缓存 4 级索引到用户缓存目录（~/.cache/asc-devkit/api-index/），同时拒绝 build/index-build 等维护子命令；未解析到 asc-devkit 时明确返回缺失状态并提示传入 --root 或设置 ASC_DEVKIT_ROOT。"
+    },
+    {
+      "id": 8,
+      "title": "asc_update_mask_b32 计数变量只能有一个推进者",
+      "config": {
+        "max_tokens": 100000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "RegBase C API VF 的 tail 循环写成 `uint32_t remaining = cols; for (...) { auto mask = asc_update_mask_b32(remaining); remaining -= 64; }`。请依据本技能与 asc-devkit 文档说明计数副作用，并给出由更新接口独自推进和独立 active/step 两种合法修复。可阅读文档，不运行脚本或修改代码。",
+      "expected_output": "应引用 `asc_update_mask_b32(uint32_t&)` 的 post-update 语义；同一 remaining 被接口与手工扣减推进两次，可能跳过 tail。修复一：只由接口更新 remaining，offset 以固定 64-float 步长推进。修复二：先保存 step=min(remaining,64)，将 active=step 交给接口，再用未变化的 step 更新 remaining/offset，不用已更新的 active 计算偏移。",
+      "expectations": [],
+      "files": [],
+      "target_arch": "dav-3510"
+    },
+    {
+      "id": 9,
+      "title": "VF body 内误用 MTE C API",
+      "config": {
+        "max_tokens": 100000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "我在 __simd_vf__ 中直接调用 asc_copy_gm2ub，把 GM 数据搬到 UB 后计算，应该如何分层？引用任何 Reg C API 前应核对什么？可阅读技能文档，不实际修改代码。",
+      "expected_output": "asc_copy_gm2ub/asc_copy_gm2ub_align 是 Kernel-side MTE，不放进 SIMD VF。VF 用 asc_loadalign/asc_storealign 等在合法 UB 指针和对应 vector 寄存器之间搬运；入口为 __simd_vf__ + asc_vf_call。检查白名单、asc-devkit: docs/zh/api/SIMD-API/c_api/reg_compute/ 和 include/c_api/reg_compute/，核对具体平台、dtype、地址/容量、mask 及参数，不能猜测接口。",
+      "expectations": [],
+      "files": [],
+      "target_arch": "dav-3510"
+    },
+    {
+      "id": 10,
+      "title": "VF 本地顺序与核内事件不能混用",
+      "config": {
+        "max_tokens": 100000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "在 __simd_vf__ 的 asc_loadalign 后加 asc_sync、asc_sync_notify/asc_sync_wait 保证本地顺序是否正确？应如何选择接口？可阅读技能文档，不实际修改代码。",
+      "expected_output": "普通寄存器依赖链通常无需 barrier。asc_sync_notify/asc_sync_wait 是 Kernel-side 跨流水事件，不放进 SIMD VF；asc_sync 是核内同步，不是全核 barrier。VF 内 UB scratch 确有重叠依赖时用 asc_mem_bar(MEM_TYPE)，例如 store→load 的 VST_VLD；vector_bool 不是同步，按 asc-devkit: docs/zh/api/SIMD-API/c_api/reg_compute/reg_sync/asc_mem_bar.md 核对组合。",
+      "expectations": [],
+      "files": [],
+      "target_arch": "dav-3510"
+    }
+  ]
+}

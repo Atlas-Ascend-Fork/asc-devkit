@@ -1,0 +1,46 @@
+{
+  "schema": "capi-sample/1",
+  "id": "engram_gate",
+  "title": "Engram Gate 门控融合",
+  "description": "归一化点积生成门控，将 value 融合到输入，并支持 mask 透传。",
+  "family": "engram_gate",
+  "aliases": [
+    "EngramGate",
+    "门控融合",
+    "指数函数 exp 相关融合"
+  ],
+  "tags": [
+    "gating",
+    "normalization",
+    "exp",
+    "sigmoid",
+    "mask"
+  ],
+  "target": {
+    "products": [
+      "Ascend950"
+    ],
+    "architecture": "dav-3510"
+  },
+  "limitations": [
+    "T=72、HC=4、D=5120；核数56/64；eps/clamp=1e-6。",
+    "包含指数调用，但不是独立 Exp、SwiGLU 或完整 EngramGateFusion。"
+  ],
+  "retrieval": {
+    "golden_entry": "golden",
+    "best_for": "归一化点积生成门控，将 value 融合到输入，并支持 mask 透传。",
+    "patterns": [
+      "gating",
+      "masking"
+    ],
+    "similar_to": [],
+    "contrast_with": [],
+    "read_order": [
+      "SAMPLE_CARD.md",
+      "CMakeLists.txt",
+      "build-spec.json",
+      "tests/validate.py",
+      "tests/golden.py"
+    ]
+  }
+}

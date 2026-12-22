@@ -1,0 +1,34 @@
+{
+  "schema_version": 2,
+  "sources": [
+    {
+      "repository": "cannbot-knowledge",
+      "url": "https://gitcode.com/cann/cannbot-knowledge.git",
+      "commit": "c3d47762cd9482933faf6f1787569cc8cd8891c2",
+      "license": "CANN Open Software License Agreement Version 2.0",
+      "paths": [
+        "knowledge/ops/ascendc/runbooks",
+        "knowledge/ops/ascendc/optimizations",
+        "knowledge/ops/ascendc/guides",
+        "knowledge/ops/ascendc/debugging",
+        "knowledge/ops/ascendc/concepts",
+        "knowledge/contrib/ascendc/runbooks",
+        "knowledge/contrib/ascendc/optimizations"
+      ],
+      "selected_cards": 0,
+      "notes": "卡片内容在此提交上筛选、合并和改写，每张卡的 sources 指向这里列出的某个路径。跟进上游时按 docs/curating.md 的流程比较新旧提交，再更新这里的提交号。"
+    },
+    {
+      "repository": "workbench",
+      "url": "https://gitcode.com/ascendc-agent/workbench.git",
+      "commit": "921c35da7028fe434b68eba1b4c360b1721ecab2",
+      "license": "CANN Open Software License Agreement Version 2.0",
+      "paths": [
+        "modules/skills/query/asc-harness-query-find-precision-standards",
+        "modules/skills/query/asc-harness-query-find-optimization-patterns"
+      ],
+      "selected_cards": 0,
+      "notes": "本仓精度与优化资料迁移前的快照，路径相对仓库根。"
+    }
+  ]
+}

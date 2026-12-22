@@ -1,0 +1,21 @@
+{
+  "families": {
+    "engram_gate": {
+      "count": 1,
+      "page": "index/families/engram_gate.md",
+      "shard": "index/families/engram_gate.json"
+    }
+  },
+  "fingerprint": "sha256:a0670a14536de73586752c16dcca81ca1ba8edd66bea2c4e78a8a63d8de17092",
+  "profile_count": 4,
+  "routes": {
+    "apis": "index/apis.md",
+    "glossary": "index/glossary.md",
+    "graph": "index/graph.md",
+    "patterns": "index/patterns.md",
+    "traversal": "index/traversal.md"
+  },
+  "sample_count": 1,
+  "schema": "capi-samples-agent-index/1",
+  "source_fingerprint": "sha256:3b0dbfcb3a293add143e1230610c0452b52b81101b5a2bb11da229befbd141a9"
+}

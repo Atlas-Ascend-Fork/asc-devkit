@@ -1,0 +1,26 @@
+{
+  "operator": "engram_gate",
+  "architecture": "dav-3510",
+  "profiles": [
+    {
+      "profile": "b56_maskFalse",
+      "source": "kernels/b56_maskFalse.asc",
+      "target": "b56_maskFalse"
+    },
+    {
+      "profile": "b56_maskTrue",
+      "source": "kernels/b56_maskTrue.asc",
+      "target": "b56_maskTrue"
+    },
+    {
+      "profile": "b64_maskFalse",
+      "source": "kernels/b64_maskFalse.asc",
+      "target": "b64_maskFalse"
+    },
+    {
+      "profile": "b64_maskTrue",
+      "source": "kernels/b64_maskTrue.asc",
+      "target": "b64_maskTrue"
+    }
+  ]
+}

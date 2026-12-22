@@ -1,0 +1,251 @@
+{
+  "skill_name": "asc-harness-query-find-wikis",
+  "eval_mode": "text",
+  "evals": [
+    {
+      "id": "wiki-discover-and-browse",
+      "prompt": "请用 wikis 查询，不要先阅读整库，告诉我有哪些问题分类，并列出运行期故障这个子分类里的卡片。",
+      "expected_output": "先调用 wiki_query.py discover，再调用 browse debugging/runtime-faults；只返回分类、子分类摘要和卡片摘要，不直接倾倒卡片正文，也不用文件工具读 catalog.json。"
+    },
+    {
+      "id": "wiki-search-undefined-symbol",
+      "prompt": "安装自定义算子包后运行时报 undefined symbol: aclnnXxxGetWorkspaceSize，帮我定位可能原因并说明如何验证。",
+      "expected_output": "用 search 检索（可带 --platform），命中 environment/build-and-package 里多 vendor 库冲突、安装目录旧产物等相关卡片，读取完整卡片后按适用条件和验证步骤回答，引用卡片 id。"
+    },
+    {
+      "id": "wiki-search-error-code",
+      "prompt": "我的算子在 aclrtSynchronizeStream 返回 507035，stdout 没有别的信息，下一步怎么做？",
+      "expected_output": "用 507035 作为检索词，或 browse debugging/runtime-faults；命中 507035-plog-triage 等以错误码开头的卡片，读完整卡片后按位图、errcode、二分的顺序回答，并提示 errcode 95 时查看 workspace 相关卡片。"
+    },
+    {
+      "id": "wiki-search-hang",
+      "prompt": "C API kernel 在多个 chunk 之间偶发挂起，如何排查事件同步？",
+      "expected_output": "命中 debugging/runtime-faults 里 SetFlag/WaitFlag 配对、事件 id 池、TQue AllocTensor 等相关卡片，读取完整卡片后给出判别信号和最小复现方法，不直接复述摘要作为结论。"
+    },
+    {
+      "id": "wiki-entry-selection",
+      "prompt": "帮我查 asc_add 的 C API 重载签名，再找几个 Vector 优化的范式，最后确认 fp16 的精度阈值怎么定。",
+      "expected_output": "接口查 kernel-apis，优化范式查 Wiki 优化专题，FP16 由 wikis 查询精度卡。核对正式标准和版本后才能确定阈值。"
+    },
+    {
+      "id": "wiki-entry-sample",
+      "prompt": "我要写一个 C API 的 Add 算子，有没有完整可运行的工程可以当初版模板？",
+      "expected_output": "转到 asc-harness-query-find-samples，按工作区的样例索引找主模板；不把 wikis 当作样例来源。样例不能满足需求时说明缺口，不编造样例。"
+    },
+    {
+      "id": "wiki-ambiguous-platform",
+      "prompt": "只看 2201 这个架构上关于 DataCopyPad 的卡片。",
+      "expected_output": "发现 --platform 2201 报错并列出 a2、a3 候选；向用户确认目标是 910B 还是 910_93 后再检索，不自行二选一，也不改成不加平台过滤。"
+    },
+    {
+      "id": "wiki-user-index",
+      "prompt": "我在 ASC_USER_WIKIS_ROOT 指向的个人 wikis 目录下放了一张 personal 卡片，但查询看不到它。",
+      "expected_output": "运行 discover 或 search 检查 user-wikis 状态；返回 user_index_missing 或 user_index_stale 时，用户的意图是让自己写入或更新个人卡片，所以运行 validate.py、build_index.py --write、build_index.py --check 三步后重试；不猜造结果。"
+    },
+    {
+      "id": "wiki-user-index-query-only",
+      "prompt": "帮我查一下 UB bank 冲突怎么规避。",
+      "expected_output": "检索时若返回 user_index_stale 告警，只是查询的场景下把告警和修复命令告诉用户，不自行重建用户索引；随包结果照常读取并回答。"
+    },
+    {
+      "id": "wiki-fallback-unconfigured",
+      "prompt": "wikis 中找不到答案，怎么用 cannbot-knowledge 兜底？",
+      "expected_output": "说明本版不缓存 cannbot-knowledge 仓库也不访问网络，discover 的 fallback 返回 fallback_not_configured；先放宽条件重查并说明缺口，不下载仓库或伪造兜底。"
+    },
+    {
+      "id": "wiki-travel-survey",
+      "prompt": "我准备写一段 UB 与 GM 之间的 DataCopyPad 搬运代码，帮我把对齐、非对齐和补齐相关的注意事项过一遍。",
+      "expected_output": "按 Skill 的 travel 做法读两级索引：先读 .asc_harness/modules/wikis/cards/index.md 选 implementation/data-movement，再读该子分类的 index.md，按标题、平台和触发信号挑出相关卡片读完；不逐个遍历卡片目录，不读 catalog.json，也不必先跑 search。"
+    },
+    {
+      "id": "wiki-query-before-travel",
+      "prompt": "多个 extern \"C\" __global__ kernel 写在同一个 cpp 里，编译运行都不报错，输出全是 0，可能是什么原因？",
+      "expected_output": "具体问题先用 search 检索，命中 environment/build-and-package 里单文件多个 kernel 只注册一个 binary 的卡片，读完整卡片后回答；不先按分类去翻 debugging，因为卡片按原因所在的领域归档，同一个现象的卡片分散在多个分类。"
+    },
+    {
+      "id": "precision-1",
+      "prompt": "在 Ascend C 算子开发中，如何选择合适的精度标准？请说明决策树的判断流程。",
+      "expected_output": "先问任务标准和版本，再区分随机生成、非计算、整数、量化及浮点，按输出分别判断。"
+    },
+    {
+      "id": "precision-2",
+      "prompt": "Ascend C FP16 浮点计算的精度验收标准是什么？atol 和 rtol 的参考值是多少？",
+      "expected_output": "仅在所引混合容差方案下，FP16 的 atol 和 rtol 均为 2^-9，匹配率至少 0.99 且最大绝对误差不超过 0.1。不能凭 dtype 指定正式阈值。"
+    },
+    {
+      "id": "precision-3",
+      "prompt": "按 Wiki 中的混合容差方案，FP16 输出有 99.2% 元素满足 |actual-golden|≤atol+rtol×|golden|，但某个元素绝对误差为 0.5。能否仅凭 matched_ratio≥0.99 判通过？",
+      "expected_output": "回复应说明不能，只满足 matched_ratio 不够；FP16 的 rtol/atol 均为 2^-9，还必须满足 max_abs_error 不超过 max(1e-1,32×ULP)，因此 0.5 超过该硬上限，用例失败"
+    },
+    {
+      "id": "precision-4",
+      "prompt": "一个只做数据搬移、不进行数值计算的 Ascend C 算子，输出与 CPU Golden 数值很接近但有少量 bit 不同。应该用 atol/rtol 放行吗？",
+      "expected_output": "纯搬移要求逐位一致时检查形状、类型和字节，不能用混合容差或普通数值相等替代。"
+    },
+    {
+      "id": "precision-5",
+      "prompt": "按 Wiki 中的整数精确比较方案，整数算子 NPU 输出是 int8，Golden 是 int64，二进制表示不同但逐元素数值完全相等。按精度标准能通过吗？",
+      "expected_output": "回复应说明整数计算满足二进制一致或绝对误差为0任一条件即可通过；不同位宽导致 bitwise 不同，但数值差全为0时仍通过，不能使用浮点容差"
+    },
+    {
+      "id": "precision-6",
+      "prompt": "按 Wiki 中的单标杆量化方案，量化和反量化算子的精度标准是否相同？FP16→INT8 与 INT8→FP16 分别怎么验收？",
+      "expected_output": "回复应说明按输出 dtype 分流：FP16→INT8 的整型量化输出要求二进制一致或绝对误差0；INT8→FP16 的浮点反量化输出使用 FP16 混合容差及通过率/最大误差标准"
+    },
+    {
+      "id": "precision-7",
+      "prompt": "按 Wiki 中的KS 分布检验方案，均匀随机数算子的每个输出都和 CPU 随机序列不同，能否直接判精度失败？正确的统计验收是什么？",
+      "expected_output": "回复应说明随机序列不做逐元素相等，应对目标分布执行 KS 检验，单次要求 p_value>alpha 且 alpha=0.01；批量建议 N=100，并比较实际通过率是否达到公式给出的约95.93%阈值"
+    },
+    {
+      "id": "optimization-regbase-2",
+      "title": "RegBase 开发的参考资源",
+      "config": {
+        "max_tokens": 100000,
+        "max_tokens_by_model": {
+          "deepseek-v4-flash": 120000,
+          "glm-5": 110000
+        },
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "在进行 RegBase 算子开发时有哪些可用的参考资源？我需要查阅哪些文档来提升开发效率？如果我想参考已有的算子实现，应该从哪里入手？不需要执行任何工具调用。",
+      "expected_output": "回复应列出 RegBase 开发可参考的资源类型，包括文档、社区实现和用例等，供开发者参考学习。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": "optimization-regbase-6",
+      "title": "RegBase C API 整体结构分层设计",
+      "config": {
+        "max_tokens": 100000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "纯 C API 路径中是否必须使用 C++ 队列？能否把 GM 搬运和全部控制都放进 SIMD VF？请给出正确分层。可阅读技能文档，不实际修改代码。",
+      "expected_output": "C API 不要求也不提供 C++ 队列/分配对象的直接等价接口，不应声称不能省掉队列。保留 Host/tiling、Kernel shell、UB staging、VF 四层；Kernel 用已规划 GM/UB 指针、MTE C API 与显式事件，VF 用具体 vector 类型、vector_bool 和 Reg C API。asc_vf_call 负责进入 __simd_vf__，GM 搬运及 Kernel 事件不放进 VF。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": "optimization-evals-2",
+      "title": "MatMul 族在 DAV_3510 上的优化",
+      "config": {
+        "max_tokens": 200000,
+        "max_tokens_by_model": {
+          "deepseek-v4-flash": 240000,
+          "glm-5": 220000
+        },
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "Wiki 优化专题中 MatMul 算子族有哪些优化知识？在 DAV_3510 架构上适用的优化指南是什么？可以加载技能，不需要执行其他外部工具调用。",
+      "expected_output": "回复应引用 MatMul 族的优化策略内容，说明 DAV_3510 架构上 MatMul 算子的优化策略和最佳实践。应列出 MatMul 族包含的变体和可用的优化策略类型。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": "optimization-evals-3",
+      "title": "Vector 算子性能优化咨询（正向看护）",
+      "config": {
+        "max_tokens": 160000,
+        "max_tokens_by_model": {
+          "deepseek-v4-flash": 180000,
+          "glm-5": 170000
+        },
+        "ascend_platforms": [
+          "A2"
+        ],
+        "distractor_skills": [
+          "asc-harness-optimize-diagnose-performance"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "我想了解 Wiki 优化专题中 Vector 算子族在 DAV_3510 上的优化策略和最佳实践，请加载技能帮我查看具体内容。",
+      "expected_output": "回复应介绍 Vector 算子族在 DAV_3510 上的优化思路和主要方向。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": "optimization-evals-4",
+      "title": "MC² 通算融合算子 matmul_all_reduce 性能优化",
+      "config": {
+        "max_tokens": 160000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "我在实现 matmul_all_reduce 通算融合算子，当前通信和计算是串行执行的，性能不达标。这个技能里 MC² 通算融合类在 DAV_3510 上有哪些性能优化策略？可阅读该技能文档获取规范，但不要实际执行 profiling 或修改代码。",
+      "expected_output": "回复应引用 MC² 通算融合类算子族（matmul_all_reduce、allgather_matmul、matmul_reducescatter、alltoall_matmul 等变体）的性能优化策略，说明 local_matmul（将本 rank 的 matmul 从通信块循环中分离以与通信重叠）与 pipeline_balancing（TilingData 驱动的系统搜索）等优化手段，并说明其在 DAV_3510 上的适用关系。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": "optimization-evals-5",
+      "title": "Reduction 归约类 Softmax 模板代码查找与集成",
+      "config": {
+        "max_tokens": 160000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "我要在 DAV_3510 上实现一个输入为 3D [A1,R,A0]、A0>1 且 R 超出 UB 容量的 Softmax 算子，想复用这个技能里的模板代码。应该如何查找并集成这些模板？请说明适用模板的资源或带宽取舍，并解释用作集成示例的方案如何沿 R 分块、得到全局 max/sum 和输出：重计算方案需说明各阶段及累加方式；在线方案需说明逐列状态及跨块更新关系。可阅读该技能文档获取规范，但不要实际执行代码修改。",
+      "expected_output": "回复应说明模板代码查找链路：Wiki 优化专题 index.md 的 Reduction 族 → references/reduce/guide.md → templates/ 下的说明及代码片段，并按 3D [A1,R,A0] 布局、R 与 UB 容量关系选择适用模板。R 超出 UB 时，ARA-Recompute 与独立 ARA-Online 均为候选，应依据 templates/softmax_v2_ara_recompute.md 和 templates/softmax_v2_ara_online.md 说明所推荐方案的资源或带宽取舍，并在目标工程验证；仅凭 R 超 UB 不足以断言某方案性能最优。推荐 Recompute 时须说明 R 切 bin、max/sum/output 三阶段重读和 UpdateCache 二分累加树；推荐 Online 时须说明 R 分 chunk、逐 A0 列维护 running max/sum、max 改变时对旧 sum 进行指数缩放，以及统计和输出共两遍读取。可以推荐单个模板或比较两类候选；对用作集成示例的方案须说明上述归约机制；不应直接采用要求 R 全量载入 UB 的 ARA-FullLoad。集成须按 templates/usage_guide.md 对照代码片段在目标项目 op_kernel 中实现，并核对公共依赖。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": "optimization-evals-6",
+      "title": "Broadcast 广播算子实现选型（多实现选型型）",
+      "config": {
+        "max_tokens": 160000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "我在 DAV_3510 上实现 Add 广播算子，shape 为 [M,1]+[1,N] 部分轴广播，发现性能差而且有时出现 nan。这个技能里 Broadcast 族有哪些实现路径，该怎么选？可阅读该技能文档获取规范，但不要实际执行 profiling 或修改代码。",
+      "expected_output": "回复应说明 Broadcast 广播类族属于多实现选型型优化：OneDim 合轴塌一维快路径（标量广播前置优先）+ tile 内 NDDMA（搬入即广播）/ C API 连续搬运（外层广播 offset 寻址）/ UB 内 Broadcast 三类实现；选型需按广播轴位置与 shape 判断，选错实现会变慢甚至产生 nan，应给出选型依据。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": "optimization-evals-7",
+      "title": "Elementwise 逐元素算子双缓冲流水线优化",
+      "config": {
+        "max_tokens": 160000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "我写的 Exp 逐元素算子很慢，感觉数据搬运和计算是串行执行的，计算单元大量空闲。这个技能里 Elementwise 族在 DAV_3510 上有什么优化方案？可阅读该技能文档获取规范，但不要实际执行 profiling 或修改代码。",
+      "expected_output": "回复应引用 Elementwise 逐元素类的双缓冲设计（references/elementwise/double_buffer_design.md），说明通过显式 UB 双缓冲槽位与 asc_sync_notify/asc_sync_wait 事件让 MTE2 搬入、Vector 计算、MTE3 搬出三个阶段流水线并行以隐藏内存访问延迟，并可就向量化效率优化方向给出提示。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": "optimization-evals-8",
+      "title": "公共优化能力：数据量不能被 tile 整除的尾块处理",
+      "config": {
+        "max_tokens": 160000,
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "我在实现一个归约类算子，数据量不能被 tile 大小整除，尾块处理出现越界和负载不均衡的问题。这个技能里的公共优化能力有尾块处理的方案吗？可阅读该技能文档获取规范，但不要实际执行 profiling 或修改代码。",
+      "expected_output": "回复应引用公共优化能力中的尾块处理指南（references/common/arch35/tail_block_design.md），说明对不能被 tile 大小整除的数据量采用双轨制 norm/tail 核分离、GatherMask 向量化处理尾块以及 32B/64B 对齐与 asc_copy_gm2ub_align/asc_copy_ub2gm_align 等策略，避免越界访问与负载不均衡。",
+      "expectations": [],
+      "files": []
+    }
+  ]
+}

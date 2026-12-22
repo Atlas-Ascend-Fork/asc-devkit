@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "roots": [
+    {
+      "name": "asc-tools",
+      "path_env": "ASC_TOOLS_ROOT",
+      "allowed_paths": [
+        "skills/tool-compile-debug",
+        "skills/tool-npu-check",
+        "skills/tool-npu-compute",
+        "skills/tool-npu-objdump",
+        "skills/tool-data-dump",
+        "skills/tool-exception-dump",
+        "skills/tool-perf-analysis",
+        "npu_tools"
+      ],
+      "mode": "skill-mediated"
+    }
+  ],
+  "fallback": "msprof"
+}
