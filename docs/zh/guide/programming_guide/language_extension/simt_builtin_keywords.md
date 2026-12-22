@@ -8,6 +8,9 @@ SIMT会提供内置的宏方便用户编写程序。预定义宏一节着重介�
 
     \_\_NPU\_ARCH\_\_是Device侧AI Core代码中的预处理宏，用于标识AI处理器的架构版本。通过该宏，开发者可以针对不同AI处理器，差异化进行代码适配和优化。产品型号和NPU架构版本的对应关系如下：
 
+  <!-- npu="960" id7 -->
+  - Ascend 960DT系列产品：9201
+  <!-- end id7 -->
   <!-- npu="950" id1 -->
   - Ascend 950PR&950DT系列产品：3510
   <!-- end id1 -->
@@ -147,6 +150,8 @@ SIMT会提供内置的宏方便用户编写程序。预定义宏一节着重介�
 
 目前提供了一系列适用于Device侧的数据类型，包括标量和短向量。短向量是由多个元素组成的简单向量。以下数据类型是编译器默认支持的数据类型，使用时无需引入头文件。
 
+### 标量类型
+
 **表2**  标量数据类型<a name="table114921244133211"></a>
 
 | 类型 | 数据类型 | 描述 | Size（bit） | 取值范围 |
@@ -163,9 +168,39 @@ SIMT会提供内置的宏方便用户编写程序。预定义宏一节着重介�
 | 浮点型 | float8_e4m3_t | 符号位宽1，指数位宽4，尾数位宽3 | 8 | [2<sup>6</sup> - 2<sup>9</sup>, 2<sup>9</sup> - 2<sup>6</sup>] |
 | 浮点型 | float8_e5m2_t | 符号位宽1，指数位宽5，尾数位宽2 | 8 | [2<sup>13</sup> - 2<sup>16</sup>, 2<sup>16</sup> - 2<sup>13</sup>] |
 | 浮点型 | hifloat8_t | 符号位宽1，点域位宽2，指数与尾数位宽由点域编码决定 | 8 | 点域编码决定数据精度与取值范围 |
+| 浮点型 | float4_e2m1x2_t | 符号位宽1，指数位宽2，尾数位宽1 | 8 | [-6, 6] |
+| 浮点型 | float4_e1m2x2_t | 符号位宽1，指数位宽1，尾数位宽2 | 8 | [-1.75, 1.75] |
+| 浮点型 | float8_e8m0_t | 符号位宽0，指数位宽8，尾数位宽0 | 8 | [2<sup>-127</sup>, 2<sup>127</sup>] |
+| 浮点型 | float8_e6m2_t | 符号位宽0，指数位宽6，尾数位宽2 | 8 | [2<sup>-48</sup>, (1 + 2<sup>-1</sup>) × 2<sup>15</sup>] |
 | 浮点型 | half | 符号位宽1，指数位宽5，尾数位宽10 | 16 | [2<sup>5</sup> - 2<sup>16</sup>, 2<sup>16</sup> - 2<sup>5</sup>] |
 | 浮点型 | bfloat16_t | 符号位宽1，指数位宽8，尾数位宽7 | 16 | [2<sup>120</sup> - 2<sup>128</sup>, 2<sup>128</sup> - 2<sup>120</sup>] |
 | 浮点型 | float | 符号位宽1，指数位宽8，尾数位宽23 | 32 | [2<sup>104</sup> - 2<sup>128</sup>, 2<sup>128</sup> - 2<sup>104</sup>] |
+
+各产品支持的标量数据类型如下：
+<!-- npu="960" id8 -->
+- Ascend 960DT系列产品：标量数据类型支持bool、uint8_t、int8_t、uint16_t、int16_t、uint32_t、int32_t、uint64_t、int64_t、float4_e2m1x2_t、float4_e1m2x2_t、float8_e4m3_t、float8_e5m2_t、hifloat8_t、float8_e8m0_t、float8_e6m2_t、half、bfloat16_t、float。
+<!-- end id8 -->
+<!-- npu="950" id10 -->
+- Ascend 950PR&950DT系列产品：标量数据类型支持bool、uint8\_t、int8\_t、uint16\_t、int16\_t、uint32\_t、int32\_t、uint64\_t、int64\_t、float8\_e4m3\_t、float8\_e5m2\_t、hifloat8\_t、half、bfloat16\_t、float。
+<!-- end id10 -->
+<!-- npu="A3" id12 -->
+- Atlas A3系列产品：不支持
+<!-- end id12 -->
+<!-- npu="910b" id13 -->
+- Atlas A2系列产品：不支持
+<!-- end id13 -->
+<!-- npu="310b" id14 -->
+- Atlas 200I/500 A2推理产品：不支持
+<!-- end id14 -->
+<!-- npu="310p" id15 -->
+- Atlas推理系列产品AI Core：不支持
+- Atlas推理系列产品Vector Core：不支持
+<!-- end id15 -->
+<!-- npu="910" id16 -->
+- Atlas训练系列产品：不支持
+<!-- end id16 -->
+
+### 短向量类型
 
 短向量数据类型分为Vector X2、Vector X4，表示一个短向量变量有2、4个元素，当前支持的类型分布如下：<a name="table49986503175"></a>
 
@@ -184,6 +219,8 @@ SIMT会提供内置的宏方便用户编写程序。预定义宏一节着重介�
 | 浮点型，1符号位，4指数位，3尾数位 | float8_e4m3x2_t | - |
 | 浮点型，1符号位，5指数位，2尾数位 | float8_e5m2x2_t | - |
 | 浮点型hif8 | hifloat8x2_t | - |
+| 浮点型，0符号位，8指数位，0尾数位 | float8_e8m0x2_t | - |
+| 浮点型，0符号位，6指数位，2尾数位 | float8_e6m2x2_t | - |
 | 浮点型，1符号位，5指数位，10尾数位 | half2 | - |
 | 浮点型，1符号位，8指数位，7尾数位 | bfloat16x2_t | - |
 | 浮点型，1符号位，8指数位，23尾数位 | float2 | float4 |
@@ -212,8 +249,32 @@ SIMT会提供内置的宏方便用户编写程序。预定义宏一节着重介�
 | longlong4、 ulonglong4 | 32 | 32 |
 | float2 | 8 | 8 |
 | float4 | 16 | 16 |
-| float8_e4m3x2_t、 float8_e5m2x2_t、 hifloat8x2_t | 2 | 2 |
+| float8_e4m3x2_t、float8_e5m2x2_t、hifloat8x2_t、float8_e8m0x2_t、float8_e6m2x2_t | 2 | 2 |
 | half2、bfloat16x2_t | 4 | 4 |
+
+各产品支持的短向量数据类型如下：
+<!-- npu="960" id9 -->
+- Ascend 960DT系列产品：短向量数据类型支持uchar2、uchar4、char2、char4、ushort2、ushort4、short2、short4、uint2、uint4、int2、int4、ulonglong2、ulonglong4、longlong2、longlong4、ulong2、ulong4、long2、long4、float8_e4m3x2_t、float8_e5m2x2_t、hifloat8x2_t、float8_e8m0x2_t、float8_e6m2x2_t、half2、bfloat16x2_t、float2、float4。
+<!-- end id9 -->
+<!-- npu="950" id11 -->
+- Ascend 950PR&950DT系列产品：短向量数据类型支持uchar2、uchar4、char2、char4、ushort2、ushort4、short2、short4、uint2、uint4、int2、int4、ulonglong2、ulonglong4、longlong2、longlong4、ulong2、ulong4、long2、long4、float8\_e4m3x2\_t、float8\_e5m2x2\_t、hifloat8x2\_t、half2、bfloat16x2\_t、float2、float4。
+<!-- end id11 -->
+<!-- npu="A3" id17 -->
+- Atlas A3系列产品：不支持
+<!-- end id17 -->
+<!-- npu="910b" id18 -->
+- Atlas A2系列产品：不支持
+<!-- end id18 -->
+<!-- npu="310b" id19 -->
+- Atlas 200I/500 A2推理产品：不支持
+<!-- end id19 -->
+<!-- npu="310p" id20 -->
+- Atlas推理系列产品AI Core：不支持
+- Atlas推理系列产品Vector Core：不支持
+<!-- end id20 -->
+<!-- npu="910" id21 -->
+- Atlas训练系列产品：不支持
+<!-- end id21 -->
 
 ## 运算符<a name="section186787252339"></a>
 
