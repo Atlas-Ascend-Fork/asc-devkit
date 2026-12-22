@@ -2,33 +2,36 @@
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
+<!-- npu="9030" id10 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id10 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cache_control/DataCacheCleanAndInvalid_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -56,9 +59,13 @@ DataCacheCleanAndInvalid接口用于解决上述一致性问题，其功能可�
 - 读取GM的数据，但该数据可能在外部被其余核修改，此时需要使用DataCacheCleanAndInvalid接口，直接访问GM，获取最新数据。
 - 用户通过Scalar单元写GM的数据，希望立刻写出，也需要使用DataCacheCleanAndInvalid接口。
 
-<!-- npu="950" id15 -->
+<!-- npu="960" id11 -->
+- 针对Ascend 960DT系列产品，原子操作过程中，如果希望改变后续数据的饱和模式，需要先使用DataCacheCleanAndInvalid接口将Cache Line中现存的数据立刻写出，再调用[SetCtrlSpr](../special_register_access/SetCtrlSpr_ISASI.md)设置后续数据的饱和模式。
+<!-- end id11 -->
+
+<!-- npu="950" id12 -->
 - 针对Ascend 950PR&950DT系列产品，原子操作过程中，如果希望改变后续数据的饱和模式，需要先使用DataCacheCleanAndInvalid接口将Cache Line中现存的数据立刻写出，再调用[SetCtrlSpr](../special_register_access/SetCtrlSpr_ISASI.md)设置后续数据的饱和模式。
-<!-- end id15 -->
+<!-- end id12 -->
 
 ## 函数原型<a name="section620mcpsimp"></a>
 
@@ -73,8 +80,16 @@ DataCacheCleanAndInvalid接口用于解决上述一致性问题，其功能可�
   __aicore__ inline void DataCacheCleanAndInvalid(const LocalTensor<T>& dst)
   ```
 
-  <!-- npu="950" id17 -->
-  以下接口仅支持Ascend 950PR&950DT系列产品。
+  <!-- npu="960,950" id13 -->
+  以下接口支持如下产品：
+
+  <!-- npu="960" id14 -->
+  - Ascend 960DT系列产品
+  <!-- end id14 -->
+
+  <!-- npu="950" id15 -->
+  - Ascend 950PR&950DT系列产品
+  <!-- end id15 -->
 
   ```cpp
   // 支持通过配置dcciDst确保DCache与GM存储的一致性。
@@ -85,7 +100,7 @@ DataCacheCleanAndInvalid接口用于解决上述一致性问题，其功能可�
   template <typename T, CacheLine entireType, DcciDst dcciDst>
   __aicore__ inline void DataCacheCleanAndInvalid(__ubuf__ T* dst)
   ```
-  <!-- end id17 -->
+  <!-- end id13 -->
 
 - 不支持配置dcciDst，仅保证DCache与GM的一致性。
 
@@ -94,19 +109,27 @@ DataCacheCleanAndInvalid接口用于解决上述一致性问题，其功能可�
     __aicore__ inline void DataCacheCleanAndInvalid(const GlobalTensor<T>& dst)
     ```
 
+    <!-- npu="960,950" id16 -->
+    以下接口支持如下产品：
+
+    <!-- npu="960" id17 -->
+    - Ascend 960DT系列产品
+    <!-- end id17 -->
+
     <!-- npu="950" id18 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    - Ascend 950PR&950DT系列产品
+    <!-- end id18 -->
 
     ```cpp
     template <typename T, CacheLine entireType>
     __aicore__ inline void DataCacheCleanAndInvalid(__gm__ T* dst)
     ```
-    <!-- end id18 -->
+    <!-- end id16 -->
 
-<!-- npu="310p" id14 -->
+<!-- npu="310p" id19 -->
 > [!NOTE]说明
 > 对于Atlas推理系列产品AI Core，仅支持不配置dcciDst参数的原型。
-<!-- end id14 -->
+<!-- end id19 -->
 
 ## 参数说明<a name="section622mcpsimp"></a>
 
@@ -116,13 +139,13 @@ DataCacheCleanAndInvalid接口用于解决上述一致性问题，其功能可�
 |--------|------|
 | T | dst的数据类型。 |
 | entireType | 指令操作的模式：<br>SINGLE_CACHE_LINE：只刷新传入地址所在的Cache Line，**注意如果该地址非64B对齐，只会操作传入地址到64B对齐的部分。**<br>ENTIRE_DATA_CACHE：此时传入的地址无效，核内会刷新整个DCache，但是耗时较大，**性能敏感的场景慎用**。 |
-| dcciDst | 表示使用该接口来保证DCache与哪一种存储保持一致性，类型为DcciDst枚举类。<br>&bull; CACHELINE_ALL：与CACHELINE_OUT效果一致。<br>&bull; CACHELINE_UB：表示通过该接口来保证DCache与UB的一致性。<br>&bull; CACHELINE_OUT：表示通过该接口来保证DCache与GM的一致性。<br>&bull; CACHELINE_ATOMIC：原子操作过程中保证DCache和GM的一致性。<br><!-- npu="950" id16 -->&ensp;&ensp;- Ascend 950PR&950DT系列产品，支持。<br><!-- end id16 --><!-- npu="A3" id10 -->&ensp;&ensp;- Atlas A3系列产品，暂未支持。<br><!-- end id10 --><!-- npu="910b" id11 -->&ensp;&ensp;- Atlas A2系列产品，暂未支持。<br><!-- end id11 --><!-- npu="310b" id12 -->&ensp;&ensp;- Atlas 200I/500 A2推理产品，暂未支持。<br><!-- end id12 --><!-- npu="310p" id13 -->&ensp;&ensp;- Atlas推理系列产品AI Core，暂未支持。<!-- end id13 --> |
+| dcciDst | 表示使用该接口来保证DCache与哪一种存储保持一致性，类型为DcciDst枚举类。<br>&bull; CACHELINE_ALL：与CACHELINE_OUT效果一致。<br>&bull; CACHELINE_UB：表示通过该接口来保证DCache与UB的一致性。<br>&bull; CACHELINE_OUT：表示通过该接口来保证DCache与GM的一致性。<br>&bull; CACHELINE_ATOMIC：原子操作过程中保证DCache和GM的一致性。<br><!-- npu="960" id20 -->&ensp;&ensp;- Ascend 960DT系列产品，支持。<br><!-- end id20 --><!-- npu="950" id21 -->&ensp;&ensp;- Ascend 950PR&950DT系列产品，支持。<br><!-- end id21 --><!-- npu="A3" id22 -->&ensp;&ensp;- Atlas A3系列产品，暂未支持。<br><!-- end id22 --><!-- npu="910b" id23 -->&ensp;&ensp;- Atlas A2系列产品，暂未支持。<br><!-- end id23 --><!-- npu="310b" id24 -->&ensp;&ensp;- Atlas 200I/500 A2推理产品，暂未支持。<br><!-- end id24 --><!-- npu="310p" id25 -->&ensp;&ensp;- Atlas推理系列产品AI Core，暂未支持。<!-- end id25 --> |
 
 **表2**  参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 |--------|-----------|------|
-| dst | 输入 | 需要刷新Cache的地址。类型为GlobalTensor、LocalTensor。<!-- npu="950" id19 -->硬件指针入参时，dst为__gm__ T*或__ubuf__ T*。<!-- end id19 --> |
+| dst | 输入 | 需要刷新Cache的地址。类型为GlobalTensor、LocalTensor。<!-- npu="960,950" id26 -->硬件指针入参时，dst为__gm__ T*或__ubuf__ T*。<!-- end id26 --> |
 
 ## 返回值说明<a name="section640mcpsimp"></a>
 
@@ -132,7 +155,7 @@ DataCacheCleanAndInvalid接口用于解决上述一致性问题，其功能可�
 
 - 当`entireType`为`SINGLE_CACHE_LINE`时，`dst`生效，`dcciDst`不生效。
 - 当`entireType`为`ENTIRE_DATA_CACHE`时，`dst`不生效，`dcciDst`生效。
-- `dst`为`LocalTensor`<!-- npu="950" id20 -->或`__ubuf__ T*`<!-- end id20 -->的函数原型仅支持在AIV中调用。
+- `dst`为`LocalTensor`<!-- npu="960,950" id27 -->或`__ubuf__ T*`<!-- end id27 -->的函数原型仅支持在AIV中调用。
 
 ## 调用示例<a name="section837496171220"></a>
 

@@ -2,27 +2,30 @@
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cache_control/DataCachePreload_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -38,14 +41,22 @@ template <typename T>
 __aicore__ inline void DataCachePreload(const GlobalTensor<uint64_t>& src, const T cacheOffset)
 ```
 
-<!-- npu="950" id8 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="960,950" id9 -->
+以下接口支持如下产品：
+
+<!-- npu="960" id10 -->
+- Ascend 960DT系列产品
+<!-- end id10 -->
+
+<!-- npu="950" id11 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id11 -->
 
 ```cpp
 template <typename T>
 __aicore__ inline void DataCachePreload(__gm__ uint64_t* src, const T cacheOffset)
 ```
-<!-- end id8 -->
+<!-- end id9 -->
 
 ## 参数说明<a name="section622mcpsimp"></a>
 
@@ -53,7 +64,7 @@ __aicore__ inline void DataCachePreload(__gm__ uint64_t* src, const T cacheOffse
 
 | 参数名 | 输入/输出 | 描述 |
 |--------|-----------|------|
-| src | 输入 | 源操作数。类型为[GlobalTensor](../data_structures/GlobalTensor/GlobalTensor_intro.md)。支持的数据类型为：uint64_t。<!-- npu="950" id9 -->硬件指针入参时，src为__gm__ uint64_t*。<!-- end id9 --> |
+| src | 输入 | 源操作数。类型为[GlobalTensor](../data_structures/GlobalTensor/GlobalTensor_intro.md)。支持的数据类型为：uint64_t。<!-- npu="960,950" id12 -->硬件指针入参时，src为__gm__ uint64_t*。<!-- end id12 --> |
 | cacheOffset | 输入 | 在源操作数上偏移cacheOffset大小开始加载数据，单位为byte，支持的数据类型为：int16_t、int64_t。 |
 
 ## 返回值说明<a name="section640mcpsimp"></a>

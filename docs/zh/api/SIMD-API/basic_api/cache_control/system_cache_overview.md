@@ -5,23 +5,31 @@
 Cache（缓存）的主要作用是在搬运单元或Scalar单元与外部存储之间提供一层高速缓冲，以降低数据访问延迟并提高带宽利用率。通常情况下，被频繁访问的数据会写入Cache，搬运单元或Scalar单元在执行过程中优先从Cache中读取数据；当Cache未命中时，再从外部存储加载数据并更新到Cache中。
 
 [表1](#table1)展示了不同类型的Cache的功能，其中Data Cache（DCache）和Instruction Cache（ICache）分别用于缓存数据和指令。不同产品中支持的Cache类型不同，具体情况如下：
-<!-- npu="950" id1 -->
-以[NPU架构版本3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)为例，图1展示了AI Core中支持的五类Cache（L2 Cache、DCache、ICache、SIMT DCache、NDDMA Cache）在硬件架构中的位置关系。
+<!-- npu="960" id1 -->
+以[NPU架构版本9201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)为例，下图展示了AI Core中支持的五类Cache（L2 Cache、DCache、ICache、SIMT DCache、NDDMA Cache）在硬件架构中的位置关系。
 
-**图1**  五类Cache在AI Core中的位置关系示意图
+**图** 五类Cache在AI Core中的位置关系示意图
+
+![](../../../../api/figures/npu_9201_hw_arch_cache.png "atlas_9201_cache_architecture_diagram")
+
+<!-- end id1 -->
+<!-- npu="950" id2 -->
+以[NPU架构版本3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)为例，下图展示了AI Core中支持的五类Cache（L2 Cache、DCache、ICache、SIMT DCache、NDDMA Cache）在硬件架构中的位置关系。
+
+**图** 五类Cache在AI Core中的位置关系示意图
 
 ![](../../../../api/figures/npu_3510_hw_arch_cache.png "atlas_950_cache_architecture_diagram")
 
-<!-- end id1 -->
-<!-- npu="A3,910b" id2 -->
-以[NPU架构版本2201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)为例，图2展示了AI Core中支持的三类Cache（L2 Cache、DCache和ICache）在硬件架构中的位置关系。
+<!-- end id2 -->
+<!-- npu="A3,910b" id3 -->
+以[NPU架构版本2201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)为例，下图展示了AI Core中支持的三类Cache（L2 Cache、DCache和ICache）在硬件架构中的位置关系。
 
-**图2**  三类Cache在AI Core中的位置关系示意图<a name="zh-cn_topic_0000002583420201_fig496311278412"></a>
+**图** 三类Cache在AI Core中的位置关系示意图<a name="zh-cn_topic_0000002583420201_fig496311278412"></a>
 
 ![](../../../../api/figures/svg/atlas_a2_a3_cache_architecture_diagram_normalized.drawio.svg "atlas_a2_a3_cache_architecture_diagram")
-<!-- end id2 -->
+<!-- end id3 -->
 
-**表1**  Cache类型及功能说明 <a name="table1"></a>
+**表1** Cache类型及功能说明 <a name="table1"></a>
 
 | Cache类型 | 说明 |
 |------------|------|
@@ -35,7 +43,7 @@ Cache（缓存）的主要作用是在搬运单元或Scalar单元与外部存储
 
 表2介绍了缓存的四种基础操作及其核心功能。
 
-**表2**  Cache操作及功能说明
+**表2** Cache操作及功能说明
 
 | 操作名称 | 功能说明 |
 |---------|---------|
@@ -72,23 +80,23 @@ Cache（缓存）的主要作用是在搬运单元或Scalar单元与外部存储
 在延迟写回策略下，被修改的数据仅更新在本地缓存中，不会立即同步到GM。当其他核读取GM上同一地址时，获取的将是过时数据，从而导致不同核间缓存数据不一致。
 Cache一致性是多核中确保数据正确性的核心机制。简单来说，当多个核各自拥有独立的Cache时，它们可能同时缓存相同的数据。如果某个核修改了缓存中的数据，其他核的缓存副本就会变得“过时”，如果不及时同步，就会导致多个核间的数据不一致，进而引发计算错误。
 
-<!-- npu="950,A3,910b" id5 -->
+<!-- npu="950,960,A3,910b" id4 -->
 下面介绍不同产品中每种类型Cache是否需要考虑多核间数据不一致：
-<!-- npu="950" id3 -->
-- 针对[NPU架构版本3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)，该产品支持的五类Cache在多核间数据一致性方面的情况如下：
+<!-- npu="950,960" id5 -->
+- 针对[NPU架构版本3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)<!-- npu="960" id6 -->、[NPU架构版本9201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)<!-- end id6 -->，五类Cache在多核间数据一致性方面的情况如下：
     - L2 Cache：多核间共享的缓存，因此不需要考虑多核间数据不一致的问题。
     - DCache：多核独立缓存，因此需要考虑多核间数据一致性的问题。
     - ICache：只读，因此不需要考虑多核间数据不一致的问题。
     - NDDMA Cache：多核独立缓存，因此需要考虑多核间数据一致性的问题。
     - SIMT DCache：在SIMT中，写入数据时会立即写入GM，不存在一致性问题；从GM读取数据时，多核独立缓存，需要考虑多核间数据一致性的问题。
-<!-- end id3 -->
-<!-- npu="A3,910b" id4 -->
+<!-- end id5 -->
+<!-- npu="A3,910b" id7 -->
 - 针对[NPU架构版本2201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)，支持的三类Cache在多核间数据一致性方面的情况如下：
     - L2 Cache：多核间共享的缓存，因此不需要考虑多核间数据不一致的问题。
     - DCache：多核独立缓存，因此需要考虑多核间数据一致性的问题。
     - ICache：只读，因此不需要考虑多核间数据不一致的问题。
+<!-- end id7 -->
 <!-- end id4 -->
-<!-- end id5 -->
 
 关于Cache写策略与Cache一致性的更完整介绍，请参考[缓存一致性](../../../../guide/programming_guide/advanced_programming/memory_model/cache_coherence.md)文档。
 
@@ -96,7 +104,7 @@ Cache一致性是多核中确保数据正确性的核心机制。简单来说，
 
 表3按照Cache类型（L2 Cache、DCache、ICache、NDDMA Cache）汇总了与缓存控制相关的接口及其功能说明。
 
-**表3**  缓存控制接口汇总
+**表3** 缓存控制接口汇总
 
 | Cache类型 | 接口名称 | 功能简述 |
 |-----------|---------|---------|
@@ -107,3 +115,13 @@ Cache一致性是多核中确保数据正确性的核心机制。简单来说，
 | ICache | [ICachePreLoad](ICachePreLoad_ISASI.md) | 开发者手动调用ICachePreLoad接口，能够从指令所在GM地址预加载指令到ICache中。 |
 | ICache | [GetICachePreloadStatus](GetICachePreloadStatus_ISASI.md) | GetICachePreloadStatus为调试接口，在调用ICachePreLoad后调用，用于获取ICache的PreLoad的状态。当返回值为0时，说明ICache的PreLoad已完成；当返回值为1时，说明ICache的PreLoad未完成。 |
 | NDDMA Cache | [NdDmaDci](../memory_vector_compute/data_move_aux_config/NdDmaDci.md) | 在使用[DataCopy（GMToUB多维数据搬运NDDMA）](../../basic_api/memory_vector_compute/data_move/DataCopy_GMToUB_NDDMA.md)接口进行数据搬运前，需要使用NdDmaDci接口刷新NDDMA Cache缓存保证为最新状态。 |
+
+<!-- npu="960" id8 -->
+针对Ascend 960DT系列产品，额外支持以下接口：
+
+| Cache类型 | 接口名称 | 功能简述 |
+|-----------|---------|---------|
+| L2 Cache | [Prefetch](Prefetch.md) | Prefetch接口从源地址所在的特定GM地址预加载到L2 Cache中。 |
+| L2 Cache | [PrefetchStop](PrefetchStop.md) | 停止未完成的L2 Cache预取操作。 |
+| DCache | [MultiDataCachelinePreload](MultiDataCachelinePreload.md) | MultiDataCachelinePreload从源地址所在的特定GM地址预加载数据到DCache中，每次调用可以预加载多个Cache Line大小的数据。|
+<!-- end id8 -->

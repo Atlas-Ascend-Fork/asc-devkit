@@ -1786,6 +1786,11 @@
       - [缓存控制](SIMD-API/basic_api/cache_control/cache_control.md)
         - [系统缓存概述](SIMD-API/basic_api/cache_control/system_cache_overview.md)
         - [DataCachePreload](SIMD-API/basic_api/cache_control/DataCachePreload.md)
+        <!-- npu="960" id11 -->
+        - [MultiDataCachelinePreload](SIMD-API/basic_api/cache_control/MultiDataCachelinePreload.md)
+        - [Prefetch](SIMD-API/basic_api/cache_control/Prefetch.md)
+        - [PrefetchStop](SIMD-API/basic_api/cache_control/PrefetchStop.md)
+        <!-- end id11 -->
         - [DataCacheCleanAndInvalid](SIMD-API/basic_api/cache_control/DataCacheCleanAndInvalid.md)
         - [ICachePreLoad\(ISASI\)](SIMD-API/basic_api/cache_control/ICachePreLoad_ISASI.md)
         - [PRELOAD](SIMD-API/basic_api/cache_control/PRELOAD.md)

@@ -551,6 +551,16 @@
 | [PRELOAD](cache_control/PRELOAD.md) | 从当前指令所在的GM地址开始，将后续指令预加载到ICache中。 |
 | [GetICachePreloadStatus(ISASI)](cache_control/GetICachePreloadStatus_ISASI.md) | GetICachePreloadStatus为调试接口，在ICachePreLoad后调用，用于获取ICache的PreLoad的状态：当返回值为0时，说明ICache的PreLoad已完成；当返回值为1时，说明ICache的PreLoad未完成。 |
 
+<!-- npu="960" id1 -->
+针对Ascend 960DT系列产品，额外支持以下接口：
+
+| 接口名 | 功能描述 |
+| --- | --- |
+| [MultiDataCachelinePreload](cache_control/MultiDataCachelinePreload.md) | 从GM向DCache预加载多个Cache Line的数据。 |
+| [Prefetch](cache_control/Prefetch.md) | 将GM中的数据预取到L2 Cache。 |
+| [PrefetchStop](cache_control/PrefetchStop.md) | 停止尚未完成的L2 Cache预取。 |
+<!-- end id1 -->
+
 ## 原子操作
 
 | 接口名 | 功能描述 |
@@ -641,7 +651,7 @@
 | [GetSaturationStrategy](special_register_access/GetSaturationStrategy.md) | 获取当前使用的饱和模式配置策略。 |
 | [SetSaturationStrategy](special_register_access/SetSaturationStrategy.md) | 设置饱和模式配置策略，选择使用具体计算接口自身的饱和配置，或使用SetSaturationFlag设置的饱和模式。 |
 
-<!-- npu="960" id1 -->
+<!-- npu="960" id2 -->
 针对Ascend 960DT系列产品，额外支持以下接口：
 
 | 接口名 | 功能描述 |
@@ -651,4 +661,4 @@
 | [GetIpcReg](special_register_access/GetIpcReg.md) | 读取指定IPC寄存器的值。 |
 | [SetIpcShortReg](special_register_access/SetIpcShortReg.md) | 向指定IPC短寄存器写入数据。 |
 | [GetIpcShortReg](special_register_access/GetIpcShortReg.md) | 读取指定IPC短寄存器的值。 |
-<!-- end id1 -->
+<!-- end id2 -->
