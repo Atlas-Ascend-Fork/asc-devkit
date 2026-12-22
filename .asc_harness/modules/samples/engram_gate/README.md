@@ -51,6 +51,8 @@ cmake --build build/sim --parallel
 
 ```bash
 python3 tests/validate.py --build-dir build
+# 仅构建了单个 profile 时可指定 --profile（可重复）：
+python3 tests/validate.py --build-dir build --profile b56_maskFalse
 ```
 
 可通过环境变量 `ASC_SAMPLE_DEVICE_ID` 指定设备号（默认 `0`），`ASC_SAMPLE_RESULTS_DIR` 指定校验报告输出目录，`ASC_SAMPLE_CUBE_CORES` / `ASC_SAMPLE_VECTOR_CORES` 覆盖默认核数配置（默认 `32` / `64`）。

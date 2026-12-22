@@ -777,6 +777,25 @@ def _normalize_c_types(text: str) -> str:
     return norm
 
 
+_STRICT_IDENT_DTYPES = frozenset(
+    {
+        "int",
+        "int32_t",
+        "uint32_t",
+        "int64_t",
+        "uint64_t",
+        "int16_t",
+        "uint16_t",
+        "int8_t",
+        "uint8_t",
+        "long",
+        "slongtype",
+        "ulongtype",
+        "bool",
+    }
+)
+
+
 def _dtype_matches(record: dict, dtype: str) -> bool:
     d_low = _normalize_c_types(dtype.strip())
     if not d_low:
@@ -785,7 +804,10 @@ def _dtype_matches(record: dict, dtype: str) -> bool:
     norm_sig = _normalize_c_types(record["signature"])
     haystack = f"{norm_sig} {record['api_name'].lower()} {record['header'].lower()}"
     for alias in aliases:
-        if re.search(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", haystack):
+        if alias in _STRICT_IDENT_DTYPES:
+            if re.search(rf"(?<![a-z0-9_]){re.escape(alias)}(?![a-z0-9_])", norm_sig):
+                return True
+        elif re.search(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", haystack):
             return True
     return False
 

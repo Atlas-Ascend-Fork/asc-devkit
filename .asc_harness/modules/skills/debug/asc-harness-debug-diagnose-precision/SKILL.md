@@ -10,7 +10,7 @@ description: 定位并修复已经观察到的 Ascend C 算子数值差异。固
 ## 定位与回归
 
 0. **Step 0 确认口径**。固定失败输入、分布和随机种子，核对 Golden 来源、外部容差、需求文档及正式校验器的版本、命令、配置和覆盖范围。口径未确认前不改代码。缺容差时仅报告事实，向调用方补齐判据。
-1. **Step 1 分析误差**。导出实测与参考输出，保存正式判定及逐元素误差、异常索引和分布。对 NumPy 文件可运行 `python3 scripts/error_analysis.py output.npy golden.npy "$RTOL" "$ATOL"` 辅助定位。取得机读证据后再继续。
+1. **Step 1 分析误差**。导出实测与参考输出，保存正式判定及逐元素误差、异常索引和分布。对 NumPy 文件可运行 `python3 scripts/error_analysis.py output.npy golden.npy "$RTOL" "$ATOL"` 辅助定位（`error_analysis.py` 与 `gen_boundary_test.py` 依赖 `numpy`）。取得机读证据后再继续。
 2. **Step 2 最小复现**。同一输入重复运行 3～5 次，记录稳定性，缩小可复现范围。若仅批跑失败，保留触发顺序并对比单跑。
 3. **Step 3 二分定界**。从输出向输入分段导出并对齐中间结果，确定首次发散的阶段和触发条件。
 4. **Step 4 验证假设**。结合误差分布、发散阶段和数据类型提出可验证的原因，设计单变量对照并记录结果。涉及接口时，向 [Kernel API 查询](../../query/asc-harness-query-find-kernel-apis/SKILL.md) 提供芯片、版本、接口和类型，核对语义。

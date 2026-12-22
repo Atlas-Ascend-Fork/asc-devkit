@@ -196,7 +196,7 @@ public:
         }
         const auto& arg = args_[index];
         TensorArg result{};
-        result.ptr = reinterpret_cast<decltype(result.ptr)>(DevicePtr(arg.buf_id, arg.byte_offset));
+        result.ptr = (decltype(result.ptr))(DevicePtr(arg.buf_id, arg.byte_offset));
         for (int axis = 0; axis < Rank; ++axis) {
             result.shape[axis] = arg.shape[axis];
             result.stride[axis] = arg.stride[axis];
@@ -213,7 +213,7 @@ public:
         }
         const auto& arg = args_[index];
         NzTensorArg result{};
-        result.ptr = reinterpret_cast<decltype(result.ptr)>(DevicePtr(arg.buf_id, arg.byte_offset));
+        result.ptr = (decltype(result.ptr))(DevicePtr(arg.buf_id, arg.byte_offset));
         for (int axis = 0; axis < 2; ++axis) {
             result.shape[axis] = arg.shape[axis];
             result.stride[axis] = arg.stride[axis];

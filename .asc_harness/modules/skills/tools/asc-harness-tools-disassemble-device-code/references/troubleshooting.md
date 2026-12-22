@@ -37,7 +37,7 @@ python3 -m msobjdump --sass "$input_file"
 | --- | --- |
 | `The kernel meta information cannot be found.` | 检查文件确实存在、可读，readelf 是否正常，输入是否包含受支持的 Ascend 元数据；不能仅据此宣称文件损坏或成功解析 |
 | `nothing to list in single op elf file` | 输入是已独立的单算子 ELF，没有可列出的内嵌文件；需要元数据时使用 dump |
-| `nothing to extra in single op elf file` | 没有可提取内容，不应声称生成了新 ELF |
+| `Nothing to extract from a single-operator ELF file.`（旧版：`nothing to extra in single op elf file`） | 没有可提取内容，不应声称生成了新 ELF |
 | `llvm-objcopy is not available` | 融合产物需要 device 段提取；检查所选 CANN 的 PATH |
 | `no device ELF found in input` | `--sass` 在输入中未找到 device 镜像：确认输入含 device 内容（可先 dump/list 查看），host-only ELF 属于预期失败，不是文件损坏 |
 | `thin archive is not supported` | `--sass` 不支持 thin archive；改用普通归档或先解出成员再反汇编 |

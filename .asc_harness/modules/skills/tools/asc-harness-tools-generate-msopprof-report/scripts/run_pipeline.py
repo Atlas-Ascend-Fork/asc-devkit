@@ -18,14 +18,15 @@ import time
 from pathlib import Path
 from typing import List, Optional, Sequence
 
+sys.dont_write_bytecode = True
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
 from offline_guard import offline_report
 import visualize  # type: ignore
 
 logger = logging.getLogger(__name__)
-
-SCRIPT_DIR = Path(__file__).resolve().parent
-sys.path.insert(0, str(SCRIPT_DIR))
-sys.dont_write_bytecode = True
 
 cli_logger = logging.getLogger(__name__ + ".cli")
 cli_logger.propagate = False

@@ -644,7 +644,7 @@ def chosen_items(sources, source_choice):
     ]
 
 
-def browse_payload(sources, rows, source_choice, path, limit, offset):
+def browse_payload(sources, rows, source_choice, path, limit, offset, config=None):
     chosen = chosen_items(sources, source_choice)
     if not path:
         categories = category_rows([item for _, item in chosen])
@@ -664,6 +664,12 @@ def browse_payload(sources, rows, source_choice, path, limit, offset):
     parts = [part for part in path.strip("/").split("/") if part]
     if not parts or len(parts) > 2 or any(not SLUG.fullmatch(part) for part in parts):
         raise QueryError("invalid_argument", f"invalid wiki path: {path!r}; use <category> or <category>/<subcategory>")
+    config_cats = {row["id"]: row for row in (config or {}).get("categories") or []}
+    known_path = False
+    if len(parts) == 1 and parts[0] in config_cats:
+        known_path = True
+    elif len(parts) == 2 and parts[0] in config_cats:
+        known_path = any(child["id"] == parts[1] for child in config_cats[parts[0]].get("subcategories") or [])
     entries = {}
     if len(parts) == 1:
         for _, item in chosen:
@@ -683,13 +689,26 @@ def browse_payload(sources, rows, source_choice, path, limit, offset):
                         },
                     )
                     entry["count"] += child.get("count") or 0
+        if known_path:
+            for child in config_cats[parts[0]].get("subcategories") or []:
+                entries.setdefault(
+                    child["id"],
+                    {
+                        "kind": "subcategory",
+                        "id": child["id"],
+                        "path": f"{parts[0]}/{child['id']}",
+                        "title": child.get("title") or child["id"],
+                        "summary": child.get("summary") or "",
+                        "count": 0,
+                    },
+                )
     ordered = [entries[key] for key in sorted(entries)]
     for _, item in chosen:
         for card in item["catalog"]["cards"]:
             if card.get("category") == parts[0] and card.get("subcategory") == (parts[1] if len(parts) == 2 else None):
                 ordered.append(card_entry(card, item))
     ordered.sort(key=lambda row: (row["kind"] != "subcategory", SOURCE_PRIORITY.get(row.get("source"), 0), row["id"]))
-    if not ordered:
+    if not ordered and not known_path:
         raise QueryError("not_found", f"wiki path not found: {path!r}")
     total = len(ordered)
     page_end = offset + limit
@@ -937,7 +956,7 @@ def main(argv=None):
         elif command == "browse":
             if not 1 <= args.limit <= 200 or args.offset < 0:
                 raise QueryError("invalid_argument", "--limit must be 1..200 and --offset must be >= 0")
-            payload = browse_payload((shipped, user), rows, args.source, args.path, args.limit, args.offset)
+            payload = browse_payload((shipped, user), rows, args.source, args.path, args.limit, args.offset, config)
         else:
             if not 1 <= args.limit <= 50 or args.offset < 0:
                 raise QueryError("invalid_argument", "--limit must be 1..50 and --offset must be >= 0")

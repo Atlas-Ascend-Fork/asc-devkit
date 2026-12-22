@@ -61,21 +61,49 @@ def analyze_error(pred_file, truth_file, rtol=None, atol=None):
     print(f"数据形状: {pred.shape}")
     print()
 
-    # 绝对误差统计
-    print("【绝对误差统计】")
-    print(f"  最大值: {abs_error.max():.6e}")
-    print(f"  平均值: {abs_error.mean():.6e}")
-    print(f"  中位数: {np.median(abs_error):.6e}")
-    print(f"  标准差: {abs_error.std():.6e}")
+    pred_nan = int(np.isnan(pred).sum())
+    pred_inf = int(np.isinf(pred).sum())
+    truth_nan = int(np.isnan(truth).sum())
+    truth_inf = int(np.isinf(truth).sum())
+    nonfinite_err = ~np.isfinite(abs_error)
+    nonfinite_count = int(nonfinite_err.sum())
+    finite_abs = abs_error[~nonfinite_err]
+    rel_finite_mask = np.isfinite(rel_error)
+    rel_nonfinite_count = int((~rel_finite_mask).sum())
+    finite_rel = rel_error[rel_finite_mask]
+
+    if pred_nan or pred_inf or truth_nan or truth_inf:
+        print("【非有限值统计】")
+        print(f"  预测值 NaN: {pred_nan}, Inf: {pred_inf}")
+        print(f"  真值   NaN: {truth_nan}, Inf: {truth_inf}")
+        print(f"  非有限误差元素: {nonfinite_count}/{abs_error.size}")
+        print()
+
+    # 绝对误差统计（仅对有限误差元素统计，避免单个 NaN 污染全部指标）
+    print("【绝对误差统计（有限值）】" if nonfinite_count else "【绝对误差统计】")
+    if finite_abs.size:
+        print(f"  最大值: {finite_abs.max():.6e}")
+        print(f"  平均值: {finite_abs.mean():.6e}")
+        print(f"  中位数: {np.median(finite_abs):.6e}")
+        print(f"  标准差: {finite_abs.std():.6e}")
+    else:
+        print("  无有限误差元素")
     print()
 
-    # 相对误差统计
-    print("【相对误差统计】")
-    print(f"  最大值: {rel_error.max():.6e}")
-    print(f"  平均值: {rel_error.mean():.6e}")
-    print(f"  中位数: {np.median(rel_error):.6e}")
-    print(f"  95分位: {np.percentile(rel_error, 95):.6e}")
-    print(f"  99分位: {np.percentile(rel_error, 99):.6e}")
+    # 相对误差统计（单独统计非有限相对误差，避免真值为 0 导致除法溢出时被静默过滤）
+    print(
+        f"【相对误差统计（有限值，已排除 {rel_nonfinite_count}/{rel_error.size} 项非有限相对误差）】"
+        if rel_nonfinite_count
+        else "【相对误差统计】"
+    )
+    if finite_rel.size:
+        print(f"  最大值: {finite_rel.max():.6e}")
+        print(f"  平均值: {finite_rel.mean():.6e}")
+        print(f"  中位数: {np.median(finite_rel):.6e}")
+        print(f"  95分位: {np.percentile(finite_rel, 95):.6e}")
+        print(f"  99分位: {np.percentile(finite_rel, 99):.6e}")
+    else:
+        print("  无有限相对误差元素")
     print()
 
     outliers = ~np.isclose(pred, truth, rtol=rtol, atol=atol, equal_nan=True)
@@ -84,22 +112,33 @@ def analyze_error(pred_file, truth_file, rtol=None, atol=None):
 
     # 误差分布
     print("【误差分布】")
+    if nonfinite_count:
+        print(f"  非有限误差 (NaN/Inf): {nonfinite_count:6d} ({nonfinite_count / abs_error.size * 100:5.2f}%)")
     for threshold in [1e-3, 1e-4, 1e-5, 1e-6]:
-        count = (abs_error > threshold).sum()
+        count = int((finite_abs > threshold).sum())
         rate = count / abs_error.size * 100
-        print(f"  误差 > {threshold:.0e}: {count:6d} ({rate:5.2f}%)")
+        print(f"  有限误差 > {threshold:.0e}: {count:6d} ({rate:5.2f}%)")
     print()
 
     # 最差样本
-    worst_idx = abs_error.argmax()
-    worst_pos = np.unravel_index(worst_idx, pred.shape)
-    print("【最差样本】")
-    print(f"  位置: {worst_pos}")
-    print(f"  预测值: {pred[worst_pos]:.6f}")
-    print(f"  真值: {truth[worst_pos]:.6f}")
-    print(f"  绝对误差: {abs_error[worst_pos]:.6e}")
-    print(f"  相对误差: {rel_error[worst_pos]:.6e}")
-    print()
+    if nonfinite_count:
+        first_nf = tuple(map(int, np.argwhere(nonfinite_err)[0]))
+        print("【首个非有限误差样本】")
+        print(f"  位置: {first_nf}")
+        print(f"  预测值: {pred[first_nf]:.6f}")
+        print(f"  真值: {truth[first_nf]:.6f}")
+        print()
+    if finite_abs.size:
+        safe_abs = np.where(nonfinite_err, -1.0, abs_error)
+        worst_idx = int(np.argmax(safe_abs))
+        worst_pos = tuple(map(int, np.unravel_index(worst_idx, pred.shape)))
+        print("【最差有限样本】" if nonfinite_count else "【最差样本】")
+        print(f"  位置: {worst_pos}")
+        print(f"  预测值: {pred[worst_pos]:.6f}")
+        print(f"  真值: {truth[worst_pos]:.6f}")
+        print(f"  绝对误差: {abs_error[worst_pos]:.6e}")
+        print(f"  相对误差: {rel_error[worst_pos]:.6e}")
+        print()
 
     for position in np.argwhere(outliers)[:10]:
         idx = tuple(map(int, position))

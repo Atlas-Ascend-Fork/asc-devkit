@@ -78,10 +78,17 @@ def verify_case_result(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Validate engram_gate CMake ASC executables.")
     parser.add_argument("--build-dir", help="Directory containing compiled profile executables")
+    parser.add_argument(
+        "--profile",
+        action="append",
+        choices=("b56_maskFalse", "b56_maskTrue", "b64_maskFalse", "b64_maskTrue"),
+        help="Validate only specified profile(s); repeatable (default: all 4 profiles)",
+    )
     parser.add_argument("--report", default="precision-results.json", help="Output JSON report filename")
     args = parser.parse_args()
     if args.build_dir:
         set_build_dir(args.build_dir)
+    selected_profiles = set(args.profile) if args.profile else None
 
     torch.set_num_threads(4)
     out_dir = results_dir(_ROOT)
@@ -103,6 +110,9 @@ def main() -> None:
             value.mul_(0.125)
         for blocks in (56, 64):
             for kind in ("none", "partial", "all"):
+                profile = f"b{blocks}_mask{kind != 'none'}"
+                if selected_profiles is not None and profile not in selected_profiles:
+                    continue
                 mask = (
                     None
                     if kind == "none"

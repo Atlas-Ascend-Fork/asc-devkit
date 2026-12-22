@@ -23,7 +23,7 @@
       "role": "精简纯 CPU Host 编排、可执行程序拉起与精度校验"
     }
   },
-  "fingerprint": "sha256:b1ad33abe1796103a7744defc1fb07b965e7e51b42192113fc180176556f27f0",
+  "fingerprint": "sha256:dd4fbe29788b2012f19c96cb416e0edf8fe969664547feac719e36075f9ea6a7",
   "kernels": {
     "b56_maskFalse": {
       "entries": [

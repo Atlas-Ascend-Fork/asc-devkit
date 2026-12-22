@@ -17,6 +17,8 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, Iterable, Mapping, Optional
 
+sys.dont_write_bytecode = True
+
 logger = logging.getLogger(__name__)
 
 cli_logger = logging.getLogger(__name__ + ".cli")

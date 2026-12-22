@@ -20,6 +20,11 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, NamedTuple, Optional, Sequence, Tuple
 
+sys.dont_write_bytecode = True
+_SCRIPT_DIR = Path(__file__).resolve().parent
+if str(_SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_DIR))
+
 from offline_guard import offline_report
 
 from visualize_common import (  # noqa: F401
@@ -504,7 +509,7 @@ def print_feature_explanation(raw: str) -> None:
         "purpose": info["purpose"],
         "use_cases": info["use_cases"],
         "targeted_visualization_command": (
-            f"python scripts/visualize.py --input /path/to/collection --output /path/to/report --feature {name}"
+            f"python3 scripts/visualize.py --input /path/to/collection --output /path/to/report --feature {name}"
         ),
     }
     cli_logger.info(json.dumps(payload, ensure_ascii=False, indent=2))

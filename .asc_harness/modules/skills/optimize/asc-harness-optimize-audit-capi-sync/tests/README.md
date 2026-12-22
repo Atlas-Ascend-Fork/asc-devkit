@@ -32,11 +32,11 @@ python3 .asc_harness/modules/skills/optimize/asc-harness-optimize-audit-capi-syn
 从 `asc-devkit` 仓库根运行标注用例。测试读取 `cases.json`，失败时通过 `subTest(case=...)` 显示对应的用例 ID。
 
 ```bash
-python3 -m unittest discover -s tests -p test_capi_sync_audit.py -k test_labeled_capi_corpus -v
+python3 -m unittest discover -s .asc_harness/modules/skills/optimize/asc-harness-optimize-audit-capi-sync/tests -p test_capi_sync_audit.py -k test_labeled_capi_corpus -v
 ```
 
-运行完整专项回归时去掉 `-k` 过滤条件。该命令还检查真实 950 kernel、缺陷变异、输入错误和报告差异。成功时末尾显示 `OK`。
+运行完整专项回归时去掉 `-k` 过滤条件。该命令还检查同步缺陷变异、跨核同步绑定、输入错误和报告差异。成功时末尾显示 `OK`。
 
 ```bash
-python3 -m unittest discover -s tests -p test_capi_sync_audit.py -v
+python3 -m unittest discover -s .asc_harness/modules/skills/optimize/asc-harness-optimize-audit-capi-sync/tests -p test_capi_sync_audit.py -v
 ```

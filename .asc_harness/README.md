@@ -11,10 +11,10 @@ description: 初始化 Ascend C 算子开发工作区，挂载共享源码和专
 
 初始化前，Agent 先询问用户 **“请指定算子工作区的绝对路径，可以是已有工程目录或准备新建的目录。”** 如果用户已明确指定本次工作区，直接使用该路径。未收到路径前不要创建目录或拉取仓库。
 
-将用户指定的完整路径作为 `ASC_WORKSPACE` 传给初始化命令。直接在该目录下创建 `.agent/` 和 `.asc_harness/`，不追加子目录。共享目录固定为 `/home/usr/asc_harness`，工作区可以位于其他位置。
+将用户指定的完整路径作为 `ASC_WORKSPACE` 传给初始化命令。直接在该目录下创建 `.agent/` 和 `.asc_harness/`，不追加子目录。共享目录默认为 `$HOME/asc_harness`（可通过 `ASC_HARNESS_SHARED` 覆盖；本地仓库扫描根目录默认 `$HOME`，可通过 `ASC_HARNESS_HOME` 覆盖），工作区可以位于其他位置。
 
 ```text
-/home/usr/asc_harness/
+${ASC_HARNESS_SHARED:-$HOME/asc_harness}/
 ├── modules -> <当前 asc-devkit 仓根>/.asc_harness/modules
 └── repos/
     └── <仓库名>/
@@ -27,19 +27,20 @@ $ASC_WORKSPACE/
 │       └── <技能名> -> ../../.asc_harness/resources/skills/<分类>/<技能名>
 └── .asc_harness/
     ├── repos/
-    │   └── <仓库名> -> /home/usr/asc_harness/repos/<仓库名>/worktrees
+    │   └── <仓库名> -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/repos/<仓库名>/worktrees
     └── resources/
-        ├── apis    -> /home/usr/asc_harness/modules/apis
-        ├── facts   -> /home/usr/asc_harness/modules/facts
-        ├── samples -> /home/usr/asc_harness/modules/samples
-        ├── skills  -> /home/usr/asc_harness/modules/skills
-        ├── tools   -> /home/usr/asc_harness/modules/tools
-        └── wikis   -> /home/usr/asc_harness/modules/wikis
+        ├── apis    -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/apis
+        ├── facts   -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/facts
+        ├── samples -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/samples
+        ├── skills  -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/skills
+        ├── tools   -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/tools
+        └── wikis   -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/wikis
 ```
 
 1. **准备共享模块**。将 `modules` 链接到当前开发仓，保留模块内的分类目录。
-2. **准备依赖源码**。优先复用共享目录中已有的提交和裸仓。缺少时，在 `/home/usr` 下查找远端仓库名匹配的 Git 仓库（无 origin 时按目录名匹配），使用本地已提交的 `HEAD`。只有本地没有对应仓库时才从 `https://gitcode.com/cann/<仓库名>.git` 拉取默认分支。依赖仓中的 `asc-devkit` 供按版本查阅，模块始终来自当前开发仓。
+2. **准备依赖源码**。优先复用共享目录中已有的提交和裸仓。缺少时，在 `${ASC_HARNESS_HOME:-$HOME}` 下查找远端仓库名匹配的 Git 仓库（无 origin 时按目录名匹配，跳过共享目录本身），使用本地已提交的 `HEAD`。只有本地没有对应仓库时才从 `https://gitcode.com/cann/<仓库名>.git` 拉取默认分支。依赖仓中的 `asc-devkit` 供按版本查阅，模块始终来自当前开发仓。
 3. **创建工作区**。每个仓库、每个模块各建一个链接。所有含 `SKILL.md` 的技能按名称平铺到 `.agent/skills/`，例如 `.agent/skills/asc-harness-query-find-wikis`。分类层级只保留在 `resources/skills/` 中。
+4. **预建本地 SQLite 缓存**。调用 `modules/facts/hardware/build_db.py` 与 `modules/apis/comments/scripts/header_index.py build`，将硬件事实库和 C API 4 级头文件索引预先构建到本地缓存目录（默认 `~/.cache/asc-devkit/`，可通过 `ASC_DEVKIT_CACHE_DIR` 覆盖），避免后续在只读沙盒中首次查询时因无法写入缓存目录而失败。
 
 ### 执行初始化
 
@@ -55,10 +56,11 @@ python3 - <<'PY'
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
-home = Path("/home/usr")
-shared = home / "asc_harness"
+home = Path(os.environ.get("ASC_HARNESS_HOME") or Path.home()).expanduser().resolve()
+shared = Path(os.environ.get("ASC_HARNESS_SHARED") or (home / "asc_harness")).expanduser().resolve()
 value = os.environ.get("ASC_WORKSPACE", "")
 if not Path(value).is_absolute():
     raise SystemExit("请提供工作区的绝对路径")
@@ -89,19 +91,23 @@ def git_value(path, *args):
 link(modules, Path.cwd() / ".asc_harness/modules")
 repos.mkdir(parents=True, exist_ok=True)
 
-# 2. 查找本地检出，不扫描 Git 对象库和已发现仓库的源码。
+# 2. 查找本地检出，不扫描共享目录、Git 对象库和已发现仓库的源码。
 local = {}
-for directory, dirs, _ in os.walk(home):
-    path = Path(directory)
-    dirs.sort()
-    if not (path / ".git").exists() and not (
-            (path / "HEAD").is_file() and (path / "objects").is_dir()):
-        continue
-    dirs.clear()
-    url = git_value(path, "remote", "get-url", "origin").removesuffix(".git")
-    name = url.rsplit("/", 1)[-1] if url else path.name.removesuffix(".git")
-    if name in names and git_value(path, "rev-parse", "--verify", "HEAD"):
-        local.setdefault(name, path)
+if home.is_dir():
+    for directory, dirs, _ in os.walk(home):
+        path = Path(directory)
+        if path == shared:
+            dirs.clear()
+            continue
+        dirs.sort()
+        if not (path / ".git").exists() and not (
+                (path / "HEAD").is_file() and (path / "objects").is_dir()):
+            continue
+        dirs.clear()
+        url = git_value(path, "remote", "get-url", "origin").removesuffix(".git")
+        name = url.rsplit("/", 1)[-1] if url else path.name.removesuffix(".git")
+        if name in names and git_value(path, "rev-parse", "--verify", "HEAD"):
+            local.setdefault(name, path)
 
 for name in names:
     root = repos / name
@@ -130,6 +136,14 @@ for name in names:
     link(workspace / ".asc_harness/repos" / name, repos / name / "worktrees")
 for entry in sorted((resources / "skills").glob("*/*/SKILL.md")):
     link(workspace / ".agent/skills" / entry.parent.name, entry.parent, relative=True)
+
+# 4. 预建硬件事实库与 C API 4 级头文件索引 SQLite 缓存（幂等，便于只读沙盒直接使用）。
+subprocess.run([sys.executable, str(modules / "facts/hardware/build_db.py")], check=True)
+subprocess.run(
+    [sys.executable, str(modules / "apis/comments/scripts/header_index.py"),
+     "build", "--sdk-root", str(Path.cwd())],
+    check=True,
+)
 PY
 ```
 
@@ -138,7 +152,7 @@ PY
 ### 检查结果
 
 ```sh
-ls -l /home/usr/asc_harness/
+ls -l "${ASC_HARNESS_SHARED:-$HOME/asc_harness}/"
 ls -l "$ASC_WORKSPACE/.agent/skills/"
 ls -l "$ASC_WORKSPACE/.asc_harness/resources/"
 ls -l "$ASC_WORKSPACE/.asc_harness/repos/"
@@ -162,8 +176,9 @@ ls "$ASC_WORKSPACE/.asc_harness/repos/ops-nn/"
 
 本目录下所有查询脚本均仅依赖 Python 3.10+ 标准库（带 `sqlite3` / FTS5），不向仓内写入临时数据库：
 
-- **硬件事实数据库**：默认缓存至 `~/.cache/asc-devkit/hardware/hardware-<指纹>.sqlite3`（可通过 `ASC_HARDWARE_DB` 或 `ASC_DEVKIT_CACHE_DIR` 覆盖），首次查询自动按需构建。
-- **C API 4 级头文件注释索引**：默认缓存至 `~/.cache/asc-devkit/api-index/<arch>-<hash>/`（可通过 `ASC_API_INDEX_DIR` 或 `ASC_DEVKIT_CACHE_DIR` 覆盖），自动定位当前 `asc-devkit` 仓根并在首次查询按需构建与增量刷新。
+- **硬件事实数据库**：默认缓存至 `~/.cache/asc-devkit/hardware/hardware-<指纹>.sqlite3`（可通过 `ASC_HARDWARE_DB` 或 `ASC_DEVKIT_CACHE_DIR` 覆盖），初始化脚本会自动预建，后续首次查询若缺失也会按需构建并以只读模式打开。
+- **C API 4 级头文件注释索引**：默认缓存至 `~/.cache/asc-devkit/api-index/<arch>-<hash>/`（可通过 `ASC_API_INDEX_DIR` 或 `ASC_DEVKIT_CACHE_DIR` 覆盖），初始化脚本会自动预建，查询脚本以只读模式打开并在可写环境下按头文件哈希增量刷新。
+- **沙盒环境说明**：若运行在只读挂载宿主机缓存的沙盒中，初始化阶段预建好的两份 SQLite 缓存可直接只读查询；若沙盒完全隔离 `$HOME/.cache`（不可读也不可写），请在初始化与沙盒运行前将 `ASC_DEVKIT_CACHE_DIR` 指向沙盒内可见路径（例如 `$ASC_WORKSPACE/.asc_harness/cache`）。
 - **用户级个人知识卡（可选）**：设置 `ASC_USER_WIKIS_ROOT` 指向本地自定义卡片目录，查询脚本自动与随包 `modules/wikis/cards/` 合并检索。
 
 ## cannbot-knowledge 知识查询 MCP 接入指南

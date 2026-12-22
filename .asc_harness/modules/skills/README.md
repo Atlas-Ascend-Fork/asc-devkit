@@ -5,8 +5,9 @@
 | 目录 | 职责 |
 | --- | --- |
 | [debug](debug/) | 精度调试 |
+| [design](design/) | 预留占位目录（SIMT 核函数与 Tiling 规划，待按需补充） |
 | [optimize](optimize/) | 同步审计、性能瓶颈诊断和循环展开 |
-| [query](query/) | Kernel API、算子样例与 Wiki 查询（含优化范式、精度标准） |
+| [query](query/) | 硬件事实、Kernel API、算子样例与 Wiki 查询（含优化范式、精度标准） |
 | [tools](tools/) | 采集、报告、反汇编 |
 
 ## 按问题选择优化技能
@@ -20,7 +21,7 @@
 
 ## 规范
 
-- 目录：技能放在 `debug`、`optimize`、`query`、`tools` 分类下，不顶层散放技能。
+- 目录：技能放在 `debug`、`design`（预留占位）、`optimize`、`query`、`tools` 分类下，不顶层散放技能。
 - 命名：保留 `asc-harness-<分类>-<动词>-...` 命名规范（分类后为“动词 + 宾语”，至少两段，宾语集合用复数，如 `find-kernel-apis`、`find-samples`）。
 - 内容：包内资料只由本包维护并读取。
 - 独立性：Skill 的脚本通过自身目录和调用方传入的参数独立工作，不依赖 `asc-harness` CLI 或特定上层编排实现。环境、源码根目录、输入和输出目录由调用方传入或按仓内布局自动定位。
@@ -31,7 +32,7 @@
 
 | 层级 | 分类 | 数量 | 包含的 Skill |
 | --- | --- | --- | --- |
-| 底层基础 | `query` | 3 | `find-kernel-apis`、`find-samples`、`find-wikis` |
+| 底层基础 | `query` | 4 | `find-hardware-facts`、`find-kernel-apis`、`find-samples`、`find-wikis` |
 | 底层基础 | `tools` | 3 | `disassemble-device-code`、`generate-msopprof-report`、`profile-npu` |
 | 上层专题 | `debug` | 1 | `diagnose-precision` |
 | 上层专题 | `optimize` | 3 | `audit-capi-sync`、`diagnose-performance`、`tune-loop-unrolling` |
@@ -84,9 +85,9 @@
 
 ## 算子工作区路径
 
-按[初始化说明](../../README.md)使用用户指定的工作区。需要工作区路径时，若用户尚未指定，先询问用户，不预设目录名。将本次选择的绝对路径导出为 `ASC_WORKSPACE`，执行 `cd "$ASC_WORKSPACE"` 后运行工作区命令。源码仓中的 `.asc_harness/modules/<模块>` 对应共享目录 `/home/usr/asc_harness/modules/<模块>`，工作区通过 `.asc_harness/resources/<模块>` 读取同一份资料。运行脚本使用 `.agent/skills/<技能名>/scripts/`，技能名之前不加分类。以下路径均以工作区为基准。
+按[初始化说明](../../README.md)使用用户指定的工作区。需要工作区路径时，若用户尚未指定，先询问用户，不预设目录名。将本次选择的绝对路径导出为 `ASC_WORKSPACE`，执行 `cd "$ASC_WORKSPACE"` 后运行工作区命令。源码仓中的 `.asc_harness/modules/<模块>` 对应共享目录 `${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/<模块>`，工作区通过 `.asc_harness/resources/<模块>` 读取同一份资料。运行脚本使用 `.agent/skills/<技能名>/scripts/`，技能名之前不加分类。以下路径均以工作区为基准。
 
-- 依赖源码位于 `.asc_harness/repos/<仓库名>/<完整提交号>/`，对应 `/home/usr/asc_harness/repos/<仓库名>/worktrees/<完整提交号>/`。
+- 依赖源码位于 `.asc_harness/repos/<仓库名>/<完整提交号>/`，对应 `${ASC_HARNESS_SHARED:-$HOME/asc_harness}/repos/<仓库名>/worktrees/<完整提交号>/`。
 - 证据按调用方指定的位置归档。例如，可将本次任务的输出放在 `$ASC_WORKSPACE/.asc_harness/evidence/skills/<技能名>/<任务标识>/`，由实际采集或测试命令按需创建。远端执行时使用执行端可访问的路径。
 
 需要查阅 `asc-tools` 时优先使用调用方提供的 `ASC_TOOLS_ROOT`。未设置时，用 `ls "$ASC_WORKSPACE/.asc_harness/repos/asc-tools/"` 查看可用提交，按任务版本选择完整提交号。以下示例中的 `<完整提交号>` 需替换为实际目录名。

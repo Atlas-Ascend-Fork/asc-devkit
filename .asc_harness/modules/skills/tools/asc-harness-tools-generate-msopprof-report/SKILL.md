@@ -44,7 +44,7 @@ description: 将 msOpProf 数据生成交互式 HTML 性能报告或单个报告
 - 可选的 `--kernel-name`。
 
 ```bash
-python scripts/run_pipeline.py \
+python3 scripts/run_pipeline.py \
   --mode full \
   --operator-path /path/to/operator \
   --output /path/to/output \
@@ -56,7 +56,7 @@ python scripts/run_pipeline.py \
 已有目录必须包含 `collection_manifest.json`。流水线必须显式指定模式。旧命令需增加 `--input` 并把 `--output` 改为与输入互不包含的新目录或空目录。离线模式跳过设备、环境、预检和采集步骤。禁止重建、补采、修改归档或自行重试。缺少指标时标明不可用，缺清单时返回 2。检查 `offline_execution.json` 中的写入记录和拦截事件。
 
 ```bash
-python scripts/run_pipeline.py \
+python3 scripts/run_pipeline.py \
   --mode visualize \
   --input /path/to/collection \
   --output /path/to/new-report \
@@ -66,7 +66,7 @@ python scripts/run_pipeline.py \
 也可直接运行：
 
 ```bash
-python scripts/visualize.py \
+python3 scripts/visualize.py \
   --input /path/to/collection \
   --output /path/to/report \
   --preset complete
@@ -75,7 +75,7 @@ python scripts/visualize.py \
 ### 3. 定向生成模块
 
 ```bash
-python scripts/visualize.py \
+python3 scripts/visualize.py \
   --input /path/to/collection \
   --output /path/to/report \
   --feature roofline \
@@ -86,8 +86,8 @@ python scripts/visualize.py \
 查看可用特性：
 
 ```bash
-python scripts/visualize.py --list-features
-python scripts/visualize.py --explain source
+python3 scripts/visualize.py --list-features
+python3 scripts/visualize.py --explain source
 ```
 
 不得自行创造特性名称。
@@ -106,10 +106,10 @@ python scripts/visualize.py --explain source
 稳定主机可建立可复用环境档案：
 
 ```bash
-python scripts/environment_context.py init \
+python3 scripts/environment_context.py init \
   --profile /stable/path/msopprof_environment.json \
   --base-dir /path/to/operator \
-  --source 'source /usr/local/Ascend/ascend-toolkit/set_env.sh'
+  --source 'source /usr/local/Ascend/cann/set_env.sh'  # 旧版 CANN 路径为 /usr/local/Ascend/ascend-toolkit/set_env.sh
 ```
 
 环境档案只允许复用稳定的 CANN 环境变量、`msprof` 路径和 CLI 能力信息。它不得跳过算子相关的可执行文件、Kernel、调试符号、插桩和产物校验。
@@ -174,7 +174,7 @@ Source 需要精确构建树中的 `.debug_line`。`-g` 是编译参数，不是
 要在同一报告中展示所有支持页面，并对缺失模块保留诊断页，使用：
 
 ```bash
-python scripts/visualize.py \
+python3 scripts/visualize.py \
   --input /path/to/collection \
   --output /path/to/report \
   --feature details \
@@ -195,7 +195,7 @@ python scripts/visualize.py \
 需要预估各 preset 的采集耗时（不重跑 profiler）时：
 
 ```bash
-python scripts/estimate_runtime.py \
+python3 scripts/estimate_runtime.py \
   --timing /path/to/output/_internal/timing_summary.json
 ```
 
@@ -204,7 +204,7 @@ python scripts/estimate_runtime.py \
 运行结构和真实数据验证：
 
 ```bash
-python scripts/self_check.py \
+python3 scripts/self_check.py \
   --collection /path/to/collection \
   --output /path/to/validation-output
 ```

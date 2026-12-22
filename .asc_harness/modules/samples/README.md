@@ -58,7 +58,7 @@ python3 .asc_harness/modules/samples/build.py check
 
 ```bash
 python3 .asc_harness/modules/samples/cli.py list --family engram_gate
-python3 .asc_harness/modules/samples/cli.py list --pattern chunked-recurrence
-python3 .asc_harness/modules/samples/cli.py show mega_recurrent_kda
-python3 .asc_harness/modules/samples/cli.py show mega_recurrent_kda --section limits
+python3 .asc_harness/modules/samples/cli.py list --pattern gating
+python3 .asc_harness/modules/samples/cli.py show engram_gate
+python3 .asc_harness/modules/samples/cli.py show engram_gate --section limits
 ```

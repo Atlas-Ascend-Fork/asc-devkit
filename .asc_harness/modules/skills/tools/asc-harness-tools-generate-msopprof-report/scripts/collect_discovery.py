@@ -1013,7 +1013,7 @@ def print_feature_explanation(feature: str) -> None:
         "use_cases": spec["use_cases"],
         "cost": spec["cost"],
         "targeted_command": (
-            f"python scripts/collect.py --operator-path /path/to/operator --output /path/to/output --feature {name}"
+            f"python3 scripts/collect.py --operator-path /path/to/operator --output /path/to/output --feature {name}"
         ),
     }
     cli_logger.info(json.dumps(payload, ensure_ascii=False, indent=2))

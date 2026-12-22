@@ -44,7 +44,7 @@ python3 scripts/check_interface.py --tool "$OBJDUMP_CMD"
 - `--verbose`（或 `-V`）是 `--dump-elf` 的详细模式，不是版本查询选项。
 - 必须指定主操作，不能只写 `"$OBJDUMP_CMD" "$input_file"`。
 - 提取前创建 `output_dir`；命令结束后检查目录中的实际文件，不能只按退出码或终端输出判断是否提取成功。
-- `--sass` 输出到标准输出。保存结果时使用 `"$OBJDUMP_CMD" --sass "$input_file" > "$output_file"`，不要与 `--out-dir` 组合。
+- `--sass` 输出到标准输出。保存结果时使用 `"$OBJDUMP_CMD" --sass "$input_file" > "$output_file"`，不要与 `--out-dir` 组合。新版还提供 `--lineinfo` 与 `--source`（`-s`）修饰选项用于配合 `--sass` 输出源码行信息，使用前以 `check_interface.py` 探测为准。
 - `--sass` 依赖带 Ascend device 架构反汇编后端的 `llvm-objdump`；融合编译产物还需要 `llvm-objcopy`，静态库需要 `ar`。thin archive 不支持。
 - `--sass` 中的 SASS 指 Ascend AICore 指令，不是 NVIDIA SASS。host 侧 x86/AArch64 指令应使用对应的 GNU/LLVM objdump。
 - 需要从 OPP 中筛选实际对象、区分 MIX AIC/AIV 物理符号，或按 ERR_INFO/对象 PC 定位故障指令时，读取[异常 PC 精确反汇编](references/fault-pc-disassembly.md)。该流程直接调用匹配 CANN 的 `llvm-objdump`，并不假定当前安装一定提供 `npu-objdump` 命令或 `--sass`。

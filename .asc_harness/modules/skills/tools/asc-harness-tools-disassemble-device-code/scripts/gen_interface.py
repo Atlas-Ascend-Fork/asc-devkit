@@ -43,6 +43,8 @@ OPTION_CLASS: Dict[str, Dict[str, Any]] = {
     "--extract-elf": {"kind": "primary", "takes_value": True},
     "--list-elf": {"kind": "primary", "takes_value": True},
     "--sass": {"kind": "primary", "takes_value": True, "optional_capability": True},
+    "--lineinfo": {"kind": "modifier", "takes_value": False, "optional_capability": True},
+    "--source": {"kind": "modifier", "takes_value": False, "optional_capability": True},
     "--out-dir": {"kind": "modifier", "takes_value": True},
 }
 
@@ -50,7 +52,7 @@ OPTION_CLASS: Dict[str, Dict[str, Any]] = {
 TRACKED_MESSAGES = [
     "The kernel meta information cannot be found.",
     "nothing to list in single op elf file",
-    "nothing to extra in single op elf file",
+    "Nothing to extract from a single-operator ELF file.",
     "llvm-objcopy is not available",
     "llvm-objdump is not available",
     "no device ELF found in input",

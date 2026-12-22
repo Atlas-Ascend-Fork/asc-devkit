@@ -14,7 +14,7 @@
 ## 代码检查
 
 ```bash
-python scripts/self_check.py
+python3 scripts/self_check.py
 ```
 
 检查 Python AST、模板占位符、YAML frontmatter、JSON 格式、路径引用和禁用文件。
@@ -22,7 +22,7 @@ python scripts/self_check.py
 ## 真实数据集成测试
 
 ```bash
-python scripts/self_check.py \
+python3 scripts/self_check.py \
   --collection COLLECTION \
   --output VALIDATION_OUT
 ```

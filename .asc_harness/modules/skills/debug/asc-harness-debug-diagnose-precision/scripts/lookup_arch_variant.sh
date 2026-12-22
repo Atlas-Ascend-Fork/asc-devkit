@@ -21,14 +21,31 @@ set -uo pipefail
 
 SOC="${1:-}"
 if [ -z "$SOC" ]; then
-  SOC="$(npu-smi info 2>/dev/null | grep -oE 'Ascend[0-9A-Za-z]+' | head -1 || true)"
+  SOC="$(npu-smi info 2>/dev/null | grep -oE 'Ascend[0-9A-Za-z_]+' | head -1 || true)"
+  if [ -z "$SOC" ]; then
+    SOC="$(npu-smi info -t board -i 0 2>/dev/null | grep -oE 'Ascend[0-9A-Za-z_]+' | head -1 || true)"
+  fi
+  if [ -z "$SOC" ] && command -v python3 >/dev/null 2>&1; then
+    SOC="$(python3 -c 'import acl; print(acl.get_soc_name())' 2>/dev/null | grep -oE 'Ascend[0-9A-Za-z_]+' | head -1 || true)"
+  fi
   [ -z "$SOC" ] && { echo "ERROR: 自动探测失败，请显式传参：$0 <SoC型号>（如 Ascend950PR_950z）" >&2; exit 2; }
   echo "# 自动探测 SoC=$SOC（不精确时请显式传参）" >&2
 fi
 
 [ -z "${ASCEND_HOME_PATH:-}" ] && { echo "ERROR: ASCEND_HOME_PATH 未设置" >&2; exit 2; }
-INI_DIR="$ASCEND_HOME_PATH/x86_64-linux/data/platform_config"
-[ -d "$INI_DIR" ] || { echo "ERROR: 未找到 $INI_DIR" >&2; exit 2; }
+HOST_ARCH="$(uname -m)"
+INI_DIR=""
+for cand in \
+  "$ASCEND_HOME_PATH/${HOST_ARCH}-linux/data/platform_config" \
+  "$ASCEND_HOME_PATH/data/platform_config" \
+  "$ASCEND_HOME_PATH/x86_64-linux/data/platform_config" \
+  "$ASCEND_HOME_PATH/aarch64-linux/data/platform_config"; do
+  if [ -d "$cand" ]; then
+    INI_DIR="$cand"
+    break
+  fi
+done
+[ -n "$INI_DIR" ] || { echo "ERROR: 未在 $ASCEND_HOME_PATH 下找到 platform_config 目录" >&2; exit 2; }
 
 # 第一优先级：SoC_version 精确匹配（禁止文件名通配/前缀模糊——910B 与 910B1 的 NpuArch 不同）
 INI="$(grep -l "^SoC_version=${SOC}$" "$INI_DIR"/*.ini 2>/dev/null | head -1 || true)"

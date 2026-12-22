@@ -39,6 +39,7 @@ import subprocess
 import sys
 import time
 from typing import Any
+import urllib.parse
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 COMMENTS_ROOT = SCRIPT_DIR.parent
@@ -400,7 +401,7 @@ def _fts5_available(conn: sqlite3.Connection) -> bool:
 def _init_db(conn: sqlite3.Connection, use_fts5: bool) -> None:
     conn.executescript(
         """
-        PRAGMA journal_mode = WAL;
+        PRAGMA journal_mode = DELETE;
         PRAGMA synchronous = NORMAL;
 
         CREATE TABLE IF NOT EXISTS meta (
@@ -584,6 +585,18 @@ def _compute_global_fingerprint(
         "comment_schema_sha256": _sha256_file(Path(cs.__file__)),
         "header_index_sha256": _sha256_file(Path(__file__)),
     }
+
+
+def _connect_readonly(db_path: Path) -> sqlite3.Connection:
+    """Open an existing SQLite index strictly read-only (safe on read-only mounts/sandboxes)."""
+    uri = "file:" + urllib.parse.quote(db_path.resolve().as_posix(), safe="/:") + "?mode=ro"
+    conn = sqlite3.connect(uri, uri=True)
+    try:
+        conn.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone()
+        return conn
+    except sqlite3.OperationalError:
+        conn.close()
+        return sqlite3.connect(uri + "&immutable=1", uri=True)
 
 
 def _read_meta(conn: sqlite3.Connection) -> dict[str, str]:
@@ -1308,7 +1321,7 @@ def index_status(
     fingerprint = _compute_global_fingerprint(
         arch=arch, comment_mode=comment_mode, bundle=bundle, allow_legacy_fallback=allow_legacy_fallback
     )
-    conn = sqlite3.connect(str(db_path))
+    conn = _connect_readonly(db_path)
     try:
         meta = _read_meta(conn)
         global_stale = [k for k, v in fingerprint.items() if meta.get(k) != v]
@@ -1348,8 +1361,15 @@ def ensure_index(
     status = index_status(sdk_root, arch=arch, index_dir=index_dir, comment_mode=comment_mode)
     if status.get("status") == "up_to_date":
         return Path(status["index_dir"])
-    info = build_index(sdk_root, arch=arch, index_dir=index_dir, comment_mode=comment_mode, force=False)
-    return Path(info["index_dir"])
+    try:
+        info = build_index(sdk_root, arch=arch, index_dir=index_dir, comment_mode=comment_mode, force=False)
+        return Path(info["index_dir"])
+    except (OSError, sqlite3.OperationalError):
+        existing = Path(status["index_dir"])
+        if (existing / "overloads.sqlite").is_file():
+            print(f"header_index: cache dir {existing} is read-only; reusing existing index.", file=sys.stderr)
+            return existing
+        raise
 
 
 def _row_to_overload_dict(row: sqlite3.Row) -> dict[str, Any]:
@@ -1439,7 +1459,7 @@ def search_index(
     if not db_path.is_file():
         raise ValueError(f"header index not found at {db_path}; run build first")
 
-    conn = sqlite3.connect(str(db_path))
+    conn = _connect_readonly(db_path)
     conn.row_factory = sqlite3.Row
     try:
         meta = _read_meta(conn)
@@ -1605,7 +1625,7 @@ def lookup_symbol_or_override(
     if not db_path.is_file():
         raise ValueError(f"header index not found at {db_path}; run build first")
 
-    conn = sqlite3.connect(str(db_path))
+    conn = _connect_readonly(db_path)
     conn.row_factory = sqlite3.Row
     try:
         exact = conn.execute("SELECT * FROM overloads WHERE override_id = ?", (target,)).fetchone()

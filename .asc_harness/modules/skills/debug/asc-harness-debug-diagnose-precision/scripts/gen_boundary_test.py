@@ -15,6 +15,7 @@
 """
 
 import argparse
+import os
 import sys
 
 import numpy as np
@@ -55,6 +56,7 @@ def generate_boundary_cases(shape, dtype, output_dir="."):
     else:  # int8
         boundary_values = {"zero": 0, "min": -128, "max": 127, "normal": 42}
 
+    os.makedirs(output_dir, exist_ok=True)
     # 生成每个边界值的测试数据
     for name, value in boundary_values.items():
         data = np.full(shape, value, dtype=np_type)
@@ -86,6 +88,7 @@ def generate_random_aligned(shape, dtype, output_dir=".", seed=42):
     # 生成随机数据
     data = np.random.rand(*adjusted_shape).astype(np_type)
 
+    os.makedirs(output_dir, exist_ok=True)
     filename = f"{output_dir}/random_aligned_{'_'.join(map(str, shape))}_{dtype}.npy"
     np.save(filename, data)
 
@@ -114,6 +117,7 @@ def generate_unaligned(shape, dtype, output_dir=".", seed=42):
 
     data = np.random.rand(*unaligned_shape).astype(np_type)
 
+    os.makedirs(output_dir, exist_ok=True)
     filename = f"{output_dir}/random_unaligned_{'_'.join(map(str, shape))}_{dtype}.npy"
     np.save(filename, data)
 

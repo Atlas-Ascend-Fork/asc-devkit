@@ -20,29 +20,33 @@ import re
 
 SECTION = re.compile(r"^Disassembly of section (.+):$")
 HEADER = re.compile(r"^\s*([0-9a-fA-F]+)\s+<(.+)>:\s*$")
-INSTRUCTION = re.compile(r"^\s*([0-9a-fA-F]+):\s+([0-9a-fA-F]{8})\s+([a-zA-Z_][a-zA-Z0-9_.]*)(?:\s+(.*))?$")
+INSTRUCTION = re.compile(
+    r"^\s*([0-9a-fA-F]+):\s+([0-9a-fA-F]{8}(?:[0-9a-fA-F]{8})?)\s+([a-zA-Z_][a-zA-Z0-9_.]*)(?:\s+(.*))?$"
+)
 
 
 def summarize(name, start, section, header_line, lines):
     counts = Counter()
     digest = hashlib.sha256()
     loops = []
+    word_count = 0
     pc = start
     for line_num, line in lines:
         match = INSTRUCTION.fullmatch(line)
         if not match:
-            raise ValueError(f"{name}, line {line_num}: expected one 32-bit word and mnemonic")
+            raise ValueError(f"{name}, line {line_num}: expected a 32-bit or 64-bit instruction word and mnemonic")
         addr, word, mnemonic, operands = match.groups()
-        if re.fullmatch(r"[0-9a-fA-F]{8}", mnemonic) or mnemonic.upper() == "UNKNOWN":
+        if re.fullmatch(r"[0-9a-fA-F]{8}(?:[0-9a-fA-F]{8})?", mnemonic) or mnemonic.upper() == "UNKNOWN":
             raise ValueError(f"{name}, line {line_num}: unexpected second word or unknown opcode")
         if int(addr, 16) != pc:
             raise ValueError(f"{name}, line {line_num}: expected {pc:#x}, got 0x{addr}")
         digest.update(word.lower().encode("ascii"))
         opcode = mnemonic.split(".", 1)[0].upper()
         counts[opcode] += 1
+        word_count += len(word) // 8
         if opcode.startswith("VLOOP"):
             loops.append({"pc": hex(pc), "opcode": mnemonic, "operands": (operands or "").strip()})
-        pc += 4
+        pc += len(word) // 2
     if not counts:
         raise ValueError(f"{name}: no instructions")
     return {
@@ -50,7 +54,8 @@ def summarize(name, start, section, header_line, lines):
         "section": section,
         "header_line": header_line,
         "start": hex(start),
-        "instruction_words": sum(counts.values()),
+        "instructions": sum(counts.values()),
+        "instruction_words": word_count,
         "words_sha256": digest.hexdigest(),
         "op_counts": dict(sorted(counts.items())),
         "loops": loops,

@@ -11,9 +11,9 @@ description: 查询 Ascend C C API 知识卡和优化专题。适用于按算子
 
 ## 先选对入口
 
-优化选型从 [优化专题索引](../../../wikis/optimization/index.md)（`$ASC_WORKSPACE/.asc_harness/resources/wikis/optimization/index.md`）进入。按目标架构和计算单元查算子族，返回候选、前提、出处及验证缺口。缺少专题时查 `operator-family-routing` 卡，不能将候选当成实测收益。
+优化选型从 [优化专题索引](../../../wikis/optimization/index.md)（`$ASC_WORKSPACE/.asc_harness/resources/wikis/optimization/index.md`）进入。按目标架构和计算单元查算子族，返回候选、前提、出处及验证缺口。缺少专题时若本地已补充知识卡可查 `operator-family-routing` 卡，本地为空时转查远程 `cannbot-knowledge` MCP，不能将候选当成实测收益。
 
-精度标准从 `precision/verification/precision-criterion-selection` 查起。按任务契约、算子语义和输出类型返回适用判据、条件、来源及版本。正式校验器优先，依据不足时列出缺项，不自行指定阈值。
+精度标准优先检查本地 `precision/verification` 卡片（如已补充 `precision/verification/precision-criterion-selection`）或通过 `cannbot-knowledge` MCP 检索。按任务契约、算子语义和输出类型返回适用判据、条件、来源及版本。正式校验器优先，依据不足时列出缺项，不自行指定阈值。
 
 | 要解决的问题 | 入口 |
 | --- | --- |
@@ -27,9 +27,9 @@ description: 查询 Ascend C C API 知识卡和优化专题。适用于按算子
 
 两类本地索引，结构相同：
 
-1. 随包 wikis（`shipped-wikis`）：卡片和索引位于 `$ASC_WORKSPACE/.asc_harness/resources/wikis/cards/`，随仓提供，不需要构建。
+1. 随包 wikis（`shipped-wikis`）：卡片和索引位于 `$ASC_WORKSPACE/.asc_harness/resources/wikis/cards/`，随仓提供，不需要构建。当前版本随包仅保留目录骨架、`wiki.json` 词表与空索引（0 张卡），具体卡片按需新增。
 2. 用户级 wikis（`user-wikis`）：通过环境变量 `ASC_USER_WIKIS_ROOT` 指定（可选），目录结构对应随包的 `cards/`，有自己的 `index.md` 和 `catalog.json`。与随包卡片分数相同时排在后面，结论冲突时以随包为准。
-3. 兜底措施： 访问 `cannbot-knowledge` 的 MCP 服务， 当前本版暂时未配置（待后续提供），`discover` 返回 `fallback_not_configured`。
+3. 兜底措施：本地随包和用户级卡片均未命中（或随包卡片树为空骨架）时，由客户端调用远程 `cannbot-knowledge` MCP 服务（接入配置见 [`.asc_harness/README.md`](../../../../README.md#cannbot-knowledge-知识查询-mcp-接入指南)）。本地离线脚本 `wiki_query.py` 不直接访问网络，因此 `discover` 输出中的 `fallback` 字段恒为 `fallback_not_configured`。
 
 ## 两种找法
 

@@ -3,7 +3,8 @@
   "k": 8,
   "min_recall": 0.97,
   "min_mrr": 0.95,
-  "note": "每个问题标注应当命中的卡片；回归测试对随包索引计算 recall@k 和 MRR。问题由卡片作者撰写，数值偏乐观。",
+  "corpus_requirement": "populated-shipped-cards",
+  "note": "每个问题标注应当命中的卡片；回归测试仅在随包 cards/ 已填充完整知识卡时对随包索引计算 recall@k 和 MRR（当前随包空骨架 0 张卡下不适用）。问题由卡片作者撰写，数值偏乐观。",
   "questions": [
     {
       "q": "dav-3510 是不是不支持 64 位除法，tiling 传进来的 int64 偏移怎么安全地除",

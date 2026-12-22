@@ -47,7 +47,7 @@ def test_outline_locates_operator_and_golden_entries():
         assert files["tests/golden.py"]["entries"]
         assert "CMakeLists.txt" in files
         assert "sample_runner.h" in files
-        test_items = {p.name for p in (sample / "tests").iterdir()}
+        test_items = {p.name for p in (sample / "tests").iterdir() if p.name != "__pycache__"}
         assert test_items <= {"golden.py", "validate.py", "fixtures.json"}, (sample.name, test_items)
         for path in sample.rglob("*.py"):
             item = files[path.relative_to(sample).as_posix()]

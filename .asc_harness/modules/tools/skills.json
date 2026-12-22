@@ -11,6 +11,7 @@
         "skills/tool-npu-objdump",
         "skills/tool-data-dump",
         "skills/tool-exception-dump",
+        "skills/tool-ops-tune",
         "skills/tool-perf-analysis",
         "npu_tools"
       ],

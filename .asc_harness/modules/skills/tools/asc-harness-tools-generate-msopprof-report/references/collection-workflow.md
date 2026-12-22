@@ -64,7 +64,7 @@ ArithmeticUtilization,L2Cache,Memory,MemoryL0,MemoryUB,PipeUtilization,ResourceC
 完整采集：
 
 ```bash
-python scripts/run_pipeline.py \
+python3 scripts/run_pipeline.py \
   --mode full \
   --operator-path OP \
   --output OUT \
@@ -74,7 +74,7 @@ python scripts/run_pipeline.py \
 定向采集 Source：
 
 ```bash
-python scripts/run_pipeline.py \
+python3 scripts/run_pipeline.py \
   --operator-path OP \
   --output OUT \
   --mode collect \
@@ -85,7 +85,7 @@ python scripts/run_pipeline.py \
 只重绘已有数据：
 
 ```bash
-python scripts/run_pipeline.py \
+python3 scripts/run_pipeline.py \
   --mode visualize \
   --input COLLECTION \
   --output NEW_REPORT \
