@@ -8,10 +8,10 @@ Ascend C提供b8\~b64（8bit\~64bit）四种不同位宽的数据类型，不同
 
 | 位宽 | 数据类型 |
 | :--: | :------------: |
-| b8 | bool、int4x2_t、int8_t、uint8_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t。 |
-| b16 | int16_t、uint16_t、half、bfloat16_t。 |
-| b32 | int32_t、uint32_t、float、complex32。 |
-| b64 | int64_t、uint64_t、double、complex64。 |
+| b8 | bool、int4x2_t、int8_t、uint8_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat4x2_t、hifloat8_t、fp8_e8m0_t、fp8_e6m2_t、fp8_e5m2_t、fp8_e4m3fn_t |
+| b16 | int16_t、uint16_t、half、bfloat16_t |
+| b32 | int32_t、uint32_t、float、complex32 |
+| b64 | int64_t、uint64_t、double、complex64 |
 
 > [!NOTE]说明
 > int4x2_t数据类型由两个四位整型数打包为一个8比特存储单元。
@@ -30,9 +30,11 @@ Ascend C提供b8\~b64（8bit\~64bit）四种不同位宽的数据类型，不同
 | HiF8      | hifloat8_t |
 | FP8_E4M3  | fp8_e4m3fn_t |
 | FP8_E5M2  | fp8_e5m2_t |
+| FP8_E6M2  | fp8_e6m2_t |
 | FP8_E8M0  | fp8_e8m0_t |
 | FP4_E2M1  | fp4x2_e2m1_t |
 | FP4_E1M2  | fp4x2_e1m2_t |
+| HiF4      | hifloat4x2_t |
 | S16       | int16_t |
 | U16       | uint16_t |
 | FP16      | half |
@@ -56,26 +58,29 @@ Ascend C提供b8\~b64（8bit\~64bit）四种不同位宽的数据类型，不同
 
 各产品支持的数据类型如下：
 
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：bool、int4b_t、int4x2_t、int8_t、uint8_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat4x2_t、hifloat8_t、fp8_e8m0_t、fp8_e6m2_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64
+<!-- end id1 -->
 <!-- npu="950" id2 -->
-- Ascend 950PR&950DT系列产品：bool、int4b_t、int4x2_t、int8_t、uint8_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64。
+- Ascend 950PR&950DT系列产品：bool、int4b_t、int4x2_t、int8_t、uint8_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64
 <!-- end id2 -->
 <!-- npu="A3" id3 -->
-- Atlas A3系列产品：bool、int4b_t、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double。
+- Atlas A3系列产品：bool、int4b_t、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double
 <!-- end id3 -->
 <!-- npu="910b" id4 -->
-- Atlas A2系列产品：bool、int4b_t、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double。
+- Atlas A2系列产品：bool、int4b_t、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double
 <!-- end id4 -->
 <!-- npu="310b" id5 -->
-- Atlas 200I/500 A2推理产品：bool、int4b_t、int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double。
+- Atlas 200I/500 A2推理产品：bool、int4b_t、int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品AI Core：bool、int4b_t、int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double。
+- Atlas推理系列产品AI Core：bool、int4b_t、int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double
 <!-- end id6 -->
 <!-- npu="310p" id7 -->
-- Atlas推理系列产品Vector Core：bool、int4b_t、int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double。
+- Atlas推理系列产品Vector Core：bool、int4b_t、int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double
 <!-- end id7 -->
 <!-- npu="910" id8 -->
-- Atlas训练系列产品：bool、int4b_t、int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double。
+- Atlas训练系列产品：bool、int4b_t、int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double
 <!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/data_structures/builtin_data_types_res.md#id1 -->
 
@@ -159,7 +164,9 @@ $$
 | ---- | -------- | -------- | -------- | -------- |
 | fp4x2_e2m1_t | 1 | 2 | 1 | [$-6$, $6$] |
 | fp4x2_e1m2_t | 1 | 1 | 2 | [$-7 * 2^{-2}$, $7 * 2^{-2}$] |
+| hifloat4x2_t | 1 | 1 | 2 | [$-1.75$, $1.75$] |
 | fp8_e8m0_t | 0 | 8 | 0 | [$2^{-127}$, $2^{127}$] |
+| fp8_e6m2_t | 0 | 6 | 2 | [$2^{-48}$, $(1 + 2^{-1}) \times 2^{15}$] |
 | fp8_e5m2_t | 1 | 5 | 2 | [$2^{13} - 2^{16}$, $2^{16} - 2^{13}$] |
 | fp8_e4m3fn_t | 1 | 4 | 3 | [$2^{6} - 2^{9}$, $2^{9} - 2^{6}$] |
 | half | 1 | 5 | 10 | [$2^{5} - 2^{16}$, $2^{16} - 2^{5}$] |
@@ -168,7 +175,7 @@ $$
 | double | 1 | 11 | 52 | [$2^{971} - 2^{1024}$, $2^{1024} - 2^{971}$] |
 
 > [!NOTE]说明
->fp4x2\_e2m1\_t和fp4x2\_e1m2\_t数据类型会将两个独立的四位浮点数打包为一个8比特存储单元。
+>fp4x2\_e2m1\_t、fp4x2\_e1m2\_t和hifloat4x2\_t数据类型会将两个独立的四位浮点数打包为一个8比特存储单元。
 
 - fp4x2\_e2m1\_t
 
@@ -186,25 +193,41 @@ $$
 
     ![](../../../figures/f8_1-0.png)
 
+- hifloat4x2\_t
+
+    hifloat4x2\_t数据类型由1位符号位（S）、1位指数位（E）、2位尾数位（M）组成，其将两个独立的四位浮点数打包为一个8比特存储单元。
+
+    **图4** hifloat4x2_t数据类型二进制示意图
+
+    ![](../../../figures/f8_1-0.png)
+
 - fp8\_e8m0\_t（fp8\_e8m0\_t二进制由bfloat16类型舍弃符号位、尾数位得到）
 
     下图是一个fp8\_e8m0\_t类型的示例，该类型没有符号位和尾数位，指数位占用8位。
 
-    **图4** fp8_e8m0_t数据类型二进制示意图
+    **图5** fp8_e8m0_t数据类型二进制示意图
 
     ![](../../../figures/f8_1-1.png)
+
+- fp8\_e6m2\_t
+
+    下图是一个fp8\_e6m2\_t类型的示例，无符号位，指数占用6位，尾数占用2位，表示的结果为 \(2\)^\(1-48\) × \(1 + 2^\(-2\)\)=1.25 × 2^\(-47\)。
+
+    **图6** fp8_e6m2_t数据类型二进制示意图
+
+    ![](../../../figures/f8_E6M2.png)
 
 - fp8\_e5m2\_t
 
     下图是一个fp8\_e5m2\_t类型的示例，其符号位占用1位，指数位占用5位，尾数位占用2位，表示的结果为$(-1)^0 \times (1 + 0.5 + 0.25) \times 2^{30-15}=1.75 \times 2^{15}$。
 
-    **图5** fp8_e5m2_t数据类型二进制示意图
+    **图7** fp8_e5m2_t数据类型二进制示意图
 
     ![](../../../figures/f8_1-2.png)
 
     fp8\_e5m2\_t的特殊值bit位表示如下：
 
-    **图6** fp8_e5m2_t特殊值bit位表示
+    **图8** fp8_e5m2_t特殊值bit位表示
 
     ![](../../../figures/fp8_e5m2_special_values.png)
 
@@ -212,13 +235,13 @@ $$
 
     下图是一个fp8\_e4m3fn\_t类型的示例，其符号位占用1位，指数位占用4位，尾数位占用3位，表示的结果为 $(-1)^1 \times 2^{-3} \times 2^{-6}$。
 
-    **图7** fp8_e4m3fn_t数据类型二进制示意图
+    **图9** fp8_e4m3fn_t数据类型二进制示意图
 
     ![](../../../figures/fp8_e4m3fn_binary.png)
 
     fp8\_e4m3fn\_t的特殊值bit位表示如下：
 
-    **图8** fp8_e4m3fn_t特殊值bit位表示
+    **图10** fp8_e4m3fn_t特殊值bit位表示
 
     ![](../../../figures/fp8_e4m3fn_special_values.png)
 
@@ -228,13 +251,13 @@ $$
 
     hifloat8\_t类型根据点域的不同，有不同的编码方式，下面一一列出。符号、指数和尾数分别缩写成‘S’，‘E’和‘M’。
 
-    **图9** S、E、M在不同点域D值下的bit位分布<a name="fig261021710100"></a>
+    **图11** S、E、M在不同点域D值下的bit位分布<a name="fig261021710100"></a>
 
     ![](../../../figures/sem_bit_distribution.png "S-E-M在不同点域D值下的bit位分布")
 
     下图示例中，其符号位占用1位，指数位占用2位，尾数位占用3位，D字段为2比特b01，$S_v=1$，$E_v=3$，$M_v = 2^{-1} + 2^{-2}$，根据实际取值计算公式$S_v \times 2^{E_v} \times (1 + M_v)$计算得到的结果为14。下标v表示各部分的具体数值。
 
-    **图10** hifloat8_t数据类型二进制示意图，值为14
+    **图12** hifloat8_t数据类型二进制示意图，值为14
 
     ![](../../../figures/hifloat8_binary.png)
 
@@ -255,7 +278,7 @@ $$
 
     hifloat8\_t特殊值bit位表示如下：
 
-    **图11**  hifloat8_t特殊值bit位表示
+    **图13**  hifloat8_t特殊值bit位表示
 
     ![](../../../figures/hifloat8_special_values.png)
 
@@ -318,7 +341,7 @@ $$
 
     half数据类型由1位符号位（S）、5位指数位（E）、10位尾数位（M）组成。下图是一个half类型规格数的示例，其表示的结果为 $(-1)^0 \times 2^{(15 - 15)} \times (1+ 0.75) = 1.75$。下标v表示各部分的具体数值。
 
-    **图12** half数据类型二进制示意图，值为1.75
+    **图14** half数据类型二进制示意图，值为1.75
 
     ![half数据类型二进制示意图-值为1-75](../../../figures/half-binary-1-75.png)
 
@@ -338,9 +361,9 @@ $$
 
 - bfloat16\_t
 
-    bfloat16数据类型由1位符号位（S）、8位指数位（E）、7位尾数位（M）组成。下图是一个bfloat16\_t数据类型规格数的示例，其表示的结果为 $(-1)^0 \times 2^{(127 - 127)} \times (1+ 0.75) = 1.75$。
+    bfloat16\_t数据类型由1位符号位（S）、8位指数位（E）、7位尾数位（M）组成。下图是一个bfloat16\_t数据类型规格数的示例，其表示的结果为 $(-1)^0 \times 2^{(127 - 127)} \times (1+ 0.75) = 1.75$。
 
-    **图13** bfloat16\_t数据类型二进制示意图，值为1.75<a name="zh-cn_topic_0000002563730205_fig760011915344"></a>
+    **图15** bfloat16\_t数据类型二进制示意图，值为1.75<a name="zh-cn_topic_0000002563730205_fig760011915344"></a>
 
     ![bfloat16_t数据类型二进制示意图-值为1.75](../../../figures/bfloat16_t-binary-1-75.png)
     
@@ -362,7 +385,7 @@ $$
 
     float数据类型由1位符号位（S）、8位指数位（E）、23位尾数位（M）组成。下图是一个float类型规格数的示例，其表示的结果为$(-1)^0 \times 2^{(127 - 127)} \times (1+ 0.75) = 1.75$。
 
-    **图14** float数据类型二进制示意图，值为1.75<a name="zh-cn_topic_0000002563730205_fig54861751133412"></a>
+    **图16** float数据类型二进制示意图，值为1.75<a name="zh-cn_topic_0000002563730205_fig54861751133412"></a>
     
     ![float数据类型二进制示意图-值为1-75](../../../figures/float-binary-1-75.png)
 
@@ -380,8 +403,7 @@ $$
     | 0 | 8'h01 | 23'h000000 | 最小正规格数 |
     | 0 | 8'hFE | 23'h7FFFFF | 最大正规格数 |
 
-<!-- npu="950" id1 -->
-
+<!-- npu="950,960" id9 -->
 ## 复数<a name="section8666633175111"></a>
 
 Ascend C提供了复数数据类型：complex32和complex64。
@@ -410,5 +432,13 @@ complex64 value2 = 4;
 // value2将代表实部为4，虚部为0的复数，即4+0j
 ```
 
-当前仅Ascend 950PR&950DT系列产品支持。
-<!-- end id1 -->
+当前仅以下产品支持：
+
+<!-- npu="960" id10 -->
+- Ascend 960DT系列产品
+<!-- end id10 -->
+
+<!-- npu="950" id11 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id11 -->
+<!-- end id9 -->
