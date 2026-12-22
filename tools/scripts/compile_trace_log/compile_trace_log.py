@@ -9,54 +9,33 @@
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
-import re
 import argparse
 import json
-from pathlib import Path
-import inspect
-import sys
+import logging
 import os
+import re
+import sys
+
+
+logger = logging.getLogger(__name__)
 
 
 def extract_info_lines(filename):
     matching_lines = []
 
-    try:
-        with open(filename, "r", encoding="utf-8") as file:
-            for line in file:
-                stripped_line = line.strip()
-                if "[INFO] ASC(" in stripped_line:
-                    matching_lines.append(stripped_line)
-    except FileNotFoundError:
-        frame = inspect.currentframe()
-        print(f"ERROR: {frame.f_code.co_filename}:line {frame.f_lineno}: File '{filename}' not found.", file=sys.stderr)
-        raise
-    except PermissionError:
-        frame = inspect.currentframe()
-        print(
-            f"ERROR: {frame.f_code.co_filename}:line {frame.f_lineno}: Permission denied when reading '{filename}'.",
-            file=sys.stderr,
-        )
-        raise
-    except UnicodeDecodeError as e:
-        frame = inspect.currentframe()
-        print(
-            f"ERROR: {frame.f_code.co_filename}:line {frame.f_lineno}: "
-            f"Failed to decode '{filename}' with UTF-8 encoding: {e}",
-            file=sys.stderr,
-        )
-        raise
+    with open(filename, "r", encoding="utf-8") as file:
+        for line in file:
+            stripped_line = line.strip()
+            if "[INFO] ASC(" in stripped_line:
+                matching_lines.append(stripped_line)
 
-    if matching_lines:
-        print(f"INFO: Found {len(matching_lines)} matching log rows：")
-    else:
-        frame = inspect.currentframe()
+    if not matching_lines:
         raise RuntimeError(
-            f"INFO: {frame.f_code.co_filename}:line {frame.f_lineno}: No log starting with [INFO] "
-            "ASC was found.Please check if the log file is empty or if the ASCEND_GLOBAL_EVENT_ENABLE"
-            " environment variable for controlling the compilation time stamp is not set to 1. "
+            f"No [INFO] ASC log entries found in '{filename}'. "
+            "Check that the file is not empty and ASCEND_GLOBAL_EVENT_ENABLE is set to 1."
         )
 
+    logger.info("INFO: Found %d matching log rows.", len(matching_lines))
     return matching_lines
 
 
@@ -65,43 +44,9 @@ def save_info_lines(trace_events, output_file):
     data = {"traceEvents": trace_events}
 
     # 写入 JSON 文件
-    try:
-        with open(output_file, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2, ensure_ascii=False)
-            f.write("\n")
-    except PermissionError:
-        frame = inspect.currentframe()
-        print(
-            f"ERROR: {frame.f_code.co_filename}:line {frame.f_lineno}: "
-            f"Permission denied when writing to file '{output_file}'.",
-            file=sys.stderr,
-        )
-        raise
-    except FileNotFoundError:
-        frame = inspect.currentframe()
-        print(
-            f"ERROR: {frame.f_code.co_filename}:line {frame.f_lineno}: "
-            f"The specified path does not exist (may be a directory path): '{output_file}'.",
-            file=sys.stderr,
-        )
-        raise
-    except IsADirectoryError:
-        frame = inspect.currentframe()
-        print(
-            f"ERROR: {frame.f_code.co_filename}:line {frame.f_lineno}: "
-            f"The output path is a directory, not a file: '{output_file}'.",
-            file=sys.stderr,
-        )
-        raise
-    except Exception as e:
-        frame = inspect.currentframe()
-        print(
-            f"ERROR: {frame.f_code.co_filename}:line {frame.f_lineno}: "
-            f"Unknown error: failed to save data to file '{output_file}', details: {e}",
-            file=sys.stderr,
-        )
-        raise
-    return
+    with open(output_file, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
 
 
 def build_traceEvents(len_pid, optype, trace_events, timestamp, pid, tid, tilingtype, compile_stage):
@@ -224,11 +169,8 @@ def extract_lines_with_condition(txtlist, result):
                     out_f.write(content + "\n")
                 out_f.write("=======================================================================\n")
     if os.path.exists("check_info.txt") and os.path.getsize("check_info.txt") > 0:
-        print(
-            "[WARNING]: Some operator log reads failed. "
-            "Failed operator details are in 'check_info.txt'. "
-            "Please check if the operators are compiled correctly "
-            "by referring to the operator names and original log files."
+        logger.warning(
+            "Skipped operator log groups with an unexpected number of entries. See 'check_info.txt' for details."
         )
 
     return txtlist
@@ -310,10 +252,20 @@ if __name__ == "__main__":
     # 解析参数
     args = parser.parse_args()
 
+    status = logging.StreamHandler(sys.stdout)
+    status.addFilter(lambda record: record.levelno == logging.INFO)
+    diagnostics = logging.StreamHandler(sys.stderr)
+    diagnostics.setLevel(logging.WARNING)
+    diagnostics.setFormatter(logging.Formatter("%(levelname)s: %(message)s"))
+    logger.setLevel(logging.INFO)
+    logger.addHandler(status)
+    logger.addHandler(diagnostics)
+    logger.propagate = False
+
     # 调用主函数
     try:
         compile_trace(args.input, args.output)
-        print(f"[SUCCESS]: JSON file generated: {args.output}")
+        logger.info("[SUCCESS]: JSON file generated: %s", args.output)
     except Exception as e:
-        print(f"{e}")
-        exit(1)
+        logger.error("Failed to convert input '%s' to output '%s': %s", args.input, args.output, e)
+        sys.exit(1)

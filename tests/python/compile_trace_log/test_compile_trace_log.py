@@ -10,9 +10,12 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
 import os
+import subprocess
 import sys
+import tempfile
 import unittest
 import filecmp
+from pathlib import Path
 
 
 THIS_FILE_NAME = __file__
@@ -24,6 +27,49 @@ from compile_trace_log import compile_trace
 
 
 class TestCompileTrace(unittest.TestCase):
+    def run_cli(self, directory, source, output="trace.json"):
+        script = os.path.join(MSOBJDUMP_PATH, "compile_trace_log.py")
+        return subprocess.run(
+            [sys.executable, script, "-i", source, "-o", output],
+            cwd=directory,
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+
+    def test_cli_errors_reported_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            valid = Path(FILE_PATH) / "valid.txt"
+            (Path(directory) / "empty.txt").touch()
+            (Path(directory) / "invalid.txt").write_bytes(b"\xff")
+            for source, output in [
+                ("missing.txt", "out"),
+                ("empty.txt", "out"),
+                ("invalid.txt", "out"),
+                (valid, "missing/out"),
+                (valid, "."),
+            ]:
+                with self.subTest(source=source, output=output):
+                    result = self.run_cli(directory, source, output)
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(len(result.stderr.splitlines()), 1)
+                    self.assertTrue(result.stderr.startswith("ERROR: "))
+                    self.assertIn(str(source), result.stderr)
+                    self.assertIn(output, result.stderr)
+                    self.assertEqual(result.stdout, "INFO: Found 84 matching log rows.\n" if source == valid else "")
+
+    def test_cli_warning_and_success(self):
+        with tempfile.TemporaryDirectory() as directory:
+            line = "[INFO] ASC(1, compile op start ,\n"
+            (Path(directory) / "partial.txt").write_text(line * 2, encoding="utf-8")
+            result = self.run_cli(directory, "partial.txt")
+            self.assertEqual(result.returncode, 0)
+            self.assertIn("[SUCCESS]: JSON file generated: trace.json", result.stdout)
+            self.assertNotIn("WARNING", result.stdout)
+            self.assertTrue(result.stderr.startswith("WARNING: "))
+            self.assertIn("check_info.txt", result.stderr)
+            self.assertTrue((Path(directory) / "check_info.txt").is_file())
+
     def setUp(self):
         # 每个测试用例执行之前做操作
         print("---------------------set up case----------------------------------")

@@ -530,6 +530,9 @@ aclError KernelCompilationPlanBuilder::BindCompilationCommands(
         }
         if (command.commandKind == CompilationCommandKind::Compile && preprocessedSources != nullptr) {
             if (preprocessedSourceIndex >= preprocessedSources->size()) {
+                ASCENDLOGE(
+                    "Insufficient preprocessed sources: available_count=%zu required_count_so_far=%zu",
+                    preprocessedSources->size(), preprocessedSourceIndex + 1U);
                 return ACLRTC_ERROR_COMPILATION;
             }
             if (!ReplaceCompilationSourceWithPreprocessed(command, (*preprocessedSources)[preprocessedSourceIndex])) {

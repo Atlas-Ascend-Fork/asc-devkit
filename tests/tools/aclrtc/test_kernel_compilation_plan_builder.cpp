@@ -611,6 +611,16 @@ TEST_F(KernelCompilationPreparationTest, CompilesPreprocessedInputsWithoutApplyi
     }
 }
 
+TEST_F(KernelCompilationPreparationTest, RejectsInsufficientPreprocessedSources)
+{
+    ASSERT_EQ(Prepare(CreateManifest()), ACLRTC_SUCCESS);
+    ASSERT_EQ(CaptureKernelConstants(request, prepared.constants, constants), ACLRTC_SUCCESS);
+    KernelCompilationPlanBuilder builder(request, workspace.ResourcePath(), workspace.SourceDirectoryPath());
+    const std::vector<PreprocessedCompilationSource> emptySources;
+    KernelCompilationPlan plan;
+    EXPECT_EQ(builder.BuildCompilationPlan(prepared, constants, plan, &emptySources), ACLRTC_ERROR_COMPILATION);
+}
+
 TEST_F(KernelCompilationPreparationTest, KeysOnlyEffectiveOptionsFromTheSelectedCommands)
 {
     for (const char* package : {"bisheng-compiler", "asc-devkit"}) {
