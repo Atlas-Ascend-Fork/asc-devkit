@@ -29,7 +29,7 @@
 
 头文件路径为：`"basic_api/kernel_common.h"`。
 
-从框架释放一个MutexID，与[AllocMutexID](AllocMutexID_ISASI.md)配合使用。
+释放通过[AllocMutexID](AllocMutexID_ISASI.md)从框架获取的MutexID。采用静态Tensor编程范式时，MutexID必须由开发者自行规划和管理，不可以调用本接口；相关约束请参见[Mutex说明](Mutex_ISASI.md)。
 
 ## 函数原型<a name="section620mcpsimp"></a>
 

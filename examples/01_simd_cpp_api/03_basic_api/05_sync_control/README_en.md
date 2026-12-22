@@ -11,7 +11,7 @@ This sample collection introduces multiple API samples related to synchronizatio
 | Directory Name | Description | Supported Products |
 |----------|----------| --- |
 | [data_sync_barrier](./data_sync_barrier) |  Implements scalar pipeline GM access write ordering synchronization using DataSyncBarrier | Ascend 950PR&950DT products<br>Atlas A3 products<br>Atlas A2 products |
-| [mutex](./mutex) |  Demonstrates the usage of Mutex::Lock, Mutex::Unlock, AllocMutexID, and ReleaseMutexID intra-core pipeline synchronization interfaces | Ascend 950PR&950DT products |
+| [mutex](./mutex) |  Demonstrates manually managed MutexIDs with Mutex::Lock and Mutex::Unlock for intra-core pipeline synchronization in the static Tensor programming paradigm | Ascend 950PR&950DT products |
 
 ### Inter-core Synchronization
 

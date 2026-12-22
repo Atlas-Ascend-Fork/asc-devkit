@@ -11,7 +11,7 @@
 | 目录名称 | 功能描述 | 支持的产品 |
 |----------|----------| --- |
 | [data_sync_barrier](./data_sync_barrier) |  基于DataSyncBarrier实现标量流水GM访问写序同步 | Ascend 950PR&950DT系列产品<br>Atlas A3系列产品<br>Atlas A2系列产品 |
-| [mutex](./mutex) |  本样例演示Mutex::Lock、Mutex::Unlock、AllocMutexID和ReleaseMutexID核内流水线同步接口的使用方法 | Ascend 950PR&950DT系列产品 |
+| [mutex](./mutex) |  本样例演示静态Tensor编程范式下手动管理MutexID，并使用Mutex::Lock和Mutex::Unlock实现核内流水线同步 | Ascend 950PR&950DT系列产品 |
 
 ### 核间同步
 
