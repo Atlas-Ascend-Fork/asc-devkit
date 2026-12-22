@@ -17,6 +17,7 @@
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 #include "alg_param.h"
 
@@ -91,6 +92,14 @@ HcclResult RunWithAsccommBinaryCache(
     const OpParam& param, const AlgResourceCtxSerializable& resCtx, const std::function<HcclResult()>& execute);
 HcclResult ClearAsccommBinaryCapture(void* comm);
 
+// 记录通信域的线程句柄（主线程、从线程与展开流线程），供快恢或销毁时退役 asc-comm RTSQ takeover 上下文。
+void Mc2TrackCommThreads(void* comm, const AlgResourceCtxSerializable& resCtx);
+HcclResult Mc2RetireRtsqTakeover(void* comm);
+#ifdef UT_TEST
+// 注入 takeover 退役函数桩，供清理 kernel 的重试用例使用。
+extern "C" void Mc2SetTakeoverRetireForTest(int32_t (*retire)(ThreadHandle*, uint32_t));
+#endif
+
 extern "C" __attribute__((visibility("default"))) uint32_t Mc2AicpuTaskCacheClearKernel(void** comm);
 
 class Mc2AicpuTaskCacheManager {
@@ -105,6 +114,10 @@ public:
     Mc2TaskCacheReserveResult TryReserve(void* comm, const std::string& tag);
     void Unregister(void* comm, const std::string& tag);
     HcclResult Evict(void* comm);
+    void TrackThreads(void* comm, const std::vector<ThreadHandle>& threads, ThreadHandle extraThread = 0U);
+    std::vector<ThreadHandle> GetThreads(void* comm);
+    // 移除通信域的线程句柄登记；与 Evict 分开，退役成功后才调用，失败时保留句柄供重试。
+    void ForgetThreads(void* comm);
 
 private:
     Mc2AicpuTaskCacheManager(const Mc2AicpuTaskCacheManager&) = delete;
@@ -112,6 +125,7 @@ private:
 
     std::mutex mutex_;
     std::unordered_map<void*, std::unordered_set<std::string>> commTags_;
+    std::unordered_map<void*, std::vector<ThreadHandle>> commThreads_;
     size_t trackedTagCount_ = 0U;
     size_t trackedTagBytes_ = 0U;
     const size_t maxTagCount_;

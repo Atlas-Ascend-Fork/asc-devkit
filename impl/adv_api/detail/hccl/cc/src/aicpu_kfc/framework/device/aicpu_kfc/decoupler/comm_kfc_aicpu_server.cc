@@ -407,6 +407,7 @@ HcclResult CommKfcAicpuServer::AddOpContext(const HcclApi::OpResCtx* ctx)
                 const void* baseOpParamBytes = static_cast<const void*>(execCtx.baseOpParam.data());
                 const auto* param = static_cast<const mc2_ops_hccl::OpParam*>(baseOpParamBytes);
                 execCtx.replayDomain = mc2_ops_hccl::BindMc2BinaryCacheDomain(param->hcclComm, execCtx.resCtxHolder);
+                mc2_ops_hccl::Mc2TrackCommThreads(param->hcclComm, *execCtx.resCtxHolder);
             }
             HCCL_INFO(
                 "[MC2_SQ_DIAG][ServerRes] group %u commName[%s] opParamKey[%#llx] threadNum[%zu] mainThread[%llu] "

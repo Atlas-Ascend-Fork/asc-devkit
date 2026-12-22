@@ -12,6 +12,7 @@
 #include <cstring>
 #include <limits>
 #include <string>
+#include <vector>
 
 #include "gtest/gtest.h"
 
@@ -59,6 +60,22 @@ int32_t TaskCacheClearStub(const char*)
     auto& state = GetMc2TaskCacheTestStubState();
     ++state.clearCalls;
     return state.clearRet;
+}
+
+// takeover 退役函数桩：记录每次传入的句柄，可注入若干次失败。
+int32_t g_takeoverRetireCalls = 0;
+int32_t g_takeoverRetireFailures = 0;
+std::vector<ThreadHandle> g_takeoverRetireHandles;
+
+int32_t TakeoverRetireStub(ThreadHandle* threads, uint32_t threadNum)
+{
+    ++g_takeoverRetireCalls;
+    g_takeoverRetireHandles.assign(threads, threads + threadNum);
+    if (g_takeoverRetireFailures > 0) {
+        --g_takeoverRetireFailures;
+        return 1; // 非 HCCL_SUCCESS，模拟 asc-comm 退役失败
+    }
+    return 0;
 }
 
 struct TaskCacheInputs {
@@ -293,6 +310,26 @@ TEST_F(Mc2AicpuTaskCacheTest, EvictRetainsTagsUntilClearSucceeds)
     GetMc2TaskCacheTestStubState().clearRet = HCCL_SUCCESS;
     EXPECT_EQ(manager.Evict(comm), HCCL_SUCCESS);
     EXPECT_EQ(manager.TryReserve(comm, "tag0"), Mc2TaskCacheReserveResult::RESERVED);
+}
+
+// 清理 kernel 在 takeover 退役失败时保留线程登记，重试使用同一批句柄，成功后才移除登记。
+TEST_F(Mc2AicpuTaskCacheTest, ClearKernelKeepsThreadsUntilTakeoverRetireSucceeds)
+{
+    Mc2SetTakeoverRetireForTest(&TakeoverRetireStub);
+    void* comm = reinterpret_cast<void*>(0x5000U);
+    const std::vector<ThreadHandle> threads = {static_cast<ThreadHandle>(0x11U), static_cast<ThreadHandle>(0x22U)};
+    Mc2AicpuTaskCacheManager::Instance().TrackThreads(comm, threads);
+
+    g_takeoverRetireFailures = 1;
+    g_takeoverRetireCalls = 0;
+    EXPECT_NE(Mc2AicpuTaskCacheClearKernel(&comm), static_cast<uint32_t>(HCCL_SUCCESS));
+    EXPECT_EQ(Mc2AicpuTaskCacheManager::Instance().GetThreads(comm), threads);
+
+    EXPECT_EQ(Mc2AicpuTaskCacheClearKernel(&comm), static_cast<uint32_t>(HCCL_SUCCESS));
+    EXPECT_EQ(g_takeoverRetireCalls, 2);
+    EXPECT_EQ(g_takeoverRetireHandles, threads);
+    EXPECT_TRUE(Mc2AicpuTaskCacheManager::Instance().GetThreads(comm).empty());
+    Mc2SetTakeoverRetireForTest(nullptr);
 }
 
 TEST_F(Mc2AicpuTaskCacheTest, CacheMissCapturesAndCacheHitSkipsExecutor)

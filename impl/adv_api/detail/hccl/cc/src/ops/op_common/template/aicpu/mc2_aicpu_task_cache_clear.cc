@@ -87,6 +87,15 @@ HcclResult Mc2TaskCacheCommStateCallback(const HcclComm comm, int32_t state, voi
     }
     HCCL_INFO("[MC2_TASK_CACHE][CommState] comm[%p], state[%d].", comm, state);
     if (state == COMM_STATE_RESUME_POST) {
+        // Resume 已原位复位 RTSQ：清理 kernel 退役 asc-comm 的 takeover 上下文并失效缓存，失败传导给
+        // HcclCommResume。
+        const HcclResult evictRet = LaunchCacheEvictKernel(comm);
+        CHK_PRT_RET(
+            evictRet != HCCL_SUCCESS,
+            HCCL_ERROR(
+                "[MC2_TASK_CACHE][CommState] takeover retire or eviction failed, kernel[%s], comm[%p], ret[%d].",
+                CACHE_EVICT_KERNEL, comm, evictRet),
+            evictRet);
         // 恢复后由 owner 清理 workspace 协议区，失败传导给 HcclCommResume。
         const HcclResult clearRet = ClearMc2Workspaces(comm);
         CHK_PRT_RET(
@@ -95,12 +104,13 @@ HcclResult Mc2TaskCacheCommStateCallback(const HcclComm comm, int32_t state, voi
                 "[MC2_TASK_CACHE][CommState] workspace cleanup failed, comm[%p], state[%d], ret[%d].", comm, state,
                 clearRet),
             clearRet);
-    } else {
-        // 销毁时反登记 workspace 记录（best-effort）。
-        UnregisterMc2Workspaces(comm);
+        return HCCL_SUCCESS;
     }
 
-    // 清理 kernel 同进程失效 task cache 与 open resource cache（best-effort，不传导）。
+    // 销毁时反登记 workspace 记录（best-effort）。
+    UnregisterMc2Workspaces(comm);
+
+    // 清理 kernel 同进程失效 task cache 与 open resource cache，并退役 takeover 上下文（best-effort，不传导）。
     const HcclResult ret = LaunchCacheEvictKernel(comm);
     if (ret != HCCL_SUCCESS) {
         HCCL_WARNING(

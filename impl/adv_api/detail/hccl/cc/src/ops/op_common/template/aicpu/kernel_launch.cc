@@ -15,6 +15,7 @@
 #include "coll_alg_v2_exec_registry.h"
 #include "hcomm_primitives.h"
 #include "asccomm_primitives.h"
+#include "task_cache/mc2_aicpu_task_cache.h"
 #include "kernel_launch.h"
 #include "hcomm_device_profiling_dl.h"
 #include <unordered_map>
@@ -274,6 +275,7 @@ extern "C" __attribute__((visibility("default"))) unsigned int HcclLaunchAicpuKe
             g_cacheManager.Put(param->algTag, resCtx, param->commName);
             HCCL_INFO("[%s] Cache MISS and stored for algTag[%s]", __func__, param->algTag);
         }
+        mc2_ops_hccl::Mc2TrackCommThreads(param->hcclComm, resCtx);
 
         // 还原变长指针
         HcclResult ret = HCCL_SUCCESS;

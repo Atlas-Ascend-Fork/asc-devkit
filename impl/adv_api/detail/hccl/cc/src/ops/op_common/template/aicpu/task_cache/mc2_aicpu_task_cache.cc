@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <dlfcn.h>
 #include "securec.h"
 #include <iomanip>
 #include <limits>
@@ -874,6 +875,87 @@ HcclResult Mc2AicpuTaskCacheManager::Evict(void* comm)
     return result;
 }
 
+void Mc2AicpuTaskCacheManager::TrackThreads(
+    void* comm, const std::vector<ThreadHandle>& threads, ThreadHandle extraThread)
+{
+    if (comm == nullptr || (threads.empty() && extraThread == 0U)) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(mutex_);
+    std::vector<ThreadHandle>& tracked = commThreads_[comm];
+    for (const ThreadHandle thread : threads) {
+        if (thread != 0U && std::find(tracked.begin(), tracked.end(), thread) == tracked.end()) {
+            tracked.push_back(thread);
+        }
+    }
+    if (extraThread != 0U && std::find(tracked.begin(), tracked.end(), extraThread) == tracked.end()) {
+        tracked.push_back(extraThread);
+    }
+}
+
+std::vector<ThreadHandle> Mc2AicpuTaskCacheManager::GetThreads(void* comm)
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    const auto iter = commThreads_.find(comm);
+    return (iter == commThreads_.end()) ? std::vector<ThreadHandle>{} : iter->second;
+}
+
+void Mc2AicpuTaskCacheManager::ForgetThreads(void* comm)
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    commThreads_.erase(comm);
+}
+
+void Mc2TrackCommThreads(void* comm, const AlgResourceCtxSerializable& resCtx)
+{
+    Mc2AicpuTaskCacheManager::Instance().TrackThreads(comm, resCtx.threads, resCtx.unfoldThread);
+}
+
+namespace {
+using TakeoverRetireFunc = int32_t (*)(ThreadHandle*, uint32_t);
+#ifdef UT_TEST
+TakeoverRetireFunc g_takeoverRetireForTest = nullptr;
+#endif
+
+TakeoverRetireFunc TakeoverRetireBackend()
+{
+#ifdef UT_TEST
+    if (g_takeoverRetireForTest != nullptr) {
+        return g_takeoverRetireForTest;
+    }
+#endif
+    return reinterpret_cast<TakeoverRetireFunc>(dlsym(RTLD_DEFAULT, "asccomm_rtsq_takeover_retire"));
+}
+} // namespace
+
+#ifdef UT_TEST
+extern "C" void Mc2SetTakeoverRetireForTest(int32_t (*retire)(ThreadHandle*, uint32_t))
+{
+    g_takeoverRetireForTest = retire;
+}
+#endif
+
+HcclResult Mc2RetireRtsqTakeover(void* comm)
+{
+    std::vector<ThreadHandle> threads = Mc2AicpuTaskCacheManager::Instance().GetThreads(comm);
+    if (threads.empty()) {
+        return HCCL_SUCCESS;
+    }
+    // 按 dlsym 取符号：asc-comm 版本不匹配时只跳过退役，不能让 server 库因未解析符号加载失败。
+    const TakeoverRetireFunc retire = TakeoverRetireBackend();
+    if (retire == nullptr) {
+        HCCL_WARNING(
+            "[MC2_TASK_CACHE][TakeoverRetire] asccomm_rtsq_takeover_retire is unavailable, skip, comm[%p].", comm);
+        return HCCL_SUCCESS;
+    }
+    const int32_t ret = retire(threads.data(), static_cast<uint32_t>(threads.size()));
+    if (ret != static_cast<int32_t>(HCCL_SUCCESS)) {
+        HCCL_ERROR("[MC2_TASK_CACHE][TakeoverRetire] comm[%p], threadNum[%zu], ret[%d].", comm, threads.size(), ret);
+        return HCCL_E_INTERNAL;
+    }
+    return HCCL_SUCCESS;
+}
+
 } // namespace mc2_ops_hccl
 
 extern "C" __attribute__((visibility("default"))) uint32_t Mc2AicpuTaskCacheClearKernel(void** comm)
@@ -883,5 +965,13 @@ extern "C" __attribute__((visibility("default"))) uint32_t Mc2AicpuTaskCacheClea
         return static_cast<uint32_t>(HCCL_E_PARA);
     }
     mc2_open::InvalidateOpenResCtxByComm(*comm);
-    return static_cast<uint32_t>(mc2_ops_hccl::Mc2AicpuTaskCacheManager::Instance().Evict(*comm));
+    // 快恢 Resume 已原位复位 RTSQ，或通信域销毁后线程实体地址被复用：退役 takeover 上下文，避免旧账本被继续使用。
+    const HcclResult retireRet = mc2_ops_hccl::Mc2RetireRtsqTakeover(*comm);
+    const HcclResult evictRet = mc2_ops_hccl::Mc2AicpuTaskCacheManager::Instance().Evict(*comm);
+    if (retireRet == HCCL_SUCCESS) {
+        // 退役成功后才移除线程登记：失败时保留句柄，下次清理用同一批句柄重试。
+        mc2_ops_hccl::Mc2AicpuTaskCacheManager::Instance().ForgetThreads(*comm);
+    }
+    // 退役失败向上返回：快恢时由 host 传导给 HcclCommResume，销毁时 host 按尽力而为处理。
+    return static_cast<uint32_t>(retireRet != HCCL_SUCCESS ? retireRet : evictRet);
 }
