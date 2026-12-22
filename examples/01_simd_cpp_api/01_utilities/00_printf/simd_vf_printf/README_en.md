@@ -34,12 +34,12 @@ This example introduces the usage of the printf API on the simd_vf side. The ker
 
   | Format Specifier | Description | Example |
   |------------------|-------------|---------|
-  | `%d` | Integer print | `printf(fmt, 10);` |
-  | `%u` | Unsigned integer print | `printf(fmt, 20U);` |
-  | `%x` | Hexadecimal print | `printf(fmt, 255);` |
-  | `%f` | Floating-point print (float) | `printf(fmt, 3.14f);` |
-  | `%s` | String print | `printf(fmt, "test");` |
-  | `%p` | Pointer print | `printf(fmt, ptr);` |
+  | `%d` | Integer print | `printf("%d\n", 10);` |
+  | `%u` | Unsigned integer print | `printf("%u\n", 20U);` |
+  | `%x` | Hexadecimal print | `printf("%x\n", 255);` |
+  | `%f` | Floating-point print (float) | `printf("%f\n", 3.14f);` |
+  | `%s` | String print | `printf("%s\n", "test");` |
+  | `%p` | Pointer print | `printf("%p\n", ptr);` |
 
 - Invocation implementation
 
