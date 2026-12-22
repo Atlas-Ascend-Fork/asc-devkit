@@ -31,8 +31,7 @@ __aicore__ inline void ProfStartImpl()
 #if __NPU_ARCH__ == 2201 || __NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201 || __NPU_ARCH__ == 9202
     asc_prof_start();
 #else
-    ASCENDC_DEBUG_ASSERT(
-        false, KERNEL_LOG_INTERNAL(KERNEL_ERROR, "MetricsProfStart is not supported on current device\n"));
+    ASCENDC_DEBUG_ASSERT(false, KERNEL_LOG_INTERNAL(KERNEL_ERROR, "MetricsProfStart is not supported on this device"));
 #endif
 #endif
 }
@@ -43,8 +42,7 @@ __aicore__ inline void ProfStopImpl()
 #if __NPU_ARCH__ == 2201 || __NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201 || __NPU_ARCH__ == 9202
     asc_prof_stop();
 #else
-    ASCENDC_DEBUG_ASSERT(
-        false, KERNEL_LOG_INTERNAL(KERNEL_ERROR, "MetricsProfStart is not supported on current device\n"));
+    ASCENDC_DEBUG_ASSERT(false, KERNEL_LOG_INTERNAL(KERNEL_ERROR, "MetricsProfStop is not supported on this device"));
 #endif
 #endif
 }

@@ -1810,7 +1810,7 @@ __aicore__ inline LocalMemAllocator<hard>::LocalMemAllocator()
     ASCENDC_DEBUG_ASSERT(
         ConstDefiner::Instance().CheckAllocatorUsed(hard) != true,
         KERNEL_LOG_INTERNAL(
-            KERNEL_ERROR, "only one LocalMemAllocator can exist at the same hardware position at any given time."));
+            KERNEL_ERROR, "A LocalMemAllocator already exists at hardware position %d.", static_cast<int32_t>(hard)));
 #endif
     if constexpr (hard == Hardware::UB) {
         head_ = GetDynamicMemStartPos<hard>();

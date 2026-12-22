@@ -126,8 +126,8 @@ __aicore__ inline TQueBind<src, dst, depth, mask>::TQueBind()
             bufferInitLen.at(Hardware::UB));
         ASCENDC_ASSERT((config.bufferLen * config.bufferNumber <= bufferInitLen.at(bufferType)), {
             KERNEL_LOG(
-                KERNEL_ERROR, "buffer size is %d, exceeds the limit %d", config.bufferLen * config.bufferNumber,
-                bufferInitLen.at(bufferType));
+                KERNEL_ERROR, "Buffer size %u bytes exceeds the limit of %u bytes.",
+                config.bufferLen * config.bufferNumber, bufferInitLen.at(bufferType));
         });
         auto pos_ = GetPosition(src, dst);
         AscendCBufInit(
@@ -1252,7 +1252,7 @@ __aicore__ inline uint32_t TBuf<pos>::GetBufLen() const
 template <TPosition pos>
 __aicore__ inline void TBuf<pos>::InitStartBufHandle(TBufHandle startBufhandle, uint8_t num, uint32_t len)
 {
-    ASCENDC_ASSERT((!isTQue), { KERNEL_LOG(KERNEL_ERROR, "InitStartBufHandle only support TBuf class"); });
+    ASCENDC_ASSERT((!isTQue), { KERNEL_LOG(KERNEL_ERROR, "InitStartBufHandle supports only TBuf."); });
     ASCENDC_ASSERT((startBufhandle != nullptr), { KERNEL_LOG(KERNEL_ERROR, "bufhandle cannot be nullptr"); });
     auto ptr = reinterpret_cast<TBufType*>(startBufhandle);
     this->bufStart = ptr;
@@ -1369,7 +1369,9 @@ __aicore__ inline bool TBufPoolExtImpl<pos, bufIDSize>::InitBuffer(T& que, uint8
     AscendCBufInit(static_cast<uint8_t>(bufPos), 0, num, reinterpret_cast<uint64_t>(curPoolAddr + absAddr), len);
     que.SetTBufPoolHandle(reinterpret_cast<uint64_t>(&tBufPoolImpl));
     ASCENDC_ASSERT((curPoolAddr + num * len <= bufferInitLen.at(pool)), {
-        KERNEL_LOG(KERNEL_ERROR, "curPoolAddr is %d, limit is %d", curPoolAddr, bufferInitLen.at(pool));
+        KERNEL_LOG(
+            KERNEL_ERROR, "Pool offset %u bytes plus request %u bytes exceeds the limit of %u bytes.", curPoolAddr,
+            num * len, bufferInitLen.at(pool));
     });
 #endif
     for (int32_t i = 0; i < num; i++, ptr++) {

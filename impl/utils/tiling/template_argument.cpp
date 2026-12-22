@@ -252,14 +252,20 @@ uint64_t EncodeTilingKey(
 {
     // STEP 1: Copy static variable, and convert ASCENDC_TPL_UINT to readable vector value
     if (declareParams.empty() || selectParamsVec.empty()) {
-        printf("[ERROR] ASCENDC_TPL params is empty!\n");
+        printf(
+            "[ERROR] ASCENDC_TPL_ARGS_DECL has %zu parameters and ASCENDC_TPL_ARGS_SEL has %zu groups. "
+            "Both counts must be greater than zero.\n",
+            declareParams.size(), selectParamsVec.size());
         return INVALID_TILING_KEY;
     }
     std::unordered_set<std::string> declareParamNameSet;
     for (auto& declareParam : declareParams) {
         declareParamNameSet.insert(declareParam.name);
         if (!ParseTplUintValue(declareParam)) {
-            printf("[ERROR] ASCENDC_TPL_DECL:%s failed to parse value!\n", declareParam.name);
+            printf(
+                "[ERROR] ASCENDC_TPL_ARGS_DECL parameter %s has invalid values %s. "
+                "Use unique values. UINT requires UI_LIST, UI_RANGE or UI_MIX.\n",
+                declareParam.name, Vec2Str(declareParam.vals).c_str());
             return INVALID_TILING_KEY;
         }
     }
@@ -276,16 +282,18 @@ uint64_t EncodeTilingKey(
             // 保证selectParam在declareParams中存在
             if (declareParamNameSet.count(name) == 0 || !ParseTplUintValue(selectParam)) {
                 printf(
-                    "[ERROR] ASCENDC_TPL_SEL : %s failed to parse value! "
-                    "Please check macro definition name or values.\n",
-                    name.c_str());
+                    "[ERROR] ASCENDC_TPL_ARGS_SEL parameter %s has values %s. "
+                    "Use a name from ASCENDC_TPL_ARGS_DECL and unique valid values for its type.\n",
+                    name.c_str(), Vec2Str(selectParam.vals).c_str());
                 return INVALID_TILING_KEY;
             }
         }
         // 去重之后的selectParams和declareParams长度相同，则两者相等，否则select中有缺少的declareParams
         if (declareParamNameSet.size() != selectParamNameSet.size()) {
-            printf("[ERROR] ASCENDC_TPL_SEL : The parameters in ASCENDC_TPL_ARGS_SEL "
-                   "do not fully include those in ASCENDC_TPL_ARGS_DECL.\n");
+            printf(
+                "[ERROR] ASCENDC_TPL_ARGS_SEL includes %zu distinct parameter names, but ASCENDC_TPL_ARGS_DECL "
+                "requires all %zu.\n",
+                selectParamNameSet.size(), declareParamNameSet.size());
             return INVALID_TILING_KEY;
         }
     }

@@ -277,13 +277,12 @@ public:
         ASCENDC_ASSERT(
             (bufferOffset + bufferSize * sizeof(T) <= ConstDefiner::Instance().bufferInitLen.at(Hardware::UB)), {
                 KERNEL_LOG(
-                    KERNEL_ERROR, "bufferOffset is %d, bufferSize is %d, which exceed the limit of ub %d", bufferOffset,
-                    bufferSize, ConstDefiner::Instance().bufferInitLen.at(Hardware::UB));
+                    KERNEL_ERROR, "Offset %d bytes plus %d elements of %zu bytes exceeds the UB limit of %u bytes.",
+                    bufferOffset, bufferSize, sizeof(T), ConstDefiner::Instance().bufferInitLen.at(Hardware::UB));
             });
         const int32_t maxTempSize = 0x100000;
         ASCENDC_ASSERT((bufferSize < maxTempSize), {
-            KERNEL_LOG(
-                KERNEL_ERROR, "The bufferSize is %d, which must be less than maxTempSize %d", bufferSize, maxTempSize);
+            KERNEL_LOG(KERNEL_ERROR, "Buffer size %d elements must be less than %d elements.", bufferSize, maxTempSize);
         });
         T* addr = reinterpret_cast<T*>(ConstDefiner::Instance().hardwareCpuBufferMap.at(Hardware::UB) + bufferOffset);
 #else
@@ -314,8 +313,8 @@ public:
         ASCENDC_ASSERT(
             (bufferOffset + bufferSize * sizeof(T) <= ConstDefiner::Instance().bufferInitLen.at(Hardware::FIXBUF)), {
                 KERNEL_LOG(
-                    KERNEL_ERROR, "bufferOffset is %d, bufferSize is %d, which exceed the limit of fixbuf %d",
-                    bufferOffset, bufferSize, ConstDefiner::Instance().bufferInitLen.at(Hardware::FIXBUF));
+                    KERNEL_ERROR, "Offset %d bytes plus %d elements of %zu bytes exceeds the FIXBUF limit of %u bytes.",
+                    bufferOffset, bufferSize, sizeof(T), ConstDefiner::Instance().bufferInitLen.at(Hardware::FIXBUF));
             });
         T* addr =
             reinterpret_cast<T*>(ConstDefiner::Instance().hardwareCpuBufferMap.at(Hardware::FIXBUF) + bufferOffset);

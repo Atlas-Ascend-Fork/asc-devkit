@@ -254,6 +254,9 @@ asc-devkit:
       - impl/basic_api/dav_m310/kernel_operator_set_atomic_impl.h
       - impl/basic_api/dav_l310/kernel_operator_fixpipe_impl.h
       - impl/basic_api/dav_l310/kernel_operator_dump_tensor_impl.h
+      - impl/basic_api/dav_9201/kernel_tpipe_impl_c310.h
+      - impl/basic_api/dav_9201/kernel_tpipe_impl_c310_vec.h
+      - impl/basic_api/dav_l310/kernel_tpipe_impl_l310_vec.h
 
   llt:
     ut_check: true
