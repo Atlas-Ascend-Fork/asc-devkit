@@ -3,15 +3,15 @@ layout: home
 pageClass: home-layout
 
 hero:
-  name: Ascend C
-  tagline: 一站式 Ascend C 编程语言文档，覆盖算子开发全流程与 API 参考
+  name: '<span>给Agent用的</span><span class="grad">AscendC知识底座</span>'
+  tagline: 让 Agent 读懂 Ascend C、调用算子开发能力，并完成编译、验证与性能调优
   actions:
     - theme: brand
-      text: 开始阅读
-      link: /guide/
+      text: 一键接入 AI
+      link: '#home-prompt'
     - theme: alt
-      text: 入门教程
-      link: /guide/getting_started/ascend_c_overview_and_learning_path
+      text: 阅读文档
+      link: '#home-docs'
 
 features:
   - icon: 🚀

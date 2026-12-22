@@ -9,7 +9,7 @@
  */
 
 import { defineConfig } from 'vitepress'
-import { existsSync, readFileSync, copyFileSync, cpSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, copyFileSync, cpSync, readdirSync, mkdirSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { relative, resolve } from 'node:path'
 import { load as cheerioLoad } from 'cheerio'
@@ -828,6 +828,27 @@ function balanceDivTags(html) {
         for (const sub of ['zh/figures', 'zh/guide/figures', 'zh/api/figures']) {
           const src = resolve(docsRoot, sub)
           if (existsSync(src)) cpSync(src, dst, { recursive: true })
+        }
+      },
+    }, {
+      name: 'copy-agent-harness-readme',
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          const pathname = req.url?.split('?')[0]
+          if (pathname !== '/README.md' && pathname !== '/.asc_harness/README.md') return next()
+          const src = resolve(repoRoot, '.asc_harness', 'README.md')
+          if (!existsSync(src)) return next()
+          res.setHeader('Content-Type', 'text/markdown; charset=utf-8')
+          res.end(readFileSync(src, 'utf-8'))
+        })
+      },
+      closeBundle() {
+        const src = resolve(repoRoot, '.asc_harness', 'README.md')
+        if (!existsSync(src)) return
+        const dstDirs = [distDir, resolve(distDir, '.asc_harness')]
+        for (const dstDir of dstDirs) {
+          mkdirSync(dstDir, { recursive: true })
+          copyFileSync(src, resolve(dstDir, 'README.md'))
         }
       },
     }, {

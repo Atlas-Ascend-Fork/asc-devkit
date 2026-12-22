@@ -66,7 +66,7 @@ const systems = [
 </script>
 
 <template>
-  <section class="home-api-guide" aria-label="Ascend C 编程体系引导">
+  <section id="home-docs" class="home-api-guide" aria-label="Ascend C 编程体系引导">
     <header class="home-api-guide__header">
       <h2 class="home-api-guide__title">选择编程体系与接口</h2>
       <p class="home-api-guide__desc">
@@ -125,6 +125,7 @@ const systems = [
 .home-api-guide {
   width: min(1392px, calc(100% - 48px));
   margin: 32px auto 0;
+  scroll-margin-top: 88px;
 }
 
 .home-api-guide__header {

@@ -330,7 +330,13 @@ server {
         add_header Cache-Control "no-cache, no-store, must-revalidate" always;
     }
 
-    # 禁止访问隐藏文件
+    # 预留 Agent 接入说明路径，允许访问 .asc_harness 目录
+    location ^~ /.asc_harness/ {
+        try_files \$uri =404;
+        add_header Cache-Control "no-cache, must-revalidate" always;
+    }
+
+    # 禁止访问其他隐藏文件
     location ~ /\. {
         deny all;
     }
