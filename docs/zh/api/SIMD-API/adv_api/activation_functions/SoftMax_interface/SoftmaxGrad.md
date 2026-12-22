@@ -2,25 +2,28 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id5 -->
-<!-- npu="910" id6 -->
-- Atlas训练系列产品：不支持
 <!-- end id6 -->
+<!-- npu="910" id7 -->
+- Atlas训练系列产品：不支持
+<!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/activation_functions/SoftMax_interface/SoftmaxGrad_res.md#id1 -->
 
 ## 功能说明
@@ -92,7 +95,7 @@ def softmax_grad(grad, src, isFront = None):
 | --- | --- |
 | T | 操作数的数据类型。支持的数据类型为：half、float。 |
 | isReuseSource | 该参数预留，传入默认值false即可。 |
-| isDataFormatNZ | 当前输入输出的数据格式是否为NZ格式，默认数据格式为ND，即默认取值为false。<!-- npu="310b" id7 --><br><br>针对Atlas 200I/500 A2推理产品，不支持配置为NZ格式。<!-- end id7 --> |
+| isDataFormatNZ | 当前输入输出的数据格式是否为NZ格式，默认数据格式为ND，即默认取值为false。<!-- npu="310b" id8 --><br><br>针对Atlas 200I/500 A2推理产品，不支持配置为NZ格式。<!-- end id8 --> |
 
 **表2**  接口参数说明
 
@@ -124,9 +127,9 @@ struct SoftMaxShapeInfo {
 - srcTensor和dstTensor的Tensor空间可以复用。
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 - 不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
-<!-- npu="A3,910b,310p" id8 -->
+<!-- npu="A3,910b,310p" id9 -->
 - 当参数softmaxShapeInfo中srcM != oriSrcM或者srcK != oriSrcK时，开发者需要对GM上的原始输入\(oriSrcM, oriSrcK\)在M或K方向补齐数据到\(srcM, srcK\)，补齐的数据会参与部分运算，在输入输出复用的场景下，API的计算结果会覆盖srcTensor中补齐的原始数据，在输入输出不复用的场景下，API的计算结果会覆盖dstTensor中对应srcTensor补齐位置的数据。
-<!-- end id8 -->
+<!-- end id9 -->
 
 ## 调用示例
 
