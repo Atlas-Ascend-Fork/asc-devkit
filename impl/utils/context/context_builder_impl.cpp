@@ -175,7 +175,7 @@ void ContextBuilderImpl::AddInputTd(
     auto tensorPtr = gert::Tensor::CreateFollowing(dtype, static_cast<size_t>(tensorSize), totalSize);
     auto iter = SET_CONST_DATA_FUNC_MAP.find(dtype);
     if (dtype != ge::DT_BF16 && iter == SET_CONST_DATA_FUNC_MAP.cend()) {
-        CXT_ASCENDC_LOGE("Cannot find set const data function for Input idx :%d, please check dtype.", index);
+        CXT_ASCENDC_LOGE("Cannot find const data setter for input idx %d, dtype=%d.", index, static_cast<int>(dtype));
         errFlag_ = true;
         return;
     }
