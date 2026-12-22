@@ -113,8 +113,8 @@ __aicore__ inline void asc_copy_l12l0a_transpose_sync(__ca__ <dtype>* dst,
 | src | 输入 | 源矩阵，存储位置为L1 Buffer。起始地址需要按照32字节对齐。 |
 | m_start_position | 输入 | 源矩阵行方向起始分形位置，单位为16个元素。取值范围：$[0, 2^{16}-1]$。 |
 | k_start_position | 输入 | 源矩阵列方向起始分形位置，单位为32字节。取值范围：$[0, 2^{16}-1]$。 |
-| m_step | 输入 | 源矩阵行方向分形步长，即搬运的分形行数，单位为16个元素。取值范围：$[0, 255]$。<br>转置场景下（调用`asc_copy_l12l0a_transpose`），m_step除需满足取值范围外，还需满足以下额外约束：<br>&nbsp;&nbsp;&bull;当数据类型为b4时，m_step必须是4的倍数；<br>&nbsp;&nbsp;&bull;当数据类型为b8时，m_step必须是2的倍数；<br>&nbsp;&nbsp;&bull;当数据类型为b16时，m_step必须是1的倍数；<br>&nbsp;&nbsp;&bull;当数据类型为b32时，m_step无额外约束。<br>**注：m_step=0表示不执行搬运，该接口将被视为NOP（空操作）。** |
-| k_step | 输入 | 源矩阵列方向分形步长，即搬运的分形列数，单位为32字节。取值范围：$[0, 255]$。<br>转置场景下（调用`asc_copy_l12l0a_transpose`），k_step除需满足取值范围外，还需满足以下额外约束：<br>&nbsp;&nbsp;&bull;当数据类型为b4、b8或b16时，k_step没有额外约束；<br>&nbsp;&nbsp;&bull;当数据类型为b32时，k_step必须是2的倍数。<br>**注：k_step=0表示不执行搬运，该接口将被视为NOP（空操作）。** |
+| m_step | 输入 | 源矩阵行方向分形步长，即搬运的分形行数，单位为16个元素。取值范围：$[0, 255]$。<br>转置场景下（调用`asc_copy_l12l0a_transpose_sync`），m_step除需满足取值范围外，还需满足以下额外约束：<br>&nbsp;&nbsp;&bull;当数据类型为b4时，m_step必须是4的倍数；<br>&nbsp;&nbsp;&bull;当数据类型为b8时，m_step必须是2的倍数；<br>&nbsp;&nbsp;&bull;当数据类型为b16时，m_step必须是1的倍数；<br>&nbsp;&nbsp;&bull;当数据类型为b32时，m_step无额外约束。<br>**注：m_step=0表示不执行搬运，该接口将被视为NOP（空操作）。** |
+| k_step | 输入 | 源矩阵列方向分形步长，即搬运的分形列数，单位为32字节。取值范围：$[0, 255]$。<br>转置场景下（调用`asc_copy_l12l0a_transpose_sync`），k_step除需满足取值范围外，还需满足以下额外约束：<br>&nbsp;&nbsp;&bull;当数据类型为b4、b8或b16时，k_step没有额外约束；<br>&nbsp;&nbsp;&bull;当数据类型为b32时，k_step必须是2的倍数。<br>**注：k_step=0表示不执行搬运，该接口将被视为NOP（空操作）。** |
 | src_stride | 输入 | 源矩阵列方向前一个分形起始地址与后一个分形起始地址的间隔，单位为512字节。取值范围：$[-2^{15}, 2^{15}-1]$。 |
 | dst_stride | 输入 | 目的矩阵列方向前一个分形起始地址与后一个分形起始地址的间隔，单位为512字节。取值范围：$[1, 2^{16}-1]$。 |
 

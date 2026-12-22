@@ -110,7 +110,7 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParam
 | ---------- | ---------- | ---------- |
 | dst | 输出 | 目的操作数，类型为LocalTensor，存储位置为L1 Buffer（TPosition为A1/B1），目的地址需要32字节对齐。<!-- npu="950" id24 -->硬件指针入参时，dst为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id24 --> |
 | src | 输入 | 源操作数，类型为GlobalTensor，存储位置为Global Memory，源地址需要1字节对齐。<!-- npu="950" id25 -->硬件指针入参时，src为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id25 --> |
-| intriParams | 输入 | ND2NZ搬运参数，类型为Nd2NzParams。<br>Nd2NzParams参数说明请参考[表4](#zh-cn_topic_0000002566538879_table144203616291)。 |
+| intriParams | 输入 | ND2NZ搬运参数，类型为Nd2NzParams。<br>Nd2NzParams参数说明请参考[表3](#zh-cn_topic_0000002566538879_table144203616291)。 |
 
 **表3** Nd2NzParams结构体参数定义<a id="zh-cn_topic_0000002566538879_table144203616291"></a>
 
@@ -120,7 +120,7 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParam
 | nValue | 源矩阵中ND矩阵的行数，取值范围：nValue∈[0, 16384]。<br>**注：nValue = 0表示不执行搬运，该接口将被视为NOP（空操作）。** |
 | dValue | 源矩阵中ND矩阵的列数，取值范围：dValue∈[0, 65535]。当dValue * sizeof(T)不满足32字节对齐时，在目的矩阵中会补0对齐到32字节。<br>**注：dValue = 0表示不执行搬运，该接口将被视为NOP（空操作）。** |
 | srcNdMatrixStride | 源矩阵相邻ND矩阵起始地址间的偏移，取值范围：srcNdMatrixStride∈[0, 65535]，单位：元素个数。<br>&nbsp;&nbsp;&bull; ndNum = 1时，srcNdMatrixStride无意义，设置为0即可。<br>&nbsp;&nbsp;&bull; ndNum ≠ 1时，当srcNdMatrixStride = 0时，表示重复搬出源矩阵的第一个ND矩阵。 |
-| srcDValue | 源矩阵一行中包含的元素个数，取值范围：srcDValue∈[1, 65535]，单位：元素个数。 |
+| srcDValue | 源操作数中同一ND矩阵的相邻行起始地址之间的偏移，单位为元素。取值范围见[表4](#nd2nz-parameter-ranges)。 |
 | dstNzC0Stride | ND转换为NZ格式后，目的NZ矩阵中相邻Z矩阵起始地址的偏移，取值范围：dstNzC0Stride∈[1, 16384]，单位：C0_SIZE（32字节）。 |
 | dstNzNStride | 目的矩阵中，NZ矩阵中相邻行起始地址的偏移，取值范围：dstNzNStride∈[1, 16384]，单位：C0_SIZE（32字节）。 |
 | dstNzMatrixStride | 目的矩阵中，相邻NZ矩阵起始地址的偏移，取值范围：dstNzMatrixStride∈[0, 16384]，单位：元素个数。<br>&nbsp;&nbsp;&bull; ndNum = 1时，dstNzMatrixStride无意义，设置为0即可。<br>&nbsp;&nbsp;&bull; ndNum ≠ 1时，当dstNzMatrixStride = 0时，表示目的矩阵中搬入的每个NZ矩阵都会覆盖第一个NZ矩阵。 |
@@ -168,7 +168,7 @@ Kirin9030处理器系列产品，支持数据类型为：int8_t、uint8_t、int1
 - 搬运至L1 Buffer的数据不能重叠，如果存在重叠写入，硬件不会产生任何警告或错误，并且不保证重叠数据的写入顺序。
 - Nd2NzParams结构体参数的值需在取值范围内：
 
-    **表4** Nd2NzParams结构体参数取值范围
+    **表4** Nd2NzParams结构体参数取值范围<a id="nd2nz-parameter-ranges"></a>
 
     | 参数名称 | 取值范围 |
     | ---------- | ---------- |
@@ -176,7 +176,7 @@ Kirin9030处理器系列产品，支持数据类型为：int8_t、uint8_t、int1
     | nValue | [0, 16384] |
     | dValue | [0, 65535] |
     | srcNdMatrixStride | [0, 65535] |
-    | srcDValue | [1, 65535] |
+    | srcDValue | <!-- npu="950" id27 -->针对Ascend 950PR&950DT系列产品，取值范围为[1, (2^40 - 1) / sizeof(T)]，T为搬运的数据类型。<br><!-- end id27 --><!-- npu="A3,910b,310p,x90,9020,9030" id28 -->针对如下产品型号，取值范围为[1, 65535]。<br><!-- npu="A3" id29 -->Atlas A3系列产品<br><!-- end id29 --><!-- npu="910b" id30 -->Atlas A2系列产品<br><!-- end id30 --><!-- npu="310p" id31 -->Atlas推理系列产品AI Core<br><!-- end id31 --><!-- npu="x90" id32 -->KirinX90处理器系列产品<br><!-- end id32 --><!-- npu="9020" id33 -->Kirin9020处理器系列产品<br><!-- end id33 --><!-- npu="9030" id34 -->Kirin9030处理器系列产品<!-- end id34 --><!-- end id28 --> |
     | dstNzC0Stride | [1, 16384] |
     | dstNzNStride | [1, 16384] |
     | dstNzMatrixStride | [0, 16384] |
