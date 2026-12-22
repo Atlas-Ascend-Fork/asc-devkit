@@ -26,6 +26,7 @@ from asc_op_compile_base.asc_op_compiler.ascendc_constants import CompileOptionT
 from asc_op_compile_base.asc_op_compiler.ascendc_compile_dfx import DFXSectionGenerator
 from asc_op_compile_base.asc_op_compiler.get_op_tiling import TilingInfo
 from asc_op_compile_base.asc_op_compiler.global_storage import global_var_storage
+from asc_op_compile_base.common.context.op_context import OpContext
 
 compile_op = importlib.import_module("asc_op_compile_base.asc_op_compiler.compile_op")
 
@@ -135,6 +136,39 @@ class TestGeneratedKernelParamSections(unittest.TestCase):
         self.assertIn("void auto_gen_add_kernel(uint64_t args_offset)", source)
         self.assertNotIn("kernel_param_metadata", vars(self.info))
         self.assertNotIn("g_ascendc_param_metadata_", source)
+
+    def test_optional_file_guard_wraps_the_complete_generated_source(self):
+        original = self.generate_source()
+        compile_op.gen_kernel_fun(
+            self.info,
+            "add",
+            self.op,
+            self.tiling,
+            CompileOptionTuple([], []),
+            jit_sk_source_guard="defined(auto_gen_add_kernel)",
+        )
+        self.assertEqual(
+            Path(self.info.gen_kernel_func_file).read_text(),
+            "#if defined(auto_gen_add_kernel)\n" + original + "#endif\n",
+        )
+
+    def test_grouped_sk_entries_share_the_main_signature_in_both_modes(self):
+        self.info.tiling_key_group_map = {"7": ["8"]}
+        self.info.tiling_key_kernel_type = {
+            "7": KernelMetaType.KERNEL_TYPE_MIX_AIC_1_2,
+            "8": KernelMetaType.KERNEL_TYPE_MIX_AIC_1_1,
+        }
+        self.info.super_kernel_info = {"sp_options": {}}
+        global_var_storage.set_variable("ascendc_enable_super_kernel", True)
+        for combine in (True, False):
+            with self.subTest(combine=combine), OpContext("static") as context:
+                context.add_addition("super_kernel_sub_combine", combine)
+                source = self.generate_source()
+                formals = "__gm__ uint64_t *param, sk::SkSystemArgs *sargs" if combine else "uint64_t args_offset"
+                call = "param, sargs" if combine else "args_offset"
+                for entry in ("auto_gen_add_kernel", "add_8_mix_aic", "add_8_mix_aiv"):
+                    self.assertIn(f"void {entry}({formals})", source)
+                self.assertIn(f"ascendc_auto_gen_add_kernel({call});", source)
 
 
 class TestKernelDeclarationMetadata(unittest.TestCase):

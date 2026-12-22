@@ -1581,13 +1581,19 @@ def get_tiling_info_v2(
     static_shape = is_static_shape(op_info.origin_inputs, outputs, value_depends, op_info.param_type_list, enable_vd)
     context = get_context()
     if static_shape:
-        _set_runtime_soc_version()
-        _change_param_name_to_name(inputs)
-        _change_param_name_to_name(op_info.origin_inputs)
-        compile_info = context.get_compile_info()
-        tiling_config = {"name": "ascendc_op_para_size", "dtype": "int", "value": 2 * 1024 * 1024}
-        attrs.append(tiling_config)
-        run_info = do_op_tiling(optype, compile_info, op_info.origin_inputs, op_info.origin_outputs, None, None, attrs)
+        supplied = context.get_addition("static_stub_run_info")
+        if supplied is None:
+            _set_runtime_soc_version()
+            _change_param_name_to_name(inputs)
+            _change_param_name_to_name(op_info.origin_inputs)
+            compile_info = context.get_compile_info()
+            tiling_config = {"name": "ascendc_op_para_size", "dtype": "int", "value": 2 * 1024 * 1024}
+            attrs.append(tiling_config)
+            run_info = do_op_tiling(
+                optype, compile_info, op_info.origin_inputs, op_info.origin_outputs, None, None, attrs
+            )
+        else:
+            run_info = dict(supplied)
         # bytes.fromhex(run_info['tiling_data']) can deserialization DumpByteBuffer
         # save undecoded tiling data for replay
         tiling_info.tiling_data = run_info["tiling_data"]
@@ -1937,6 +1943,9 @@ def generate_dynamic_tiling_struct_file(optype, tiling_info, tiling_key_list, ti
 
 
 def get_static_run_info(op_info, context):
+    supplied = context.get_addition("static_stub_run_info")
+    if supplied is not None:
+        return dict(supplied)
     _set_runtime_soc_version()
     _change_param_name_to_name(op_info.inputs)
     _change_param_name_to_name(op_info.origin_inputs)

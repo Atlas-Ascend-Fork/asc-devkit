@@ -15,6 +15,7 @@ ascendc compile dfx
 
 import enum
 from functools import reduce
+from typing import Optional
 from .ascendc_common_utility import (
     CommonUtility,
     CompileInfo,
@@ -380,7 +381,13 @@ class DFXSectionGenerator:
         return section_var
 
     def generate_dfx_section_for_one_tiling_key(
-        self, tiling_key: str, kernel_name: str, compile_info: CompileInfo, kernel_type_section: bool = False
+        self,
+        tiling_key: str,
+        kernel_name: str,
+        compile_info: CompileInfo,
+        kernel_type_section: bool = False,
+        *,
+        jit_static_entry: bool = False,
     ):
         section_content = ""
         # generate kernel type tlv section
@@ -388,7 +395,9 @@ class DFXSectionGenerator:
             section_content += self.generate_kernel_type_section(compile_info, kernel_name)
 
         # generate AscendCInfoMetaDFX when tiling struct is register
-        if not global_var_storage.get_variable("ascendc_tiling_no_register"):
+        # JIT also generates and returns DFX here when tiling is not registered,
+        # instead of deferring it to OPC's later meta_info.o generation.
+        if jit_static_entry or not global_var_storage.get_variable("ascendc_tiling_no_register"):
             section_content += f"static const struct AscendCInfoMetaDFX {kernel_name}_dfx_section __attribute__ "
             section_content += f'((used, section (".ascend.meta.{kernel_name}"))) = '
             section_content += "{"
@@ -422,7 +431,11 @@ class DFXSectionGenerator:
         kernel_name: str,
         compile_info: CompileInfo,
         kernel_type_section: bool = False,
+        *,
+        compile_tiling_key: Optional[str] = None,
+        jit_static_entry: bool = False,
     ):
+        """Use the physical key guard for a single selected specialization entry."""
         if self.is_support is False:
             return ""
 
@@ -449,26 +462,27 @@ class DFXSectionGenerator:
             vec_core_marco = "defined(__DAV_M200_VEC__)"
 
         section_content_body = self.generate_dfx_section_for_one_tiling_key(
-            tiling_key, kernel_name, compile_info, kernel_type_section
+            tiling_key, kernel_name, compile_info, kernel_type_section, jit_static_entry=jit_static_entry
         )
 
         # generate struct for dfx section
         if self.gen_dfx_struct_flag == False:
-            if not global_var_storage.get_variable("ascendc_tiling_no_register"):
+            if jit_static_entry or not global_var_storage.get_variable("ascendc_tiling_no_register"):
                 section_content += self._generate_dfx_info_struct()
 
         if section_content_body is None or section_content_body == "":
             return section_content + "#endif\n"
 
+        key_guard = f"{TILING_KEY_MACRO} == {compile_tiling_key or tiling_key}UL"
         if compile_info.sub_core_type == CORE_TYPE_CUBE:
-            section_content += f"\n#if {TILING_KEY_MACRO} == {tiling_key}UL && {cube_core_marco}\n"
+            section_content += f"\n#if {key_guard} && {cube_core_marco}\n"
         elif compile_info.sub_core_type == CORE_TYPE_VEC:
-            section_content += f"\n#if {TILING_KEY_MACRO} == {tiling_key}UL && {vec_core_marco}\n"
+            section_content += f"\n#if {key_guard} && {vec_core_marco}\n"
         else:
-            section_content += f"\n#if {TILING_KEY_MACRO} == {tiling_key}UL\n"
+            section_content += f"\n#if {key_guard}\n"
 
         section_content += section_content_body
-        if compile_info.tiling_key_group_map is not None:
+        if compile_tiling_key is None and compile_info.tiling_key_group_map is not None:
             if tiling_key in compile_info.tiling_key_group_map.keys():
                 for tiling_key_slave in compile_info.tiling_key_group_map[tiling_key]:
                     kernel_name_slave = get_kernel_fun_name_with_tiling_key_and_kernel_type(

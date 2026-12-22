@@ -52,6 +52,10 @@ class TestStaticSupportInfoApi(unittest.TestCase):
         support = build_static_support_info({"inputs": [], "outputs": [], "attrs": []})
         self.assertNotIn("op_debug_config", support)
 
+    def test_legacy_helper_keeps_empty_list_for_absent_attributes(self):
+        support = build_static_support_info({"inputs": [], "outputs": []})
+        self.assertEqual(support["attrs"], [])
+
     def test_explicit_empty_debug_config_is_omitted(self):
         support = build_static_support_info({"inputs": [], "outputs": [], "attrs": []}, op_debug_config="")
         self.assertNotIn("op_debug_config", support)

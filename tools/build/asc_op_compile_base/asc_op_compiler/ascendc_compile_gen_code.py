@@ -64,6 +64,21 @@ OOM_TENSOR_LIST_REGISTER_PATTERN = (
 )
 
 
+def uses_workspace_offset():
+    # no dump and no superkernel
+    return (
+        CommonUtility.is_support_workspace_offset()
+        and (not global_var_storage.get_variable("ascendc_enable_dump_workspace"))
+        and (global_var_storage.get_variable("ascendc_enable_super_kernel") is False)
+    )
+
+
+def finalize_kernel_source(new_sources):
+    new_sources += global_var_storage.get_variable("ascendc_meta_info")
+    new_sources += "#endif\n"
+    return new_sources
+
+
 def add_time_stamp_codes(desc_id, space_len: int = 1):
     source = "#ifdef ASCENDC_TIME_STAMP_ON\n"
     source += "    " * space_len + f"AscendC::PrintTimeStamp(static_cast<uint32_t>(AscendC::TimeStampId::{desc_id}));\n"
@@ -384,14 +399,18 @@ def set_workspace_param(opinfo: OpInfo, tiling_info: TilingInfo):
 
 
 def add_op_param_to_workspace(
-    opinfo: OpInfo, tiling_info: TilingInfo, source: str, compile_options: list, compile_info: CompileInfo
+    opinfo: OpInfo,
+    tiling_info: TilingInfo,
+    source: str,
+    compile_options: list,
+    compile_info: CompileInfo,
+    *,
+    jit_static_entry=False,
 ):
     input_output_info = []
     for io_info in [opinfo.inputs, opinfo.outputs]:
         if list(io_info):
             input_output_info += io_info
-    dyn_input_shape_offset = tiling_info.tiling_data_size
-    dyn_input_shape_offset = (dyn_input_shape_offset + 8 - 1) // 8 * 8
     count = 0
     source += "#if defined(ASCENDC_OOM) && ASCENDC_OOM == 1\n"
     source += "    AscendC::OOMInit();\n"
@@ -400,8 +419,11 @@ def add_op_param_to_workspace(
     dtype_char = match_options(options, compile_options)
     dtype_int = list(map(get_value, dtype_char))
 
-    source += update_tiling_size_for_oom(compile_info, tiling_info, dyn_input_shape_offset)
-    source += skip_mc2_context_size(opinfo)
+    # JIT 静态入口没有运行时 tiling 指针，保留 OPC 原有的 OOM 偏移生成逻辑。
+    if not jit_static_entry:
+        dyn_input_shape_offset = (tiling_info.tiling_data_size + 8 - 1) // 8 * 8
+        source += update_tiling_size_for_oom(compile_info, tiling_info, dyn_input_shape_offset)
+        source += skip_mc2_context_size(opinfo)
 
     if not tiling_info.static_shape_flag:
         legacy_len_count = len([item for item in input_output_info if item is not None]) + 1
@@ -440,7 +462,8 @@ def add_op_param_to_workspace(
                 source += OOM_TENSOR_REGISTER_PATTERN.format(
                     param_name=op_param.get("param_name"), element_size=element_size, input_shape_len=input_shape_len
                 )
-        source += "    tmpTilingSizeForOOM += 8;\n"
+        if not jit_static_entry:
+            source += "    tmpTilingSizeForOOM += 8;\n"
         count = count + 1
     source += set_workspace_param(opinfo, tiling_info)
     source += "#endif\n"

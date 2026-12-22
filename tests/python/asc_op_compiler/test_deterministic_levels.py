@@ -285,9 +285,13 @@ class DeterministicLevelsTest(unittest.TestCase):
         constants = load("support_info_test_constants", opc / "constant.py")
         tree = ast.parse((opc / "single_op_post_compile.py").read_text())
         cls = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "SingleOpPostCompile")
-        cls.body = [
-            node for node in cls.body if isinstance(node, ast.FunctionDef) and node.name == "__generate_op_support_info"
-        ]
+        methods = {
+            "__generate_op_support_info",
+            "__prepare_matching_key",
+            "__add_matching_descriptors",
+            "__add_debug_config",
+        }
+        cls.body = [node for node in cls.body if isinstance(node, ast.FunctionDef) and node.name in methods]
         cls.bases = [ast.Name(id="Base", ctx=ast.Load())]
         ast.fix_missing_locations(cls)
 
@@ -537,7 +541,7 @@ class DeterministicLevelsTest(unittest.TestCase):
             "operator_info": types.SimpleNamespace(OpInfo=lambda *_: types.SimpleNamespace()),
             "get_new_attrs_for_op_compile": lambda *_: [],
             "get_dynamic_compile_static_from_opstore": lambda _: mode[0],
-            "infer_simplified_key_mode": lambda *_: [None] * 4,
+            "resolve_parameter_modes": lambda *_: (None, None, None),
             "op_context": types.SimpleNamespace(OpContext=Scope, get_context=lambda: context),
             "parse_levels": self.helper.parse_levels,
             "opc_log_full": lambda *_: None,
@@ -583,6 +587,7 @@ class DeterministicLevelsTest(unittest.TestCase):
         tree = ast.parse((opc / "op_compilation.py").read_text())
         cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "OpCompilation")
         methods = {
+            "__single_op_info",
             "__op_compile_by_json_info",
             "__auto_split_levels",
             "__single_op_compile_all_deterministic",
@@ -816,6 +821,9 @@ class DeterministicLevelsTest(unittest.TestCase):
         methods = {
             "__init__",
             "__single_op_compile",
+            "__prepare_single_op",
+            "__name_single_op",
+            "__single_op_info",
             "__op_compile_by_json_info",
             "__auto_split_levels",
             "is_ascendc_op",

@@ -50,13 +50,13 @@ class TestOperatorMetadataApi(unittest.TestCase):
         spec.loader.exec_module(module)
         return getattr(module, name), str(path)
 
-    def query(self, function):
+    def query(self, function, **options):
         from asc_opc_tool.op_compilation import OpCompilation
 
         with mock.patch.object(op_info_store, "load_op_info_store") as load, mock.patch.object(
             OpCompilation, "resolve_operator_implementation", return_value=function
         ):
-            result = opc_api.get_operator_metadata("Example", self.shape, "Ascend910B4")
+            result = opc_api.get_operator_metadata("Example", self.shape, "Ascend910B4", **options)
         load.assert_called_once_with("Ascend910B4")
         return result
 
@@ -76,6 +76,25 @@ class TestOperatorMetadataApi(unittest.TestCase):
                 raise AssertionError("must not execute operator")
         """)
         self.assertEqual(self.query(function), ({1: "0", 2: "-1"}, ("ctx",), path))
+        self.assertEqual(self.query(function, include_output_shape=True), ({1: "0", 2: "-1"}, ("ctx",), path, ()))
+
+    def test_computed_output_indexes_from_selected_implementation(self):
+        function, path = self.load_function("""
+            def get_operator_metadata():
+                return {"init_value_list": [None], "mc2_ctx": []}
+            def example():
+                return OpInfo(output_shape_depend_on_compute=[0])
+        """)
+        self.assertEqual(self.query(function, include_output_shape=True), ({}, (), path, (0,)))
+
+    def test_computed_output_indexes_from_query(self):
+        function, path = self.load_function("""
+            def get_operator_metadata():
+                return {"init_value_list": [None], "mc2_ctx": [], "output_shape_depend_on_compute": [0]}
+            def example():
+                raise AssertionError("must not execute operator")
+        """)
+        self.assertEqual(self.query(function, include_output_shape=True), ({}, (), path, (0,)))
 
     def test_query_interface_uses_actual_function_globals_after_unwrap(self):
         function, path = self.load_function("""

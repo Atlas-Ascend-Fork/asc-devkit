@@ -68,6 +68,8 @@ from .ascendc_compile_v220 import (
 )
 from .ascendc_compile_v200 import call_bisheng_v200_static, call_bisheng_v200_dynamic
 from .ascendc_compile_gen_code import (
+    finalize_kernel_source,
+    uses_workspace_offset,
     get_code_for_l2_cache,
     gen_usr_origin_kernel_function_call,
     gen_template_tiling_params,
@@ -114,6 +116,8 @@ from .static_compile_resource_generator import KernelSpecCompilation, gen_sk_bin
 from .super_kernel_option_parse import parse_super_kernel_options
 from .kernel_info_infer import KernelInfoInfer
 from .kernel_signature import collect_kernel_arguments, render_super_kernel_signature
+from .static_kernel_stub import StaticKernelStub as StaticKernelStub  # 保留 op_compile_tool 使用的导入路径
+from .static_kernel_stub import try_reuse_collected_tiling, write_static_kernel_stub
 from .ascendc_compile_utils import check_custom_dcci_end_false, check_if_gen_placehoder
 from .ascendc_compile_gen_json import (  # noqa: F401  后四项为兼容既有 UT 的导入路径而再导出
     TILING_KEY_SEARCH_KEYWORD,
@@ -228,10 +232,14 @@ def _gen_set_workspace_codes(
     tiling_info: TilingInfo,
     compile_options: list,
     compile_info: CompileInfo,
+    *,
+    jit_static_entry=False,
 ):
     source = _gen_usr_workspace_codes()
     if "oom" in get_current_build_config("tir.op_debug_config"):
-        source = add_op_param_to_workspace(opinfo, tiling_info, source, compile_options, compile_info)
+        source = add_op_param_to_workspace(
+            opinfo, tiling_info, source, compile_options, compile_info, jit_static_entry=jit_static_entry
+        )
 
     needs_ffts = (is_mix or is_single_and_using_hard_sync) and not (
         CommonUtility.is_c310() or CommonUtility.is_920r1() or CommonUtility.is_920r2()
@@ -315,8 +323,30 @@ def gen_meta_info_section(compile_info, op_info):
     global_var_storage.set_variable("ascendc_meta_info", section_var)
 
 
+def _gen_kernel_entry(symbol, attributes, formals, call, param_metadata, *, shared_entry=False):
+    declaration = f'extern "C" {attributes} void {symbol}({formals}) {{'
+    # 主入口由多个 key 共用，只有 MIX 1:2 的编译命令保留兼容模式宏。
+    if (
+        shared_entry
+        and global_var_storage.get_variable("ascendc_op_compatibility_mode") is True
+        and "[aicore]" in attributes
+    ):
+        mix_declaration = declaration.replace("[aicore]", "__mix__(1,2)")
+        declaration = f"#if ASCEND_OP_COMPATIBILITY_MODE == 1\n{mix_declaration}\n#else\n{declaration}\n#endif"
+    source = f"{declaration}\n    {call}\n}}\n"
+    return source + generate_param_metadata(symbol, param_metadata)
+
+
 def gen_kernel_fun(
-    compile_info: CompileInfo, func_name: str, opinfo: OpInfo, tiling_info: TilingInfo, compile_option_tuple
+    compile_info: CompileInfo,
+    func_name: str,
+    opinfo: OpInfo,
+    tiling_info: TilingInfo,
+    compile_option_tuple,
+    *,
+    jit_static_entries=(),
+    jit_compile_option_changes=None,
+    jit_sk_source_guard=None,
 ):
     compile_options = compile_option_tuple.compile_options
     src_file = compile_info.src_file
@@ -369,7 +399,6 @@ def gen_kernel_fun(
     else:
         gen_func_attributes += " [aicore]"
 
-    kernel_func_dec = f'extern "C" {gen_func_attributes} void {auto_gen_kernel_func}('
     compile_info.global_kernel_attribute = gen_func_attributes
     kernel_func_dec_pub = (
         f"static __aicore__ inline __attribute__((always_inline)) void ascendc_{auto_gen_kernel_func}("
@@ -390,7 +419,13 @@ def gen_kernel_fun(
         # implicit add aicore exception restart begin position
         # set workspace
         source += _gen_set_workspace_codes(
-            is_mix, is_single_and_using_hard_sync, opinfo, tiling_info, compile_options, compile_info
+            is_mix,
+            is_single_and_using_hard_sync,
+            opinfo,
+            tiling_info,
+            compile_options,
+            compile_info,
+            jit_static_entry=bool(jit_static_entries),
         )
     else:
         source += _gen_set_mc2_ctx_param(opinfo)
@@ -498,39 +533,45 @@ def gen_kernel_fun(
         or CommonUtility.is_m510()
         or CommonUtility.is_516r2()
     ):
-        check_custom_dcci_end_false(compile_option_tuple)
+        changes = check_custom_dcci_end_false(compile_option_tuple)
+        if jit_compile_option_changes is not None:
+            jit_compile_option_changes.append(changes)
 
     source += "}\n\n"
-    # master 入口为所有 tiling key 共享，兼容模式下生成预处理双分支：
-    # 仅 mix(1,2) 的 tiling key 编译命令保留 -DASCEND_OP_COMPATIBILITY_MODE=1，
-    # 每个 key 在预处理阶段独立选择 __mix__(1,2) 或 [aicore]
-    if global_var_storage.get_variable("ascendc_op_compatibility_mode") is True and "[aicore]" in kernel_func_dec:
-        source += "#if ASCEND_OP_COMPATIBILITY_MODE == 1\n"
-        source += kernel_func_dec.replace("[aicore]", "__mix__(1,2)")
-        source += called_func_params_type + ") {\n"
-        source += "#else\n"
-        source += kernel_func_dec
-        source += called_func_params_type + ") {\n"
-        source += "#endif\n"
+    if jit_static_entries:
+        for symbol, core_guard in jit_static_entries:
+            source += f"#if {core_guard}\n"
+            source += _gen_kernel_entry(
+                symbol,
+                gen_func_attributes,
+                called_func_params_type,
+                source_declare_pub_fun,
+                param_metadata,
+                shared_entry=True,
+            )
+            source += "#endif\n"
     else:
-        source += kernel_func_dec
-        source += called_func_params_type + ") {\n"
-    source += "    " + source_declare_pub_fun + "\n"
-    source += "}\n\n"
-    source += generate_param_metadata(auto_gen_kernel_func, param_metadata)
-
-    for tiling_key in compile_info.tiling_key_list:
-        if compile_info.tiling_key_group_map is not None:
-            if tiling_key in compile_info.tiling_key_group_map.keys():
+        source += _gen_kernel_entry(
+            auto_gen_kernel_func,
+            gen_func_attributes,
+            called_func_params_type,
+            source_declare_pub_fun,
+            param_metadata,
+            shared_entry=True,
+        )
+        for tiling_key in compile_info.tiling_key_list:
+            if tiling_key in (compile_info.tiling_key_group_map or {}):
                 source += gen_kernel_fun_with_tiling_key_slave(
                     compile_info,
                     tiling_key,
                     source_declare_pub_fun,
                     gen_func_attributes,
-                    source_declare_pub,
+                    called_func_params_type,
                     param_metadata,
                 )
     source += "#endif\n"
+    if jit_sk_source_guard:
+        source = f"#if {jit_sk_source_guard}\n{source}#endif\n"
     # write code into file
     try:
         with os.fdopen(os.open(out_file, os.O_TRUNC | os.O_RDWR | os.O_CREAT, stat.S_IWUSR | stat.S_IRUSR), "w") as ofd:
@@ -545,7 +586,7 @@ def gen_kernel_fun_with_tiling_key_slave(
     tiling_key: int,
     source_declare_pub_fun: str,
     gen_func_attributes: str,
-    source_declare: str,
+    called_func_params_type: str,
     param_metadata,
 ):
     source = ""
@@ -573,40 +614,35 @@ def gen_kernel_fun_with_tiling_key_slave(
                             global_var_storage.get_variable("ascendc_op_compatibility_mode") is True
                             and kernel_type == KernelMetaType.KERNEL_TYPE_MIX_AIC_1_2
                         )
+                        slave_attributes = (
+                            gen_func_attributes.replace("[aicore]", "__mix__(1,2)")
+                            if is_compat_mix_1_2
+                            else gen_func_attributes
+                        )
                         source += f"\n#if {TILING_KEY_MACRO} == {tiling_key}UL && defined({cube_core_type})\n"
                         kernel_name_of_tk = get_kernel_fun_name_with_tiling_key_and_kernel_type(
                             compile_info, tiling_key_slave
                         )
-                        kernel_func_dec = f'extern "C" {gen_func_attributes} void {kernel_name_of_tk}('
-                        if is_compat_mix_1_2:
-                            source += kernel_func_dec.replace("[aicore]", "__mix__(1,2)")
-                        else:
-                            source += kernel_func_dec
-                        if global_var_storage.get_variable("ascendc_enable_super_kernel") is True:
-                            source += "uint64_t args_offset) {\n"
-                        else:
-                            source += source_declare
-                        source += f"    {source_declare_pub_fun}\n"
-                        source += "}\n"
-                        source += generate_param_metadata(kernel_name_of_tk, param_metadata)
+                        source += _gen_kernel_entry(
+                            kernel_name_of_tk,
+                            slave_attributes,
+                            called_func_params_type,
+                            source_declare_pub_fun,
+                            param_metadata,
+                        )
                         source += "#endif\n"
                         source += f"\n#if {TILING_KEY_MACRO} == {tiling_key}UL && defined({vec_core_type})\n"
                         kernel_name_of_tk = get_kernel_fun_name_with_tiling_key_and_kernel_type(
                             compile_info, tiling_key_slave
                         )
                         kernel_name_of_tk = kernel_name_of_tk[:-1] + "v"
-                        kernel_func_dec = f'extern "C" {gen_func_attributes} void {kernel_name_of_tk}('
-                        if is_compat_mix_1_2:
-                            source += kernel_func_dec.replace("[aicore]", "__mix__(1,2)")
-                        else:
-                            source += kernel_func_dec
-                        if global_var_storage.get_variable("ascendc_enable_super_kernel") is True:
-                            source += "uint64_t args_offset) {\n"
-                        else:
-                            source += source_declare
-                        source += f"    {source_declare_pub_fun}\n"
-                        source += "}\n"
-                        source += generate_param_metadata(kernel_name_of_tk, param_metadata)
+                        source += _gen_kernel_entry(
+                            kernel_name_of_tk,
+                            slave_attributes,
+                            called_func_params_type,
+                            source_declare_pub_fun,
+                            param_metadata,
+                        )
                         source += "#endif\n"
                     else:
                         raise Exception(f"unsupported kernel type {kernel_type} for tiling key {tiling_key}")
@@ -798,6 +834,10 @@ def gen_op_stub_kernel_func(
     tiling_info: TilingInfo,
     distinct_tag,
     kernel_meta_dir,
+    *,
+    jit_static_entries=(),
+    jit_compile_option_changes=None,
+    jit_sk_source_guard=None,
 ):
     # generate kernel fun for ffts_addr, overflow, workspace
     msg_info = "<{}> <{}> generate kernel stub start".format(compile_info.op_type, compile_info.tiling_key_list)
@@ -812,7 +852,14 @@ def gen_op_stub_kernel_func(
     if CommonUtility.is_c310() or CommonUtility.is_920r1() or CommonUtility.is_920r2():
         gen_meta_info_section(compile_info, op_info)
     workspace_idx = gen_kernel_fun(
-        compile_info, compile_info.origin_func_name, op_info, tiling_info, compile_option_tuple
+        compile_info,
+        compile_info.origin_func_name,
+        op_info,
+        tiling_info,
+        compile_option_tuple,
+        jit_static_entries=jit_static_entries,
+        jit_compile_option_changes=jit_compile_option_changes,
+        jit_sk_source_guard=jit_sk_source_guard,
     )
 
     msg_info = "<{}> <{}> generate kernel stub end".format(compile_info.op_type, compile_info.tiling_key_list)
@@ -821,12 +868,7 @@ def gen_op_stub_kernel_func(
 
 
 def handle_compile_options(compile_info: CompileInfo, compile_option_tuple, tiling_info: TilingInfo, workspace_idx):
-    # no dump and no superkernel
-    if (
-        CommonUtility.is_support_workspace_offset()
-        and (not global_var_storage.get_variable("ascendc_enable_dump_workspace"))
-        and (global_var_storage.get_variable("ascendc_enable_super_kernel") is False)
-    ):
+    if uses_workspace_offset():
         compile_option_tuple.compile_options.append(f"-DWORKSPACE_PARAM_OFFSET={workspace_idx}")
 
     # generate compile option for sub operator when enable super kernel
@@ -1077,20 +1119,26 @@ def compile_op_common_part(
     is_const_propagation = "-DFORCE_TILING_CONST_PROPAGATION" in compile_option_tuple.compile_options
     global_var_storage.set_variable("ascendc_tiling_const_propagation", is_const_propagation)
 
-    tiling_info: TilingInfo = get_tiling_info_by_tiling(
-        op_info, infered_info_from_ifile, value_depend_dict, origin_func_name
-    )
+    context = get_context()
+    stub_run_info = context.get_addition("static_stub_run_info")
+    tiling_info = try_reuse_collected_tiling(op_info, infered_info_from_ifile, stub_run_info, value_depend_dict)
+    needs_tiling_header = tiling_info is None
+    if needs_tiling_header:
+        tiling_info = get_tiling_info_by_tiling(op_info, infered_info_from_ifile, value_depend_dict, origin_func_name)
+        if stub_run_info is not None and not tiling_info.static_shape_flag:
+            raise ValueError("static stub requires static shape")
 
     CommonUtility.print_compile_log(op_info.kernel_name, "get tiling info success", AscendCLogLevel.LOG_INFO)
 
-    file_name_tag = distinct_tag + "_tiling_data.h"
-    tiling_data_file_path = os.path.join(kernel_meta_dir, op_info.kernel_name + file_name_tag)
-    tiling_info.save_file(tiling_data_file_path)
+    if needs_tiling_header:
+        file_name_tag = distinct_tag + "_tiling_data.h"
+        tiling_data_file_path = os.path.join(kernel_meta_dir, op_info.kernel_name + file_name_tag)
+        tiling_info.save_file(tiling_data_file_path)
     global_var_storage.set_variable("ascendc_is_static_op", tiling_info.static_shape_flag)
     # replace tiling key when tiling_key is set in compile params
     tiling_key_list = infered_info_from_ifile.tiling_key_list
     tiling_key_group_map = infered_info_from_ifile.tiling_key_group_map
-    context_tiling_key = get_context().get_addition("tiling_key")
+    context_tiling_key = context.get_addition("tiling_key")
     # override customized tiling key list if the input is passed from
     customize_tiling_key = "customized_tiling_key_list"
     if customize_tiling_key in extend_options and isinstance(extend_options[customize_tiling_key], list):
@@ -1160,7 +1208,6 @@ def compile_op_common_part(
     compile_info.register_tiling_struct = infered_info_from_ifile.register_tiling_struct
     compile_info.tpl_tiling_struct = infered_info_from_ifile.tpl_tiling_struct
 
-    context = get_context()
     kernel_template_input = context.get_addition("kernel-template-input") if context is not None else None
     if kernel_template_input:
         CommonUtility.print_compile_log(
@@ -1177,6 +1224,19 @@ def compile_op_common_part(
         )
 
     trim_compatibility_mode_options(compile_info, compile_option_tuple)
+    if stub_run_info is not None:
+        static_stub = write_static_kernel_stub(
+            compile_info,
+            op_info,
+            compile_option_tuple,
+            tiling_info,
+            kernel_meta_dir,
+            stub_run_info["kernel_name"],
+            generate_wrapper=gen_op_stub_kernel_func,
+            enable_jit_sk_wrapper=stub_run_info.get("enable_jit_sk_wrapper", False),
+        )
+        context.add_build_res("static_kernel_stub", static_stub)
+        return
 
     kernel_spec = KernelSpecCompilation.create(compile_info, compile_option_tuple, tiling_info)
 
@@ -1477,12 +1537,6 @@ def _compile_core(compile_info, arch, code_type, compile_option_tuple, tiling_in
     return sub_compile_info, compile_cmd, section_content
 
 
-def _finalize_and_write_sources(new_sources):
-    new_sources += global_var_storage.get_variable("ascendc_meta_info")
-    new_sources += "#endif\n"
-    return new_sources
-
-
 def _handle_mix_objs(compile_info, mix_objs, dst_file):
     if compile_info.enable_final_super_kernel_compile is True:
         compile_info.super_kernel_objs = mix_objs
@@ -1517,7 +1571,7 @@ def _compile_mix_aic_1x_kernel(compile_info, chip_version, compile_option_tuple,
     new_sources += vec_section
     cmds_list.append(vec_compile_cmd)
 
-    new_sources = _finalize_and_write_sources(new_sources)
+    new_sources = finalize_kernel_source(new_sources)
     CommonUtility().ascendc_write_file(compile_info.gen_kernel_func_file, new_sources)
 
     for cmd in cmds_list:
@@ -1542,7 +1596,7 @@ def _compile_hard_sync_or_mix_1x_kernel(compile_info, chip_version, compile_opti
         compile_info, arch, code_type, compile_option_tuple, tiling_info, tiling_info.tiling_key
     )
     new_sources += section_content
-    new_sources = _finalize_and_write_sources(new_sources)
+    new_sources = finalize_kernel_source(new_sources)
     CommonUtility().ascendc_write_file(compile_info.gen_kernel_func_file, new_sources)
 
     CommonUtility.run_cmd_inner(compile_cmd, CompileStage.COMPILE, compile_info.compile_log_path)
@@ -1569,7 +1623,7 @@ def _compile_single_core_kernel(compile_info, chip_version, compile_option_tuple
         compile_info, arch, compile_option_tuple, tiling_info, tiling_info.tiling_key
     )
     new_sources += section_content
-    new_sources = _finalize_and_write_sources(new_sources)
+    new_sources = finalize_kernel_source(new_sources)
     CommonUtility().ascendc_write_file(compile_info.gen_kernel_func_file, new_sources)
 
     CommonUtility.run_cmd_inner(compile_cmd, CompileStage.COMPILE, compile_info.compile_log_path)

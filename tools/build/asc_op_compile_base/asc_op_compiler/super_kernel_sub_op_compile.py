@@ -295,26 +295,25 @@ def split_sub_kernel_objs(dst_file: str, tiling_info, compile_info):
         return
 
 
+def build_sub_kernel_fields(kernel_type, kernel_names, flags):
+    return {
+        "sub_operator_kernel_type": kernel_type,
+        "sub_operator_kernel_name": kernel_names,
+        **{field: flags[field] for field in _ACLGRAPH_STATIC_SK_FLAGS},
+    }
+
+
 def add_sub_super_kernel_info(js, static_shape_flag, compile_info):
     if global_var_storage.get_variable("ascendc_enable_super_kernel") is True:
         js["sub_operator_op_type"] = compile_info.op_type
         js["sub_operator_params"] = global_var_storage.get_variable("ascendc_sub_super_kernel_params")
-        js["sub_operator_kernel_type"] = global_var_storage.get_variable("ascendc_sub_super_kernel_type")
-        js["sub_operator_kernel_name"] = global_var_storage.get_variable("ascendc_sub_super_kernel_fun_names")
-        js["sub_operator_early_start_set_flag"] = global_var_storage.get_variable(
-            "ascendc_sub_super_kernel_early_start_set_flag"
-        )
-        js["sub_operator_early_start_wait_flag"] = global_var_storage.get_variable(
-            "ascendc_sub_super_kernel_early_start_wait_flag"
-        )
-        js["sub_operator_call_dcci_before_kernel_start"] = global_var_storage.get_variable(
-            "ascendc_sub_super_kernel_call_dcci_before_kernel_start"
-        )
-        js["sub_operator_call_dcci_after_kernel_end"] = global_var_storage.get_variable(
-            "ascendc_sub_super_kernel_call_dcci_after_kernel_end"
-        )
-        js["sub_operator_call_dcci_disable_on_kernel"] = global_var_storage.get_variable(
-            "ascendc_sub_super_kernel_call_dcci_disable_on_kernel"
+        flags = {field: global_var_storage.get_variable(key) for field, key in _ACLGRAPH_STATIC_SK_FLAGS.items()}
+        js.update(
+            build_sub_kernel_fields(
+                global_var_storage.get_variable("ascendc_sub_super_kernel_type"),
+                global_var_storage.get_variable("ascendc_sub_super_kernel_fun_names"),
+                flags,
+            )
         )
         js["sub_op_with_sync_all"] = global_var_storage.get_variable("ascendc_op_with_syncall")
         if static_shape_flag:

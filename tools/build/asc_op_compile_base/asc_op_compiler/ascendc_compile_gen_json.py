@@ -39,6 +39,18 @@ from .super_kernel_sub_op_compile import add_sub_super_kernel_info
 from .super_kernel_constants import SuperKernelStreamFusionMode
 from .ascendc_kernel_feature_manager import global_ascendc_kernel_feature_manager
 from .static_kernel_platform import SuperKernelRestriction, get_super_kernel_unsupported_reason
+from .static_kernel_metadata import (
+    build_context_metadata,
+    build_parameter_size_metadata,
+    build_tiling_metadata,
+    parse_scalar_initializer,
+)
+
+
+def build_oom_metadata(tiling_structure_size, oom_parameter_count):
+    """Describe the parameter area used by the OPC OOM ABI."""
+    aligned_size = (tiling_structure_size + 7) // 8 * 8
+    return {"oom": {"version": 1, "tensor_version": 1}, "opParaSize": int(aligned_size + 8 + 8 * oom_parameter_count)}
 
 
 def _get_kernel_type_dict(compile_info: CompileInfo, tiling_key: int):
@@ -675,42 +687,24 @@ def _json_except_info(compile_info: CompileInfo):
 
 
 def _init_param_value(op_info: OpInfo, tiling_info: TilingInfo, js):
-    if op_info.init_value_list is not None:
-        # generate clear output for atomic instrs
-        param_of_init_values = [None for _ in op_info.inputs]
-        if tiling_info.clear_atomic:
-            for output, init_value in zip(op_info.outputs, op_info.init_value_list):
-                if init_value is not None:
-                    if init_value.isdigit():
-                        # generate init value for InitValue(uint64_t)
-                        param_init_value = {"dtype": output["dtype"], "init_value": int(init_value)}
-                    else:
-                        try:
-                            init_value_json = json.loads(init_value)
-                            # generate init value for InitValue(std::vector<ScalarVar>)
-                            if init_value_json["is_list"]:
-                                param_init_value = {
-                                    "dtype": init_value_json[output["dtype"]]["type"],
-                                    "init_value": init_value_json[output["dtype"]]["value"],
-                                }
-                            else:
-                                #  generate init value for InitValue(ScalarVar)
-                                param_init_value = {
-                                    "dtype": init_value_json["type"],
-                                    "init_value": init_value_json["value"],
-                                }
-                        except Exception as err:
-                            raise_tbe_python_err(
-                                TBE_DEFAULT_PYTHON_ERROR_CODE, ("read initValue error, reason is:", err)
-                            )
-                    param_of_init_values.append(param_init_value)
-                else:
-                    param_of_init_values.append(None)
-        else:
-            param_of_init_values += [None for _ in op_info.outputs]
-        # generate null for workspace
-        param_of_init_values.append(None)
-        js["parameters"] = param_of_init_values
+    if op_info.init_value_list is None:
+        return
+    parameters = [None for _ in op_info.inputs]
+    if tiling_info.clear_atomic:
+        for output, value in zip(op_info.outputs, op_info.init_value_list):
+            if value is None:
+                parameters.append(None)
+            elif value.isdigit():
+                parameters.append({"dtype": output["dtype"], "init_value": int(value)})
+            else:
+                try:
+                    parameters.append(parse_scalar_initializer(output, value))
+                except Exception as err:
+                    raise_tbe_python_err(TBE_DEFAULT_PYTHON_ERROR_CODE, ("read initValue error, reason is:", err))
+    else:
+        parameters.extend(None for _ in op_info.outputs)
+    parameters.append(None)  # workspace
+    js["parameters"] = parameters
 
 
 def _json_post_process(
@@ -764,39 +758,7 @@ the superkernel cannot be integrated with the operator.",
             AscendCLogLevel.LOG_INFO,
         )
 
-    def _safe_int_conversion(value, default=-1):
-        if value is None:
-            return default
-        clean_value = str(value).strip()
-        try:
-            return int(clean_value)
-        except (ValueError, TypeError):
-            return default
-
-    aicore_num = get_context().get_addition("_op_aicore_num")
-    vectorcore_num = get_context().get_addition("_op_vectorcore_num")
-    has_platform_info = False
-    if aicore_num is not None and vectorcore_num is not None:
-        js["platformInfo"] = {"cubeCoreCnt": int(aicore_num), "vectorCoreCnt": int(vectorcore_num)}
-        has_platform_info = True
-    from asc_op_compile_base.common.deterministic import parse_levels
-
-    level_context = get_context()
-    levels = parse_levels(level_context.get_addition("deterministic_level_filter") if level_context else None)
-    if levels is not None:
-        js["deterministicLevels"] = list(levels)
-    deterministic_level = _safe_int_conversion(get_current_build_config("deterministic_level"))
-    if deterministic_level != -1:
-        if not has_platform_info:
-            js["platformInfo"] = {}
-        js["platformInfo"]["deterministicLevel"] = int(deterministic_level)
-    pcie_through = get_context().get_addition("pcie_through_flag")
-    if pcie_through is not None:
-        if not has_platform_info:
-            js["platformInfo"] = {}
-        js["platformInfo"]["pcie_through_flag"] = pcie_through
-
-    # set tilingdata of mc2 operator when online static compile
+    js.update(build_context_metadata(get_context()))
     if tiling_info.static_shape_flag is True and op_info.mc2_ctx is not None and len(op_info.mc2_ctx) != 0:
         js["runInfo"] = tiling_info.raw_run_info
 
@@ -828,30 +790,18 @@ the superkernel cannot be integrated with the operator.",
         max_tiling_size = tiling_info.tiling_data_size
     compile_info.max_tiling_size = int(max_tiling_size)
 
-    # updata op_param size by flag of oom
-    if "oom" in get_current_build_config("tir.op_debug_config"):
-        # tiling need align to 8 bytes, dfx(atomicIndex) need 8 bytes,
-        # oom needs 8 * (input + output + shape_tensor + workspace);
-        # storage-shape extension (after atomicIndex) is not counted for dump positioning
-        op_param_size = ((max_tiling_size + 7) // 8) * 8 + 8 + 8 * DFXSectionGenerator().param_placeholder_num
-        js["oom"] = {"version": 1, "tensor_version": 1}
-    else:
-        op_param_size = max_tiling_size + 8
-
-    js["opParaSize"] = int(op_param_size)
+    oom_count = (
+        DFXSectionGenerator().param_placeholder_num
+        if "oom" in get_current_build_config("tir.op_debug_config")
+        else None
+    )
+    js.update(build_parameter_size_metadata(max_tiling_size, oom_count))
 
     if COMPILE_INFO_KEY not in js:
         js[COMPILE_INFO_KEY] = {}
     if tiling_info.static_shape_flag:
         del js[COMPILE_INFO_KEY]
-        # generate schedule_mode for static shape
-        if tiling_info.static_shape_flag and tiling_info.schedule_mode != 0:
-            js["schedule_mode"] = tiling_info.schedule_mode
-    if tiling_info.local_memory_size != -1:
-        js["localMemorySize"] = tiling_info.local_memory_size
-    if "param_type_dynamic" in op_info._fields and op_info.param_type_dynamic:
-        js["dynamicParamMode"] = "folded_with_desc"
-
+    js.update(build_tiling_metadata(op_info, tiling_info))
     _init_param_value(op_info, tiling_info, js)
 
     if compile_info.super_kernel_info.get("kernel_name") is not None:

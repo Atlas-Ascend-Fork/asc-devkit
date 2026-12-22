@@ -263,6 +263,7 @@ def get_operator_metadata():
     return {{
         "init_value_list": {},
         "mc2_ctx": {},
+        "output_shape_depend_on_compute": {},
     }}
 
 '''
@@ -278,7 +279,7 @@ COMPILE_OP_API = """
         attrs = __attrs__ {}, origin_inputs=[{}], origin_outputs = [{}],\\
                 param_type_dynamic = {}, mc2_ctx = __operator_metadata__["mc2_ctx"], param_type_list = {},\\
                 init_value_list = __operator_metadata__["init_value_list"],\\
-                output_shape_depend_on_compute = {})
+                output_shape_depend_on_compute = __operator_metadata__["output_shape_depend_on_compute"])
     compile_op(src, origin_func_name, op_info, options, code_channel, '{}', {})
 """
 COMPILE_OP_API_BUILT_IN = """
@@ -291,7 +292,7 @@ COMPILE_OP_API_BUILT_IN = """
         attrs = __attrs__ {}, origin_inputs=[{}], origin_outputs = [{}],\\
                 param_type_dynamic = {}, mc2_ctx = __operator_metadata__["mc2_ctx"], param_type_list = {},\\
                 init_value_list = __operator_metadata__["init_value_list"],\\
-                output_shape_depend_on_compute = {})
+                output_shape_depend_on_compute = __operator_metadata__["output_shape_depend_on_compute"])
 
     op_compile_option = '{}'
     opp_path = os.environ.get('ASCEND_OPP_PATH')
@@ -423,7 +424,11 @@ class AdpBuilder(opdesc_parser.OpDesc):
             self._write_head(fd, src_ini_config)
             self._write_argparse(fd)
             self._get_impl_mode()
-            fd.write(OPERATOR_METADATA_API.format(self.output_init_value, self._build_mc2_ctx()))
+            fd.write(
+                OPERATOR_METADATA_API.format(
+                    self.output_init_value, self._build_mc2_ctx(), self.output_shape_depend_on_compute
+                )
+            )
             self._write_impl(fd, impl_path, src_ini_config)
             if self.op_chk_support:
                 self._write_cap("check_supported", fd)
@@ -767,7 +772,6 @@ class AdpBuilder(opdesc_parser.OpDesc):
                     ", ".join(self.output_name),
                     self.param_type_dynamic,
                     self.input_type + self.output_type,
-                    self.output_shape_depend_on_compute,
                     self.op_compile_option,
                     abs_rel_kernel_src_path,
                     repr(extend_opt),
@@ -783,7 +787,6 @@ class AdpBuilder(opdesc_parser.OpDesc):
                     ", ".join(self.output_name),
                     self.param_type_dynamic,
                     self.input_type + self.output_type,
-                    self.output_shape_depend_on_compute,
                     self.op_compile_option,
                     repr(extend_opt),
                 )

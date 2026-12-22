@@ -38,6 +38,8 @@ from asc_op_compile_base.common.context.op_context import OpContext
 
 
 class TestStaticCompileResourceGenerator(unittest.TestCase):
+    wraps_basic_source = True
+
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp_dir.cleanup)
@@ -534,6 +536,7 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
             option_index = expanded_cmd.index("${options:common_compile}")
             expanded_cmd[option_index : option_index + 1] = manifest["options"]["common_compile"]
             self.assertIn("-DCONST_TILING", expanded_cmd)
+            self.assertNotIn("-DSTATIC_SPECIALIZATION", expanded_cmd)
             self.assertTrue(
                 any(
                     expanded_cmd[index : index + 2] == ["-I", "${source_file_path}"]
@@ -563,6 +566,15 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
         self.assertNotIn(self.source_path, wrapper_text)
         self.assertIn('#include "add_custom.cpp"', wrapper_text)
         self.assertIn("wrapper content read during Manifest generation", wrapper_text)
+        if self.wraps_basic_source:
+            self.assertTrue(
+                wrapper_text.startswith(
+                    "#if defined(STATIC_SPECIALIZATION)\n#include <static_kernel_stub.inc>\n#else\n"
+                )
+            )
+            self.assertTrue(wrapper_text.endswith("// wrapper content read during Manifest generation\n\n#endif\n"))
+        else:
+            self.assertNotIn("STATIC_SPECIALIZATION", wrapper_text)
 
     def test_static_tiling_template_overrides_pointer_access(self):
         dynamic_header = (
@@ -932,6 +944,7 @@ class TestStaticCompileResourceGenerator(unittest.TestCase):
             "add_custom_sk_100001_mix_aic(\n    __gm__ uint64_t *param, sk::SkSystemArgs *sargs)", static_sk_wrapper
         )
         self.assertNotIn("uint64_t args_offset", static_sk_wrapper)
+        self.assertNotIn("STATIC_SPECIALIZATION", static_sk_wrapper)
 
     def test_sk_early_start_persists_raw_flags_for_all_combinations(self):
         for has_set in (False, True):
@@ -1262,6 +1275,8 @@ class TestAdapterManifestPublication(TestManifestPublication):
 
 
 class TestAdapterStaticCompileResourceGenerator(TestStaticCompileResourceGenerator):
+    wraps_basic_source = False
+
     def setUp(self):
         original = generator
         globals()["generator"] = _load_adapter_generator()

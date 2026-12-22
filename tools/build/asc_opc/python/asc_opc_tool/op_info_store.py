@@ -44,6 +44,7 @@ class OpKernelInfo:
         self.init_flag = False  # type: bool
         self.op_type = op_type  # type: str
         self.op_imp_path = ""  # type:str
+        self.op_py_prefix = ""
         self.op_pattern = []
         self.is_support_dynamic_shape = False
         self.is_support_dynamic_rank = False
@@ -297,6 +298,7 @@ class OpKernelInfo:
             logger.debug("op_kernel_info has been initialized.")
             return True
         op_kernel_info.op_type = op_type
+        op_kernel_info.op_py_prefix = op_content.get("op_py_prefix", "")
 
         if not self.parse_basic_parameter(op_type, op_content, op_kernel_info):
             logger.debug("parse basic parameter did not succeed.")
@@ -505,18 +507,44 @@ def load_set_op_content(json_path):
     SubOpInfoStore().set_op_content(op_builtin_info_dict)
 
 
+def load_builtin_op_content(json_dir, short_soc_version):
+    """Merge builtin definitions in OPC order, retaining each implementation's partition."""
+    prefix = "aic-{}-ops-info".format(short_soc_version)
+    directory = Path(json_dir)
+    if not directory.is_dir():
+        return {}
+    tables = [
+        path
+        for path in directory.iterdir()
+        if path.is_file()
+        and (path.name == prefix + ".json" or (path.name.startswith(prefix + "-") and path.suffix == ".json"))
+    ]
+    # 沿用 CANN 9.3.0 安装版 opc_tool 的排序规则，legacy 表最后加载，同类表按文件名长度升序排列。
+    # 同名算子保留先加载的定义，因此长度相同时再按文件名字典序排序，避免目录遍历顺序影响选择。
+    tables.sort(key=lambda path: ("legacy" in path.name.lower(), len(path.name), path.name))
+    definitions = {}
+    for path in tables:
+        contents = read_json_file(str(path))
+        if contents is None:
+            continue
+        suffix = path.stem.partition(prefix)[2].lstrip("-")
+        for op_type, content in contents.items():
+            content["op_py_prefix"] = "ops_" + suffix if suffix else ""
+            definitions.setdefault(op_type, content)
+    return definitions
+
+
 def load_op_info_store(soc_version):
     platform_info.set_current_compile_soc_info(soc_version)
     ascend_opp_path = os.getenv("ASCEND_OPP_PATH")
     short_soc_version = platform_info.get_soc_spec("SHORT_SOC_VERSION").lower()
-    json_path = "{}/built-in/op_impl/ai_core/tbe/config/{}/aic-{}-ops-info.json".format(
-        ascend_opp_path, short_soc_version, short_soc_version
-    )
-    logger.debug("json_path is {}.".format(json_path))
-    if not isinstance(json_path, str) or not os.path.exists(json_path):
-        json_dir = os.getenv("ASCEND_OPP_INFO_DIR")
-        json_path = os.path.join(json_dir, os.path.basename(json_path)) if isinstance(json_dir, str) else json_path
-    load_set_op_content(json_path)
+    json_dir = "{}/built-in/op_impl/ai_core/tbe/config/{}".format(ascend_opp_path, short_soc_version)
+    definitions = load_builtin_op_content(json_dir, short_soc_version)
+    if not definitions:
+        fallback_dir = os.getenv("ASCEND_OPP_INFO_DIR")
+        if fallback_dir:
+            definitions = load_builtin_op_content(fallback_dir, short_soc_version)
+    SubOpInfoStore().set_op_content(definitions)
 
     OpPathParse().start_parse()
     custom_opp_path_list = OpPathParse().get_custom_opp_path_list()
@@ -527,9 +555,6 @@ def load_op_info_store(soc_version):
                 custom_opp_path, short_soc_version, short_soc_version
             )
             custom_dict = read_json_file(custom_opp_json_path)
-            if None:
-                logger.debug("json_path is {}.".format(json_path))
-                continue
             custom_dict_list.append(custom_dict)
         SubOpInfoStore().set_op_custom(custom_dict_list)
 
@@ -541,8 +566,5 @@ def load_op_info_store(soc_version):
                 vendor_opp_path, short_soc_version, short_soc_version
             )
             vendor_dict = read_json_file(vendor_opp_json_path)
-            if None:
-                logger.debug("json_path is {}.".format(json_path))
-                continue
             vendor_dict_list.append(vendor_dict)
         SubOpInfoStore().set_op_vendors(vendor_dict_list)

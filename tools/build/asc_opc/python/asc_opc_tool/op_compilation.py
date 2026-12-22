@@ -54,6 +54,8 @@ from asc_opc_tool.opc_common import (
 )
 from asc_opc_tool.op_info_parser import OpInfoParser
 from asc_opc_tool.single_op_compile import SingleOpCompile
+from asc_opc_tool.simplified_key_utils import resolve_parameter_modes
+from asc_opc_tool.static_kernel_preparation import StaticKernelPreparation
 from asc_opc_tool.op_compile_info_check import check_op_compilation_json, check_op_compilation_dict
 
 
@@ -329,26 +331,30 @@ class OpCompilation:
         is_dynamic = op_info.get(OpcOptions.IS_DYNAMIC)
         return get_single_op_operator(op_type, dynamic_compile_static, is_dynamic)
 
-    def __single_op_compile(self, op, op_info, idx):
-        """
-        single op compile
-        """
-        try:
-            op_info_parser = OpInfoParser(op, op_info, self.__opc_compile_args)
-            op_info_parser.get_op_info(op_info.get(CompileParam.OP_TYPE))
+    def __prepare_single_op(self, op, op_info):
+        parser = OpInfoParser(op, op_info, self.__opc_compile_args)
+        op_type = op_info.get(CompileParam.OP_TYPE)
+        parser.get_op_info(op_type)
+        op_info[OpcOptions.IS_DYNAMIC] = check_is_dynamic(op_info.get(CompileParam.INPUTS)) or check_is_dynamic(
+            op_info.get(CompileParam.OUTPUTS)
+        )
+        if not op_info.get(OpcOptions.OP_FUNC_ATTR):
+            op_info[OpcOptions.OP_FUNC_ATTR] = self.__get_single_op_operator(op_type, op_info)
+        return parser
 
-            op_info[OpcOptions.IS_DYNAMIC] = check_is_dynamic(op_info.get(CompileParam.INPUTS)) or check_is_dynamic(
-                op_info.get(CompileParam.OUTPUTS)
-            )
-            op_func_attr = op_info.get(OpcOptions.OP_FUNC_ATTR)
+    def __name_single_op(self, parser, op_info):
+        self.__set_int64_mode(op_info)
+        self.__set_impl_mode(op_info)
+        op_info[OpcOptions.KERNEL_NAME] = parser.generate_kernel_name()
+
+    def __single_op_compile(self, op, op_info, idx):
+        try:
+            op_info_parser = self.__prepare_single_op(op, op_info)
+            op_func_attr = op_info[OpcOptions.OP_FUNC_ATTR]
             if not op_func_attr:
-                op_func_attr = self.__get_single_op_operator(op_info.get(CompileParam.OP_TYPE), op_info)
-                if op_func_attr:
-                    op_info[OpcOptions.OP_FUNC_ATTR] = op_func_attr
-                else:
-                    logger.error("op %s op_func_attr is None.", op_info.get(CompileParam.OP_TYPE))
-                    self.__compile_res = False
-                    return
+                logger.error("op %s op_func_attr is None.", op_info.get(CompileParam.OP_TYPE))
+                self.__compile_res = False
+                return
 
             # The preprocess-only level discovery protocol only exists for native
             # AscendC entries. A real PyPTO implementation is recognized here,
@@ -371,9 +377,7 @@ class OpCompilation:
                     self.__compile_res = True
                     return []
 
-            self.__set_int64_mode(op_info)
-            self.__set_impl_mode(op_info)
-            op_info[OpcOptions.KERNEL_NAME] = op_info_parser.generate_kernel_name()
+            self.__name_single_op(op_info_parser, op_info)
 
             # set kernel meta path
             debug_dir = self.__create_debug_dir(op_info[OpcOptions.KERNEL_NAME])
@@ -642,6 +646,103 @@ class OpCompilation:
             print(f"cannot find {file_path}")
             return False
 
+    @staticmethod
+    def __single_op_info(op, op_type, op_func_attr, status_check, enable_vector_core):
+        return {
+            CompileParam.OP_TYPE: op_type,
+            OpcOptions.OP_FUNC_ATTR: op_func_attr,
+            GraphDefParam.EXTRA_PARAMS: op.get(GraphDefParam.EXTRA_PARAMS, {}),
+            CompileParam.STATUS_CHECK: status_check,
+            CompileParam.ENABLE_VECTOR_CORE: enable_vector_core,
+            OpcOptions.IMPL_MODE: op.get(OpcOptions.IMPL_MODE, None),
+            OpcOptions.JIT_COMPILE_MODE: op.get(OpcOptions.JIT_COMPILE_MODE, 0),
+            CompileParam.EXTRA_SETTINGS: op.get(CompileParam.EXTRA_SETTINGS, None),
+            OpcOptions.DETERMINISTIC_LEVEL: op.get(OpcOptions.DETERMINISTIC_LEVEL, ""),
+        }
+
+    def prepare_static_kernel(self, op_params, run_info=None):
+        """先确定静态匹配信息，携带采集数据时再调用算子入口生成 JIT 桩。"""
+        document, modes = self.__prepare_static_context(op_params)
+        op = document[CompileParam.OP_LIST][0]
+        op_info = self.__build_static_op_info(document, op)
+        # 解析算子实现会规范化参数，静态匹配仍使用规范化前的描述。
+        published_op = copy.deepcopy(op)
+        parser = self.__prepare_single_op(op, op_info)
+        if not op_info[OpcOptions.OP_FUNC_ATTR]:
+            raise ValueError("missing operator implementation for {}".format(op_info[CompileParam.OP_TYPE]))
+        self.__name_single_op(parser, op_info)
+        support_info = self.__build_static_matching_info(published_op, op_info, modes)
+        if run_info is None:
+            return StaticKernelPreparation(None, support_info)
+
+        op_info[OpcOptions.KERNEL_META_PATH] = self.__opc_compile_args[OpcOptions.OUTPUT]
+        stub = SingleOpCompile(op, op_info, self.__opc_compile_args).op_compile(run_info)
+        self.__set_stub_support_info(stub, op_info, support_info)
+        return StaticKernelPreparation(stub, support_info)
+
+    def __prepare_static_context(self, op_params):
+        self.set_optional_and_dynamic_mode(op_params)
+        modes = resolve_parameter_modes(op_params[CompileParam.OP_LIST][0], self.__opc_compile_args)
+        for name, mode in zip(
+            (OpcOptions.OPTIONAL_INPUT_MODE, OpcOptions.OPTIONAL_OUTPUT_MODE, OpcOptions.DYNAMIC_PARAM_MODE), modes
+        ):
+            self.__opc_compile_args[name] = mode
+        valid, document = check_op_compilation_dict(op_params, self.__opc_compile_args)
+        if not valid or len(document.get(CompileParam.OP_LIST, [])) != 1:
+            raise ValueError("static stub requires one valid operator description")
+        if not self.check_and_update_core_type(OpcCompileMode.SINGLE_OP_CONFIG_FILE_MODE, document):
+            raise ValueError("cannot resolve the compilation core type")
+        self.set_current_compile_soc_info_before_compile()
+        soc_info = document.get(CompileParam.SOC_INFO, {})
+        self.set_flag_before_compile(
+            soc_info.get(CompileParam.L1_FUSION, "false"), soc_info.get(CompileParam.L2_FUSION, "false")
+        )
+        self.set_l2_mode_flag(self.get_l2_mode())
+        return document, modes
+
+    def __build_static_op_info(self, document, op):
+        op_type = document[CompileParam.OP_TYPE]
+        op_path = self.__opc_compile_args.get(OpcOptions.OP_PATH)
+        main_func = self.__opc_compile_args.get(OpcOptions.MAIN_FUNC)
+        op_func = self.get_op_func_attr(op_type, main_func, op_path) if op_path and main_func else None
+        op_info = self.__single_op_info(
+            op,
+            op_type,
+            op_func,
+            document.get(CompileParam.STATUS_CHECK, "true").lower(),
+            get_enable_vector_core_from_opstore(op_type),
+        )
+        op_info[OpcOptions.DETERMINISTIC] = self.__opc_compile_args.get(OpcOptions.DETERMINISTIC)
+        return op_info
+
+    def __build_static_matching_info(self, published_op, op_info, modes):
+        post_compile = SingleOpPostCompile(
+            self.__opc_compile_args, self.__l1_fusion_flag, self.__l2_fusion_flag, self.__l2_mode_flag
+        )
+        support_info = post_compile.build_matching_support_info(published_op, op_info)
+        for category, mode, field in (
+            (CompileParam.INPUTS, modes[0], "optionalInputMode"),
+            (CompileParam.OUTPUTS, modes[1], "optionalOutputMode"),
+        ):
+            parameters = op_info[category]
+            if mode == OptionalInOutMode.GEN_PLACEHOLDER and parameters:
+                if any(parameter is None for parameter in parameters):
+                    raise ValueError("gen_placeholder requires complete {}".format(category))
+                support_info[field] = mode
+        return support_info
+
+    @staticmethod
+    def __set_stub_support_info(stub, op_info, support_info):
+        # 桩生成阶段可能确定最终参数模式，不能反向修改用于匹配的原始信息。
+        fields = stub.metadata.fields
+        fields["deterministic"] = op_info[OpcOptions.DETERMINISTIC]
+        support = copy.deepcopy(support_info)
+        support["deterministic"] = fields["deterministic"]
+        for field in ("optionalInputMode", "optionalOutputMode", "dynamicParamMode"):
+            if field in fields:
+                support[field] = fields[field]
+        fields["supportInfo"] = support
+
     def __op_compile_by_json_info(self, json_dict):
         """
         parse op_list of json file to compile op
@@ -678,17 +779,7 @@ class OpCompilation:
             logger.info("End set_flag_before_compile")
 
             for idx, op in enumerate(json_dict.get(CompileParam.OP_LIST)):
-                op_info = {
-                    CompileParam.OP_TYPE: op_type,
-                    OpcOptions.OP_FUNC_ATTR: op_func_attr,
-                    GraphDefParam.EXTRA_PARAMS: op.get(GraphDefParam.EXTRA_PARAMS, {}),
-                    CompileParam.STATUS_CHECK: status_check,
-                    CompileParam.ENABLE_VECTOR_CORE: enable_vector_core,
-                    OpcOptions.IMPL_MODE: op.get(OpcOptions.IMPL_MODE, None),
-                    OpcOptions.JIT_COMPILE_MODE: op.get(OpcOptions.JIT_COMPILE_MODE, 0),
-                    CompileParam.EXTRA_SETTINGS: op.get(CompileParam.EXTRA_SETTINGS, None),
-                    OpcOptions.DETERMINISTIC_LEVEL: op.get(OpcOptions.DETERMINISTIC_LEVEL, ""),
-                }
+                op_info = self.__single_op_info(op, op_type, op_func_attr, status_check, enable_vector_core)
                 # enable_level_auto_fill gates the level/deterministic completion
                 # rules offline; "0"/"false" (or anything invalid) keeps them off
                 # and untagged selectors stay compatibility configurations.
@@ -749,16 +840,22 @@ class OpCompilation:
             self.__opc_compile_args[OpcOptions.DYNAMIC_PARAM_MODE] = dynamic_param_mode
 
     def set_current_compile_soc_info_before_compile(self):
-        if self.__opc_compile_args.get(OpcOptions.AICORE_NUM) is None:
-            platform_info.set_current_compile_soc_info(
-                self.__opc_compile_args.get(OpcOptions.SOC_VERSION), self.__opc_compile_args.get(OpcOptions.CORE_TYPE)
-            )
+        soc_args = (
+            self.__opc_compile_args.get(OpcOptions.SOC_VERSION),
+            self.__opc_compile_args.get(OpcOptions.CORE_TYPE),
+        )
+        aicore_num = self.__opc_compile_args.get(OpcOptions.AICORE_NUM)
+        if aicore_num is not None:
+            soc_args += (aicore_num,)
+        # 部分 Host tiling 从 TBE 独立读取 SoC 和核数，安装 TBE 时需同步初始化，避免沿用旧平台配置。
+        try:
+            from tbe.common.platform import platform_info as tbe_platform
+        except ModuleNotFoundError as exc:
+            if exc.name != "tbe":
+                raise
         else:
-            platform_info.set_current_compile_soc_info(
-                self.__opc_compile_args.get(OpcOptions.SOC_VERSION),
-                self.__opc_compile_args.get(OpcOptions.CORE_TYPE),
-                self.__opc_compile_args.get(OpcOptions.AICORE_NUM),
-            )
+            tbe_platform.set_current_compile_soc_info(*soc_args)
+        platform_info.set_current_compile_soc_info(*soc_args)
 
     def single_op_compilation(self, json_dict):
         """

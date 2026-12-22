@@ -138,6 +138,17 @@ def generate_simplified_key_mode(opc_compile_args, has_non_null_attr, has_dynami
     return (None, None, None)
 
 
+def resolve_parameter_modes(op, opc_compile_args):
+    """Resolve the optional input/output and dynamic parameter modes used by the operator context."""
+    result = infer_simplified_key_mode(op, opc_compile_args)
+    optional_mode, dynamic_mode = result[1], result[3]
+    input_mode = optional_mode if optional_mode is not None else opc_compile_args.get(OpcOptions.OPTIONAL_INPUT_MODE)
+    output_mode = optional_mode if optional_mode is not None else opc_compile_args.get(OpcOptions.OPTIONAL_OUTPUT_MODE)
+    if dynamic_mode is None:
+        dynamic_mode = opc_compile_args.get(OpcOptions.DYNAMIC_PARAM_MODE)
+    return input_mode, output_mode, dynamic_mode
+
+
 def infer_simplified_key_mode(op, opc_compile_args):
     simplified_key_configured = op.get(OpcOptions.SIMPLE_KEY, None)
     if simplified_key_configured is not None and simplified_key_configured != "":

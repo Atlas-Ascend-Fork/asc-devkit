@@ -72,6 +72,29 @@ class StaticKernelPlatformTests(unittest.TestCase):
         check.assert_called_once_with("/data/hxj/final.o", "entry")
         self.assertEqual(storage.get_variable("ascendc_short_soc_version"), previous)
 
+    def test_explicit_c310_sk_skips_simt_but_keeps_local_memory_restriction(self):
+        from asc_op_compile_base.asc_op_compiler import ascendc_compile_gen_json as gen_json
+        from asc_op_compile_base.asc_op_compiler import ascendc_identify_meta_section_info as meta
+
+        storage = asc_op_compiler.global_var_storage
+        previous = storage.get_variable("ascendc_short_soc_version")
+        for soc in ("Ascend950", "Ascend350"):
+            with self.subTest(soc=soc):
+                with patch.object(storage, "ascendc_enable_super_kernel", True):
+                    self.assertFalse(gen_json._get_simt_type_in_staic(None, None, "/data/hxj/final.o"))
+                with patch.object(storage, "ascendc_enable_super_kernel", False):
+                    with patch.object(meta, "check_op_type_is_simt", return_value=True) as check:
+                        asc_op_compiler.validate_super_kernel_support(
+                            "SwiGlu", 0, "/data/hxj/final.o", ("entry",), soc, skip_simt_check_jit=True
+                        )
+                        with self.assertRaisesRegex(ValueError, "local memory"):
+                            asc_op_compiler.validate_super_kernel_support(
+                                "SwiGlu", 1024, "/data/hxj/final.o", ("entry",), soc, skip_simt_check_jit=True
+                            )
+                    check.assert_not_called()
+                    self.assertIs(storage.get_variable("ascendc_enable_super_kernel"), False)
+                self.assertEqual(storage.get_variable("ascendc_short_soc_version"), previous)
+
     def test_shared_sk_restrictions_match_platform_rules(self):
         from asc_op_compile_base.asc_op_compiler.static_kernel_platform import (
             SuperKernelRestriction,

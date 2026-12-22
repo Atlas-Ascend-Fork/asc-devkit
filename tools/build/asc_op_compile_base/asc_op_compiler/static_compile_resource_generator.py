@@ -717,6 +717,10 @@ class _ManifestPackageBuilder:
                 dict.fromkeys(symbol for record in sk_groups.values() for _, symbol in self._sk_slave_symbols(record))
             )
             wrapper = _portable_wrapper_text(source_content, self._source_file_path, sk_slave_symbols)
+            if any(record.object_type == "basic" for record in records):
+                wrapper = (
+                    f"#if defined(STATIC_SPECIALIZATION)\n#include <static_kernel_stub.inc>\n#else\n{wrapper}\n#endif\n"
+                )
             self._wrapper_paths[source_path] = _add_resource(self._resources, logical, content=wrapper.encode("utf-8"))
 
         # Constant templates are shared resources with per-Kernel logical values.

@@ -532,6 +532,50 @@ TEST_F(KernelCompilationPreparationTest, PreservesSimilarMacroNamesWithoutRequir
     EXPECT_EQ(prepared.compilationCommands[1].compilerOptions, request.compilerOptions.superKernelOptions);
 }
 
+TEST_F(KernelCompilationPreparationTest, PreservesLocalSymbolsForSelectedDebugCompilations)
+{
+    struct DebugCase {
+        std::vector<std::string> basicOptions;
+        std::vector<std::string> skOptions;
+        bool resourceBasicDebug;
+        bool resourceSkDebug;
+        bool enableSuperKernel;
+        bool preserveLocalSymbols;
+    };
+    const std::vector<DebugCase> cases{
+        {{"-g"}, {}, false, false, false, true},  {{}, {}, true, false, false, true},
+        {{}, {"-g"}, false, false, true, true},   {{}, {}, false, true, true, true},
+        {{}, {"-g"}, false, false, false, false}, {{}, {}, false, true, false, false},
+        {{}, {}, false, false, false, false},     {{"-g0"}, {}, false, false, false, false},
+    };
+    for (size_t index = 0; index < cases.size(); ++index) {
+        SCOPED_TRACE(index);
+        const auto& test = cases[index];
+        request.compilerOptions.basicOptions = test.basicOptions;
+        request.compilerOptions.superKernelOptions = test.skOptions;
+        request.enableSuperKernel = test.enableSuperKernel;
+        auto json = CreateManifest();
+        auto& objects = json["kernels"][1]["objects"];
+        if (test.resourceBasicDebug) {
+            objects[0]["commands"][0]["cmd"].push_back("-g");
+        }
+        if (test.resourceSkDebug) {
+            objects[1]["commands"][0]["cmd"].push_back("-g");
+        }
+        ASSERT_EQ(Prepare(json), ACLRTC_SUCCESS);
+        const auto& link = prepared.compilationCommands.back();
+        ASSERT_EQ(link.commandKind, CompilationCommandKind::Link);
+        std::vector<std::string> expected{"-m", "aicorelinux", "-r", "-Ttext=0", "-q"};
+        if (!test.preserveLocalSymbols) {
+            expected.emplace_back("-x");
+        }
+        expected.insert(expected.end(), manifest.linkInputs.begin(), manifest.linkInputs.end());
+        EXPECT_EQ(link.arguments, expected);
+        EXPECT_NE(
+            std::find(manifest.linkOptions.begin(), manifest.linkOptions.end(), "-x"), manifest.linkOptions.end());
+    }
+}
+
 TEST_F(KernelCompilationPreparationTest, CompilesPreprocessedInputsWithoutApplyingConstantsAgain)
 {
     for (const std::vector<std::string>& languages :
@@ -647,6 +691,24 @@ TEST_F(KernelCompilationPreparationTest, PreparesCommandsWithoutWorktreeConstant
     EXPECT_EQ(prepared.environmentValues.at("ASCEND_HOME_PATH"), workspace.ToolchainPath().string());
     ASSERT_EQ(prepared.constants.size(), 1U);
     EXPECT_EQ(prepared.constants[0].GetTargetFile(), "${resource}/resources/include/constants.h");
+}
+
+TEST_F(KernelCompilationPreparationTest, CallerWrapperIncludesFollowResourceConstantIncludes)
+{
+    request.enableSuperKernel = true;
+    request.compilerOptions.superKernelOptions = {"-include", "/data/hxj/static_kernel_sk_stub.inc"};
+    ASSERT_EQ(Prepare(CreateManifest()), ACLRTC_SUCCESS);
+    KernelCompilationPlanBuilder builder(request, workspace.ResourcePath(), workspace.SourceDirectoryPath());
+    CompilationCommand command;
+    auto sk = prepared.compilationCommands[1];
+    sk.arguments.insert(sk.arguments.end(), {"-include", "/data/hxj/resource_tiling_data.h"});
+    ASSERT_EQ(builder.BindCompilationCommand(sk, prepared, command), ACLRTC_SUCCESS);
+    const auto constant =
+        std::find(command.arguments.begin(), command.arguments.end(), "/data/hxj/resource_tiling_data.h");
+    const auto wrapper =
+        std::find(command.arguments.begin(), command.arguments.end(), "/data/hxj/static_kernel_sk_stub.inc");
+    ASSERT_NE(wrapper, command.arguments.end());
+    EXPECT_LT(constant, wrapper);
 }
 
 TEST_F(KernelCompilationPreparationTest, BindsTemplatesUsingCapturedEnvironmentAndLiteralUserOptions)

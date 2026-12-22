@@ -319,6 +319,18 @@ void KernelCompilationPlanBuilder::AppendLinkCommand(
 {
     PreparedCompilationCommand command{CompilationCommandKind::Link, {}, "link", "${env:ASCEND_HOME_PATH}/bin/ld.lld",
                                        manifest.linkOptions,         {}, {}};
+    const bool preserveLocalSymbols = std::any_of(
+        plan.compilationCommands.begin(), plan.compilationCommands.end(),
+        [](const PreparedCompilationCommand& compile) {
+            return compile.commandKind == CompilationCommandKind::Compile &&
+                   (std::find(compile.arguments.begin(), compile.arguments.end(), "-g") != compile.arguments.end() ||
+                    std::find(compile.compilerOptions.begin(), compile.compilerOptions.end(), "-g") !=
+                        compile.compilerOptions.end());
+        });
+    if (preserveLocalSymbols) {
+        command.arguments.erase(
+            std::remove(command.arguments.begin(), command.arguments.end(), "-x"), command.arguments.end());
+    }
     command.arguments.insert(command.arguments.end(), manifest.linkInputs.begin(), manifest.linkInputs.end());
     plan.compilationCommands.emplace_back(std::move(command));
 }
@@ -369,9 +381,15 @@ aclError KernelCompilationPlanBuilder::BindCompilationCommand(
             return ACLRTC_ERROR_FAILURE;
         }
         // Caller-supplied compiler options are literal arguments, without manifest placeholder expansion.
+        // Forced wrappers must see the resource's constant headers first.
+        const bool hasForcedInclude = std::any_of(
+            preparedCommand.compilerOptions.begin(), preparedCommand.compilerOptions.end(),
+            [](const std::string& option) { return option.compare(0U, 8U, "-include") == 0; });
+        const auto optionPosition = hasForcedInclude ?
+                                        command.arguments.end() :
+                                        command.arguments.begin() + static_cast<std::ptrdiff_t>(outputOptionPosition);
         command.arguments.insert(
-            command.arguments.begin() + static_cast<std::ptrdiff_t>(outputOptionPosition),
-            preparedCommand.compilerOptions.begin(), preparedCommand.compilerOptions.end());
+            optionPosition, preparedCommand.compilerOptions.begin(), preparedCommand.compilerOptions.end());
     }
     return ACLRTC_SUCCESS;
 }

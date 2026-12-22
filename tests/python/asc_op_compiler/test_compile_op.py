@@ -1974,6 +1974,12 @@ class TestCompileOp(unittest.TestCase):
         new_source = add_op_param_to_workspace(op_info, tiling_info, old_source, compile_options, compile_info)
         self.assertNotEqual(new_source, old_source)
         self.assertNotIn("OOMHasStorageShapeHeader", new_source)
+        self.assertIn("tmpTilingSizeForOOM += 8;", new_source)
+        jit_source = add_op_param_to_workspace(
+            op_info, tiling_info, old_source, compile_options, compile_info, jit_static_entry=True
+        )
+        self.assertNotIn("tmpTilingSizeForOOM", jit_source)
+        self.assertIn("OOMCheckAddrRange", jit_source)
         tiling_info.tiling_key_data_size = {}
         new_source = add_op_param_to_workspace(op_info, tiling_info, old_source, compile_options, compile_info)
         self.assertNotEqual(new_source, old_source)

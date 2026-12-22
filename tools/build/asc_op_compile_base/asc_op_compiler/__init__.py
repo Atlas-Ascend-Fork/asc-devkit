@@ -38,3 +38,5 @@ from .ascendc_compile_gen_code import get_code_for_l2_cache, gen_global_isolatio
 from .cce_runtime import build_elf_platform_metadata
 from .static_kernel_platform import get_chip_version, validate_super_kernel_support
 from .super_kernel_sub_op_compile import build_aclgraph_static_sk_options
+from .ascendc_compile_gen_json import build_oom_metadata
+from .static_kernel_metadata import StaticKernelMetadata, build_parameter_size_metadata

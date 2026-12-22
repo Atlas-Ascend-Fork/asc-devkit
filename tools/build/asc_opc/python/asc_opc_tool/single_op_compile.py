@@ -24,7 +24,7 @@ from asc_op_compile_base.common.context import op_context
 from asc_op_compile_base.common.context import op_info as operator_info
 from asc_op_compile_base.common.error_mgr.tbe_python_error_mgr import UnsupportedSuperKernelError
 
-from asc_opc_tool.simplified_key_utils import infer_simplified_key_mode
+from asc_opc_tool.simplified_key_utils import resolve_parameter_modes
 from asc_opc_tool.constant import OpcOptions, CompileParam, GraphDefParam, OpModeType
 from asc_opc_tool.op_manager import get_dynamic_compile_static_from_opstore
 from asc_opc_tool.opc_common import (
@@ -134,7 +134,7 @@ class SingleOpCompile:
             logger.debug("op_impl_switch: %s", kwargs.get(OpcOptions.OP_IMPL_SWITCH, ""))
         return kwargs
 
-    def __call_op(self, kernel_spec_mode=None):
+    def __call_op(self, kernel_spec_mode=None, *, stub_run_info=None):
         """
         call tbe build function
         """
@@ -160,17 +160,7 @@ class SingleOpCompile:
             context_op_info.precision_mode,
         )
         dynamic_compile_static = get_dynamic_compile_static_from_opstore(self.__op_info.get(CompileParam.OP_TYPE))
-        res_list = infer_simplified_key_mode(self.__op, self.__opc_compile_args)
-        opt_param_mode = res_list[1]
-        dyn_param_mode = res_list[3]
-        opt_input_mode = opt_param_mode
-        opt_output_mode = opt_param_mode
-        if opt_param_mode is None and self.__opc_compile_args.get(OpcOptions.OPTIONAL_INPUT_MODE) is not None:
-            opt_input_mode = self.__opc_compile_args.get(OpcOptions.OPTIONAL_INPUT_MODE)
-        if opt_param_mode is None and self.__opc_compile_args.get(OpcOptions.OPTIONAL_OUTPUT_MODE) is not None:
-            opt_output_mode = self.__opc_compile_args.get(OpcOptions.OPTIONAL_OUTPUT_MODE)
-        if dyn_param_mode is None and self.__opc_compile_args.get(OpcOptions.DYNAMIC_PARAM_MODE) is not None:
-            dyn_param_mode = self.__opc_compile_args.get(OpcOptions.DYNAMIC_PARAM_MODE)
+        opt_input_mode, opt_output_mode, dyn_param_mode = resolve_parameter_modes(self.__op, self.__opc_compile_args)
         sub_kernel_option = self.__opc_compile_args.get(OpcOptions.SPK_OPT, "")
         output_path = self.__opc_compile_args.get(OpcOptions.OUTPUT, ".")
         opc_log_full(
@@ -196,82 +186,43 @@ class SingleOpCompile:
             self.__op_info.get(OpcOptions.IS_DYNAMIC)
             or self.__opc_compile_args.get(OpcOptions.OP_MODE) == OpModeType.DYNAMIC
         ):
-            with op_context.OpContext("dynamic"):
-                context = op_context.get_context()
-                self.set_extra_settings_for_context(extra_settings, context, context_op_info)
-                self.set_kernel_spec_for_context(context, kernel_spec_mode)
-                context.add_op_info(context_op_info)
-                context.add_addition(OpcOptions.OPTIONAL_INPUT_MODE, opt_input_mode)
-                context.add_addition(OpcOptions.OPTIONAL_OUTPUT_MODE, opt_output_mode)
-                context.add_addition(OpcOptions.DYNAMIC_PARAM_MODE, dyn_param_mode)
-                context.add_addition(OpcOptions.TILING_KEY, tiling_key_list)
-                context.add_addition(OpcOptions.SPK_OPT, sub_kernel_option)
-                context.add_addition(OpcOptions.OUTPUT, output_path)
-                context.add_addition(OpcOptions.KERNEL_TEMPLATE_INPUT, kernel_template_input)
-                self.set_deterministic_context(context)
-                op_func(*inputs, *outputs, *new_attrs, self.__op_info.get(OpcOptions.KERNEL_NAME), **kwargs)
-                if self.__op_info.get("_deterministic_discovery_only"):
-                    return self.get_deterministic_discovery_result(context)
+            mode = "dynamic"
+        elif dynamic_compile_static == "true":
+            mode = "static"
+        else:
+            mode = "prestatic"
 
-                # fetch json file path for build result.
-                json_file_path = context.get_build_res("json_file_path")
-                logger.debug("json_file_path is %s.", json_file_path)
+        with op_context.OpContext(mode):
+            context = op_context.get_context()
+            self.set_extra_settings_for_context(extra_settings, context, context_op_info)
+            self.set_kernel_spec_for_context(context, kernel_spec_mode)
+            context.add_op_info(context_op_info)
+            context.add_addition(OpcOptions.OPTIONAL_INPUT_MODE, opt_input_mode)
+            context.add_addition(OpcOptions.OPTIONAL_OUTPUT_MODE, opt_output_mode)
+            context.add_addition(OpcOptions.DYNAMIC_PARAM_MODE, dyn_param_mode)
+            context.add_addition(OpcOptions.TILING_KEY, tiling_key_list)
+            context.add_addition(OpcOptions.SPK_OPT, sub_kernel_option)
+            context.add_addition(OpcOptions.OUTPUT, output_path)
+            context.add_addition(OpcOptions.KERNEL_TEMPLATE_INPUT, kernel_template_input)
+            self.set_deterministic_context(context)
+            if stub_run_info is not None:
+                context.add_addition("static_stub_run_info", stub_run_info)
+            op_func(*inputs, *outputs, *new_attrs, self.__op_info.get(OpcOptions.KERNEL_NAME), **kwargs)
+            if stub_run_info is not None:
+                result = context.get_build_res("static_kernel_stub")
+                if result is None:
+                    raise ValueError("selected implementation did not generate an Ascend C static stub")
+                return result
+            if self.__op_info.get("_deterministic_discovery_only"):
+                return self.get_deterministic_discovery_result(context)
 
-                if not json_file_path:
-                    json_file_path = get_json_file_path(self.__op_info)
-                    logger.debug("json_file_path is %s.", json_file_path)
+            json_file_path = context.get_build_res("json_file_path")
+            if not json_file_path:
+                json_file_path = get_json_file_path(self.__op_info)
+            logger.debug("json_file_path is %s.", json_file_path)
+            if mode == "dynamic":
                 self.update_jit_compile_info()
                 update_compile_info(json_file_path, context.get_compile_info(None))
-        elif dynamic_compile_static == "true":
-            with op_context.OpContext("static"):
-                context = op_context.get_context()
-                self.set_extra_settings_for_context(extra_settings, context, context_op_info)
-                self.set_kernel_spec_for_context(context, kernel_spec_mode)
-                context.add_op_info(context_op_info)
-                context.add_addition(OpcOptions.OPTIONAL_OUTPUT_MODE, opt_output_mode)
-                context.add_addition(OpcOptions.OPTIONAL_INPUT_MODE, opt_input_mode)
-                context.add_addition(OpcOptions.DYNAMIC_PARAM_MODE, dyn_param_mode)
-                context.add_addition(OpcOptions.TILING_KEY, tiling_key_list)
-                context.add_addition(OpcOptions.SPK_OPT, sub_kernel_option)
-                context.add_addition(OpcOptions.OUTPUT, output_path)
-                context.add_addition(OpcOptions.KERNEL_TEMPLATE_INPUT, kernel_template_input)
-                self.set_deterministic_context(context)
-                op_func(*inputs, *outputs, *new_attrs, self.__op_info.get(OpcOptions.KERNEL_NAME), **kwargs)
-                if self.__op_info.get("_deterministic_discovery_only"):
-                    return self.get_deterministic_discovery_result(context)
-
-                # fetch json file path for build result.
-                json_file_path = context.get_build_res("json_file_path")
-                logger.debug("json_file_path is %s.", json_file_path)
-
-                if not json_file_path:
-                    json_file_path = get_json_file_path(self.__op_info)
-                    logger.debug("json_file_path is %s.", json_file_path)
-        else:
-            with op_context.OpContext("prestatic"):
-                context = op_context.get_context()
-                self.set_extra_settings_for_context(extra_settings, context, context_op_info)
-                self.set_kernel_spec_for_context(context, kernel_spec_mode)
-                context.add_op_info(context_op_info)
-                context.add_addition(OpcOptions.OPTIONAL_OUTPUT_MODE, opt_output_mode)
-                context.add_addition(OpcOptions.OPTIONAL_INPUT_MODE, opt_input_mode)
-                context.add_addition(OpcOptions.DYNAMIC_PARAM_MODE, dyn_param_mode)
-                context.add_addition(OpcOptions.TILING_KEY, tiling_key_list)
-                context.add_addition(OpcOptions.SPK_OPT, sub_kernel_option)
-                context.add_addition(OpcOptions.OUTPUT, output_path)
-                context.add_addition(OpcOptions.KERNEL_TEMPLATE_INPUT, kernel_template_input)
-                self.set_deterministic_context(context)
-                op_func(*inputs, *outputs, *new_attrs, self.__op_info.get(OpcOptions.KERNEL_NAME), **kwargs)
-                if self.__op_info.get("_deterministic_discovery_only"):
-                    return self.get_deterministic_discovery_result(context)
-
-                # fetch json file path for build result.
-                json_file_path = context.get_build_res("json_file_path")
-                logger.debug("json_file_path is %s.", json_file_path)
-
-                if not json_file_path:
-                    json_file_path = get_json_file_path(self.__op_info)
-                    logger.debug("json_file_path is %s.", json_file_path)
         return json_file_path
 
     def set_deterministic_context(self, context):
@@ -302,7 +253,7 @@ class SingleOpCompile:
         if hasattr(op_func, "__name__"):
             context.add_compile_info("jit_compile_func", op_func.__name__)
 
-    def op_compile(self):
+    def op_compile(self, stub_run_info=None):
         """
         singe op compile
         """
@@ -347,7 +298,7 @@ class SingleOpCompile:
 
         try:
             with build_config(**build_config_kwargs):
-                return self.__call_op(kernel_spec_mode)
+                return self.__call_op(kernel_spec_mode, stub_run_info=stub_run_info)
         except UnsupportedSuperKernelError as error:
             if kernel_spec_mode != "SK" or op_relocatable_bin:
                 raise
@@ -365,4 +316,4 @@ class SingleOpCompile:
         # A fresh build config and op context keep SK flags out of the Normal resources.
         build_config_kwargs["enable_super_kernel"] = False
         with build_config(**build_config_kwargs):
-            return self.__call_op("Normal")
+            return self.__call_op("Normal", stub_run_info=stub_run_info)

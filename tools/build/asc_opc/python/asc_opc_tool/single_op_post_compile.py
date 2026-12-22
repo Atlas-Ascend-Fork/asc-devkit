@@ -29,24 +29,17 @@ class SingleOpPostCompile(PostCompilation):
     @classmethod
     def build_static_support_info(cls, shape_config, op_debug_config):
         """Build matching metadata from a normalized static shape, without reading a kernel JSON."""
-        helper = cls({OpcOptions.OP_COMPILE_MODE: OpcCompileMode.SINGLE_OP_CONFIG_FILE_MODE}, False, False, "0")
-        info = {key: copy.deepcopy(shape_config.get(key)) for key in ("inputs", "outputs", "attrs", "impl_mode")}
-        info["status_check"] = shape_config.get("status_check", "true")
-        static_key = helper.__generate_static_key({}, info)
-        if shape_config.get("optional_impl_mode_flag"):
-            static_key += "," + helper.__generate_single_op_static_key({}, info, None)
-
-        support = {key: copy.deepcopy(shape_config.get(key, [])) for key in ("inputs", "outputs", "attrs")}
-        int64_mode = get_int64_mode(info["inputs"]) or get_int64_mode(info["outputs"])
-        support.update(opMode="static", int64Mode=int64_mode, staticKey=static_key)
-        helper.gen_notnone_param(support, "implMode", shape_config.get("impl_mode"))
-        # Normalize the published descriptors after calculating the key from the original shape.
-        for category in ("inputs", "outputs"):
-            helper.__change_inoroutputs(support[category])
-            helper.adjust_support_info_inputoutput(support[category])
-        if op_debug_config != "":
-            support["op_debug_config"] = op_debug_config
-        return support
+        options = {
+            OpcOptions.OP_COMPILE_MODE: OpcCompileMode.SINGLE_OP_CONFIG_FILE_MODE,
+            OpcOptions.OP_MODE: "static",
+            OpcOptions.OP_DEBUG_CONFIG: op_debug_config,
+        }
+        helper = cls(options, False, False, "0")
+        info = copy.deepcopy(shape_config)
+        info[CompileParam.STATUS_CHECK] = shape_config.get(CompileParam.STATUS_CHECK, "true")
+        info[OpcOptions.INT64_MODE] = get_int64_mode(info.get("inputs")) or get_int64_mode(info.get("outputs"))
+        published_op = {key: shape_config.get(key, []) for key in ("inputs", "outputs", "attrs")}
+        return helper.build_matching_support_info(published_op, info)
 
     def update_info_to_json_file(self, op, op_info, json_file_path):
         """
@@ -363,23 +356,48 @@ class SingleOpPostCompile(PostCompilation):
                 elif attr is not None:
                     attr["mode"] = "null"
 
-    def __generate_op_support_info(self, op, op_info, json_file_path):
-        """
-        creat support info from op info
-        """
+    def build_matching_support_info(self, op, op_info):
+        """Build the common matching projection from parsed info and published request descriptors."""
+        support_info, static_key = self.__prepare_matching_key(op, op_info)
+        # JIT 在调用算子前生成匹配信息，不能原地改写本次请求的描述。
+        descriptors = {key: copy.deepcopy(op.get(key)) for key in (CompileParam.INPUTS, CompileParam.OUTPUTS)}
+        descriptors[CompileParam.ATTRS] = op.get(CompileParam.ATTRS)
+        self.__add_matching_descriptors(support_info, static_key, descriptors)
+        self.__add_debug_config(support_info)
+        return support_info
+
+    def __prepare_matching_key(self, op, op_info):
         support_info = {}
-        super().gen_notnone_param(support_info, "implMode", op_info.get(OpcOptions.IMPL_MODE))
-        super().gen_notnone_param(support_info, "int64Mode", op_info.get(OpcOptions.INT64_MODE))
-        # Whether the operator supports determinism is identified in the pass,
-        # and then sets the output deterministic field.
-        # Therefore, even if deterministic is set to true for CompileArgs,
-        # the final result is subject to the output of the compiled operator.
+        self.gen_notnone_param(support_info, "implMode", op_info.get(OpcOptions.IMPL_MODE))
+        self.gen_notnone_param(support_info, "int64Mode", op_info.get(OpcOptions.INT64_MODE))
         static_key = self.__generate_static_key(op, op_info)
         opt_impl_mode_flag = op_info.get("optional_impl_mode_flag", False)
         if opt_impl_mode_flag:
             static_key_impl_mode_optional = self.__generate_single_op_static_key(op, op_info, None)
             static_key = static_key + "," + static_key_impl_mode_optional
         logger.info("Final static_key %s.", static_key)
+
+        return support_info, static_key
+
+    def __add_matching_descriptors(self, support_info, static_key, op):
+        self.gen_notnone_param(support_info, "staticKey", static_key)
+        for category in (CompileParam.INPUTS, CompileParam.OUTPUTS):
+            descriptors = self.__change_inoroutputs(op.get(category))
+            self.gen_notnone_param(support_info, category, descriptors)
+            self.adjust_support_info_inputoutput(support_info.get(category))
+        self.gen_notnone_param(support_info, "attrs", copy.deepcopy(op.get(CompileParam.ATTRS)))
+        self.gen_notnone_param(support_info, "opMode", self._opc_compile_args.get(OpcOptions.OP_MODE))
+
+    def __add_debug_config(self, support_info):
+        op_debug_config = self._opc_compile_args.get(OpcOptions.OP_DEBUG_CONFIG)
+        if op_debug_config != "":
+            support_info["op_debug_config"] = op_debug_config
+
+    def __generate_op_support_info(self, op, op_info, json_file_path):
+        """
+        creat support info from op info
+        """
+        support_info, static_key = self.__prepare_matching_key(op, op_info)
 
         deterministic, optional_input_mode, optional_output_mode, dynamic_param_mode = (
             self.parse_info_from_compiled_json(json_file_path)
@@ -408,16 +426,7 @@ class SingleOpPostCompile(PostCompilation):
             support_info[SupportInfo.OPTIONAL_OUTPUT_MODE] = optional_output_mode
             logger.info("Op's optionalOutputMode is %s.", optional_output_mode)
 
-        super().gen_notnone_param(support_info, "staticKey", static_key)
-        inputs = self.__change_inoroutputs(op.get(CompileParam.INPUTS))
-        super().gen_notnone_param(support_info, "inputs", inputs)
-        self.adjust_support_info_inputoutput(support_info.get(SupportInfo.INPUTS))
-        outputs = self.__change_inoroutputs(op.get(CompileParam.OUTPUTS))
-        super().gen_notnone_param(support_info, "outputs", outputs)
-        self.adjust_support_info_inputoutput(support_info.get(SupportInfo.OUTPUTS))
-        attrs = copy.deepcopy(op.get(CompileParam.ATTRS))
-        super().gen_notnone_param(support_info, "attrs", attrs)
-        super().gen_notnone_param(support_info, "opMode", self._opc_compile_args.get(OpcOptions.OP_MODE, None))
+        self.__add_matching_descriptors(support_info, static_key, op)
         if self._simplified_key_mode == 1:
             self.__add_mode_in_attrs(support_info)
         super().gen_notnone_param(support_info, "tilingKey", self._opc_compile_args.get(OpcOptions.TILING_KEY, None))
@@ -425,9 +434,7 @@ class SingleOpPostCompile(PostCompilation):
             support_info["deterministicLevels"] = list(levels)
         if deterministic is not None:
             support_info["deterministic"] = deterministic
-        op_debug_config = self._opc_compile_args.get(OpcOptions.OP_DEBUG_CONFIG)
-        if op_debug_config != "":
-            support_info["op_debug_config"] = op_debug_config
+        self.__add_debug_config(support_info)
 
         opc_log_full(LogLevel.DEBUG, "Generate op supportInfo is %s", str(support_info))
         return support_info

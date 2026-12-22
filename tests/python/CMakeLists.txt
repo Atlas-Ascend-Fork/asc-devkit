@@ -78,7 +78,7 @@ run_python_llt_test(
     TARGET asc_opc_unittest
     SRC_FILES_DIR ${ASCENDC_DIR}/tools/build/asc_opc/python
     TEST_FILES_DIR ${ASCENDC_DIR}/tests/python/asc_opc
-    EXPORT_PYTHONPATH  ${ASCENDC_DIR}/tools/build/asc_opc
+    EXPORT_PYTHONPATH "${ASCENDC_DIR}/tools/build/asc_opc/python:${ASCENDC_DIR}/tools/build"
     COVERAGERC_DIR
 )
 

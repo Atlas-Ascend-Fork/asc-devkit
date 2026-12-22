@@ -14,6 +14,7 @@ Opc test case
 """
 
 import unittest
+from importlib.util import find_spec
 from unittest.mock import patch, MagicMock
 import os
 from pathlib import Path
@@ -49,8 +50,13 @@ from asc_opc_tool.op_compile_info_check import check_op_compilation_json, check_
 
 
 class TestOpCompilationUt(unittest.TestCase):
-    def set_up(self):
-        pass
+    def setUp(self):
+        # These flow tests use synthetic platforms; real contexts are tested in test_compile_platform_sync.
+        if find_spec("tbe") is None:
+            return
+        tbe_platform = patch("tbe.common.platform.platform_info.set_current_compile_soc_info", return_value="success")
+        tbe_platform.start()
+        self.addCleanup(tbe_platform.stop)
 
     def tear_down(self):
         pass

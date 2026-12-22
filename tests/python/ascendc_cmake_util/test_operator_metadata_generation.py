@@ -27,7 +27,7 @@ import ascendc_impl_build
 import opdesc_parser
 
 
-def generate_module(tmp_path, monkeypatch, builtin, initializers, contexts, input_name="x"):
+def generate_module(tmp_path, monkeypatch, builtin, initializers, contexts, input_name="x", computed_outputs=()):
     monkeypatch.setenv("BUILD_BUILTIN_OPP", "1" if builtin else "0")
     lines = [
         "[MetadataExample]",
@@ -49,6 +49,8 @@ def generate_module(tmp_path, monkeypatch, builtin, initializers, contexts, inpu
         )
         if value is not None:
             lines.append("output{}.initValue={}".format(index, value))
+        if index in computed_outputs:
+            lines.append("output{}.outputShapeDependOnCompute=true".format(index))
     if contexts:
         lines.append("mc2.ctx=" + ",".join(contexts))
     config = tmp_path / "ops.ini"
@@ -107,7 +109,11 @@ def test_generated_query_preserves_original_opinfo_values(tmp_path, monkeypatch,
     assert isinstance(actual, OpInfo)
     assert actual.init_value_list == initializers
     assert actual.mc2_ctx == contexts
-    assert metadata == {"init_value_list": initializers, "mc2_ctx": contexts}
+    assert metadata == {
+        "init_value_list": initializers,
+        "mc2_ctx": contexts,
+        "output_shape_depend_on_compute": builder.output_shape_depend_on_compute,
+    }
     assert actual.init_value_list == builder.output_init_value
     assert actual.mc2_ctx == builder.mc2_ctx
     assert actual.kernel_name == namespace["kernel_name"]
@@ -125,7 +131,9 @@ def test_generated_query_preserves_original_opinfo_values(tmp_path, monkeypatch,
 
 @pytest.mark.parametrize("builtin", [False, True], ids=["custom", "builtin"])
 def test_generated_query_returns_independent_lists_without_compiling(tmp_path, monkeypatch, builtin):
-    tree, builder, filename = generate_module(tmp_path, monkeypatch, builtin, [None, "0"], ["ctx"])
+    tree, builder, filename = generate_module(
+        tmp_path, monkeypatch, builtin, [None, "0"], ["ctx"], computed_outputs=(0,)
+    )
     namespace = isolated_generated_namespace(tree, builder, filename)
 
     def must_not_compile(*args, **kwargs):
@@ -137,10 +145,12 @@ def test_generated_query_returns_independent_lists_without_compiling(tmp_path, m
     first = query()
     first["init_value_list"].append("-1")
     first["mc2_ctx"].clear()
+    first["output_shape_depend_on_compute"].clear()
     second = query()
-    assert second == {"init_value_list": [None, "0"], "mc2_ctx": ["ctx"]}
+    assert second == {"init_value_list": [None, "0"], "mc2_ctx": ["ctx"], "output_shape_depend_on_compute": [0]}
     assert namespace["op_info"].init_value_list == [None, "0"]
     assert namespace["op_info"].mc2_ctx == ["ctx"]
+    assert namespace["op_info"].output_shape_depend_on_compute == [0]
 
 
 @pytest.mark.parametrize("builtin", [False, True], ids=["custom", "builtin"])

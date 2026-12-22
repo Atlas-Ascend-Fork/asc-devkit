@@ -697,6 +697,23 @@ const static uint64_t L0A_SIZE = 65536 * get_block_idx();
         js = {}
         static_shape_flag = True
         add_sub_super_kernel_info(js, static_shape_flag, compile_info)
+        self.assertEqual(
+            list(js),
+            [
+                "sub_operator_op_type",
+                "sub_operator_params",
+                "sub_operator_kernel_type",
+                "sub_operator_kernel_name",
+                "sub_operator_early_start_set_flag",
+                "sub_operator_early_start_wait_flag",
+                "sub_operator_call_dcci_before_kernel_start",
+                "sub_operator_call_dcci_after_kernel_end",
+                "sub_operator_call_dcci_disable_on_kernel",
+                "sub_op_with_sync_all",
+                "split_mode",
+            ],
+        )
+        self.assertEqual(js["split_mode"], 4)
 
 
 if __name__ == "__main__":

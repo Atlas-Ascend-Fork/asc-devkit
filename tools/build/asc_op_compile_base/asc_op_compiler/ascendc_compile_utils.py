@@ -13,7 +13,7 @@
 compile check
 """
 
-from typing import List
+from typing import List, NamedTuple
 from asc_op_compile_base.common.buildcfg import get_current_build_config
 from asc_op_compile_base.common.context import get_context
 from asc_op_compile_base.common.utils.log_utils import AscendCLogLevel
@@ -32,21 +32,27 @@ def get_kernel_meta_type(value):
     return None
 
 
+class CompileOptionChanges(NamedTuple):
+    added: tuple
+    removed: tuple
+
+
 def check_custom_dcci_end_false(compile_option_tuple):
-    has_dcci_end_false: bool = False
+    removed_options = []
     for option_list in [compile_option_tuple.mllvm_options, compile_option_tuple.compile_options]:
         del_ids = []
         for opt_id, option in enumerate(option_list):
             if not option.startswith("-cce-aicore-dcci-before-kernel-end=false"):
                 continue
-            has_dcci_end_false = True
+            removed_options.append(option)
             if opt_id != 0 and option_list[opt_id - 1] == "-mllvm":
                 del_ids.append(opt_id - 1)
             del_ids.append(opt_id)
         for i in reversed(del_ids):
             del option_list[i]
-    if has_dcci_end_false:
+    if removed_options:
         compile_option_tuple.compile_options.append("--cce-no-dcache-flush")
+    return CompileOptionChanges(("--cce-no-dcache-flush",) if removed_options else (), tuple(removed_options))
 
 
 def check_if_gen_placehoder(op_info: OpInfo, is_input: bool) -> bool:
