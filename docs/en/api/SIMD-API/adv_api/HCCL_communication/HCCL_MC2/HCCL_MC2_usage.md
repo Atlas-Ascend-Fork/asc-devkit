@@ -5,9 +5,6 @@
 > [!NOTE]Note
 > This chapter describes the Host-side APIs of the built-in communication operators of MC2. You can use these APIs to configure communication tasks, apply for communication resource contexts, and start the communication server. The APIs support both AI CPU and CCU communication servers, which share the same set of parameter configuration and resource context APIs.
 
-> [!CAUTION]Note
-> MC2 AI CPU and CCU operators compiled with the 9.1.0 or 9.2.0 toolkit package cannot be independently upgraded to the 9.3.0 or later ops package. To use the 9.3.0 or later ops package, upgrade the toolkit package to 9.3.0.
-
 The HCCL MC2 APIs consist of three parts: Host-side parameter configuration, resource context application, and communication server startup. After you configure the communication task parameters on the Host side, the APIs internally complete algorithm selection, communication resource application, and writing of the device-side resource context.
 
 The communication engine is used to select the execution mode of the communication server: `AICPU_TS` indicates the AI CPU communication server, and `CCU_MS` and `CCU_SCHED` indicate the CCU communication server. Among them, `CCU_SCHED` indicates the CCU scheduling mode, which is recommended for CCU scenarios.
