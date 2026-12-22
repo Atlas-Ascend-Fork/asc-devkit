@@ -47,7 +47,7 @@ Buffer复用时还会产生反向数据依赖。第`i + 2`轮重新使用第`i`�
 `MutexID`的获取和释放方式与编程范式有关，完整约束请参考[Lock约束说明](../../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/Lock.md#约束说明)：
 
 - TPipe-TQue框架编程范式需要通过[AllocMutexID](../../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/AllocMutexID_ISASI.md)申请，并在使用结束后通过[ReleaseMutexID](../../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/ReleaseMutexID_ISASI.md)释放。
-- 静态Tensor编程范式下，`MutexID`可以通过`AllocMutexID`/`ReleaseMutexID`申请释放，也可以由开发者自行管理；自行管理时需要保证`MutexID`不与其他同步或资源管理接口使用的`MutexID`冲突，建议使用0-27，28-31为系统内部规划预留，不建议使用。
+- 静态Tensor编程范式下，`MutexID`必须由开发者自行规划和管理，不可以调用`AllocMutexID`/`ReleaseMutexID`；需要保证`MutexID`不与其他同步或资源管理接口使用的`MutexID`冲突，建议使用0-27，28-31为系统内部规划预留，不建议使用。
 
 ## Mutex与其他核内同步接口
 

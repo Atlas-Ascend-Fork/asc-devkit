@@ -2,7 +2,7 @@
 
 ## Overview
 
-This example demonstrates the usage of the Mutex::Lock, Mutex::Unlock, AllocMutexID, and ReleaseMutexID intra-core pipeline synchronization interfaces. The example first obtains a MutexID from the framework through AllocMutexID, then uses Mutex::Lock and Mutex::Unlock to lock and release specified pipelines to achieve synchronization dependencies between PIPE_MTE2, PIPE_V, and PIPE_MTE3 asynchronous pipelines. The example implements data transfer-in, addition computation, and data transfer-out tasks, using double buffering and Mutex lock mechanisms for pipeline synchronization control, and finally uses ReleaseMutexID to release the MutexID.
+This example uses the static Tensor programming paradigm. Developers manually plan and manage two MutexIDs, then use Mutex::Lock and Mutex::Unlock to synchronize the PIPE_MTE2, PIPE_V, and PIPE_MTE3 asynchronous pipelines. The example implements data transfer-in, addition computation, and data transfer-out tasks with double buffering and Mutex locks.
 
 ## Supported Products and CANN Versions
 
@@ -27,11 +27,11 @@ This example demonstrates the usage of the Mutex::Lock, Mutex::Unlock, AllocMute
 
 - Example function:
   This example demonstrates the complete usage flow of Mutex-related interfaces:
-  1. Use `AllocMutexID()` to obtain two MutexIDs (mutexId0 and mutexId1) from the framework
+  1. Manually plan two MutexIDs (mutexId0 is 0 and mutexId1 is 1) for alternating double-buffered pipelines
   2. The input data volume is 1024 * 1024, which cannot fit into UB at once, so it is processed in tiles
   3. In the loop, a double buffering mechanism is used, alternating between two buffers (mutexId0 and mutexId1)
   4. Each tile sequentially locks and unlocks the three tasks: transfer-in, computation, and transfer-out
-  5. After use, call `ReleaseMutexID()` to release the two MutexIDs
+  5. The MutexIDs are managed statically, so no allocation or release API is called
 
   The Mutex lock mechanism achieves synchronization between asynchronous pipelines within a core, ensuring the correct execution order of the three tasks: data transfer-in, computation, and transfer-out.
 

@@ -63,7 +63,7 @@ static __aicore__ inline void Lock(MutexID id)
 
 - 每个锁有固定的一个MutexID，在不同编程范式中，该ID的获取以及释放方式不同：
     - 采用[TPipe-TQue框架编程范式](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_paradigm.md)时，MutexID需要通过[AllocMutexID](AllocMutexID_ISASI.md)/[ReleaseMutexID](ReleaseMutexID_ISASI.md)进行申请释放，由框架统一管理MutexID分配记录，避免与TQue等资源管理接口使用的MutexID冲突。
-    - 采用[静态Tensor编程范式](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md)时，MutexID可以通过[AllocMutexID](AllocMutexID_ISASI.md)/[ReleaseMutexID](ReleaseMutexID_ISASI.md)申请释放，也可以由开发者自行管理。自行管理可减少接口调用开销，但开发者需要自行保证MutexID不与其他同步或资源管理接口使用的MutexID冲突。自行管理MutexID时，建议使用0-27，28-31为系统内部规划预留，不建议使用。
+    - 采用[静态Tensor编程范式](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md)时，MutexID必须由开发者自行规划和管理，不可以调用[AllocMutexID](AllocMutexID_ISASI.md)/[ReleaseMutexID](ReleaseMutexID_ISASI.md)。开发者需要保证MutexID不与其他同步或资源管理接口使用的MutexID冲突；建议使用0-27，28-31为系统内部规划预留，不建议使用。
 <a id="mutexid_resource_management_constraint"></a>
 - 调用`Lock`/`Unlock`时，如果由开发者自行管理MutexID，不得同时使用以下可能申请、取得或操作MutexID的资源管理接口：
     - `TPipe`接口：[InitBuffer](../../resource_management/TPipe/InitBuffer.md)（仅指参数类型为`TQue`或`TQueBind`的重载）、[InitBufPool](../../resource_management/TPipe/InitBufPool.md)。
@@ -133,9 +133,9 @@ static __aicore__ inline void Lock(MutexID id)
 ## 调用示例<a name="section123275308128"></a>
 
 ```cpp
-// 申请两个MutexID，供双缓冲流水交替复用。
-uint8_t mutexId0 = AscendC::AllocMutexID();
-uint8_t mutexId1 = AscendC::AllocMutexID();
+// 静态Tensor编程中由开发者规划MutexID，供双缓冲流水交替复用。
+constexpr uint8_t mutexId0 = 0;
+constexpr uint8_t mutexId1 = 1;
 
 // 交替使用两个MutexID，保证MTE2、V、MTE3三段流水按顺序串联。
 for (int32_t i = 0; i < loopCount; i++) {
@@ -161,9 +161,6 @@ for (int32_t i = 0; i < loopCount; i++) {
     AscendC::Mutex::Unlock<PIPE_MTE3>(mutexId);
 }
 
-// 释放本次样例申请的两个MutexID。
-AscendC::ReleaseMutexID(mutexId0);
-AscendC::ReleaseMutexID(mutexId1);
 ```
 
 完整样例请参考：[Mutex样例](../../../../../../../examples/01_simd_cpp_api/03_basic_api/05_sync_control/mutex)。
