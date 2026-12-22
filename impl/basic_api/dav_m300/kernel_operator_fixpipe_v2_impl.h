@@ -244,9 +244,11 @@ __aicore__ inline void CheckFixpipeL0C2UBParam(__ubuf__ T* dst, __cc__ U* src, c
         ASCENDC_DEBUG_ASSERT(
             (IsSameType<U, float>::value && IsSameType<T, float>::value),
             KERNEL_LOG_INTERNAL(
-                KERNEL_ERROR, "Failed to check "
-                              "isChannelSplit value in Fixpipe, isChannelSplit can be set true only when src and dst "
-                              "are both float\n"));
+                KERNEL_ERROR,
+                "Failed to check "
+                "isChannelSplit value in Fixpipe, isChannelSplit can be set true only when src and dst "
+                "are both float, current instantiation is %s.\n",
+                __PRETTY_FUNCTION__));
         ASCENDC_DEBUG_ASSERT(
             (config.format != CO2Layout::ROW_MAJOR),
             KERNEL_LOG_INTERNAL(
@@ -313,9 +315,11 @@ __aicore__ inline void CheckFixpipeL0C2GMParam(__gm__ T* dst, __cc__ U* src, con
         ASCENDC_DEBUG_ASSERT(
             (IsSameType<U, float>::value && IsSameType<T, float>::value),
             KERNEL_LOG_INTERNAL(
-                KERNEL_ERROR, "Failed to check "
-                              "isChannelSplit value in Fixpipe, isChannelSplit can be set true only when src and dst "
-                              "are both float\n"));
+                KERNEL_ERROR,
+                "Failed to check "
+                "isChannelSplit value in Fixpipe, isChannelSplit can be set true only when src and dst "
+                "are both float, current instantiation is %s.\n",
+                __PRETTY_FUNCTION__));
         ASCENDC_DEBUG_ASSERT(
             (config.format != CO2Layout::ROW_MAJOR),
             KERNEL_LOG_INTERNAL(
@@ -390,13 +394,14 @@ template <typename T, const FixpipeConfig& config>
 __aicore__ inline void FixpipeL0C2L1Impl(__cbuf__ T* dst, __cc__ T* src, const FixpipeParamsM300& intriParams)
 {
     ASCENDC_DEBUG_ASSERT(
-        false,
-        KERNEL_LOG_INTERNAL(
-            KERNEL_ERROR, "Failed to check dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst position is "
-                          "L1 Buffer(A1), "
-                          "supported dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; "
-                          "src: int32_t, dst: "
-                          "int8_t / uint8_t / half\n"));
+        false, KERNEL_LOG_INTERNAL(
+                   KERNEL_ERROR,
+                   "Failed to check dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst position is "
+                   "L1 Buffer(A1), "
+                   "supported dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; "
+                   "src: int32_t, dst: "
+                   "int8_t / uint8_t / half, current instantiation is %s.\n",
+                   __PRETTY_FUNCTION__));
 }
 
 template <typename T, const FixpipeConfig& config>
@@ -404,13 +409,14 @@ __aicore__ inline void FixpipeL0C2L1Impl(
     __cbuf__ T* dst, __cc__ T* src, __cbuf__ uint64_t* cbufWorkspace, const FixpipeParamsM300& intriParams)
 {
     ASCENDC_DEBUG_ASSERT(
-        false,
-        KERNEL_LOG_INTERNAL(
-            KERNEL_ERROR, "Failed to check dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst position is "
-                          "L1 Buffer(A1), "
-                          "supported dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; "
-                          "src: int32_t, dst: "
-                          "int8_t / uint8_t / half\n"));
+        false, KERNEL_LOG_INTERNAL(
+                   KERNEL_ERROR,
+                   "Failed to check dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst position is "
+                   "L1 Buffer(A1), "
+                   "supported dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; "
+                   "src: int32_t, dst: "
+                   "int8_t / uint8_t / half, current instantiation is %s.\n",
+                   __PRETTY_FUNCTION__));
 }
 
 // contains loop info and cal n size for each loop

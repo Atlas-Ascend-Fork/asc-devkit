@@ -147,7 +147,9 @@ struct FixpipeInfoParams {
             dstStride = intriParams.dstStride;
             // If NZ2ND is enabled, n size could be unaligned
             ASCENDC_ASSERT((intriParams.nz2ndParams.originalNSize != 0), {
-                KERNEL_LOG(KERNEL_ERROR, "If NZ2ND is enabled, originalNSize should be set.");
+                KERNEL_LOG(
+                    KERNEL_ERROR, "If NZ2ND is enabled, originalNSize must be greater than 0, current value is %u",
+                    static_cast<uint32_t>(intriParams.nz2ndParams.originalNSize));
             });
             n = intriParams.nz2ndParams.originalNSize;
         } else {

@@ -173,7 +173,8 @@ __aicore__ inline void FixpipeL0C2L1Impl(__cbuf__ T* dst, __cc__ T* src, const F
             "Failed to check dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst position is L1 Buffer(C1), "
             "supported dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; src: int32_t, "
             "dst: "
-            "int8_t / uint8_t / half.\n"));
+            "int8_t / uint8_t / half, current instantiation is %s.\n",
+            __PRETTY_FUNCTION__));
 }
 
 template <typename T, const FixpipeConfig& config>
@@ -187,7 +188,8 @@ __aicore__ inline void FixpipeL0C2L1Impl(
             "Failed to check dtype in Fixpipe, when src position is L0C Buffer(CO1) and dst position is L1 Buffer(C1), "
             "supported dtype combinations are src: float, dst: int8_t / uint8_t / half / bfloat16_t; src: int32_t, "
             "dst: "
-            "int8_t / uint8_t / half.\n"));
+            "int8_t / uint8_t / half, current instantiation is %s.\n",
+            __PRETTY_FUNCTION__));
 }
 
 template <typename T, typename U, const FixpipeConfig& config>

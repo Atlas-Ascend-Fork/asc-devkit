@@ -128,7 +128,9 @@ struct FixpipeInfoParams {
             dstStride = intriParams.dstStride;
             // If NZ2ND is enabled, n size could be unaligned
             ASCENDC_ASSERT((intriParams.nz2ndParams.originalNSize != 0), {
-                KERNEL_LOG(KERNEL_ERROR, "If NZ2ND is enabled, originalNSize should be set.");
+                KERNEL_LOG(
+                    KERNEL_ERROR, "If NZ2ND is enabled, originalNSize must be greater than 0, current value is %u",
+                    static_cast<uint32_t>(intriParams.nz2ndParams.originalNSize));
             });
             n = intriParams.nz2ndParams.originalNSize;
         } else {
@@ -413,8 +415,13 @@ __aicore__ inline void FixpipeL0cToL1(
                 fixpipeInfo.dstStride, fixpipeInfo.srcStride, 0, fixpipeInfo.unitFlag, QuantMode_t::VREQ8,
                 static_cast<uint8_t>(fixpipeInfo.reluEn), fixpipeInfo.channelSplit, fixpipeInfo.nz2ndEn, false);
         default:
-            ASCENDC_ASSERT(
-                false, { KERNEL_LOG(KERNEL_ERROR, "Instruction fixpipe does not support the input quantize mode"); });
+            ASCENDC_ASSERT(false, {
+                KERNEL_LOG(
+                    KERNEL_ERROR,
+                    "Instruction fixpipe does not support quantize mode %d, supported modes are NoQuant / F322F16 / "
+                    "F322BF16 / DEQF16 / VDEQF16 / QF322B8_PRE / VQF322B8_PRE / REQ8 / VREQ8",
+                    static_cast<int32_t>(fixpipeInfo.quantPre));
+            });
     }
 }
 
@@ -498,8 +505,13 @@ __aicore__ inline void FixpipeL0cToOut(
                 fixpipeInfo.dstStride, fixpipeInfo.srcStride, 0, fixpipeInfo.unitFlag, QuantMode_t::VREQ8,
                 static_cast<uint8_t>(fixpipeInfo.reluEn), fixpipeInfo.channelSplit, fixpipeInfo.nz2ndEn, false);
         default:
-            ASCENDC_ASSERT(
-                false, { KERNEL_LOG(KERNEL_ERROR, "Instruction fixpipe does not support the input quantize mode"); });
+            ASCENDC_ASSERT(false, {
+                KERNEL_LOG(
+                    KERNEL_ERROR,
+                    "Instruction fixpipe does not support quantize mode %d, supported modes are NoQuant / F322F16 / "
+                    "F322BF16 / DEQF16 / VDEQF16 / QF322B8_PRE / VQF322B8_PRE / REQ8 / VREQ8",
+                    static_cast<int32_t>(fixpipeInfo.quantPre));
+            });
     }
 }
 
@@ -566,8 +578,13 @@ __aicore__ inline void FixpipeL0cToUb(
                 fixpipeInfo.dstStride, fixpipeInfo.srcStride, 0, fixpipeInfo.unitFlag, QuantMode_t::VREQ8,
                 static_cast<uint8_t>(fixpipeInfo.reluEn), fixpipeInfo.channelSplit, fixpipeInfo.nz2ndEn, false);
         default:
-            ASCENDC_ASSERT(
-                false, { KERNEL_LOG(KERNEL_ERROR, "Instruction fixpipe does not support the input quantize mode"); });
+            ASCENDC_ASSERT(false, {
+                KERNEL_LOG(
+                    KERNEL_ERROR,
+                    "Instruction fixpipe does not support quantize mode %d, supported modes are NoQuant / F322F16 / "
+                    "F322BF16 / DEQF16 / VDEQF16 / QF322B8_PRE / VQF322B8_PRE / REQ8 / VREQ8",
+                    static_cast<int32_t>(fixpipeInfo.quantPre));
+            });
     }
 }
 

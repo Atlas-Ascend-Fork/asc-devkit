@@ -340,4 +340,39 @@ TEST_P(FixpipeTestsuiteV2, FixpipeTestCaseCheckGmOverflowV2)
         EXPECT_EQ(outputData[i], 0x00);
     }
 }
+
+class FixpipeInvalidParamTest : public testing::Test {
+protected:
+    void SetUp() override
+    {
+        g_coreType = AscendC::AIC_TYPE;
+        KernelRaise::GetInstance().SetRaiseMode(false);
+    }
+    void TearDown() override
+    {
+        KernelRaise::GetInstance().SetRaiseMode(true);
+        g_coreType = AscendC::MIX_TYPE;
+    }
+};
+
+TEST_F(FixpipeInvalidParamTest, FixpipeInfoParamsOriginalNSizeZero)
+{
+    FixpipeParams<float> params;
+    params.nz2ndParams.nz2ndEn = true;
+    params.nz2ndParams.originalNSize = 0;
+    const uint64_t raiseCount = KernelRaise::GetInstance().GetRaiseCount();
+    FixpipeInfoParams<float> info(params, sizeof(float));
+    (void)info;
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount() - raiseCount, 1);
+}
+
+TEST_F(FixpipeInvalidParamTest, FixpipeL0C2L1DtypeFallback)
+{
+    FixpipeParamsV220 params;
+    const uint64_t raiseCount = KernelRaise::GetInstance().GetRaiseCount();
+    FixpipeL0C2L1Impl<float, CFG_NZ>((__cbuf__ float*)nullptr, (__cc__ float*)nullptr, params);
+    FixpipeL0C2L1Impl<float, CFG_NZ>(
+        (__cbuf__ float*)nullptr, (__cc__ float*)nullptr, (__cbuf__ uint64_t*)nullptr, params);
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount() - raiseCount, 2);
+}
 } // namespace AscendC

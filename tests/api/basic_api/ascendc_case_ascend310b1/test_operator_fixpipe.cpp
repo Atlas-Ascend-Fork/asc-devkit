@@ -321,4 +321,58 @@ TEST_F(FixpipeInvalidQuantModeTest, FixpipeL0cToUbInvalidQuantMode)
     FixpipeL0cToUb<float, float>((__ubuf__ float*)nullptr, (__cc__ float*)nullptr, info, 16);
     EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount() - raiseCount, 1);
 }
+
+TEST_F(FixpipeInvalidQuantModeTest, FixpipeInfoParamsOriginalNSizeZero)
+{
+    FixpipeParams<float> params;
+    params.nz2ndParams.nz2ndEn = true;
+    params.nz2ndParams.originalNSize = 0;
+    const uint64_t raiseCount = KernelRaise::GetInstance().GetRaiseCount();
+    FixpipeInfoParams<float> info(params, sizeof(float));
+    (void)info;
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount() - raiseCount, 1);
+}
+
+TEST_F(FixpipeInvalidQuantModeTest, FixpipeIsChannelSplitNonFloatDstUB)
+{
+    FixpipeParamsM300 params;
+    params.quantPre = QuantMode_t::F322F16;
+    params.isChannelSplit = true;
+    params.nSize = 16;
+    params.mSize = 16;
+    params.dstStride = 1;
+    TPipe pipe;
+    __cc__ float* src = reinterpret_cast<__cc__ float*>(pipe.GetBaseAddr(static_cast<int8_t>(TPosition::CO1)));
+    __ubuf__ half* dst = reinterpret_cast<__ubuf__ half*>(pipe.GetBaseAddr(static_cast<int8_t>(TPosition::VECCALC)));
+    const uint64_t raiseCount = KernelRaise::GetInstance().GetRaiseCount();
+    CheckFixpipeL0C2UBParam<half, float, CFG_NZ>(dst, src, params);
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount() - raiseCount, 1);
+    g_tPipePtr = nullptr;
+}
+
+TEST_F(FixpipeInvalidQuantModeTest, FixpipeIsChannelSplitNonFloatDstGM)
+{
+    FixpipeParamsM300 params;
+    params.quantPre = QuantMode_t::F322F16;
+    params.isChannelSplit = true;
+    params.nSize = 16;
+    params.mSize = 16;
+    params.dstStride = 1;
+    TPipe pipe;
+    __cc__ float* src = reinterpret_cast<__cc__ float*>(pipe.GetBaseAddr(static_cast<int8_t>(TPosition::CO1)));
+    const uint64_t raiseCount = KernelRaise::GetInstance().GetRaiseCount();
+    CheckFixpipeL0C2GMParam<half, float, CFG_NZ>((__gm__ half*)nullptr, src, params);
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount() - raiseCount, 1);
+    g_tPipePtr = nullptr;
+}
+
+TEST_F(FixpipeInvalidQuantModeTest, FixpipeL0C2L1DtypeFallback)
+{
+    FixpipeParamsM300 params;
+    const uint64_t raiseCount = KernelRaise::GetInstance().GetRaiseCount();
+    FixpipeL0C2L1Impl<float, CFG_NZ>((__cbuf__ float*)nullptr, (__cc__ float*)nullptr, params);
+    FixpipeL0C2L1Impl<float, CFG_NZ>(
+        (__cbuf__ float*)nullptr, (__cc__ float*)nullptr, (__cbuf__ uint64_t*)nullptr, params);
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount() - raiseCount, 2);
+}
 } // namespace AscendC
