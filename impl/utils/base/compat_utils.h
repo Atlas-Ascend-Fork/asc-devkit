@@ -16,7 +16,9 @@
 #ifndef IMPL_UTILS_BASE_COMPAT_UTILS_H
 #define IMPL_UTILS_BASE_COMPAT_UTILS_H
 
+#if !defined(ASCENDC_CPU_DEBUG)
 #include "utils/debug/asc_assert.h"
+#endif
 
 inline __gm__ uint8_t* g_sysCV11CompatCV12WorkSpace = nullptr;
 
@@ -151,9 +153,11 @@ extern "C" __aicore__ inline void InitCompatibleWorkSpace()
 {
     if ASCEND_IS_AIC {
         // check workspace ptr
+#if !defined(ASCENDC_CPU_DEBUG)
         ascendc_assert(
             g_sysCV11CompatCV12WorkSpace != nullptr,
             "Compatible Workspace is nullptr! Try set environment variable ASCEND_OP_COMPATIBILITY_MODE=1 and retry");
+#endif
 
         // core info
         uint8_t streamId = get_acsqid();
@@ -193,9 +197,11 @@ extern "C" __aicore__ inline void InitCompatibleWorkSpace()
         atomicAdd((__gm__ int32_t*)writeCounterAddr + readCounterOffset, (int32_t)(-4));
     } else {
         // check workspace ptr
+#if !defined(ASCENDC_CPU_DEBUG)
         ascendc_assert(
             g_sysCV11CompatCV12WorkSpace != nullptr,
             "Compatible Workspace is nullptr! Try set environment variable ASCEND_OP_COMPATIBILITY_MODE=1 and retry");
+#endif
 
         // core info
         uint8_t streamId = get_acsqid();
