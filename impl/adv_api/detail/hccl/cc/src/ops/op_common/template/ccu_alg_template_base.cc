@@ -194,8 +194,8 @@ HcclResult CcuAlgTemplateBase::GetDieInfoFromChannelDescs(
             }
         } else {
             HCCL_ERROR(
-                "[CcuAlgTemplateBase::GetDieInfoFromChannelDescs] failed to get channelDescs, links to rank[%u] is "
-                "[%zu] (expect 1 or 2)",
+                "[CcuAlgTemplateBase::GetDieInfoFromChannelDescs] failed to get channelDescs, number of links to "
+                "rank[%u] is [%zu] (expect 1 or 2)",
                 rmtRankId, channels.size());
             return HcclResult::HCCL_E_INTERNAL;
         }
@@ -245,8 +245,8 @@ HcclResult CcuAlgTemplateBase::SelectChannelToVec(
         return HcclResult::HCCL_E_INTERNAL;
     }
     HCCL_INFO(
-        "[CcuAlgTemplateBase::SelectChannelToVec] find channel rank[%u] to rank[%u] on die[%u] succeed."
-        " Index=[%u]",
+        "[CcuAlgTemplateBase::SelectChannelToVec] found channel from rank[%u] to rank[%u] on die[%u] successfully. "
+        "Index=[%u]",
         myRankId, rmtRankId, dieId, curChannelIdx);
     return HcclResult::HCCL_SUCCESS;
 }

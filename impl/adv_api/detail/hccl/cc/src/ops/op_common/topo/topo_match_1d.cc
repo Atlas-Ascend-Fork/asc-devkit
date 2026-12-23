@@ -30,7 +30,7 @@ HcclResult TopoMatch1D::MatchTopo(
 #else
     if (topoInfo->deviceType != DevType::DEV_TYPE_910_95) {
 #endif
-        HCCL_ERROR(
+        HCCL_WARNING(
             "[CollAlgFactory] [TopoMatchMesh] Rank [%u], deviceType[%d] not supported yet.", myRank_,
             static_cast<int>(topoInfo->deviceType));
     }

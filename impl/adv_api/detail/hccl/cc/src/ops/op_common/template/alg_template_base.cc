@@ -161,7 +161,7 @@ HcclResult AlgTemplateBase::CheckConcurrentDirectParameters(
         return HCCL_E_INTERNAL;
     }
 
-    HCCL_INFO("AlgTemplateBase finished to CheckParameters");
+    HCCL_INFO("AlgTemplateBase finished checking parameters");
     return HCCL_SUCCESS;
 }
 

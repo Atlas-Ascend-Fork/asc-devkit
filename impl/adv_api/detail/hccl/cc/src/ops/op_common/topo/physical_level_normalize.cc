@@ -220,7 +220,9 @@ HcclResult ValidateRankList(const PhysicalLevelInfo& level, size_t idx, u32 user
 HcclResult ValidateViewAndRef(const PhysicalLevelInfo& level, size_t idx)
 {
     if (level.view != PhysicalLevelView::LOCAL && level.view != PhysicalLevelView::GLOBAL) {
-        HCCL_WARNING("[PhysicalLevel][Validate] level[%zu] has invalid view[%u]", idx, static_cast<u32>(level.view));
+        HCCL_WARNING(
+            "[PhysicalLevel][Validate] level[%zu] has invalid view[%u], valid values are LOCAL(0) or GLOBAL(1)", idx,
+            static_cast<u32>(level.view));
         return HCCL_E_NOT_SUPPORT;
     }
     if (level.ref.netLayer == INVALID_UINT) {

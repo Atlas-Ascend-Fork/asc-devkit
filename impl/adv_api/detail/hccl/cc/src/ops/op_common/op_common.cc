@@ -140,7 +140,10 @@ HcclResult GetOrCreateCcuHostCtx(HcclComm comm, const std::string& tag, uint64_t
     }
     CHK_PTR_NULL(*ctx);
     CHK_PRT_RET(
-        actualSize < ctxSize, HCCL_ERROR("[%s] host context is too small, tag[%s].", __func__, tag.c_str()),
+        actualSize < ctxSize,
+        HCCL_ERROR(
+            "[%s] host context is too small, tag[%s], actualSize[%llu], expectedSize[%llu].", __func__, tag.c_str(),
+            static_cast<unsigned long long>(actualSize), static_cast<unsigned long long>(ctxSize)),
         HCCL_E_INTERNAL);
     return HCCL_SUCCESS;
 }
@@ -916,7 +919,8 @@ HcclResult HcclGetAlgRes(
                 "[asc][AlgoResource][HcclGetAlgRes] HcclEngineCtxGet HIT cache, algTag[%s], engine[%d], ctxEngine[%d], "
                 "ctxSize[%llu] bytes.",
                 contextTag.c_str(), param.engine, ctxEngine, static_cast<unsigned long long>(size));
-            HCCL_DEBUG("Already have context, skip create, ctxSize is %u", param.ctxSize);
+            HCCL_DEBUG(
+                "Already have context, skip create, ctxSize is %llu", static_cast<unsigned long long>(param.ctxSize));
             isResourceReused = true;
             *resCtxSequence = ctx;
             param.ctxSize = size;
@@ -1403,7 +1407,8 @@ HcclResult HcclGetChannelImpl(
         CHK_PRT_RET(
             portSize == 0,
             HCCL_ERROR(
-                "[HcclGetChannelImpl] userRank [%d], portSize [%u] is 0.", resCtxHost->topoInfo.userRank, portSize),
+                "[HcclGetChannelImpl] userRank[%d], portSize[%u] is 0, expected portSize > 0.",
+                resCtxHost->topoInfo.userRank, portSize),
             HcclResult::HCCL_E_INTERNAL);
 #endif
 
@@ -1438,7 +1443,7 @@ HcclResult RegGraphModeBuffers(
         return HcclResult::HCCL_E_INTERNAL;
     }
 
-    HCCL_INFO("[RegGraphModeBuffers] graph mode registry remote buffer");
+    HCCL_INFO("[RegGraphModeBuffers] graph mode register remote buffer");
     if (param.inputPtr != nullptr && param.inputSize != 0) {
         HcclMemHandle inputHandle = nullptr;
         CHK_RET(HcclRegstryBuff(comm, inputBuffTag, param.inputPtr, param.inputSize, &inputHandle));
@@ -1704,7 +1709,10 @@ HcclResult ValidateCcuKernelRequest(const AlgResourceRequest& resRequest, u32& t
         "[HcclGetCcuKernel] totalKernelNum[%u], ccuKernelInfos.size()[%zu], ccuKernelNum.size()[%zu]", totalKernelNum,
         resRequest.ccuKernelInfos.size(), resRequest.ccuKernelNum.size());
     CHK_PRT_RET(
-        totalKernelNum != resRequest.ccuKernelInfos.size(), HCCL_ERROR("[HcclGetCcuKernel]ccuKernel num not match!"),
+        totalKernelNum != resRequest.ccuKernelInfos.size(),
+        HCCL_ERROR(
+            "[HcclGetCcuKernel] ccuKernel num not match, totalKernelNum[%u], ccuKernelInfos.size()[%zu].",
+            totalKernelNum, resRequest.ccuKernelInfos.size()),
         HCCL_E_INTERNAL);
     CHK_PRT_RET(
         resRequest.ccuKernelInfos.empty(), HCCL_ERROR("[HcclGetCcuKernel] no kernel to register!"), HCCL_E_INTERNAL);
@@ -1899,7 +1907,8 @@ static HcclResult QueryCcuInstanceEntity(HcclComm comm, void*& insEntity)
         queryRet != HCCL_SUCCESS,
         HCCL_ERROR("[QueryCcuInstanceEntity] HcclCommQueryCcuIns failed, ret -> %d", queryRet), queryRet);
     CHK_PRT_RET(
-        insNum != 1, HCCL_ERROR("[QueryCcuInstanceEntity] HcclCommQueryCcuIns fail! insNum is [%u]", insNum),
+        insNum != 1,
+        HCCL_ERROR("[QueryCcuInstanceEntity] HcclCommQueryCcuIns failed, insNum[%u] != expected[1].", insNum),
         HCCL_E_INTERNAL);
     insEntity = reinterpret_cast<void*>(insHandle);
     HCCL_INFO("[QueryCcuInstanceEntity] entity[%p].", insEntity);
@@ -1921,7 +1930,9 @@ static HcclResult QueryAssignedCcuInstanceEntity(HcclComm comm, void*& insEntity
         queryRet != HCCL_SUCCESS,
         HCCL_ERROR("[QueryAssignedCcuInstanceEntity] HcclCommQueryAssignedCcuIns failed, ret -> %d", queryRet),
         queryRet);
-    CHK_PRT_RET(insNum != 1, HCCL_ERROR("[QueryAssignedCcuInstanceEntity] insNum is [%u]", insNum), HCCL_E_INTERNAL);
+    CHK_PRT_RET(
+        insNum != 1, HCCL_ERROR("[QueryAssignedCcuInstanceEntity] insNum[%u] != expected[1].", insNum),
+        HCCL_E_INTERNAL);
     insEntity = reinterpret_cast<void*>(insHandle);
     HCCL_INFO("[QueryAssignedCcuInstanceEntity] entity[%p].", insEntity);
     return HCCL_SUCCESS;
@@ -1966,11 +1977,13 @@ static HcclResult CollectKernelResByType(
         uint32_t resNum = 0;
         CcuResult qRet = HcommCcuInsResDescQueryNum(kernelDesc, resType, &resNum);
         if (qRet != CCU_SUCCESS) {
-            HCCL_ERROR("[CollectKernelResByType] HcommCcuInsResDescQueryNum failed: ccuRet -> %d", qRet);
+            HCCL_ERROR(
+                "[CollectKernelResByType] HcommCcuInsResDescQueryNum failed, resType[%s]: ccuRet -> %d",
+                GetCcuResTypeName(resType), qRet);
             HcommCcuInsResDescDestroy(kernelDesc);
             return ConvertCcuToHccl(qRet);
         }
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[CollectKernelResByType] kernel[%s] dieId[%u] resGroup[%u] resType[%s] resNum[%u].",
             kernelInfo.kernelFuncName, kernelInfo.dieId, kernelInfo.resGroup, GetCcuResTypeName(resType), resNum);
         groupedResMap[kernelInfo.dieId][kernelInfo.resGroup][resType] += resNum;
@@ -2030,7 +2043,7 @@ static HcclResult IsResCapSufficient(
                 GetCcuResTypeName(resType), reqRet);
             return ConvertCcuToHccl(reqRet);
         }
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[IsResCapSufficient] dieId[%u] resType[%s] cap[%u] req[%u] %s.", dieId, GetCcuResTypeName(resType), capNum,
             reqNum, capNum >= reqNum ? "sufficient" : "insufficient");
         if (capNum < reqNum) {
@@ -2056,17 +2069,21 @@ static HcclResult CalcMaxResReqWithDefault(
         uint32_t reqNum = 0;
         CcuResult qRet = HcommCcuInsResDescQueryNum(resReq, resType, &reqNum);
         if (qRet != CCU_SUCCESS) {
-            HCCL_ERROR("[CalcMaxResReqWithDefault] dieId[%u] query req failed: ccuRet -> %d", dieId, qRet);
+            HCCL_ERROR(
+                "[CalcMaxResReqWithDefault] dieId[%u] query req failed, resType[%s]: ccuRet -> %d", dieId,
+                GetCcuResTypeName(resType), qRet);
             return ConvertCcuToHccl(qRet);
         }
         uint32_t defaultNum = GetDefaultResFraction(resType, opMode);
         uint32_t maxNum = std::max(reqNum, defaultNum);
         CcuResult setRet = HcommCcuInsResDescSetNum(outMax, resType, maxNum);
         if (setRet != CCU_SUCCESS) {
-            HCCL_ERROR("[CalcMaxResReqWithDefault] dieId[%u] set failed: ccuRet -> %d", dieId, setRet);
+            HCCL_ERROR(
+                "[CalcMaxResReqWithDefault] dieId[%u] set failed, resType[%s], maxNum[%u]: ccuRet -> %d", dieId,
+                GetCcuResTypeName(resType), maxNum, setRet);
             return ConvertCcuToHccl(setRet);
         }
-        HCCL_INFO(
+        HCCL_DEBUG(
             "[CalcMaxResReqWithDefault] dieId[%u] resType[%s] req[%u] default[%u] -> max[%u].", dieId,
             GetCcuResTypeName(resType), reqNum, defaultNum, maxNum);
     }
@@ -2083,8 +2100,8 @@ static HcclResult RegisterCcuKernels(
     CHK_PRT_RET(
         totalKernelNum != resRequest.ccuKernelInfos.size(),
         HCCL_ERROR(
-            "[RegisterCcuKernels]ccuKernel num[%u] not match resRequest.ccuKernelInfos.size[%zu]!", totalKernelNum,
-            resRequest.ccuKernelInfos.size()),
+            "[RegisterCcuKernels] ccuKernel num[%u] does not match resRequest.ccuKernelInfos.size[%zu].",
+            totalKernelNum, resRequest.ccuKernelInfos.size()),
         HCCL_E_INTERNAL);
     HCCL_INFO("[RegisterCcuKernels] start, totalKernelNum[%u], insEntity[%p].", totalKernelNum, insEntity);
 
@@ -2100,7 +2117,9 @@ static HcclResult RegisterCcuKernels(
         const ccu_result regStartRet = asccomm_ccu_kernel_register_start(insEntity);
         CHK_PRT_RET(
             regStartRet != ccu_result::CCU_SUCCESS,
-            HCCL_ERROR("ccu kernel register start failed: ccuRet -> %d", regStartRet),
+            HCCL_ERROR(
+                "[RegisterCcuKernels] register start failed, resGroup[%u], insEntity[%p]: ccuRet -> %d",
+                currentResGroup, insEntity, static_cast<int>(regStartRet)),
             ConvertCcuToHccl(static_cast<CcuResult>(regStartRet)));
         for (u32 i = 0; i < totalKernelNum; i++) {
             CcuKernelInfo& kernelInfo = resRequest.ccuKernelInfos[i];
@@ -2128,7 +2147,10 @@ static HcclResult RegisterCcuKernels(
         }
         const ccu_result regEndRet = asccomm_ccu_kernel_register_end(insEntity);
         CHK_PRT_RET(
-            regEndRet != ccu_result::CCU_SUCCESS, HCCL_ERROR("ccu kernel register end failed: ccuRet -> %d", regEndRet),
+            regEndRet != ccu_result::CCU_SUCCESS,
+            HCCL_ERROR(
+                "[RegisterCcuKernels] register end failed, resGroup[%u]: ccuRet -> %d", currentResGroup,
+                static_cast<int>(regEndRet)),
             ConvertCcuToHccl(static_cast<CcuResult>(regEndRet)));
         HCCL_DEBUG("[RegisterCcuKernels] register resGroup[%u] finish.", currentResGroup);
     }
@@ -2752,18 +2774,18 @@ HcclResult SetOpParamAlgTag(OpParam& param, const std::string& algName)
 
     // ccu模式，考虑kernel是否能复用，需要添加dataType和reduceType
     if (param.engine == CommEngine::COMM_ENGINE_CCU) {
+        HcclDataType tmpDataType;
+        if (param.opType == HcclCMDType::HCCL_CMD_ALLTOALL || param.opType == HcclCMDType::HCCL_CMD_ALLTOALLV ||
+            param.opType == HcclCMDType::HCCL_CMD_ALLTOALLVC) {
+            tmpDataType = param.all2AllVDataDes.sendType;
+        } else if (
+            param.opType == HcclCMDType::HCCL_CMD_REDUCE_SCATTER_V ||
+            param.opType == HcclCMDType::HCCL_CMD_ALLGATHER_V) {
+            tmpDataType = param.vDataDes.dataType;
+        } else {
+            tmpDataType = param.DataDes.dataType;
+        }
         try {
-            HcclDataType tmpDataType;
-            if (param.opType == HcclCMDType::HCCL_CMD_ALLTOALL || param.opType == HcclCMDType::HCCL_CMD_ALLTOALLV ||
-                param.opType == HcclCMDType::HCCL_CMD_ALLTOALLVC) {
-                tmpDataType = param.all2AllVDataDes.sendType;
-            } else if (
-                param.opType == HcclCMDType::HCCL_CMD_REDUCE_SCATTER_V ||
-                param.opType == HcclCMDType::HCCL_CMD_ALLGATHER_V) {
-                tmpDataType = param.vDataDes.dataType;
-            } else {
-                tmpDataType = param.DataDes.dataType;
-            }
             std::string ccuExtraTag = "_" + HCOM_DATA_TYPE_STR_MAP.at(tmpDataType);
 
             if (param.opType == HcclCMDType::HCCL_CMD_ALLREDUCE || param.opType == HcclCMDType::HCCL_CMD_REDUCE ||
@@ -2779,7 +2801,25 @@ HcclResult SetOpParamAlgTag(OpParam& param, const std::string& algName)
                 return HcclResult::HCCL_E_INTERNAL;
             }
         } catch (const std::out_of_range& e) {
-            HCCL_ERROR("[SetOpParamAlgTag] dataType or reduceType out of range: %s", e.what());
+            std::string supportedDataTypes;
+            for (const auto& item : HCOM_DATA_TYPE_STR_MAP) {
+                if (!supportedDataTypes.empty()) {
+                    supportedDataTypes += ",";
+                }
+                supportedDataTypes += std::to_string(static_cast<int>(item.first));
+            }
+            std::string supportedReduceOps;
+            for (const auto& item : HCOM_REDUCE_OP_STR_MAP) {
+                if (!supportedReduceOps.empty()) {
+                    supportedReduceOps += ",";
+                }
+                supportedReduceOps += std::to_string(static_cast<int>(item.first));
+            }
+            HCCL_ERROR(
+                "[SetOpParamAlgTag] dataType[%d] or reduceType[%d] out of range: %s, support dataType range=[%s], "
+                "support reduceType range=[%s].",
+                static_cast<int>(tmpDataType), static_cast<int>(param.reduceType), e.what(), supportedDataTypes.c_str(),
+                supportedReduceOps.c_str());
             return HCCL_E_PARA;
         }
     }
@@ -2851,7 +2891,11 @@ HcclResult ApplyOpExpansionMode(OpParam& param, HcclOpExpansionMode finalMode)
             break;
         default:
             // 回退到aicpu
-            HCCL_WARNING("[ApplyOpExpansionMode] Invalid HcclOpExpansionMode: %d, fallback to AICPU_TS.", finalMode);
+            HCCL_WARNING(
+                "[ApplyOpExpansionMode] Invalid HcclOpExpansionMode[%d], support range=[AICPU(%d), CCU_MS(%d), "
+                "CCU_SCHED(%d)], fallback to AICPU_TS.",
+                static_cast<int>(finalMode), static_cast<int>(HcclOpExpansionMode::HCCL_OP_EXPANSION_MODE_AI_CPU),
+                static_cast<int>(opExpansionModeCcuMs), static_cast<int>(opExpansionModeCcuSched));
             param.opExecuteConfig = OpExecuteConfig::AICPU_TS;
             param.engine = CommEngine::COMM_ENGINE_AICPU_TS;
             CHK_RET(LoadAICPUKernel());
@@ -2877,7 +2921,7 @@ HcclResult HcclRegstryBuff(
     CHK_PTR_NULL(memHandle);
     CommMem regMem{COMM_MEM_TYPE_DEVICE, bufferPtr, bufferSize};
     CHK_RET(HcclCommMemReg(comm, memTag, &regMem, memHandle));
-    HCCL_INFO("[%s] regMemAddr[%p] regMemSize[%llu]", __func__, regMem.addr, regMem.size);
+    HCCL_INFO("[%s] regMemAddr[%p] regMemSize[%llu bytes]", __func__, regMem.addr, regMem.size);
     CHK_PTR_NULL(*memHandle);
     return HCCL_SUCCESS;
 }
@@ -2899,7 +2943,7 @@ HcclResult HcclGetRemoteBuff(
             *bufferPtr = remoteMemList[i].addr;
             *bufferSize = remoteMemList[i].size;
             HCCL_INFO(
-                "[%s] Found memTag[%s] at memNum[%u/%u] : addr=%p, size=%llu", __func__, memTag, i + 1, memNum,
+                "[%s] Found memTag[%s] at memNum[%u/%u] : addr=%p, size=%llu bytes", __func__, memTag, i + 1, memNum,
                 remoteMemList[i].addr, remoteMemList[i].size);
             break;
         }
@@ -2978,7 +3022,7 @@ HcclResult CheckHostDPUOnly(const HcclComm comm, const TopoInfoWithNetLayerDetai
         uint32_t netLayer = netLayers[layerIdx];
         // 只校验最后一个level
         if (netLayer < (topoInfo->topoLevelNums - 1)) {
-            HCCL_INFO("Skip checking layer[%u], topoLevelNums is [%u]", netLayer, topoInfo->topoLevelNums);
+            HCCL_DEBUG("Skip checking layer[%u], topoLevelNums is [%u]", netLayer, topoInfo->topoLevelNums);
             continue;
         }
         uint32_t* topoInsts = nullptr;
@@ -2994,7 +3038,9 @@ HcclResult CheckHostDPUOnly(const HcclComm comm, const TopoInfoWithNetLayerDetai
             CommTopo topoType;
             CHK_RET(HcclRankGraphGetTopoType(comm, netLayer, topoInstId, &topoType));
             if (topoType != COMM_TOPO_CLOS) {
-                HCCL_INFO("Not using hostdpu because topo type is not COMM_TOPO_CLOS");
+                HCCL_DEBUG(
+                    "Not using hostdpu because topo type[%d] is not COMM_TOPO_CLOS, topoInstId[%u]",
+                    static_cast<int>(topoType), topoInstId);
                 continue;
             }
             uint32_t* ranks = nullptr;
@@ -3002,7 +3048,9 @@ HcclResult CheckHostDPUOnly(const HcclComm comm, const TopoInfoWithNetLayerDetai
             CHK_RET(HcclRankGraphGetRanksByTopoInst(comm, netLayer, topoInstId, &ranks, &rankNum));
             // 校验当前rank与其他所有rank连通
             if (rankNum != topoInfo->userRankSize) {
-                HCCL_INFO("Not using hostdpu because current rank is not fully connected to all other ranks");
+                HCCL_DEBUG(
+                    "Not using hostdpu because rankNum[%u] is not equal to userRankSize[%u]", rankNum,
+                    topoInfo->userRankSize);
                 continue;
             }
             uint32_t endPointNums = 0;
@@ -3025,7 +3073,7 @@ HcclResult CheckHostDPUOnly(const HcclComm comm, const TopoInfoWithNetLayerDetai
                         netLayer, endPointIdx);
                     return HCCL_SUCCESS;
                 } else if (endPointDesc.loc.locType == ENDPOINT_LOC_TYPE_HOST) {
-                    HCCL_INFO("Found a host endPoint in netLayer[%u] endPointIdx[%u]", netLayer, endPointIdx);
+                    HCCL_DEBUG("Found a host endPoint in netLayer[%u] endPointIdx[%u]", netLayer, endPointIdx);
                     hostDPU = true;
                 }
             }

@@ -382,8 +382,8 @@ HcclResult mc2_ops_hccl::RestoreVarDataBatchSendRecv(OpParam& param)
     u64 itemNum = static_cast<u64>(param.batchSendRecvDataDes.itemNum);
     if (param.varMemSize != itemNum * sendRecvItemSize) {
         HCCL_ERROR(
-            "param.varMemSize[%llu bytes] is not equal to itemNum[%llu] multiply [HcclSendRecvItem] size[%llu bytes]."
-            " Failed to restore end recv info for BatchSendRecv!",
+            "param.varMemSize[%llu bytes] is not equal to itemNum[%llu] multiplied by [HcclSendRecvItem] size[%llu "
+            "bytes]. Failed to restore end recv info for BatchSendRecv!",
             static_cast<unsigned long long>(param.varMemSize), static_cast<unsigned long long>(itemNum),
             static_cast<unsigned long long>(sendRecvItemSize));
         return HCCL_E_PARA;

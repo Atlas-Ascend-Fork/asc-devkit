@@ -31,15 +31,16 @@ HcclResult TopoMatchPcieMix::MatchTopo(
     CHK_PRT_RET(
         topoInfo->deviceType != DevType::DEV_TYPE_950 && topoInfo->deviceType != DevType::DEV_TYPE_960,
         HCCL_ERROR(
-            "[TopoMatchPcieMix] Rank [%u], deviceType[%d] not supported yet.", myRank,
-            static_cast<int>(topoInfo->deviceType)),
+            "[TopoMatchPcieMix] Rank [%u], deviceType[%d] not supported yet, expect deviceType[%d] or [%d].", myRank,
+            static_cast<int>(topoInfo->deviceType), static_cast<int>(DevType::DEV_TYPE_950),
+            static_cast<int>(DevType::DEV_TYPE_960)),
         HcclResult::HCCL_E_PARA);
 #else
     CHK_PRT_RET(
         topoInfo->deviceType != DevType::DEV_TYPE_910_95,
         HCCL_ERROR(
-            "[TopoMatchPcieMix] Rank [%u], deviceType[%d] not supported yet.", myRank,
-            static_cast<int>(topoInfo->deviceType)),
+            "[TopoMatchPcieMix] Rank [%u], deviceType[%d] not supported yet, expect deviceType[%d].", myRank,
+            static_cast<int>(topoInfo->deviceType), static_cast<int>(DevType::DEV_TYPE_910_95)),
         HcclResult::HCCL_E_PARA);
 #endif
 
@@ -67,7 +68,9 @@ HcclResult TopoMatchPcieMix::MatchTopo(
 
     // 暂不支持大于1层的PCIE混合topo
     if (layerNum >= COMM_LAYER_SIZE_2) {
-        HCCL_WARNING("[TopoMatchPcieMix] layerNum > 1 is not supported yet for PCIE mix topo, and is ignored");
+        HCCL_WARNING(
+            "[TopoMatchPcieMix] layerNum [%u] exceeds supported maximum [1] and is ignored for PCIE mix topo",
+            layerNum);
     }
 #endif
     return HcclResult::HCCL_SUCCESS;
@@ -80,7 +83,8 @@ HcclResult TopoMatchPcieMix::CheckVecElementAllSame(const uint32_t* instSizeList
     for (uint32_t i = 1; i < listSize; i++) {
         if (firstSize != instSizeList[i]) {
             HCCL_ERROR(
-                "[TopoMatchPcieMix] instSizeList [%u] [%u] not equal, Invalid topo.", firstSize, instSizeList[i]);
+                "[TopoMatchPcieMix] instSizeList[%u]=%u differs from instSizeList[0]=%u, Invalid topo.", i,
+                instSizeList[i], firstSize);
             return HcclResult::HCCL_E_PARA;
         }
     }
@@ -110,7 +114,9 @@ HcclResult TopoMatchPcieMix::TopoForLayer0(
             CHK_RET(LoadTopoInstRanks(comm, netLayer, topoInstId, ranksInClosTopo));
         } else {
             HCCL_ERROR(
-                "[TopoMatchPcieMix] Rank[%d], topoInstId[%u], Invalid topo type[%u]", myRank, topoInstId, topoType);
+                "[TopoMatchPcieMix] Rank[%d], topoInstId[%u], Invalid topo type[%u], valid topo types are "
+                "COMM_TOPO_1DMESH and COMM_TOPO_CLOS.",
+                myRank, topoInstId, topoType);
             return HCCL_E_PARA;
         }
     }

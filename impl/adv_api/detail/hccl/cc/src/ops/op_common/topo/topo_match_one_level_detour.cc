@@ -24,13 +24,13 @@ HcclResult TopoMatchOneLevelDetour::MatchTopo(
     CHK_PRT_RET(
         algHierarchyInfo.infos.size() != 1U,
         HCCL_ERROR(
-            "[TopoMatchOneLevelDetour] Rank [%u], unexpected infos size[%zu].", topoInfo->userRank,
+            "[TopoMatchOneLevelDetour] Rank [%u], infos size[%zu] != expected[1].", topoInfo->userRank,
             algHierarchyInfo.infos.size()),
         HcclResult::HCCL_E_INTERNAL);
     CHK_PRT_RET(
         algHierarchyInfo.infos[0].size() != 1U,
         HCCL_ERROR(
-            "[TopoMatchOneLevelDetour] Rank [%u], unexpected level0 group num[%zu].", topoInfo->userRank,
+            "[TopoMatchOneLevelDetour] Rank [%u], level0 group num[%zu] != expected[1].", topoInfo->userRank,
             algHierarchyInfo.infos[0].size()),
         HcclResult::HCCL_E_INTERNAL);
 

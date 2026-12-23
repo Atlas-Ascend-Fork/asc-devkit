@@ -111,8 +111,9 @@ HcclResult TopoMatchUBX::CheckVecElementAllSame(const uint32_t* instSizeList, ui
     for (uint32_t i = 1; i < listSize; i++) {
         if (firstSize != instSizeList[i]) {
             HCCL_ERROR(
-                "[TopoMatchUBX::CheckVecElementAllSame] instSizeList [%u] [%u] not equal, Invalid topo.", firstSize,
-                instSizeList[i]);
+                "[TopoMatchUBX::CheckVecElementAllSame] instSizeList[%u]=%u differs from instSizeList[0]=%u, Invalid "
+                "topo.",
+                i, instSizeList[i], firstSize);
             return HcclResult::HCCL_E_PARA;
         }
     }
@@ -136,14 +137,20 @@ HcclResult TopoMatchUBX::MatchTopo(
 #ifdef MACRO_DEV_TYPE_NEW
     CHK_PRT_RET(
         topoInfo->deviceType != DevType::DEV_TYPE_950 && topoInfo->deviceType != DevType::DEV_TYPE_960,
+        HCCL_ERROR(
+            "[CollAlgFactory] [TopoMatchUBX] Rank [%u], deviceType[%d] not supported yet, expect deviceType[%d] or "
+            "[%d].",
+            myRank, static_cast<int>(topoInfo->deviceType), static_cast<int>(DevType::DEV_TYPE_950),
+            static_cast<int>(DevType::DEV_TYPE_960)),
+        HcclResult::HCCL_E_PARA);
 #else
     CHK_PRT_RET(
         topoInfo->deviceType != DevType::DEV_TYPE_910_95,
-#endif
         HCCL_ERROR(
-            "[CollAlgFactory] [TopoMatchUBX] Rank [%u], deviceType[%d] not supported yet.", myRank,
-            static_cast<int>(topoInfo->deviceType)),
+            "[CollAlgFactory] [TopoMatchUBX] Rank [%u], deviceType[%d] not supported yet, expect deviceType[%d].",
+            myRank, static_cast<int>(topoInfo->deviceType), static_cast<int>(DevType::DEV_TYPE_910_95)),
         HcclResult::HCCL_E_PARA);
+#endif
     // 1.获取并校验通信层数
     uint32_t* netLayers;
     uint32_t layerNum = 0;

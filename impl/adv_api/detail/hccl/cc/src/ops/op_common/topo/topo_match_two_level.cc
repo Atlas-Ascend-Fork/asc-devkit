@@ -71,11 +71,19 @@ HcclResult TopoMatchTwoLevel::MatchTopo(
     const auto& physicalLevels = topoInfo->physicalLevels;
     u32 myRank = topoInfo->userRank;
     u32 userRankSize = topoInfo->userRankSize;
-    if (physicalLevels.empty() || userRankSize == 0 || algAttrs.algoTypes.size() != ALGO_LEVEL_NUM_TWO) {
+    if (physicalLevels.empty()) {
         HCCL_WARNING(
-            "[TopoMatchTwoLevel] Rank [%u], invalid input. "
-            "physicalLevels.size[%zu], userRankSize[%u], algoTypes.size[%zu].",
-            myRank, physicalLevels.size(), userRankSize, algAttrs.algoTypes.size());
+            "[TopoMatchTwoLevel] Rank [%u], invalid input: physicalLevels is empty, expected non-empty.", myRank);
+        return HcclResult::HCCL_E_INTERNAL;
+    }
+    if (userRankSize == 0) {
+        HCCL_WARNING("[TopoMatchTwoLevel] Rank [%u], invalid input: userRankSize is 0, expected > 0.", myRank);
+        return HcclResult::HCCL_E_INTERNAL;
+    }
+    if (algAttrs.algoTypes.size() != ALGO_LEVEL_NUM_TWO) {
+        HCCL_WARNING(
+            "[TopoMatchTwoLevel] Rank [%u], invalid input: algoTypes.size[%zu] != expected[%u].", myRank,
+            algAttrs.algoTypes.size(), ALGO_LEVEL_NUM_TWO);
         return HcclResult::HCCL_E_INTERNAL;
     }
 
@@ -97,8 +105,18 @@ HcclResult TopoMatchTwoLevel::MatchTopo(
     CHK_PRT_RET(
         ret != HCCL_SUCCESS, HCCL_INFO("[TopoMatchTwoLevel] CalcLevel0Dim failed: hcclRet -> %d", ret),
         HcclResult::HCCL_E_NOT_SUPPORT);
-    if (d0 == 0 || userRankSize % d0 != 0 || (d0 == 1 && algAttrs.engine != OpExecuteConfig::HOSTCPU)) {
+    if (d0 == 0) {
+        HCCL_INFO("[TopoMatchTwoLevel] Rank [%u], d0 is 0, expected d0 > 0.", myRank);
+        return HcclResult::HCCL_E_NOT_SUPPORT;
+    }
+    if (userRankSize % d0 != 0) {
         HCCL_INFO("[TopoMatchTwoLevel] Rank [%u], userRankSize[%u] not divisible by d0[%u].", myRank, userRankSize, d0);
+        return HcclResult::HCCL_E_NOT_SUPPORT;
+    }
+    if (d0 == 1 && algAttrs.engine != OpExecuteConfig::HOSTCPU) {
+        HCCL_INFO(
+            "[TopoMatchTwoLevel] Rank [%u], d0 is 1 and engine[%d] is not HOSTCPU, not support.", myRank,
+            static_cast<int>(algAttrs.engine));
         return HcclResult::HCCL_E_NOT_SUPPORT;
     }
     u32 d1 = userRankSize / d0;

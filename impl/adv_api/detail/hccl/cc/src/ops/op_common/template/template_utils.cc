@@ -16,8 +16,17 @@ namespace mc2_ops_hccl {
 HcclResult GetAlgRank(const u32 virtRank, const std::vector<u32>& rankIds, u32& algRank)
 {
     std::vector<u32>::const_iterator topoVecIter = std::find(rankIds.begin(), rankIds.end(), virtRank);
-    CHK_PRT_RET(
-        topoVecIter == rankIds.end(), HCCL_ERROR("[GetAlgRank] Invalid virtual Rank!"), HcclResult::HCCL_E_PARA);
+    if (topoVecIter == rankIds.end()) {
+        std::string validRanks;
+        for (const auto validRank : rankIds) {
+            if (!validRanks.empty()) {
+                validRanks += ",";
+            }
+            validRanks += std::to_string(validRank);
+        }
+        HCCL_ERROR("[GetAlgRank] invalid virtual rank[%u], valid ranks are [%s]", virtRank, validRanks.c_str());
+        return HcclResult::HCCL_E_PARA;
+    }
     algRank = distance(rankIds.begin(), topoVecIter);
 
     return HcclResult::HCCL_SUCCESS;

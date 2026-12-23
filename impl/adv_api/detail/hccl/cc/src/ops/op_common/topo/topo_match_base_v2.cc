@@ -293,7 +293,9 @@ HcclResult ResolveSegmentMapping(
     // 兜底校验：所有算法层都应已映射到有效的 effIdx position
     for (size_t i = 0; i < pIndices.size(); i++) {
         if (pIndices[i] >= effIdx.size()) {
-            HCCL_INFO("[ResolveSegmentMapping] pIndices[%zu] invalid value[%u], not support.", i, pIndices[i]);
+            HCCL_INFO(
+                "[ResolveSegmentMapping] pIndices[%zu] value[%u] out of valid range [0, %zu), not support.", i,
+                pIndices[i], effIdx.size());
             return HcclResult::HCCL_E_NOT_SUPPORT;
         }
     }

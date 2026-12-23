@@ -121,10 +121,10 @@ HcclResult SetServerModuleInfo(HcclComm comm, TopoInfo* topoInfo, const std::uno
         if (moduleMap[i].size() != topoInfo->deviceNumPerModule) {
             topoInfo->multiModuleDiffDeviceNumMode = true;
         }
-        HCCL_INFO("module[%u] contains [%d] devices", i, moduleMap[i].size());
+        HCCL_INFO("module[%u] contains [%zu] devices", i, moduleMap[i].size());
     }
 
-    HCCL_RUN_INFO("different module contains different numbers of cards:[%d]", topoInfo->multiModuleDiffDeviceNumMode);
+    HCCL_RUN_INFO("different modules contain different numbers of cards:[%d]", topoInfo->multiModuleDiffDeviceNumMode);
     return HCCL_SUCCESS;
 }
 
@@ -302,7 +302,7 @@ HcclResult CalcGroupIdx(HcclComm comm, TopoInfo* topoInfo, uint32_t netLayer)
             "[CalcGroupIdx]netLayer[%u] currentGroup[%u] superPodIdx[%u]", netLayer, currentGroup,
             topoInfo->superPodIdx);
     } else {
-        HCCL_ERROR("[CalcGroupIdx]netLayer[%u] is not supported", netLayer);
+        HCCL_ERROR("[CalcGroupIdx]netLayer[%u] is not supported, supported netLayers are L0/L1/L3", netLayer);
         return HCCL_E_PARA;
     }
     return HCCL_SUCCESS;

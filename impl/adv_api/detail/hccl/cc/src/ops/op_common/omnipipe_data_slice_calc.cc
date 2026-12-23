@@ -640,12 +640,12 @@ std::vector<u64> CalcOmniPipeScratchInfo(OmniPipeScratchParam& omniPipeScratchPa
             outerStepNum = CalReducescatterDataSize2D(
                 xyRSDataSize, zRSDataSize, xyB, zB, xRankSize * yRankSize, zRankSize, maxDataSizePerLoop, maxStepNum,
                 engine);
-            HCCL_INFO("[CalcOmniPipeScratchInfo] zB>xyB,outerStepNum=[%llu]", outerStepNum);
+            HCCL_DEBUG("[CalcOmniPipeScratchInfo] zB>xyB,outerStepNum=[%llu]", outerStepNum);
         } else {
             outerStepNum = CalReducescatterDataSize2D(
                 zRSDataSize, xyRSDataSize, zB, xyB, zRankSize, xRankSize * yRankSize, maxDataSizePerLoop, maxStepNum,
                 engine);
-            HCCL_INFO("[CalcOmniPipeScratchInfo] zB<=xyB,outerStepNum=[%llu]", outerStepNum);
+            HCCL_DEBUG("[CalcOmniPipeScratchInfo] zB<=xyB,outerStepNum=[%llu]", outerStepNum);
         }
         if (yB >= xB) {
             for (u64 i = 0; i < outerStepNum; i++) {
@@ -675,13 +675,15 @@ std::vector<u64> CalcOmniPipeScratchInfo(OmniPipeScratchParam& omniPipeScratchPa
         }
         allCclBufferSize = allCclBufferSize + scratchSize[OmniPipeLevel::OMNIPIPE_LEVEL0] +
                            scratchSize[OmniPipeLevel::OMNIPIPE_LEVEL1] + scratchSize[OmniPipeLevel::OMNIPIPE_LEVEL2];
-        HCCL_INFO("[CalcOmniPipeScratchInfo] allCclBufferSize=[%llu],", allCclBufferSize);
+        HCCL_DEBUG("[CalcOmniPipeScratchInfo] allCclBufferSize=[%llu],", allCclBufferSize);
         if (allCclBufferSize > maxTmpMemSize) {
             maxDataSizePerLoop = static_cast<u64>(maxDataSizePerLoop * LOOP_SCALING_FACTOR); // 大了就小一点
             maxDataSizePerLoop = maxDataSizePerLoop / justifyLen * justifyLen;
         }
     }
-    HCCL_INFO("[CalcOmniPipeScratchInfo] end check");
+    HCCL_INFO(
+        "[CalcOmniPipeScratchInfo] end check, final allCclBufferSize=[%llu], maxDataSizePerLoop=[%llu],",
+        allCclBufferSize, maxDataSizePerLoop);
 
     if (maxDataSizePerLoop > transportBoundDataSize) {
         maxDataSizePerLoop = transportBoundDataSize;

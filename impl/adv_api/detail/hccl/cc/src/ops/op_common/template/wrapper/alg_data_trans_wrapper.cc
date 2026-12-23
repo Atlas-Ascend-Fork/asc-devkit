@@ -431,14 +431,14 @@ HcclResult SendRecvWriteReduce(const SendRecvReduceInfo& sendRecvInfo, const Thr
         CHK_PRT_RET(
             srcSlice.count_ * DATATYPE_SIZE_TABLE[sendRecvInfo.dataType_] != srcSlice.size_,
             HCCL_ERROR(
-                "[AlgDataTransWrapper] SendWriteReduce: src slice count [%llu] does not match src slice size "
+                "[AlgDataTransWrapper] SendRecvWriteReduce: src slice count [%llu] does not match src slice size "
                 "[%llu], dataType is [%d].",
                 srcSlice.count_, srcSlice.size_, sendRecvInfo.dataType_),
             HcclResult::HCCL_E_INTERNAL);
         CHK_PRT_RET(
             dstSlice.count_ * DATATYPE_SIZE_TABLE[sendRecvInfo.dataType_] != dstSlice.size_,
             HCCL_ERROR(
-                "[AlgDataTransWrapper] SendWriteReduce: dst slice count [%llu] does not match dst slice size "
+                "[AlgDataTransWrapper] SendRecvWriteReduce: dst slice count [%llu] does not match dst slice size "
                 "[%llu], dataType is [%d].",
                 dstSlice.count_, dstSlice.size_, sendRecvInfo.dataType_),
             HcclResult::HCCL_E_INTERNAL);
@@ -605,14 +605,14 @@ HcclResult RecvReadReduce(const DataReduceInfo& recvInfo, const ThreadHandle& th
         CHK_PRT_RET(
             srcSlice.count_ * DATATYPE_SIZE_TABLE[recvInfo.dataType_] != srcSlice.size_,
             HCCL_ERROR(
-                "[AlgDataTransWrapper] SendWriteReduce: src slice count [%llu] does not match src slice size "
+                "[AlgDataTransWrapper] RecvReadReduce: src slice count [%llu] does not match src slice size "
                 "[%llu], dataType is [%d].",
                 srcSlice.count_, srcSlice.size_, recvInfo.dataType_),
             HcclResult::HCCL_E_INTERNAL);
         CHK_PRT_RET(
             dstSlice.count_ * DATATYPE_SIZE_TABLE[recvInfo.dataType_] != dstSlice.size_,
             HCCL_ERROR(
-                "[AlgDataTransWrapper] SendWriteReduce: dst slice count [%llu] does not match dst slice size "
+                "[AlgDataTransWrapper] RecvReadReduce: dst slice count [%llu] does not match dst slice size "
                 "[%llu], dataType is [%d].",
                 dstSlice.count_, dstSlice.size_, recvInfo.dataType_),
             HcclResult::HCCL_E_INTERNAL);
@@ -680,14 +680,14 @@ HcclResult SendRecvReadReduce(const SendRecvReduceInfo& sendRecvInfo, const Thre
         CHK_PRT_RET(
             srcSlice.count_ * DATATYPE_SIZE_TABLE[sendRecvInfo.dataType_] != srcSlice.size_,
             HCCL_ERROR(
-                "[AlgDataTransWrapper] SendWriteReduce: src slice count [%llu] does not match src slice size "
+                "[AlgDataTransWrapper] SendRecvReadReduce: src slice count [%llu] does not match src slice size "
                 "[%llu], dataType is [%d].",
                 srcSlice.count_, srcSlice.size_, sendRecvInfo.dataType_),
             HcclResult::HCCL_E_INTERNAL);
         CHK_PRT_RET(
             dstSlice.count_ * DATATYPE_SIZE_TABLE[sendRecvInfo.dataType_] != dstSlice.size_,
             HCCL_ERROR(
-                "[AlgDataTransWrapper] SendWriteReduce: dst slice count [%llu] does not match dst slice size "
+                "[AlgDataTransWrapper] SendRecvReadReduce: dst slice count [%llu] does not match dst slice size "
                 "[%llu], dataType is [%d].",
                 dstSlice.count_, dstSlice.size_, sendRecvInfo.dataType_),
             HcclResult::HCCL_E_INTERNAL);
@@ -794,10 +794,15 @@ HcclResult LocalCopySlices(
     // tmpSlices: slices to be transfer in this loop
     DataSlice tmpSrcSlice = srcSlices[0];
     DataSlice tmpDstSlice = dstSlices[0];
+    u32 skippedZeroSizeSliceNum = 0;
+    u32 firstZeroSizeSliceIdx = 0;
 
     for (u32 sliceIdx = 0; sliceIdx < srcSlices.size(); sliceIdx++) {
         if (srcSlices[sliceIdx].size_ == 0) {
-            HCCL_WARNING("[AlgDataTransWrapper] LocalCopySlices: size is 0.");
+            if (skippedZeroSizeSliceNum == 0) {
+                firstZeroSizeSliceIdx = sliceIdx;
+            }
+            skippedZeroSizeSliceNum++;
             continue;
         }
         CHK_PRT_RET(
@@ -829,6 +834,11 @@ HcclResult LocalCopySlices(
             tmpSrcSlice = srcSlices[sliceIdx + 1];
             tmpDstSlice = dstSlices[sliceIdx + 1];
         }
+    }
+    if (skippedZeroSizeSliceNum > 0) {
+        HCCL_WARNING(
+            "[AlgDataTransWrapper] LocalCopySlices: skipped [%u] zero-length slice(s), first index [%u]",
+            skippedZeroSizeSliceNum, firstZeroSizeSliceIdx);
     }
 
     return HcclResult::HCCL_SUCCESS;

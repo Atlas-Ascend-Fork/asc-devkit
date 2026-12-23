@@ -188,14 +188,21 @@ HcclResult TopoMatchMultilevel::MatchTopo(
 #ifdef MACRO_DEV_TYPE_NEW
     CHK_PRT_RET(
         topoInfo->deviceType != DevType::DEV_TYPE_950 && topoInfo->deviceType != DevType::DEV_TYPE_960,
+        HCCL_ERROR(
+            "[CollAlgFactory] [TopoMatchMultilevel] Rank [%u], deviceType[%d] not supported yet, expect "
+            "deviceType[%d] or [%d].",
+            myRank, static_cast<int>(topoInfo->deviceType), static_cast<int>(DevType::DEV_TYPE_950),
+            static_cast<int>(DevType::DEV_TYPE_960)),
+        HcclResult::HCCL_E_PARA);
 #else
     CHK_PRT_RET(
         topoInfo->deviceType != DevType::DEV_TYPE_910_95,
-#endif
         HCCL_ERROR(
-            "[CollAlgFactory] [TopoMatchMultilevel] Rank [%u], deviceType[%d] not supported yet.", myRank,
-            static_cast<int>(topoInfo->deviceType)),
+            "[CollAlgFactory] [TopoMatchMultilevel] Rank [%u], deviceType[%d] not supported yet, expect "
+            "deviceType[%d].",
+            myRank, static_cast<int>(topoInfo->deviceType), static_cast<int>(DevType::DEV_TYPE_910_95)),
         HcclResult::HCCL_E_PARA);
+#endif
     // 1.获取并校验通信层数
     uint32_t* netLayersTemp = nullptr;
     uint32_t layerNum = 0;
