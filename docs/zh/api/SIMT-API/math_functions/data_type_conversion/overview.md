@@ -90,7 +90,7 @@ half b = a; // b = -inf，-100000.0f超出half类型能表示的范围
 - 输入数据类型为float：
   - 输出数据类型为float：
 
-     将src按照舍入模式（精度转换处理模式，参见[表1](#舍入模式)）取整，仍以float格式存入dst中。
+     将src按照舍入模式（精度转换处理模式，参见[表 类型转换类接口支持的舍入模式](#舍入模式)）取整，仍以float格式存入dst中。
 
      示例：输入0.5，CAST_RINT模式输出0.0，CAST_FLOOR模式输出0.0，CAST_CEIL模式输出1.0，CAST_ROUND模式输出1.0，CAST_TRUNC模式输出0.0。
   - 输出数据类型为half：
@@ -109,7 +109,7 @@ half b = a; // b = -inf，-100000.0f超出half类型能表示的范围
 
     CAST_ODD模式舍入得尾数0000000001，E = 14，M = 2^(-10)，最终表示的结果为0.5 + 2^(-11)。
 
-    float转half的最终饱和行为请见[《通用约束说明》中的表2](../common_constraints.md#控制饱和行为的方式)。
+    float转half的最终饱和行为请见[表 宽范围数据转窄范围数据的最终饱和行为](../common_constraints.md#控制饱和行为的方式)。
 
     示例2：输入inf，饱和模式输出65504，非饱和模式输出inf。
 
@@ -130,7 +130,7 @@ half b = a; // b = -inf，-100000.0f超出half类型能表示的范围
 
     CAST_TRUNC模式舍入得尾数0000000，E = 126，M = 0，最终表示的结果为0.5。
 
-    float转bfloat16_t的最终饱和行为请见[《通用约束说明》中的表2](../common_constraints.md#控制饱和行为的方式)。
+    float转bfloat16_t的最终饱和行为请见[表 宽范围数据转窄范围数据的最终饱和行为](../common_constraints.md#控制饱和行为的方式)。
 
     示例2：输入inf，饱和模式输出约3.39\*10^38，非饱和模式输出inf。
 
@@ -177,7 +177,7 @@ half b = a; // b = -inf，-100000.0f超出half类型能表示的范围
 
     将src按照舍入模式取整，以hifloat8_t格式（溢出默认按照饱和处理）存入dst中。
 
-    示例：输入1.75，CAST_ROUND模式输出1.75；CAST_HYBRID参考[表9](../../../SIMD-API/basic_api/reg_vector_compute/type_conversion/Cast.md#float转hifloat8_t转换规则)输出。
+    示例：输入1.75，CAST_ROUND模式输出1.75；CAST_HYBRID参考[float转hifloat8_t转换规则](../../../SIMD-API/basic_api/reg_vector_compute/type_conversion/Cast.md#float转hifloat8_t转换规则)输出。
   - 输出数据类型为float8_e4m3_t：
 
     将src按照舍入模式取整，以float8_e4m3_t格式（溢出默认按照饱和处理）存入dst中。
@@ -221,7 +221,7 @@ half b = a; // b = -inf，-100000.0f超出half类型能表示的范围
 
     CAST_TRUNC模式舍入得尾数0000000，E = 126，M = 0，最终表示的结果为0.5。
 
-    half转bfloat16_t的最终饱和行为请见[《通用约束说明》中的表3](../common_constraints.md#控制饱和行为的方式)。
+    half转bfloat16_t的最终饱和行为请见[表 窄范围数据转宽范围数据、同类型数据转换最终饱和行为](../common_constraints.md#控制饱和行为的方式)。
 
     示例2：输入inf，饱和模式输出约3.39\*10^38，非饱和模式输出inf。
 
@@ -252,7 +252,7 @@ half b = a; // b = -inf，-100000.0f超出half类型能表示的范围
 
     示例：输入1.75，
 
-    CAST_ROUND模式输出1.75，CAST_HYBRID模式参考[表10](../../../SIMD-API/basic_api/reg_vector_compute/type_conversion/Cast.md#half转hifloat8_t转换规则)输出。
+    CAST_ROUND模式输出1.75，CAST_HYBRID模式参考[half转hifloat8_t转换规则](../../../SIMD-API/basic_api/reg_vector_compute/type_conversion/Cast.md#half转hifloat8_t转换规则)输出。
 - 输入数据类型为bfloat16_t：
   - 输出数据类型为bfloat16_t：
 
@@ -274,7 +274,7 @@ half b = a; // b = -inf，-100000.0f超出half类型能表示的范围
     示例4：输入nan，输出nan。
   - 输出数据类型为half：
 
-    示例1：输入1.5 - 2^(-6)，输出1.5 - 2^(-6)。bfloat16_t转half的最终饱和行为请见[《通用约束说明》中的表2](../common_constraints.md#控制饱和行为的方式)。
+    示例1：输入1.5 - 2^(-6)，输出1.5 - 2^(-6)。bfloat16_t转half的最终饱和行为请见[表 宽范围数据转窄范围数据的最终饱和行为](../common_constraints.md#控制饱和行为的方式)。
 
     示例2：输入inf，饱和模式输出65504，非饱和模式输出inf。
 
@@ -299,6 +299,63 @@ half b = a; // b = -inf，-100000.0f超出half类型能表示的范围
     示例3：输入-inf，输出0。
 
     示例4：输入nan，输出0。
+- 输入数据类型为bfloat16x2_t：
+  - 输出数据类型为float4_e1m2x2_t：
+
+    将src的两个bfloat16_t分量分别按照舍入模式取整，以float4_e1m2x2_t格式存入dst中。以下数值示例按单个分量说明。
+
+    示例1：输入1.0 + 2^(-3)，写成bfloat16_t的表示形式：2^0 \* (1 + 2^(-3))，float4_e1m2x2_t的指数位宽为1、尾数位宽为2，需进行舍入。
+
+    CAST_RINT模式输出1.0，CAST_FLOOR模式输出1.0，CAST_CEIL模式输出1.0 + 2^(-2)，CAST_ROUND模式输出1.0 + 2^(-2)，CAST_TRUNC模式输出1.0。
+
+    示例2：输入inf，输出1.75。
+
+    示例3：输入-inf，输出-1.75。
+
+    示例4：输入nan，输出0。
+
+    示例5：输入超出e1m2范围的正值（如3.0），输出1.75；输入超出e1m2范围的负值（如-3.0），输出-1.75。
+  - 输出数据类型为float4_e2m1x2_t：
+
+    将src的两个bfloat16_t分量分别按照舍入模式取整，以float4_e2m1x2_t格式存入dst中。以下数值示例按单个分量说明。
+
+    示例1：输入2.0 + 2^(-1)，写成bfloat16_t的表示形式：2^1 \* (1 + 2^(-2))，float4_e2m1x2_t的指数位宽为2、尾数位宽为1，需进行舍入。
+
+    CAST_RINT模式输出2.0，CAST_FLOOR模式输出2.0，CAST_CEIL模式输出3.0，CAST_ROUND模式输出3.0，CAST_TRUNC模式输出2.0。
+
+    示例2：输入inf，输出6.0。
+
+    示例3：输入-inf，输出-6.0。
+
+    示例4：输入nan，输出0。
+
+    示例5：输入超出e2m1范围的正值（如8.0），输出6.0；输入超出e2m1范围的负值（如-8.0），输出-6.0。
+  - 输出数据类型为float8_e8m0x2_t：
+
+    将src的两个bfloat16_t分量分别按照舍入模式取整，以float8_e8m0x2_t格式存入dst中。以下数值示例按单个分量说明。float8_e8m0_t无符号位和尾数位，仅指数位有效，且取值范围为[$2^{-127}$, $2^{127}$]。bfloat16x2_t转float8_e8m0x2_t的最终饱和行为请见[表 宽范围数据转窄范围数据的最终饱和行为](../common_constraints.md#控制饱和行为的方式)。
+
+    示例1：输入2.0，CAST_CEIL（\_\_bfloat1622fp8x2_e8m0_ru）模式输出2.0，CAST_TRUNC（\_\_bfloat1622fp8x2_e8m0_rz）模式输出2.0。
+
+    示例2：输入inf，饱和模式输出$2^{127}$，非饱和模式输出nan。
+
+    示例3：输入-inf，饱和模式输出$2^{127}$，非饱和模式输出nan。
+
+    示例4：输入nan，饱和模式输出$2^{-127}$，非饱和模式输出nan。float8_e8m0_t无符号位，全0编码表示$2^{-127}$，因此饱和模式下nan输出$2^{-127}$。
+
+    示例5：输入绝对值大于$2^{127}$的值，CAST_CEIL（\_\_bfloat1622fp8x2_e8m0_ru）模式输出nan，CAST_TRUNC（\_\_bfloat1622fp8x2_e8m0_rz）模式输出$2^{127}$；饱和模式下均输出$2^{127}$。
+  - 输出数据类型为float8_e6m2x2_t：
+
+    将src的两个bfloat16_t分量分别按照CAST_RINT模式取整，以float8_e6m2x2_t格式存入dst中。以下数值示例按单个分量说明。float8_e6m2_t无符号位，指数位宽为6、尾数位宽为2，取值范围为[$2^{-48}$, $(1 + 2^{-1}) \times 2^{15}$]。bfloat16x2_t转float8_e6m2x2_t仅支持非饱和模式。
+
+    示例1：输入2.0 + 2^(-2)，CAST_RINT模式输出2.0。
+
+    示例2：输入inf，输出nan。
+
+    示例3：输入-inf，输出nan。
+
+    示例4：输入nan，输出nan。
+
+    示例5：输入绝对值（经过舍入后）大于float8_e6m2_t最大值的值，输出nan。
 - 输入数据类型为hifloat8_t：
   - 输出数据类型为float：
 
@@ -322,6 +379,55 @@ half b = a; // b = -inf，-100000.0f超出half类型能表示的范围
     将src以float格式存入dst中，不存在精度转换问题，无舍入模式。
 
     示例：输入2，输出2。
+- 输入数据类型为float4_e1m2x2_t：
+  - 输出数据类型为bfloat16x2_t：
+
+    将src的两个float4_e1m2分量转换为bfloat16x2_t类型数据，不存在精度转换问题。
+
+    示例1：输入0，输出0；输入-0，输出-0。
+
+    示例2：输入非规格化数（E = 0，M ≠ 0），输出对应的bfloat16_t规格化数值。
+
+    示例3：输入最大值1.75，输出1.75；输入最小值-1.75，输出-1.75。
+- 输入数据类型为float4_e2m1x2_t：
+  - 输出数据类型为bfloat16x2_t：
+
+    将src的两个float4_e2m1分量转换为bfloat16x2_t类型数据，不存在精度转换问题。
+
+    示例1：输入0，输出0；输入-0，输出-0。
+
+    示例2：输入非规格化数（E = 0，M ≠ 0），输出对应的bfloat16_t规格化数值。
+
+    示例3：输入最大值6.0，输出6.0；输入最小值-6.0，输出-6.0。
+- 输入数据类型为float8_e8m0x2_t：
+  - 输出数据类型为bfloat16x2_t：
+
+    将src的两个float8_e8m0分量转换为bfloat16x2_t类型数据。float8_e8m0x2_t转bfloat16x2_t受全局饱和模式影响，最终饱和行为请见[表 窄范围数据转宽范围数据、同类型数据转换最终饱和行为](../common_constraints.md#控制饱和行为的方式)。
+
+    示例1：输入最小值$2^{-127}$，输出$2^{-127}$。
+
+    示例2：输入最大值$2^{127}$，输出$2^{127}$。
+
+    示例3：输入nan，饱和模式输出0，非饱和模式输出nan。
+- 输入数据类型为float8_e6m2x2_t：
+  - 输出数据类型为bfloat16x2_t：
+
+    将src的两个float8_e6m2分量转换为bfloat16x2_t类型数据。float8_e6m2x2_t转bfloat16x2_t受全局饱和模式影响，最终饱和行为请见[表 窄范围数据转宽范围数据、同类型数据转换最终饱和行为](../common_constraints.md#控制饱和行为的方式)。
+
+    示例1：输入最小值$2^{-48}$，输出$2^{-48}$。
+
+    示例2：输入最大值49152.0，输出49152.0。
+
+    示例3：输入nan，饱和模式输出0，非饱和模式输出nan。
+  - 输出数据类型为bfloat16x2_t（取倒数）：
+
+    将src的两个float8_e6m2分量取倒数后转换为bfloat16x2_t类型数据，受全局饱和模式影响，最终饱和行为请见[表 窄范围数据转宽范围数据、同类型数据转换最终饱和行为](../common_constraints.md#控制饱和行为的方式)。
+
+    示例1：输入最小值$2^{-48}$，输出$2^{48}$。
+
+    示例2：输入最大值49152.0，输出$\frac{1}{49152.0}$。
+
+    示例3：输入nan，饱和模式输出0，非饱和模式输出nan。
 - 输入数据类型为int32_t：
   - 输出数据类型为float：
 

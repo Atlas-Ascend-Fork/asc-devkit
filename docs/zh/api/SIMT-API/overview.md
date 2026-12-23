@@ -32,12 +32,13 @@ SIMT API是面向AI处理器的并行计算编程接口，可以实现高效的�
 | `simt_api/device_sync_functions.h` | 同步与内存栅栏接口头文件。 |
 | `simt_api/device_atomic_functions.h` | 原子操作接口头文件。 |
 | `simt_api/device_warp_functions.h` | Warp级投票、数据交换和规约接口头文件。 |
-| `simt_api/math_functions.h` | 数学函数和数值转换函数头文件，主要覆盖除`half`、`half2`、`bfloat16_t`、`bfloat16x2_t`、FP8相关类型外的数据类型接口。 |
+| `simt_api/math_functions.h` | 数学函数和数值转换函数头文件，主要覆盖除`half`、`half2`、`bfloat16_t`、`bfloat16x2_t`、FP8、FP4相关类型外的数据类型接口。 |
 | `simt_api/vector_functions.h` | 短向量构造函数头文件。 |
 | `simt_api/cooperative_groups.h` | 协作组接口头文件。 |
 | `simt_api/asc_fp16.h` | `half`、`half2`类型SIMT接口头文件。 |
 | `simt_api/asc_bf16.h` | `bfloat16_t`、`bfloat16x2_t`类型SIMT接口头文件。 |
-| `simt_api/asc_fp8.h` | `hifloat8x2_t`、`float8_e4m3x2_t`、`float8_e5m2x2_t`类型SIMT接口头文件。 |
+| `simt_api/asc_fp8.h` | `hifloat8x2_t`、`float8_e4m3x2_t`、`float8_e5m2x2_t`、`float8_e8m0x2_t`、`float8_e6m2x2_t`类型SIMT接口头文件。 |
+| `simt_api/asc_fp4.h` | `float4_e2m1x2_t`、`float4_e1m2x2_t`类型SIMT接口头文件。 |
 
 使用SIMT API时，请根据实际调用的接口包含对应头文件。
 
@@ -56,15 +57,16 @@ SIMT API是面向AI处理器的并行计算编程接口，可以实现高效的�
 >
 > 表3为按接口类别给出的最小依赖头文件；若已包含`simt_api/asc_simt.h`，则无需再单独包含`device_sync_functions.h`、`device_atomic_functions.h`、`device_warp_functions.h`、`math_functions.h`、`device_functions.h`和`vector_functions.h`。
 
-使用`half`、`half2`、`bfloat16_t`、`bfloat16x2_t`、`hifloat8x2_t`、`float8_e4m3x2_t`、`float8_e5m2x2_t`等数据类型相关接口时，还需按表4包含对应扩展头文件。
+使用`half`、`half2`、`bfloat16_t`、`bfloat16x2_t`、`hifloat8x2_t`、`float8_e4m3x2_t`、`float8_e5m2x2_t`、`float8_e8m0x2_t`、`float8_e6m2x2_t`、`float4_e2m1x2_t`、`float4_e1m2x2_t`等数据类型相关接口时，需按下表包含对应扩展头文件。
 
 **表4**  不同数据类型下使用接口需要包含的头文件
 
 | 数据类型 | 需要包含的头文件 |
 | --- | --- |
-| 除`half`、`half2`、`bfloat16_t`、`bfloat16x2_t`、`hifloat8x2_t`、`float8_e4m3x2_t`、`float8_e5m2x2_t`以外的类型 | `#include "simt_api/asc_simt.h"` |
+| 除`half`、`half2`、`bfloat16_t`、`bfloat16x2_t`、`hifloat8x2_t`、`float8_e4m3x2_t`、`float8_e5m2x2_t`、`float8_e8m0x2_t`、`float8_e6m2x2_t`、`float4_e2m1x2_t`、`float4_e1m2x2_t`以外的类型 | `#include "simt_api/asc_simt.h"` |
 | `half`、`half2` | `#include "simt_api/asc_fp16.h"` |
 | `bfloat16_t`、`bfloat16x2_t` | `#include "simt_api/asc_bf16.h"` |
-| `hifloat8x2_t`、`float8_e4m3x2_t`、`float8_e5m2x2_t` | `#include "simt_api/asc_fp8.h"` |
+| `hifloat8x2_t`、`float8_e4m3x2_t`、`float8_e5m2x2_t`、`float8_e8m0x2_t`、`float8_e6m2x2_t` | `#include "simt_api/asc_fp8.h"` |
+| `float4_e2m1x2_t`、`float4_e1m2x2_t` | `#include "simt_api/asc_fp4.h"` |
 
 SIMT API属于核函数（Kernel）侧基础接口，使用时无需额外链接库文件。

@@ -4,7 +4,7 @@ SIMD与SIMT混合编程提供了一系列适用于Device侧的数据类型，包
 
 ## 标量类型
 
-标量数据类型覆盖布尔型（bool）、整型（uint8/int8到uint64/int64）、浮点型（float8\_e4m3\_t、float8\_e5m2\_t、hifloat8\_t、half、bfloat16\_t、float）。
+标量数据类型覆盖布尔型（bool）、整型（uint8/int8到uint64/int64）、浮点型（float4\_e2m1x2\_t、float4\_e1m2x2\_t、float8\_e4m3\_t、float8\_e5m2\_t、hifloat8\_t、float8\_e8m0\_t、float8\_e6m2\_t、half、bfloat16\_t、float）。
 
 - 布尔型：  
   bool：全0代表false，否则代表true；占用8bit内存；取值为true或false。
@@ -18,12 +18,43 @@ SIMD与SIMT混合编程提供了一系列适用于Device侧的数据类型，包
   - uint64_t：unsigned long；占用64bit内存；取值范围为[0, 18446744073709551615]。
   - int64_t：signed long；占用64bit内存；取值范围为[-9223372036854775808, 9223372036854775807]。
 - 浮点型：
+  - float4_e2m1x2_t：将两个独立的四位浮点数打包为一个8比特存储单元；符号位宽1，指数位宽2，尾数位宽1；占用8bit内存；取值范围为[-6, 6]。
+  - float4_e1m2x2_t：将两个独立的四位浮点数打包为一个8比特存储单元；符号位宽1，指数位宽1，尾数位宽2；占用8bit内存；取值范围为[-1.75, 1.75]。
   - float8_e4m3_t：符号位宽1，指数位宽4，尾数位宽3；占用8bit内存；取值范围为[2^6 - 2^9, 2^9 - 2^6]。
   - float8_e5m2_t：符号位宽1，指数位宽5，尾数位宽2；占用8bit内存；取值范围为[2^13 - 2^16, 2^16 - 2^13]。
   - hifloat8_t：符号位宽1，点域位宽2，指数与尾数位宽由点域编码决定；占用8bit内存；点域编码决定数据精度与取值范围。
+  - float8_e8m0_t：符号位宽0，指数位宽8，尾数位宽0；占用8bit内存；取值范围为[2^-127, 2^127]。
+  - float8_e6m2_t：符号位宽0，指数位宽6，尾数位宽2；占用8bit内存；取值范围为[2^-48, (1 + 2^-1) × 2^15]。
   - half：符号位宽1，指数位宽5，尾数位宽10；占用16bit内存；取值范围为[2^5 - 2^16, 2^16 - 2^5]。
   - bfloat16_t：符号位宽1，指数位宽8，尾数位宽7；占用16bit内存；取值范围为[2^120 - 2^128, 2^128 - 2^120]。
   - float：符号位宽1，指数位宽8，尾数位宽23；占用32bit内存；取值范围为[2^104 - 2^128, 2^128 - 2^104]。
+
+### 标量类型的产品支持情况
+
+各产品支持的标量数据类型如下：
+
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：标量数据类型支持bool、uint8\_t、int8\_t、uint16\_t、int16\_t、uint32\_t、int32\_t、uint64\_t、int64\_t、float4\_e2m1x2\_t、float4\_e1m2x2\_t、float8\_e4m3\_t、float8\_e5m2\_t、hifloat8\_t、float8\_e8m0\_t、float8\_e6m2\_t、half、bfloat16\_t、float。
+<!-- end id1 -->
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：标量数据类型支持bool、uint8\_t、int8\_t、uint16\_t、int16\_t、uint32\_t、int32\_t、uint64\_t、int64\_t、float8\_e4m3\_t、float8\_e5m2\_t、hifloat8\_t、half、bfloat16\_t、float。
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
+- Atlas推理系列产品AI Core：不支持
+- Atlas推理系列产品Vector Core：不支持
+<!-- end id6 -->
+<!-- npu="910" id7 -->
+- Atlas训练系列产品：不支持
+<!-- end id7 -->
 
 ## 短向量类型
 
@@ -76,6 +107,8 @@ SIMD与SIMT混合编程提供了一系列适用于Device侧的数据类型，包
 | 浮点型，1符号位，4指数位，3尾数位 | float8_e4m3x2_t | - |
 | 浮点型，1符号位，5指数位，2尾数位 | float8_e5m2x2_t | - |
 | 浮点型hif8 | hifloat8x2_t | - |
+| 浮点型，0符号位，8指数位，0尾数位 | float8_e8m0x2_t | - |
+| 浮点型，0符号位，6指数位，2尾数位 | float8_e6m2x2_t | - |
 | 浮点型，1符号位，5指数位，10尾数位 | half2 | - |
 | 浮点型，1符号位，8指数位，7尾数位 | bfloat16x2_t | - |
 | 浮点型，1符号位，8指数位，23尾数位 | float2 | float4 |
@@ -108,7 +141,7 @@ SIMD与SIMT混合编程提供了一系列适用于Device侧的数据类型，包
 | longlong4, ulonglong4 | 32 | 32 |
 | float2 | 8 | 8 |
 | float4 | 16 | 16 |
-| float8_e4m3x2_t, float8_e5m2x2_t, hifloat8x2_t | 2 | 2 |
+| float8_e4m3x2_t, float8_e5m2x2_t, hifloat8x2_t, float8_e8m0x2_t, float8_e6m2x2_t | 2 | 2 |
 | half2, bfloat16x2_t | 4 | 4 |
 
 SIMD与SIMT混合编程提供了用于构造短向量的函数。这些构造函数可以将固定个数的同类型标量值组合成一个短向量类型，如make\_int2函数功能为将两个int类型的标量作为输入，组合成一个int2类型的短向量类型作为输出。函数列表如下：
@@ -291,6 +324,33 @@ __simt_vf__ __launch_bounds__(1024) inline void kernel_make_int2(__gm__ int2* ds
     dst[idx] = make_int2(x[idx], y[idx]);
 }
 ```
+
+### 短向量类型的产品支持情况
+
+各产品支持的短向量数据类型如下：
+
+<!-- npu="960" id8 -->
+- Ascend 960DT系列产品：短向量数据类型支持uchar2、uchar4、char2、char4、ushort2、ushort4、short2、short4、uint2、uint4、int2、int4、ulonglong2、ulonglong4、longlong2、longlong4、ulong2、ulong4、long2、long4、float8\_e4m3x2\_t、float8\_e5m2x2\_t、hifloat8x2\_t、float8\_e8m0x2\_t、float8\_e6m2x2\_t、half2、bfloat16x2\_t、float2、float4。
+<!-- end id8 -->
+<!-- npu="950" id9 -->
+- Ascend 950PR&950DT系列产品：短向量数据类型支持uchar2、uchar4、char2、char4、ushort2、ushort4、short2、short4、uint2、uint4、int2、int4、ulonglong2、ulonglong4、longlong2、longlong4、ulong2、ulong4、long2、long4、float8\_e4m3x2\_t、float8\_e5m2x2\_t、hifloat8x2\_t、half2、bfloat16x2\_t、float2、float4。
+<!-- end id9 -->
+<!-- npu="A3" id10 -->
+- Atlas A3系列产品：不支持
+<!-- end id10 -->
+<!-- npu="910b" id11 -->
+- Atlas A2系列产品：不支持
+<!-- end id11 -->
+<!-- npu="310b" id12 -->
+- Atlas 200I/500 A2推理产品：不支持
+<!-- end id12 -->
+<!-- npu="310p" id13 -->
+- Atlas推理系列产品AI Core：不支持
+- Atlas推理系列产品Vector Core：不支持
+<!-- end id13 -->
+<!-- npu="910" id14 -->
+- Atlas训练系列产品：不支持
+<!-- end id14 -->
 
 ## dim3
 
