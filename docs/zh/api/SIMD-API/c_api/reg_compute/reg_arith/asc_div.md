@@ -120,6 +120,7 @@ __simd_callee__ inline vector_float asc_div(vector_float src0,
 
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
 - 注意除零错误，结果请参考[Div特殊值/边界值输入的计算结果说明](../../../../appendix/reg_vector_compute_interface_boundary_value_summary.md#table1325925915217)。
+- `int16_t`和`int32_t`除法采用软件仿真实现。开启整数饱和模式时，计算过程中可能发生数据截断，导致偏离预期结果。使用这两种类型时，请在调用SIMD VF前通过[asc_set_saturation_flag](../../spr/asc_set_saturation_flag.md)执行`asc_set_saturation_flag(asc_saturation_mode::INT, false)`，关闭整数饱和模式。
 - `half`、`float`数据类型的计算结果与标准`IEEE 754`二进制浮点除法相比可能存在1 ULP精度差异。
 
 ## 调用示例

@@ -52,7 +52,7 @@ Ascend 950PR&950DT系列产品
 | 基础算术 | `asc_add` | &bull; half/float: 0ulp, support denormalized numbers<br>&bull; bfloat16_t: Add(x, y) = rint_to_bf16(Add(cast_to_f32(x), cast_to_f32(y))) | - |
 | 基础算术 | `asc_sub` | Sub(x, y) = Add(x, Neg(y)) | - |
 | 基础算术 | `asc_add_scalar` | &bull; half/float: 0ulp, support denormalized numbers<br>&bull; bfloat16_t: Add(x, y) = rint_to_bf16(Add(cast_to_f32(x), cast_to_f32(y))) | - |
-| 基础算术 | `asc_div` | 1ulp, not support denormalized numbers | - |
+| 基础算术 | `asc_div` | `half`、`float`：1ulp, not support denormalized numbers | `int16_t`和`int32_t`除法采用软件仿真实现。开启整数饱和模式时，计算过程中可能发生数据截断，导致偏离预期结果；使用时请关闭整数饱和模式。 |
 | 基础算术 | `asc_neg` | half/float：符号位取反 | - |
 | 基础算术 | `asc_ln`/`asc_log` | 1ulp, not support denormalized numbers | - |
 | 基础算术 | `asc_mul` | &bull; half/float: 0ulp, support denormalized numbers<br>&bull; bfloat16_t: Mul(x, y) = rint_to_bf16(Mul(cast_to_f32(x), cast_to_f32(y))) | - |
