@@ -102,8 +102,6 @@ HcclResult SetHcclAlgoConfig(const std::string& hcclAlgo);
 
 HcclResult ResetAlgEnvConfigInitState();
 
-const std::vector<HcclAlgoType> GetExternalInputHcclAlgoConfig(HcclCMDType opType = HcclCMDType::HCCL_CMD_ALL);
-
 HcclResult SetCommonAlgType(std::vector<std::string>& algos);
 
 HcclResult SetSpecificAlgType(std::vector<std::string>& algos);
@@ -169,7 +167,6 @@ const std::map<HcclCMDType, std::vector<HcclAlgoType>> GetExternalInputHcclAlgoC
 bool GetExternalInputExecTimeout(double& execTimeOut);
 bool GetExternalInputMultipleDimensionSplitRatio(double& multipleDimensionSplitRatio);
 
-bool RunIndependentOpExpansion(DevType deviceType);
 } // namespace mc2_ops_hccl
 
 #endif // HCCL_ALG_ENV_CONFIG_H

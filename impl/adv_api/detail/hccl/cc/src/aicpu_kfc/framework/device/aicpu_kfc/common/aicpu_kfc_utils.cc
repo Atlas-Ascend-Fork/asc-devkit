@@ -10,10 +10,7 @@
 #include "aicpu_kfc_utils.h"
 
 #include "common/aicpu_hccl_common.h"
-#include "utils/hccl_aicpu_utils.h"
-#ifndef MC2_SERVER_ONLY
-#include "dfx/aicpu_profiling_manager.h"
-#endif
+#include "common/aicpu_kfc_def.h"
 
 using namespace HcclApi;
 namespace {
@@ -45,57 +42,6 @@ bool IsLogLevelEnabled(s32 logLevel)
         }                                             \
     } while (0)
 } // namespace
-
-void AicpuKfcUtils::PrintTilingData(const HcclKFCTilingData& tilingData, bool errorFlag)
-{
-    const s32 logLevel = (errorFlag ? DLOG_ERROR : DLOG_INFO);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.sendOff %lu.", tilingData.sendOff);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.recvOff %lu.", tilingData.recvOff);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.tailSendOff %lu.", tilingData.tailSendOff);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.tailRecvOff %lu.", tilingData.tailRecvOff);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.sendCnt %lu.", tilingData.sendCnt);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.recvCnt %lu.", tilingData.recvCnt);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.tailSendCnt %lu.", tilingData.tailSendCnt);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.tailRecvCnt %lu.", tilingData.tailRecvCnt);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.totalCnt %lu.", tilingData.totalCnt);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.turnNum %u.", tilingData.turnNum);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.tailNum %u.", tilingData.tailNum);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.stride %u.", tilingData.stride);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.workspaceOff %u.", tilingData.workspaceOff);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.notifyOff %u.", tilingData.notifyOff);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.notifyBeginCnt %u.", tilingData.notifyBeginCnt);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.notifyEndCnt %u.", tilingData.notifyEndCnt);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.useBufferType %u.", tilingData.useBufferType);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.funID %u.", tilingData.funID);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.dataType %u.", tilingData.dataType);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.groupNum %u.", tilingData.groupNum);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.reuseMode %u.", tilingData.reuseMode);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.commType %u.", tilingData.commType);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.reduceOp %u.", tilingData.reduceOp);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.commOrder %u.", tilingData.commOrder);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.waitPolicy %u.", tilingData.waitPolicy);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.rspPolicy %u.", tilingData.rspPolicy);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.exitPolicy %u.", tilingData.exitPolicy);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.commAlg %u.", tilingData.commAlg);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.taskType %u.", tilingData.taskType);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.debugMode %u.", tilingData.debugMode);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.stepSize %u.", tilingData.stepSize);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.sendArgIndex %u.", tilingData.sendArgIndex);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.recvArgIndex %u.", tilingData.recvArgIndex);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.commOutArgIndex %u.", tilingData.commOutArgIndex);
-    HCCL_LOG_BY_LEVEL(logLevel, "HcclKFCTilingData.hasCommOut %u.", tilingData.hasCommOut);
-}
-
-void AicpuKfcUtils::PrintTilingData(const Mc2InitTilingInner& tilingData, bool errorFlag)
-{
-    const s32 logLevel = (errorFlag ? DLOG_ERROR : DLOG_INFO);
-    HCCL_LOG_BY_LEVEL(logLevel, "version %lu.", static_cast<u64>(tilingData.version));
-    HCCL_LOG_BY_LEVEL(logLevel, "mc2HcommCnt %lu.", static_cast<u64>(tilingData.mc2HcommCnt));
-    HCCL_LOG_BY_LEVEL(logLevel, "debugMode %lu.", static_cast<u64>(tilingData.debugMode));
-    HCCL_LOG_BY_LEVEL(logLevel, "preparePosition %lu.", static_cast<u64>(tilingData.preparePosition));
-    HCCL_LOG_BY_LEVEL(logLevel, "queueNum %lu.", static_cast<u64>(tilingData.queueNum));
-    HCCL_LOG_BY_LEVEL(logLevel, "commBlockNum %lu.", static_cast<u64>(tilingData.commBlockNum));
-}
 
 void AicpuKfcUtils::PrintTilingData(const std::string& desc, const Mc2CcTilingInner& tilingData, bool runFlag)
 {
@@ -211,54 +157,6 @@ std::string AicpuKfcUtils::GetMsgSimpleStr(u32 rankSize, const HcclMsgExt& msg)
     return ss.str();
 }
 
-void AicpuKfcUtils::PrintApiBuffer(const void* const buffer, uint64_t totalSize, const std::string& desc)
-{
-    if (buffer == nullptr) {
-        return;
-    }
-    HCCL_RUN_INFO("%s, buffer: %p totalSize: %lu bytes", desc.c_str(), buffer, totalSize);
-    constexpr uint32_t maxPrintNum = 192U;
-    constexpr uint32_t partNum = 64U;
-    constexpr uint32_t everyNum = 8U;
-    uint32_t cnt = totalSize / sizeof(uint32_t);
-    const uint32_t* const cmd = reinterpret_cast<const uint32_t*>(buffer);
-    if (cnt <= maxPrintNum) {
-        if (cnt < everyNum) {
-            for (size_t i = 0UL; i < cnt; i++) {
-                HCCL_RUN_INFO("%zu: %08x", i, cmd[i]);
-            }
-        } else {
-            // cnt向下取整到最近的8的倍数
-            cnt = cnt / everyNum * everyNum;
-            for (size_t i = 0UL; i < cnt; i += everyNum) {
-                HCCL_RUN_INFO(
-                    "%zu: %08x %08x %08x %08x %08x %08x %08x %08x", i, cmd[i], cmd[i + 1U], cmd[i + 2U], cmd[i + 3U],
-                    cmd[i + 4U], cmd[i + 5U], cmd[i + 6U], cmd[i + 7U]);
-            }
-        }
-    } else {
-        // 打印前64个uint32_t数据
-        for (size_t i = 0UL; i < partNum; i += everyNum) {
-            HCCL_RUN_INFO(
-                "%zu: %08x %08x %08x %08x %08x %08x %08x %08x", i, cmd[i], cmd[i + 1U], cmd[i + 2U], cmd[i + 3U],
-                cmd[i + 4U], cmd[i + 5U], cmd[i + 6U], cmd[i + 7U]);
-        }
-        // 打印中间64个uint32_t数据
-        size_t start = (cnt / 2) - (partNum / 2);
-        for (size_t i = start; i < start + partNum; i += everyNum) {
-            HCCL_RUN_INFO(
-                "%zu: %08x %08x %08x %08x %08x %08x %08x %08x", i, cmd[i], cmd[i + 1U], cmd[i + 2U], cmd[i + 3U],
-                cmd[i + 4U], cmd[i + 5U], cmd[i + 6U], cmd[i + 7U]);
-        }
-        // 打印后64个uint32_t数据
-        for (size_t i = cnt - partNum; i < cnt; i += everyNum) {
-            HCCL_RUN_INFO(
-                "%zu: %08x %08x %08x %08x %08x %08x %08x %08x", i, cmd[i], cmd[i + 1U], cmd[i + 2U], cmd[i + 3U],
-                cmd[i + 4U], cmd[i + 5U], cmd[i + 6U], cmd[i + 7U]);
-        }
-    }
-}
-
 uint64_t AicpuKfcUtils::GenXor(HcclMsgExt* msg, u32 rankSize)
 {
     if (UNLIKELY(rankSize > HCCL_MAX_RANK_NUM_V2)) {
@@ -275,35 +173,6 @@ uint64_t AicpuKfcUtils::GenXor(HcclMsgExt* msg, u32 rankSize)
     return xorVal;
 }
 
-void AicpuKfcUtils::PrintBuffer(const void* const buffer, uint32_t totalSize, const std::string& desc)
-{
-    if (buffer == nullptr) {
-        HCCL_DEBUG("buffer is nullptr");
-        return;
-    }
-#ifndef RUN_TEST
-    constexpr uint32_t maxPrintNum = 128U;
-
-    uint32_t cnt = totalSize / sizeof(uint32_t);
-    cnt = std::min(cnt, maxPrintNum);
-    const uint32_t* const cmd = reinterpret_cast<const uint32_t*>(buffer);
-
-    for (size_t i = 0UL; i < cnt; i += 8U) {
-        HCCL_DEBUG(
-            "%p %zu %s: %08x %08x %08x %08x %08x %08x %08x %08x", buffer, i, desc.c_str(), cmd[i], cmd[i + 1U],
-            cmd[i + 2U], cmd[i + 3U], cmd[i + 4U], cmd[i + 5U], cmd[i + 6U], cmd[i + 7U]);
-    }
-
-    if (cnt > maxPrintNum) {
-        for (size_t i = cnt - maxPrintNum; i < cnt - 8U; i += 8U) { // 8 is byte size
-            HCCL_DEBUG(
-                "%p %zu %s: %08x %08x %08x %08x %08x %08x %08x %08x", buffer, i, desc.c_str(), cmd[i], cmd[i + 1U],
-                cmd[i + 2U], cmd[i + 3U], cmd[i + 4U], cmd[i + 5U], cmd[i + 6U], cmd[i + 7U]);
-        }
-    }
-#endif
-}
-
 uint32_t AicpuKfcUtils::GenXor(HcclMsg* msg)
 {
     if (msg == nullptr) {
@@ -315,25 +184,6 @@ uint32_t AicpuKfcUtils::GenXor(HcclMsg* msg)
         xorVal ^= block->data[i];
     }
     return xorVal;
-}
-
-void AicpuKfcUtils::PrintBuffer(AicpuComContext* ctx, const AivAicpuOpParam& msgAddr)
-{
-    if (ctx == nullptr || ctx->logLevel > HCCL_LOG_DEBUG) {
-        return;
-    }
-#ifdef __aarch64__
-    __asm__ __volatile__("dsb ld" : : : "memory");
-#endif
-#ifdef __amd64__
-    __asm__ __volatile__("" : : : "memory");
-#endif
-
-    PrintBuffer(reinterpret_cast<void*>(msgAddr.sendBuffer), msgAddr.count * ctx->unitSize, "after copy, send buffer");
-    PrintBuffer(
-        reinterpret_cast<void*>(ctx->rankInfo[ctx->rankId].window), msgAddr.count * ctx->unitSize,
-        "after copy, window");
-    PrintBuffer(reinterpret_cast<void*>(msgAddr.recvBuffer), msgAddr.count * ctx->unitSize, "after copy, recv buffer");
 }
 
 void AicpuKfcUtils::PrintApiStats(HcclMsgArea* hcclMsgArea, const s32 logLevel)

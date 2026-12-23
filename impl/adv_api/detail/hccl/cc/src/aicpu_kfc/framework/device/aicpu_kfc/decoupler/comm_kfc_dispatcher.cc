@@ -15,7 +15,7 @@
 #include "common/aicpu_kfc_utils.h"
 #include "comm_kfc_aicpu_server.h"
 #include "mc2_server_exception_state.h"
-#include "common/aicpu_hccl_def.h"
+#include "common/aicpu_kfc_def.h"
 
 using namespace HcclApi;
 

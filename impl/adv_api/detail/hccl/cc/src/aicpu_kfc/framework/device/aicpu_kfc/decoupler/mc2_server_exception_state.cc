@@ -9,7 +9,6 @@
  */
 #include "mc2_server_exception_state.h"
 
-#include "hcomm_exception_dl.h"
 #include "log.h"
 
 namespace mc2_server_expt {

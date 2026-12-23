@@ -205,8 +205,6 @@ HcclResult HcclCalcTopoInfo(HcclComm comm, OpParam& param, std::unique_ptr<TopoI
 
 HcclResult InitRankInfo(HcclComm comm, TopoInfoWithNetLayerDetails* topoInfo) { return HcclResult::HCCL_SUCCESS; }
 
-void GetScatterOpInfo(const void* opInfo, char* output, size_t size) {}
-
 HcclResult CheckAsymmetricTopoSupport(HcclCMDType cmdType, const TopoInfoWithNetLayerDetails* topoInfo)
 {
     return HCCL_SUCCESS;

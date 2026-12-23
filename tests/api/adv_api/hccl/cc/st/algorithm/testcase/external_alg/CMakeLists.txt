@@ -117,7 +117,6 @@ set(EXT_ALG_FIXED_SOURCES
     ${HCCL_CC_SRC_DIR}/ops/op_common/template/registry/alg_v2_template_register.cc
     ${HCCL_CC_SRC_DIR}/ops/op_common/template/wrapper/alg_data_trans_wrapper.cc
     ${HCCL_CC_SRC_DIR}/ops/op_common/template/wrapper/dpu_alg_data_trans_wrapper.cc
-    ${HCCL_CC_SRC_DIR}/ops/op_common/template/aicpu/dfx/task_exception_fun.cc
     ${HCCL_CC_SRC_DIR}/ops/op_common/template/aicpu/task_cache/mc2_aicpu_task_cache.cc
     ${HCCL_CC_SRC_DIR}/aicpu_kfc/framework/device/aicpu_kfc/decoupler/open_res_ctx_cache.cc
     # topo

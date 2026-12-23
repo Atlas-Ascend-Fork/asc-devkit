@@ -10,7 +10,6 @@
 #include "open_res_ctx_cache.h"
 
 #include <algorithm>
-#include <atomic>
 #include <cstddef>
 #include <functional>
 #include <limits>
@@ -53,23 +52,12 @@ struct CacheEntry {
     bool firstHitLogged{false};
 };
 
-struct CacheStats {
-    std::atomic<uint64_t> hits{0U};
-    std::atomic<uint64_t> misses{0U};
-    std::atomic<uint64_t> stale{0U};
-    std::atomic<uint64_t> bypasses{0U};
-    std::atomic<uint64_t> evictions{0U};
-    std::atomic<uint64_t> superseded{0U};
-    std::atomic<uint64_t> buildFailures{0U};
-};
-
 std::mutex g_cacheMutex;
 std::map<CacheKey, CacheEntry> g_cache;
 std::set<CacheKey> g_missLoggedKeys;
 uint64_t g_accessSerial{0U};
 uint64_t g_publishSerial{0U};
 uint64_t g_invalidateSerial{0U};
-CacheStats g_cacheStats;
 
 template <size_t N>
 bool GetBoundedString(const char (&buffer)[N], std::string& value)
@@ -184,7 +172,6 @@ void EvictOldestIfNeeded()
     if (oldest != g_cache.end()) {
         g_missLoggedKeys.erase(oldest->first);
         g_cache.erase(oldest);
-        g_cacheStats.evictions.fetch_add(1U, std::memory_order_relaxed);
     }
 }
 
@@ -230,21 +217,16 @@ HcclResult AcquireOpenResCtx(uint64_t opParamKey, const mc2_ops_hccl::OpParam& p
             iter->second.lastAccess = ++g_accessSerial;
             holder = iter->second.holder;
             cacheReadyForParam = true;
-            g_cacheStats.hits.fetch_add(1U, std::memory_order_relaxed);
             if (!iter->second.firstHitLogged) {
                 iter->second.firstHitLogged = true;
                 logFirstHit = true;
             }
         } else if (iter == g_cache.end()) {
-            g_cacheStats.misses.fetch_add(1U, std::memory_order_relaxed);
             publishSerial = ++g_publishSerial;
             logMiss = g_missLoggedKeys.insert(key).second;
         } else {
-            g_cacheStats.stale.fetch_add(1U, std::memory_order_relaxed);
             publishSerial = ++g_publishSerial;
         }
-    } else {
-        g_cacheStats.bypasses.fetch_add(1U, std::memory_order_relaxed);
     }
 
     if (logMiss) {
@@ -258,7 +240,6 @@ HcclResult AcquireOpenResCtx(uint64_t opParamKey, const mc2_ops_hccl::OpParam& p
         OpenResCtxHolder newHolder;
         ret = BuildHolder(param, newHolder);
         if (ret != HCCL_SUCCESS) {
-            g_cacheStats.buildFailures.fetch_add(1U, std::memory_order_relaxed);
             return ret;
         }
 
@@ -306,7 +287,6 @@ HcclResult AcquireOpenResCtx(uint64_t opParamKey, const mc2_ops_hccl::OpParam& p
                 cacheReadyForParam = true;
             } else {
                 cacheReadyForParam = IsEntryForParam(iter->second, param);
-                g_cacheStats.superseded.fetch_add(1U, std::memory_order_relaxed);
             }
         }
         holder = std::move(newHolder);

@@ -10,10 +10,10 @@
 #ifndef __AICPU_HCCL_COMMON_H__
 #define __AICPU_HCCL_COMMON_H__
 
-#include "profiling_manager_device.h"
+#include <ctime>
 #include "dtype_common.h"
+#include "hccl_common.h"
 #include "log.h"
-#include "sal_pub.h"
 
 inline uint32_t DataUnitSize(HcclDataType dataType)
 {
@@ -29,23 +29,11 @@ inline uint32_t DataUnitSize(HcclDataType dataType)
 
 #define NSEC_PER_SEC 1000000000U
 
-inline u64 GetCurCpuTimestamp(bool isProfTime = false)
+inline u64 GetCurCpuTimestamp()
 {
-#ifndef CCL_LLT
-    if (isProfTime && dfx::ProfilingManager::GetProfL1State()) {
-        uint64_t cntvct;
-        AsmCntvc(cntvct);
-        return cntvct;
-    } else {
-        struct timespec timestamp;
-        (void)clock_gettime(CLOCK_MONOTONIC_RAW, &timestamp);
-        return static_cast<u64>((timestamp.tv_sec * NSEC_PER_SEC) + (timestamp.tv_nsec));
-    }
-#else
     struct timespec timestamp;
     (void)clock_gettime(CLOCK_MONOTONIC_RAW, &timestamp);
     return static_cast<u64>((timestamp.tv_sec * NSEC_PER_SEC) + (timestamp.tv_nsec));
-#endif
 }
 
 #endif // __AICPU_HCCL_COMMON_HPP__

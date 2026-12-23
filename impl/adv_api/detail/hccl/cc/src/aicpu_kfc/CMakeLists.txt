@@ -8,23 +8,6 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
 set(HCCL_HCOMM_HEADER_DIR ${HCCL_CC_INCLUDE_DIR}/hcomm)
-set(HCCL_BASE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
-set(HCOMM_REAL_PATH ${CMAKE_CURRENT_SOURCE_DIR}/..)
 include(${CMAKE_CURRENT_SOURCE_DIR}/mc2_server_minimal.cmake)
-
-#组件间对外头文件目录
-add_library(asc_hccl_headers INTERFACE)
-target_include_directories(asc_hccl_headers INTERFACE
-    $<BUILD_INTERFACE:${TOP_DIR}/hcomm/include>
-    $<BUILD_INTERFACE:${TOP_DIR}/hcomm/include/hccl>
-    $<INSTALL_INTERFACE:include>
-    $<INSTALL_INTERFACE:include/hccl>
-    $<INSTALL_INTERFACE:include/hccl/external>
-    $<INSTALL_INTERFACE:include/hccl/external/hccl>
-)
-
-if(BUILD_OPEN_PROJECT)
-    add_cann_third_party(json)
-endif()
 
 add_subdirectory(framework)

@@ -118,28 +118,19 @@ inline ReplayAudit& Audit()
     static thread_local ReplayAudit a{};
     return a;
 }
-inline bool& BinaryRequested()
+inline void Start(bool enabled, uintptr_t context = 0)
 {
-    static thread_local bool b = true;
-    return b;
-}
-inline void SelectBinary(bool requested, bool reset)
-{
-    (void)requested; // Binary-only backend; legacy selector no longer enables command replay.
-    BinaryRequested() = true;
-    if (reset) {
+    const bool contextChanged = Context() != context;
+    if (contextChanged) {
         Audit() = {};
     }
-}
-inline void Start(bool enabled, uintptr_t context = 0, bool = false)
-{
     Enabled() = enabled;
     if (!enabled) {
         Totals() = {};
         Context() = 0;
         return;
     }
-    if (Context() != context) {
+    if (contextChanged) {
         Totals() = {};
         Context() = context;
     }
@@ -266,13 +257,13 @@ inline void Finish(uint32_t status)
         "[MC2_REPLAY_AUDIT] schema=1 first=%llu last=%llu count=%u cache=%d requested=%s "
         "binary=%llu command=%llu unavailable=%llu preflight=%llu errors=%llu captures=%llu ready=%llu "
         "sqe=%llu wqe=%llu db=%llu missing=%llu reason_schema=1 reasons=%s",
-        static_cast<unsigned long long>(b.first), static_cast<unsigned long long>(b.last), b.count, b.cache,
-        BinaryRequested() ? "binary" : "command", static_cast<unsigned long long>(a.binary),
-        static_cast<unsigned long long>(a.command), static_cast<unsigned long long>(a.unavailable),
-        static_cast<unsigned long long>(a.preflight), static_cast<unsigned long long>(a.errors),
-        static_cast<unsigned long long>(a.captures), static_cast<unsigned long long>(a.ready),
-        static_cast<unsigned long long>(a.sqe), static_cast<unsigned long long>(a.wqe),
-        static_cast<unsigned long long>(a.db), static_cast<unsigned long long>(a.missing), reasons);
+        static_cast<unsigned long long>(b.first), static_cast<unsigned long long>(b.last), b.count, b.cache, "binary",
+        static_cast<unsigned long long>(a.binary), static_cast<unsigned long long>(a.command),
+        static_cast<unsigned long long>(a.unavailable), static_cast<unsigned long long>(a.preflight),
+        static_cast<unsigned long long>(a.errors), static_cast<unsigned long long>(a.captures),
+        static_cast<unsigned long long>(a.ready), static_cast<unsigned long long>(a.sqe),
+        static_cast<unsigned long long>(a.wqe), static_cast<unsigned long long>(a.db),
+        static_cast<unsigned long long>(a.missing), reasons);
     Audit() = {};
     b = {};
 }

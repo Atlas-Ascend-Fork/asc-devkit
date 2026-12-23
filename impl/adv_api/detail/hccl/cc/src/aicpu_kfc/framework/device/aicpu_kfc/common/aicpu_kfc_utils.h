@@ -10,31 +10,28 @@
 #ifndef AICPU_KFC_UTILS_H
 #define AICPU_KFC_UTILS_H
 
+#include <string>
 #include "hccl_tiling_msg.h"
 #include "hccl_msg.h"
-#include "common/aicpu_hccl_def.h"
-#include "common/aicpu_kfc_def.h"
+#include "hccl_common.h"
 
 class AicpuKfcUtils {
 public:
-    static void PrintTilingData(const HcclKFCTilingData& tilingData, bool errorFlag = false);
-    static void PrintTilingData(const HcclApi::Mc2InitTilingInner& tilingData, bool errorFlag = false);
-    static void PrintTilingData(
-        const std::string& desc, const HcclApi::Mc2CcTilingInner& tilingData, bool runFlag = false);
-    static void PrintMsg(const std::string& desc, const HcclApi::HcclMsg& msg, bool runFlag = false);
     static std::string GetMsgSimpleStr(const HcclApi::HcclMsg& msg);
     static std::string GetMsgSimpleStr(u32 rankSize, const HcclApi::HcclMsgExt& msg);
-    static void PrintApiBuffer(const void* const buffer, uint64_t totalSize, const std::string& desc);
-    static void PrintBuffer(const void* const buffer, uint32_t totalSize, const std::string& desc);
-    static void PrintBuffer(AicpuComContext* ctx, const AivAicpuOpParam& msgAddr);
-    static void PrintApiStats(HcclApi::HcclMsgArea* hcclMsgArea, const s32 logLevel);
     static void PrintAllHcclMsgArea(HcclApi::HcclMsgArea* hcclMsgArea, u32 rankSize, bool errorFlag = false);
-    static uint32_t GenXor(HcclApi::HcclMsg* msg);
-    static uint64_t GenXor(HcclApi::HcclMsgExt* msg, u32 rankSize);
     static void PrintHcclCommParamDesc(const HcclApi::CommKfcParamDesc& desc);
     static HcclResult ReadMsgFromMemory(HcclApi::HcclMsg* src, HcclApi::HcclMsg& dst);
     static HcclResult ReadMsgFromMemory(HcclApi::HcclMsgExt* src, u32 rankSize, HcclApi::HcclMsgExt& dst);
     static HcclResult ReadCompactExtFromMemory(
         HcclApi::HcclMsgExt* src, u32 rankSize, const HcclApi::HcclMsg& msg, HcclApi::HcclMsgExt& dst);
+
+private:
+    static void PrintTilingData(
+        const std::string& desc, const HcclApi::Mc2CcTilingInner& tilingData, bool runFlag = false);
+    static void PrintMsg(const std::string& desc, const HcclApi::HcclMsg& msg, bool runFlag = false);
+    static void PrintApiStats(HcclApi::HcclMsgArea* hcclMsgArea, const s32 logLevel);
+    static uint32_t GenXor(HcclApi::HcclMsg* msg);
+    static uint64_t GenXor(HcclApi::HcclMsgExt* msg, u32 rankSize);
 };
 #endif // __MC2_AICPU_UTILS_HPP__

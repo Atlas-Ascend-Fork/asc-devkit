@@ -9,7 +9,6 @@
  */
 #include "comm_kfc_open_kernel_adapter.h"
 
-#include <algorithm>
 #include <cstddef>
 #include <limits>
 #include <string>
@@ -17,9 +16,6 @@
 
 #include "log.h"
 #include "alg_param.h"
-
-extern HcclResult LaunchOpenOpParamDataImpl(
-    std::vector<uint8_t>& opParam, const mc2_ops_hccl::AlgResourceCtxSerializable& resCtx);
 
 namespace {
 u64 GetDataTypeSize(HcclDataType dataType)
@@ -110,6 +106,7 @@ HcclResult LoadOpenOpParamData(
     return HCCL_SUCCESS;
 }
 
+namespace {
 HcclResult CreateOpParamByBaseOpParam(
     const std::vector<uint8_t>& baseOpParam, const HcclApi::HcclMsg& msg, HcclApi::HcclMsgExt& extMsg, uint32_t rankNum,
     void* stream, std::vector<uint8_t>& runOpParam)
@@ -198,6 +195,7 @@ inline void LocalPrintElseOpParam(uint32_t rankNum, uint32_t repeatIdx, std::vec
         static_cast<unsigned long long>(outputBegin), static_cast<unsigned long long>(outputBegin + outputBytes),
         isAllGather);
 }
+} // namespace
 
 HcclResult FormatOpenOpParamDataFromMsg(
     const std::vector<uint8_t>& baseOpParam, const HcclApi::HcclMsg& msg, HcclApi::HcclMsgExt& extMsg, uint32_t rankNum,

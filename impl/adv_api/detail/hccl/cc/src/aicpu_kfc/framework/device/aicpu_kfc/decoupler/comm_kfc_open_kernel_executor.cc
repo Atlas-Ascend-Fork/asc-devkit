@@ -8,7 +8,6 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include <cstddef>
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -16,9 +15,8 @@
 #include "alg_param.h"
 #include "alg_data_trans_wrapper.h"
 #include "coll_alg_v2_exec_registry.h"
-#include "hcomm_primitives.h"
+#include "comm_kfc_open_kernel_adapter.h"
 #include "task_cache/mc2_aicpu_task_cache.h"
-#include "task_cache/mc2_aicpu_task_cache_runner.h"
 
 namespace {
 mc2_ops_hccl::OpParam* AsOpenOpParam(std::vector<uint8_t>& opParam)

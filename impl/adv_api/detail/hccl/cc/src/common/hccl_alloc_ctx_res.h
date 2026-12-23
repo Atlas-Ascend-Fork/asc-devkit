@@ -159,8 +159,6 @@ HcclResult HcclGetTilingList(const void* mc2Tiling, const void* p[], uint32_t& c
 
 HcclResult CheckIsReduce(const Mc2CcTilingInner* ccTiling, bool* isReduce);
 
-HcclResult CheckCommEngine(const void* ccTilingList[], uint32_t tilingNum);
-
 HcclResult ObtainCommEngine(const void* ccTilingList[], uint32_t tilingNum, uint8_t& commEngine);
 
 HcclResult CheckCcuKfcFlow(const void* mc2Tiling, const void* ccTilingList[], uint32_t tilingNum, uint32_t rankSize);

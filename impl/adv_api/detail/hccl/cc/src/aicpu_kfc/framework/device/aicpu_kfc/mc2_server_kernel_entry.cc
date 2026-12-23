@@ -13,7 +13,6 @@
 #include "mc2_server_debug_config.h"
 
 #include "aicpu_kfc/decoupler/comm_kfc_dispatcher.h"
-#include "common/aicpu_kfc_def.h"
 #include "common/aicpu_kfc_utils.h"
 #include "hccl_msg.h"
 #include "log.h"
@@ -51,9 +50,6 @@ extern "C" __attribute__((visibility("default"))) uint32_t Mc2ServerKernel(void*
     const auto* ctx = args && single ? static_cast<const OpResCtx*>(args[1]) : nullptr;
     const auto config = ctx ? ctx->res[Mc2ServerDebugConfig::DEBUG_MODE_RES_INDEX] : 0;
     const auto mode = config & Mc2ServerDebugConfig::DEBUG_MODE_MASK;
-    Mc2ServerStageTiming::SelectBinary(
-        (config & Mc2ServerDebugConfig::BINARY_REPLAY_FLAG) != 0,
-        Mc2ServerStageTiming::Context() != reinterpret_cast<uintptr_t>(ctx));
     Mc2ServerStageTiming::Start(
         mode == Mc2ServerDebugConfig::DEBUG_MODE_STAGE_TIMING, reinterpret_cast<uintptr_t>(ctx));
     UbOperatorScope scope(ctx != nullptr);

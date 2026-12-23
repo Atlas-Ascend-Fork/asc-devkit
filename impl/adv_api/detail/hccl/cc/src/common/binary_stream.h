@@ -139,33 +139,9 @@ public:
         });
     }
 
-    void DumpWithRevert(std::vector<char>& vec)
-    {
-        std::streampos originalPos = stream.tellg(); // 保存原始位置
-        std::for_each(std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>(), [&vec](const char c) {
-            vec.push_back(c);
-        });
-        stream.seekg(originalPos); // 恢复原始位置
-    }
-
     std::uint64_t GetSize() { return stream.str().size(); }
 
     std::string GetString() { return stream.str(); }
-
-    std::string SplictStream(u64& start, u64& end)
-    {
-        std::string temp = stream.str();
-        if (start >= temp.length()) {
-            HCCL_ERROR("[SplitStream]start[%llu] is bigger than stream length[%llu]", start, temp.length());
-            return "";
-        }
-
-        // 截取子串
-        std::string result = temp.substr(start, end - start);
-
-        // 返回新的 string
-        return result;
-    }
 
     void Clear() { stream.clear(); }
 

@@ -34,20 +34,12 @@ struct CacheStats {
         uint64_t total = hits + misses;
         return total > 0 ? static_cast<double>(hits) / total : 0.0;
     }
-
-    void Reset()
-    {
-        hits = 0;
-        misses = 0;
-    }
 };
 
 // 通信域缓存
 class CommDomainCache {
 public:
-    explicit CommDomainCache(const std::string& commName) : commName_(commName) {}
-
-    const std::string& GetCommName() const { return commName_; }
+    CommDomainCache() = default;
 
     // 获得缓存项，返回指针。不存在则返回 nullptr
     AlgResourceCtxSerializable* Get(const std::string& algTag)
@@ -64,20 +56,6 @@ public:
         cache_[algTag] = value;
     }
 
-    // 移除特定算法
-    bool Remove(const std::string& algTag)
-    {
-        std::unique_lock<std::shared_timed_mutex> lock(mutex_);
-        return cache_.erase(algTag) > 0;
-    }
-
-    // 清空所有缓存项
-    void Clear()
-    {
-        std::unique_lock<std::shared_timed_mutex> lock(mutex_);
-        cache_.clear();
-    }
-
     CacheStats& GetStats() { return stats_; }
     const CacheStats& GetStats() const { return stats_; }
 
@@ -88,7 +66,6 @@ public:
     }
 
 private:
-    std::string commName_;
     std::unordered_map<std::string, AlgResourceCtxSerializable> cache_;
     CacheStats stats_;
     mutable std::shared_timed_mutex mutex_;
@@ -131,13 +108,6 @@ public:
         }
     }
 
-    // 释放通信域缓存
-    bool ReleaseComm(const std::string& commName)
-    {
-        std::unique_lock<std::shared_timed_mutex> lock(mapMutex_);
-        return commCaches_.erase(commName) > 0;
-    }
-
     // 获得通信域统计信息
     bool GetCommStats(const std::string& commName, CacheStats& outStats, size_t& outCacheSize) const
     {
@@ -150,29 +120,6 @@ public:
             return true;
         }
         return false;
-    }
-
-    // 获得全局统计信息
-    void GetGlobalStats(
-        size_t& totalCommDomains, size_t& totalcacheEntries, uint64_t& totalHits, uint64_t& totalMisses) const
-    {
-        std::shared_lock<std::shared_timed_mutex> lock(mapMutex_);
-        totalCommDomains = commCaches_.size();
-        totalcacheEntries = 0;
-        totalHits = 0;
-        totalMisses = 0;
-        for (const auto& [commName, commCache] : commCaches_) {
-            totalcacheEntries += commCache.GetCacheSize();
-            totalHits += commCache.GetStats().hits.load();
-            totalMisses += commCache.GetStats().misses.load();
-        }
-    }
-
-    // 清空所有缓存
-    void ClearAll()
-    {
-        std::unique_lock<std::shared_timed_mutex> lock(mapMutex_);
-        commCaches_.clear();
     }
 
     // 从algTag中提取通信域名称
@@ -212,8 +159,8 @@ private:
             }
 
             // 创建新的通信域缓存
-            auto result = commCaches_.emplace(
-                std::piecewise_construct, std::forward_as_tuple(commName), std::forward_as_tuple(commName));
+            auto result =
+                commCaches_.emplace(std::piecewise_construct, std::forward_as_tuple(commName), std::forward_as_tuple());
             return &result.first->second;
         }
     }
@@ -404,7 +351,6 @@ HcclResult mc2_ops_hccl::RestoreVarDataAlltoAllV(OpParam& param, const AlgResour
             static_cast<unsigned long long>(rankSize), sizeof(u64)),
         HCCL_E_PARA);
 
-    constexpr u32 ALL_TO_ALL_V_OFFSET_SCOUNTS = 0;
     constexpr u32 ALL_TO_ALL_V_OFFSET_RECV_COUNTS = 1;
     constexpr u32 ALL_TO_ALL_V_OFFSET_SDISPLS = 2;
     constexpr u32 ALL_TO_ALL_V_OFFSET_RDISPLS = 3;

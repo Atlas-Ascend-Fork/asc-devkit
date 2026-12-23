@@ -117,8 +117,6 @@ set(INCLUDE_LIST
     ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_to_all_v/executor
     ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_to_all_v/selector
     ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_to_all_v/template
-    ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_to_all_v/template/ccu
-    ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_to_all_v/template/ccu/kernel
     ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_to_all_v/template/aicpu
     ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_to_all_v/template/ccu
     ${CMAKE_CURRENT_SOURCE_DIR}/ops/all_to_all_v/template/ccu/kernel
@@ -203,7 +201,6 @@ if(PRODUCT_SIDE STREQUAL "device")
         ${CMAKE_CURRENT_SOURCE_DIR}/ops/op_common/template/aicpu/kernel_launch.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/ops/op_common/template/aicpu/task_cache/mc2_aicpu_task_cache.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/ops/op_common/template/aicpu/task_cache/mc2_asccomm_binary_cache.cc
-        ${CMAKE_CURRENT_SOURCE_DIR}/ops/op_common/template/aicpu/dfx/task_exception_fun.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/ops/op_common/template/registry/alg_template_register.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/ops/op_common/template/wrapper/alg_data_trans_wrapper.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/ops/op_common/template/wrapper/dpu_alg_data_trans_wrapper.cc
@@ -302,7 +299,6 @@ if(PRODUCT_SIDE STREQUAL "device")
 
     target_compile_definitions(mc2_server PRIVATE
         -DAICPU_COMPILE
-        MC2_SERVER_ONLY
         ASCCOMM_ENABLE_INTERNAL_APIS
     )
 

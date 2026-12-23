@@ -298,35 +298,6 @@ const u64 HCCL_MODULE_ID = 5;
     } while (0)
 #endif
 
-template <typename T>
-void ArrayToStringAndPrint(T arr[], int size, const char* name)
-{
-    if (arr == nullptr) {
-        HCCL_ERROR("Array Data, %s: data is nullptr", name);
-        return;
-    }
-
-    constexpr int NUM_IN_ROW = 50;
-    std::stringstream ss;
-    for (int i = 0; i < size; i++) {
-        ss << arr[i] << " ";
-        if ((i + 1) % NUM_IN_ROW == 0) {
-            HCCL_DEBUG("Array Data, %s: %s", name, ss.str().c_str());
-            ss.clear();
-            ss.str(std::string());
-        }
-    }
-
-    HCCL_DEBUG("Array Data, %s: %s", name, ss.str().c_str());
-}
-
-#ifdef DUMP_DATA
-#define PRINT_ARRAY(arr, cnt, name) ArrayToStringAndPrint(arr, cnt, name)
-
-#else
-#define PRINT_ARRAY(arr, cnt, name)
-#endif
-
 #endif
 
 #endif // LOG_H

@@ -8,7 +8,7 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
 if(TARGET mc2_server)
-    add_mc2_server_ccl_object(mc2_server_aicpu_kfc_common
+    add_mc2_server_object(mc2_server_aicpu_kfc_common
         ${CMAKE_CURRENT_SOURCE_DIR}/aicpu_kfc_utils.cc
     )
 endif()

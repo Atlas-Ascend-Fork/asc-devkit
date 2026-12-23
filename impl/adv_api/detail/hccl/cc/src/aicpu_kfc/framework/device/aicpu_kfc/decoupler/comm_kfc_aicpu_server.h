@@ -19,26 +19,16 @@
 #include "common/aicpu_kfc_def.h"
 #include "comm_kfc_open_kernel_adapter.h"
 #include "open_res_ctx_cache.h"
-#include "dispatcher.h"
 #include "hcomm_primitives.h"
-
-namespace hccl {
-class HcclCommAicpu;
-class Stream;
-} // namespace hccl
 
 namespace mc2_ops_hccl {
 struct Mc2BinaryCacheDomain;
 }
 
-enum class ServerExecResourceType { LEGACY, NEXT_AICPU };
-
 struct ServerExecCtx {
-    u64 offset;
     u64 opParamKey;
     std::string commName;
     std::vector<uint8_t> baseOpParam;
-    ServerExecResourceType resourceType{ServerExecResourceType::LEGACY};
     ThreadHandle mainThread{0};
     mc2_open::OpenResCtxHolder resCtxHolder{};
     std::shared_ptr<mc2_ops_hccl::Mc2BinaryCacheDomain> replayDomain;
@@ -82,11 +72,7 @@ public:
     const ServerExecCtx* MatchExecCtx(u64 opParamKey) const;
 
 private:
-#ifdef CCL_LLT
-    static constexpr u64 KFC_NSEC_PER_SEC = 1000000UL;
-#else
     static constexpr u64 KFC_NSEC_PER_SEC = 1000000000UL;
-#endif
     HcclResult GetServerInfoForSync(HcclHandle handle, u32& msgPos, u32& repeat) const;
     void DumpTimeoutDfx(u32 msgPos, bool isHardTimeout) const;
     void UpdateProgress(

@@ -158,10 +158,6 @@ const std::map<AlgTypeLevel2, std::string> HCCL_ALGO_LEVEL2_NAME_MAP = {
     {AlgTypeLevel2::ALG_LEVEL2_NB, "NB"},           {AlgTypeLevel2::ALG_LEVEL2_RESERVED, "null"},
 };
 
-std::string AlgTypeToStr(const AlgType algType);
-
-std::string TransferAlgTypeStr(AlgType algType);
-
 std::string TransferAlgType(AlgType algType);
 } // namespace mc2_ops_hccl
 

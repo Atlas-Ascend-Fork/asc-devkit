@@ -15,10 +15,8 @@
 #include <cstddef>
 #include <limits>
 #include <numeric>
-#include "adapter_rts_common.h"
 #include "alg_param.h"
 #include "hccl_diag.h"
-#include "hcomm_device_profiling_dl.h"
 #include "hcomm_comm_status_dl.h"
 #include "log.h"
 #include "common/aicpu_kfc_utils.h"
@@ -54,6 +52,11 @@ std::string SupportedOpsString()
         ops += std::to_string(static_cast<u32>(supportedOp)) + ",";
     }
     return ops;
+}
+
+bool IsSupportedOp(HcclCMDType opType)
+{
+    return std::find(SUPPORT_OP_LIST.begin(), SUPPORT_OP_LIST.end(), opType) != SUPPORT_OP_LIST.end();
 }
 
 #define MC2_TIMEOUT_LOG(isHardTimeout, format, ...) \
@@ -287,15 +290,13 @@ void LogAicpuOrderDfxCounter(
         return;
     }
     const u64 valueAddr = (turnNumsAddr == 0U) ? 0U : turnNumsAddr + static_cast<u64>(turnIdx) * sizeof(u32);
-    const u32 resourceType =
-        (execCtx == nullptr) ? AICPU_ORDER_DFX_INVALID_VALUE : static_cast<u32>(execCtx->resourceType);
     const u64 mainThread = (execCtx == nullptr) ? 0U : execCtx->mainThread;
     HCCL_DEBUG(
         "[AICPU_ORDER_DFX][Counter] stage[%s], group[%u], msgPos[%u], repeatIdx[%u], turnIdx[%u], "
-        "opParamKey[%#llx], resourceType[%u], mainThread[%#llx], waitAddr[%#llx], waitVal[%u], "
+        "opParamKey[%#llx], mainThread[%#llx], waitAddr[%#llx], waitVal[%u], "
         "commitTurnCnt[%u], recordAddr[%#llx], recordVal[%u], finishedTurnCnt[%u], valueAddr[%#llx], "
         "valueVal[%u], turnNumsAddr[%#llx].",
-        stage, groupIdx, msgPos, repeatIdx, turnIdx, static_cast<unsigned long long>(opParamKey), resourceType,
+        stage, groupIdx, msgPos, repeatIdx, turnIdx, static_cast<unsigned long long>(opParamKey),
         static_cast<unsigned long long>(mainThread), static_cast<unsigned long long>(waitAddr),
         ReadAicpuOrderDfxValue(waitAddr), GetAicpuOrderDfxCommitCnt(msgArea, msgPos),
         static_cast<unsigned long long>(recordAddr), ReadAicpuOrderDfxValue(recordAddr),
@@ -382,7 +383,6 @@ HcclResult CommKfcAicpuServer::AddOpContext(const HcclApi::OpResCtx* ctx)
             HCCL_E_INTERNAL);
 
         ServerExecCtx execCtx{};
-        execCtx.offset = algInfo.offset;
         execCtx.opParamKey = opParamKey;
         execCtx.commName = commName;
         execCtx.baseOpParam = std::move(baseOpParam);
@@ -401,7 +401,6 @@ HcclResult CommKfcAicpuServer::AddOpContext(const HcclApi::OpResCtx* ctx)
                         execCtx.resCtxHolder->threads.empty() ? 0ULL : execCtx.resCtxHolder->threads[0]),
                     static_cast<unsigned long long>(opParamKey)),
                 HCCL_E_PARA);
-            execCtx.resourceType = ServerExecResourceType::NEXT_AICPU;
             execCtx.mainThread = execCtx.resCtxHolder->threads[0];
             if (execCtx.baseOpParam.size() >= sizeof(mc2_ops_hccl::OpParam)) {
                 const void* baseOpParamBytes = static_cast<const void*>(execCtx.baseOpParam.data());
@@ -417,27 +416,23 @@ HcclResult CommKfcAicpuServer::AddOpContext(const HcclApi::OpResCtx* ctx)
                 static_cast<unsigned long long>(execCtx.resCtxHolder->unfoldThread));
         } else {
             HCCL_ERROR(
-                "Group %u: mc2_server does not support legacy resource for commName[%s], opParamKey %#llx.", groupIdx_,
-                commName.c_str(), opParamKey);
+                "Group %u: mc2_server only supports next aicpu resource (device 950/960) for commName[%s], "
+                "opParamKey %#llx.",
+                groupIdx_, commName.c_str(), opParamKey);
             return HCCL_E_PARA;
         }
         execCtxList_.push_back(execCtx);
         HCCL_INFO(
             "[AICPU_ORDER_DFX][HcommApi] AddExecCtx group[%u], opParamKey[%#llx], commName[%s], "
-            "resourceType[%u], mainThread[%#llx], msgArea[%p], turnNumsAddr[%#llx].",
+            "mainThread[%#llx], msgArea[%p], turnNumsAddr[%#llx].",
             groupIdx_, static_cast<unsigned long long>(opParamKey), commName.c_str(),
-            static_cast<u32>(execCtx.resourceType), static_cast<unsigned long long>(execCtx.mainThread), msgArea_,
+            static_cast<unsigned long long>(execCtx.mainThread), msgArea_,
             static_cast<unsigned long long>(turnNumsAddr_));
     }
 
     CHK_PRT_RET(execCtxList_.empty(), HCCL_ERROR("Group %u: no exec ctx is added.", groupIdx_), HCCL_E_PARA);
     syncExecCtx_ = &execCtxList_.front();
     return HCCL_SUCCESS;
-}
-
-bool IsSupportedOp(HcclCMDType opType)
-{
-    return std::find(SUPPORT_OP_LIST.begin(), SUPPORT_OP_LIST.end(), opType) != SUPPORT_OP_LIST.end();
 }
 
 const ServerExecCtx* CommKfcAicpuServer::MatchExecCtx(u64 opParamKey) const
@@ -489,12 +484,12 @@ HcclResult CommKfcAicpuServer::LaunchOpenCcoreWait(
 {
     const u64 valueAddr = turnNumsAddr + static_cast<u64>(turnNum) * sizeof(u32);
     HCCL_INFO(
-        "[MC2_OPEN_DIAG][CcoreWaitBegin] group %u, commName[%s], opParamKey %#llx, resourceType %u, "
+        "[MC2_OPEN_DIAG][CcoreWaitBegin] group %u, commName[%s], opParamKey %#llx, "
         "turnNum %u, waitAddr %#llx, valueAddr %#llx, turnNumsAddr %#llx, isLast %u, mainThread %#llx.",
-        groupIdx_, execCtx.commName.c_str(), static_cast<unsigned long long>(execCtx.opParamKey),
-        static_cast<u32>(execCtx.resourceType), turnNum, static_cast<unsigned long long>(waitAddr),
-        static_cast<unsigned long long>(valueAddr), static_cast<unsigned long long>(turnNumsAddr),
-        static_cast<u32>(isLast), static_cast<unsigned long long>(execCtx.mainThread));
+        groupIdx_, execCtx.commName.c_str(), static_cast<unsigned long long>(execCtx.opParamKey), turnNum,
+        static_cast<unsigned long long>(waitAddr), static_cast<unsigned long long>(valueAddr),
+        static_cast<unsigned long long>(turnNumsAddr), static_cast<u32>(isLast),
+        static_cast<unsigned long long>(execCtx.mainThread));
     HCCL_INFO(
         "[AICPU_ORDER_DFX][Ccore] WaitNext group[%u], commName[%s], opParamKey[%#llx], mainThread[%#llx], "
         "waitAddr[%#llx], waitVal[%u], valueAddr[%#llx], valueVal[%u], turnNum[%u], isLast[%u].",
@@ -519,12 +514,11 @@ HcclResult CommKfcAicpuServer::LaunchOpenCcorePost(
 {
     const u64 valueAddr = turnNumsAddr + static_cast<u64>(turnNum) * sizeof(u32);
     HCCL_INFO(
-        "[MC2_OPEN_DIAG][CcorePostBegin] group %u, commName[%s], opParamKey %#llx, resourceType %u, "
+        "[MC2_OPEN_DIAG][CcorePostBegin] group %u, commName[%s], opParamKey %#llx, "
         "turnNum %u, recordAddr %#llx, valueAddr %#llx, turnNumsAddr %#llx, mainThread %#llx.",
-        groupIdx_, execCtx.commName.c_str(), static_cast<unsigned long long>(execCtx.opParamKey),
-        static_cast<u32>(execCtx.resourceType), turnNum, static_cast<unsigned long long>(recordAddr),
-        static_cast<unsigned long long>(valueAddr), static_cast<unsigned long long>(turnNumsAddr),
-        static_cast<unsigned long long>(execCtx.mainThread));
+        groupIdx_, execCtx.commName.c_str(), static_cast<unsigned long long>(execCtx.opParamKey), turnNum,
+        static_cast<unsigned long long>(recordAddr), static_cast<unsigned long long>(valueAddr),
+        static_cast<unsigned long long>(turnNumsAddr), static_cast<unsigned long long>(execCtx.mainThread));
     HCCL_INFO(
         "[AICPU_ORDER_DFX][Ccore] PostNext group[%u], commName[%s], opParamKey[%#llx], mainThread[%#llx], "
         "recordAddr[%#llx], recordVal[%u], valueAddr[%#llx], valueVal[%u], turnNum[%u].",
@@ -546,7 +540,6 @@ HcclResult CommKfcAicpuServer::LaunchOpenCcorePost(
 HcclResult CommKfcAicpuServer::FormatOpParamFromMsg(
     const HcclMsg& msg, HcclMsgExt& extMsg, const ServerExecCtx& execCtx, u32 repeatIdx, std::vector<uint8_t>& opParam)
 {
-    void* stream = nullptr;
     CHK_PRT_RET(
         execCtx.baseOpParam.size() < sizeof(mc2_ops_hccl::OpParam),
         HCCL_ERROR(
@@ -555,8 +548,8 @@ HcclResult CommKfcAicpuServer::FormatOpParamFromMsg(
         HCCL_E_PARA);
     const auto* baseParam = reinterpret_cast<const mc2_ops_hccl::OpParam*>(execCtx.baseOpParam.data());
     CHK_PTR_NULL(baseParam);
-    stream = baseParam->stream;
-    return FormatOpenOpParamDataFromMsg(execCtx.baseOpParam, msg, extMsg, rankNum_, repeatIdx, stream, opParam);
+    return FormatOpenOpParamDataFromMsg(
+        execCtx.baseOpParam, msg, extMsg, rankNum_, repeatIdx, baseParam->stream, opParam);
 }
 
 HcclResult CommKfcAicpuServer::LaunchOpenAicpuKernelServer(
@@ -599,13 +592,12 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
     HCCL_INFO(
         "[MC2_OPEN_DIAG][ServerMsg] msgPos %u, handle %d, seqNum %u, repeatCnt %u, opParamKey %#llx, "
         "msgOpType %u, msgReduceType %u, sendBuffer %#llx, recvBuffer %#llx, dataCnt %llu, "
-        "dataType %u, strideCount %llu, waitAddr %#llx, recordAddr %#llx, resourceType %u.",
+        "dataType %u, strideCount %llu, waitAddr %#llx, recordAddr %#llx.",
         msgPos, handle, msg.addMsg.v1Msg.seqNum, repeatCnt, static_cast<unsigned long long>(opParamKey),
         static_cast<u32>(opType), static_cast<u32>(msg.opType), static_cast<unsigned long long>(msg.sendBuffer),
         static_cast<unsigned long long>(msg.recvBuffer), static_cast<unsigned long long>(msg.dataCnt),
         static_cast<u32>(msg.addMsg.v1Msg.hcclDataType), static_cast<unsigned long long>(msg.strideCount),
-        static_cast<unsigned long long>(waitAddr), static_cast<unsigned long long>(recordAddr),
-        static_cast<u32>(execCtx->resourceType));
+        static_cast<unsigned long long>(waitAddr), static_cast<unsigned long long>(recordAddr));
     LogAicpuOrderDfxCounterWindow("ServerMsg", groupIdx_, msgArea_);
     LogAicpuOrderDfxCounter(
         "ServerMsg", groupIdx_, msgArea_, msgPos, 0U, 0U, opParamKey, waitAddr, recordAddr, turnNumsAddr_, execCtx);
@@ -625,9 +617,8 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
             execCtx);
         HCCL_DEBUG(
             "[MC2_OPEN_DIAG][LoopBegin] group %u, msgPos %u, repeatIdx %u, turnIdx %u, repeatCnt %u, "
-            "opParamKey %#llx, resourceType %u.",
-            groupIdx_, msgPos, i, turnIdx, repeatCnt, static_cast<unsigned long long>(opParamKey),
-            static_cast<u32>(execCtx->resourceType));
+            "opParamKey %#llx.",
+            groupIdx_, msgPos, i, turnIdx, repeatCnt, static_cast<unsigned long long>(opParamKey));
 
         UpdateProgress("BeforeFormat", msgPos, i, turnIdx, opParamKey, waitAddr, recordAddr);
         LogAicpuOrderDfxCounter(
@@ -827,10 +818,9 @@ HcclResult CommKfcAicpuServer::Orchestrate(const HcclMsg& msg, HcclMsgExt& extMs
 
     if (!g_mc2SuccessDumpDone.load(std::memory_order_relaxed)) {
         HCCL_INFO(
-            "[SuccessDumpDiag] fuse[%d] weak[%d] ctx[%d] type[%u] threads[%zu] turnIdx[%u].",
+            "[SuccessDumpDiag] fuse[%d] weak[%d] ctx[%d] threads[%zu] turnIdx[%u].",
             g_mc2SuccessDumpDone.load(std::memory_order_relaxed), asccomm_diag_dump_sq != nullptr,
             syncExecCtx_ != nullptr,
-            (syncExecCtx_ != nullptr) ? static_cast<u32>(syncExecCtx_->resourceType) : AICPU_ORDER_DFX_INVALID_VALUE,
             (syncExecCtx_ != nullptr && syncExecCtx_->resCtxHolder != nullptr) ?
                 syncExecCtx_->resCtxHolder->threads.size() :
                 0U,
@@ -882,7 +872,7 @@ HcclResult CommKfcAicpuServer::IsAllTaskFinished(u32 msgPos, bool& isFinish)
         return HCCL_SUCCESS;
     }
 
-    HCCL_ERROR("Group %u: mc2_server does not support legacy task finish check.", groupIdx_);
+    HCCL_ERROR("Group %u: no exec ctx is ready for task finish check.", groupIdx_);
     return HCCL_E_INTERNAL;
 }
 
@@ -966,11 +956,9 @@ void CommKfcAicpuServer::DumpTimeoutDfx(u32 msgPos, bool isHardTimeout) const
 
     for (const auto& execCtx : execCtxList_) {
         MC2_TIMEOUT_LOG(
-            isHardTimeout,
-            "[MC2_OPEN_TIMEOUT][ExecCtx] group %u, commName[%s], opParamKey %#llx, resourceType %u, "
-            "mainThread %#llx.",
+            isHardTimeout, "[MC2_OPEN_TIMEOUT][ExecCtx] group %u, commName[%s], opParamKey %#llx, mainThread %#llx.",
             groupIdx_, execCtx.commName.c_str(), static_cast<unsigned long long>(execCtx.opParamKey),
-            static_cast<u32>(execCtx.resourceType), static_cast<unsigned long long>(execCtx.mainThread));
+            static_cast<unsigned long long>(execCtx.mainThread));
 
         const ThreadEntity* threadEntity =
             reinterpret_cast<const ThreadEntity*>(static_cast<uintptr_t>(execCtx.mainThread));

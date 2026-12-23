@@ -238,26 +238,6 @@ HcclResult CheckIsReduce(const Mc2CcTilingInner* ccTiling, bool* isReduce)
     return HCCL_SUCCESS;
 }
 
-HcclResult CheckCommEngine(const void* ccTilingList[], uint32_t tilingNum)
-{
-    CHK_PTR_NULL(ccTilingList);
-    CHK_PRT_RET(
-        tilingNum == 0U || tilingNum > MAX_HCOM_NUM,
-        HCCL_ERROR("Invalid hcom tiling number %u, valid range is [1, %u].", tilingNum, MAX_HCOM_NUM), HCCL_E_PARA);
-    for (uint32_t i = 0U; i < tilingNum; ++i) {
-        const Mc2CcTilingInner* ccTiling = static_cast<const Mc2CcTilingInner*>(ccTilingList[i]);
-        CHK_PTR_NULL(ccTiling);
-        if (ccTiling->commEngine != static_cast<uint8_t>(COMM_ENGINE_AICPU) &&
-            ccTiling->commEngine != static_cast<uint8_t>(COMM_ENGINE_CPU)) {
-            HCCL_ERROR(
-                "Invalid commEngine %u, supported values are AICPU(%u) and CPU(%u).", ccTiling->commEngine,
-                static_cast<uint8_t>(COMM_ENGINE_AICPU), static_cast<uint8_t>(COMM_ENGINE_CPU));
-            return HCCL_E_NOT_SUPPORT;
-        }
-    }
-    return HCCL_SUCCESS;
-}
-
 HcclResult ObtainCommEngine(const void* ccTilingList[], uint32_t tilingNum, uint8_t& commEngine)
 {
     CHK_PTR_NULL(ccTilingList);
@@ -567,13 +547,6 @@ HcclResult HcclAllocOpResCtx(
     OpResCtx resCtx{};
     const auto* initTiling = static_cast<const Mc2InitTilingInner*>(mc2Tiling);
     resCtx.res[Mc2ServerDebugConfig::DEBUG_MODE_RES_INDEX] = initTiling->debugMode;
-    const char* replayBackend = std::getenv("MC2_ASCCOMM_REPLAY_BACKEND");
-    if (replayBackend && std::strcmp(replayBackend, "binary") == 0) {
-        resCtx.res[Mc2ServerDebugConfig::DEBUG_MODE_RES_INDEX] |= Mc2ServerDebugConfig::BINARY_REPLAY_FLAG;
-    } else if (replayBackend && std::strcmp(replayBackend, "command") != 0) {
-        HCCL_ERROR("MC2_ASCCOMM_REPLAY_BACKEND must be command or binary");
-        return HCCL_E_PARA;
-    }
     const auto* ccTiling = static_cast<const Mc2CcTilingInner*>(ccTilingList[0]);
 
     for (uint32_t i = 0U; i < opParamVec.size(); ++i) {

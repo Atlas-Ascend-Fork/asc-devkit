@@ -196,7 +196,6 @@ add_library(${HCCL_CHECKER_KERNEL_TARGET} STATIC
     ${HCCL_DEV_BASE}/src/ops/op_common/template/alg_v2_template_base.cc
     ${HCCL_DEV_BASE}/src/ops/op_common/template/template_utils.cc
     ${HCCL_DEV_BASE}/src/ops/op_common/template/aicpu/kernel_launch.cc
-    ${HCCL_DEV_BASE}/src/ops/op_common/template/aicpu/dfx/task_exception_fun.cc
     ${HCCL_DEV_BASE}/src/ops/op_common/template/aicpu/task_cache/mc2_aicpu_task_cache.cc
     ${HCCL_DEV_BASE}/src/aicpu_kfc/framework/device/aicpu_kfc/decoupler/open_res_ctx_cache.cc
     ${HCCL_DEV_BASE}/src/ops/op_common/template/registry/alg_template_register.cc

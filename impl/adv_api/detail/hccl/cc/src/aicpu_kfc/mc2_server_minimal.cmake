@@ -8,42 +8,21 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
 
-function(_mc2_server_get_include_list out_var)
-    if(MC2_SERVER_CCL_INCLUDE_LIST)
-        set(${out_var} ${MC2_SERVER_CCL_INCLUDE_LIST} PARENT_SCOPE)
-    else()
-        set(${out_var} ${CCL_KERNEL_INCLUDE_LIST} PARENT_SCOPE)
-    endif()
-endfunction()
-
-function(_mc2_server_get_orion_head_list out_var)
-    if(MC2_SERVER_ORION_HEAD_LIST)
-        set(${out_var} ${MC2_SERVER_ORION_HEAD_LIST} PARENT_SCOPE)
-    else()
-        set(${out_var} ${ORION_HEAD_LIST} PARENT_SCOPE)
-    endif()
-endfunction()
-
-function(_add_mc2_server_object target_name attach_to_mc2_server)
+function(add_mc2_server_object target_name)
     if(NOT TARGET mc2_server)
         return()
     endif()
-
-    _mc2_server_get_include_list(_mc2_server_include_list)
-    _mc2_server_get_orion_head_list(_mc2_server_orion_head_list)
 
     add_library(${target_name} OBJECT ${ARGN})
     set_target_properties(${target_name} PROPERTIES POSITION_INDEPENDENT_CODE ON)
     target_compile_definitions(${target_name} PRIVATE
         $<TARGET_PROPERTY:asc_ccl_kernel,INTERFACE_COMPILE_DEFINITIONS>
-        MC2_SERVER_ONLY
     )
     target_compile_options(${target_name} PRIVATE
         $<TARGET_PROPERTY:asc_ccl_kernel,INTERFACE_COMPILE_OPTIONS>
     )
     target_include_directories(${target_name} PRIVATE
-        ${_mc2_server_include_list}
-        ${_mc2_server_orion_head_list}
+        ${MC2_SERVER_CCL_INCLUDE_LIST}
     )
     target_link_libraries(${target_name} PRIVATE
         ascend_hal
@@ -52,31 +31,14 @@ function(_add_mc2_server_object target_name attach_to_mc2_server)
         runtime_headers
         acl_rt_headers
     )
-    if(TARGET json)
-        target_link_libraries(${target_name} PRIVATE json)
-        add_dependencies(${target_name} json)
-    endif()
-    if(attach_to_mc2_server)
-        target_sources(mc2_server PRIVATE $<TARGET_OBJECTS:${target_name}>)
-        add_dependencies(mc2_server ${target_name})
-    endif()
-endfunction()
-
-function(add_mc2_server_object target_name)
-    _add_mc2_server_object(${target_name} TRUE ${ARGN})
-endfunction()
-
-function(add_mc2_server_detached_object target_name)
-    _add_mc2_server_object(${target_name} FALSE ${ARGN})
+    target_sources(mc2_server PRIVATE $<TARGET_OBJECTS:${target_name}>)
+    add_dependencies(mc2_server ${target_name})
 endfunction()
 
 function(configure_mc2_server_minimal_target)
     if(NOT TARGET mc2_server)
         return()
     endif()
-
-    _mc2_server_get_include_list(_mc2_server_include_list)
-    _mc2_server_get_orion_head_list(_mc2_server_orion_head_list)
 
     if(NOT TARGET mc2_server_ccl_kernel_stub)
         set(MC2_SERVER_CCL_KERNEL_STUB_SRC
@@ -127,8 +89,7 @@ function(configure_mc2_server_minimal_target)
         $<TARGET_PROPERTY:asc_ccl_kernel,INTERFACE_COMPILE_OPTIONS>
     )
     target_include_directories(mc2_server PRIVATE
-        ${_mc2_server_include_list}
-        ${_mc2_server_orion_head_list}
+        ${MC2_SERVER_CCL_INCLUDE_LIST}
     )
 
     target_link_libraries(mc2_server PRIVATE
@@ -147,8 +108,4 @@ function(configure_mc2_server_minimal_target)
         -ldl
         -lpthread
     )
-    if(TARGET json)
-        target_link_libraries(mc2_server PRIVATE json)
-        add_dependencies(mc2_server json)
-    endif()
 endfunction()

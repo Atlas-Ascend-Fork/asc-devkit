@@ -11,23 +11,6 @@
 
 namespace mc2_ops_hccl {
 
-HcclMem HcclMemRange(HcclMem inMem, u64 offset, u64 size)
-{
-    HcclMem outMem;
-    if (inMem.addr == nullptr) {
-        HCCL_ERROR("HcclMem addr is null");
-        return outMem;
-    }
-    if (offset + size > inMem.size) {
-        HCCL_ERROR("HcclMem request range[%llu] is out of size[%llu]", offset + size, inMem.size);
-        return outMem;
-    }
-    outMem.type = inMem.type;
-    outMem.addr = static_cast<void*>(static_cast<u8*>(inMem.addr) + offset);
-    outMem.size = size;
-    return outMem;
-}
-
 u32 CalcCeilLog2(const u32 num)
 {
     u32 ans = 0;

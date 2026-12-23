@@ -19,17 +19,6 @@
 #include "log.h"
 
 namespace mc2_ops_hccl {
-HcclMem HcclMemRange(HcclMem inMem, u64 offset, u64 size);
-
-static inline u64 RoundUpWithDivisor(u64 value, u64 divisor)
-{
-    if ((value == 0) || (divisor == 0)) {
-        return divisor;
-    }
-    // divisor必须大于等于1, 返回value向上取divisor的整数倍的值
-    return ((value + (divisor - 1)) / divisor) * divisor;
-}
-
 template <typename... Args>
 inline std::string StringFormat(const char* format, Args... args)
 {

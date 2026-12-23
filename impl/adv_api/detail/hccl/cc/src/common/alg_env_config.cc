@@ -186,8 +186,8 @@ HcclResult InitEnvConfig()
     ret = ParseDeterministic();
     RPT_ENV_ERR(
         ret != HCCL_SUCCESS, "EI0001", std::vector<std::string>({"value", "env", "expect"}),
-        std::vector<std::string>(
-            {GetEnv(MM_ENV_HCCL_DETERMINISTIC), "HCCL_DETERMINISTIC", "should be true ,false or strict"}));
+        (std::vector<std::string>{
+            GetEnv(MM_ENV_HCCL_DETERMINISTIC), "HCCL_DETERMINISTIC", "should be true ,false or strict"}));
     CHK_PRT_RET(
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
@@ -200,10 +200,10 @@ HcclResult InitEnvConfig()
     ret = ParseIntraLinkType();
     RPT_ENV_ERR(
         ret != HCCL_SUCCESS, "EI0001", std::vector<std::string>({"value", "env", "expect"}),
-        std::vector<std::string>(
-            {"PCIE enable: " + std::string(GetEnv(MM_ENV_HCCL_INTRA_PCIE_ENABLE)) +
-                 " or ROCE enable: " + std::string(GetEnv(MM_ENV_HCCL_INTRA_ROCE_ENABLE)),
-             "HCCL_INTRA_PCIE_ENABLE or HCCL_INTRA_ROCE_ENABLE", "0 or 1 (but not both 1)"}));
+        (std::vector<std::string>{
+            "PCIE enable: " + std::string(GetEnv(MM_ENV_HCCL_INTRA_PCIE_ENABLE)) +
+                " or ROCE enable: " + std::string(GetEnv(MM_ENV_HCCL_INTRA_ROCE_ENABLE)),
+            "HCCL_INTRA_PCIE_ENABLE or HCCL_INTRA_ROCE_ENABLE", "0 or 1 (but not both 1)"}));
     CHK_PRT_RET(
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
@@ -229,8 +229,8 @@ HcclResult InitEnvConfig()
     ret = ParseInterLinkType();
     RPT_ENV_ERR(
         ret != HCCL_SUCCESS, "EI0001", std::vector<std::string>({"value", "env", "expect"}),
-        std::vector<std::string>(
-            {GetEnv(MM_ENV_HCCL_INTER_HCCS_DISABLE), "HCCL_INTER_HCCS_DISABLE", "should be true or false"}));
+        (std::vector<std::string>{
+            GetEnv(MM_ENV_HCCL_INTER_HCCS_DISABLE), "HCCL_INTER_HCCS_DISABLE", "should be true or false"}));
     CHK_PRT_RET(
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
@@ -243,8 +243,8 @@ HcclResult InitEnvConfig()
     ret = ParseRetryEnable();
     RPT_ENV_ERR(
         ret != HCCL_SUCCESS, "EI0001", std::vector<std::string>({"value", "env", "expect"}),
-        std::vector<std::string>(
-            {GetEnv(MM_ENV_HCCL_OP_RETRY_ENABLE), "HCCL_OP_RETRY_ENABLE", "format like L1:0, L2:0"}));
+        (std::vector<std::string>{
+            GetEnv(MM_ENV_HCCL_OP_RETRY_ENABLE), "HCCL_OP_RETRY_ENABLE", "format like L1:0, L2:0"}));
     CHK_PRT_RET(
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
@@ -271,9 +271,9 @@ HcclResult InitEnvConfig()
     ret = ParseHcclAlgo();
     RPT_ENV_ERR(
         ret != HCCL_SUCCESS, "EI0001", std::vector<std::string>({"value", "env", "expect"}),
-        std::vector<std::string>(
-            {GetEnv(MM_ENV_HCCL_ALGO), "HCCL_ALGO",
-             "level0:NA;level1:<algo> or <op0>=level0:NA;level1:<algo0>/<op1>=level0:NA;level1:<algo1>"}));
+        (std::vector<std::string>{
+            GetEnv(MM_ENV_HCCL_ALGO), "HCCL_ALGO",
+            "level0:NA;level1:<algo> or <op0>=level0:NA;level1:<algo0>/<op1>=level0:NA;level1:<algo1>"}));
     CHK_PRT_RET(
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
@@ -288,8 +288,8 @@ HcclResult InitEnvConfig()
     std::string envValue = (env != nullptr) ? std::string(env) : "null";
     RPT_ENV_ERR(
         ret != HCCL_SUCCESS, "EI0001", std::vector<std::string>({"value", "env", "expect"}),
-        std::vector<std::string>(
-            {envValue, "HCCL_DEBUG_CONFIG", "ALG,TASK,RESOURCE,AIV_OPS_EXC(optionally prefixed with '^')"}));
+        (std::vector<std::string>{
+            envValue, "HCCL_DEBUG_CONFIG", "ALG,TASK,RESOURCE,AIV_OPS_EXC(optionally prefixed with '^')"}));
     CHK_PRT_RET(
         ret != HCCL_SUCCESS,
         HCCL_ERROR(
@@ -356,12 +356,6 @@ HcclResult ResetAlgEnvConfigInitState()
     std::lock_guard<std::mutex> lock(g_algEnvConfigMutex);
     g_algEnvConfig.SetDefaultParams();
     return HCCL_SUCCESS;
-}
-
-const std::vector<HcclAlgoType> GetExternalInputHcclAlgoConfig(HcclCMDType opType)
-{
-    std::lock_guard<std::mutex> lock(g_algEnvConfigMutex);
-    return g_algEnvConfig.hcclAlgoConfig[opType];
 }
 
 const std::map<HcclCMDType, std::vector<HcclAlgoType>> GetExternalInputHcclAlgoConfigAllType()
@@ -1058,28 +1052,4 @@ const bool& GetExternalInputInterSuperPodRetryEnable()
 }
 
 const bool& GetExternalInputHcclEnableEntryLog() { return g_algEnvConfig.enableEntryLog; }
-
-bool RunIndependentOpExpansion(DevType deviceType)
-{
-    std::string opExpansionModeEnv = GetEnv(MM_ENV_HCCL_OP_EXPANSION_MODE);
-    if (deviceType == DevType::DEV_TYPE_910_93) {
-        return opExpansionModeEnv == "AI_CPU" || opExpansionModeEnv == "HOST_TS" || opExpansionModeEnv == "EmptyString";
-    }
-
-#ifdef MACRO_DEV_TYPE_NEW
-    if (deviceType == DevType::DEV_TYPE_950 || deviceType == DevType::DEV_TYPE_960) {
-#else
-    if (deviceType == DevType::DEV_TYPE_910_95) {
-#endif
-        return opExpansionModeEnv == "AI_CPU" || opExpansionModeEnv == "HOST_TS" ||
-               opExpansionModeEnv == "EmptyString" || opExpansionModeEnv == "AIV" || opExpansionModeEnv == "AIV_ONLY" ||
-               opExpansionModeEnv == "CCU_SCHED" || opExpansionModeEnv == "CCU_MS";
-    }
-
-    // HOST_TS为Host展开
-    if (deviceType == DevType::DEV_TYPE_910B) {
-        return opExpansionModeEnv == "HOST_TS" || opExpansionModeEnv == "HOST";
-    }
-    return false;
-}
 } // namespace mc2_ops_hccl
