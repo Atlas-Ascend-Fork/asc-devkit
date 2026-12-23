@@ -18,6 +18,11 @@
 #define ASCENDC_MODULE_OPERATOR_DATA_COPY_IMPL_H
 #include "kernel_operator_scm_data_copy_impl.h"
 #include "kernel_operator_vec_duplicate_impl.h"
+namespace AscendC {
+template <typename T>
+__aicore__ inline void DataCopyUB2GMImpl(
+    __gm__ T* dst, __ubuf__ T* src, const DataCopyParams& intriParams, const uint8_t cacheMode = 0);
+} // namespace AscendC
 #include "kernel_operator_sync_impl.h"
 #include "../kernel_pop_stack_buffer.h"
 #include "../../../include/basic_api/kernel_struct_unary.h"
@@ -857,7 +862,7 @@ __aicore__ inline void ResetOutToL1LoopModeParaImpl(void)
 
 template <typename T>
 __aicore__ inline void DataCopyUB2GMImpl(
-    __gm__ T* dst, __ubuf__ T* src, const DataCopyParams& intriParams, const uint8_t cacheMode = 0)
+    __gm__ T* dst, __ubuf__ T* src, const DataCopyParams& intriParams, const uint8_t cacheMode)
 {
     if constexpr (g_gm_overflow_check) {
         __gm__ uint8_t* workSpace = GetSysWorkSpacePtr();
