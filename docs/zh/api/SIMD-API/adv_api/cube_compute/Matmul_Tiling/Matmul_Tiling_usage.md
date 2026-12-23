@@ -34,13 +34,13 @@ Matmul Tiling API分为Matmul单核Tiling接口、多核Tiling接口和BatchMatm
     ```
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
-    tiling.SetDim(1); // 设置参与计算的核数为1
+    tiling.SetDim(ascendcPlatform.GetCoreNumAic()); // 设置参与多核计算的核数，取AI处理器的可用核数
     tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);
     tiling.SetBType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);
     tiling.SetCType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT);
     tiling.SetBiasType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT);
     tiling.SetShape(1024, 1024, 1024);
-    tiling.SetSingleShape(1024, 1024, 1024);
+    tiling.SetSingleShape(-1, -1, -1); // 设置单核计算的形状，-1表示不指定singleCoreM/N/K，由Tiling计算自行切分
     tiling.SetOrgShape(1024, 1024, 1024);
     tiling.EnableBias(true);
     tiling.SetBufferSpace(-1, -1, -1); // 设定允许使用的空间，缺省使用该AI处理器所有空间
