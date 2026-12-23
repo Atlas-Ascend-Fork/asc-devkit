@@ -22,27 +22,30 @@ version_changes: []
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/vector_compute/vector_sort/asc_mrgsort4_res.md#id1 -->
 
 ## 功能说明
@@ -124,23 +127,29 @@ PIPE_V
     - `valid_bit = 15`。
 
   第`r`次迭代（从0开始）的源、目的地址相对于初始地址均偏移`r * 4 * L * 8`字节，每次产生一条包含`4 * L`个数据单元的有序队列。
-<!-- npu="A3,910b,950" id12 -->
+<!-- npu="960,950,A3,910b" id9 -->
 - 当参数`repeat = 0`时，该接口的行为如下：
     <!-- npu="A3,910b" id10 -->
     - 针对如下型号，不会执行计算操作，不会对目的操作数进行写入，该接口将被视为NOP（空操作）。
-       <!-- npu="A3" id13 -->
+       <!-- npu="A3" id11 -->
        - Atlas A3系列产品
-       <!-- end id13 -->
-       <!-- npu="910b" id9 -->
+       <!-- end id11 -->
+       <!-- npu="910b" id12 -->
        - Atlas A2系列产品
-       <!-- end id9 -->
+       <!-- end id12 -->
     <!-- end id10 -->
-    <!-- npu="950" id11 -->
-    - 针对Ascend 950PR&950DT系列产品，不保证该接口被视为NOP（空操作）。
-    <!-- end id11 -->
-<!-- end id12 -->
+    <!-- npu="960,950" id13 -->
+    - 针对如下型号，不保证该接口被视为NOP（空操作）。
+        <!-- npu="960" id16 -->
+        - Ascend 960DT系列产品
+        <!-- end id16 -->
+        <!-- npu="950" id17 -->
+        - Ascend 950PR&950DT系列产品
+        <!-- end id17 -->
+    <!-- end id13 -->
+<!-- end id9 -->
 
-<!-- npu="950" id8 -->
+<!-- npu="960,950" id14 -->
 
 ## 调用示例
 
@@ -154,12 +163,13 @@ Host端使用CPU排序结果，逐一核对全部256个score及其对应的index
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
+<!-- npu="950" id15 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-
+<!-- end id15 -->
 ```cpp
 #include <algorithm>
 #include <cstdint>
@@ -282,4 +292,4 @@ int main()
     return passed ? 0 : 1;
 }
 ```
-<!-- end id8 -->
+<!-- end id14 -->
