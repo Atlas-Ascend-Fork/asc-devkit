@@ -29,27 +29,30 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/reg_compute/reg_arith/asc_min_res.md#id1 -->
 
 ## 功能说明
@@ -63,9 +66,39 @@ $$
 dst_i = min(src0_i, src1_i)
 $$
 
+<!-- npu="960" id9 -->
+Ascend 960DT系列产品支持采用合并模式（MODE_MERGING）保留`dst`中未参与计算的元素。
+<!-- end id9 -->
+
 本接口为Reg矢量计算接口，仅在AIV上生效。
 
 ## 函数原型
+
+<!-- npu="960" id10 -->
+Ascend 960DT系列产品的函数原型如下：
+
+```c
+// 通过引用参数输出结果（占位符形式）
+__simd_callee__ inline void asc_min(vector_<dtype>& dst,
+                                    vector_<dtype> src0,
+                                    vector_<dtype> src1,
+                                    vector_bool mask)
+
+// 采用合并模式并通过引用参数输出结果（占位符形式）
+__simd_callee__ inline void asc_min_merge(vector_<dtype>& dst,
+                                          vector_<dtype> src0,
+                                          vector_<dtype> src1,
+                                          vector_bool mask)
+
+// 通过函数返回值返回结果（占位符形式）
+__simd_callee__ inline vector_<dtype> asc_min(vector_<dtype> src0,
+                                              vector_<dtype> src1,
+                                              vector_bool mask)
+```
+<!-- end id10 -->
+
+<!-- npu="950" id11 -->
+Ascend 950PR&950DT系列产品的函数原型如下：
 
 ```c
 // 通过引用参数输出结果（占位符形式）
@@ -79,12 +112,39 @@ __simd_callee__ inline vector_<dtype> asc_min(vector_<dtype> src0,
                                               vector_<dtype> src1,
                                               vector_bool mask)
 ```
+<!-- end id11 -->
 
 ### dtype支持数据类型
 
 `dtype`取值为：`int8_t`、`uint8_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`。
 
 ### 函数原型典型示例
+
+<!-- npu="960" id12 -->
+Ascend 960DT系列产品的函数原型典型示例如下：
+
+```c
+// 通过引用参数输出结果示例：float类型
+__simd_callee__ inline void asc_min(vector_float& dst,
+                                    vector_float src0,
+                                    vector_float src1,
+                                    vector_bool mask)
+
+// 采用合并模式并通过引用参数输出结果示例：float类型
+__simd_callee__ inline void asc_min_merge(vector_float& dst,
+                                          vector_float src0,
+                                          vector_float src1,
+                                          vector_bool mask)
+
+// 通过函数返回值返回结果示例：float类型
+__simd_callee__ inline vector_float asc_min(vector_float src0,
+                                            vector_float src1,
+                                            vector_bool mask)
+```
+<!-- end id12 -->
+
+<!-- npu="950" id13 -->
+Ascend 950PR&950DT系列产品的函数原型典型示例如下：
 
 ```c
 // 通过引用参数输出结果示例：float类型
@@ -98,17 +158,31 @@ __simd_callee__ inline vector_float asc_min(vector_float src0,
                                             vector_float src1,
                                             vector_bool mask)
 ```
+<!-- end id13 -->
 
 ## 参数说明
 
-**表1** 参数说明
+<!-- npu="960" id14 -->
+**表** 参数说明（Ascend 960DT系列产品）
+
+| 参数名 | 输入/输出 | 描述 |
+|---|---|---|
+| dst | 输入/输出 | 目的操作数（矢量数据寄存器），仅适用于通过引用参数输出结果的函数原型。非合并模式下为输出；合并模式（MODE_MERGING）时为输入和输出，须在调用前初始化。 |
+| src0 | 输入 | 源操作数（矢量数据寄存器）。 |
+| src1 | 输入 | 源操作数（矢量数据寄存器）。 |
+| mask | 输入 | 源操作数掩码（掩码寄存器），用于指示在计算过程中哪些元素参与计算。对应位置为1时参与计算，为0时不参与计算。调用`asc_min`时mask未筛选的元素在输出中清零，调用`asc_min_merge`时mask未筛选的元素在输出中保留`dst`原有值。 |
+<!-- end id14 -->
+
+<!-- npu="950" id15 -->
+**表** 参数说明（Ascend 950PR&950DT系列产品）
 
 | 参数名 | 输入/输出 | 描述 |
 |---|---|---|
 | dst | 输出 | 目的操作数（矢量数据寄存器），仅适用于通过引用参数输出结果的函数原型。 |
 | src0 | 输入 | 源操作数（矢量数据寄存器）。 |
 | src1 | 输入 | 源操作数（矢量数据寄存器）。 |
-| mask | 输入 | 源操作数掩码（掩码寄存器），用于指示在计算过程中哪些元素参与计算。对应位置为1时参与计算，为0时不参与计算。mask未筛选的元素在输出中置零。 |
+| mask | 输入 | 源操作数掩码（掩码寄存器），用于指示在计算过程中哪些元素参与计算。对应位置为1时参与计算，为0时不参与计算。mask未筛选的元素在输出中清零。 |
+<!-- end id15 -->
 
 矢量数据寄存器和掩码寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 
@@ -126,13 +200,13 @@ __simd_callee__ inline vector_float asc_min(vector_float src0,
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id16 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id8 -->
+<!-- end id16 -->
 
 ```c
 #include <algorithm>

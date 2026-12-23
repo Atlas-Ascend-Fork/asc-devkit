@@ -5,6 +5,12 @@ okftype: reference.index
 
 - **[asc_bfloat162e1m2x2](asc_bfloat162e1m2x2.md)**
 - **[asc_bfloat162e2m1x2](asc_bfloat162e2m1x2.md)**
+<!-- npu="960" id1 -->
+- **[asc_bfloat162e4m3](asc_bfloat162e4m3.md)**
+- **[asc_bfloat162e5m2](asc_bfloat162e5m2.md)**
+- **[asc_bfloat162e6m2](asc_bfloat162e6m2.md)**
+- **[asc_bfloat162e8m0](asc_bfloat162e8m0.md)**
+<!-- end id1 -->
 - **[asc_bfloat162float](asc_bfloat162float.md)**
 - **[asc_bfloat162half](asc_bfloat162half.md)**
 - **[asc_bfloat162int32](asc_bfloat162int32.md)**
@@ -14,6 +20,10 @@ okftype: reference.index
 - **[asc_e2m1x22bfloat16](asc_e2m1x22bfloat16.md)**
 - **[asc_e4m32float](asc_e4m32float.md)**
 - **[asc_e5m22float](asc_e5m22float.md)**
+<!-- npu="960" id2 -->
+- **[asc_e6m22bfloat16](asc_e6m22bfloat16.md)**
+- **[asc_e8m02bfloat16](asc_e8m02bfloat16.md)**
+<!-- end id2 -->
 - **[asc_float2bfloat16](asc_float2bfloat16.md)**
 - **[asc_float2e4m3](asc_float2e4m3.md)**
 - **[asc_float2e5m2](asc_float2e5m2.md)**
@@ -24,6 +34,10 @@ okftype: reference.index
 - **[asc_float2int64](asc_float2int64.md)**
 - **[asc_floor](asc_floor.md)**
 - **[asc_half2bfloat16](asc_half2bfloat16.md)**
+<!-- npu="960" id3 -->
+- **[asc_half2e4m3_rn](asc_half2e4m3_rn.md)**
+- **[asc_half2e5m2_rn](asc_half2e5m2_rn.md)**
+<!-- end id3 -->
 - **[asc_half2float](asc_half2float.md)**
 - **[asc_half2hif8](asc_half2hif8.md)**
 - **[asc_half2int16](asc_half2int16.md)**
@@ -52,6 +66,9 @@ okftype: reference.index
 - **[asc_int82half](asc_int82half.md)**
 - **[asc_int82int16](asc_int82int16.md)**
 - **[asc_int82int32](asc_int82int32.md)**
+<!-- npu="960" id4 -->
+- **[asc_rcpe6m22bfloat16](asc_rcpe6m22bfloat16.md)**
+<!-- end id4 -->
 - **[asc_rint](asc_rint.md)**
 - **[asc_round](asc_round.md)**
 - **[asc_trunc](asc_trunc.md)**

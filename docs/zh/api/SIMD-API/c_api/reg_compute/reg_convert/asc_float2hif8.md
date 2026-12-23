@@ -32,34 +32,71 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_float2hif8_res.md#id1 -->
 
 ## 功能说明
 
 头文件路径为：`"c_api/reg_compute/reg_convert.h"`。
 
-根据`mask`将`src`中参与计算的`float`类型元素转换为`hifloat8_t`类型，结果写入`dst`。由于源操作数与目的操作数的类型位宽比为4:1，`dst`中的元素按索引分为四组，参数`dst_quarter_pos`从`dst`中离散选取每隔4个元素的索引位置写入转换结果，具体为索引0、4、8、…，索引1、5、9、…，索引2、6、10、…或索引3、7、11、…，其他位置置零。
+根据`mask`将`src`中参与计算的`float`类型元素转换为`hifloat8_t`类型，结果写入`dst`或通过函数返回值返回。由于源操作数与目的操作数的类型位宽比为4:1，每个`float`元素独立转换为一个8bit值并按索引写入`dst`。`dst`以每4个存储单元（4Byte）为一组，参数`dst_quarter_pos`在每组中选取1个存储单元的索引位置写入转换结果，具体为组内第0、第1、第2或第3个存储单元（对应存储单元索引0、4、8、…，索引1、5、9、…，索引2、6、10、…或索引3、7、11、…）。以清零模式为例，伪代码如下：
+
+```python
+# 位置判断仅用于说明接口语义，实际位置参数为编译期常量。
+# dst按8bit元素索引，src按float元素索引；VL表示矢量数据寄存器位宽，取值256字节。
+def asc_float2hif8_rna(dst, src, mask, dst_quarter_pos):
+    # ASC_DISPERSE_FIRST_QUARTER、ASC_DISPERSE_SECOND_QUARTER、ASC_DISPERSE_THIRD_QUARTER和
+    # ASC_DISPERSE_FOURTH_QUARTER分别对应offset取0、1、2、3
+    offset = {ASC_DISPERSE_FIRST_QUARTER: 0, ASC_DISPERSE_SECOND_QUARTER: 1,
+              ASC_DISPERSE_THIRD_QUARTER: 2, ASC_DISPERSE_FOURTH_QUARTER: 3}[dst_quarter_pos]
+    dst[:] = 0
+    for i in range(VL // 4):
+        if mask[i]:
+            dst[4 * i + offset] = hifloat8(src[i])  # float -> hifloat8_t，ROUND舍入
+```
+
+<!-- npu="960" id9 -->
+Ascend 960DT系列产品支持合并转换模式，该模式下对于不写入的位置保留`dst`的原值。例如对`dst`存储单元序列`[1, -7, -7, -7, 1, -7, -7, -7]`在存储单元索引为0、4的位置进行类型转换，合并转换模式未启用时，得到的`dst`为`[1, 0, 0, 0, 1, 0, 0, 0]`，索引为非0、4位置的`-7`清零；合并模式启用时，得到的`dst`为`[1, -7, -7, -7, 1, -7, -7, -7]`，索引为非0、4位置的`-7`保留。以合并转换模式为例，伪代码如下：
+
+```python
+# 位置判断仅用于说明接口语义，实际位置参数为编译期常量。
+# dst按8bit元素索引，src按float元素索引；VL表示矢量数据寄存器位宽，取值256字节。
+def asc_float2hif8_rna_merge(dst, src, mask, dst_quarter_pos):
+    # ASC_DISPERSE_FIRST_QUARTER、ASC_DISPERSE_SECOND_QUARTER、ASC_DISPERSE_THIRD_QUARTER和
+    # ASC_DISPERSE_FOURTH_QUARTER分别对应offset取0、1、2、3
+    offset = {ASC_DISPERSE_FIRST_QUARTER: 0, ASC_DISPERSE_SECOND_QUARTER: 1,
+              ASC_DISPERSE_THIRD_QUARTER: 2, ASC_DISPERSE_FOURTH_QUARTER: 3}[dst_quarter_pos]
+    for i in range(VL // 4):
+        if mask[i]:
+            # 合并模式不写入的位置保留dst原值，因此无需清零
+            dst[4 * i + offset] = hifloat8(src[i])
+```
+<!-- end id9 -->
+
+`mask`为b32掩码，长度为256bit，每个`float`元素对应4个掩码位，仅最低位有效（有效位位于第0、4、8、…位）。每个`float`元素独立转换为一个8bit值写入`dst`。`mask`中某个元素对应的掩码位为0时，清零模式下该元素的转换结果清零，合并模式下保留`dst`中对应8bit的原值。
 
 关于舍入模式和饱和/非饱和模式的详细说明，请参见[舍入模式与饱和模式](rounding_mode.md)。
 
@@ -69,32 +106,29 @@ version_changes:
 
 ```c
 // 通过引用参数输出结果（占位符形式）
-__simd_callee__ inline void asc_float2hif8_<round_mode><sat_mode>(vector_hifloat8_t& dst,
-                                                                  vector_float src,
-                                                                  vector_bool mask,
-                                                                  std::integral_constant<asc_position_quarter_mode, <quarter_pos>> dst_quarter_pos)
+__simd_callee__ inline void asc_float2hif8_<round_mode><sat_mode><merge_mode>(vector_hifloat8_t& dst,
+                                     vector_float src,
+                                     vector_bool mask,
+                                     std::integral_constant<asc_position_quarter_mode, <quarter_pos>> dst_quarter_pos)
 
 // 通过函数返回值返回结果（占位符形式）
 __simd_callee__ inline vector_hifloat8_t asc_float2hif8_<round_mode><sat_mode>(vector_float src,
-                                                                               vector_bool mask,
-                                                                               std::integral_constant<asc_position_quarter_mode, <quarter_pos>> dst_quarter_pos)
+                                     vector_bool mask,
+                                     std::integral_constant<asc_position_quarter_mode, <quarter_pos>> dst_quarter_pos)
 ```
 
 **占位符说明如下：**
 
-- `<round_mode>`支持`rna`（ROUND）和`rh`（HIFLOAT8专用舍入模式）。
+- `<round_mode>`表示支持的舍入模式，支持`rna`（ROUND）和`rh`（HIFLOAT8专用舍入模式）。
 - `<sat_mode>`表示饱和/非饱和模式，为空时表示非饱和模式，取值为`_sat`时表示饱和模式。
-
-`<quarter_pos>`支持`asc_position_quarter_mode`枚举类的四个取值：
-
-```c
-enum class asc_position_quarter_mode {
-    DISPERSE_FIRST_QUARTER = 0,
-    DISPERSE_SECOND_QUARTER,
-    DISPERSE_THIRD_QUARTER,
-    DISPERSE_FOURTH_QUARTER
-};
-```
+- `<merge_mode>`表示掩码未选中元素的处理模式：为空时表示清零模式，`mask`未选中的元素和组内未写入结果的位置置0；取值为`_merge`时表示合并模式，`mask`未选中的元素和组内未写入结果的位置保留`dst`中原值。
+  <!-- npu="960" id10 -->
+  - Ascend 960DT系列产品支持合并模式。
+  <!-- end id10 -->
+  <!-- npu="950" id11 -->
+  - Ascend 950PR&950DT系列产品不支持合并模式。
+  <!-- end id11 -->
+- `<quarter_pos>`支持`ASC_DISPERSE_FIRST_QUARTER`、`ASC_DISPERSE_SECOND_QUARTER`、`ASC_DISPERSE_THIRD_QUARTER`和`ASC_DISPERSE_FOURTH_QUARTER`。
 
 ### 函数原型典型示例
 
@@ -111,16 +145,29 @@ __simd_callee__ inline vector_hifloat8_t asc_float2hif8_rna(vector_float src,
                                                             std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_quarter_pos)
 ```
 
+<!-- npu="960" id12 -->
+
+```c
+// ROUND舍入模式，饱和模式，合并模式，数据写入每4个存储单元中索引为3（第4个）的位置
+__simd_callee__ inline void asc_float2hif8_rna_sat_merge(vector_hifloat8_t& dst,
+                                                         vector_float src,
+                                                         vector_bool mask,
+                                                         std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
+                                                             dst_quarter_pos)
+```
+
+<!-- end id12 -->
+
 ## 参数说明
 
 **表1** 参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 | ------ | --------- | ---- |
-| dst | 输出 | 目的操作数（矢量数据寄存器）。 |
+| dst | 输入/输出 | 目的操作数（矢量数据寄存器）。清零模式下为输出，未写入结果的位置置0；合并模式下为输入和输出，未写入结果的位置保留原值，调用前须初始化`dst`。 |
 | src | 输入 | 源操作数（矢量数据寄存器）。 |
 | mask | 输入 | 掩码寄存器，用于控制各元素是否参与计算。`mask`中与元素对应的比特位为1时，该元素参与计算；为0时，该元素不参与计算。 |
-| dst_quarter_pos | 输入 | 四分之一位置选择标签（编译期标签分发，通过编译期重载选择对应实现），用于选择目的操作数的写入地址，其他位置清零。可传入对应的编译期标签：`ASC_DISPERSE_FIRST_QUARTER`、`ASC_DISPERSE_SECOND_QUARTER`、`ASC_DISPERSE_THIRD_QUARTER`和`ASC_DISPERSE_FOURTH_QUARTER`。 |
+| dst_quarter_pos | 输入 | 四分之一位置选择标签（编译期标签分发，通过编译期重载选择对应实现），用于指定转换结果在`dst`中每4个连续存储单元内的写入位置。清零模式下，组内其他位置置0；合并模式下，组内其他位置保留原值。 |
 
 矢量数据寄存器和掩码寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 
@@ -133,20 +180,32 @@ __simd_callee__ inline vector_hifloat8_t asc_float2hif8_rna(vector_float src,
 
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
 - 位置选择标签参数仅能使用编译期常量，编译器据此在编译期分发至对应的重载。
-- 位置选择标签选择目的操作数的写入地址，其他位置清零。
-- `mask`掩码位为0时，`dst`对应元素置0。
-- 使用饱和或非饱和模式时，需要通过[asc_set_saturation_flag](../../spr/asc_set_saturation_flag.md)接口配置，具体配置要求请参见该接口说明。
+- 位置选择标签选择目的操作数的写入地址，其他位置视模式清零或保留原值。
+- 清零模式下，`mask`掩码位为0的元素和组内未写入结果的位置清零；合并模式下保留`dst`原值。
+- 合并模式调用接口前必须初始化`dst`，否则未被写入的元素值未定义。
+- 饱和模式的配置策略分为全局与单指令（单指令指带后缀`_sat`的重载），配置策略及方式详见[asc_set_saturation_strategy](../../spr/asc_set_saturation_strategy.md)。
 
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id13 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
+
+<!-- end id13 -->
+
+<!-- npu="960" id14 -->
+以Ascend 960DT系列产品（对应NPU架构为`dav-9201`）为例，编译运行命令如下：
+
+```bash
+bisheng example.asc -o main --npu-arch=dav-9201 && ./main
+```
+
+<!-- end id14 -->
 
 ```c
 #include <cstdint>
@@ -231,4 +290,3 @@ int main()
     return passed ? 0 : 1;
 }
 ```
-<!-- end id8 -->

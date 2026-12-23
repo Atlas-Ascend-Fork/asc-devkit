@@ -12,7 +12,13 @@ Reg数据搬入接口用于将Unified Buffer（UB）中的数据搬入矢量数�
 
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
 - 各功能模式下的实际读取地址必须满足[API列表](#api列表)中的地址对齐要求，且实际读取范围必须在UB地址空间内且不越界，否则会报错。
-- UB容量上限为256KB，用户可用容量随编译选项与编程场景变化。UB地址偏移后不可超过实际可用容量，否则会报错。详细说明请参见[存储单元说明](../../general_description_and_constraints.md#存储单元说明)。
+<!-- npu="960" id1 -->
+- 对于Ascend 960DT系列产品，UB总容量为384KB，用户可用容量随编译选项与编程场景变化。UB地址偏移后不可超过实际可用容量，否则会报错。详细说明请参见[存储单元说明](../../general_description_and_constraints.md#存储单元说明)。
+<!-- end id1 -->
+
+<!-- npu="950" id2 -->
+- 对于Ascend 950PR&950DT系列产品，UB总容量为256KB，用户可用容量随编译选项与编程场景变化。UB地址偏移后不可超过实际可用容量，否则会报错。详细说明请参见[存储单元说明](../../general_description_and_constraints.md#存储单元说明)。
+<!-- end id2 -->
 - 如果本指令与其他指令存在数据依赖，需要插入同步指令[asc_mem_bar](../reg_sync/asc_mem_bar.md)，保证多个指令串行化，防止出现异常数据。
 
 ### 关键特性说明

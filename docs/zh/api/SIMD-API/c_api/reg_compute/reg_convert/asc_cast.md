@@ -2208,27 +2208,30 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_cast_res.md#id1 -->
 
 ## 功能说明
@@ -2236,10 +2239,64 @@ version_changes:
 头文件路径为：`"c_api/reg_compute/reg_convert.h"`。
 
 将源矢量数据寄存器`src`中的元素转换为目的矢量数据寄存器`dst`对应的数据类型，并将转换结果写入`dst`。根据转换类型，使用编译期标签指定舍入模式、饱和模式和源数据读取位置或结果写入位置。各转换类型需要传入的标签及其取值参见[数据类型](#数据类型)。
+<!-- npu="960" id9 -->
+Ascend 960DT系列产品支持合并模式（MODE_MERGING），该模式下对于不写入的位置保留`dst`的原值。
+<!-- end id9 -->
 
 本接口为Reg矢量计算接口，仅在矢量计算核（AIV）上生效。矢量数据寄存器和掩码寄存器的说明参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 
 ## 函数原型
+
+<!-- npu="960" id10 -->
+**Ascend 960DT系列产品**
+
+```c
+// 仅指定舍入模式。
+__simd_callee__ inline void asc_cast(vector_<dst_type>& dst,
+                                     vector_<src_type> src,
+                                     vector_bool mask,
+                                     std::integral_constant<asc_cast_round_mode, <round_value>> round_mode)
+
+// 指定舍入模式和饱和模式。
+__simd_callee__ inline void asc_cast(vector_<dst_type>& dst,
+                                     vector_<src_type> src,
+                                     vector_bool mask,
+                                     std::integral_constant<asc_cast_round_mode, <round_value>> round_mode,
+                                     std::integral_constant<asc_cast_saturation_mode, <saturation_value>> saturation_mode)
+
+// 仅指定源数据读取位置或目的数据写入位置。
+__simd_callee__ inline void asc_cast(vector_<dst_type>& dst,
+                                     vector_<src_type> src,
+                                     vector_bool mask,
+                                     std::integral_constant<<position_type>, <position_value>> position)
+
+// 指定舍入模式和源数据读取位置或目的数据写入位置。
+__simd_callee__ inline void asc_cast<merge_mode>(vector_<dst_type>& dst,
+                                     vector_<src_type> src,
+                                     vector_bool mask,
+                                     std::integral_constant<asc_cast_round_mode, <round_value>> round_mode,
+                                     std::integral_constant<<position_type>, <position_value>> position)
+
+// 指定舍入模式、饱和模式和源数据读取位置或目的数据写入位置。
+__simd_callee__ inline void asc_cast<merge_mode>(vector_<dst_type>& dst,
+                                     vector_<src_type> src,
+                                     vector_bool mask,
+                                     std::integral_constant<asc_cast_round_mode, <round_value>> round_mode,
+                                     std::integral_constant<asc_cast_saturation_mode, <saturation_value>> saturation_mode,
+                                     std::integral_constant<<position_type>, <position_value>> position)
+
+// 仅指定饱和模式和源数据读取位置或目的数据写入位置。
+__simd_callee__ inline void asc_cast<merge_mode>(vector_<dst_type>& dst,
+                                     vector_<src_type> src,
+                                     vector_bool mask,
+                                     std::integral_constant<asc_cast_saturation_mode, <saturation_value>> saturation_mode,
+                                     std::integral_constant<<position_type>, <position_value>> position)
+```
+
+<!-- end id10 -->
+
+<!-- npu="950" id11 -->
+**Ascend 950PR&950DT系列产品**
 
 ```c
 // 仅指定舍入模式。
@@ -2283,6 +2340,7 @@ __simd_callee__ inline void asc_cast(vector_<dst_type>& dst,
                                      std::integral_constant<asc_cast_saturation_mode, <saturation_value>> saturation_mode,
                                      std::integral_constant<<position_type>, <position_value>> position)
 ```
+<!-- end id11 -->
 
 **占位符说明如下：**
 
@@ -2294,7 +2352,11 @@ __simd_callee__ inline void asc_cast(vector_<dst_type>& dst,
     - 源位宽小于目的位宽：使用`src_pos`选择源数据读取位置，例如`half`转`float`（16位转32位）。
     - 源位宽大于目的位宽：使用`dst_pos`选择结果写入位置，例如`float`转`half`（32位转16位）。
     - 具体类型组合和位置类型参见[数据类型](#数据类型)。
+
 - 原型中的占位符表示一组重载。例如，将`<round_value>`替换为`asc_cast_round_mode::RN`后，该形参的类型为`std::integral_constant<asc_cast_round_mode, asc_cast_round_mode::RN>`，调用时传入对应标签常量`ASC_CAST_RN`：`asc_cast(dst, src, mask, ASC_CAST_RN)`。其他模式的标签常量参见[参数说明](#参数说明)。
+<!-- npu="960" id12 -->
+- `<merge_mode>`为空表示非合并模式，取值为`_merge`表示合并模式（MODE_MERGING）。
+<!-- end id12 -->
 
 ### 函数原型典型示例
 
@@ -2316,23 +2378,39 @@ __simd_callee__ inline void asc_cast(vector_half& dst,
 
 ## 参数说明
 
-**表1** 参数说明
+<!-- npu="960" id13 -->
+**表** 参数说明（Ascend 960DT系列产品）
+
+| 参数名 | 输入/输出 | 描述 |
+| --- | --- | --- |
+| dst | 输入/输出 | 目的操作数，矢量数据寄存器，用于保存转换结果。非合并模式下为输出；合并模式（MODE_MERGING）下为输入和输出，调用前须初始化。 |
+| src | 输入 | 源操作数，矢量数据寄存器。支持的类型组合参见[数据类型](#数据类型)。 |
+| mask | 输入 | 掩码寄存器，对应位为1时参与转换，为0时不参与转换。掩码应与所选转换的数据布局匹配。 |
+| round_mode | 输入 | 舍入模式编译期标签，可用常量见[舍入模式常量](#舍入模式)。仅在对应重载声明该参数时传入。 |
+| saturation_mode | 输入 | 饱和模式编译期标签，可用常量见[饱和模式常量](#饱和模式)。仅在对应重载声明该参数时传入。 |
+| src_pos | 输入 | 源数据读取位置编译期标签，位宽增大时选择读取的源元素位置，位置说明见[位置模式常量](#位置模式)。 |
+| dst_pos | 输入 | 结果写入位置编译期标签，选择转换结果在目的寄存器中的写入位置，位置说明见[位置模式常量](#位置模式)。 |
+<!-- end id13 -->
+
+<!-- npu="950" id14 -->
+**表** 参数说明（Ascend 950PR&950DT系列产品）
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
 | dst | 输出 | 目的操作数，矢量数据寄存器，用于保存转换结果。 |
 | src | 输入 | 源操作数，矢量数据寄存器。支持的类型组合参见[数据类型](#数据类型)。 |
 | mask | 输入 | 掩码寄存器，对应位为1时参与转换，为0时不参与转换，对应输出元素置0。掩码应与所选转换的数据布局匹配。 |
-| round_mode | 输入 | 舍入模式编译期标签，可用常量见表2。仅在对应重载声明该参数时传入。 |
-| saturation_mode | 输入 | 饱和模式编译期标签，可用常量见表3。仅在对应重载声明该参数时传入。 |
-| src_pos | 输入 | 源数据读取位置编译期标签，位宽增大时选择读取的源元素位置，位置说明见表4。 |
-| dst_pos | 输入 | 结果写入位置编译期标签，选择转换结果在目的寄存器中的写入位置，位置说明见表4。 |
+| round_mode | 输入 | 舍入模式编译期标签，可用常量见[舍入模式常量](#舍入模式)。仅在对应重载声明该参数时传入。 |
+| saturation_mode | 输入 | 饱和模式编译期标签，可用常量见[饱和模式常量](#饱和模式)。仅在对应重载声明该参数时传入。 |
+| src_pos | 输入 | 源数据读取位置编译期标签，位宽增大时选择读取的源元素位置，位置说明见[位置模式常量](#位置模式)。 |
+| dst_pos | 输入 | 结果写入位置编译期标签，选择转换结果在目的寄存器中的写入位置，位置说明见[位置模式常量](#位置模式)。 |
+<!-- end id14 -->
 
 ### 舍入模式
 
 舍入模式由`asc_cast_round_mode`定义，调用时传入对应的`ASC_CAST_`常量。常量是`std::integral_constant`类型的编译期标签，不能直接使用枚举值或运行时变量替代。类型定义位于`"c_api/defs/enum.h"`。
 
-**表2** 舍入模式常量
+**表** 舍入模式常量
 
 | 编译期常量 | 枚举值 | 说明 |
 | --- | --- | --- |
@@ -2346,7 +2424,7 @@ __simd_callee__ inline void asc_cast(vector_half& dst,
 
 ### 饱和模式
 
-**表3** 饱和模式常量
+**表** 饱和模式常量
 
 | 编译期常量 | 枚举值 | 说明 |
 | --- | --- | --- |
@@ -2357,22 +2435,100 @@ __simd_callee__ inline void asc_cast(vector_half& dst,
 
 ### 位置模式
 
-**表4** 位置模式常量
+**表** 位置模式常量
 
 | 位置类型 | 编译期常量 | 说明 |
 | --- | --- | --- |
 | `asc_position_mode` | `ASC_POSITION_EVEN`、`ASC_POSITION_ODD` | 二选一，分别选择偶数索引或奇数索引位置。 |
 | `asc_position_quarter_mode` | `ASC_DISPERSE_FIRST_QUARTER`、`ASC_DISPERSE_SECOND_QUARTER`、`ASC_DISPERSE_THIRD_QUARTER`、`ASC_DISPERSE_FOURTH_QUARTER` | 四选一，分别选择索引模4余0、1、2、3的位置。 |
 
-对`src_pos`，从指定位置读取元素并转换；对`dst_pos`，将结果写入指定位置，其余位置清零。对于打包类型，位置模式按打包存储单元的索引选择位置。`int4x2_t`源数据中同一存储单元内的两个4位整数共同对应一个掩码位；转换为`int4x2_t`时，每个源元素对应一个掩码位，相邻的两个转换结果打包到同一存储单元。具体布局参见[asc_int4x22half](asc_int4x22half.md)、[asc_half2int4x2](asc_half2int4x2.md)、[asc_bfloat162e2m1x2](asc_bfloat162e2m1x2.md)和[asc_e2m1x22bfloat16](asc_e2m1x22bfloat16.md)。
+对`src_pos`，从指定位置读取元素并转换；对`dst_pos`，将结果写入指定位置。
+<!-- npu="960" id15 -->
+针对Ascend 960DT系列产品，合并模式下其余位置保留原值，非合并模式下其余位置清零。
+<!-- end id15 -->
+
+<!-- npu="950" id16 -->
+针对Ascend 950PR&950DT系列产品，其余位置清零。
+<!-- end id16 -->
+对于打包类型，位置模式按打包存储单元的索引选择位置。`int4x2_t`源数据中同一存储单元内的两个4位整数共同对应一个掩码位；转换为`int4x2_t`时，每个源元素对应一个掩码位，相邻的两个转换结果打包到同一存储单元。具体布局参见[asc_int4x22half](asc_int4x22half.md)、[asc_half2int4x2](asc_half2int4x2.md)、[asc_bfloat162e2m1x2](asc_bfloat162e2m1x2.md)和[asc_e2m1x22bfloat16](asc_e2m1x22bfloat16.md)。
 
 ## 数据类型
 
-以下列出本接口支持的类型组合及控制参数。源、目的类型均为矢量寄存器类型。表中舍入模式和饱和模式列使用枚举成员简称，调用时须使用表2、表3中对应的编译期常量。
+以下列出本接口支持的类型组合及控制参数。源、目的类型均为矢量数据寄存器类型。表中舍入模式和饱和模式列使用枚举成员简称，调用时须使用上表中对应的编译期常量。
 
 每行按`dst`、`src`、`mask`、`round_mode`、`saturation_mode`、位置标签的顺序传入参数；标为“不传入”的参数必须省略。每行内列出的标签取值可以组合，不支持跨行组合。未提供舍入或饱和标签的转换使用对应指令的固定行为。
 
-**表5** 类型与标签组合
+<!-- npu="960" id17 -->
+**表** 类型与标签组合（Ascend 960DT系列产品）
+
+| src类型 | dst类型 | round_mode | saturation_mode | 位置标签 | merge_mode |
+| --- | --- | --- | --- | --- | --- |
+| `vector_int4x2_t` | `vector_int16_t` | 不传入 | 不传入 | `src_pos`：四选一 | 不支持 |
+| `vector_int4x2_t` | `vector_half` | 不传入 | 不传入 | `src_pos`：四选一 | 不支持 |
+| `vector_int4x2_t` | `vector_bfloat16_t` | 不传入 | 不传入 | `src_pos`：四选一 | 不支持 |
+| `vector_int8_t` | `vector_int16_t` | 不传入 | 不传入 | `src_pos`：二选一 | 不支持 |
+| `vector_int8_t` | `vector_half` | 不传入 | 不传入 | `src_pos`：二选一 | 不支持 |
+| `vector_int8_t` | `vector_int32_t` | 不传入 | 不传入 | `src_pos`：四选一 | 不支持 |
+| `vector_uint8_t` | `vector_uint16_t` | 不传入 | 不传入 | `src_pos`：二选一 | 不支持 |
+| `vector_uint8_t` | `vector_half` | 不传入 | 不传入 | `src_pos`：二选一 | 不支持 |
+| `vector_uint8_t` | `vector_uint32_t` | 不传入 | 不传入 | `src_pos`：四选一 | 不支持 |
+| `vector_fp4x2_e2m1_t` | `vector_bfloat16_t` | 不传入 | 不传入 | `src_pos`：四选一 | 不支持 |
+| `vector_fp4x2_e1m2_t` | `vector_bfloat16_t` | 不传入 | 不传入 | `src_pos`：四选一 | 不支持 |
+| `vector_hifloat8_t` | `vector_half` | 不传入 | 不传入 | `src_pos`：二选一 | 不支持 |
+| `vector_hifloat8_t` | `vector_float` | 不传入 | 不传入 | `src_pos`：四选一 | 不支持 |
+| `vector_fp8_e5m2_t` | `vector_float` | 不传入 | 不传入 | `src_pos`：四选一 | 不支持 |
+| `vector_fp8_e4m3fn_t` | `vector_float` | 不传入 | 不传入 | `src_pos`：四选一 | 不支持 |
+| `vector_fp8_e6m2_t` | `vector_bfloat16_t` | 不传入 | 不传入 | `src_pos`：二选一 | 不支持 |
+| `vector_fp8_e8m0_t` | `vector_bfloat16_t` | 不传入 | 不传入 | `src_pos`：二选一 | 不支持 |
+| `vector_int16_t` | `vector_int4x2_t` | 不传入 | `NO_SAT`、`SAT` | `dst_pos`：四选一 | 支持 |
+| `vector_int16_t` | `vector_uint8_t` | 不传入 | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 不支持 |
+| `vector_int16_t` | `vector_half` | `RN`、`RNA`、`RD`、`RU`、`RZ` | 不传入 | 不传入 | 不支持 |
+| `vector_int16_t` | `vector_int32_t` | 不传入 | 不传入 | `src_pos`：二选一 | 不支持 |
+| `vector_int16_t` | `vector_uint32_t` | 不传入 | 不传入 | `src_pos`：二选一 | 不支持 |
+| `vector_int16_t` | `vector_float` | 不传入 | 不传入 | `src_pos`：二选一 | 不支持 |
+| `vector_uint16_t` | `vector_uint8_t` | 不传入 | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 不支持 |
+| `vector_uint16_t` | `vector_uint32_t` | 不传入 | 不传入 | `src_pos`：二选一 | 不支持 |
+| `vector_half` | `vector_int4x2_t` | `RN`、`RNA`、`RD`、`RU`、`RZ` | `NO_SAT`、`SAT` | `dst_pos`：四选一 | 支持 |
+| `vector_half` | `vector_int8_t` | `RN`、`RNA`、`RD`、`RU`、`RZ` | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 支持 |
+| `vector_half` | `vector_uint8_t` | `RN`、`RNA`、`RD`、`RU`、`RZ` | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 不支持 |
+| `vector_half` | `vector_hifloat8_t` | `RNA`、`RH` | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 不支持 |
+| `vector_half` | `vector_fp8_e5m2_t` | `RN` | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 支持 |
+| `vector_half` | `vector_fp8_e4m3fn_t` | `RN` | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 支持 |
+| `vector_half` | `vector_int16_t` | `RN`、`RNA`、`RD`、`RU`、`RZ` | `NO_SAT`、`SAT` | 不传入 | 不支持 |
+| `vector_half` | `vector_bfloat16_t` | `RN`、`RNA`、`RD`、`RU`、`RZ` | 不传入 | 不传入 | 不支持 |
+| `vector_half` | `vector_int32_t` | `RN`、`RNA`、`RD`、`RU`、`RZ` | 不传入 | `src_pos`：二选一 | 不支持 |
+| `vector_half` | `vector_float` | 不传入 | 不传入 | `src_pos`：二选一 | 不支持 |
+| `vector_bfloat16_t` | `vector_fp4x2_e2m1_t` | `RN`、`RNA`、`RD`、`RU`、`RZ` | 不传入 | `dst_pos`：四选一 | 支持 |
+| `vector_bfloat16_t` | `vector_fp4x2_e1m2_t` | `RN`、`RNA`、`RD`、`RU`、`RZ` | 不传入 | `dst_pos`：四选一 | 支持 |
+| `vector_bfloat16_t` | `vector_fp8_e5m2_t` | `RN` | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 支持 |
+| `vector_bfloat16_t` | `vector_fp8_e4m3fn_t` | `RN` | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 支持 |
+| `vector_bfloat16_t` | `vector_fp8_e6m2_t` | `RN` | 不传入 | `dst_pos`：二选一 | 不支持 |
+| `vector_bfloat16_t` | `vector_fp8_e8m0_t` | `RU`、`RZ` | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 不支持 |
+| `vector_bfloat16_t` | `vector_half` | `RN`、`RNA`、`RD`、`RU`、`RZ` | `NO_SAT`、`SAT` | 不传入 | 不支持 |
+| `vector_bfloat16_t` | `vector_int32_t` | `RN`、`RNA`、`RD`、`RU`、`RZ` | `NO_SAT`、`SAT` | `src_pos`：二选一 | 不支持 |
+| `vector_bfloat16_t` | `vector_float` | 不传入 | 不传入 | `src_pos`：二选一 | 不支持 |
+| `vector_int32_t` | `vector_uint8_t` | 不传入 | `NO_SAT`、`SAT` | `dst_pos`：四选一 | 不支持 |
+| `vector_int32_t` | `vector_int16_t` | 不传入 | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 不支持 |
+| `vector_int32_t` | `vector_uint16_t` | 不传入 | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 不支持 |
+| `vector_int32_t` | `vector_float` | `RN`、`RNA`、`RD`、`RU`、`RZ` | 不传入 | 不传入 | 不支持 |
+| `vector_int32_t` | `vector_int64_t` | 不传入 | 不传入 | `src_pos`：二选一 | 不支持 |
+| `vector_uint32_t` | `vector_uint8_t` | 不传入 | `NO_SAT`、`SAT` | `dst_pos`：四选一 | 不支持 |
+| `vector_uint32_t` | `vector_int16_t` | 不传入 | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 不支持 |
+| `vector_uint32_t` | `vector_uint16_t` | 不传入 | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 不支持 |
+| `vector_float` | `vector_hifloat8_t` | `RNA`、`RH` | `NO_SAT`、`SAT` | `dst_pos`：四选一 | 支持 |
+| `vector_float` | `vector_fp8_e5m2_t` | 不传入 | `NO_SAT`、`SAT` | `dst_pos`：四选一 | 支持 |
+| `vector_float` | `vector_fp8_e4m3fn_t` | 不传入 | `NO_SAT`、`SAT` | `dst_pos`：四选一 | 支持 |
+| `vector_float` | `vector_int16_t` | `RN`、`RNA`、`RD`、`RU`、`RZ` | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 不支持 |
+| `vector_float` | `vector_half` | `RN`、`RNA`、`RD`、`RU`、`RZ`、`RO` | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 支持 |
+| `vector_float` | `vector_bfloat16_t` | `RN`、`RNA`、`RD`、`RU`、`RZ` | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 支持 |
+| `vector_float` | `vector_int32_t` | `RN`、`RNA`、`RD`、`RU`、`RZ` | `NO_SAT`、`SAT` | 不传入 | 不支持 |
+| `vector_float` | `vector_int64_t` | `RN`、`RNA`、`RD`、`RU`、`RZ` | `NO_SAT`、`SAT` | `src_pos`：二选一 | 不支持 |
+| `vector_int64_t` | `vector_int32_t` | 不传入 | `NO_SAT`、`SAT` | `dst_pos`：二选一 | 不支持 |
+| `vector_int64_t` | `vector_float` | `RN`、`RNA`、`RD`、`RU`、`RZ` | 不传入 | `dst_pos`：二选一 | 不支持 |
+<!-- end id17 -->
+
+<!-- npu="950" id18 -->
+**表** 类型与标签组合（Ascend 950PR&950DT系列产品）
 
 | src类型 | dst类型 | round_mode | saturation_mode | 位置标签 |
 | --- | --- | --- | --- | --- |
@@ -2430,6 +2586,7 @@ __simd_callee__ inline void asc_cast(vector_half& dst,
 | `vector_float` | `vector_int64_t` | `RN`、`RNA`、`RD`、`RU`、`RZ` | `NO_SAT`、`SAT` | `src_pos`：二选一 |
 | `vector_int64_t` | `vector_int32_t` | 不传入 | `NO_SAT`、`SAT` | `dst_pos`：二选一 |
 | `vector_int64_t` | `vector_float` | `RN`、`RNA`、`RD`、`RU`、`RZ` | 不传入 | `dst_pos`：二选一 |
+<!-- end id18 -->
 
 ## 返回值说明
 
@@ -2440,19 +2597,27 @@ __simd_callee__ inline void asc_cast(vector_half& dst,
 - Reg矢量计算C API通用约束参见[通用约束](../overview.md#通用约束)。
 - `src`与`dst`的数据类型、标签参数数量、参数顺序和取值必须与相应重载匹配，不提供默认标签参数。
 - `round_mode`、`saturation_mode`、`src_pos`和`dst_pos`均为编译期标签，不能使用运行时变量替代。
-- `mask`对应位为0时，转换对应的输出元素置0；选择目的写入位置时，未选中的位置也置0，不能用多次调用累加保留不同位置的结果。
+<!-- npu="960" id19 -->
+- 针对Ascend 960DT系列产品，`mask`对应位为0时，非合并模式下，转换对应的输出元素置0；合并模式（MODE_MERGING）下，转换对应的输出元素保留`dst`原值。
+- 针对Ascend 960DT系列产品，选择目的写入位置时，非合并模式下，未选中的位置置0；合并模式（MODE_MERGING）下，未选中位置保留`dst`原值。不能用多次调用累加保留不同位置的结果。
+- 针对Ascend 960DT系列产品，合并模式（MODE_MERGING）时，未写入的位置保留`dst`原值，调用前须初始化`dst`。
+<!-- end id19 -->
+
+<!-- npu="950" id20 -->
+- Ascend 950PR&950DT系列产品，`mask`对应位为0时，转换对应的输出元素置0；选择目的写入位置时，未选中的位置也置0，不能用多次调用累加保留不同位置的结果。
+<!-- end id20 -->
 
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id21 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id8 -->
+<!-- end id21 -->
 
 ```c
 #include <cstdint>

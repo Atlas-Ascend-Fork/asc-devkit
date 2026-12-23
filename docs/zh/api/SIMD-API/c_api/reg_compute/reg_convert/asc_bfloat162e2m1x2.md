@@ -32,34 +32,75 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/reg_compute/reg_convert/asc_bfloat162e2m1x2_res.md#id1 -->
 
 ## 功能说明
 
 头文件路径为：`"c_api/reg_compute/reg_convert.h"`。
 
-根据`mask`将`src`中参与计算的`bfloat16_t`类型元素转换为`fp4x2_e2m1_t`类型，结果写入`dst`。由于源操作数与目的操作数的类型位宽比为4:1，`dst`中的元素按索引分为四组，参数`dst_quarter_pos`从`dst`中离散选取每隔4个元素的索引位置写入转换结果，具体为索引0、4、8、…，索引1、5、9、…，索引2、6、10、…或索引3、7、11、…，其他位置置零。
+根据`mask`将`src`中参与计算的`bfloat16_t`类型元素转换为`fp4x2_e2m1_t`类型，结果写入`dst`或通过函数返回值返回。由于源操作数与目的操作数的类型位宽比为4:1，指令以每2个`bfloat16_t`元素为一对进行读写，两个连续的4bit转换结果按输入顺序打包到同一个`fp4x2_e2m1_t`存储单元（1Byte）中。`dst`以每4个存储单元（4Byte，即8个4bit元素）为一组，参数`dst_quarter_pos`在每组中选取1个存储单元的索引位置写入转换结果，具体为组内第0、第1、第2或第3个存储单元（对应存储单元索引0、4、8、…，索引1、5、9、…，索引2、6、10、…或索引3、7、11、…）。以清零模式为例，伪代码如下：
+
+```python
+# dst按4bit元素索引，src按bfloat16_t元素索引；VL表示矢量数据寄存器位宽，取值256字节。
+def asc_bfloat162e2m1x2_rn(dst, src, mask, dst_quarter_pos):
+    # ASC_DISPERSE_FIRST_QUARTER、ASC_DISPERSE_SECOND_QUARTER、ASC_DISPERSE_THIRD_QUARTER和
+    # ASC_DISPERSE_FOURTH_QUARTER分别对应offset取0、1、2、3
+    offset = {ASC_DISPERSE_FIRST_QUARTER: 0, ASC_DISPERSE_SECOND_QUARTER: 1,
+              ASC_DISPERSE_THIRD_QUARTER: 2, ASC_DISPERSE_FOURTH_QUARTER: 3}[dst_quarter_pos]
+    dst[:] = 0
+    for g in range(VL // 4):
+        # 每4个存储单元（8个4bit元素）为一组，每2个连续的源元素打包进同一个存储单元
+        for j in range(2):
+            idx = 2 * g + j
+            if mask[idx]:
+                dst[8 * g + 2 * offset + j] = fp4x2_e2m1(src[idx])  # bfloat16 -> fp4x2_e2m1_t，RINT舍入
+```
+
+<!-- npu="960" id9 -->
+Ascend 960DT系列产品支持合并转换模式，该模式下对于不写入的位置保留`dst`的原值。例如对`dst`存储单元序列`[1, -7, -7, -7, 1, -7, -7, -7]`在存储单元索引为0、4的位置进行类型转换，合并转换模式未启用时，得到的`dst`为`[1, 0, 0, 0, 1, 0, 0, 0]`，索引为非0、4位置的`-7`清零；合并模式启用时，得到的`dst`为`[1, -7, -7, -7, 1, -7, -7, -7]`，索引为非0、4位置的`-7`保留。以合并转换模式为例，伪代码如下：
+
+```python
+# dst按4bit元素索引，src按bfloat16_t元素索引；VL表示矢量数据寄存器位宽，取值256字节。
+def asc_bfloat162e2m1x2_rn_merge(dst, src, mask, dst_quarter_pos):
+    # ASC_DISPERSE_FIRST_QUARTER、ASC_DISPERSE_SECOND_QUARTER、ASC_DISPERSE_THIRD_QUARTER和
+    # ASC_DISPERSE_FOURTH_QUARTER分别对应offset取0、1、2、3
+    offset = {ASC_DISPERSE_FIRST_QUARTER: 0, ASC_DISPERSE_SECOND_QUARTER: 1,
+              ASC_DISPERSE_THIRD_QUARTER: 2, ASC_DISPERSE_FOURTH_QUARTER: 3}[dst_quarter_pos]
+    for g in range(VL // 4):
+        # 每4个存储单元（8个4bit元素）为一组，每2个连续的源元素打包进同一个存储单元
+        for j in range(2):
+            idx = 2 * g + j
+            if mask[idx]:
+                # 合并模式不写入的位置保留dst原值，因此无需清零
+                dst[8 * g + 2 * offset + j] = fp4x2_e2m1(src[idx])
+```
+<!-- end id9 -->
+
+`src`中的每两个`bfloat16_t`元素为一对进行读写，`mask`有效位以偶数位为准（b16掩码中每个元素对应2bit，仅最低位有效）。两个连续的`bfloat16_t`类型元素转换为两个连续的4bit浮点值，转换结果按输入顺序打包到同一个`fp4x2_e2m1_t`存储单元中，共占用1Byte。`mask`中某个元素对应的掩码位为0时，清零模式下该元素的4bit转换结果清零，合并模式下保留`dst`中的原值。
 
 关于舍入模式和饱和/非饱和模式的详细说明，请参见[舍入模式与饱和模式](rounding_mode.md)。
 
@@ -69,31 +110,28 @@ version_changes:
 
 ```c
 // 通过引用参数输出结果（占位符形式）
-__simd_callee__ inline void asc_bfloat162e2m1x2_<round_mode>(vector_fp4x2_e2m1_t& dst,
-                                                             vector_bfloat16_t src,
-                                                             vector_bool mask,
-                                                             std::integral_constant<asc_position_quarter_mode, <quarter_pos>> dst_quarter_pos)
+__simd_callee__ inline void asc_bfloat162e2m1x2_<round_mode><merge_mode>(vector_fp4x2_e2m1_t& dst,
+                                     vector_bfloat16_t src,
+                                     vector_bool mask,
+                                     std::integral_constant<asc_position_quarter_mode, <quarter_pos>> dst_quarter_pos)
 
-// 通过函数返回值返回结果（占位符形式）
+// 通过函数返回值返回结果
 __simd_callee__ inline vector_fp4x2_e2m1_t asc_bfloat162e2m1x2_<round_mode>(vector_bfloat16_t src,
-                                                                            vector_bool mask,
-                                                                            std::integral_constant<asc_position_quarter_mode, <quarter_pos>> dst_quarter_pos)
+                                     vector_bool mask,
+                                     std::integral_constant<asc_position_quarter_mode, <quarter_pos>> dst_quarter_pos)
 ```
 
 **占位符说明如下：**
 
-- `<round_mode>`支持`rd`（FLOOR）、`rn`（RINT）、`rna`（ROUND）、`ru`（CEIL）和`rz`（TRUNC）。
-
-`<quarter_pos>`支持`asc_position_quarter_mode`枚举类的四个取值：
-
-```c
-enum class asc_position_quarter_mode {
-    DISPERSE_FIRST_QUARTER = 0,
-    DISPERSE_SECOND_QUARTER,
-    DISPERSE_THIRD_QUARTER,
-    DISPERSE_FOURTH_QUARTER
-};
-```
+- `<round_mode>`表示支持的舍入模式，支持`rd`（FLOOR）、`rn`（RINT）、`rna`（ROUND）、`ru`（CEIL）和`rz`（TRUNC）。
+- `<merge_mode>`表示掩码未选中元素的处理模式：为空时表示清零模式，`mask`未选中的元素和组内未写入结果的位置置0；取值为`_merge`时表示合并模式，`mask`未选中的元素和组内未写入结果的位置保留`dst`中原值。
+  <!-- npu="960" id10 -->
+  - Ascend 960DT系列产品支持合并模式。
+  <!-- end id10 -->
+  <!-- npu="950" id11 -->
+  - Ascend 950PR&950DT系列产品不支持合并模式。
+  <!-- end id11 -->
+- `<quarter_pos>`支持`ASC_DISPERSE_FIRST_QUARTER`、`ASC_DISPERSE_SECOND_QUARTER`、`ASC_DISPERSE_THIRD_QUARTER`和`ASC_DISPERSE_FOURTH_QUARTER`。
 
 ### 函数原型典型示例
 
@@ -110,6 +148,19 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_bfloat162e2m1x2_rn(vector_bfloat1
                                                                   std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FIRST_QUARTER> dst_quarter_pos)
 ```
 
+<!-- npu="960" id12 -->
+
+```c
+// RINT舍入模式，合并模式，数据写入每4个存储单元中索引为3（第4个）的位置
+__simd_callee__ inline void asc_bfloat162e2m1x2_rn_merge(vector_fp4x2_e2m1_t& dst,
+                                                         vector_bfloat16_t src,
+                                                         vector_bool mask,
+                                                         std::integral_constant<asc_position_quarter_mode, asc_position_quarter_mode::DISPERSE_FOURTH_QUARTER>
+                                                             dst_quarter_pos)
+```
+
+<!-- end id12 -->
+
 ## 参数说明
 
 **表1** 参数说明
@@ -119,7 +170,18 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_bfloat162e2m1x2_rn(vector_bfloat1
 | dst | 输出 | 目的操作数（矢量数据寄存器）。 |
 | src | 输入 | 源操作数（矢量数据寄存器）。 |
 | mask | 输入 | 掩码寄存器，用于控制各元素是否参与计算。`mask`中与元素对应的比特位为1时，该元素参与计算；为0时，该元素不参与计算。 |
-| dst_quarter_pos | 输入 | 四分之一位置选择标签（编译期标签分发，通过编译期重载选择对应实现），用于选择目的操作数的写入地址，其他位置清零。可传入对应的编译期标签：`ASC_DISPERSE_FIRST_QUARTER`、`ASC_DISPERSE_SECOND_QUARTER`、`ASC_DISPERSE_THIRD_QUARTER`和`ASC_DISPERSE_FOURTH_QUARTER`。 |
+| dst_quarter_pos | 输入 | 四分之一位置选择标签（编译期标签分发，通过编译期重载选择对应实现），用于选择目的操作数的写入地址，其他位置清零。 |
+
+<!-- npu="960" id13 -->
+**表2** 参数说明
+
+| 参数名 | 输入/输出 | 描述 |
+| ------ | --------- | ---- |
+| dst | 输入/输出 | 目的操作数（矢量数据寄存器）。 |
+| src | 输入 | 源操作数（矢量数据寄存器）。 |
+| mask | 输入 | 掩码寄存器，用于控制各元素是否参与计算。`mask`中与元素对应的比特位为1时，该元素参与计算；为0时，该元素不参与计算。 |
+| dst_quarter_pos | 输入 | 四分之一位置选择标签（编译期标签分发，通过编译期重载选择对应实现），用于指定转换结果在`dst`中的写入位置。`dst`中未选中的位置在清零模式下置为0，在合并模式下保留原值。 |
+<!-- end id13 -->
 
 矢量数据寄存器和掩码寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 
@@ -132,19 +194,34 @@ __simd_callee__ inline vector_fp4x2_e2m1_t asc_bfloat162e2m1x2_rn(vector_bfloat1
 
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
 - 位置选择标签参数仅能使用编译期常量，编译器据此在编译期分发至对应的重载。
-- 位置选择标签选择目的操作数的写入地址，其他位置清零。
-- `mask`掩码位为0时，`dst`对应元素置0。
+- 位置选择标签选择目的操作数的写入地址，其他位置视模式清零或保留原值。
+- 清零模式下，`mask`掩码位为0的元素和组内未写入结果的位置清零；合并模式下保留`dst`原值。
+- 合并模式调用接口前必须初始化`dst`，否则未被写入的元素值未定义。
+<!-- npu="960" id14 -->
+- 由于`bfloat16_t`与`fp4x2_e2m1_t`位宽不同，在转换时超过 ±6.0（含Inf和`bfloat16_t`最大有限值）一律钳到 ±6.0，NaN → +0且不保留符号。
+<!-- end id14 -->
 
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id15 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
+
+<!-- end id15 -->
+
+<!-- npu="960" id16 -->
+以Ascend 960DT系列产品（对应NPU架构为`dav-9201`）为例，编译运行命令如下：
+
+```bash
+bisheng example.asc -o main --npu-arch=dav-9201 && ./main
+```
+
+<!-- end id16 -->
 
 ```c
 #include <cstdint>
@@ -230,4 +307,3 @@ int main()
     return passed ? 0 : 1;
 }
 ```
-<!-- end id8 -->

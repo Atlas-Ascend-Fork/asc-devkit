@@ -22,37 +22,75 @@ version_changes: []
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 ## 功能说明
 
 头文件路径为：`"c_api/reg_compute/reg_convert.h"`。
 
 根据`mask`将`src`中参与计算的`int16_t`类型元素转换为`int4x2_t`类型，可通过引用参数或函数返回值输出结果。
 
-`src`中的每个`int16_t`类型元素分别对应`mask`中的一个掩码位。两个连续的`int16_t`类型元素转换为两个连续的4bit有符号整数，转换结果按输入顺序打包到同一个`int4x2_t`存储单元中，共占用1Byte。`mask`中的掩码位为0时，对应的4bit转换结果置0。
+<!-- npu="960" id9 -->
+Ascend 960DT系列产品支持合并模式（MODE_MERGING），该模式下对于不写入的位置保留`dst`的原值。以`dst_quarter_pos`取`DISPERSE_FIRST_QUARTER`为例，设`src`中的4个`int16_t`元素为`[1, 1, 1, 1]`，初始`dst`中的`int4x2_t`存储单元均为`(-7, -7)`，且`mask`选中两个输入数据对。两个输入数据对分别写入`dst`索引0和4的存储单元：未启用合并模式时，输出存储单元序列为`[(1, 1), (0, 0), (0, 0), (0, 0), (1, 1), (0, 0), (0, 0), (0, 0)]`，未写入存储单元清零；启用合并模式时，输出存储单元序列为`[(1, 1), (-7, -7), (-7, -7), (-7, -7), (1, 1), (-7, -7), (-7, -7), (-7, -7)]`，未写入存储单元保留初始`dst`中的`(-7, -7)`。这里的每个二元组表示一个`int4x2_t`存储单元，两个数分别是打包后的两个4bit有符号整数。
 
-由于源操作数与目的操作数的类型位宽比为4:1，`dst`中的`int4x2_t`存储单元按索引分为四组，参数`dst_quarter_pos`从`dst`中离散选取每隔4个存储单元的索引位置写入转换结果，具体为索引0、4、8、…，索引1、5、9、…，索引2、6、10、…或索引3、7、11、…，其他位置置零。
+```python
+# 以下仅用于说明语义，实际接口形式以函数原型为准。
+# mode、mask_for_pair、convert_to_int4、pack_int4x2 和 result 是伪代码中的辅助概念。
+# mask_for_pair 仅表示输入数据对是否参与计算，不展开 vector_bool 的物理位映射。
+# return result 仅用于展示输出，实际合并模式接口通过引用参数 dst 输出结果。
+def asc_int162int4x2(dst, src, mask, dst_quarter_pos, mode):
+    # 位置参数仅用于说明接口语义，实际为编译期常量。
+    quarter_offset = {
+        ASC_DISPERSE_FIRST_QUARTER: 0,
+        ASC_DISPERSE_SECOND_QUARTER: 1,
+        ASC_DISPERSE_THIRD_QUARTER: 2,
+        ASC_DISPERSE_FOURTH_QUARTER: 3,
+    }[dst_quarter_pos]
+    result = list(dst) if mode == MODE_MERGING else [0] * len(dst)
+    for i in range(len(src) // 2):
+        dst_index = 4 * i + quarter_offset
+        # mask_for_pair 表示第 i 对 int16_t 对应的有效掩码位。
+        if mask_for_pair(mask, i):
+            low = convert_to_int4(src[2 * i])
+            high = convert_to_int4(src[2 * i + 1])
+            result[dst_index] = pack_int4x2(low, high)
+    return result
+```
+
+`src`中的每两个`int16_t`元素为一对进行读写，`mask`中每4bit最低位作为有效位。两个连续的`int16_t`类型元素转换为两个连续的4bit有符号整数，转换结果按输入顺序打包到同一个`int4x2_t`存储单元中，共占用1Byte。`mask`中的掩码位为0时，非合并模式下对应的4bit转换结果清零，合并模式（MODE_MERGING）则保留原值。
+
+由于源操作数与目的操作数的类型位宽比为4:1，`dst`中的`int4x2_t`存储单元按索引分为四组，参数`dst_quarter_pos`从`dst`中离散选取每隔4个存储单元的索引位置写入转换结果，具体为索引0、4、8、…，索引1、5、9、…，索引2、6、10、…或索引3、7、11、…，非合并模式下其他位置清零，合并模式（MODE_MERGING）时保留原值。
+
+使用合并模式（MODE_MERGING）调用前须初始化`dst`。
+<!-- end id9 -->
+
+<!-- npu="950" id10 -->
+对于Ascend 950PR&950DT系列产品，`src`中的每个`int16_t`类型元素分别对应`mask`中的一个掩码位。两个连续的`int16_t`类型元素转换为两个连续的4bit有符号整数，转换结果按输入顺序打包到同一个`int4x2_t`存储单元中，共占用1Byte。`mask`中的掩码位为0时，对应的4bit转换结果清零。
+
+由于源操作数与目的操作数的类型位宽比为4:1，`dst`中的`int4x2_t`存储单元按索引分为四组，参数`dst_quarter_pos`从`dst`中离散选取每隔4个存储单元的索引位置写入转换结果，具体为索引0、4、8、…，索引1、5、9、…，索引2、6、10、…或索引3、7、11、…，其他位置清零。
+<!-- end id10 -->
 
 本接口支持饱和/非饱和模式，不涉及舍入。使用API饱和策略时，非饱和模式保留每个源元素的低4bit，饱和模式将转换结果限制在[-8, 7]范围内。关于饱和/非饱和模式的详细说明，请参见[舍入模式与饱和模式](rounding_mode.md)。
 
@@ -62,7 +100,7 @@ version_changes: []
 
 ```cpp
 // 通过引用参数输出结果（占位符形式）
-__simd_callee__ inline void asc_int162int4x2<sat_mode>(vector_int4x2_t& dst,
+__simd_callee__ inline void asc_int162int4x2<sat_mode><merge_mode>(vector_int4x2_t& dst,
                                                        vector_int16_t src,
                                                        vector_bool mask,
                                                        std::integral_constant<asc_position_quarter_mode, <quarter_pos>> dst_quarter_pos)
@@ -76,7 +114,13 @@ __simd_callee__ inline vector_int4x2_t asc_int162int4x2<sat_mode>(vector_int16_t
 **占位符说明如下：**
 
 - `<sat_mode>`表示饱和/非饱和模式，为空时表示非饱和模式，取值为`_sat`时表示饱和模式。
+<!-- npu="960" id11 -->
+- `<merge_mode>`为空表示非合并模式，取值为`_merge`表示合并模式（MODE_MERGING），Ascend 960DT系列产品支持合并模式。
+<!-- end id11 -->
 
+<!-- npu="950" id12 -->
+- `<merge_mode>`为空表示非合并模式，取值为`_merge`表示合并模式（MODE_MERGING），Ascend 950PR&950DT系列产品不支持合并模式。
+<!-- end id12 -->
 `<quarter_pos>`支持`asc_position_quarter_mode`枚举类的四个取值：
 
 ```cpp
@@ -105,7 +149,19 @@ __simd_callee__ inline vector_int4x2_t asc_int162int4x2(vector_int16_t src,
 
 ## 参数说明
 
-**表1** 参数说明
+<!-- npu="960" id13 -->
+**表** 参数说明（Ascend 960DT系列产品）
+
+| 参数名 | 输入/输出 | 描述 |
+| ------ | --------- | ---- |
+| dst | 输入/输出 | 目的操作数（矢量数据寄存器）。非合并模式下为输出；合并模式（MODE_MERGING）时为输入和输出，须在调用前初始化。 |
+| src | 输入 | 源操作数（矢量数据寄存器）。 |
+| mask | 输入 | 掩码寄存器，用于控制各元素是否参与计算。`mask`中与元素对应的比特位为1时，该元素参与计算；为0时，该元素不参与计算。 |
+| dst_quarter_pos | 输入 | 四分之一位置选择标签（编译期标签分发，通过编译期重载选择对应实现），用于选择目的操作数的写入位置。非合并模式下其他位置清零，合并模式（MODE_MERGING）时保留原值。可传入对应的编译期标签：`ASC_DISPERSE_FIRST_QUARTER`、`ASC_DISPERSE_SECOND_QUARTER`、`ASC_DISPERSE_THIRD_QUARTER`和`ASC_DISPERSE_FOURTH_QUARTER`。 |
+<!-- end id13 -->
+
+<!-- npu="950" id14 -->
+**表** 参数说明（Ascend 950PR&950DT系列产品）
 
 | 参数名 | 输入/输出 | 描述 |
 | ------ | --------- | ---- |
@@ -113,6 +169,7 @@ __simd_callee__ inline vector_int4x2_t asc_int162int4x2(vector_int16_t src,
 | src | 输入 | 源操作数（矢量数据寄存器）。 |
 | mask | 输入 | 掩码寄存器，用于控制各元素是否参与计算。`mask`中与元素对应的比特位为1时，该元素参与计算；为0时，该元素不参与计算。 |
 | dst_quarter_pos | 输入 | 四分之一位置选择标签（编译期标签分发，通过编译期重载选择对应实现），用于选择目的操作数的写入位置，其他位置清零。可传入对应的编译期标签：`ASC_DISPERSE_FIRST_QUARTER`、`ASC_DISPERSE_SECOND_QUARTER`、`ASC_DISPERSE_THIRD_QUARTER`和`ASC_DISPERSE_FOURTH_QUARTER`。 |
+<!-- end id14 -->
 
 矢量数据寄存器和掩码寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 
@@ -126,18 +183,21 @@ __simd_callee__ inline vector_int4x2_t asc_int162int4x2(vector_int16_t src,
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
 - 位置选择标签参数仅能使用上述编译期常量。
 - 使用饱和或非饱和模式时，需要通过[asc_set_saturation_strategy](../../spr/asc_set_saturation_strategy.md)接口选择饱和策略。选择`asc_override_strategy::USE_API`时，饱和行为由接口名是否包含`_sat`决定；选择`asc_override_strategy::USE_GLOBAL`时，由[asc_set_saturation_flag](../../spr/asc_set_saturation_flag.md)接口配置的`asc_saturation_mode::CAST`全局开关控制。
+<!-- npu="960" id15 -->
+- 针对Ascend 960DT系列产品，合并模式（MODE_MERGING）时，未写入的位置保留`dst`原值，调用前须初始化`dst`。
+<!-- end id15 -->
 
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id16 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id8 -->
+<!-- end id16 -->
 
 ```cpp
 #include <cstdint>
