@@ -164,7 +164,7 @@ UB_ADDR[17:0] = {BANK_DEPTH[8:0], BANK[0], BG[2:0], BANK_WIDTH[4:0]}
     <p id="p299119242283"><a name="p299119242283"></a><a name="p299119242283"></a>bank_group_id0 == bank_group_id2</p>
     </td>
     <td class="cellrowborder" valign="top" width="33.46%" headers="mcps1.2.8.1.7 "><p id="p828065182410"><a name="p828065182410"></a><a name="p828065182410"></a>src0地址和src1地址属于同一bank group的不同bank，不产生读读冲突。</p>
-    <p id="p7843650172915"><a name="p7843650172915"></a><a name="p7843650172915"></a>src1地址和dst地址属于同一bank，无冲突。</p>
+    <p id="p7843650172915"><a name="p7843650172915"></a><a name="p7843650172915"></a>src1地址和dst地址属于同一bank，存在读写冲突。</p>
     </td>
     </tr>
     </tbody>

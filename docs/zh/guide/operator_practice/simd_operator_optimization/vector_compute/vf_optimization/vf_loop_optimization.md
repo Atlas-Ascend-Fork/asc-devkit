@@ -396,12 +396,13 @@ for (uint16_t i = 2; i < LoopBound * 3; i += 2) { // Software Loop，循环起�
 ```cpp
 // 【反例】直接读取结构体或类对象的成员变量
 __aicore__ inline void SoftMaxGenericNDImpVF(
-    __ubuf__ float* dstAddr, __ubuf__ float* sumAddr, __ubuf__ float* maxAddr, __ubuf__ float* srcAddr,
-    __ubuf__ float* workAddr, const LastAxisShapeND originalSrcShape, const SoftMaxTiling tiling)
+    const AscendC::LocalTensor<float>& dstTensor, const AscendC::LocalTensor<float>& sumTensor,
+    const AscendC::LocalTensor<float>& maxTensor, const AscendC::LocalTensor<float>& srcTensor,
+    const AscendC::LocalTensor<float>& workTensor, const LastAxisShapeND originalSrcShape, const SoftMaxTiling tiling)
 {
     for (uint16_t i = 0; i < (uint16_t)tiling.srcM; i++) {
         AscendC::ReduceMax(
-            maxAddr + i * FLOAT_NUM_PER_BLK, srcAddr + i * tiling.srcK, workAddr, (uint16_t)originalSrcShape.k);
+            maxTensor[i * FLOAT_NUM_PER_BLK], srcTensor[i * tiling.srcK], workTensor, (uint16_t)originalSrcShape.k);
     }
 }
 ```
@@ -409,15 +410,16 @@ __aicore__ inline void SoftMaxGenericNDImpVF(
 ```cpp
 // 【正例】通过局部变量传递VF内访问的结构体或类对象成员变量
 __aicore__ inline void SoftMaxGenericNDImpVF(
-    __ubuf__ float* dstAddr, __ubuf__ float* sumAddr, __ubuf__ float* maxAddr, __ubuf__ float* srcAddr,
-    __ubuf__ float* workAddr, const LastAxisShapeND originalSrcShape, const SoftMaxTiling tiling)
+    const AscendC::LocalTensor<float>& dstTensor, const AscendC::LocalTensor<float>& sumTensor,
+    const AscendC::LocalTensor<float>& maxTensor, const AscendC::LocalTensor<float>& srcTensor,
+    const AscendC::LocalTensor<float>& workTensor, const LastAxisShapeND originalSrcShape, const SoftMaxTiling tiling)
 {
     uint16_t srcK = tiling.srcK;
     uint16_t srcM = tiling.srcM;
     uint16_t reduceK = FLOAT_NUM_PER_BLK;
     uint16_t originK = (uint16_t)originalSrcShape.k;
     for (uint16_t i = 0; i < srcM; i++) {
-        AscendC::ReduceMax(maxAddr + i * reduceK, srcAddr + i * srcK, workAddr, originK);
+        AscendC::ReduceMax(maxTensor[i * reduceK], srcTensor[i * srcK], workTensor, originK);
     }
 }
 ```

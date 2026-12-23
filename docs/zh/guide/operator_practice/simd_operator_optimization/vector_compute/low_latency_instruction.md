@@ -227,19 +227,19 @@ __aicore__ inline void BinaryReduceSumImpl(
     for (uint32_t i = 0; i < bsLength; i++) {
         AscendC::LocalTensor<float> srcTmp = src[i * hLength];
         AscendC::LocalTensor<float> dstTmp = dst[i * hLength];
-        uint32_t totalNum = hLength / 16 * 16;
-        uint32_t remaining = hLength - totalNum;
-        AscendC::LocalTensor<float> remainingTensor = srcTmp[totalNum];
+        uint32_t totalNum = hLength;
         while (totalNum > ONE_REPEAT_FLOAT_SIZE) {
-            uint32_t halfNum = AscendC::DivCeil(totalNum, 16) * DEFAULT_REP_STRIDE;
-            AscendC::SetVectorMask<uint8_t, AscendC::MaskMode::COUNTER>(0, totalNum - halfNum);
+            uint32_t halfNum = (totalNum / 2) / 8 * 8;
+            uint32_t tailNum = totalNum - 2 * halfNum;
+            AscendC::SetVectorMask<uint8_t, AscendC::MaskMode::COUNTER>(0, halfNum);
             AscendC::Add<float, false>(dstTmp, srcTmp, srcTmp[halfNum], AscendC::MASK_PLACEHOLDER, 1, binaryParams);
+            if (tailNum != 0) {
+                AscendC::SetVectorMask<uint8_t, AscendC::MaskMode::COUNTER>(0, tailNum);
+                AscendC::Add<float, false>(dstTmp, dstTmp, srcTmp[2 * halfNum], AscendC::MASK_PLACEHOLDER, 1,
+                    binaryParams);
+            }
             totalNum = halfNum;
             srcTmp = dstTmp;
-        }
-        if (remaining != 0 && hLength > ONE_REPEAT_FLOAT_SIZE) {
-            AscendC::SetVectorMask<uint8_t, AscendC::MaskMode::COUNTER>(0, remaining);
-            AscendC::Add<float, false>(dstTmp, dstTmp, remainingTensor, AscendC::MASK_PLACEHOLDER, 1, binaryParams);
         }
         AscendC::SetVectorMask<uint8_t, AscendC::MaskMode::COUNTER>(0, totalNum);
         AscendC::ReduceRepeat<AscendC::ReduceType::SUM, float, float, false>(
