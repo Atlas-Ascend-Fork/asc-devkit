@@ -509,14 +509,12 @@ __aicore__ inline void welfordFinalizeCommonCheck(
     });
     ASCENDC_ASSERT((outputMean.GetSize() >= OUTPUT_SIZE), {
         KERNEL_LOG(
-            KERNEL_ERROR, "Failed to check the size of outputMean, outputMean is %u, which should be larger than 8!",
-            outputMean.GetSize());
+            KERNEL_ERROR, "outputMean size is %u, which must be no less than %u.", outputMean.GetSize(), OUTPUT_SIZE);
     });
     ASCENDC_ASSERT((outputVariance.GetSize() >= OUTPUT_SIZE), {
         KERNEL_LOG(
-            KERNEL_ERROR,
-            "Failed to check the size of outputVariance, outputVariance is %u, which should be larger than 8!",
-            outputVariance.GetSize());
+            KERNEL_ERROR, "outputVariance size is %u, which must be no less than %u.", outputVariance.GetSize(),
+            OUTPUT_SIZE);
     });
     ASCENDC_ASSERT((para.abLength > 0 && para.abLength % (ONE_BLK_SIZE / sizeof(float)) == 0), {
         KERNEL_LOG(

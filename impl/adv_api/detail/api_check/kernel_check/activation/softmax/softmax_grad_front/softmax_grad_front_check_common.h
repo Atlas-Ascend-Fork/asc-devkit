@@ -71,7 +71,8 @@ private:
             });
         ASCENDC_ASSERT(((srcTensor.GetSize() == gradTensor.GetSize()) || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[SoftmaxGradFront] The srcTensor size %u, gradTensor size is %u, they should be equal.",
+                KERNEL_ERROR,
+                "[SoftmaxGradFront] The srcTensor size is %u, gradTensor size is %u, they should be equal.",
                 srcTensor.GetSize(), gradTensor.GetSize());
         });
     }

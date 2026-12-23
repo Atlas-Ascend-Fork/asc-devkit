@@ -810,7 +810,8 @@ __aicore__ inline void AntiQuantPerchannelImpl(
     } else { // src [k,n] offset [1,n]
         uint32_t n = (shapeInfo.offsetWidth == 0 ? offset.GetShapeInfo().shape[1] : shapeInfo.offsetWidth);
         if (n < 32) { // b8 input single line is not 32B aligned such as input n == 16
-            ASCENDC_ASSERT((k % 2 == 0), { KERNEL_LOG(KERNEL_ERROR, "input calculate size %u must be aligned!", k); });
+            ASCENDC_ASSERT(
+                (k % 2 == 0), { KERNEL_LOG(KERNEL_ERROR, "Input calculation size %u must be a multiple of 2.", k); });
             AntiQuantUnalignedProcess<SrcType, OutputDataType>(dst, src, offset, scale, k, n);
         } else {
             AntiQuantPerchannelNoTranspose<SrcType, OutputDataType>(dst, src, offset, scale, k, n);

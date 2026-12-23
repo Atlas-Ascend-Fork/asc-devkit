@@ -224,9 +224,7 @@ protected:
         outerKbIter_ = Ceil(static_cast<uint32_t>(singleShape), static_cast<uint32_t>(baseK * stepKb));
         ASCENDC_ASSERT((outerKaIter_ % outerKbIter_ == 0 || outerKbIter_ % outerKaIter_ == 0), {
             KERNEL_LOG(
-                KERNEL_ERROR,
-                "outerKaIter_ %d ,  outerKbIter_ is %d, "
-                "outerKaIter_ and outerKbIter_ should be in multiple relationship.",
+                KERNEL_ERROR, "outerKaIter_ (%d) and outerKbIter_ (%d) should be in a multiple relationship.",
                 outerKaIter_, outerKbIter_);
         });
         outIter_ = outerKaIter_ > outerKbIter_ ? outerKaIter_ : outerKbIter_;

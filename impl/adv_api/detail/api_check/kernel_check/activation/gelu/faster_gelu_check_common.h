@@ -49,7 +49,7 @@ private:
         const uint32_t dataSize)
     {
         if (std::is_same<T, float>::value) {
-            ASCENDC_ASSERT((highPrecision == false || HighLevelAPIParametersPrint), {
+            ASCENDC_LOG_IF_CHECK((highPrecision == false || HighLevelAPIParametersPrint), {
                 KERNEL_LOG(KERNEL_WARN, "[FasterGelu] The highPrecision is true, may not be effective.");
             });
         }

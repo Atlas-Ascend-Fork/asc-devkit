@@ -75,8 +75,8 @@ private:
             {
                 KERNEL_LOG(
                     KERNEL_ERROR,
-                    "[SoftmaxGrad] The dstTensor size is %u, srcTensor size %u, gradTensor size is %u, they should be "
-                    "equal.",
+                    "[SoftmaxGrad] The dstTensor size is %u, srcTensor size is %u, gradTensor size is %u, they should "
+                    "be equal.",
                     dstTensor.GetSize(), srcTensor.GetSize(), gradTensor.GetSize());
             });
     }

@@ -505,7 +505,7 @@ __aicore__ inline bool MatmulService<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, 
 
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     // quant mode is not supported for quantization parameters in Batch MM
-    ASSERT(body->setQuant != 1);
+    ASSERT(body->setQuant != 1 && "Setting quantization parameters (setQuant = 1) is not supported in Batch MM");
 #endif
 
     IterateSetMessage(msg, body);
@@ -553,7 +553,7 @@ __aicore__ inline bool MatmulService<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, 
     WaitAB(body);
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     // quant mode is not supported for quantization parameters in Batch MM
-    ASSERT(body.setQuant != 1);
+    ASSERT(body.setQuant != 1 && "Setting quantization parameters (setQuant = 1) is not supported in Batch MM");
 #endif
     uint32_t cntIterator = 0;
     StartIterateNBatch(&body, cntIterator);

@@ -806,7 +806,7 @@ __aicore__ inline void SortImpl(
     ASCENDC_ASSERT(
         (srcLocal.GetSize() * sizeof(T) % ONE_BLK_SIZE == 0 && dstLocal.GetSize() * sizeof(T) % ONE_BLK_SIZE == 0), {
             KERNEL_LOG(
-                KERNEL_ERROR, "srcTensor size %zu and dstTensor size %zu must be 32B aligned",
+                KERNEL_ERROR, "srcTensor size %zu bytes and dstTensor size %zu bytes must be 32B aligned",
                 srcLocal.GetSize() * sizeof(T), dstLocal.GetSize() * sizeof(T));
         });
     ASCENDC_ASSERT((count > 0 && count <= srcLocal.GetSize() && count <= dstLocal.GetSize()), {
@@ -972,7 +972,7 @@ __aicore__ inline void SortImpl(
     constexpr SortType sortType = config.type;
     constexpr bool isDescend = config.isDescend;
     ASCENDC_ASSERT((srcLocal.GetSize() * sizeof(T) % ONE_BLK_SIZE == 0), {
-        KERNEL_LOG(KERNEL_ERROR, "srcTensor size is %zu, must be 32B aligned", srcLocal.GetSize() * sizeof(T));
+        KERNEL_LOG(KERNEL_ERROR, "srcTensor size is %zu bytes, must be 32B aligned", srcLocal.GetSize() * sizeof(T));
     });
     ASCENDC_ASSERT(
         (dstIndexLocal.GetSize() * sizeof(uint32_t) % ONE_BLK_SIZE == 0 &&

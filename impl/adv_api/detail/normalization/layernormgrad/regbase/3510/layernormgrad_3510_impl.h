@@ -310,8 +310,11 @@ __aicore__ inline void LayerNormGradImpl(
             KERNEL_ERROR, "tmpBuffer size is %u, should be not less than tiling.stackBufferSize %u.",
             tmpBuffer.GetSize(), tiling.stackBufferSize);
     });
-    ASCENDC_ASSERT(
-        shapeInfo.dataFormat == DataFormat::ND, { KERNEL_LOG(KERNEL_ERROR, "Only support format ND now!"); });
+    ASCENDC_ASSERT(shapeInfo.dataFormat == DataFormat::ND, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "Only format ND is supported, but got dataFormat %d.",
+            static_cast<int32_t>(shapeInfo.dataFormat));
+    });
 
     LocalTensor<float> sharedTmpBuffer = tmpBuffer.ReinterpretCast<float>();
     LayerNormGradParams param(

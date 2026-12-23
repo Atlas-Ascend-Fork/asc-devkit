@@ -58,7 +58,11 @@ public:
     __aicore__ inline LocalTensor<TransT> AllocTensor(int32_t bufferPos = -1)
     {
         ASCENDC_ASSERT(bufferPos != -1, {
-            KERNEL_LOG(KERNEL_ERROR, "bufferPos in AllocTensor for global que version should not be -1.");
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "bufferPos in AllocTensor for global que version should not be -1, "
+                "current bufferPos is %d.",
+                bufferPos);
         });
         GlobalTensor<TransT> inputTensor;
         inputTensor.SetGlobalBuffer(inputAddr_);

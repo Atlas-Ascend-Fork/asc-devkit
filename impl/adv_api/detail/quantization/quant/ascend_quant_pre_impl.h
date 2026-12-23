@@ -65,12 +65,12 @@ __aicore__ inline void IsQuantConfigValid(
     });
     ASCENDC_ASSERT((config.scaleCount == 0 || config.calcCount % config.scaleCount == 0), {
         KERNEL_LOG(
-            KERNEL_ERROR, "config.calcCount is %u, which should be integral multiple of config.scaleCount %u.",
+            KERNEL_ERROR, "config.calcCount is %u, which should be an integral multiple of config.scaleCount %u.",
             config.calcCount, config.scaleCount);
     });
     ASCENDC_ASSERT((config.scaleCount % ONE_BLK_SIZE == 0), {
         KERNEL_LOG(
-            KERNEL_ERROR, "config.scaleCount is %u, which should be integral multiple of 32.", config.scaleCount);
+            KERNEL_ERROR, "config.scaleCount is %u, which should be an integral multiple of 32.", config.scaleCount);
     });
     ASCENDC_ASSERT((config.workLocalSize <= sharedTmpBuffer.GetSize()), {
         KERNEL_LOG(

@@ -52,12 +52,13 @@ private:
     {
         ASCENDC_ASSERT(((gamma.GetSize() * sizeof(T)) % ONE_BLK_SIZE == 0 || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[LayerNorm] The gamma length is %zu, should be 32B aligned.",
+                KERNEL_ERROR, "[LayerNorm] The gamma length is %zu bytes, should be 32B aligned.",
                 gamma.GetSize() * sizeof(T));
         });
         ASCENDC_ASSERT(((beta.GetSize() * sizeof(T)) % ONE_BLK_SIZE == 0 || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[LayerNorm] The beta length is %zu, should be 32B aligned.", beta.GetSize() * sizeof(T));
+                KERNEL_ERROR, "[LayerNorm] The beta length is %zu bytes, should be 32B aligned.",
+                beta.GetSize() * sizeof(T));
         });
     }
 };
@@ -143,8 +144,8 @@ private:
         });
         ASCENDC_ASSERT((para.rLengthWithPadding * sizeof(T) % ONE_BLK_SIZE == 0 || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[LayerNorm Rtsd] The para.rLengthWithPadding is %u, should be 32B aligned.",
-                para.rLengthWithPadding);
+                KERNEL_ERROR, "[LayerNorm Rtsd] The padded row length is %zu bytes, should be 32B aligned.",
+                para.rLengthWithPadding * sizeof(T));
         });
     }
 

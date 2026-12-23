@@ -638,7 +638,7 @@ __aicore__ inline void AscendAntiQuantImpl(
 {
     LocalTensor<uint8_t> sharedTmpBuffer;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(sharedTmpBuffer);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "AntiQuant PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for sharedTmpBuffer in LCM."); });
     AscendAntiQuantImpl<SrcType, DstType, isTranspose>(dst, src, offset, scale, sharedTmpBuffer, K, shapeInfo);
 }
 
@@ -661,7 +661,7 @@ __aicore__ inline void AscendAntiQuantImpl(
 {
     LocalTensor<uint8_t> sharedTmpBuffer;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(sharedTmpBuffer);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "AntiQuant PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for sharedTmpBuffer in LCM."); });
     AscendAntiQuantImpl<SrcType, DstType, isTranspose>(dst, src, offset, scale, sharedTmpBuffer, K, shapeInfo);
 }
 
@@ -674,7 +674,7 @@ __aicore__ inline void AscendAntiQuantImpl(
 {
     LocalTensor<uint8_t> sharedTmpBuffer;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(sharedTmpBuffer);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "AntiQuant PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for sharedTmpBuffer in LCM."); });
     AscendAntiQuantImpl<InputDataType, OutputDataType, isTranspose>(dst, src, scale, sharedTmpBuffer, K, shapeInfo);
 }
 template <
@@ -686,7 +686,7 @@ __aicore__ inline void AscendAntiQuantImpl(
 {
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for stackTensor in LCM."); });
     AscendAntiQuantImpl<dstT, srcT, scaleT, config, policy>(
         dstTensor, srcTensor, stackTensor, scaleTensor, offsetTensor, para);
 }
@@ -700,7 +700,7 @@ __aicore__ inline void AscendAntiQuantImpl(
 {
     LocalTensor<uint8_t> stackTensor;
     bool ans = PopStackBuffer<uint8_t, TPosition::LCM>(stackTensor);
-    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer Error!"); });
+    ASCENDC_ASSERT((ans), { KERNEL_LOG(KERNEL_ERROR, "PopStackBuffer returned false for stackTensor in LCM."); });
     AscendAntiQuantImpl<dstT, srcT, scaleT, config, policy>(dstTensor, srcTensor, stackTensor, scale, offset, para);
 }
 #endif

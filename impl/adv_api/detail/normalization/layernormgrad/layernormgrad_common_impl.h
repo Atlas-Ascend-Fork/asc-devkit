@@ -535,7 +535,11 @@ __aicore__ inline void LayerNormGradImpl(
             inputDy, inputX, inputVariance, inputMean, inputGamma, outputPdX, resForGamma, epsilon, param,
             isReuseSource);
     } else {
-        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "Only support format ND now!"); });
+        ASCENDC_ASSERT(false, {
+            KERNEL_LOG(
+                KERNEL_ERROR, "Unsupported data format %d, only format ND is supported.",
+                static_cast<int32_t>(shapeInfo.dataFormat));
+        });
     }
     TRACE_STOP(TraceId::LayerNormGrad);
 }

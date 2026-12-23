@@ -55,7 +55,7 @@ __aicore__ inline __inout_pipe__(V) void SelectWithBytesMaskImpl(
 
     uint32_t bufferSize = sharedTmpBuffer.GetSize();
     ASCENDC_ASSERT((bufferSize >= MIN_REQUIRED_BUFFER), {
-        KERNEL_LOG(KERNEL_ERROR, "sharedTmpBuffer size is %u, must be >= 1024B", bufferSize);
+        KERNEL_LOG(KERNEL_ERROR, "sharedTmpBuffer size is %u bytes, must be >= 1024 bytes", bufferSize);
     });
     LocalTensor<U> tmpMask = mask;
     LocalTensor<T> tmpTensor = sharedTmpBuffer.ReinterpretCast<T>();

@@ -243,8 +243,9 @@ __aicore__ inline bool MatmulService<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, 
     __gm__ auto* body = &(msg->body);
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     if (body->setQuant == 1) {
-        ASSERT(body->quantMode != 1); // scalar mode is not supported for quantization parameters in
-        // Batch MM
+        ASSERT(
+            body->quantMode != 1 &&
+            "Scalar mode (quantMode = 1) is not supported for quantization parameters in Batch MM");
     }
 #endif
     IterateSetMessage(msg, body);
@@ -354,8 +355,9 @@ __aicore__ inline bool MatmulService<A_TYPE, B_TYPE, C_TYPE, BIAS_TYPE, MM_CFG, 
     __gm__ auto* body = &(msg->body);
 #if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
     if (msg->body.setQuant == 1) {
-        ASSERT(msg->body.quantMode != 1); // scalar mode is not supported for quantization parameters in
-        // Batch MM
+        ASSERT(
+            msg->body.quantMode != 1 &&
+            "Scalar mode (quantMode = 1) is not supported for quantization parameters in Batch MM");
     }
 #endif
     uint32_t cntIterator = 0;

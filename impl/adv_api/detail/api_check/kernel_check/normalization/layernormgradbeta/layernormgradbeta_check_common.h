@@ -50,12 +50,12 @@ private:
     {
         ASCENDC_ASSERT(((outputPdGamma.GetSize() * sizeof(T)) % ONE_BLK_SIZE == 0 || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[LayerNormGradBeta] The outputPdGamma length is %lu, should be 32B aligned.",
+                KERNEL_ERROR, "[LayerNormGradBeta] The outputPdGamma length is %lu bytes, should be 32B aligned.",
                 outputPdGamma.GetSize() * sizeof(T));
         });
         ASCENDC_ASSERT(((outputPdBeta.GetSize() * sizeof(T)) % ONE_BLK_SIZE == 0 || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[LayerNormGradBeta] The outputPdBeta length is %lu, should be 32B aligned.",
+                KERNEL_ERROR, "[LayerNormGradBeta] The outputPdBeta length is %lu bytes, should be 32B aligned.",
                 outputPdBeta.GetSize() * sizeof(T));
         });
     }

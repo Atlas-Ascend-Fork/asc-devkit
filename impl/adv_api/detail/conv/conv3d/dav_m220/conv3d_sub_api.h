@@ -56,7 +56,7 @@ public:
             uint16_t num = currentNL0_ / limitLen;
 
             KERNEL_LOG(
-                KERNEL_DEBUG, "[LoadChannelWiseL1] num %d limitLen %d tensorGmOffset %d.\n", num, limitLen,
+                KERNEL_DEBUG, "[LoadChannelWiseL1] num %d limitLen %lu tensorGmOffset %lu.\n", num, limitLen,
                 tensorGmOffset);
             SetNd2NzParams(limitLen, limitLen);
             nd2NzParams.ndNum = num;
@@ -83,7 +83,7 @@ private:
         tensorGmOffset =
             self_->ctx.nBL1Iter * self_->ctx.conv3dTiling->nBL1 + self_->ctx.nBL0Iter * self_->ctx.conv3dTiling->nL0;
         currentNL0_ = self_->ctx.biasFullLoadFlag ? self_->ctx.singleCoreCo : currentNL0_;
-        KERNEL_LOG(KERNEL_DEBUG, "tensorGmOffset %d currentNL0_ %d \n", tensorGmOffset, currentNL0_);
+        KERNEL_LOG(KERNEL_DEBUG, "tensorGmOffset %lu currentNL0_ %lu \n", tensorGmOffset, currentNL0_);
     }
 
     __aicore__ inline void SetNd2NzParams(uint64_t dValue, uint64_t srcDValue)

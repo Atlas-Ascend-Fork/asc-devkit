@@ -54,7 +54,7 @@ private:
     {
         ASCENDC_ASSERT(((inputGamma.GetSize() * sizeof(T)) % ONE_BLK_SIZE == 0 || HighLevelAPIParametersPrint), {
             KERNEL_LOG(
-                KERNEL_ERROR, "[LayerNormGrad] The inputGamma length is %lu, should be 32B aligned.",
+                KERNEL_ERROR, "[LayerNormGrad] The inputGamma length is %lu bytes, should be 32B aligned.",
                 inputGamma.GetSize() * sizeof(T));
         });
         ASCENDC_ASSERT((shapeInfo.dataFormat == DataFormat::ND || HighLevelAPIParametersPrint), {

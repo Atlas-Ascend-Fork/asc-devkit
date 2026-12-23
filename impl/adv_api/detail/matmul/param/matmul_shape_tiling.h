@@ -156,17 +156,17 @@ private:
         });
         ASCENDC_ASSERT((tiling_.GetShareL1Size() >= 0), {
             KERNEL_LOG(
-                KERNEL_ERROR, "tiling_.GetShareL1Size() is %d , which should be not less than 0",
+                KERNEL_ERROR, "tiling_.GetShareL1Size() is %d bytes, which should be not less than 0 bytes",
                 tiling_.GetShareL1Size());
         });
         ASCENDC_ASSERT((tiling_.GetShareL0CSize() >= 0), {
             KERNEL_LOG(
-                KERNEL_ERROR, "tiling_.GetShareL0CSize() is %d , which should be not less than 0",
+                KERNEL_ERROR, "tiling_.GetShareL0CSize() is %d bytes, which should be not less than 0 bytes",
                 tiling_.GetShareL0CSize());
         });
         ASCENDC_ASSERT((tiling_.GetShareUbSize() >= 0), {
             KERNEL_LOG(
-                KERNEL_ERROR, "tiling_.GetShareUbSize() is %d , which should be not less than 0",
+                KERNEL_ERROR, "tiling_.GetShareUbSize() is %d bytes, which should be not less than 0 bytes",
                 tiling_.GetShareUbSize());
         });
     }
@@ -520,7 +520,13 @@ private:
             false>
     __aicore__ inline void ConfigSpecificCheck()
     {
-        ASCENDC_ASSERT((false), { KERNEL_LOG(KERNEL_ERROR, "Unsupported matmul config."); });
+        ASCENDC_ASSERT((false), {
+            KERNEL_LOG(
+                KERNEL_ERROR,
+                "Unsupported matmul config: NormInitScene=%d, MdlInitScene=%d, "
+                "DoMatmulIBShareNorm=%d. At least one must be true.",
+                NormInitScene<MM_CFG_ALIAS>, MdlInitScene<MM_CFG_ALIAS>, DoMatmulIBShareNorm(MM_CFG));
+        });
     }
 
     __aicore__ inline void ConfigCommonCheck()

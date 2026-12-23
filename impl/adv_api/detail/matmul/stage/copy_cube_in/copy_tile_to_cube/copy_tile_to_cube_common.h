@@ -472,7 +472,9 @@ private:
         } else {
             ASCENDC_ASSERT(false, {
                 KERNEL_LOG(
-                    KERNEL_ERROR, "Unsupported Decompression Mode. Decompression mode is %d.",
+                    KERNEL_ERROR,
+                    "Unsupported decompression mode %d. Supported modes are DECOMP_1bitTo4bit, "
+                    "DECOMP_2bitTo4bit and DECOMP_4bitTo8bit.",
                     static_cast<int32_t>(DecompMode(MM_CFG)));
             });
         }
@@ -539,7 +541,9 @@ private:
         } else {
             ASCENDC_ASSERT(false, {
                 KERNEL_LOG(
-                    KERNEL_ERROR, "Unsupported Matmul format type. Matmul format is %d.",
+                    KERNEL_ERROR,
+                    "Unsupported Matmul format %d. Supported formats are ND/NZ/VECTOR/SCALAR "
+                    "and COLUMN_MAJOR on architectures 3510, 9201 and 5102.",
                     static_cast<int32_t>(INPUT_TYPE::format));
             });
         }
