@@ -1037,15 +1037,14 @@ __simd_callee__ inline vector_int8_t asc_xor(vector_int8_t src0, vector_int8_t s
  */
 __simd_callee__ inline vector_bool asc_xor(vector_bool src0, vector_bool src1, vector_bool mask);
 
-#if !defined(__NPU_ARCH__) || (__NPU_ARCH__ != 9201)
-//=================asc_shiftleft (signed shift overloads, 3510)==================
+//=================asc_shiftleft (signed shift overloads, 3510 and 9201)==================
 /**
  * @ingroup simd_c_api.reg_compute.reg_logic
  * @brief Shifts each selected unsigned 8-bit integer element of src left by the corresponding signed 8-bit integer lane
  * of shift under mask and writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft__Rvu8_vu8_vi8_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted unsigned 8-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of unsigned 8-bit integer elements to be shifted left.
@@ -1062,7 +1061,7 @@ __simd_callee__ inline void asc_shiftleft(
  * of shift under mask and writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft__Rvi8_vi8_vi8_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted signed 8-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of signed 8-bit integer elements to be shifted left.
@@ -1078,7 +1077,7 @@ __simd_callee__ inline void asc_shiftleft(vector_int8_t& dst, vector_int8_t src,
  * lane of shift under mask and writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft__Rvu16_vu16_vi16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted unsigned 16-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of unsigned 16-bit integer elements to be shifted left.
@@ -1095,7 +1094,7 @@ __simd_callee__ inline void asc_shiftleft(
  * of shift under mask and writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft__Rvi16_vi16_vi16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted signed 16-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of signed 16-bit integer elements to be shifted left.
@@ -1112,7 +1111,7 @@ __simd_callee__ inline void asc_shiftleft(
  * lane of shift under mask and writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft__Rvu32_vu32_vi32_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted unsigned 32-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of unsigned 32-bit integer elements to be shifted left.
@@ -1129,7 +1128,7 @@ __simd_callee__ inline void asc_shiftleft(
  * of shift under mask and writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft__Rvi32_vi32_vi32_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted signed 32-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of signed 32-bit integer elements to be shifted left.
@@ -1146,7 +1145,7 @@ __simd_callee__ inline void asc_shiftleft(
  * of shift under mask and returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft__vu8_vi8_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of unsigned 8-bit integer elements to be shifted left.
  * @param [in] shift Per-lane shift-amount vector register of type int8_t, whose lane width must match src (8 bits);
  * negative amounts are not supported and give undefined results.
@@ -1162,7 +1161,7 @@ __simd_callee__ inline vector_uint8_t asc_shiftleft(vector_uint8_t src, vector_i
  * of shift under mask and returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft__vi8_vi8_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of signed 8-bit integer elements to be shifted left.
  * @param [in] shift Per-lane shift-amount vector register of type int8_t, whose lane width must match src (8 bits);
  * negative amounts are not supported and give undefined results.
@@ -1178,7 +1177,7 @@ __simd_callee__ inline vector_int8_t asc_shiftleft(vector_int8_t src, vector_int
  * lane of shift under mask and returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft__vu16_vi16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of unsigned 16-bit integer elements to be shifted left.
  * @param [in] shift Per-lane shift-amount vector register of type int16_t, whose lane width must match src (16 bits);
  * negative amounts are not supported and give undefined results.
@@ -1194,7 +1193,7 @@ __simd_callee__ inline vector_uint16_t asc_shiftleft(vector_uint16_t src, vector
  * of shift under mask and returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft__vi16_vi16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of signed 16-bit integer elements to be shifted left.
  * @param [in] shift Per-lane shift-amount vector register of type int16_t, whose lane width must match src (16 bits);
  * negative amounts are not supported and give undefined results.
@@ -1210,7 +1209,7 @@ __simd_callee__ inline vector_int16_t asc_shiftleft(vector_int16_t src, vector_i
  * lane of shift under mask and returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft__vu32_vi32_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of unsigned 32-bit integer elements to be shifted left.
  * @param [in] shift Per-lane shift-amount vector register of type int32_t, whose lane width must match src (32 bits);
  * negative amounts are not supported and give undefined results.
@@ -1226,7 +1225,7 @@ __simd_callee__ inline vector_uint32_t asc_shiftleft(vector_uint32_t src, vector
  * of shift under mask and returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft__vi32_vi32_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of signed 32-bit integer elements to be shifted left.
  * @param [in] shift Per-lane shift-amount vector register of type int32_t, whose lane width must match src (32 bits);
  * negative amounts are not supported and give undefined results.
@@ -1236,14 +1235,14 @@ __simd_callee__ inline vector_uint32_t asc_shiftleft(vector_uint32_t src, vector
  */
 __simd_callee__ inline vector_int32_t asc_shiftleft(vector_int32_t src, vector_int32_t shift, vector_bool mask);
 
-//=================asc_shiftright (signed shift overloads, 3510)==================
+//=================asc_shiftright (signed shift overloads, 3510 and 9201)==================
 /**
  * @ingroup simd_c_api.reg_compute.reg_logic
  * @brief Shifts each selected unsigned 8-bit integer element of src right by the corresponding signed 8-bit integer
  * lane of shift under mask and writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftright__Rvu8_vu8_vi8_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted unsigned 8-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of unsigned 8-bit integer elements to be shifted right.
@@ -1260,7 +1259,7 @@ __simd_callee__ inline void asc_shiftright(
  * of shift under mask and writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftright__Rvi8_vi8_vi8_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted signed 8-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of signed 8-bit integer elements to be shifted right.
@@ -1277,7 +1276,7 @@ __simd_callee__ inline void asc_shiftright(
  * lane of shift under mask and writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftright__Rvu16_vu16_vi16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted unsigned 16-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of unsigned 16-bit integer elements to be shifted right.
@@ -1294,7 +1293,7 @@ __simd_callee__ inline void asc_shiftright(
  * lane of shift under mask and writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftright__Rvi16_vi16_vi16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted signed 16-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of signed 16-bit integer elements to be shifted right.
@@ -1311,7 +1310,7 @@ __simd_callee__ inline void asc_shiftright(
  * lane of shift under mask and writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftright__Rvu32_vu32_vi32_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted unsigned 32-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of unsigned 32-bit integer elements to be shifted right.
@@ -1328,7 +1327,7 @@ __simd_callee__ inline void asc_shiftright(
  * lane of shift under mask and writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftright__Rvi32_vi32_vi32_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted signed 32-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of signed 32-bit integer elements to be shifted right.
@@ -1345,7 +1344,7 @@ __simd_callee__ inline void asc_shiftright(
  * lane of shift under mask and returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftright__vu8_vi8_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of unsigned 8-bit integer elements to be shifted right.
  * @param [in] shift Per-lane shift-amount vector register of type int8_t, whose lane width must match src (8 bits);
  * negative amounts are not supported and give undefined results.
@@ -1361,7 +1360,7 @@ __simd_callee__ inline vector_uint8_t asc_shiftright(vector_uint8_t src, vector_
  * of shift under mask and returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftright__vi8_vi8_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of signed 8-bit integer elements to be shifted right.
  * @param [in] shift Per-lane shift-amount vector register of type int8_t, whose lane width must match src (8 bits);
  * negative amounts are not supported and give undefined results.
@@ -1377,7 +1376,7 @@ __simd_callee__ inline vector_int8_t asc_shiftright(vector_int8_t src, vector_in
  * lane of shift under mask and returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftright__vu16_vi16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of unsigned 16-bit integer elements to be shifted right.
  * @param [in] shift Per-lane shift-amount vector register of type int16_t, whose lane width must match src (16 bits);
  * negative amounts are not supported and give undefined results.
@@ -1393,7 +1392,7 @@ __simd_callee__ inline vector_uint16_t asc_shiftright(vector_uint16_t src, vecto
  * lane of shift under mask and returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftright__vi16_vi16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of signed 16-bit integer elements to be shifted right.
  * @param [in] shift Per-lane shift-amount vector register of type int16_t, whose lane width must match src (16 bits);
  * negative amounts are not supported and give undefined results.
@@ -1409,7 +1408,7 @@ __simd_callee__ inline vector_int16_t asc_shiftright(vector_int16_t src, vector_
  * lane of shift under mask and returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftright__vu32_vi32_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of unsigned 32-bit integer elements to be shifted right.
  * @param [in] shift Per-lane shift-amount vector register of type int32_t, whose lane width must match src (32 bits);
  * negative amounts are not supported and give undefined results.
@@ -1425,7 +1424,7 @@ __simd_callee__ inline vector_uint32_t asc_shiftright(vector_uint32_t src, vecto
  * lane of shift under mask and returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftright__vi32_vi32_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of signed 32-bit integer elements to be shifted right.
  * @param [in] shift Per-lane shift-amount vector register of type int32_t, whose lane width must match src (32 bits);
  * negative amounts are not supported and give undefined results.
@@ -1435,14 +1434,14 @@ __simd_callee__ inline vector_uint32_t asc_shiftright(vector_uint32_t src, vecto
  */
 __simd_callee__ inline vector_int32_t asc_shiftright(vector_int32_t src, vector_int32_t shift, vector_bool mask);
 
-//=================asc_shiftleft_scalar (signed shift overloads, 3510)==================
+//=================asc_shiftleft_scalar (signed shift overloads, 3510 and 9201)==================
 /**
  * @ingroup simd_c_api.reg_compute.reg_logic
  * @brief Shifts each selected unsigned 8-bit integer element of src left by the int16_t scalar shift under mask and
  * writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft_scalar__Rvu8_vu8_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted unsigned 8-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of unsigned 8-bit integer elements to be shifted left.
@@ -1459,7 +1458,7 @@ __simd_callee__ inline void asc_shiftleft_scalar(
  * writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft_scalar__Rvi8_vi8_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted signed 8-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of signed 8-bit integer elements to be shifted left.
@@ -1476,7 +1475,7 @@ __simd_callee__ inline void asc_shiftleft_scalar(
  * writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft_scalar__Rvu16_vu16_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted unsigned 16-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of unsigned 16-bit integer elements to be shifted left.
@@ -1493,7 +1492,7 @@ __simd_callee__ inline void asc_shiftleft_scalar(
  * writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft_scalar__Rvi16_vi16_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted signed 16-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of signed 16-bit integer elements to be shifted left.
@@ -1510,7 +1509,7 @@ __simd_callee__ inline void asc_shiftleft_scalar(
  * writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft_scalar__Rvu32_vu32_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted unsigned 32-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of unsigned 32-bit integer elements to be shifted left.
@@ -1527,7 +1526,7 @@ __simd_callee__ inline void asc_shiftleft_scalar(
  * writes the result into dst, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft_scalar__Rvi32_vi32_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector register receiving the shifted signed 32-bit integer values; its data type must
  * match src.
  * @param [in] src Source vector register of signed 32-bit integer elements to be shifted left.
@@ -1544,7 +1543,7 @@ __simd_callee__ inline void asc_shiftleft_scalar(
  * returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft_scalar__vu8_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of unsigned 8-bit integer elements to be shifted left.
  * @param [in] shift Scalar left-shift amount of type int16_t applied to every selected element; negative values are not
  * supported.
@@ -1560,7 +1559,7 @@ __simd_callee__ inline vector_uint8_t asc_shiftleft_scalar(vector_uint8_t src, i
  * returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft_scalar__vi8_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of signed 8-bit integer elements to be shifted left.
  * @param [in] shift Scalar left-shift amount of type int16_t applied to every selected element; negative values are not
  * supported.
@@ -1576,7 +1575,7 @@ __simd_callee__ inline vector_int8_t asc_shiftleft_scalar(vector_int8_t src, int
  * returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft_scalar__vu16_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of unsigned 16-bit integer elements to be shifted left.
  * @param [in] shift Scalar left-shift amount of type int16_t applied to every selected element; negative values are not
  * supported.
@@ -1592,7 +1591,7 @@ __simd_callee__ inline vector_uint16_t asc_shiftleft_scalar(vector_uint16_t src,
  * returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft_scalar__vi16_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of signed 16-bit integer elements to be shifted left.
  * @param [in] shift Scalar left-shift amount of type int16_t applied to every selected element; negative values are not
  * supported.
@@ -1608,7 +1607,7 @@ __simd_callee__ inline vector_int16_t asc_shiftleft_scalar(vector_int16_t src, i
  * returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft_scalar__vu32_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of unsigned 32-bit integer elements to be shifted left.
  * @param [in] shift Scalar left-shift amount of type int16_t applied to every selected element; negative values are not
  * supported.
@@ -1624,7 +1623,7 @@ __simd_callee__ inline vector_uint32_t asc_shiftleft_scalar(vector_uint32_t src,
  * returns the shifted vector, with mask-cleared lanes set to zero.
  *
  * @override_id asc_shiftleft_scalar__vi32_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector register of signed 32-bit integer elements to be shifted left.
  * @param [in] shift Scalar left-shift amount of type int16_t applied to every selected element; negative values are not
  * supported.
@@ -1634,14 +1633,14 @@ __simd_callee__ inline vector_uint32_t asc_shiftleft_scalar(vector_uint32_t src,
  */
 __simd_callee__ inline vector_int32_t asc_shiftleft_scalar(vector_int32_t src, int16_t shift, vector_bool mask);
 
-//=================asc_shiftright_scalar (signed shift overloads, 3510)==================
+//=================asc_shiftright_scalar (signed shift overloads, 3510 and 9201)==================
 /**
  * @ingroup simd_c_api.reg_compute.reg_logic
  * @brief Writes the logical right shift by a scalar bit count of the masked uint8_t elements of src into dst, zeroing
  * unselected elements.
  *
  * @override_id asc_shiftright_scalar__Rvu8_vu8_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector data register that receives the logically shifted uint8_t elements; type must
  * match src.
  * @param [in] src Source vector data register of unsigned 8-bit elements; read only.
@@ -1658,7 +1657,7 @@ __simd_callee__ inline void asc_shiftright_scalar(
  * unselected elements.
  *
  * @override_id asc_shiftright_scalar__Rvi8_vi8_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector data register receiving the shifted int8_t elements; must have the same data type
  * as src.
  * @param [in] src Source vector data register of signed 8-bit elements that are read for the shift.
@@ -1676,7 +1675,7 @@ __simd_callee__ inline void asc_shiftright_scalar(
  * unselected elements.
  *
  * @override_id asc_shiftright_scalar__Rvu16_vu16_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector data register that receives the logically shifted uint16_t elements; type must
  * match src.
  * @param [in] src Source vector data register of unsigned 16-bit elements; read only.
@@ -1693,7 +1692,7 @@ __simd_callee__ inline void asc_shiftright_scalar(
  * zeroing unselected elements.
  *
  * @override_id asc_shiftright_scalar__Rvi16_vi16_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector data register receiving the arithmetically shifted int16_t elements; same type as
  * src.
  * @param [in] src Source vector data register of signed 16-bit elements read for the shift.
@@ -1709,7 +1708,7 @@ __simd_callee__ inline void asc_shiftright_scalar(
  * unselected elements.
  *
  * @override_id asc_shiftright_scalar__Rvu32_vu32_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector data register receiving the logically shifted uint32_t elements; type must match
  * src.
  * @param [in] src Source vector data register of unsigned 32-bit elements; read only.
@@ -1727,7 +1726,7 @@ __simd_callee__ inline void asc_shiftright_scalar(
  * zeroing unselected elements.
  *
  * @override_id asc_shiftright_scalar__Rvi32_vi32_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector data register receiving the arithmetically shifted int32_t elements; same type as
  * src.
  * @param [in] src Source vector data register of signed 32-bit elements that are read for the shift.
@@ -1744,7 +1743,7 @@ __simd_callee__ inline void asc_shiftright_scalar(
  * unselected elements zeroed.
  *
  * @override_id asc_shiftright_scalar__vu8_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector data register of unsigned 8-bit (uint8_t) elements; read only.
  * @param [in] shift Scalar int16_t shift amount in bit positions; non-negative, and shifts wider than 8 bits produce
  * zero for unsigned elements.
@@ -1761,7 +1760,7 @@ __simd_callee__ inline vector_uint8_t asc_shiftright_scalar(vector_uint8_t src, 
  * unselected elements zeroed.
  *
  * @override_id asc_shiftright_scalar__vi8_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector data register of signed 8-bit (int8_t) elements; only read as the shift input.
  * @param [in] shift Scalar int16_t shift amount in bit positions; negative values are undefined and shifts wider than 8
  * bits copy the sign bit.
@@ -1778,7 +1777,7 @@ __simd_callee__ inline vector_int8_t asc_shiftright_scalar(vector_int8_t src, in
  * unselected elements zeroed.
  *
  * @override_id asc_shiftright_scalar__vu16_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector data register of unsigned 16-bit (uint16_t) elements; read only.
  * @param [in] shift Scalar int16_t shift amount in bit positions; zero fill on the high end, and shifts wider than 16
  * bits yield zero.
@@ -1795,7 +1794,7 @@ __simd_callee__ inline vector_uint16_t asc_shiftright_scalar(vector_uint16_t src
  * unselected elements zeroed.
  *
  * @override_id asc_shiftright_scalar__vi16_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector data register of signed 16-bit (int16_t) elements; read only.
  * @param [in] shift Scalar int16_t shift amount in bit positions; non-negative, with sign replication for shifts wider
  * than 16 bits.
@@ -1812,7 +1811,7 @@ __simd_callee__ inline vector_int16_t asc_shiftright_scalar(vector_int16_t src, 
  * unselected elements zeroed.
  *
  * @override_id asc_shiftright_scalar__vu32_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector data register of unsigned 32-bit (uint32_t) elements; read only.
  * @param [in] shift Scalar int16_t shift amount in bit positions; high bits are filled with zero and shifts wider than
  * 32 bits yield zero.
@@ -1829,7 +1828,7 @@ __simd_callee__ inline vector_uint32_t asc_shiftright_scalar(vector_uint32_t src
  * unselected elements zeroed.
  *
  * @override_id asc_shiftright_scalar__vi32_i16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector data register of signed 32-bit (int32_t) elements; read only.
  * @param [in] shift Scalar int16_t shift amount in bit positions; non-negative, sign-extending for signed 32-bit data.
  * @param [in] mask Mask register selecting the elements to shift; elements whose bit is 0 are zeroed in the returned
@@ -1839,131 +1838,193 @@ __simd_callee__ inline vector_uint32_t asc_shiftright_scalar(vector_uint32_t src
  */
 __simd_callee__ inline vector_int32_t asc_shiftright_scalar(vector_int32_t src, int16_t shift, vector_bool mask);
 
-#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 //=================asc_shiftleft (unsigned shift overloads, 9201)==================
 __simd_callee__ inline void asc_shiftleft(
-    vector_uint8_t& dst, vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
+    vector_uint8_t& dst, vector_uint8_t src, vector_uint8_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftleft(
-    vector_int8_t& dst, vector_int8_t src0, vector_uint8_t src1, vector_bool mask);
+    vector_int8_t& dst, vector_int8_t src, vector_uint8_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftleft(
-    vector_uint16_t& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
+    vector_uint16_t& dst, vector_uint16_t src, vector_uint16_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftleft(
-    vector_int16_t& dst, vector_int16_t src0, vector_uint16_t src1, vector_bool mask);
+    vector_int16_t& dst, vector_int16_t src, vector_uint16_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftleft(
-    vector_uint32_t& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
+    vector_uint32_t& dst, vector_uint32_t src, vector_uint32_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftleft(
-    vector_int32_t& dst, vector_int32_t src0, vector_uint32_t src1, vector_bool mask);
+    vector_int32_t& dst, vector_int32_t src, vector_uint32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_uint8_t asc_shiftleft(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
+__simd_callee__ inline vector_uint8_t asc_shiftleft(vector_uint8_t src, vector_uint8_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_int8_t asc_shiftleft(vector_int8_t src0, vector_uint8_t src1, vector_bool mask);
+__simd_callee__ inline vector_int8_t asc_shiftleft(vector_int8_t src, vector_uint8_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_uint16_t asc_shiftleft(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
+__simd_callee__ inline vector_uint16_t asc_shiftleft(vector_uint16_t src, vector_uint16_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_int16_t asc_shiftleft(vector_int16_t src0, vector_uint16_t src1, vector_bool mask);
+__simd_callee__ inline vector_int16_t asc_shiftleft(vector_int16_t src, vector_uint16_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_uint32_t asc_shiftleft(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
+__simd_callee__ inline vector_uint32_t asc_shiftleft(vector_uint32_t src, vector_uint32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_int32_t asc_shiftleft(vector_int32_t src0, vector_uint32_t src1, vector_bool mask);
+__simd_callee__ inline vector_int32_t asc_shiftleft(vector_int32_t src, vector_uint32_t shift, vector_bool mask);
 
-//=================asc_shiftleft_scalar (uint value overloads, 9201)==================
+//=================asc_shiftleft_scalar (int32 shift overloads, 9201)==================
 __simd_callee__ inline void asc_shiftleft_scalar(
-    vector_uint8_t& dst, vector_uint8_t src, uint8_t value, vector_bool mask);
-
-__simd_callee__ inline void asc_shiftleft_scalar(
-    vector_int8_t& dst, vector_int8_t src, uint8_t value, vector_bool mask);
+    vector_uint8_t& dst, vector_uint8_t src, int32_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftleft_scalar(
-    vector_uint16_t& dst, vector_uint16_t src, uint16_t value, vector_bool mask);
+    vector_int8_t& dst, vector_int8_t src, int32_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftleft_scalar(
-    vector_int16_t& dst, vector_int16_t src, uint16_t value, vector_bool mask);
+    vector_uint16_t& dst, vector_uint16_t src, int32_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftleft_scalar(
-    vector_uint32_t& dst, vector_uint32_t src, uint32_t value, vector_bool mask);
+    vector_int16_t& dst, vector_int16_t src, int32_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftleft_scalar(
-    vector_int32_t& dst, vector_int32_t src, uint32_t value, vector_bool mask);
+    vector_uint32_t& dst, vector_uint32_t src, int32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_uint8_t asc_shiftleft_scalar(vector_uint8_t src, uint8_t value, vector_bool mask);
+__simd_callee__ inline void asc_shiftleft_scalar(
+    vector_int32_t& dst, vector_int32_t src, int32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_int8_t asc_shiftleft_scalar(vector_int8_t src, uint8_t value, vector_bool mask);
+__simd_callee__ inline vector_uint8_t asc_shiftleft_scalar(vector_uint8_t src, int32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_uint16_t asc_shiftleft_scalar(vector_uint16_t src, uint16_t value, vector_bool mask);
+__simd_callee__ inline vector_int8_t asc_shiftleft_scalar(vector_int8_t src, int32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_int16_t asc_shiftleft_scalar(vector_int16_t src, uint16_t value, vector_bool mask);
+__simd_callee__ inline vector_uint16_t asc_shiftleft_scalar(vector_uint16_t src, int32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_uint32_t asc_shiftleft_scalar(vector_uint32_t src, uint32_t value, vector_bool mask);
+__simd_callee__ inline vector_int16_t asc_shiftleft_scalar(vector_int16_t src, int32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_int32_t asc_shiftleft_scalar(vector_int32_t src, uint32_t value, vector_bool mask);
+__simd_callee__ inline vector_uint32_t asc_shiftleft_scalar(vector_uint32_t src, int32_t shift, vector_bool mask);
+
+__simd_callee__ inline vector_int32_t asc_shiftleft_scalar(vector_int32_t src, int32_t shift, vector_bool mask);
+
+//=================asc_shiftleft_scalar (uint shift overloads, 9201)==================
+__simd_callee__ inline void asc_shiftleft_scalar(
+    vector_uint8_t& dst, vector_uint8_t src, uint8_t shift, vector_bool mask);
+
+__simd_callee__ inline void asc_shiftleft_scalar(
+    vector_int8_t& dst, vector_int8_t src, uint8_t shift, vector_bool mask);
+
+__simd_callee__ inline void asc_shiftleft_scalar(
+    vector_uint16_t& dst, vector_uint16_t src, uint16_t shift, vector_bool mask);
+
+__simd_callee__ inline void asc_shiftleft_scalar(
+    vector_int16_t& dst, vector_int16_t src, uint16_t shift, vector_bool mask);
+
+__simd_callee__ inline void asc_shiftleft_scalar(
+    vector_uint32_t& dst, vector_uint32_t src, uint32_t shift, vector_bool mask);
+
+__simd_callee__ inline void asc_shiftleft_scalar(
+    vector_int32_t& dst, vector_int32_t src, uint32_t shift, vector_bool mask);
+
+__simd_callee__ inline vector_uint8_t asc_shiftleft_scalar(vector_uint8_t src, uint8_t shift, vector_bool mask);
+
+__simd_callee__ inline vector_int8_t asc_shiftleft_scalar(vector_int8_t src, uint8_t shift, vector_bool mask);
+
+__simd_callee__ inline vector_uint16_t asc_shiftleft_scalar(vector_uint16_t src, uint16_t shift, vector_bool mask);
+
+__simd_callee__ inline vector_int16_t asc_shiftleft_scalar(vector_int16_t src, uint16_t shift, vector_bool mask);
+
+__simd_callee__ inline vector_uint32_t asc_shiftleft_scalar(vector_uint32_t src, uint32_t shift, vector_bool mask);
+
+__simd_callee__ inline vector_int32_t asc_shiftleft_scalar(vector_int32_t src, uint32_t shift, vector_bool mask);
 
 //=================asc_shiftright (unsigned shift overloads, 9201)==================
 __simd_callee__ inline void asc_shiftright(
-    vector_uint8_t& dst, vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
+    vector_uint8_t& dst, vector_uint8_t src, vector_uint8_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftright(
-    vector_int8_t& dst, vector_int8_t src0, vector_uint8_t src1, vector_bool mask);
+    vector_int8_t& dst, vector_int8_t src, vector_uint8_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftright(
-    vector_uint16_t& dst, vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
+    vector_uint16_t& dst, vector_uint16_t src, vector_uint16_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftright(
-    vector_int16_t& dst, vector_int16_t src0, vector_uint16_t src1, vector_bool mask);
+    vector_int16_t& dst, vector_int16_t src, vector_uint16_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftright(
-    vector_uint32_t& dst, vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
+    vector_uint32_t& dst, vector_uint32_t src, vector_uint32_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftright(
-    vector_int32_t& dst, vector_int32_t src0, vector_uint32_t src1, vector_bool mask);
+    vector_int32_t& dst, vector_int32_t src, vector_uint32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_uint8_t asc_shiftright(vector_uint8_t src0, vector_uint8_t src1, vector_bool mask);
+__simd_callee__ inline vector_uint8_t asc_shiftright(vector_uint8_t src, vector_uint8_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_int8_t asc_shiftright(vector_int8_t src0, vector_uint8_t src1, vector_bool mask);
+__simd_callee__ inline vector_int8_t asc_shiftright(vector_int8_t src, vector_uint8_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_uint16_t asc_shiftright(vector_uint16_t src0, vector_uint16_t src1, vector_bool mask);
+__simd_callee__ inline vector_uint16_t asc_shiftright(vector_uint16_t src, vector_uint16_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_int16_t asc_shiftright(vector_int16_t src0, vector_uint16_t src1, vector_bool mask);
+__simd_callee__ inline vector_int16_t asc_shiftright(vector_int16_t src, vector_uint16_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_uint32_t asc_shiftright(vector_uint32_t src0, vector_uint32_t src1, vector_bool mask);
+__simd_callee__ inline vector_uint32_t asc_shiftright(vector_uint32_t src, vector_uint32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_int32_t asc_shiftright(vector_int32_t src0, vector_uint32_t src1, vector_bool mask);
+__simd_callee__ inline vector_int32_t asc_shiftright(vector_int32_t src, vector_uint32_t shift, vector_bool mask);
 
-//=================asc_shiftright_scalar (uint value overloads, 9201)==================
+//=================asc_shiftright_scalar (int32 shift overloads, 9201)==================
 __simd_callee__ inline void asc_shiftright_scalar(
-    vector_uint8_t& dst, vector_uint8_t src, uint8_t value, vector_bool mask);
-
-__simd_callee__ inline void asc_shiftright_scalar(
-    vector_int8_t& dst, vector_int8_t src, uint8_t value, vector_bool mask);
+    vector_uint8_t& dst, vector_uint8_t src, int32_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftright_scalar(
-    vector_uint16_t& dst, vector_uint16_t src, uint16_t value, vector_bool mask);
+    vector_int8_t& dst, vector_int8_t src, int32_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftright_scalar(
-    vector_int16_t& dst, vector_int16_t src, uint16_t value, vector_bool mask);
+    vector_uint16_t& dst, vector_uint16_t src, int32_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftright_scalar(
-    vector_uint32_t& dst, vector_uint32_t src, uint32_t value, vector_bool mask);
+    vector_int16_t& dst, vector_int16_t src, int32_t shift, vector_bool mask);
 
 __simd_callee__ inline void asc_shiftright_scalar(
-    vector_int32_t& dst, vector_int32_t src, uint32_t value, vector_bool mask);
+    vector_uint32_t& dst, vector_uint32_t src, int32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_uint8_t asc_shiftright_scalar(vector_uint8_t src, uint8_t value, vector_bool mask);
+__simd_callee__ inline void asc_shiftright_scalar(
+    vector_int32_t& dst, vector_int32_t src, int32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_int8_t asc_shiftright_scalar(vector_int8_t src, uint8_t value, vector_bool mask);
+__simd_callee__ inline vector_uint8_t asc_shiftright_scalar(vector_uint8_t src, int32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_uint16_t asc_shiftright_scalar(vector_uint16_t src, uint16_t value, vector_bool mask);
+__simd_callee__ inline vector_int8_t asc_shiftright_scalar(vector_int8_t src, int32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_int16_t asc_shiftright_scalar(vector_int16_t src, uint16_t value, vector_bool mask);
+__simd_callee__ inline vector_uint16_t asc_shiftright_scalar(vector_uint16_t src, int32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_uint32_t asc_shiftright_scalar(vector_uint32_t src, uint32_t value, vector_bool mask);
+__simd_callee__ inline vector_int16_t asc_shiftright_scalar(vector_int16_t src, int32_t shift, vector_bool mask);
 
-__simd_callee__ inline vector_int32_t asc_shiftright_scalar(vector_int32_t src, uint32_t value, vector_bool mask);
+__simd_callee__ inline vector_uint32_t asc_shiftright_scalar(vector_uint32_t src, int32_t shift, vector_bool mask);
+
+__simd_callee__ inline vector_int32_t asc_shiftright_scalar(vector_int32_t src, int32_t shift, vector_bool mask);
+
+//=================asc_shiftright_scalar (uint shift overloads, 9201)==================
+__simd_callee__ inline void asc_shiftright_scalar(
+    vector_uint8_t& dst, vector_uint8_t src, uint8_t shift, vector_bool mask);
+
+__simd_callee__ inline void asc_shiftright_scalar(
+    vector_int8_t& dst, vector_int8_t src, uint8_t shift, vector_bool mask);
+
+__simd_callee__ inline void asc_shiftright_scalar(
+    vector_uint16_t& dst, vector_uint16_t src, uint16_t shift, vector_bool mask);
+
+__simd_callee__ inline void asc_shiftright_scalar(
+    vector_int16_t& dst, vector_int16_t src, uint16_t shift, vector_bool mask);
+
+__simd_callee__ inline void asc_shiftright_scalar(
+    vector_uint32_t& dst, vector_uint32_t src, uint32_t shift, vector_bool mask);
+
+__simd_callee__ inline void asc_shiftright_scalar(
+    vector_int32_t& dst, vector_int32_t src, uint32_t shift, vector_bool mask);
+
+__simd_callee__ inline vector_uint8_t asc_shiftright_scalar(vector_uint8_t src, uint8_t shift, vector_bool mask);
+
+__simd_callee__ inline vector_int8_t asc_shiftright_scalar(vector_int8_t src, uint8_t shift, vector_bool mask);
+
+__simd_callee__ inline vector_uint16_t asc_shiftright_scalar(vector_uint16_t src, uint16_t shift, vector_bool mask);
+
+__simd_callee__ inline vector_int16_t asc_shiftright_scalar(vector_int16_t src, uint16_t shift, vector_bool mask);
+
+__simd_callee__ inline vector_uint32_t asc_shiftright_scalar(vector_uint32_t src, uint32_t shift, vector_bool mask);
+
+__simd_callee__ inline vector_int32_t asc_shiftright_scalar(vector_int32_t src, uint32_t shift, vector_bool mask);
 #endif
 #endif
 
