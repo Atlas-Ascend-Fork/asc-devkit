@@ -97,7 +97,7 @@ public:
             src_col_shape = get_element<attr_info::shape, attr_info::column, 1>(src_layout);
             src_b_col_stride = get_element<attr_info::stride, attr_info::column, 1>(src_layout);
         }
-        uint16_t dst_b_col_stride = get_element<attr_info::stride, attr_info::column, 1>(dst_layout);
+        uint64_t dst_b_col_stride = get_element<attr_info::stride, attr_info::column, 1>(dst_layout);
 
         uint16_t n_value = (src_row_shape * sizeof(type)) >> 1; // use b16 for DN2NZ, so n_value = src_row_shape / 2
         uint32_t d_value = src_col_shape;
@@ -110,8 +110,8 @@ public:
         // otherwise they are in e8m0 units (sizeof(fp8_e8m0_t) bytes each).
         constexpr auto dst_stride_bytes = layout_stride_bytes<DstLayout, type>;
         uint16_t loop2_dst_stride = dst_nz_n_stride; // loop2_dst_stride = dst_nz_n_stride
-        uint16_t loop3_dst_stride =
-            dst_b_col_stride * dst_stride_bytes / c0_size<>; // loop3_dst_stride = dst_nz_c0_stride
+        uint16_t loop3_dst_stride = static_cast<uint16_t>(
+            dst_b_col_stride * dst_stride_bytes / c0_size<>); // loop3_dst_stride = dst_nz_c0_stride
         uint16_t loop4_dst_stride = dst_nz_matrix_stride * dst_stride_bytes / c0_size<>;
         auto cache_mode = static_cast<asc_load_l2_cache_mode>(src.engine().get_cache_mode());
         // scale use b16 for movement
