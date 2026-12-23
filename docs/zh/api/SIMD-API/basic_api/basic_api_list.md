@@ -135,6 +135,16 @@
 | [Copy（UBToUB连续数据搬运）](memory_vector_compute/data_move/Copy_UBToUB_continuous.md) | 支持UB和UB之间的连续数据搬运，数据搬运时格式和内容保持不变。 |
 | [Copy（UBToUB掩码式高维数据搬运）](memory_vector_compute/data_move/Copy_UBToUB_mask_highdim_split.md) | 支持UB和UB之间的数据搬运，数据搬运时格式和内容保持不变，支持mask操作和DataBlock间隔操作。 |
 
+<!-- npu="960" id3 -->
+针对Ascend 960DT系列产品，额外支持以下接口：
+
+| 接口名 | 功能描述 |
+| --- | --- |
+| [GatherDataCopy](memory_vector_compute/data_move/GatherDataCopy.md) | 将Global Memory中的数据聚集写到Unified Buffer上。 |
+| [RemoteDataCopy](memory_vector_compute/data_move/RemoteDataCopy.md) | 将Unified Buffer中的数据远程搬运至Global Memory。可以启用RSW（Remote Sync Write）、4KB大包搬运等特殊搬运能力。 |
+| [ScatterDataCopy](memory_vector_compute/data_move/ScatterDataCopy.md) | 将Unified Buffer中的数据离散写到Global Memory。 |
+<!-- end id3 -->
+
 ### 基础算术
 
 | 接口名 | 功能描述 |

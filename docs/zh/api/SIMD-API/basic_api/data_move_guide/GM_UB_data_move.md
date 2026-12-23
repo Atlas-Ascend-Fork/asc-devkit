@@ -22,6 +22,16 @@ Global Memory（GM）与Unified Buffer（UB）之间的数据搬运提供了多�
 | GM->UB | 非对齐数据搬运(DataCopyPad) | 支持数据的非对齐搬运，搬运到UB时可以自行填充数据。 |
 | UB->GM | 非对齐数据搬运(DataCopyPad) | 支持数据的非对齐搬运。 |
 
+<!-- npu="960" id1 -->
+针对Ascend 960DT系列产品，额外支持以下接口：
+
+| 数据通路 | 功能 | 描述 |
+| :---: | :--- | :--- |
+| GM->UB | 聚合数据搬运([GatherDataCopy](#gather-data-copy)) | 该接口支持将Global Memory中的数据聚集写到Unified Buffer上。 |
+| UB->GM | 远程数据搬运([RemoteDataCopy](#remote-data-copy)) | 将Unified Buffer中的数据远程搬运至Global Memory。可以启用RSW（Remote Sync Write）、4KB大包搬运等特殊搬运能力。 |
+| UB->GM | 离散数据搬运([ScatterDataCopy](#scatter-data-copy)) | 该接口支持将Unified Buffer中的数据离散写到Global Memory。 |
+<!-- end id1 -->
+
 ## DataCopy（GM与UB连续数据搬运）<a name="ZH-CN_TOPIC_0000002382908021"></a>
 
 支持Global Memory与UB之间的连续数据搬运，数据在传输过程中保持原始格式和内容不变。
@@ -32,9 +42,9 @@ Global Memory（GM）与Unified Buffer（UB）之间的数据搬运提供了多�
     - GM -> VECIN
 - UB -> Global Memory
     - VECOUT -> GM
-    <!-- npu="310p" id1 -->
+    <!-- npu="310p" id2 -->
     - CO2 -> GM（仅Atlas推理系列产品AI Core支持）
-    <!-- end id1 -->
+    <!-- end id2 -->
 
 搬运的数据用于[矢量计算](../memory_vector_compute/memory_vector_compute.md)，具体的接口请参考：[DataCopy（GM与UB连续数据搬运）](../memory_vector_compute/data_move/DataCopy_GMAndUB_continuous.md)。
 
@@ -47,14 +57,22 @@ src和dst分别为源操作数和目的操作数；count为连续搬运的元素
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const uint32_t count)
     ```
 
-    <!-- npu="950" id10 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960,950" id3 -->
+    以下接口支持如下产品：
+
+    <!-- npu="960" id4 -->
+    - Ascend 960DT系列产品
+    <!-- end id4 -->
+
+    <!-- npu="950" id5 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id5 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const uint32_t count)
     ```
-    <!-- end id10 -->
+    <!-- end id3 -->
 - UB -> Global Memory
 
     ```cpp
@@ -62,14 +80,22 @@ src和dst分别为源操作数和目的操作数；count为连续搬运的元素
     __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t count)
     ```
 
-    <!-- npu="950" id11 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960,950" id6 -->
+    以下接口支持如下产品：
+
+    <!-- npu="960" id7 -->
+    - Ascend 960DT系列产品
+    <!-- end id7 -->
+
+    <!-- npu="950" id8 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id8 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(__gm__ T* dst, __ubuf__ T* src, const uint32_t count)
     ```
-    <!-- end id11 -->
+    <!-- end id6 -->
 
 ## DataCopy（GM与UB高维切分数据搬运）<a name="ZH-CN_TOPIC_00000023829080211"></a>
 
@@ -83,9 +109,9 @@ src和dst分别为源操作数和目的操作数；count为连续搬运的元素
     - GM -> VECIN
 - UB -> Global Memory
     - VECOUT -> GM
-    <!-- npu="310p" id2 -->
+    <!-- npu="310p" id9 -->
     - CO2 -> GM（仅Atlas推理系列产品AI Core支持）
-    <!-- end id2 -->
+    <!-- end id9 -->
 
 搬运的数据用于[矢量计算](../memory_vector_compute/memory_vector_compute.md)，具体的接口请参考：[DataCopy（GM与UB高维切分数据搬运）](../memory_vector_compute/data_move/DataCopy_GMAndUB_highdim_split.md)。
 
@@ -98,14 +124,22 @@ src和dst分别为源操作数和目的操作数；repeatParams为DataCopyParams
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyParams& repeatParams)
     ```
 
+    <!-- npu="960,950" id10 -->
+    以下接口支持如下产品：
+
+    <!-- npu="960" id11 -->
+    - Ascend 960DT系列产品
+    <!-- end id11 -->
+
     <!-- npu="950" id12 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    - Ascend 950PR&950DT系列产品
+    <!-- end id12 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const DataCopyParams& repeatParams)
     ```
-    <!-- end id12 -->
+    <!-- end id10 -->
 - UB -> Global Memory
 
     ```cpp
@@ -113,8 +147,16 @@ src和dst分别为源操作数和目的操作数；repeatParams为DataCopyParams
     __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
     ```
 
-    <!-- npu="950" id13 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960,950" id13 -->
+    以下接口支持如下产品：
+
+    <!-- npu="960" id14 -->
+    - Ascend 960DT系列产品
+    <!-- end id14 -->
+
+    <!-- npu="950" id15 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id15 -->
 
     ```cpp
     template <typename T>
@@ -132,9 +174,9 @@ src和dst分别为源操作数和目的操作数；repeatParams为DataCopyParams
     - GM -> VECIN
 - UB -> Global Memory
     - VECOUT -> GM
-    <!-- npu="310p" id3 -->
+    <!-- npu="310p" id16 -->
     - CO2 -> GM（仅Atlas推理系列产品AI Core支持）
-    <!-- end id3 -->
+    <!-- end id16 -->
 
 搬运的数据用于[矢量计算](../memory_vector_compute/memory_vector_compute.md)，具体的接口请参考：[DataCopy（GM与UB切片数据搬运）](../memory_vector_compute/data_move/DataCopy_GMAndUB_slice.md)。
 
@@ -147,14 +189,22 @@ src和dst分别为源操作数和目的操作数；dstSliceInfo和srcSliceInfo�
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
     ```
 
-    <!-- npu="950" id14 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960,950" id17 -->
+    以下接口支持如下产品：
+
+    <!-- npu="960" id18 -->
+    - Ascend 960DT系列产品
+    <!-- end id18 -->
+
+    <!-- npu="950" id19 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id19 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
     ```
-    <!-- end id14 -->
+    <!-- end id17 -->
 - UB -> Global Memory
 
     ```cpp
@@ -162,14 +212,22 @@ src和dst分别为源操作数和目的操作数；dstSliceInfo和srcSliceInfo�
     __aicore__ inline void DataCopy(const GlobalTensor<T> &dst, const LocalTensor<T> &src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
     ```
 
-    <!-- npu="950" id15 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960,950" id20 -->
+    以下接口支持如下产品：
+
+    <!-- npu="960" id21 -->
+    - Ascend 960DT系列产品
+    <!-- end id21 -->
+
+    <!-- npu="950" id22 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id22 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(__gm__ T* dst, __ubuf__ T* src, const SliceInfo dstSliceInfo[], const SliceInfo srcSliceInfo[], const uint32_t dimValue = 1)
     ```
-    <!-- end id15 -->
+    <!-- end id20 -->
 
 ## DataCopy（GM -> UB随路转换ND2NZ搬运）<a name="ZH-CN_TOPIC_0000002349187356"></a>
 
@@ -191,17 +249,33 @@ src和dst分别为源操作数和目的操作数；intriParams为Nd2NzParams类�
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
     ```
 
-    <!-- npu="950" id16 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="950,960" id23 -->
+    以下接口支持如下产品：
+    <!-- npu="960" id24 -->
+    - Ascend 960DT系列产品
+    <!-- end id24 -->
+
+    <!-- npu="950" id25 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id25 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
     ```
-    <!-- end id16 -->
+    <!-- end id23 -->
 
-<!-- npu="950" id4 -->
-- 支持enableSmallC0模式（仅Ascend 950PR&950DT系列产品支持）
+<!-- npu="960,950" id26 -->
+- 支持enableSmallC0模式
+
+    以下接口支持如下产品：
+    <!-- npu="960" id27 -->
+    - Ascend 960DT系列产品
+    <!-- end id27 -->
+
+    <!-- npu="950" id28 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id28 -->
 
     ```cpp
     template <typename T, bool enableSmallC0 = false>
@@ -209,7 +283,7 @@ src和dst分别为源操作数和目的操作数；intriParams为Nd2NzParams类�
     template <typename T, bool enableSmallC0 = false>
     __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
     ```
-<!-- end id4 -->
+<!-- end id26 -->
 
 ## DataCopy（UB -> GM随路转换NZ2ND搬运）<a name="ZH-CN_TOPIC_0000002391805265"></a>
 
@@ -219,9 +293,9 @@ src和dst分别为源操作数和目的操作数；intriParams为Nd2NzParams类�
 
 - UB -> Global Memory
     - VECOUT -> GM
-    <!-- npu="310p" id5 -->
+    <!-- npu="310p" id29 -->
     - CO2 -> GM（仅Atlas推理系列产品AI Core支持）
-    <!-- end id5 -->
+    <!-- end id29 -->
 
 搬运的数据用于[矢量计算](../memory_vector_compute/memory_vector_compute.md)，具体的接口请参考：[DataCopy（UB->GM随路转换NZ2ND搬运）](../memory_vector_compute/data_move/DataCopy_UBToGM_NZ2ND.md)。
 
@@ -232,14 +306,22 @@ template <typename T>
 __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const Nz2NdParamsFull& intriParams)
 ```
 
-<!-- npu="950" id17 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="960,950" id30 -->
+以下接口支持如下产品：
+
+<!-- npu="960" id31 -->
+- Ascend 960DT系列产品
+<!-- end id31 -->
+
+<!-- npu="950" id32 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id32 -->
 
 ```cpp
 template <typename T>
 __aicore__ inline void DataCopy(__gm__ T* dst, __ubuf__ T* src, const Nz2NdParamsFull& intriParams)
 ```
-<!-- end id17 -->
+<!-- end id30 -->
 
 ## DataCopy（GM -> UB多维数据搬运NDDMA）<a name="ZH-CN_TOPIC_0000002544407954"></a>
 
@@ -261,14 +343,22 @@ src和dst分别为源操作数和目的操作数；params为NdDmaParams类型的
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const NdDmaParams<T, dim>& params)
     ```
 
-    <!-- npu="950" id18 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960,950" id33 -->
+    以下接口支持如下产品：
+
+    <!-- npu="960" id34 -->
+    - Ascend 960DT系列产品
+    <!-- end id34 -->
+
+    <!-- npu="950" id35 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id35 -->
 
     ```cpp
     template <typename T, uint8_t dim, const NdDmaConfig& config = kDefaultNdDmaConfig>
     __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const NdDmaParams<T, dim>& params)
     ```
-    <!-- end id18 -->
+    <!-- end id33 -->
 - NDDMA Cache刷新
 
     ```cpp
@@ -279,18 +369,22 @@ src和dst分别为源操作数和目的操作数；params为NdDmaParams类型的
 
 该接口提供将数据从Global Memory非对齐搬运至UB的功能，可以根据开发者的需要自行填充数据。当每个搬运的数据块长度（blockLen）非32字节对齐时，每一个数据块都需要填充数据至32字节对齐。
 
-<!-- npu="950" id6 -->
+<!-- npu="960" id36 -->
+特别地，针对Ascend 960DT系列产品，支持Compact模式，该模式支持单个数据块非32字节对齐，将所有数据块合并成一个连续数据块，在该数据块右侧填充数据至32字节对齐。
+<!-- end id36 -->
+
+<!-- npu="950" id37 -->
 特别地，针对Ascend 950PR&950DT系列产品，支持Compact模式，该模式支持单个数据块非32字节对齐，将所有数据块合并成一个连续数据块，在该数据块右侧填充数据至32字节对齐。
-<!-- end id6 -->
+<!-- end id37 -->
 
 具体支持的数据通路为（以[逻辑位置TPosition](../../basic_api/aux_data_structures/TPosition.md)表示）：
 
 - Global Memory -> UB
     - GM -> VECIN
     - GM -> VECOUT
-    <!-- npu="950" id7 -->
-    - GM -> VECCALC（仅Ascend 950PR&950DT系列产品支持）
-    <!-- end id7 -->
+    <!-- npu="950,960" id38 -->
+    - GM -> VECCALC（Ascend 950PR&950DT系列产品支持<!-- npu="960" id39 -->、Ascend 960DT系列产品支持 <!-- end id39 -->）
+    <!-- end id38 -->
 
 搬运的数据用于[矢量计算](../memory_vector_compute/memory_vector_compute.md)，具体的接口请参考：[DataCopyPad（GM -> UB非对齐数据搬运）](../memory_vector_compute/data_move/DataCopyPad_GMToUB.md)。
 
@@ -303,17 +397,33 @@ src和dst分别为源操作数和目的操作数；dataCopyParams为DataCopyExtP
     __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
     ```
 
-    <!-- npu="950" id19 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="950,960" id40 -->
+    以下接口支持如下产品：
+    <!-- npu="960" id41 -->
+    - Ascend 960DT系列产品
+    <!-- end id41 -->
+
+    <!-- npu="950" id42 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id42 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopyPad(__ubuf__ T* dst, __gm__ T* src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
     ```
-    <!-- end id19 -->
+    <!-- end id40 -->
 
-<!-- npu="950" id8 -->
-- 支持配置设置数据搬运模式mode（仅Ascend 950PR&950DT系列产品支持）
+<!-- npu="960,950" id43 -->
+- 支持通过模板参数mode配置数据搬运模式
+
+    以下接口支持如下产品：
+    <!-- npu="960" id44 -->
+    - Ascend 960DT系列产品
+    <!-- end id44 -->
+
+    <!-- npu="950" id45 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id45 -->
 
     ```cpp
     template <typename T, PaddingMode mode = PaddingMode::Normal>
@@ -321,7 +431,7 @@ src和dst分别为源操作数和目的操作数；dataCopyParams为DataCopyExtP
     template <typename T, PaddingMode mode = PaddingMode::Normal>
     __aicore__ inline void DataCopyPad(__ubuf__ T* dst, __gm__ T* src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
     ```
-<!-- end id8 -->
+<!-- end id43 -->
 
 ## DataCopyPad（UB -> GM非对齐数据搬运）<a name="ZH-CN_TOPIC_0000001894460502"></a>
 
@@ -346,17 +456,33 @@ src和dst分别为源操作数和目的操作数；dataCopyParams为DataCopyExtP
     __aicore__ inline void DataCopyPad(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyExtParams& dataCopyParams)
     ```
 
-    <!-- npu="950" id20 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="950,960" id46 -->
+    以下接口支持如下产品：
+    <!-- npu="960" id47 -->
+    - Ascend 960DT系列产品
+    <!-- end id47 -->
+
+    <!-- npu="950" id48 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id48 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopyPad(__gm__ T* dst, __ubuf__ T* src, const DataCopyExtParams& dataCopyParams)
     ```
-    <!-- end id20 -->
+    <!-- end id46 -->
 
-<!-- npu="950" id9 -->
-- 支持配置设置数据搬运模式mode（仅Ascend 950PR&950DT系列产品支持）
+<!-- npu="960,950" id49 -->
+- 支持通过模板参数mode配置数据搬运模式
+
+    以下接口支持如下产品：
+    <!-- npu="960" id50 -->
+    - Ascend 960DT系列产品
+    <!-- end id50 -->
+
+    <!-- npu="950" id51 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id51 -->
 
     ```cpp
     template <typename T, PaddingMode mode = PaddingMode::Normal>
@@ -364,4 +490,91 @@ src和dst分别为源操作数和目的操作数；dataCopyParams为DataCopyExtP
     template <typename T, PaddingMode mode = PaddingMode::Normal>
     __aicore__ inline void DataCopyPad(__gm__ T* dst, __ubuf__ T* src, const DataCopyExtParams& dataCopyParams)
     ```
-<!-- end id9 -->
+<!-- end id49 -->
+
+<!-- npu="960" id52 -->
+## GatherDataCopy（聚合数据搬运）<a id="gather-data-copy"></a>
+
+该接口可以将Global Memory中的数据聚集写到Unified Buffer上。支持普通填充模式和紧凑填充模式。
+
+具体支持的数据通路为（以[逻辑位置TPosition](../../basic_api/aux_data_structures/TPosition.md)表示）：
+
+- Global Memory -> Unified Buffer
+    - GM -> VECOUT
+
+搬运的数据用于[矢量计算](../memory_vector_compute/memory_vector_compute.md)，具体的接口请参考：[GatherDataCopy](../memory_vector_compute/data_move/GatherDataCopy.md)。
+
+src和dst分别为源操作数和目的操作数；offset为每个块在src中对应的地址偏移；gatherParam是GatherParams类型的搬运参数；gatherPadParam是GatherPadParams类型的搬运参数。
+
+以下接口支持如下产品：
+<!-- npu="960" id53 -->
+- Ascend 960DT系列产品
+<!-- end id53 -->
+
+```cpp
+template <typename T, typename U>
+__aicore__ inline void GatherDataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const LocalTensor<U>& offset, const GatherParams& gatherParam, const GatherPadParams<T>& gatherPadParam)
+```
+
+## RemoteDataCopy（远程数据搬运）<a id="remote-data-copy"></a>
+
+该接口支持将Unified Buffer中的数据远程搬运至Global Memory。搬运时可启用RSW（Remote Sync Write）、4KB大包搬运等特殊能力。
+
+具体支持的数据通路为（以[逻辑位置TPosition](../../basic_api/aux_data_structures/TPosition.md)表示）：
+
+- Unified Buffer -> Global Memory
+    - VECIN -> GM
+    - VECOUT -> GM
+
+搬运的数据用于[矢量计算](../memory_vector_compute/memory_vector_compute.md)，具体的接口请参考：[RemoteDataCopy](../memory_vector_compute/data_move/RemoteDataCopy.md)。
+
+src和dst分别为源操作数和目的操作数；calCount为参与搬运的元素个数；dataCopyParams是DataCopyExtParams类型的搬运参数；remoteParams是RemoteDataCopyParams类型的搬运参数。
+
+- 连续搬运
+
+    以下接口支持如下产品：
+    <!-- npu="960" id54 -->
+    - Ascend 960DT系列产品
+    <!-- end id54 -->
+
+    ```cpp
+    template <typename T>
+    __aicore__ inline void RemoteDataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t calCount, const RemoteDataCopyParams& remoteParams);
+    ```
+
+- 同时支持非连续搬运和连续搬运
+
+    以下接口支持如下产品：
+    <!-- npu="960" id55 -->
+    - Ascend 960DT系列产品
+    <!-- end id55 -->
+
+    ```cpp
+    template <typename T>
+    __aicore__ inline void RemoteDataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const RemoteDataCopyParams& remoteParams);
+    ```
+
+## ScatterDataCopy（离散数据搬运）<a id="scatter-data-copy"></a>
+
+该接口支持将Unified Buffer中的数据离散写到Global Memory上。支持普通填充模式和紧凑填充模式。
+
+具体支持的数据通路为（以[逻辑位置TPosition](../../basic_api/aux_data_structures/TPosition.md)表示）：
+
+- Unified Buffer -> Global Memory
+    - VECOUT -> GM
+
+搬运的数据用于[矢量计算](../memory_vector_compute/memory_vector_compute.md)，具体的接口请参考：[ScatterDataCopy](../memory_vector_compute/data_move/ScatterDataCopy.md)。
+
+src和dst分别为源操作数和目的操作数；offset为每个块在dst中对应的地址偏移；scatterParams是ScatterParams类型的搬运参数。
+
+以下接口支持如下产品：
+<!-- npu="960" id56 -->
+- Ascend 960DT系列产品
+<!-- end id56 -->
+
+```cpp
+template <typename T, typename U>
+__aicore__ inline void ScatterDataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<U>& offset, const ScatterParams& scatterParams);
+```
+
+<!-- end id52 -->

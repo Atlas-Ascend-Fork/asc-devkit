@@ -42,7 +42,7 @@ template <typename T>
 __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData2DParams& loadDataParams)
 ```
 
-<!-- npu="950" id1 -->
+<!-- npu="950,960" id1 -->
 
 ## L1ToL0A 2D格式分形矩阵搬运（LoadData（2D矩阵搬运V2））
 
@@ -57,15 +57,22 @@ LoadData（2D矩阵搬运V2）能够实现L1 Buffer到L0A Buffer之间的数据�
 
 src和dst分别为源操作数和目的操作数；loadDataParams为搬运参数。
 
-- 仅Ascend 950PR&950DT系列产品支持
+以下接口支持如下产品：
+<!-- npu="960" id2 -->
+- Ascend 960DT系列产品
+<!-- end id2 -->
 
-    ```cpp
-    template <typename T>
-    __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData2DParamsV2& loadDataParams)
-    ```
+<!-- npu="950" id3 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id3 -->
+
+```cpp
+template <typename T>
+__aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData2DParamsV2& loadDataParams)
+```
 <!-- end id1 -->
 
-<!-- npu="950" id2 -->
+<!-- npu="950,960" id4 -->
 
 ## L1ToL0A 2D格式分形矩阵搬运（LoadData（MX矩阵搬运））
 
@@ -80,20 +87,38 @@ LoadData（MX矩阵搬运）负责完成矩阵计算所需的左右矩阵数据�
 
 src和srcMx为源操作数，dst为目的操作数；loadDataParams和loadMxDataParams为搬运参数。
 
-- LoadData（MX矩阵搬运）接口（仅Ascend 950PR&950DT系列产品支持）
+- LoadData（MX矩阵搬运）接口
+
+    以下接口支持如下产品：
+    <!-- npu="960" id5 -->
+    - Ascend 960DT系列产品
+    <!-- end id5 -->
+
+    <!-- npu="950" id6 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id6 -->
 
     ```cpp
     template <typename T, typename U = T>
     __aicore__ inline void LoadData(const LocalTensor<U>& dst, const LocalTensor<T>& src, const LocalTensor<fp8_e8m0_t>& srcMx, const LoadData2DParamsV2& loadDataParams, const LoadData2DMxParams& loadMxDataParams)
     ```
 
-- LoadData（MX矩阵搬运）接口，支持源操作数和目的操作数数据类型不一致（仅Ascend 950PR&950DT系列产品支持）
+- LoadData（MX矩阵搬运）接口，支持源操作数和目的操作数数据类型不一致
+
+    以下接口支持如下产品：
+    <!-- npu="960" id7 -->
+    - Ascend 960DT系列产品
+    <!-- end id7 -->
+
+    <!-- npu="950" id8 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id8 -->
 
     ```cpp
     template <typename T, typename U>
     __aicore__ inline void LoadData(const LocalTensor<U>& dst, const LocalTensor<T>& src0, const LocalTensor<fp8_e8m0_t>& srcMx, const LoadData2DParamsV2& loadDataParams, const LoadData2DMxParams& loadMxDataParams)
     ```
-<!-- end id2 -->
+<!-- end id4 -->
 
 ## L1ToL0A 2D格式分形矩阵伴转置搬运（LoadDataWithTranspose）<a name="ZH-CN_TOPIC_0000002543422578"></a>
 
@@ -113,14 +138,21 @@ template <typename T>
 __aicore__ inline void LoadDataWithTranspose(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData2dTransposeParams& loadDataParams)
 ```
 
-<!-- npu="950" id10 -->
-仅Ascend 950PR&950DT系列产品支持
+<!-- npu="950,960" id9 -->
+以下接口支持如下产品：
+<!-- npu="960" id10 -->
+- Ascend 960DT系列产品
+<!-- end id10 -->
+
+<!-- npu="950" id11 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id11 -->
 
 ```cpp
 template <typename T>
 __aicore__ inline void LoadDataWithTranspose(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData2dTransposeParamsV2& loadDataParams)
 ```
-<!-- end id10 -->
+<!-- end id9 -->
 
 ## L1ToL0A 3D格式分形矩阵搬运（LoadData（卷积数据搬运））<a name="ZH-CN_TOPIC_0000002574022819"></a>
 
@@ -149,16 +181,25 @@ src和dst分别为源操作数和目的操作数；loadDataParams为搬运参数
     __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData3DParamsV2<U>& loadDataParams)
     ```
 
-<!-- npu="950" id3 -->
-- LoadData（卷积数据搬运）v2Pro接口（仅Ascend 950PR&950DT系列产品支持）
+<!-- npu="950,960" id12 -->
+- LoadData（卷积数据搬运）v2Pro接口
+
+    以下接口支持如下产品：
+    <!-- npu="960" id13 -->
+    - Ascend 960DT系列产品
+    <!-- end id13 -->
+
+    <!-- npu="950" id14 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id14 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData3DParamsV2Pro& loadDataParams)
     ```
-<!-- end id3 -->
+<!-- end id12 -->
 
-<!-- npu="950" id13 -->
+<!-- npu="950,960" id15 -->
 
 ## L1ToL0A 3D格式分形矩阵搬运（LoadDataWithStride）<a name="ZH-CN_TOPIC_0000002573312819"></a>
 
@@ -173,13 +214,20 @@ LoadDataWithStride用于将NC1HWC0格式的Feature Map完成Image to Column展�
 
 src和dst分别为源操作数和目的操作数；loadDataParams为搬运参数。
 
-- 仅Ascend 950PR&950DT系列产品支持
+以下接口支持如下产品：
+<!-- npu="960" id16 -->
+- Ascend 960DT系列产品
+<!-- end id16 -->
 
-    ```cpp
-    template <typename T, const IsResetLoad3dConfig& defaultConfig = IS_RESER_LOAD3D_DEFAULT_CONFIG, typename U = PrimT<T>,typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
-    __aicore__ inline void LoadDataWithStride(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData3DParamsV2<U>& loadDataParams)
-    ```
-<!-- end id13 -->
+<!-- npu="950" id17 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id17 -->
+
+```cpp
+template <typename T, const IsResetLoad3dConfig& defaultConfig = IS_RESER_LOAD3D_DEFAULT_CONFIG, typename U = PrimT<T>,typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
+__aicore__ inline void LoadDataWithStride(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData3DParamsV2<U>& loadDataParams)
+```
+<!-- end id15 -->
 
 ## L1ToL0B 2D格式分形矩阵搬运（LoadData（2D矩阵搬运））<a name="ZH-CN_TOPIC_0000002543262922"></a>
 
@@ -199,7 +247,7 @@ template <typename T>
 __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData2DParams& loadDataParams)
 ```
 
-<!-- npu="950" id4 -->
+<!-- npu="950,960" id18 -->
 
 ## L1ToL0B 2D格式分形矩阵搬运（LoadData（2D矩阵搬运V2））
 
@@ -214,15 +262,22 @@ LoadData（2D矩阵搬运V2）能够实现L1 Buffer到L0B Buffer之间的数据�
 
 src和dst分别为源操作数和目的操作数；loadDataParams为搬运参数。
 
-- 仅Ascend 950PR&950DT系列产品支持
+以下接口支持如下产品：
+<!-- npu="960" id19 -->
+- Ascend 960DT系列产品
+<!-- end id19 -->
 
-    ```cpp
-    template <typename T>
-    __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData2DParamsV2& loadDataParams)
-    ```
-<!-- end id4 -->
+<!-- npu="950" id20 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id20 -->
 
-<!-- npu="950" id5 -->
+```cpp
+template <typename T>
+__aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData2DParamsV2& loadDataParams)
+```
+<!-- end id18 -->
+
+<!-- npu="950,960" id21 -->
 
 ## L1ToL0B 2D格式分形矩阵搬运（LoadData（MX矩阵搬运））
 
@@ -237,20 +292,38 @@ LoadData（MX矩阵搬运）负责完成矩阵计算所需的左右矩阵数据�
 
 src和srcMx为源操作数，dst为目的操作数；loadDataParams和loadMxDataParams为搬运参数。
 
-- LoadData（MX矩阵搬运）接口（仅Ascend 950PR&950DT系列产品支持）
+- LoadData（MX矩阵搬运）接口
+
+    以下接口支持如下产品：
+    <!-- npu="960" id22 -->
+    - Ascend 960DT系列产品
+    <!-- end id22 -->
+
+    <!-- npu="950" id23 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id23 -->
 
     ```cpp
     template <typename T, typename U = T>
     __aicore__ inline void LoadData(const LocalTensor<U>& dst, const LocalTensor<T>& src, const LocalTensor<fp8_e8m0_t>& srcMx, const LoadData2DParamsV2& loadDataParams, const LoadData2DMxParams& loadMxDataParams)
     ```
 
-- LoadData（MX矩阵搬运）接口，支持源操作数和目的操作数数据类型不一致（仅Ascend 950PR&950DT系列产品支持）
+- LoadData（MX矩阵搬运）接口，支持源操作数和目的操作数数据类型不一致
+
+    以下接口支持如下产品：
+    <!-- npu="960" id24 -->
+    - Ascend 960DT系列产品
+    <!-- end id24 -->
+
+    <!-- npu="950" id25 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id25 -->
 
     ```cpp
     template <typename T, typename U>
     __aicore__ inline void LoadData(const LocalTensor<U>& dst, const LocalTensor<T>& src0, const LocalTensor<fp8_e8m0_t>& srcMx, const LoadData2DParamsV2& loadDataParams, const LoadData2DMxParams& loadMxDataParams)
     ```
-<!-- end id5 -->
+<!-- end id21 -->
 
 ## L1ToL0B 2D格式分形矩阵伴转置搬运（LoadDataWithTranspose）<a name="ZH-CN_TOPIC_0000002573902847"></a>
 
@@ -270,14 +343,21 @@ template <typename T>
 __aicore__ inline void LoadDataWithTranspose(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData2dTransposeParams& loadDataParams)
 ```
 
-<!-- npu="950" id11 -->
-仅Ascend 950PR&950DT系列产品支持
+<!-- npu="950,960" id26 -->
+以下接口支持如下产品：
+<!-- npu="960" id27 -->
+- Ascend 960DT系列产品
+<!-- end id27 -->
+
+<!-- npu="950" id28 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id28 -->
 
 ```cpp
 template <typename T>
 __aicore__ inline void LoadDataWithTranspose(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData2dTransposeParamsV2& loadDataParams)
 ```
-<!-- end id11 -->
+<!-- end id26 -->
 
 ## L1ToL0B 3D格式分形矩阵搬运（LoadData（卷积数据搬运））<a name="ZH-CN_TOPIC_0000002543422580"></a>
 
@@ -306,16 +386,25 @@ src和dst分别为源操作数和目的操作数；loadDataParams为搬运参数
     __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData3DParamsV2<U>& loadDataParams)
     ```
 
-<!-- npu="950" id6 -->
-- LoadData（卷积数据搬运）v2Pro接口（仅Ascend 950PR&950DT系列产品支持）
+<!-- npu="950,960" id29 -->
+- LoadData（卷积数据搬运）v2Pro接口
+
+    以下接口支持如下产品：
+    <!-- npu="960" id30 -->
+    - Ascend 960DT系列产品
+    <!-- end id30 -->
+
+    <!-- npu="950" id31 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id31 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData3DParamsV2Pro& loadDataParams)
     ```
-<!-- end id6 -->
+<!-- end id29 -->
 
-<!-- npu="950" id12 -->
+<!-- npu="950,960" id32 -->
 
 ## L1ToL0B 3D格式分形矩阵搬运（LoadDataWithStride）<a name="ZH-CN_TOPIC_0000002573312819"></a>
 
@@ -330,15 +419,22 @@ LoadDataWithStride用于将NC1HWC0格式的Feature Map完成Image to Column展�
 
 src和dst分别为源操作数和目的操作数；loadDataParams为搬运参数。
 
-- 仅Ascend 950PR&950DT系列产品支持
+以下接口支持如下产品：
+<!-- npu="960" id33 -->
+- Ascend 960DT系列产品
+<!-- end id33 -->
 
-    ```cpp
-    template <typename T, const IsResetLoad3dConfig& defaultConfig = IS_RESER_LOAD3D_DEFAULT_CONFIG, typename U = PrimT<T>,typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
-    __aicore__ inline void LoadDataWithStride(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData3DParamsV2<U>& loadDataParams)
-    ```
-<!-- end id12 -->
+<!-- npu="950" id34 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id34 -->
 
-<!-- npu="A3,910b" id9 -->
+```cpp
+template <typename T, const IsResetLoad3dConfig& defaultConfig = IS_RESER_LOAD3D_DEFAULT_CONFIG, typename U = PrimT<T>,typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
+__aicore__ inline void LoadDataWithStride(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData3DParamsV2<U>& loadDataParams)
+```
+<!-- end id32 -->
+
+<!-- npu="A3,910b" id35 -->
 
 ## L1ToL0B 稠密权重矩阵搬运（LoadDataWithSparse）<a name="ZH-CN_TOPIC_0000002574022821"></a>
 
@@ -353,19 +449,19 @@ src和dst分别为源操作数和目的操作数；loadDataParams为搬运参数
 
 - 仅如下产品型号支持：
 
-    <!-- npu="A3" id7 -->
+    <!-- npu="A3" id36 -->
     Atlas A3系列产品；
-    <!-- end id7 -->
+    <!-- end id36 -->
 
-    <!-- npu="910b" id8 -->
+    <!-- npu="910b" id37 -->
     Atlas A2系列产品；
-    <!-- end id8 -->
+    <!-- end id37 -->
 
     ```cpp
     template <typename T = int8_t, typename U = uint8_t, typename Std::enable_if<Std::is_same<PrimT<T>, int8_t>::value, bool>::type = true, typename Std::enable_if<Std::is_same<PrimT<U>, uint8_t>::value, bool>::type = true>
     __aicore__ inline void LoadDataWithSparse(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LocalTensor<U>& idx, const LoadData2dParams& loadDataParam)
     ```
-<!-- end id9 -->
+<!-- end id35 -->
 
 ## DataCopy（L0CToL1随路量化激活搬运）<a name="ZH-CN_TOPIC_0000002543262924"></a>
 
@@ -385,14 +481,22 @@ template <typename T, typename U>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyCO12DstParams& intriParams)
 ```
 
-<!-- npu="950" id14 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="960,950" id38 -->
+以下接口支持如下产品：
+
+<!-- npu="960" id39 -->
+- Ascend 960DT系列产品
+<!-- end id39 -->
+
+<!-- npu="950" id40 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id40 -->
 
 ```cpp
 template <typename T, typename U>
 __aicore__ inline void DataCopy(__cbuf__ T* dst, __cc__ U* src, const DataCopyCO12DstParams& intriParams)
 ```
-<!-- end id14 -->
+<!-- end id38 -->
 
 ## Fixpipe（L0CToL1随路量化激活搬运）<a name="ZH-CN_TOPIC_0000002573902849"></a>
 
@@ -405,8 +509,16 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __cc__ U* src, const DataCopyCO
 
 搬运的数据为[矩阵计算](../cube_compute_ISASI/cube_compute_ISASI.md)的结果，注意，不同产品型号的接口原型可能不同，具体介绍请参考：[Fixpipe（L0C到L1数据搬运）](../cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToL1.md)。
 
-<!-- npu="950" id15 -->
-以Ascend 950PR&950DT系列产品为例，接口示例如下：
+<!-- npu="960,950" id41 -->
+以下接口适用于下列产品。
+
+<!-- npu="960" id42 -->
+- Ascend 960DT系列产品
+<!-- end id42 -->
+
+<!-- npu="950" id43 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id43 -->
 
 src和dst分别为源操作数和目的操作数；intriParams为搬运参数，cbufWorkspace为开启tensor量化时所需的量化参数。
 
@@ -423,4 +535,4 @@ src和dst分别为源操作数和目的操作数；intriParams为搬运参数，
     template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
     __aicore__ inline void Fixpipe(const LocalTensor<T>& dst, const LocalTensor<U>& src, const LocalTensor<uint64_t>& cbufWorkspace, const FixpipeParamsArch3510<config.format>& intriParams)
     ```
-<!-- end id15 -->
+<!-- end id41 -->

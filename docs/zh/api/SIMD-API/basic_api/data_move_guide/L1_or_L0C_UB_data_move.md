@@ -35,14 +35,22 @@ template <typename T>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t count)
 ```
 
-<!-- npu="950" id6 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="960,950" id1 -->
+以下接口支持如下产品：
+
+<!-- npu="960" id2 -->
+- Ascend 960DT系列产品
+<!-- end id2 -->
+
+<!-- npu="950" id3 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id3 -->
 
 ```cpp
 template <typename T>
 __aicore__ inline void DataCopy(__cbuf__ T* dst, __ubuf__ T* src, const uint32_t count)
 ```
-<!-- end id6 -->
+<!-- end id1 -->
 
 ## DataCopy（UBToL1高维切分数据搬运）
 
@@ -64,14 +72,22 @@ template <typename T>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
 ```
 
-<!-- npu="950" id7 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="960,950" id4 -->
+以下接口支持如下产品：
+
+<!-- npu="960" id5 -->
+- Ascend 960DT系列产品
+<!-- end id5 -->
+
+<!-- npu="950" id6 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id6 -->
 
 ```cpp
 template <typename T>
 __aicore__ inline void DataCopy(__cbuf__ T* dst, __ubuf__ T* src, const DataCopyParams& repeatParams)
 ```
-<!-- end id7 -->
+<!-- end id4 -->
 
 ## DataCopy（UBToL1随路转换-ND2NZ搬运）
 
@@ -91,14 +107,22 @@ template <typename T>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<T>& src, const Nd2NzParams& intriParams)
 ```
 
-<!-- npu="950" id8 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="960,950" id7 -->
+以下接口支持如下产品：
+
+<!-- npu="960" id8 -->
+- Ascend 960DT系列产品
+<!-- end id8 -->
+
+<!-- npu="950" id9 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id9 -->
 
 ```cpp
 template <typename T>
 __aicore__ inline void DataCopy(__cbuf__ T* dst, __ubuf__ T* src, const Nd2NzParams& intriParams)
 ```
-<!-- end id8 -->
+<!-- end id7 -->
 
 ## DataCopyPad（UBToL1非对齐数据搬运）
 
@@ -118,15 +142,23 @@ template <typename T>
 __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const Nd2NzParams& nd2nzParams)
 ```
 
-<!-- npu="950" id9 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="950,960" id10 -->
+以下接口支持如下产品：
+<!-- npu="960" id11 -->
+- Ascend 960DT系列产品
+<!-- end id11 -->
+
+<!-- npu="950" id12 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id12 -->
 
 ```cpp
 template <typename T>
 __aicore__ inline void DataCopyPad(__cbuf__ T* dst, __ubuf__ T* src, const DataCopyExtParams& dataCopyParams, const Nd2NzParams& nd2nzParams)
 ```
-<!-- end id9 -->
-<!-- npu="950, 310p" id5 -->
+<!-- end id10 -->
+
+<!-- npu="960,950,310p" id13 -->
 
 ## DataCopy（L0CToUB随路量化激活搬运）
 
@@ -139,7 +171,7 @@ __aicore__ inline void DataCopyPad(__cbuf__ T* dst, __ubuf__ T* src, const DataC
 
 搬运的数据为[矩阵计算](../cube_compute_ISASI/cube_compute_ISASI.md)的结果，接口具体介绍请参考：[DataCopy（L0C到UB数据搬运）](../cube_compute_ISASI/cube_compute_store/DataCopy_L0CToUB.md)。
 
-<!-- npu="950" id4 -->
+<!-- npu="950" id14 -->
 针对Ascend 950PR&950DT系列产品，src和dst分别为源操作数和目的操作数，intriParams为搬运参数。
 
 - 函数原型
@@ -147,9 +179,9 @@ __aicore__ inline void DataCopyPad(__cbuf__ T* dst, __ubuf__ T* src, const DataC
     template <typename T, typename U>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyCO12DstParams& intriParams);
     ```
-<!-- end id4 -->
+<!-- end id14 -->
 
-<!-- npu="310p" id1 -->
+<!-- npu="310p" id15 -->
 针对Atlas推理系列产品AI Core，src和dst分别为源操作数和目的操作数，intriParams和enhancedParams为搬运参数。
 
 - 源操作数和目的操作数类型一致
@@ -165,17 +197,17 @@ __aicore__ inline void DataCopyPad(__cbuf__ T* dst, __ubuf__ T* src, const DataC
     template <typename T, typename U>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyParams& intriParams, const DataCopyEnhancedParams& enhancedParams)
     ```
-<!-- end id1 -->
+<!-- end id15 -->
 
-<!-- npu="950" id10 -->
+<!-- npu="950" id16 -->
 以下接口仅支持Ascend 950PR&950DT系列产品。
 
 ```cpp
 template <typename T, typename U>
 __aicore__ inline void DataCopy(__ubuf__ T* dst, __cc__ U* src, const DataCopyParams& intriParams, const DataCopyEnhancedParams& enhancedParams)
 ```
-<!-- end id10 -->
-<!-- end id5 -->
+<!-- end id16 -->
+<!-- end id13 -->
 
 ## Fixpipe（L0CToUB随路量化激活搬运）
 
@@ -188,8 +220,16 @@ __aicore__ inline void DataCopy(__ubuf__ T* dst, __cc__ U* src, const DataCopyPa
 
 搬运的数据为[矩阵计算](../cube_compute_ISASI/cube_compute_ISASI.md)的结果，注意，不同产品型号的接口原型可能不同，具体介绍请参考：[Fixpipe（L0C到UB数据搬运）](../cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToUB.md)。
 
-<!-- npu="950" id11 -->
-以Ascend 950PR&950DT系列产品为例，接口示例如下：
+<!-- npu="960,950" id17 -->
+以下接口适用于下列产品。
+
+<!-- npu="960" id18 -->
+- Ascend 960DT系列产品
+<!-- end id18 -->
+
+<!-- npu="950" id19 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id19 -->
 
 src和dst分别为源操作数和目的操作数；intriParams为搬运参数，cbufWorkspace为开启tensor量化时所需的量化参数。
 
@@ -206,9 +246,9 @@ src和dst分别为源操作数和目的操作数；intriParams为搬运参数，
     template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
     __aicore__ inline void Fixpipe(const LocalTensor<T>& dst, const LocalTensor<U>& src, const LocalTensor<uint64_t>& cbufWorkspace, const FixpipeParamsArch3510<config.format>& intriParams)
     ```
-<!-- end id11 -->
+<!-- end id17 -->
 
-<!-- npu="950" id2 -->
+<!-- npu="950,960" id20 -->
 
 ## DataCopyL1ToUB（L1ToUB连续数据搬运）
 
@@ -221,7 +261,14 @@ DataCopyL1ToUB能够实现L1 Buffer到UB的连续数据搬运，数据搬运时�
 
 搬运的数据用于[矩阵计算](../cube_compute_ISASI/cube_compute_ISASI.md)，接口具体介绍请参考：[DataCopyL1ToUB（L1到UB数据搬运）](../cube_compute_ISASI/cube_compute_store/DataCopyL1ToUB.md)。
 
-该接口仅Ascend 950PR&950DT系列产品支持。
+以下接口支持如下产品：
+<!-- npu="960" id21 -->
+- Ascend 960DT系列产品
+<!-- end id21 -->
+
+<!-- npu="950" id22 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id22 -->
 
 src和dst分别为源操作数和目的操作数；count为连续搬运的元素个数。
 
@@ -231,9 +278,9 @@ __aicore__ inline void DataCopyL1ToUB(const LocalTensor<T>& dst, const LocalTens
 template <typename T, uint8_t subBlockId = 0>
 __aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const uint32_t count)
 ```
-<!-- end id2 -->
+<!-- end id20 -->
 
-<!-- npu="950" id3 -->
+<!-- npu="950,960" id23 -->
 
 ## DataCopyL1ToUB（L1ToUB高维切分数据搬运）
 
@@ -248,7 +295,14 @@ DataCopyL1ToUB能够实现L1 Buffer到UB的连续数据搬运和非连续数据�
 
 搬运的数据用于[矩阵计算](../cube_compute_ISASI/cube_compute_ISASI.md)，接口具体介绍请参考：[DataCopyL1ToUB（L1到UB数据搬运）](../cube_compute_ISASI/cube_compute_store/DataCopyL1ToUB.md)。
 
-该接口仅Ascend 950PR&950DT系列产品支持。
+以下接口支持如下产品：
+<!-- npu="960" id24 -->
+- Ascend 960DT系列产品
+<!-- end id24 -->
+
+<!-- npu="950" id25 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id25 -->
 
 src和dst分别为源操作数和目的操作数；repeatParams为搬运参数。
 
@@ -258,4 +312,4 @@ __aicore__ inline void DataCopyL1ToUB(const LocalTensor<T>& dst, const LocalTens
 template <typename T, uint8_t subBlockId = 0>
 __aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const DataCopyParams& repeatParams)
 ```
-<!-- end id3 -->
+<!-- end id23 -->

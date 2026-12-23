@@ -47,8 +47,16 @@ src和dst分别为源操作数和目的操作数；repeatParams为搬运参数�
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyParams& repeatParams)
     ```
 
-    <!-- npu="950" id1 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960,950" id1 -->
+    以下接口支持如下产品：
+
+    <!-- npu="960" id2 -->
+    - Ascend 960DT系列产品
+    <!-- end id2 -->
+
+    <!-- npu="950" id3 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id3 -->
 
     ```cpp
     template <typename T, typename U>

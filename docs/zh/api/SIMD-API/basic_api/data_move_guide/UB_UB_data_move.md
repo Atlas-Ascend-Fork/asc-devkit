@@ -34,8 +34,16 @@ template <typename T>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t count)
 ```
 
-<!-- npu="950" id1 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="960,950" id1 -->
+以下接口支持如下产品：
+
+<!-- npu="960" id2 -->
+- Ascend 960DT系列产品
+<!-- end id2 -->
+
+<!-- npu="950" id3 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id3 -->
 
 ```cpp
 template <typename T>
@@ -64,14 +72,22 @@ template <typename T>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
 ```
 
-<!-- npu="950" id2 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="960,950" id4 -->
+以下接口支持如下产品：
+
+<!-- npu="960" id5 -->
+- Ascend 960DT系列产品
+<!-- end id5 -->
+
+<!-- npu="950" id6 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id6 -->
 
 ```cpp
 template <typename T>
 __aicore__ inline void DataCopy(__ubuf__ T* dst, __ubuf__ T* src, const DataCopyParams& repeatParams)
 ```
-<!-- end id2 -->
+<!-- end id4 -->
 
 ## Copy（UB -> UB连续数据搬运）<a name="ZH-CN_TOPIC_0000002575088175"></a>
 

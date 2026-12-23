@@ -42,14 +42,22 @@ src和dst分别为源操作数和目的操作数；count为连续搬运的元素
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const uint32_t count)
     ```
 
-    <!-- npu="950" id5 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960,950" id1 -->
+    以下接口支持如下产品：
+
+    <!-- npu="960" id2 -->
+    - Ascend 960DT系列产品
+    <!-- end id2 -->
+
+    <!-- npu="950" id3 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id3 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const uint32_t count)
     ```
-    <!-- end id5 -->
+    <!-- end id1 -->
 - L1 Buffer -> Global Memory
 
     ```cpp
@@ -57,14 +65,22 @@ src和dst分别为源操作数和目的操作数；count为连续搬运的元素
     __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const uint32_t count)
     ```
 
+    <!-- npu="960,950" id4 -->
+    以下接口支持如下产品：
+
+    <!-- npu="960" id5 -->
+    - Ascend 960DT系列产品
+    <!-- end id5 -->
+
     <!-- npu="950" id6 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    - Ascend 950PR&950DT系列产品
+    <!-- end id6 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(__gm__ T* dst, __cbuf__ T* src, const uint32_t count)
     ```
-    <!-- end id6 -->
+    <!-- end id4 -->
 
 ## DataCopy（GM与L1高维切分数据搬运）<a name="ZH-CN_TOPIC_0000002543262916"></a>
 
@@ -90,8 +106,16 @@ src和dst分别为源操作数和目的操作数；repeatParams为搬运参数�
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyParams& repeatParams)
     ```
 
-    <!-- npu="950" id7 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960,950" id7 -->
+    以下接口支持如下产品：
+
+    <!-- npu="960" id8 -->
+    - Ascend 960DT系列产品
+    <!-- end id8 -->
+
+    <!-- npu="950" id9 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id9 -->
 
     ```cpp
     template <typename T>
@@ -105,14 +129,22 @@ src和dst分别为源操作数和目的操作数；repeatParams为搬运参数�
     __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
     ```
 
-    <!-- npu="950" id8 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960,950" id10 -->
+    以下接口支持如下产品：
+
+    <!-- npu="960" id11 -->
+    - Ascend 960DT系列产品
+    <!-- end id11 -->
+
+    <!-- npu="950" id12 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id12 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(__gm__ T* dst, __cbuf__ T* src, const DataCopyParams& repeatParams)
     ```
-    <!-- end id8 -->
+    <!-- end id10 -->
 
 ## DataCopy（GMToL1随路转换-ND2NZ搬运）<a name="ZH-CN_TOPIC_0000002573902841"></a>
 
@@ -134,16 +166,33 @@ src和dst分别为源操作数和目的操作数；intriParams为ND2NZ搬运配�
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
     ```
 
-    <!-- npu="950" id9 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="950,960" id13 -->
+    以下接口支持如下产品：
+    <!-- npu="960" id14 -->
+    - Ascend 960DT系列产品
+    <!-- end id14 -->
+
+    <!-- npu="950" id15 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id15 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
     ```
-    <!-- end id9 -->
-<!-- npu="950" id1 -->
-- 支持enableSmallC0模式（仅Ascend 950PR&950DT系列产品支持）
+    <!-- end id13 -->
+
+<!-- npu="960,950" id16 -->
+- 支持enableSmallC0模式
+
+    以下接口支持如下产品：
+    <!-- npu="960" id17 -->
+    - Ascend 960DT系列产品
+    <!-- end id17 -->
+
+    <!-- npu="950" id18 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id18 -->
 
     ```cpp
     template <typename T, bool enableSmallC0 = false>
@@ -151,9 +200,9 @@ src和dst分别为源操作数和目的操作数；intriParams为ND2NZ搬运配�
     template <typename T, bool enableSmallC0 = false>
     __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
     ```
-<!-- end id1 -->
+<!-- end id16 -->
 
-<!-- npu="950" id2 -->
+<!-- npu="950,960" id19 -->
 
 ## DataCopy（GMToL1随路转换-DN2NZ搬运）<a name="ZH-CN_TOPIC_0000002573902899"></a>
 
@@ -168,7 +217,16 @@ src和dst分别为源操作数和目的操作数；intriParams为ND2NZ搬运配�
 
 src和dst分别为源操作数和目的操作数；intriParams为DN2NZ搬运配置参数。
 
-- 支持enableSmallC0模式（仅Ascend 950PR&950DT系列产品支持）
+- 支持enableSmallC0模式
+
+    以下接口支持如下产品：
+    <!-- npu="960" id20 -->
+    - Ascend 960DT系列产品
+    <!-- end id20 -->
+
+    <!-- npu="950" id21 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id21 -->
 
     ```cpp
     template <typename T, bool enableSmallC0 = false>
@@ -176,9 +234,9 @@ src和dst分别为源操作数和目的操作数；intriParams为DN2NZ搬运配�
     template <typename T, bool enableSmallC0 = false>
     __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Dn2NzParams& intriParams)
     ```
-<!-- end id2 -->
+<!-- end id19 -->
 
-<!-- npu="950" id3 -->
+<!-- npu="950,960" id22 -->
 
 ## DataCopyPad（GMToL1非对齐数据搬运）<a name="ZH-CN_TOPIC_0000002543262891"></a>
 
@@ -193,15 +251,22 @@ src和dst分别为源操作数和目的操作数；intriParams为DN2NZ搬运配�
 
 src和dst分别为源操作数和目的操作数；dataCopyParams和padParams为搬运参数。
 
-- 仅Ascend 950PR&950DT系列产品支持
+以下接口支持如下产品：
+<!-- npu="960" id23 -->
+- Ascend 960DT系列产品
+<!-- end id23 -->
 
-    ```cpp
-    template <typename T, PaddingMode mode = PaddingMode::Normal>
-    __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
-    template <typename T, PaddingMode mode = PaddingMode::Normal>
-    __aicore__ inline void DataCopyPad(__cbuf__ T* dst, __gm__ T* src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
-    ```
-<!-- end id3 -->
+<!-- npu="950" id24 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id24 -->
+
+```cpp
+template <typename T, PaddingMode mode = PaddingMode::Normal>
+__aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
+template <typename T, PaddingMode mode = PaddingMode::Normal>
+__aicore__ inline void DataCopyPad(__cbuf__ T* dst, __gm__ T* src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
+```
+<!-- end id22 -->
 
 ## GMToL1 NZ数据搬运(LoadData（2D矩阵搬运）)<a name="ZH-CN_TOPIC_0000002543422574"></a>
 
@@ -221,7 +286,7 @@ template <typename T>
 __aicore__ inline void LoadData(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const LoadData2DParams& loadDataParams)
 ```
 
-<!-- npu="950" id4 -->
+<!-- npu="950,960" id25 -->
 
 ## GMToL1 NZ数据搬运(LoadData（2D矩阵搬运V2）)
 
@@ -236,13 +301,20 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const GlobalTensor<T>
 
 src和dst分别为源操作数和目的操作数；loadDataParams为搬运参数。
 
-- 仅Ascend 950PR&950DT系列产品支持
+以下接口支持如下产品：
+<!-- npu="960" id26 -->
+- Ascend 960DT系列产品
+<!-- end id26 -->
 
-    ```cpp
-    template <typename T>
-    __aicore__ inline void LoadData(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const LoadData2DParamsV2& loadDataParams)
-    ```
-<!-- end id4 -->
+<!-- npu="950" id27 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id27 -->
+
+```cpp
+template <typename T>
+__aicore__ inline void LoadData(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const LoadData2DParamsV2& loadDataParams)
+```
+<!-- end id25 -->
 
 ## GMToL0A 2D格式分形矩阵搬运(LoadData（2D矩阵搬运）)<a name="ZH-CN_TOPIC_0000002574022815"></a>
 
@@ -298,14 +370,22 @@ template <typename T, typename U>
 __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyCO12DstParams& intriParams)
 ```
 
-<!-- npu="950" id10 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="960,950" id28 -->
+以下接口支持如下产品：
+
+<!-- npu="960" id29 -->
+- Ascend 960DT系列产品
+<!-- end id29 -->
+
+<!-- npu="950" id30 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id30 -->
 
 ```cpp
 template <typename T, typename U>
 __aicore__ inline void DataCopy(__gm__ T* dst, __cc__ U* src, const DataCopyCO12DstParams& intriParams)
 ```
-<!-- end id10 -->
+<!-- end id28 -->
 
 ## Fixpipe（L0CToGM随路量化激活搬运）<a name="ZH-CN_TOPIC_0000002543422576"></a>
 
@@ -318,8 +398,16 @@ __aicore__ inline void DataCopy(__gm__ T* dst, __cc__ U* src, const DataCopyCO12
 
 搬运的数据为[矩阵计算](../cube_compute_ISASI/cube_compute_ISASI.md)的结果，注意，不同产品型号的接口原型可能不同，具体介绍请参考：[Fixpipe（L0C到GM数据搬运）](../cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md)。
 
-<!-- npu="950" id11 -->
-以Ascend 950PR&950DT系列产品为例，接口示例如下：
+<!-- npu="960,950" id31 -->
+以下接口适用于下列产品。
+
+<!-- npu="960" id32 -->
+- Ascend 960DT系列产品
+<!-- end id32 -->
+
+<!-- npu="950" id33 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id33 -->
 
 src和dst分别为源操作数和目的操作数；intriParams为搬运参数，cbufWorkspace为开启tensor量化时所需的量化参数。
 
@@ -336,4 +424,4 @@ src和dst分别为源操作数和目的操作数；intriParams为搬运参数，
     template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
     __aicore__ inline void Fixpipe(const GlobalTensor<T>& dst, const LocalTensor<U>& src, const LocalTensor<uint64_t>& cbufWorkspace, const FixpipeParamsArch3510<config.format>& intriParams)
     ```
-<!-- end id11 -->
+<!-- end id31 -->

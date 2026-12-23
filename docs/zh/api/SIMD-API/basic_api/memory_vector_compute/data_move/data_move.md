@@ -12,3 +12,11 @@
 - **[DataCopy（UB -> UB高维切分数据搬运）](DataCopy_UBToUB_highdim_split.md)**
 - **[Copy（UB -> UB连续数据搬运）](Copy_UBToUB_continuous.md)**
 - **[Copy（UB -> UB掩码式高维数据搬运）](Copy_UBToUB_mask_highdim_split.md)**
+
+<!-- npu="960" id1 -->
+Ascend 960DT系列产品新增以下数据搬运接口：
+
+- **[GatherDataCopy（GM -> UB聚合数据搬运）](GatherDataCopy.md)**
+- **[RemoteDataCopy（UB -> GM远程数据搬运）](RemoteDataCopy.md)**
+- **[ScatterDataCopy（UB -> GM离散数据搬运）](ScatterDataCopy.md)**
+<!-- end id1 -->

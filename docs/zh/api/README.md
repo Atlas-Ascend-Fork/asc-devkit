@@ -1372,6 +1372,11 @@
           - [DataCopy（UB -> GM随路转换NZ2ND搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_UBToGM_NZ2ND.md)
           - [DataCopy（GM -> UB多维数据搬运NDDMA）](SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMToUB_NDDMA.md)
           - [DataCopyPad（GM -> UB非对齐数据搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_GMToUB.md)
+          <!-- npu="960" id14 -->
+          - [GatherDataCopy（GM -> UB聚合数据搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/GatherDataCopy.md)
+          - [RemoteDataCopy（UB -> GM远程数据搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/RemoteDataCopy.md)
+          - [ScatterDataCopy（UB -> GM离散数据搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/ScatterDataCopy.md)
+          <!-- end id14 -->
           - [DataCopyPad（UB -> GM非对齐数据搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_UBToGM.md)
           - [DataCopy（UB -> UB连续数据搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_UBToUB_continuous.md)
           - [DataCopy（UB -> UB高维切分数据搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_UBToUB_highdim_split.md)
