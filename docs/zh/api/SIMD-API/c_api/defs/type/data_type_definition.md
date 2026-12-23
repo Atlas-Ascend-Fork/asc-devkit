@@ -1,6 +1,6 @@
 ---
 okftype: reference.type
-description: "Ascend 950PR&950DT上C API寄存器类型的定义页：给出矢量数据寄存器的VL与b8、b16、b32、b64位宽分类，vector_bool掩码寄存器的逐位含义与设置方式，vector_load_unalign、vector_store_unalign非对齐缓冲用法，以及addr_reg地址寄存器的偏移计算和数量上限。"
+description: "Ascend 950PR&950DT与Ascend 960DT上C API寄存器类型的定义页：给出矢量数据寄存器的VL与b8、b16、b32、b64位宽分类，vector_bool掩码寄存器的逐位含义与设置方式，vector_load_unalign、vector_store_unalign非对齐缓冲用法，以及addr_reg地址寄存器的偏移计算和数量上限。"
 tag:
   - roles: [configuration]
 dependencies:
@@ -33,43 +33,59 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/defs/type/data_type_definition_res.md#id1 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 
 ## 矢量数据寄存器
 
-矢量数据寄存器用于存储矢量数据，其长度为`VL`（Vector Length）。<!-- npu="950" id8 -->在Ascend 950PR&950DT系列产品中，`VL`为256字节，可存储`VL / sizeof(dtype)`个`dtype`类型的元素。例如，`vector_float`可存储`256 / sizeof(float) = 64`个`float`类型的元素。<!-- end id8 -->
+矢量数据寄存器类型按位宽分类如下：
+矢量数据寄存器用于存储矢量数据，其位宽为`VL`（Vector Length），可存储`VL / sizeof(T)`个`T`类型的元素（`T`表示数据类型）。
 
-矢量数据寄存器类型按位宽类别分类如下：
+`VL`为256字节。例如，`vector_float`可存储`256 / sizeof(float) = 64`个`float`类型的元素。
 
-**表1** 位宽类别
+<!-- npu="960" id9 -->
+**表** 位宽分类（Ascend 960DT系列产品）
 
-| 位宽类别 | 矢量数据寄存器类型 |
+| 位宽 | 矢量数据寄存器类型 |
+| --- | --- |
+| b8 | vector_int8_t、vector_uint8_t、vector_int4x2_t、vector_fp4x2_e2m1_t、vector_fp4x2_e1m2_t、vector_hifloat8_t、vector_fp8_e4m3fn_t、vector_fp8_e5m2_t、vector_fp8_e8m0_t、vector_fp8_e6m2_t |
+| b16 | vector_int16_t、vector_uint16_t、vector_half、vector_bfloat16_t |
+| b32 | vector_int32_t、vector_uint32_t、vector_float |
+| b64 | vector_int64_t、vector_uint64_t |
+<!-- end id9 -->
+
+<!-- npu="950" id10 -->
+**表** 位宽分类（Ascend 950PR&950DT系列产品）
+
+| 位宽 | 矢量数据寄存器类型 |
 | --- | --- |
 | b8 | vector_int8_t、vector_uint8_t、vector_int4x2_t、vector_fp4x2_e2m1_t、vector_fp4x2_e1m2_t、vector_hifloat8_t、vector_fp8_e4m3fn_t、vector_fp8_e5m2_t、vector_fp8_e8m0_t |
 | b16 | vector_int16_t、vector_uint16_t、vector_half、vector_bfloat16_t |
 | b32 | vector_int32_t、vector_uint32_t、vector_float |
 | b64 | vector_int64_t、vector_uint64_t |
+<!-- end id10 -->
 
 **注意：**
 
@@ -81,7 +97,7 @@ version_changes:
 
 ## 掩码寄存器
 
-掩码寄存器的类型为`vector_bool`，用于在矢量计算中筛选参与计算的元素，其长度为`VL / 8`，即32字节（256 bit）。
+掩码寄存器的类型为`vector_bool`，用于在矢量计算中筛选参与计算的元素，其长度为`VL / 8`，即32字节（256 bit）。当搬运掩码寄存器时，UB中地址偏移单位为字节。
 
 如图1所示，当操作数类型为`b8`时，每个元素对应1 bit掩码；当操作数类型为`b16`时，每个元素对应2 bit掩码，且仅最低有效位（LSB）有效；当操作数类型为`b32`时，每个元素对应4 bit掩码，且仅最低有效位有效。
 
@@ -99,7 +115,7 @@ asc_unpack_lower(mask_b64, mask_b32);
 
 掩码寄存器支持以下设置方式，可根据实际计算场景选择：
 
-**表2** 掩码寄存器设置方式
+**表** 掩码寄存器设置方式
 
 | 编号 | 设置方式 | 涉及接口 | 说明 |
 | :-- | :------------ | :------------ | :------------ |

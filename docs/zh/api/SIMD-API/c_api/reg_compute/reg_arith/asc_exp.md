@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "按mask对矢量寄存器元素逐元素求自然指数，即以e为底、以源元素为指数，结果写入目的寄存器或由函数返回值返回，仅支持half与float。"
+description: "按mask对矢量寄存器元素逐元素求自然指数，即以e为底、以源元素为指数，结果写入目的寄存器或由函数返回值返回，仅支持half与float。Ascend 960DT系列产品还支持通过编译期精度标签选择half的计算精度。"
 tag:
   - roles: [compute]
   - operations: [exponential]
@@ -12,6 +12,9 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/reg_compute/overview.md
     kind: related
     condition: "正文据此引用 Reg 矢量计算通用约束"
+  - path: docs/zh/api/SIMD-API/c_api/defs/enum/asc_exp_precision.md
+    kind: related
+    condition: "Ascend 960DT精度控制重载的precision标签及其常量"
 version: ">=9.0.0"
 version_changes:
   - since: "9.2.0"
@@ -19,11 +22,19 @@ version_changes:
     scope: "section:函数原型"
     scope_basis: resolved
     note: "新增函数返回值形式重载：CANN 9.2.0 Release Notes 明确列出 asc_exp 补充函数返回值形式重载；探测 inline vector_* asc_exp 首次出现在 9.2.0 的 reg_base_impl/reg_arith_intf_impl.h:1261，对应正文 vector_<dtype> asc_exp(vector_<dtype> src, vector_bool mask)。"
+  - since: "9.3.0"
+    kind: overload_added
+    scope: "section:函数原型"
+    scope_basis: resolved
+    note: "新增 Ascend 960DT系列产品（NPU架构9201）的half精度控制重载：precision分别取ASC_EXP_PRECISION_NORMAL和ASC_EXP_PRECISION_HIGH，并提供引用参数输出与函数返回值两种形式。"
 ---
 # asc_exp
 
 ## 产品支持情况
 
+<!-- npu="960" id9 -->
+- Ascend 960DT系列产品：支持
+<!-- end id9 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -60,6 +71,13 @@ $$
 
 本接口为Reg矢量计算接口，仅在AIV上生效。
 
+<!-- npu="960" id10 -->
+本接口提供两类函数原型：
+
+- 基础重载：不指定精度模式。
+- 精度控制重载：仅Ascend 960DT系列产品支持，通过编译期精度标签`precision`选择half的计算精度。`ASC_EXP_PRECISION_NORMAL`表示直接以half精度计算；`ASC_EXP_PRECISION_HIGH`表示先将half源数据提升为float，按float精度计算指数后再转回half，转换采用四舍六入五成双舍入并饱和。
+<!-- end id10 -->
+
 ## 函数原型
 
 ```c
@@ -73,9 +91,36 @@ __simd_callee__ inline vector_<dtype> asc_exp(vector_<dtype> src,
                                               vector_bool mask)
 ```
 
+<!-- npu="960" id11 -->
+
+  ```cpp
+  // Ascend 960DT系列产品支持half精度控制重载
+  __simd_callee__ inline void asc_exp(vector_half& dst,
+                                      vector_half src,
+                                      vector_bool mask,
+                                      std::integral_constant<asc_exp_precision, asc_exp_precision::NORMAL> precision)
+  __simd_callee__ inline void asc_exp(vector_half& dst,
+                                      vector_half src,
+                                      vector_bool mask,
+                                      std::integral_constant<asc_exp_precision, asc_exp_precision::HIGH> precision)
+
+  // 通过函数返回值返回结果
+  __simd_callee__ inline vector_half asc_exp(vector_half src,
+                                             vector_bool mask,
+                                             std::integral_constant<asc_exp_precision, asc_exp_precision::NORMAL> precision)
+  __simd_callee__ inline vector_half asc_exp(vector_half src,
+                                             vector_bool mask,
+                                             std::integral_constant<asc_exp_precision, asc_exp_precision::HIGH> precision)
+  ```
+<!-- end id11 -->
+
 ### dtype支持数据类型
 
 `dtype`取值为：`half`、`float`。
+
+<!-- npu="960" id12 -->
+精度控制重载接口仅支持`half`。
+<!-- end id12 -->
 
 ### 函数原型典型示例
 
@@ -100,6 +145,14 @@ __simd_callee__ inline vector_float asc_exp(vector_float src,
 | src | 输入 | 源操作数（矢量数据寄存器）。 |
 | mask | 输入 | 源操作数掩码（掩码寄存器），用于指示在计算过程中哪些元素参与计算。对应位置为1时参与计算，为0时不参与计算。mask未筛选的元素在输出中置零。 |
 
+<!-- npu="960" id13 -->
+**表2** 精度控制重载专用参数
+
+| 参数名 | 输入/输出 | 描述 |
+|---|---|---|
+| precision | 输入 | 编译期精度标签，仅精度控制重载使用。类型为`std::integral_constant<asc_exp_precision, asc_exp_precision::NORMAL>`或`std::integral_constant<asc_exp_precision, asc_exp_precision::HIGH>`，可分别传入常量[ASC_EXP_PRECISION_NORMAL](../../defs/enum/asc_exp_precision.md)和[ASC_EXP_PRECISION_HIGH](../../defs/enum/asc_exp_precision.md)。`ASC_EXP_PRECISION_NORMAL`和`ASC_EXP_PRECISION_HIGH`本身即为对应类型的`integral_constant`对象。仅支持编译期常量。 |
+<!-- end id13 -->
+
 矢量数据寄存器和掩码寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 
 ## 返回值说明
@@ -112,6 +165,16 @@ __simd_callee__ inline vector_float asc_exp(vector_float src,
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
 
 ## 调用示例
+
+<!-- npu="960" id14 -->
+在VF内，假设`src`为已加载数据的`vector_half`寄存器，`mask`为已设置的掩码，可通过以下方式选择计算精度。
+
+```cpp
+vector_half normal_result;
+asc_exp(normal_result, src, mask, ASC_EXP_PRECISION_NORMAL);
+vector_half high_result = asc_exp(src, mask, ASC_EXP_PRECISION_HIGH);
+```
+<!-- end id14 -->
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 

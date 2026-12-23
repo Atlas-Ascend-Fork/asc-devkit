@@ -31,3 +31,7 @@ okftype: reference.index
 - **[asc_copy_ub2gm_align](asc_copy_ub2gm_align/asc_copy_ub2gm_align.md)**
 - **[asc_copy_ub2gm_align（NPU架构版本2201）](asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_2201.md)**
 - **[asc_copy_ub2gm_align（NPU架构版本3510）](asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md)**
+<!-- npu="960" id1 -->
+- **[asc_remote_copy_ub2gm](asc_remote_copy_ub2gm.md)**
+- **[asc_remote_copy_ub2gm_align](asc_remote_copy_ub2gm_align.md)**
+<!-- end id1 -->

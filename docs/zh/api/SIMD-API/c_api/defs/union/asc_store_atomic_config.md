@@ -16,6 +16,12 @@ version_changes: []
 
 asc_store_atomic_config参数包含原子操作启用位与原子操作类型，供[asc_get_store_atomic_config](../../atomic/scalar_atomic/asc_get_store_atomic_config.md)接口使用。
 
+<!-- npu="960" id1 -->
+> [!NOTE]说明
+>
+> Ascend 960DT系列产品上不存在Store原子配置，该联合体不生效。
+<!-- end id1 -->
+
 ## 结构体具体定义
 
 ```cpp

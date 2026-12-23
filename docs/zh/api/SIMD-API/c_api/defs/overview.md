@@ -39,6 +39,15 @@ description: "汇总C API的联合体、枚举、寄存器类型、宏和常量�
 | [asc_store_l2_cache_mode](enum/asc_store_l2_cache_mode.md) | 表示UB或L0C Buffer到GM的数据搬运及标量store路径的L2 Cache管理策略。 | `c_api/defs/enum.h` |
 | [asc_unit_flag_mode](enum/asc_unit_flag_mode.md) | 表示矩阵计算或矩阵搬出接口执行后的UnitFlag行为。 | `c_api/defs/enum.h` |
 
+<!-- npu="960" id1 -->
+针对Ascend 960DT系列产品，额外支持以下枚举：
+
+| 名称 | 描述 | 最细粒度公共头文件 |
+| --- | --- | --- |
+| [asc_exp_precision](enum/asc_exp_precision.md) | 指定half数据类型自然指数计算的精度模式。 | `c_api/defs/enum.h` |
+| [asc_rsw_buffset_size](enum/asc_rsw_buffset_size.md) | 指定单次远程同步写操作所写入的缓冲区集合大小。 | `c_api/defs/enum.h` |
+<!-- end id1 -->
+
 ### 寄存器类型
 
 **表3** 寄存器类型

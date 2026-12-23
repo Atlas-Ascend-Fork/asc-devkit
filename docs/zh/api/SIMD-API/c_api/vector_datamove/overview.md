@@ -37,3 +37,12 @@ description: "汇总矢量计算相关的数据搬运及其辅助配置接口，
 | [asc_copy_ub2gm_align](asc_copy_ub2gm_align/asc_copy_ub2gm_align.md) | 将UB中的数据搬运到GM，支持非32字节整数倍长度的搬运，具体接口形式按NPU架构版本区分。 | `c_api/vector_datamove/vector_datamove.h` |
 | [asc_copy_ub2gm_align（NPU架构版本2201）](asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_2201.md) | 将UB数据搬运到GM，支持长度非32字节对齐的搬运，仅将有效数据写入GM。 | `c_api/vector_datamove/vector_datamove.h` |
 | [asc_copy_ub2gm_align（NPU架构版本3510）](asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md) | 将UB数据搬运到GM，支持长度非32字节对齐的搬运，仅将有效数据写入GM。 | `c_api/vector_datamove/vector_datamove.h` |
+
+<!-- npu="960" id1 -->
+针对Ascend 960DT系列产品，额外支持以下接口：
+
+| 接口名称 | 接口描述 | 最细粒度公共头文件 |
+| --- | --- | --- |
+| [asc_remote_copy_ub2gm](asc_remote_copy_ub2gm.md) | 多卡环境下，将数据从Unified Buffer（UB）搬运到本机或远程Global Memory（GM），支持8位、16位、32位数据类型搬运。 | `c_api/vector_datamove/vector_datamove.h` |
+| [asc_remote_copy_ub2gm_align](asc_remote_copy_ub2gm_align.md) | 多卡环境下，将数据从Unified Buffer（UB）搬运到本机或远程Global Memory（GM），支持8位、16位、32位数据类型搬运。 | `c_api/vector_datamove/vector_datamove.h` |
+<!-- end id1 -->

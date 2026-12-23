@@ -1,18 +1,28 @@
 ---
 okftype: reference.concept
-description: "Ascend 950PR&950DT的C API寄存器类型总览，按用途列出矢量数据寄存器、vector_bool掩码寄存器、非对齐搬运寄存器和addr_reg地址寄存器，并说明与掩码及Reg搬入搬出接口的配合方式。"
+description: "C API寄存器类型总览，按用途列出矢量数据寄存器、vector_bool掩码寄存器、非对齐搬运寄存器和addr_reg地址寄存器，并说明与掩码及Reg搬入搬出接口的配合方式。"
 ---
 # 寄存器类型
 
-<!-- npu="950" id1 -->
-Ascend 950PR&950DT系列产品（NPU架构版本3510）的C API提供矢量数据寄存器、掩码寄存器、非对齐搬运寄存器和地址寄存器类型。寄存器类型主要在AIV的Vector Function（`__simd_vf__`标记的函数）内使用，最细粒度公共头文件为`c_api/defs/type.h`。
+<!-- npu="950,960" id1 -->
+针对如下产品：
+
+<!-- npu="960" id2 -->
+- Ascend 960DT系列产品（NPU架构9201）
+<!-- end id2 -->
+
+<!-- npu="950" id3 -->
+- Ascend 950PR&950DT系列产品（NPU架构3510）
+<!-- end id3 -->
+
+这些产品的C API提供矢量数据寄存器、掩码寄存器、非对齐搬运寄存器和地址寄存器类型。寄存器类型主要在AIV的Vector Function（`__simd_vf__`标记的函数）内使用，最细粒度公共头文件为`c_api/defs/type.h`。
 <!-- end id1 -->
 
 各类寄存器的用途如下。
 
 | C API类型 | 用途 |
 | --- | --- |
-| `vector_<dtype>`，例如`vector_int8_t`、`vector_half`、`vector_float` | 保存矢量计算的操作数和结果。NPU架构版本3510的矢量数据寄存器长度为256字节。 |
+| `vector_<dtype>`，例如`vector_int8_t`、`vector_half`、`vector_float` | 保存矢量计算的操作数和结果。<!-- npu="950" id4 -->NPU架构版本3510的矢量数据寄存器长度为256字节。<!-- end id4 --><!-- npu="960" id5 -->NPU架构版本9201的矢量数据寄存器长度为256字节。<!-- end id5 --> |
 | `vector_bool` | 按元素控制矢量指令是否生效。掩码寄存器长度为256 bit。 |
 | `vector_load_unalign` | 保存UB非对齐加载的中间状态。 |
 | `vector_store_unalign` | 保存UB非对齐存储的中间状态。 |
