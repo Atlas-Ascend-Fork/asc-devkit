@@ -28,27 +28,30 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_icache_preload_res.md#id1 -->
 
 ## 功能说明
@@ -94,20 +97,20 @@ PIPE_S
     // PC为64位返回值，有效地址位为0~47位，通过掩码0xFFFFFFFFFFFF（低48位全1）将高位无效位清零，
     // 得到当前指令在GM中的有效48位地址，作为预加载的起始地址。
     int64_t pc = asc_get_program_counter() & 0xFFFFFFFFFFFF;
-    asc_icache_preload(reinterpret_cast<void*>(pc), prefetch_length);
+    asc_icache_preload(reinterpret_cast<void *>(pc), prefetch_length);
     ```
 
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id9 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id8 -->
+<!-- end id9 -->
 
 ```cpp
 // 本示例仅用于演示asc_icache_preload接口功能，不代表实际算子场景。
@@ -140,7 +143,7 @@ constexpr int64_t PC_ADDRESS_MASK = 0xFFFFFFFFFFFF;
 
 __simd_vf__ inline void ScaleResult(__ubuf__ float* output, __ubuf__ float* input)
 {
-    for (uint16_t i = 0; i < AIV_REPEAT_TIMES; ++i) {
+    for (uint32_t i = 0; i < AIV_REPEAT_TIMES; ++i) {
         vector_float input_reg;
         vector_float output_reg;
         uint32_t count = ELEMENTS_PER_VF;
@@ -172,13 +175,11 @@ __global__ __mix__(1, 2) void MatmulScaleKernel(
         asc_sync_notify(PIPE_MTE1, PIPE_M, EVENT_ID0);
         asc_sync_wait(PIPE_MTE1, PIPE_M, EVENT_ID0);
         asc_mmad(
-            matmul_result_l0, matrix_a_l0, matrix_b_l0, MATRIX_DIM, MATRIX_DIM, MATRIX_DIM, asc_unit_flag_mode::DISABLE,
-            false, false, true);
+            matmul_result_l0, matrix_a_l0, matrix_b_l0, MATRIX_DIM, MATRIX_DIM, MATRIX_DIM, asc_unit_flag_mode::DISABLE, false, false, true);
         asc_sync_notify(PIPE_M, PIPE_FIX, EVENT_ID0);
         asc_sync_wait(PIPE_M, PIPE_FIX, EVENT_ID0);
         asc_set_l0c_copy_nz_para(1, 0, 0);
-        asc_copy_l0c2gm(
-            matmul_result, matmul_result_l0, MATRIX_DIM, MATRIX_DIM, MATRIX_DIM, MATRIX_DIM,
+        asc_copy_l0c2gm(matmul_result, matmul_result_l0, MATRIX_DIM, MATRIX_DIM, MATRIX_DIM, MATRIX_DIM,
             asc_store_l2_cache_mode::NORMAL_FIRST_VICTIM, asc_unit_flag_mode::DISABLE, QuantMode_t::NoQuant,
             asc_relu_pre_mode::NONE, false, true, false, false);
         asc_sync_block_arrive(PIPE_FIX, OUTPUT_READY_FLAG_ID);
@@ -237,17 +238,13 @@ int main()
     aclrtMalloc(reinterpret_cast<void**>(&input_device), INPUT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&matmul_result_device), FP32_RESULT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMalloc(reinterpret_cast<void**>(&output_device), FP32_RESULT_BYTES, ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMalloc(
-        reinterpret_cast<void**>(&preload_status_device), preload_status.size() * sizeof(int64_t),
-        ACL_MEM_MALLOC_HUGE_FIRST);
+    aclrtMalloc(reinterpret_cast<void**>(&preload_status_device), preload_status.size() * sizeof(int64_t), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMemcpy(input_device, INPUT_BYTES, input.data(), INPUT_BYTES, ACL_MEMCPY_HOST_TO_DEVICE);
     MatmulScaleKernel<<<1, 0>>>(input_device, matmul_result_device, output_device, preload_status_device);
     const aclError ret = aclrtSynchronizeDevice();
-    aclrtMemcpy(
-        matmul_result.data(), FP32_RESULT_BYTES, matmul_result_device, FP32_RESULT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(matmul_result.data(), FP32_RESULT_BYTES, matmul_result_device, FP32_RESULT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
     aclrtMemcpy(output.data(), FP32_RESULT_BYTES, output_device, FP32_RESULT_BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
-    aclrtMemcpy(
-        preload_status.data(), preload_status.size() * sizeof(int64_t), preload_status_device,
+    aclrtMemcpy(preload_status.data(), preload_status.size() * sizeof(int64_t), preload_status_device,
         preload_status.size() * sizeof(int64_t), ACL_MEMCPY_DEVICE_TO_HOST);
 
     const bool passed = ret == ACL_SUCCESS && CheckResult(matmul_result, output);

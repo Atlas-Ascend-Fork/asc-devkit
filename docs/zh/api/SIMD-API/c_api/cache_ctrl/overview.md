@@ -11,20 +11,24 @@ description: "介绍AI Core缓存类型、缓存操作及其使用场景，以�
 Cache（缓存）的主要作用是在搬运单元或Scalar单元与外部存储之间提供一层高速缓冲，以降低数据访问延迟并提高带宽利用率。通常情况下，被频繁访问的数据会写入Cache，搬运单元或Scalar单元在执行过程中优先从Cache中读取数据；当Cache未命中时，再从外部存储加载数据并更新到Cache中。
 
 [表1](#table_cache_type)展示了不同类型的Cache的功能，其中Data Cache（DCache）和Instruction Cache（ICache）分别用于缓存数据和指令。不同产品中支持的Cache类型不同，具体情况如下：
-<!-- npu="950" id1 -->
+<!-- npu="960" id1 -->
+以[NPU架构版本9201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)为例，AI Core支持五类Cache（L2 Cache、DCache、ICache、SIMT DCache、NDDMA Cache）。
+<!-- end id1 -->
+
+<!-- npu="950" id2 -->
 以[NPU架构版本3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)为例，图1展示了AI Core中支持的五类Cache（L2 Cache、DCache、ICache、SIMT DCache、NDDMA Cache）在硬件架构中的位置关系。
 
 **图1**  五类Cache在AI Core中的位置关系示意图
 
 ![](../../../figures/npu_3510_hw_arch_cache.png "atlas_950_cache_architecture_diagram")
-<!-- end id1 -->
-<!-- npu="A3,910b" id2 -->
+<!-- end id2 -->
+<!-- npu="A3,910b" id3 -->
 以[NPU架构版本2201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)为例，图2展示了AI Core中支持的三类Cache（L2 Cache、DCache和ICache）在硬件架构中的位置关系。
 
 **图2**  三类Cache在AI Core中的位置关系示意图
 
 ![](../../../figures/svg/atlas_a2_a3_cache_architecture_diagram_normalized.drawio.svg "atlas_a2_a3_cache_architecture_diagram")
-<!-- end id2 -->
+<!-- end id3 -->
 
 **表1** Cache类型及功能说明<a name="table_cache_type"></a>
 
@@ -79,23 +83,31 @@ Cache（缓存）的主要作用是在搬运单元或Scalar单元与外部存储
 在延迟写回策略下，被修改的数据仅更新在本地缓存中，不会立即同步到GM。当其他核读取GM上同一地址时，获取的将是过时数据，从而导致不同核间缓存数据不一致。
 Cache一致性是多核中确保数据正确性的核心机制。简单来说，当多个核各自拥有独立的Cache时，它们可能同时缓存相同的数据。如果某个核修改了缓存中的数据，其他核的缓存副本就会变得“过时”，如果不及时同步，就会导致多个核间的数据不一致，进而引发计算错误。
 
-<!-- npu="950,A3,910b" id3 -->
+<!-- npu="950,960,A3,910b" id4 -->
 下面介绍不同产品中每种类型Cache是否需要考虑多核间数据不一致：
-<!-- npu="950" id4 -->
+<!-- npu="960" id5 -->
+- 针对[NPU架构版本9201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)，该产品支持的五类Cache在多核间数据一致性方面的情况如下：
+    - L2 Cache：多核间共享的缓存，因此不需要考虑多核间数据不一致的问题。
+    - DCache：多核独立缓存，因此需要考虑多核间数据一致性的问题。
+    - ICache：只读，因此不需要考虑多核间数据不一致的问题。
+    - NDDMA Cache：多核独立缓存，因此需要考虑多核间数据一致性的问题。
+    - SIMT DCache：在SIMT中，写入数据时会立即写入GM，不存在一致性问题；从GM读取数据时，多核独立缓存，需要考虑多核间数据一致性的问题。
+<!-- end id5 -->
+<!-- npu="950" id6 -->
 - 针对[NPU架构版本3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)，该产品支持的五类Cache在多核间数据一致性方面的情况如下：
     - L2 Cache：多核间共享的缓存，因此不需要考虑多核间数据不一致的问题。
     - DCache：多核独立缓存，因此需要考虑多核间数据一致性的问题。
     - ICache：只读，因此不需要考虑多核间数据不一致的问题。
     - NDDMA Cache：多核独立缓存，因此需要考虑多核间数据一致性的问题。
     - SIMT DCache：在SIMT中，写入数据时会立即写入GM，不存在一致性问题；从GM读取数据时，多核独立缓存，需要考虑多核间数据一致性的问题。
-<!-- end id4 -->
-<!-- npu="A3,910b" id5 -->
+<!-- end id6 -->
+<!-- npu="A3,910b" id7 -->
 - 针对[NPU架构版本2201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)，支持的三类Cache在多核间数据一致性方面的情况如下：
     - L2 Cache：多核间共享的缓存，因此不需要考虑多核间数据不一致的问题。
     - DCache：多核独立缓存，因此需要考虑多核间数据一致性的问题。
     - ICache：只读，因此不需要考虑多核间数据不一致的问题。
-<!-- end id5 -->
-<!-- end id3 -->
+<!-- end id7 -->
+<!-- end id4 -->
 
 关于Cache写策略与Cache一致性的更完整介绍，请参考[缓存一致性](../../../../guide/programming_guide/advanced_programming/memory_model/cache_coherence.md)文档。
 
@@ -115,3 +127,11 @@ Cache一致性是多核中确保数据正确性的核心机制。简单来说，
 | [asc_get_scalar_store_cache_mode](asc_get_scalar_store_cache_mode.md) | 获取标量store路径的L2 Cache管理策略。 | `c_api/cache_ctrl/cache_ctrl.h` |
 | [asc_icache_preload](asc_icache_preload.md) | 从指令所在GM地址预加载数据到对应的Cache Line中。 | `c_api/cache_ctrl/cache_ctrl.h` |
 | [asc_set_scalar_cache_mode](asc_set_scalar_cache_mode.md) | 配置标量单元访问Global Memory时的L2 Cache管理策略。 | `c_api/cache_ctrl/cache_ctrl.h` |
+
+<!-- npu="960" id8 -->
+针对Ascend 960DT系列产品，额外支持以下接口：
+
+| 接口名称 | 接口描述 | 最细粒度公共头文件 |
+| --- | --- | --- |
+| [asc_multi_datacache_preload](asc_multi_datacache_preload.md) | 从源地址所在的特定GM地址一次预加载多条Cache Line数据到Data Cache中。 | `c_api/cache_ctrl/cache_ctrl.h` |
+<!-- end id8 -->

@@ -5,6 +5,9 @@ okftype: reference.index
 
 - **[概述](overview.md)**
 - **[asc_datacache_preload](asc_datacache_preload.md)**
+<!-- npu="960" id1 -->
+- **[asc_multi_datacache_preload](asc_multi_datacache_preload.md)**
+<!-- end id1 -->
 - **[asc_dcci](asc_dcci.md)**
 - **[asc_dci](asc_dci.md)**
 - **[asc_get_icache_preload_status](asc_get_icache_preload_status.md)**

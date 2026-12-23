@@ -17,27 +17,30 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_datacache_preload_res.md#id1 -->
 
 ## 功能说明
@@ -81,13 +84,13 @@ PIPE_S
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id9 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id8 -->
+<!-- end id9 -->
 
 ```cpp
 // 本示例用于功能验证，不代表实际算子实现。
@@ -106,8 +109,8 @@ constexpr uint32_t INDEX_COUNT = 4;
 constexpr uint32_t DATA_BYTES = DATA_SIZE * sizeof(uint8_t);
 constexpr uint32_t INDEX_BYTES = INDEX_COUNT * sizeof(uint32_t);
 
-__global__ __vector__ void AscDatacachePreloadKernel(
-    __gm__ uint8_t* data, __gm__ uint32_t* indices, __gm__ uint32_t* result, uint32_t count)
+__global__ __vector__ void AscDatacachePreloadKernel(__gm__ uint8_t* data, __gm__ uint32_t* indices,
+    __gm__ uint32_t* result, uint32_t count)
 {
     asc_init();
     if (count == 0) {
@@ -159,8 +162,8 @@ int main()
     const aclError ret = aclrtSynchronizeDevice();
     aclrtMemcpy(&result, sizeof(uint32_t), result_device, sizeof(uint32_t), ACL_MEMCPY_DEVICE_TO_HOST);
     const bool passed = ret == ACL_SUCCESS && result == GOLDEN;
-    std::cout << (passed ? "[Success] asc_datacache_preload passed." : "[Failed] asc_datacache_preload failed.")
-              << std::endl;
+    std::cout << (passed ? "[Success] asc_datacache_preload passed."
+                         : "[Failed] asc_datacache_preload failed.") << std::endl;
     aclrtFree(data_device);
     aclrtFree(indices_device);
     aclrtFree(result_device);

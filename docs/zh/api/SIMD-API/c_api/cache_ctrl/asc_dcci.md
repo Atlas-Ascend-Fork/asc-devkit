@@ -39,27 +39,30 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_dcci_res.md#id1 -->
 
 ## 功能说明
@@ -89,7 +92,7 @@ asc_dcci接口用于解决上述一致性问题，其功能可以拆解为两部
 
 > [!NOTE]说明
 >
-> - Scalar单元读写GM时，若调用的是[asc_load_dev](../scalar_compute/scalar_load/asc_load_dev.md)和[asc_store_dev](../scalar_compute/scalar_store/asc_store_dev.md)这一对接口，则读写数据不经过DCache，无需调用asc_dcci接口。
+> - Scalar单元读写GM时，若当前核调用的是[asc_load_dev](../scalar_compute/scalar_load/asc_load_dev.md)和[asc_store_dev](../scalar_compute/scalar_store/asc_store_dev.md)这一对接口，则当前核的读写不经过DCache，当前核无需为这对接口调用asc_dcci接口；若其他核通过缓存访问同一GM地址，需由那些经缓存访问的核调用asc_dcci维护一致性。
 > - Scalar单元读写UB时是否经过DCache，由[asc_set_ctrl](../spr/asc_set_ctrl.md)接口配置的CTRL[49]位控制，该bit位默认值为1'b0，即默认不经过DCache。CTRL[49]的详细说明请参考[asc_set_ctrl](../spr/asc_set_ctrl.md#ctrl_bit_desc)的常用CTRL寄存器比特位说明。
 
 ## 函数原型
@@ -134,7 +137,8 @@ PIPE_S
 
 ## 约束说明
 
-`dst`为`__ubuf__ void*`类型的函数原型仅支持在AIV中调用。
+- `dst`为`__ubuf__ void*`类型的函数原型仅支持在AIV中调用。
+- 调用`asc_dcci_*`后，若后续需要读取或使用被刷新地址的数据，需调用[asc_sync_data_barrier](../sync/intra_core_sync/asc_sync_data_barrier.md)等待刷新完成；GM目标可使用`mem_dsb_t::DSB_ALL`，仅GM目标也可使用`mem_dsb_t::DSB_DDR`。
 
 ## 调用示例
 
@@ -192,14 +196,10 @@ int main()
 
     int32_t* input_device = nullptr;
     aclrtMalloc(reinterpret_cast<void**>(&input_device), input.size() * sizeof(int32_t), ACL_MEM_MALLOC_HUGE_FIRST);
-    aclrtMemcpy(
-        input_device, input.size() * sizeof(int32_t), input.data(), input.size() * sizeof(int32_t),
-        ACL_MEMCPY_HOST_TO_DEVICE);
+    aclrtMemcpy(input_device, input.size() * sizeof(int32_t), input.data(), input.size() * sizeof(int32_t), ACL_MEMCPY_HOST_TO_DEVICE);
     AscDcciEntireOutKernel<<<1, 0>>>(input_device);
     const aclError ret = aclrtSynchronizeDevice();
-    aclrtMemcpy(
-        input.data(), input.size() * sizeof(int32_t), input_device, input.size() * sizeof(int32_t),
-        ACL_MEMCPY_DEVICE_TO_HOST);
+    aclrtMemcpy(input.data(), input.size() * sizeof(int32_t), input_device, input.size() * sizeof(int32_t), ACL_MEMCPY_DEVICE_TO_HOST);
 
     const bool passed = ret == ACL_SUCCESS && CheckResult(input);
     std::cout << (passed ? "[Success] asc_dcci passed." : "[Failed] asc_dcci failed.") << std::endl;
