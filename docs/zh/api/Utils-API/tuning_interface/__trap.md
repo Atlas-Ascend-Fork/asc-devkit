@@ -55,7 +55,7 @@ inline void __trap()
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     #include "utils/debug/asc_assert.h"
@@ -70,7 +70,7 @@ inline void __trap()
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     #include "utils/debug/asc_assert.h"

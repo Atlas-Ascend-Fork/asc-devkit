@@ -200,7 +200,7 @@ __simd_vf__ inline void AssertSimdVf()
 
 ### SIMT VF编程场景
 
--   调用`assert`，传入`expr`，当条件不成立时，接口打印源码位置、函数名和条件表达式，随后接口触发异常：
+- 调用`assert`，传入`expr`，当条件不成立时，接口打印源码位置、函数名和条件表达式，随后接口触发异常：
 
     ```cpp
     __simt_vf__ __launch_bounds__(1024) inline void simt_kernel(__gm__ float* x)
@@ -216,7 +216,7 @@ __simd_vf__ inline void AssertSimdVf()
     [ASSERT] /home/.../assert_simt_vf.asc:44: void simt_kernel(__gm__ float *): Assertion `!isnan(x[idx])' failed.
     ```
 
--   调用`ascendc_assert`，传入`expr`、`fmt`和`args`，当条件不成立时，接口在打印源码位置、函数名和条件表达式之后，追加打印自定义错误信息，随后接口触发异常：
+- 调用`ascendc_assert`，传入`expr`、`fmt`和`args`，当条件不成立时，接口在打印源码位置、函数名和条件表达式之后，追加打印自定义错误信息，随后接口触发异常：
 
     ```cpp
     __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void simt_check(__gm__ int32_t* data, __ubuf__ float* local)
@@ -240,7 +240,7 @@ __simd_vf__ inline void AssertSimdVf()
 
 ### SIMT编程场景
 
--   调用`assert`，传入`expr`，当条件不成立时，接口打印源码位置、函数名和条件表达式，随后接口触发异常：
+- 调用`assert`，传入`expr`，当条件不成立时，接口打印源码位置、函数名和条件表达式，随后接口触发异常：
 
     ```cpp
     __global__ __launch_bounds__(1024) inline void simt_kernel(float* x)
@@ -256,7 +256,7 @@ __simd_vf__ inline void AssertSimdVf()
     [ASSERT] /home/.../assert_simt.asc:44: void simt_kernel(float *): Assertion `!isnan(x[idx])' failed.
     ```
 
--   调用`ascendc_assert`，传入`expr`、`fmt`和`args`，当条件不成立时，接口在打印源码位置、函数名和条件表达式之后，追加打印自定义错误信息，随后接口触发异常：
+- 调用`ascendc_assert`，传入`expr`、`fmt`和`args`，当条件不成立时，接口在打印源码位置、函数名和条件表达式之后，追加打印自定义错误信息，随后接口触发异常：
 
     ```cpp
     constexpr uint32_t MIN_SHAPE = 64;

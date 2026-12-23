@@ -29,7 +29,7 @@ SIMD场景下，设置性能数据采集信号停止，和asc\_prof\_start配合
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void asc_prof_stop()
 ```
 
@@ -47,6 +47,6 @@ __aicore__ inline void asc_prof_stop()
 
 ## 调用示例
 
-```
+```cpp
 asc_prof_stop();
 ```

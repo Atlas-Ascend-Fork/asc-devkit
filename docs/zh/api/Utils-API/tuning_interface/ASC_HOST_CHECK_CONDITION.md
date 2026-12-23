@@ -53,17 +53,17 @@ ASC_HOST_CHECK_CONDITION(condition, violation_message)
 
 - 仅支持在Host侧代码中调用，不支持在Device侧代码中调用。
 - `NDEBUG`宏用于控制接口内部`assert`断言的行为，可通过以下方式定义或取消定义：
-    - 可通过编译选项`-DNDEBUG`或在包含`utils/debug/check_condition.h`之前增加`#define NDEBUG`定义`NDEBUG`。
+  - 可通过编译选项`-DNDEBUG`或在包含`utils/debug/check_condition.h`之前增加`#define NDEBUG`定义`NDEBUG`。
 
-        ```bash
-        bisheng example.asc -o main --npu-arch=dav-2201 -DNDEBUG && ./main
-        ```
+      ```bash
+      bisheng example.asc -o main --npu-arch=dav-2201 -DNDEBUG && ./main
+      ```
 
-    - 不设置`NDEBUG`相关编译选项且未在源代码中定义`NDEBUG`时，默认未定义`NDEBUG`。
+  - 不设置`NDEBUG`相关编译选项且未在源代码中定义`NDEBUG`时，默认未定义`NDEBUG`。
 
-        ```bash
-        bisheng example.asc -o main --npu-arch=dav-2201 && ./main
-        ```
+      ```bash
+      bisheng example.asc -o main --npu-arch=dav-2201 && ./main
+      ```
 
 - 当输入条件为`false`时，接口的行为与是否定义`NDEBUG`相关：
   - 定义了`NDEBUG`时，接口输出自定义错误信息后返回，后续代码会继续执行。此时多次调用`ASC_HOST_CHECK_CONDITION`（输入条件均为`false`）时，会依次输出多条自定义错误信息。在CMake工程的Release模式下，默认定义`NDEBUG`。

@@ -37,8 +37,8 @@ SIMD场景下，在核函数（Kernel）中标记指定代码段的起始位置�
 >默认情况下，该功能关闭，开发者可以按需通过如下方式开启打点功能。
 >修改核函数（Kernel）直调工程cmake目录下的npu\_lib.cmake文件，在ascendc\_compile\_definitions命令中增加-DASCENDC\_TRACE\_ON编译选项，来开启打点功能。示例如下：
 >
->```
->// 打开算子的打点功能
+>```cmake
+># 打开算子的打点功能
 >ascendc_compile_definitions(ascendc_kernels_${RUN_MODE} PRIVATE
 >    -DASCENDC_TRACE_ON
 >)
@@ -46,7 +46,7 @@ SIMD场景下，在核函数（Kernel）中标记指定代码段的起始位置�
 
 ## 函数原型
 
-```
+```cpp
 #define TRACE_START(TraceId apid)
 #define TRACE_START(pipe_t pipe, TraceId apid)
 ```

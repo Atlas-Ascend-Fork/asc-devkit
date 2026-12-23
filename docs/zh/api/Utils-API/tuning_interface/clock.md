@@ -58,16 +58,16 @@ inline uint64_t clock(void)
 ## 约束说明
 
 <!-- npu="950,A3,910b" id13 -->
--   SIMT场景的支持情况如下：
-      <!-- npu="950" id10 -->
-    - Ascend 950PR&950DT系列产品：支持。
-      <!-- end id10 -->
-      <!-- npu="A3" id11 -->
-    - Atlas A3系列产品：不支持。
-      <!-- end id11 -->
-      <!-- npu="910b" id12 -->
-    - Atlas A2系列产品：不支持。
-      <!-- end id12 -->
+- SIMT场景的支持情况如下：
+  <!-- npu="950" id10 -->
+  - Ascend 950PR&950DT系列产品：支持。
+  <!-- end id10 -->
+  <!-- npu="A3" id11 -->
+  - Atlas A3系列产品：不支持。
+  <!-- end id11 -->
+  <!-- npu="910b" id12 -->
+  - Atlas A2系列产品：不支持。
+  <!-- end id12 -->
 <!-- end id13 -->
 
 ## 需要包含的头文件
@@ -80,7 +80,7 @@ inline uint64_t clock(void)
 
 ## 调用示例
 
--   SIMT编程场景：
+- SIMT编程场景：
 
     ```cpp
     __global__ __launch_bounds__(1024) void SimtKernel(uint64_t* dst)
@@ -90,7 +90,7 @@ inline uint64_t clock(void)
     }
     ```
 
--   SIMD与SIMT混合编程场景：
+- SIMD与SIMT混合编程场景：
 
     ```cpp
     __simt_vf__ __launch_bounds__(1024) inline void SimtKernel(__gm__ uint64_t* dst)
@@ -100,7 +100,7 @@ inline uint64_t clock(void)
     }
     ```
 
--   SIMD编程场景：
+- SIMD编程场景：
 
     ```cpp
     __global__ __aicore__ void AicoreKernel(__gm__ uint64_t* dst)

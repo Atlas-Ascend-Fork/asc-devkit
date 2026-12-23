@@ -29,7 +29,7 @@ SIMD场景下，用于设置性能数据采集信号启动，和asc\_prof\_stop�
 
 ## 函数原型
 
-```
+```cpp
 __aicore__ inline void asc_prof_start()
 ```
 
@@ -47,6 +47,6 @@ __aicore__ inline void asc_prof_start()
 
 ## 调用示例
 
-```
+```cpp
 asc_prof_start();
 ```
