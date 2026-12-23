@@ -41,6 +41,22 @@ TopoInfoWithNetLayerDetails MakeMesh1DTopo(u32 rankSize = 4U, u32 topoLevelNums 
     return topo;
 }
 
+TopoInfoWithNetLayerDetails MakePureClosTopo(u32 rankSize = 8U, u32 topoLevelNums = 1U)
+{
+    TopoInfoWithNetLayerDetails topo{};
+    topo.userRank = 0U;
+    topo.userRankSize = rankSize;
+    topo.serverNum = 1U;
+    topo.level0Topo = Level0Shape::CLOS;
+    topo.topoLevelNums = topoLevelNums;
+    topo.netLayerDetails.netLayerNum = topoLevelNums;
+    for (u32 layer = 0U; layer < topoLevelNums; ++layer) {
+        topo.netLayerDetails.netLayers.push_back(layer);
+        topo.netLayerDetails.localNetInsSizeOfLayer.push_back(layer == 0U ? 2U : 1U);
+    }
+    return topo;
+}
+
 TopoInfoWithNetLayerDetails MakeConcurrentTopo(u32 rankSize = 4U)
 {
     TopoInfoWithNetLayerDetails topo{};
@@ -179,6 +195,34 @@ TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_int8_multilevel_never_matches_ccu)
     std::string algName;
     // CCU: int8 拒绝（对齐 hccl）→ CCU 分支必须拒绝（断言与框架兜底行为无关）
     EXPECT_TRUE(CcuNotMatched(selector.Select(param, &topo, algName), algName));
+}
+
+// 多 server 纯 CLOS（大禹两级：L0 每框一个 CLOS 实例、L1 单实例覆盖全域）int8 放行：
+// A2AV CCU 数据面按 dtypeSize 做纯字节搬运（无规约/升格），与单层纯 CLOS 同口径；
+// 两级非 CLOS 分支的 int8 门不适用于纯 CLOS 分支。
+TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_int8_multilevel_pure_clos_matches_sole_mesh)
+{
+    AlltoAllVAutoSelector selector;
+    TopoInfoWithNetLayerDetails topo = MakePureClosTopo(8U, 2U);
+    OpParam param = MakeCcuParam(HCCL_CMD_ALLTOALLV);
+    param.all2AllVDataDes.sendType = HCCL_DATA_TYPE_INT8;
+    param.all2AllVDataDes.recvType = HCCL_DATA_TYPE_INT8;
+    std::string algName;
+    EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
+    EXPECT_EQ(algName, "CcuSchedAllToAllVSoleMesh");
+}
+
+// 同形态单层纯 CLOS int8 亦放行（单层/两级纯 CLOS 口径一致）
+TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_int8_single_level_pure_clos_matches_sole_mesh)
+{
+    AlltoAllVAutoSelector selector;
+    TopoInfoWithNetLayerDetails topo = MakePureClosTopo(8U, 1U);
+    OpParam param = MakeCcuParam(HCCL_CMD_ALLTOALLV);
+    param.all2AllVDataDes.sendType = HCCL_DATA_TYPE_INT8;
+    param.all2AllVDataDes.recvType = HCCL_DATA_TYPE_INT8;
+    std::string algName;
+    EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
+    EXPECT_EQ(algName, "CcuSchedAllToAllVSoleMesh");
 }
 
 TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_inplace_never_matches_ccu)

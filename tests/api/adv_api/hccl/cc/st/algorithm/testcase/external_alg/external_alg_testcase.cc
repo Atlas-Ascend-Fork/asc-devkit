@@ -391,6 +391,21 @@ TopoInfoWithNetLayerDetails MakeSingleLevelClosTopo(u32 rankSize = 8U)
     return topo;
 }
 
+// 多 server 纯 CLOS（大禹两级：L0 每框一个 CLOS 实例、L1 单实例覆盖全域）
+TopoInfoWithNetLayerDetails MakeTwoLevelPureClosTopo(u32 rankSize = 32U)
+{
+    TopoInfoWithNetLayerDetails topo{};
+    topo.userRank = 0U;
+    topo.userRankSize = rankSize;
+    topo.serverNum = 2U;
+    topo.topoLevelNums = 2U;
+    topo.level0Topo = Level0Shape::CLOS;
+    topo.netLayerDetails.netLayerNum = 2U;
+    topo.netLayerDetails.netLayers = {0U, 1U};
+    topo.netLayerDetails.localNetInsSizeOfLayer = {rankSize / 2U, rankSize};
+    return topo;
+}
+
 // 两层网最小夹具（IsTwoLevelNetLayer 判定: netLayerNum>1 / level1 有 COMM_TOPO_CLOS / localNetInsSizeOfLayer[0]>1）
 TopoInfoWithNetLayerDetails MakeTwoLevelNetLayerTopo(u32 rankSize = 16U)
 {
@@ -998,6 +1013,28 @@ TEST(ExtAlgResolver, A2avForcedPathReadsSendType)
     opCcu.all2AllVDataDes.sendCounts = reinterpret_cast<void*>(0x5A5A5A5AU);
     EXPECT_EQ(ResolveExternalAlg(opCcu, &flat, spec, algName, errMsg), ResolveStatus::RESOLVED) << errMsg;
     EXPECT_EQ(algName, "CcuSchedAllToAllVSoleMesh");
+}
+
+// A2AV 多 server 纯 CLOS（大禹两级）int8 放行：selector 门与 TopoPattern 掩码两侧同步放开，
+// 强制指定 sole[mesh] 在 int8 下可定名 CcuSchedAllToAllVSoleMesh；对照两层非 CLOS 仍拒
+TEST(ExtAlgResolver, A2avTwoLevelPureClosInt8Resolves)
+{
+    TopoInfoWithNetLayerDetails clos2 = MakeTwoLevelPureClosTopo();
+    ExternalAlgSpec spec;
+    std::string errMsg;
+    ASSERT_TRUE(ParseExternalAlg("sole[mesh]", spec, errMsg));
+
+    OpParam op = MakeResolveParam(HcclCMDType::HCCL_CMD_ALLTOALLV, CommEngine::COMM_ENGINE_CCU);
+    op.all2AllVDataDes.sendType = HCCL_DATA_TYPE_INT8;
+    op.all2AllVDataDes.recvType = HCCL_DATA_TYPE_INT8;
+    std::string algName;
+    EXPECT_EQ(ResolveExternalAlg(op, &clos2, spec, algName, errMsg), ResolveStatus::RESOLVED) << errMsg;
+    EXPECT_EQ(algName, "CcuSchedAllToAllVSoleMesh");
+
+    // 对照：两层非 CLOS（MESH_1D）int8 仍被拒（pattern 掩码原状）
+    TopoInfoWithNetLayerDetails mesh2 = MakeMultiLevelTopo();
+    mesh2.level0Topo = Level0Shape::MESH_1D;
+    EXPECT_EQ(ResolveExternalAlg(op, &mesh2, spec, algName, errMsg), ResolveStatus::ERROR_INVALID);
 }
 
 TEST(ExtAlgResolver, ErrorCasesCarryThreeElements)

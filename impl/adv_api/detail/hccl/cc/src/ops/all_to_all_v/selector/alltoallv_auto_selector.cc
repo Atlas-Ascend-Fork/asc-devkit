@@ -162,11 +162,9 @@ SelectorStatus AlltoAllVAutoSelector::SelectCcuScheduleAlgo(
         // L0 上跨框对端无路径，只看 layer0 会报 there is no link。
         // 通道仍按 DIE1-only 建（单 kernel 全 channel 须同 die），选单 kernel 的 SoleMesh；
         // MultiLink 按双 die 建两次链，本形态用不上。
-        // 与单层纯 CLOS 分支同门：rank 上界 CCU_CLOS_MAX_RANK_SIZE、非 pcieMix、非 INT8。
-        if (opParam.all2AllVDataDes.sendType == HcclDataType::HCCL_DATA_TYPE_INT8) {
-            HCCL_WARNING("[Algo][AlltoAllVAutoSelector] int8 is not supported yet for ccu_schedule mode.");
-            return SelectorStatus::NOT_MATCH;
-        }
+        // 与单层纯 CLOS 分支同门：rank 上界 CCU_CLOS_MAX_RANK_SIZE、非 pcieMix；
+        // A2AV CCU kernel 对数据类型只做按 dtypeSize 的字节搬运（无规约/升格），int8 与单层
+        // 纯 CLOS 一样放行。
         if (topoInfo->userRankSize > CCU_CLOS_MAX_RANK_SIZE) {
             HCCL_WARNING(
                 "[AlltoAllVAutoSelector][%s] rankSize[%u] exceeds CCU_CLOS_MAX_RANK_SIZE[%u] in multi-level clos.",

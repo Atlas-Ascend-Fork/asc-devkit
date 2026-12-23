@@ -107,6 +107,16 @@ TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMesh_2Server_4Rank_PureClos_Fp32_1KB
     VerifyScenario(scenario);
 }
 
+// 大禹两级纯 CLOS + int8：走真实 selector（algConfig 清空不强制指定），验证 int8 选路放行
+// 与 int8 数据面搬运（字节宽 1）
+TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMesh_2Server_4Rank_PureClos_Int8_Selector_64B)
+{
+    CcuStScenario scenario = MakeScenario(TopoMeta{{{{0, 1, 2, 3}}, {{0, 1, 2, 3}}}}, HCCL_DATA_TYPE_INT8, 64);
+    scenario.pureClosTopo = true;
+    scenario.algConfig.clear();
+    VerifyScenario(scenario);
+}
+
 TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMesh_4Rank_Fp16_64B)
 {
     VerifyScenario(MakeScenario(TopoMeta{{{{0, 1, 2, 3}}}}, HCCL_DATA_TYPE_FP16, 64));

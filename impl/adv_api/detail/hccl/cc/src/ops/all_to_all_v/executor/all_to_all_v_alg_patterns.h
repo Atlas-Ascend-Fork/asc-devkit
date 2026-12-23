@@ -502,14 +502,13 @@ static const TopoPattern kCcuSchedAllToAllVSoleMeshPatterns[] = {
     // 多 server 纯 CLOS：level0Topo==CLOS 且 topoLevelNums==2。L0 每框一个 CLOS 实例，
     // L1 单实例覆盖通信域；模板按连通性探测取建链层（多 server 时为 L1），仍 DIE1-only 建链。
     // 层数上界 2 与执行器 TopoMatch1D 的 [1,2] 契约、selector 的 >=3 前置拒绝三者同口径。
-    // pcieMix=No 与 selector 该分支的前置拒绝同口径；dtype 剔 INT8 与 selector int8 门同口径
+    // pcieMix=No 与 selector 该分支的前置拒绝同口径；int8 放行（与单层纯 CLOS 同口径，无 dtype 掩码）
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::CLOS)
         .SetLevel0PcieMix(Tri::No)
         .SetLevel2UbRtp(Tri::No)
-        .SetRankSize({0, 64})
-        .SetDtypeMask(kDtypeMaskExceptInt8),
+        .SetRankSize({0, 64}),
     TopoPattern()
         .SetLevel({1, 1})
         .SetLevel0(Level0Shape::MESH_1D_CLOS)
