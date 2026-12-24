@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "对Global Memory中address指向的单个元素执行原子按位异或：读取旧值，与输入标量异或后写回原地址，并返回计算前的旧值，适合多核并发翻转同一地址状态位；仅Ascend 950PR&950DT系列产品支持。"
+description: "对Global Memory中address指向的单个元素执行原子按位异或：读取旧值，与输入标量异或后写回原地址，并返回计算前的旧值，适合多核并发翻转同一地址状态位；仅Ascend 960DT/Ascend 950PR&950DT系列产品支持。"
 tag:
   - roles: [compute]
   - operations: [bitwise_xor]
@@ -28,32 +28,40 @@ version_changes:
     scope: "page"
     scope_basis: kind_default
     note: "公共头文件模块拆分后路径由 c_api/scalar_compute/scalar_compute.h 变为 c_api/atomic/scalar_atomic.h（正文头文件路径同步为最细粒度）；4 个重载与原型不变。"
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增对 Ascend 960DT 系列产品（NPU 架构版本 9201）的支持。"
 ---
 # asc_atomic_xor
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/atomic/scalar_atomic/asc_atomic_xor_res.md#id1 -->
 
 ## 功能说明
@@ -109,21 +117,25 @@ PIPE_S
 - 本接口运行在标量流水（`PIPE_S`）上，同一标量流水内的数据依赖由指令执行顺序保证。若本接口与`PIPE_MTE2`或`PIPE_MTE3`上的数据搬运指令访问同一GM地址，且执行顺序影响结果，编译器无法自动完成跨流水同步，调用方需按实际依赖插入[asc_sync_pipe](../../sync/intra_core_sync/asc_sync_pipe.md)，或配合使用[asc_sync_notify](../../sync/intra_core_sync/asc_sync_notify.md)与[asc_sync_wait](../../sync/intra_core_sync/asc_sync_wait.md)保证执行顺序。
 - 本接口访问GM时绕过DCache，不维护缓存一致性。若其他核或其他通路通过缓存访问同一GM地址，调用方需使用[asc_dcci](../../cache_ctrl/asc_dcci.md)清理或失效对应Cache Line，并使用[asc_sync_data_barrier](../../sync/intra_core_sync/asc_sync_data_barrier.md)保证相关访存操作的执行顺序和数据可见性。详情可参考[Scalar原子操作与DCache一致性](../../../../../guide/programming_guide/advanced_programming/memory_model/cache_coherence.md#scalar原子操作与dcache一致性)。
 
-<!-- npu="950" id9 -->
-- 针对Ascend 950PR&950DT系列产品，本接口不支持对经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存执行标量原子操作。
+<!-- npu="960" id9 -->
+- 针对Ascend 960DT系列产品，本接口不支持对经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存执行标量原子操作。
 <!-- end id9 -->
+
+<!-- npu="950" id10 -->
+- 针对Ascend 950PR&950DT系列产品，本接口不支持对经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存执行标量原子操作。
+<!-- end id10 -->
 
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id11 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id8 -->
+<!-- end id11 -->
 
 ```cpp
 #include <cstdint>

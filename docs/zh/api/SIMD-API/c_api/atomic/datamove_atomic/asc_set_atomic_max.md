@@ -27,32 +27,40 @@ version_changes:
     scope: "page"
     scope_basis: kind_default
     note: "声明由 include/c_api/atomic/atomic.h 迁入按模块拆分的 include/c_api/atomic/datamove_atomic.h，正文头文件路径随之写作 c_api/atomic/datamove_atomic.h。"
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增对 Ascend 960DT 系列产品（NPU 架构版本 9201）的支持。"
 ---
 # asc_set_atomic_max
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/atomic/datamove_atomic/asc_set_atomic_max_res.md#id1 -->
 
 ## 功能说明
@@ -89,15 +97,21 @@ PIPE_S
 ## 约束说明
 
 - 各个产品由于硬件架构不同，支持的数据通路也不同，具体情况如下：
-    <!-- npu="950" id11 -->
-    - Ascend 950PR&950DT系列产品，支持的数据通路为UB/L0C Buffer->GM。
-    <!-- end id11 -->
-    <!-- npu="A3" id8 -->
-    - Atlas A3系列产品，支持的数据通路为UB/L0C Buffer/L1 Buffer->GM。
-    <!-- end id8 -->
-    <!-- npu="910b" id9 -->
-    - Atlas A2系列产品，支持的数据通路为UB/L0C Buffer/L1 Buffer->GM。
+    <!-- npu="960" id9 -->
+    - Ascend 960DT系列产品，支持的数据通路为UB/L0C Buffer->GM。
     <!-- end id9 -->
+
+    <!-- npu="950" id10 -->
+    - Ascend 950PR&950DT系列产品，支持的数据通路为UB/L0C Buffer->GM。
+    <!-- end id10 -->
+
+    <!-- npu="A3" id11 -->
+    - Atlas A3系列产品，支持的数据通路为UB/L0C Buffer/L1 Buffer->GM。
+    <!-- end id11 -->
+
+    <!-- npu="910b" id12 -->
+    - Atlas A2系列产品，支持的数据通路为UB/L0C Buffer/L1 Buffer->GM。
+    <!-- end id12 -->
 - 本接口调用后会对后续所有目的地址为GM的搬运指令开启原子操作，可以调用[asc_disable_dma_atomic](asc_disable_dma_atomic.md)接口关闭原子操作。
 - 该接口执行前不会自动将GM上已有数据置零。若开发者期望在原子取大前GM上的原始数据为零，则需手动清零。
 - 本接口仅对后续目的地址为GM的搬运指令（通过MTE3、Fixpipe单元搬运）生效，对于标量写GM的指令（例如[asc_store_dev](../../scalar_compute/scalar_store/asc_store_dev.md)）不生效。
@@ -120,21 +134,25 @@ PIPE_S
 - 后续搬运指令的操作数据类型需与所选接口设置的数据类型一致。
 - 本接口不能保证后续搬运指令的执行顺序，若需保证确定性的执行顺序请参考[关键特性说明](../key_features.md)。
 
-<!-- npu="950" id12 -->
+<!-- npu="960" id13 -->
+- 针对Ascend 960DT系列产品，UB->GM通路中目的地址为经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存时，仅支持普通写入，不支持原子写入，因此不能将本接口与该通路的数据搬运配合使用。
+<!-- end id13 -->
+
+<!-- npu="950" id14 -->
 - 针对Ascend 950PR&950DT系列产品，UB->GM通路中目的地址为经PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问的Host端内存时，仅支持普通写入，不支持原子写入，因此不能将本接口与该通路的数据搬运配合使用。
-<!-- end id12 -->
+<!-- end id14 -->
 
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id10 -->
+<!-- npu="950" id15 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id10 -->
+<!-- end id15 -->
 
 ```cpp
 #include <cstdint>

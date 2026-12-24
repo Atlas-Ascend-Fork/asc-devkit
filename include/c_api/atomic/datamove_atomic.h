@@ -34,7 +34,7 @@
  * floating point data to the content already held in GM.
  *
  * @override_id asc_set_atomic_add_float__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -51,7 +51,7 @@ __aicore__ inline void asc_set_atomic_add_float();
  * integer data to the content already held in GM.
  *
  * @override_id asc_set_atomic_add_int8__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -68,7 +68,7 @@ __aicore__ inline void asc_set_atomic_add_int8();
  * integer data to the content already held in GM.
  *
  * @override_id asc_set_atomic_add_int16__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -85,7 +85,7 @@ __aicore__ inline void asc_set_atomic_add_int16();
  * integer data to the content already held in GM.
  *
  * @override_id asc_set_atomic_add_int32__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -102,7 +102,7 @@ __aicore__ inline void asc_set_atomic_add_int32();
  * previous atomic configuration.
  *
  * @override_id asc_disable_dma_atomic__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC or AIV kernel scope outside __simd_vf__ (affects UB->GM and L0C->GM DMA atomic paths).
  * @pipeline PIPE_S
@@ -116,7 +116,7 @@ __aicore__ inline void asc_disable_dma_atomic();
  * floating point data to the content already held in GM.
  *
  * @override_id asc_set_atomic_add_bfloat__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -133,7 +133,7 @@ __aicore__ inline void asc_set_atomic_add_bfloat();
  * floating point (half) data to the content already held in GM.
  *
  * @override_id asc_set_atomic_add_float16__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -150,7 +150,7 @@ __aicore__ inline void asc_set_atomic_add_float16();
  * of the moved 16-bit brain floating point data and the content already held in GM.
  *
  * @override_id asc_set_atomic_max_bfloat__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -167,7 +167,7 @@ __aicore__ inline void asc_set_atomic_max_bfloat();
  * of the moved 32-bit floating point data and the content already held in GM.
  *
  * @override_id asc_set_atomic_max_float__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -184,7 +184,7 @@ __aicore__ inline void asc_set_atomic_max_float();
  * of the moved 16-bit floating point (half) data and the content already held in GM.
  *
  * @override_id asc_set_atomic_max_float16__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -201,7 +201,7 @@ __aicore__ inline void asc_set_atomic_max_float16();
  * of the moved 8-bit signed integer data and the content already held in GM.
  *
  * @override_id asc_set_atomic_max_int8__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -218,7 +218,7 @@ __aicore__ inline void asc_set_atomic_max_int8();
  * of the moved 16-bit signed integer data and the content already held in GM.
  *
  * @override_id asc_set_atomic_max_int16__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -235,7 +235,7 @@ __aicore__ inline void asc_set_atomic_max_int16();
  * of the moved 32-bit signed integer data and the content already held in GM.
  *
  * @override_id asc_set_atomic_max_int32__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -252,7 +252,7 @@ __aicore__ inline void asc_set_atomic_max_int32();
  * of the moved 16-bit brain floating point data and the content already held in GM.
  *
  * @override_id asc_set_atomic_min_bfloat__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -269,7 +269,7 @@ __aicore__ inline void asc_set_atomic_min_bfloat();
  * of the moved 32-bit floating point data and the content already held in GM.
  *
  * @override_id asc_set_atomic_min_float__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -286,7 +286,7 @@ __aicore__ inline void asc_set_atomic_min_float();
  * of the moved 16-bit floating point (half) data and the content already held in GM.
  *
  * @override_id asc_set_atomic_min_float16__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -303,7 +303,7 @@ __aicore__ inline void asc_set_atomic_min_float16();
  * of the moved 8-bit signed integer data and the content already held in GM.
  *
  * @override_id asc_set_atomic_min_int8__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -320,7 +320,7 @@ __aicore__ inline void asc_set_atomic_min_int8();
  * of the moved 16-bit signed integer data and the content already held in GM.
  *
  * @override_id asc_set_atomic_min_int16__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C
@@ -337,7 +337,7 @@ __aicore__ inline void asc_set_atomic_min_int16();
  * of the moved 32-bit signed integer data and the content already held in GM.
  *
  * @override_id asc_set_atomic_min_int32__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC/AIV __aicore__ kernel scope outside __simd_vf__. Stateful DMA atomic mode affecting subsequent
  *   GM-destined DMA writes (asc_copy_ub2gm*, asc_copy_l0c2gm) only; does NOT affect scalar GM stores or MMAD L0C

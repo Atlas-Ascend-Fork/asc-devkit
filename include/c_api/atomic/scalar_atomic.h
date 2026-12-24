@@ -35,7 +35,7 @@ namespace __asc_aicore {
  * the element's previous value.
  *
  * @override_id asc_atomic_add__PGi32_i32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit signed integer (int32_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Value added to the addressed element. Typed 32-bit signed integer (int32_t), matching the addressed
@@ -55,7 +55,7 @@ __aicore__ inline int32_t asc_atomic_add(__gm__ int32_t* address, int32_t val);
  * the element's previous value.
  *
  * @override_id asc_atomic_add__PGu32_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit unsigned integer (uint32_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Value added to the addressed element. Typed 32-bit unsigned integer (uint32_t), matching the
@@ -75,7 +75,7 @@ __aicore__ inline uint32_t asc_atomic_add(__gm__ uint32_t* address, uint32_t val
  * previous value.
  *
  * @override_id asc_atomic_add__PGf32_f32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single float (fp32) element in Global Memory that is read and updated
  * atomically.
  * @param [in] val Value added to the addressed element. Typed float (fp32), matching the addressed element.
@@ -94,7 +94,7 @@ __aicore__ inline float asc_atomic_add(__gm__ float* address, float val);
  * the element's previous value.
  *
  * @override_id asc_atomic_add__PGi64_i64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit signed integer (int64_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Value added to the addressed element. Typed 64-bit signed integer (int64_t), matching the addressed
@@ -114,7 +114,7 @@ __aicore__ inline int64_t asc_atomic_add(__gm__ int64_t* address, int64_t val);
  * the element's previous value.
  *
  * @override_id asc_atomic_add__PGu64_u64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit unsigned integer (uint64_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Value added to the addressed element. Typed 64-bit unsigned integer (uint64_t), matching the
@@ -134,7 +134,7 @@ __aicore__ inline uint64_t asc_atomic_add(__gm__ uint64_t* address, uint64_t val
  * returns its previous value.
  *
  * @override_id asc_atomic_sub__PGi32_i32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit signed integer (int32_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Value subtracted from the addressed element. Typed 32-bit signed integer (int32_t), matching the
@@ -154,7 +154,7 @@ __aicore__ inline int32_t asc_atomic_sub(__gm__ int32_t* address, int32_t val);
  * returns its previous value.
  *
  * @override_id asc_atomic_sub__PGu32_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit unsigned integer (uint32_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Value subtracted from the addressed element. Typed 32-bit unsigned integer (uint32_t), matching the
@@ -174,7 +174,7 @@ __aicore__ inline uint32_t asc_atomic_sub(__gm__ uint32_t* address, uint32_t val
  * value.
  *
  * @override_id asc_atomic_sub__PGf32_f32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single float (fp32) element in Global Memory that is read and updated
  * atomically.
  * @param [in] val Value subtracted from the addressed element. Typed float (fp32), matching the addressed element.
@@ -193,7 +193,7 @@ __aicore__ inline float asc_atomic_sub(__gm__ float* address, float val);
  * returns its previous value.
  *
  * @override_id asc_atomic_sub__PGi64_i64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit signed integer (int64_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Value subtracted from the addressed element. Typed 64-bit signed integer (int64_t), matching the
@@ -213,7 +213,7 @@ __aicore__ inline int64_t asc_atomic_sub(__gm__ int64_t* address, int64_t val);
  * returns its previous value.
  *
  * @override_id asc_atomic_sub__PGu64_u64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit unsigned integer (uint64_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Value subtracted from the addressed element. Typed 64-bit unsigned integer (uint64_t), matching the
@@ -233,7 +233,7 @@ __aicore__ inline uint64_t asc_atomic_sub(__gm__ uint64_t* address, uint64_t val
  * returns the previous value.
  *
  * @override_id asc_atomic_exch__PGi32_i32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit signed integer (int32_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Value stored into the addressed element, replacing its old value. Typed 32-bit signed integer
@@ -253,7 +253,7 @@ __aicore__ inline int32_t asc_atomic_exch(__gm__ int32_t* address, int32_t val);
  * returns the previous value.
  *
  * @override_id asc_atomic_exch__PGu32_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit unsigned integer (uint32_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Value stored into the addressed element, replacing its old value. Typed 32-bit unsigned integer
@@ -273,7 +273,7 @@ __aicore__ inline uint32_t asc_atomic_exch(__gm__ uint32_t* address, uint32_t va
  * value.
  *
  * @override_id asc_atomic_exch__PGf32_f32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single float (fp32) element in Global Memory that is read and updated
  * atomically.
  * @param [in] val Value stored into the addressed element, replacing its old value. Typed float (fp32), matching the
@@ -293,7 +293,7 @@ __aicore__ inline float asc_atomic_exch(__gm__ float* address, float val);
  * returns the previous value.
  *
  * @override_id asc_atomic_exch__PGi64_i64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit signed integer (int64_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Value stored into the addressed element, replacing its old value. Typed 64-bit signed integer
@@ -313,7 +313,7 @@ __aicore__ inline int64_t asc_atomic_exch(__gm__ int64_t* address, int64_t val);
  * returns the previous value.
  *
  * @override_id asc_atomic_exch__PGu64_u64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit unsigned integer (uint64_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Value stored into the addressed element, replacing its old value. Typed 64-bit unsigned integer
@@ -333,7 +333,7 @@ __aicore__ inline uint64_t asc_atomic_exch(__gm__ uint64_t* address, uint64_t va
  * address back into that element and returns the old value.
  *
  * @override_id asc_atomic_max__PGi32_i32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit signed integer (int32_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Value compared with the addressed element; the larger of the two is written back. Typed 32-bit signed
@@ -353,7 +353,7 @@ __aicore__ inline int32_t asc_atomic_max(__gm__ int32_t* address, int32_t val);
  * address back into that element and returns the old value.
  *
  * @override_id asc_atomic_max__PGu32_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit unsigned integer (uint32_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Value compared with the addressed element; the larger of the two is written back. Typed 32-bit
@@ -373,7 +373,7 @@ __aicore__ inline uint32_t asc_atomic_max(__gm__ uint32_t* address, uint32_t val
  * element and returns the old value.
  *
  * @override_id asc_atomic_max__PGf32_f32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single float (fp32) element in Global Memory that is read and updated
  * atomically.
  * @param [in] val Value compared with the addressed element; the larger of the two is written back. Typed float (fp32),
@@ -393,7 +393,7 @@ __aicore__ inline float asc_atomic_max(__gm__ float* address, float val);
  * address back into that element and returns the old value.
  *
  * @override_id asc_atomic_max__PGi64_i64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit signed integer (int64_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Value compared with the addressed element; the larger of the two is written back. Typed 64-bit signed
@@ -413,7 +413,7 @@ __aicore__ inline int64_t asc_atomic_max(__gm__ int64_t* address, int64_t val);
  * address back into that element and returns the old value.
  *
  * @override_id asc_atomic_max__PGu64_u64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit unsigned integer (uint64_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Value compared with the addressed element; the larger of the two is written back. Typed 64-bit
@@ -433,7 +433,7 @@ __aicore__ inline uint64_t asc_atomic_max(__gm__ uint64_t* address, uint64_t val
  * address back into that element and returns the old value.
  *
  * @override_id asc_atomic_min__PGi32_i32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit signed integer (int32_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Value compared with the addressed element; the smaller of the two is written back. Typed 32-bit
@@ -453,7 +453,7 @@ __aicore__ inline int32_t asc_atomic_min(__gm__ int32_t* address, int32_t val);
  * address back into that element and returns the old value.
  *
  * @override_id asc_atomic_min__PGu32_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit unsigned integer (uint32_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Value compared with the addressed element; the smaller of the two is written back. Typed 32-bit
@@ -473,7 +473,7 @@ __aicore__ inline uint32_t asc_atomic_min(__gm__ uint32_t* address, uint32_t val
  * element and returns the old value.
  *
  * @override_id asc_atomic_min__PGf32_f32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single float (fp32) element in Global Memory that is read and updated
  * atomically.
  * @param [in] val Value compared with the addressed element; the smaller of the two is written back. Typed float
@@ -493,7 +493,7 @@ __aicore__ inline float asc_atomic_min(__gm__ float* address, float val);
  * address back into that element and returns the old value.
  *
  * @override_id asc_atomic_min__PGi64_i64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit signed integer (int64_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Value compared with the addressed element; the smaller of the two is written back. Typed 64-bit
@@ -513,7 +513,7 @@ __aicore__ inline int64_t asc_atomic_min(__gm__ int64_t* address, int64_t val);
  * address back into that element and returns the old value.
  *
  * @override_id asc_atomic_min__PGu64_u64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit unsigned integer (uint64_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Value compared with the addressed element; the smaller of the two is written back. Typed 64-bit
@@ -533,7 +533,7 @@ __aicore__ inline uint64_t asc_atomic_min(__gm__ uint64_t* address, uint64_t val
  * its old value equals compare, and returns the old value.
  *
  * @override_id asc_atomic_cas__PGi32_i32_i32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit signed integer (int32_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] compare Value the addressed element must equal for the new value to be stored; typed 32-bit signed
@@ -555,7 +555,7 @@ __aicore__ inline int32_t asc_atomic_cas(__gm__ int32_t* address, int32_t compar
  * when its old value equals compare, and returns the old value.
  *
  * @override_id asc_atomic_cas__PGu32_u32_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit unsigned integer (uint32_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] compare Value the addressed element must equal for the new value to be stored; typed 32-bit unsigned
@@ -577,7 +577,7 @@ __aicore__ inline uint32_t asc_atomic_cas(__gm__ uint32_t* address, uint32_t com
  * equals compare, and returns the old value.
  *
  * @override_id asc_atomic_cas__PGf32_f32_f32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single float (fp32) element in Global Memory that is read and updated
  * atomically.
  * @param [in] compare Value the addressed element must equal for the new value to be stored; typed float (fp32) like
@@ -599,7 +599,7 @@ __aicore__ inline float asc_atomic_cas(__gm__ float* address, float compare, flo
  * its old value equals compare, and returns the old value.
  *
  * @override_id asc_atomic_cas__PGi64_i64_i64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit signed integer (int64_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] compare Value the addressed element must equal for the new value to be stored; typed 64-bit signed
@@ -621,7 +621,7 @@ __aicore__ inline int64_t asc_atomic_cas(__gm__ int64_t* address, int64_t compar
  * when its old value equals compare, and returns the old value.
  *
  * @override_id asc_atomic_cas__PGu64_u64_u64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit unsigned integer (uint64_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] compare Value the addressed element must equal for the new value to be stored; typed 64-bit unsigned
@@ -643,7 +643,7 @@ __aicore__ inline uint64_t asc_atomic_cas(__gm__ uint64_t* address, uint64_t com
  * AND of its old value and val and returns the old value.
  *
  * @override_id asc_atomic_and__PGi32_i32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit signed integer (int32_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Bitwise AND operand combined with the addressed element. Typed 32-bit signed integer (int32_t),
@@ -663,7 +663,7 @@ __aicore__ inline int32_t asc_atomic_and(__gm__ int32_t* address, int32_t val);
  * bitwise AND of its old value and val and returns the old value.
  *
  * @override_id asc_atomic_and__PGu32_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit unsigned integer (uint32_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Bitwise AND operand combined with the addressed element. Typed 32-bit unsigned integer (uint32_t),
@@ -683,7 +683,7 @@ __aicore__ inline uint32_t asc_atomic_and(__gm__ uint32_t* address, uint32_t val
  * AND of its old value and val and returns the old value.
  *
  * @override_id asc_atomic_and__PGi64_i64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit signed integer (int64_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Bitwise AND operand combined with the addressed element. Typed 64-bit signed integer (int64_t),
@@ -703,7 +703,7 @@ __aicore__ inline int64_t asc_atomic_and(__gm__ int64_t* address, int64_t val);
  * bitwise AND of its old value and val and returns the old value.
  *
  * @override_id asc_atomic_and__PGu64_u64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit unsigned integer (uint64_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Bitwise AND operand combined with the addressed element. Typed 64-bit unsigned integer (uint64_t),
@@ -723,7 +723,7 @@ __aicore__ inline uint64_t asc_atomic_and(__gm__ uint64_t* address, uint64_t val
  * OR of its old value and val and returns the old value.
  *
  * @override_id asc_atomic_or__PGi32_i32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit signed integer (int32_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Bitwise OR operand combined with the addressed element. Typed 32-bit signed integer (int32_t),
@@ -743,7 +743,7 @@ __aicore__ inline int32_t asc_atomic_or(__gm__ int32_t* address, int32_t val);
  * bitwise OR of its old value and val and returns the old value.
  *
  * @override_id asc_atomic_or__PGu32_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit unsigned integer (uint32_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Bitwise OR operand combined with the addressed element. Typed 32-bit unsigned integer (uint32_t),
@@ -763,7 +763,7 @@ __aicore__ inline uint32_t asc_atomic_or(__gm__ uint32_t* address, uint32_t val)
  * OR of its old value and val and returns the old value.
  *
  * @override_id asc_atomic_or__PGi64_i64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit signed integer (int64_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Bitwise OR operand combined with the addressed element. Typed 64-bit signed integer (int64_t),
@@ -783,7 +783,7 @@ __aicore__ inline int64_t asc_atomic_or(__gm__ int64_t* address, int64_t val);
  * bitwise OR of its old value and val and returns the old value.
  *
  * @override_id asc_atomic_or__PGu64_u64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit unsigned integer (uint64_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Bitwise OR operand combined with the addressed element. Typed 64-bit unsigned integer (uint64_t),
@@ -803,7 +803,7 @@ __aicore__ inline uint64_t asc_atomic_or(__gm__ uint64_t* address, uint64_t val)
  * XOR of its old value and val and returns the old value.
  *
  * @override_id asc_atomic_xor__PGi32_i32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit signed integer (int32_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Bitwise XOR operand combined with the addressed element. Typed 32-bit signed integer (int32_t),
@@ -823,7 +823,7 @@ __aicore__ inline int32_t asc_atomic_xor(__gm__ int32_t* address, int32_t val);
  * bitwise XOR of its old value and val and returns the old value.
  *
  * @override_id asc_atomic_xor__PGu32_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 32-bit unsigned integer (uint32_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Bitwise XOR operand combined with the addressed element. Typed 32-bit unsigned integer (uint32_t),
@@ -843,7 +843,7 @@ __aicore__ inline uint32_t asc_atomic_xor(__gm__ uint32_t* address, uint32_t val
  * XOR of its old value and val and returns the old value.
  *
  * @override_id asc_atomic_xor__PGi64_i64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit signed integer (int64_t) element in Global Memory that is read
  * and updated atomically.
  * @param [in] val Bitwise XOR operand combined with the addressed element. Typed 64-bit signed integer (int64_t),
@@ -863,7 +863,7 @@ __aicore__ inline int64_t asc_atomic_xor(__gm__ int64_t* address, int64_t val);
  * bitwise XOR of its old value and val and returns the old value.
  *
  * @override_id asc_atomic_xor__PGu64_u64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the single 64-bit unsigned integer (uint64_t) element in Global Memory that is
  * read and updated atomically.
  * @param [in] val Bitwise XOR operand combined with the addressed element. Typed 64-bit unsigned integer (uint64_t),
@@ -883,7 +883,7 @@ __aicore__ inline uint64_t asc_atomic_xor(__gm__ uint64_t* address, uint64_t val
  * (new_value = (old_value >= val) ? 0 : (old_value + 1)).
  *
  * @override_id asc_atomic_inc__PGu32_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the uint32_t element in Global Memory that is read, updated and written back
  * atomically.
  * @param [in] val uint32_t scalar used by the update rule; the value written back depends on the comparison with the
@@ -903,7 +903,7 @@ __aicore__ inline uint32_t asc_atomic_inc(__gm__ uint32_t* address, uint32_t val
  * (new_value = (old_value >= val) ? 0 : (old_value + 1)).
  *
  * @override_id asc_atomic_inc__PGu64_u64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the uint64_t element in Global Memory that is read, updated and written back
  * atomically.
  * @param [in] val uint64_t scalar used by the update rule; the value written back depends on the comparison with the
@@ -923,7 +923,7 @@ __aicore__ inline uint64_t asc_atomic_inc(__gm__ uint64_t* address, uint64_t val
  * (new_value = (old_value == 0 or old_value > val) ? val : (old_value - 1)).
  *
  * @override_id asc_atomic_dec__PGu32_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the uint32_t element in Global Memory that is read, updated and written back
  * atomically.
  * @param [in] val uint32_t scalar used by the update rule; the value written back depends on the comparison with the
@@ -943,7 +943,7 @@ __aicore__ inline uint32_t asc_atomic_dec(__gm__ uint32_t* address, uint32_t val
  * (new_value = (old_value == 0 or old_value > val) ? val : (old_value - 1)).
  *
  * @override_id asc_atomic_dec__PGu64_u64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in,out] address Address of the uint64_t element in Global Memory that is read, updated and written back
  * atomically.
  * @param [in] val uint64_t scalar used by the update rule; the value written back depends on the comparison with the
