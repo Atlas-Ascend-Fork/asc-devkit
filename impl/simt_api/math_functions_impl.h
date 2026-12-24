@@ -1117,8 +1117,8 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline float sinf(float x)
         __internal_trig_radian_reduction(x, 71476.0625f, &quadrant); // 71476.0625f: Threshold for reduction algorithm
 
     // Step 2: Compute cosine and sine of the reduced angle using polynomial approximations
-    float s = __internal_sin_poly(y);
     float c = __internal_cos_poly(y);
+    float s = __internal_sin_poly(y);
 
     // Step 3: Adjust the sine value based on the quadrant
     if (quadrant & 2) { // Quadrants 2 and 3: sin(pi + x) = -sin(x)
