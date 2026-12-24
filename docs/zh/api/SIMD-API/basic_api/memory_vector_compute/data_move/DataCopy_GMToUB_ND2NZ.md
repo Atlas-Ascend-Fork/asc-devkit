@@ -42,18 +42,23 @@
 
 ## 函数原型<a name="section1954364615315"></a>
 
-- 不支持enableSmallC0模式
+<!-- npu="A3,910b,310p" id30 -->
+- 不含`enableSmallC0`模板参数的原型
+
+    以下Tensor重载适用于Atlas A3系列产品、Atlas A2系列产品和Atlas推理系列产品AI Core。
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
     ```
+<!-- end id30 -->
 
 <!-- npu="950" id1 -->
-- 支持enableSmallC0模式（仅Ascend 950PR&950DT系列产品支持）
+- 带`enableSmallC0`模板参数的原型（Ascend 950PR&950DT系列产品），该参数必须保持默认值`false`。调用时可以省略`enableSmallC0`模板实参，此时使用默认值`false`。
+
+    Tensor重载：
 
     ```cpp
-    // 该函数原型仅支持Ascend 950PR&950DT系列产品
     template <typename T, bool enableSmallC0 = false>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
     ```
@@ -66,7 +71,7 @@
 | 参数名 | 描述 |
 | :--- | :--- |
 | T | 源操作数或者目的操作数的数据类型。支持的数据类型请参考[数据类型](#section4219135304818)。 |
-| enableSmallC0 | SmallC0模式开关：当dValue小于等于4的时候，C0_SIZE会补齐到4 * sizeof(T)字节。<br>默认不开启。 |
+| enableSmallC0 | 该参数必须保持默认值`false`，不能配置为`true`。GM到UB的ND2NZ搬运不支持SmallC0模式，C0_SIZE固定为32字节。 |
 
 **表2**  参数说明
 
@@ -103,11 +108,6 @@ ND2NZ转换示意图如下，样例中参数设置值和解释说明如下：
 **图1**  ND2NZ转换示意图（half数据类型）<a name="fig128961542184620"></a>  
 ![](../../../../figures/nd2nz_conversion_half.png "ND2NZ转换示意图（half数据类型）")
 
-enableSmallC0开启模式下的ND2NZ转换示意图如下：
-
-**图2**  enableSmallC0开启模式下的ND2NZ转换示意图（half数据类型）<a name="fig07641913195410"></a>  
-![](../../../../figures/enable_smallc0_nd2nz_conversion_half.png "enableSmallC0开启模式下的ND2NZ转换示意图-（half数据类型）")
-
 ## 数据类型<a name="section4219135304818"></a>
 
 <!-- npu="950" id2 -->
@@ -133,6 +133,7 @@ enableSmallC0开启模式下的ND2NZ转换示意图如下：
 ## 约束说明<a name="section1140315215118"></a>
 
 - 该接口为软仿接口，从易用性角度出发进行设计。
+- 该接口不支持SmallC0模式，C0_SIZE固定为32字节。对于包含`enableSmallC0`模板参数的重载，该参数必须保持默认值`false`，不能配置为`true`。
 - Nd2NzParams结构体参数的值需在取值范围内：
 
     **表4**  Nd2NzParams结构体参数取值范围
