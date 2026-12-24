@@ -188,12 +188,11 @@ struct gm_to_l1_trait_default {
 ## 约束说明
 
 - 位于Global Memory的源地址必须1B对齐，位于L1 Buffer的目的地址必须32B对齐。
-- 数据连续搬运场景中，搬运字节数需要32B对齐。若未对齐，搬运量会向下取整到32B对齐。
-- 高维切分搬运场景中，搬运长度、源步长和目的步长均按32B对齐。
+- 搬运字节数不要求32B对齐。未对齐时，实际搬运字节数会向上做32B对齐，并在因对齐而补充的L1 Buffer中自动补0。
 - 当输入数据是b4类型时，按b8类型搬运粒度处理，layout推导参数需要满足对应粒度约束。
 - Batch多矩阵搬入仅支持`ND2ND`、`ND2NZ`、`DN2NZ`、`ND2ZN`、`DN2ZN`、`ScaleAND2ZZ`、`ScaleADN2ZZ`、`ZZ2ZZ`、`ScaleBND2NN`、`ScaleBDN2NN`、`NN2NN`格式转换；Batch数受搬运指令字段范围限制，需不大于4095。
 - `NHWC`或`NCHW`到`NC1HWC0`的卷积特征图搬入当前仅支持N为1。源张量和目的张量的H、W、C需要一致，并保证`C = C1 * C0`。
-- `NC1HWC0`到`NC1HWC0`搬入时，源张量和目的张量的N、C1、H、W、C0需要一致。
+- `NC1HWC0`到`NC1HWC0`搬入时，源张量和目的张量的N、C1、H、W、C0需要一致，且N仅支持为1。
 
 <!-- npu="950" id8 -->
 - 针对Ascend 950PR&950DT系列产品，本接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
