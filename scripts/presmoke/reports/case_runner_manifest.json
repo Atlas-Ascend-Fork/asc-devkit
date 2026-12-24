@@ -1435,6 +1435,195 @@
     ]
   },
   {
+    "case": "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_1",
+    "runner": "scripts/presmoke/cases/01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_1/run.sh",
+    "source": "readme",
+    "confidence": "high",
+    "source_case": "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story",
+    "supported_archs": [
+      "dav-3510"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": true,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
+    "commands": [
+      "cmake -DSCENARIO_NUM=1 .. -DCMAKE_ASC_ARCHITECTURES=dav-3510",
+      "make -j",
+      "python3 ../scripts/gen_data.py --scenario 1",
+      "./demo",
+      "python3 ../scripts/verify_result.py --scenario 1"
+    ]
+  },
+  {
+    "case": "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_2",
+    "runner": "scripts/presmoke/cases/01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_2/run.sh",
+    "source": "readme",
+    "confidence": "high",
+    "source_case": "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story",
+    "supported_archs": [
+      "dav-3510"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": true,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
+    "commands": [
+      "cmake -DSCENARIO_NUM=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-3510",
+      "make -j",
+      "python3 ../scripts/gen_data.py --scenario 2",
+      "./demo",
+      "python3 ../scripts/verify_result.py --scenario 2"
+    ]
+  },
+  {
+    "case": "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_3",
+    "runner": "scripts/presmoke/cases/01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_3/run.sh",
+    "source": "readme",
+    "confidence": "high",
+    "source_case": "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story",
+    "supported_archs": [
+      "dav-3510"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": true,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
+    "commands": [
+      "cmake -DSCENARIO_NUM=3 .. -DCMAKE_ASC_ARCHITECTURES=dav-3510",
+      "make -j",
+      "python3 ../scripts/gen_data.py --scenario 3",
+      "./demo",
+      "python3 ../scripts/verify_result.py --scenario 3"
+    ]
+  },
+  {
+    "case": "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_4",
+    "runner": "scripts/presmoke/cases/01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_4/run.sh",
+    "source": "readme",
+    "confidence": "high",
+    "source_case": "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story",
+    "supported_archs": [
+      "dav-3510"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": true,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
+    "commands": [
+      "cmake -DSCENARIO_NUM=4 .. -DCMAKE_ASC_ARCHITECTURES=dav-3510",
+      "make -j",
+      "python3 ../scripts/gen_data.py --scenario 4",
+      "./demo",
+      "python3 ../scripts/verify_result.py --scenario 4"
+    ]
+  },
+  {
+    "case": "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_5",
+    "runner": "scripts/presmoke/cases/01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_5/run.sh",
+    "source": "readme",
+    "confidence": "high",
+    "source_case": "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story",
+    "supported_archs": [
+      "dav-3510"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": true,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
+    "commands": [
+      "cmake -DSCENARIO_NUM=5 .. -DCMAKE_ASC_ARCHITECTURES=dav-3510",
+      "make -j",
+      "python3 ../scripts/gen_data.py --scenario 5",
+      "./demo",
+      "python3 ../scripts/verify_result.py --scenario 5"
+    ]
+  },
+  {
+    "case": "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_6",
+    "runner": "scripts/presmoke/cases/01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_6/run.sh",
+    "source": "readme",
+    "confidence": "high",
+    "source_case": "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story",
+    "supported_archs": [
+      "dav-3510"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": true,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
+    "commands": [
+      "cmake -DSCENARIO_NUM=6 .. -DCMAKE_ASC_ARCHITECTURES=dav-3510",
+      "make -j",
+      "python3 ../scripts/gen_data.py --scenario 6",
+      "./demo",
+      "python3 ../scripts/verify_result.py --scenario 6"
+    ]
+  },
+  {
+    "case": "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_7",
+    "runner": "scripts/presmoke/cases/01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_7/run.sh",
+    "source": "readme",
+    "confidence": "high",
+    "source_case": "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story",
+    "supported_archs": [
+      "dav-3510"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": true,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
+    "commands": [
+      "cmake -DSCENARIO_NUM=7 .. -DCMAKE_ASC_ARCHITECTURES=dav-3510",
+      "make -j",
+      "python3 ../scripts/gen_data.py --scenario 7",
+      "./demo",
+      "python3 ../scripts/verify_result.py --scenario 7"
+    ]
+  },
+  {
     "case": "01_simd_cpp_api/03_basic_api/00_data_movement/copy_ub2ub__scenario_1",
     "runner": "scripts/presmoke/cases/01_simd_cpp_api/03_basic_api/00_data_movement/copy_ub2ub__scenario_1/run.sh",
     "source": "readme",

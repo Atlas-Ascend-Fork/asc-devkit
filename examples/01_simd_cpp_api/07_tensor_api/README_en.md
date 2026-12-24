@@ -78,6 +78,7 @@ This directory contains samples that directly include `tensor_api/tensor.h` and 
 | [reduction_compute](./05_reg_vector_compute/reduction_compute) | Implements reduce_sum/reduce_max/reduce_min reduction computations. |
 | [reg_load_store](./05_reg_vector_compute/reg_load_store) | Demonstrates unaligned copying, block-wise maximum reduction, and aligned mask register transfers. |
 | [shift_left](./05_reg_vector_compute/shift_left) | Implements element-wise left shift with a Tensor of shift amounts. |
+| [softmax_tensor_performance_story](./05_reg_vector_compute/softmax_tensor_performance_story) | Compare seven row-wise Softmax scenarios covering reductions, data transfers, and vector function fusion. |
 | [trunc](./05_reg_vector_compute/trunc) | Implements element-wise truncation toward zero on floating-point inputs. |
 
 ## Performance Best Practices

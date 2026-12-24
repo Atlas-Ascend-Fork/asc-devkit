@@ -78,6 +78,7 @@
 | [reduction_compute](./05_reg_vector_compute/reduction_compute) | reduce_sum/reduce_max/reduce_min归约计算。 |
 | [reg_load_store](./05_reg_vector_compute/reg_load_store) | 非对齐复制、分块最大值归约和对齐的掩码寄存器搬运。 |
 | [shift_left](./05_reg_vector_compute/shift_left) | 按照Tensor移位量执行逐元素左移。 |
+| [softmax_tensor_performance_story](./05_reg_vector_compute/softmax_tensor_performance_story) | 通过7个逐行Softmax场景，对比归约、数据搬运和向量函数合并对性能的影响。 |
 | [trunc](./05_reg_vector_compute/trunc) | 对浮点输入执行逐元素向零取整。 |
 
 ## 性能最佳实践
