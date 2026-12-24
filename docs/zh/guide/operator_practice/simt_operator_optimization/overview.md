@@ -81,7 +81,7 @@ SIMT编程模式以线程（Thread）为基本编程单位，由开发者编写�
 | 优化建议 | 优先级 | 样例 |
 | --- | :---: | --- |
 | [访存合并](./memory_access/memory_access_merge.md) | 高 | [matrix_transpose_practice](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/matrix_transpose_practice) |
-| [避免UB的Bank冲突](./memory_access/avoid_ub_bank_conflict_simt.md) | 高 | [matrix_transpose_practice](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/matrix_transpose_practice) |
+| [避免UB的Bank冲突](./memory_access/avoid_ub_bank_conflict/avoid_ub_bank_conflict.md) | 高 | [matrix_transpose_practice](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/matrix_transpose_practice) |
 | [使用短向量类型提升效率](./memory_access/short_vector_efficiency.md) | 中 | [short_vector_add](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/short_vector_add) |
 | [通过类型对齐提升搬运效率](./memory_access/type_alignment_transfer.md) | 中 | [aligned_types](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/aligned_types) |
 | [DCache访问优化](./memory_access/dcache_access.md) | 中 | [cache_hint](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/cache_hint) |

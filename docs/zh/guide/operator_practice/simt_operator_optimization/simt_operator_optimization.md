@@ -3,7 +3,16 @@
 - [概述](./overview.md)
 - [内存访问](./memory_access/memory_access.md)
   - [访存合并](./memory_access/memory_access_merge.md)
-  - [避免UB的Bank冲突](./memory_access/avoid_ub_bank_conflict_simt.md)
+  <!-- npu="950,960" id1 -->
+  - [避免UB的Bank冲突](./memory_access/avoid_ub_bank_conflict/avoid_ub_bank_conflict.md)
+    - [概述](./memory_access/avoid_ub_bank_conflict/overview.md)
+    <!-- end id1 -->
+    <!-- npu="950" id2 -->
+    - [避免Bank冲突（NPU架构版本3510）](./memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_3510.md)
+    <!-- end id2 -->
+    <!-- npu="960" id3 -->
+    - [避免Bank冲突（NPU架构版本9201）](./memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_9201.md)
+    <!-- end id3 -->
   - [DCache访问优化](./memory_access/dcache_access.md)
   - [通过类型对齐提升搬运效率](./memory_access/type_alignment_transfer.md)
   - [使用短向量类型提升效率](./memory_access/short_vector_efficiency.md)
