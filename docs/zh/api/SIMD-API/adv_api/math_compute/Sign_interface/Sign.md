@@ -2,31 +2,34 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id3 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
-<!-- end id3 -->
-<!-- npu="A3" id4 -->
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
 - Atlas A3系列产品：支持
-<!-- end id4 -->
-<!-- npu="910b" id5 -->
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
 - Atlas A2系列产品：支持
-<!-- end id5 -->
-<!-- npu="310b" id6 -->
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：不支持
-<!-- end id6 -->
-<!-- npu="310p" id7 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id7 -->
-<!-- npu="910" id8 -->
+<!-- end id6 -->
+<!-- npu="910" id7 -->
 - Atlas训练系列产品：不支持
-<!-- end id8 -->
-<!-- npu="x90" id1 -->
+<!-- end id7 -->
+<!-- npu="x90" id8 -->
 - KirinX90处理器系列产品：支持
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
+<!-- end id8 -->
+<!-- npu="9030" id9 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id2 -->
+<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/math_compute/Sign_interface/Sign_res.md#id1 -->
 
 ## 功能说明
@@ -105,29 +108,27 @@
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 - 支持的数据类型<a id="li11479111011360"></a>
 
-    <!-- npu="950" id9 -->
-    Ascend 950PR&950DT系列产品，支持的数据类型为：half、float、int64\_t。
-    <!-- end id9 -->
-
-    <!-- npu="A3" id10 -->
-    Atlas A3系列产品，支持的数据类型为：half、float。
-    <!-- end id10 -->
-
-    <!-- npu="910b" id11 -->
-    Atlas A2系列产品，支持的数据类型为：half、float。
-    <!-- end id11 -->
-
-    <!-- npu="310p" id12 -->
-    Atlas推理系列产品AI Core，支持的数据类型为：half、float。
-    <!-- end id12 -->
-
-    <!-- npu="x90" id13 -->
-    KirinX90处理器系列产品，支持的数据类型为：half、float。
-    <!-- end id13 -->
-
-    <!-- npu="9030" id14 -->
-    Kirin9030处理器系列产品，支持的数据类型为：half、float。
-    <!-- end id14 -->
+  <!-- npu="960" id16 -->
+  - Ascend 960DT系列产品，支持的数据类型为：half、float、int64\_t。
+  <!-- end id16 -->
+  <!-- npu="950" id17 -->
+  - Ascend 950PR&950DT系列产品，支持的数据类型为：half、float、int64\_t。
+  <!-- end id17 -->
+  <!-- npu="A3" id11 -->
+  - Atlas A3系列产品，支持的数据类型为：half、float。
+  <!-- end id11 -->
+  <!-- npu="910b" id12 -->
+  - Atlas A2系列产品，支持的数据类型为：half、float。
+  <!-- end id12 -->
+  <!-- npu="310p" id13 -->
+  - Atlas推理系列产品AI Core，支持的数据类型为：half、float。
+  <!-- end id13 -->
+  <!-- npu="x90" id14 -->
+  - KirinX90处理器系列产品，支持的数据类型为：half、float。
+  <!-- end id14 -->
+  <!-- npu="9030" id15 -->
+  - Kirin9030处理器系列产品，支持的数据类型为：half、float。
+  <!-- end id15 -->
 
 ## 调用示例
 

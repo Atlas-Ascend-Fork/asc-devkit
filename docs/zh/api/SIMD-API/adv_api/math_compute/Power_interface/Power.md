@@ -2,25 +2,28 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id5 -->
-<!-- npu="910" id6 -->
-- Atlas训练系列产品：不支持
 <!-- end id6 -->
+<!-- npu="910" id7 -->
+- Atlas训练系列产品：不支持
+<!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/math_compute/Power_interface/Power_res.md#id1 -->
 
 ## 功能说明
@@ -142,7 +145,7 @@
 | --- | --- |
 | T | 操作数的数据类型。不同型号支持的数据类型请参考[支持的数据类型](#li559613463410)。 |
 | isReuseSource | 是否允许修改源操作数。该参数预留，传入默认值false即可。 |
-| config | <!-- npu="950" id7 -->该参数仅支持Ascend 950PR&950DT系列产品。<br><br><!-- end id7 -->Power计算的相关配置。此参数可选配，PowerConfig类型，具体定义如下方代码所示，其中参数的含义为：<br>algo：不同的数据类型支持的不同Power算法。该参数支持的取值如下：INTRINSIC：默认值。如果数据类型是整型，INTRINSIC算法使用快速幂算法实现Power计算，支持的数据类型为uint8_t、int8_t、uint16_t、int16_t、uint32_t、int32_t。如果数据类型是浮点数类型，INTRINSIC算法按照公式Power(x, y) = exp(y \* ln(x))进行Power计算，支持的数据类型为half、float。DOUBLE_FLOAT_TECH：DOUBLE_FLOAT_TECH算法是高精度浮点数算法，将源操作数的精度提升后，按照公式Power(x, y) = exp(y \* ln(x))进行Power计算，减少计算过程中的精度损失，支持的数据类型为bfloat16_t、half、float。 |
+| config | <!-- npu="950,960" id8 -->该参数仅支持以下产品：<!-- end id8 --><!-- npu="960" id17 --><br>&bull; Ascend 960DT系列产品<!-- end id17 --><!-- npu="950" id18 --><br>&bull; Ascend 950PR&950DT系列产品<!-- end id18 --><!-- npu="950,960" id21 --><br><br><!-- end id21 -->Power计算的相关配置。此参数可选配，PowerConfig类型，具体定义如下方代码所示，其中参数的含义为：<br>algo：不同的数据类型支持的不同Power算法。该参数支持的取值如下：INTRINSIC：默认值。如果数据类型是整型，INTRINSIC算法使用快速幂算法实现Power计算，支持的数据类型为uint8_t、int8_t、uint16_t、int16_t、uint32_t、int32_t。如果数据类型是浮点数类型，INTRINSIC算法按照公式Power(x, y) = exp(y \* ln(x))进行Power计算，支持的数据类型为half、float。DOUBLE_FLOAT_TECH：DOUBLE_FLOAT_TECH算法是高精度浮点数算法，将源操作数的精度提升后，按照公式Power(x, y) = exp(y \* ln(x))进行Power计算，减少计算过程中的精度损失，支持的数据类型为bfloat16_t、half、float。 |
 
 ```cpp
 enum class PowerAlgo {
@@ -173,30 +176,41 @@ struct PowerConfig {
 ## 约束说明
 
 - **不支持源操作数与目的操作数地址重叠。**
-<!-- npu="310p" id8 -->
+<!-- npu="310p" id9 -->
 - 对于Atlas推理系列产品AI Core，幂运算的指数必须小于2<sup>31</sup>-1。
-<!-- end id8 -->
+<!-- end id9 -->
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 - 支持的数据类型<a id="li559613463410"></a>
 
-    <!-- npu="950" id9 -->
-    Ascend 950PR&950DT系列产品，支持的数据类型为：uint8\_t、int8\_t、uint16\_t、int16\_t、uint32\_t、int32\_t、half、bfloat16\_t、float。
-    <!-- end id9 -->
-    <!-- npu="A3" id10 -->
-    Atlas A3系列产品，支持的数据类型为：half、float、int32\_t。
-    <!-- end id10 -->
-    <!-- npu="910b" id11 -->
-    Atlas A2系列产品，支持的数据类型为：half、float、int32\_t。
-    <!-- end id11 -->
-    <!-- npu="310p" id12 -->
-    Atlas推理系列产品AI Core，支持的数据类型为：half、float、int32\_t。
-    <!-- end id12 -->
+  <!-- npu="960" id15 -->
+  - Ascend 960DT系列产品，支持的数据类型为：uint8\_t、int8\_t、uint16\_t、int16\_t、uint32\_t、int32\_t、half、bfloat16\_t、float。
+  <!-- end id15 -->
+  <!-- npu="950" id16 -->
+  - Ascend 950PR&950DT系列产品，支持的数据类型为：uint8\_t、int8\_t、uint16\_t、int16\_t、uint32\_t、int32\_t、half、bfloat16\_t、float。
+  <!-- end id16 -->
+  <!-- npu="A3" id11 -->
+  - Atlas A3系列产品，支持的数据类型为：half、float、int32\_t。
+  <!-- end id11 -->
+  <!-- npu="910b" id12 -->
+  - Atlas A2系列产品，支持的数据类型为：half、float、int32\_t。
+  <!-- end id12 -->
+  <!-- npu="310p" id13 -->
+  - Atlas推理系列产品AI Core，支持的数据类型为：half、float、int32\_t。
+  <!-- end id13 -->
+<!-- npu="960,950" id14 -->
+- 对于以下产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）。
 
-<!-- npu="950" id13 -->
-- 针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
+  <!-- npu="960" id19 -->
+  Ascend 960DT系列产品
+  <!-- end id19 -->
+
+  <!-- npu="950" id20 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id20 -->
+
   - 配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
   - 配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
-<!-- end id13 -->
+<!-- end id14 -->
 
 ## 调用示例
 
