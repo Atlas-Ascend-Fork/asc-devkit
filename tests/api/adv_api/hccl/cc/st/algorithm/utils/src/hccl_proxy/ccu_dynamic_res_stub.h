@@ -11,7 +11,6 @@
 #ifndef CCU_DYNAMIC_RES_STUB_H
 #define CCU_DYNAMIC_RES_STUB_H
 
-#include "hccl_res.h"
 #include "hccl_ccu_res.h"
 #include "ccu_res_defs_dl.h"
 #include <array>

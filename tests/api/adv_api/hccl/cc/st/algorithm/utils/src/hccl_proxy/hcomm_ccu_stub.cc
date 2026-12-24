@@ -13,7 +13,6 @@
 #include "ccu_kernel_proxy.h"
 #include "ccu/ccu_api/ccu_launch.h"
 #include "ccu_dynamic_res_stub.h"
-#include "sim_communicator.h"
 #include <vector>
 #include <string>
 #include <map>
@@ -70,15 +69,6 @@ CcuKernelHandle RecordCcuKernelRegistrationForTest()
 {
     ++g_ccuKernelRegisterCount;
     return g_ccuKernelRegisterCount;
-}
-
-HcclResult HcclCommQueryCcuIns(HcclComm comm, CcuInsHandle* insHandles, uint32_t* insNum)
-{
-    auto simComm = static_cast<HcclSim::SimCommunicator*>(comm);
-    CHK_PTR_NULL(simComm);
-    *insHandles = static_cast<CcuInsHandle>(simComm->GetRankId()) + 1;
-    *insNum = 1;
-    return HCCL_SUCCESS;
 }
 
 extern ccu_result asccomm_ccu_kernel_register_start(void* ins_handle)

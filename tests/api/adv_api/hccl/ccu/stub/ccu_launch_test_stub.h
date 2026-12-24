@@ -14,7 +14,8 @@
 #include <map>
 #include <string>
 #include <vector>
-#include "alg_param.h"
+#include "hccl_types.h"
+#include "hcomm_res_defs.h"
 #include "acl/acl_rt.h"
 
 namespace mc2_ops_hccl {

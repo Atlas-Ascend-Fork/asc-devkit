@@ -11,6 +11,7 @@
 #include "hccl/hccl_types.h"
 #include "hccl/base.h"
 #include "hccl_res.h"
+#include "hccl_ccu_res.h"
 #include "dtype_common.h"
 #include "hccl_common.h"
 #include "hccl_rank_graph.h"
@@ -254,6 +255,15 @@ HcclResult HcclGetRankSize(HcclComm comm, uint32_t* rankSize)
     CHK_PTR_NULL(simComm);
     *rankSize = simComm->GetRankSize();
     HCCL_INFO("[%s] rankSize: %u", __func__, *rankSize);
+    return HCCL_SUCCESS;
+}
+
+HcclResult HcclCommQueryCcuIns(HcclComm comm, CcuInsHandle* insHandles, uint32_t* insNum)
+{
+    auto simComm = static_cast<HcclSim::SimCommunicator*>(comm);
+    CHK_PTR_NULL(simComm);
+    *insHandles = static_cast<CcuInsHandle>(simComm->GetRankId()) + 1;
+    *insNum = 1;
     return HCCL_SUCCESS;
 }
 
