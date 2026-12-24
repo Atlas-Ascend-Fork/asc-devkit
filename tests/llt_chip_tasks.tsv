@@ -93,7 +93,7 @@
 9201	ascendc_ut_basic_api_kfc_compat_9201	basic_test_two	basic_test_two	-
 9201	ascendc_ut_c_api_ascend960dt_AIC	basic_test_five	basic_test_five	-
 9201	ascendc_ut_c_api_ascend960dt_AIV	basic_test_five	basic_test_five	-
-9201	ascendc_ut_c_api_ascend960dt_compat_sync	basic_test_five	basic_test_five	-
+9201	ascendc_ut_c_api_ascend960dt_compat	basic_test_five	basic_test_five	-
 9201	ascendc_ut_cache_ctrl_9201	basic_test_five	basic_test_five	-
 9201	ascendc_ut_ceil_div_9201	basic_test_four	basic_test_four	-
 9201	ascendc_ut_reg_compute_ascend960dt_968b7	basic_test_five	basic_test_five	-

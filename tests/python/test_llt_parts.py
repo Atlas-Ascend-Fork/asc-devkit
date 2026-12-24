@@ -175,7 +175,7 @@ file(WRITE "${CMAKE_BINARY_DIR}/enabled" "${PRODUCT_TYPE_LIST}")
     def test_9201_compat_sync_selection(self):
         self.check_compat_selection(
             "--basic_test_five",
-            "ascendc_ut_c_api_ascend960dt_compat_sync",
+            "ascendc_ut_c_api_ascend960dt_compat",
             Path("tests/api/c_api/npu_arch_9201/sync/test_compat_sync.cpp"),
         )
 

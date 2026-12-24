@@ -9,26 +9,14 @@
  */
 
 #include <array>
-#include <gtest/gtest.h>
-#include <mockcpp/mockcpp.hpp>
-
-#include "c_api/stub/copy_ubuf_to_gm_align_v2.h"
-
-namespace {
-int mixVectorCount = 1;
-}
-
-inline int __get_mix_vector_num() { return mixVectorCount; }
-
-#include "c_api/sync/sync.h"
+#include "../utils/test_compat_instr_utils.h"
 
 namespace {
 constexpr uint16_t flag = 3;
-constexpr int64_t localBlock = 257;
-constexpr int64_t peerBlock = 256;
+constexpr int64_t localBlock = CompatTest::oddBlock;
+constexpr int64_t peerBlock = CompatTest::evenBlock;
 constexpr uint8_t localCore = 2;
 constexpr uint8_t peerCore = 4;
-constexpr uint32_t workspaceWords = 256;
 
 class TestCompatSync : public testing::Test {
 protected:
@@ -36,7 +24,7 @@ protected:
     {
         savedCoreType = g_coreType;
         savedWorkspace = g_sysCV11CompatCV12WorkSpace;
-        g_sysCV11CompatCV12WorkSpace = reinterpret_cast<uint8_t*>(workspace.data());
+        g_sysCV11CompatCV12WorkSpace = CompatTest::workspace;
         mixVectorCount = 2;
         MOCKER(get_block_idx).stubs().will(returnValue(localBlock));
         MOCKER(get_only_coreid).stubs().will(returnValue(static_cast<int64_t>(localCore)));
@@ -140,7 +128,6 @@ private:
     static inline uint32_t expectedCount = 0;
     static inline uint32_t readCount = 0;
     static inline pipe_t expectedIntraPipe = PIPE_S;
-    std::array<uint32_t, workspaceWords> workspace{};
     decltype(g_coreType) savedCoreType{};
     uint8_t* savedWorkspace = nullptr;
 };

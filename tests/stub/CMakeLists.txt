@@ -157,9 +157,10 @@ if(TARGET mockcpp_static)
     file(GLOB tensor CONFIGURE_DEPENDS ../api/tensor_api/npu_arch_9201/aiv/*.cpp)
     add_intrinsic_llt(ascendc_ut_c_api_ascend960dt_AIC 9201 __DAV_CUBE__ ${cube})
     add_c_api_vector_llt(ascendc_ut_c_api_ascend960dt_AIV 9201 ${vector})
-    add_intrinsic_llt(ascendc_ut_c_api_ascend960dt_compat_sync 9201 __DAV_CUBE__
-        ${c_api}/sync/test_compat_sync.cpp)
-    target_compile_definitions(ascendc_ut_c_api_ascend960dt_compat_sync PRIVATE ASCEND_OP_COMPATIBILITY_MODE=1)
+    file(GLOB compat CONFIGURE_DEPENDS ${c_api}/compat/*.cpp)
+    add_intrinsic_llt(ascendc_ut_c_api_ascend960dt_compat 9201 __DAV_CUBE__
+        ${c_api}/sync/test_compat_sync.cpp ${compat})
+    target_compile_definitions(ascendc_ut_c_api_ascend960dt_compat PRIVATE ASCEND_OP_COMPATIBILITY_MODE=1)
     add_intrinsic_llt(ascendc_ut_tensor_api_NPU_ARCH_9201_AIV 9201 __DAV_VEC__ ${tensor_basic} ${tensor})
 endif()
 

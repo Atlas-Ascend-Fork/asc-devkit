@@ -26,20 +26,6 @@
 #include "impl/c_api/reg_base_impl/npu_arch_9201/vector_datamove_intf_impl.h"
 #endif
 
-__aicore__ inline void asc_copy_ub2l1(
-    __cbuf__ void* dst, __ubuf__ void* src, uint16_t burst_count, uint16_t burst_len, uint16_t src_gap,
-    uint16_t dst_gap)
-{
-    if ASC_IS_AIV {
-        copy_ubuf_to_cbuf(dst, src, (uint8_t)0, burst_count, burst_len, src_gap, dst_gap);
-    }
-}
-
-__aicore__ inline void asc_copy_ub2l1(__cbuf__ void* dst, __ubuf__ void* src, uint32_t size)
-{
-    asc_copy_ub2l1(dst, src, 1, size / ASC_C_API_ONE_DATABLOCK_SIZE, 0, 0);
-}
-
 __aicore__ inline void asc_copy_ub2ub(
     __ubuf__ void* dst, __ubuf__ void* src, uint16_t burst_count, uint16_t burst_len, uint16_t src_gap,
     uint16_t dst_gap)

@@ -476,7 +476,13 @@ ASC_LLT_MOCK(void, wait_flag_dev, int64_t)
 #if __NPU_ARCH__ != 3510 && !((__NPU_ARCH__ == 5102 || __NPU_ARCH__ == 9201) && defined(ASC_LLT_REG_RUNTIME))
 #if __NPU_ARCH__ == 9201
 #ifdef ASCEND_OP_COMPATIBILITY_MODE
-inline int32_t g_coreType = 1;
+// The C API test header defines g_coreType after including the sync helpers.
+extern int32_t g_coreType;
+ASC_LLT_MOCK(void, copy_cbuf_to_fbuf, void*, void*, uint16_t, uint16_t, uint16_t, uint16_t)
+ASC_LLT_MOCK(void, copy_cbuf_to_bt, uint64_t, void*, uint16_t, uint16_t, uint16_t, uint16_t, uint16_t)
+ASC_LLT_MOCK(
+    void, mad_mx, float*, int, fp8_e4m3fn_t*, uint64_t, fp8_e4m3fn_t*, uint64_t, uint16_t, uint16_t, uint16_t, uint8_t,
+    bool, bool, bool)
 #endif
 #ifndef ASC_LLT_HEADER_CHECK
 constexpr event_t EVENT_ID5 = event_t::EVENT_ID5;
@@ -495,7 +501,14 @@ ASC_LLT_MOCK(void, wait_intra_block, pipe_t, uint64_t)
 ASC_LLT_MOCK(void, ffts_cross_core_sync, pipe_t, uint64_t)
 ASC_LLT_MOCK(void, wait_flag_dev, pipe_t, int64_t)
 ASC_LLT_MOCK(uint64_t, ld_dev, uint8_t*, int16_t)
+ASC_LLT_MOCK(uint64_t, ld_dev, uint16_t*, int16_t)
 ASC_LLT_MOCK(uint64_t, ld_dev, uint32_t*, int16_t)
+ASC_LLT_MOCK(uint64_t, ld_dev, uint64_t*, int16_t)
+ASC_LLT_MOCK(void, st_dev, uint16_t, uint16_t*, int16_t)
+ASC_LLT_MOCK(void, st_dev, uint32_t, uint32_t*, int16_t)
+ASC_LLT_MOCK(void, st_dev, uint64_t, uint64_t*, int16_t)
+ASC_LLT_MOCK(void, dsb, mem_dsb_t)
+ASC_LLT_MOCK(void, dcci, void*, uint64_t, uint64_t)
 ASC_LLT_MOCK(uint32_t, atomicAdd, uint32_t*, uint32_t)
 ASC_LLT_MOCK(int32_t, atomicAdd, int32_t*, int32_t)
 #else

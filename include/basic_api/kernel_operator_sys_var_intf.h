@@ -126,7 +126,8 @@ __aicore__ inline uint32_t GetRuntimeUBSize()
 #endif
 }
 
-#if (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+#if (__NPU_ARCH__ == 9202) || \
+    ((__NPU_ARCH__ == 9201) && (!defined(ASCEND_OP_COMPATIBILITY_MODE) || ASCEND_OP_COMPATIBILITY_MODE != 1))
 [[deprecated("NOTICE: GetSsbufBaseAddr is deprecated and unsupported on Ascend 960.")]]
 __aicore__ inline __ssbuf__ void* GetSsbufBaseAddr() = delete;
 #else

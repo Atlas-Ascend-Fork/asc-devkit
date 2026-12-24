@@ -50,6 +50,10 @@ constexpr uint32_t C_API_COMPATIBLE_SYNC_SLOT_SIZE = AscendC::COMPATIBLE_SYNC_SL
 
 constexpr uint32_t C_API_COMPATIBLE_MAX_PHY_CORE_NUM = AscendC::COMPATIBLE_MAX_PHY_CORE_NUM;
 
+constexpr uint64_t C_API_COMPATIBLE_FIXPIPE_ODD_REGION_OFFSET = AscendC::COMPATIBLE_FIXPIPE_ODD_REGION_OFFSET;
+
+constexpr uint32_t C_API_COMPATIBLE_FIXPIPE_ODD_SLOT_SIZE = AscendC::COMPATIBLE_FIXPIPE_ODD_SLOT_SIZE;
+
 using asc_compatible_core_id_info = AscendC::CompatibleCoreIdInfo;
 
 using asc_compatible_meta_data_message = AscendC::CompatibleMetaDataMessage;
