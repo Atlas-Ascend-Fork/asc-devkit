@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "按掩码把源矢量数据寄存器的元素左移，移位数由 int16_t 标量 shift 给出，支持 int8_t 至 uint32_t 六种整型，负数位移未定义、位移超出位宽时输出元素置零。"
+description: "按掩码逐元素左移，未选中位置置零。Ascend 950PR&950DT 使用有符号标量移位量，Ascend 960DT 使用无符号标量移位量，并通过软仿支持 64 位数据。"
 tag:
   - roles: [compute]
   - operations: [bitwise_shift]
@@ -23,32 +23,40 @@ version_changes:
     scope: "section:函数原型"
     scope_basis: resolved
     note: "补充函数返回值形式的重载（返回 vector_<dtype>），引用参数输出形式保留；history_probe 显示 vector_int8_t asc_shiftleft_scalar(vector_int8_t src, int16_t shift, vector_bool mask) 最早出现于 9.2.0 的 impl/c_api/reg_base_impl/reg_logic_intf_impl.h:130。"
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增 Ascend 960DT 系列产品支持（架构 9201）。"
 ---
 # asc_shiftleft_scalar
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/reg_compute/reg_logic/asc_shiftleft_scalar_res.md#id1 -->
 
 ## 功能说明
@@ -70,6 +78,26 @@ $$
 
 ## 函数原型
 
+<!-- npu="960" id9 -->
+Ascend 960DT系列产品的函数原型如下：
+
+```c
+// 通过函数返回值返回结果（占位符形式）
+__simd_callee__ inline vector_<dtype0> asc_shiftleft_scalar(vector_<dtype0> src,
+                                                           <dtype1> shift,
+                                                           vector_bool mask)
+
+// 通过引用参数输出结果（占位符形式）
+__simd_callee__ inline void asc_shiftleft_scalar(vector_<dtype0>& dst,
+                                                 vector_<dtype0> src,
+                                                 <dtype1> shift,
+                                                 vector_bool mask)
+```
+<!-- end id9 -->
+
+<!-- npu="950" id10 -->
+Ascend 950PR&950DT系列产品的函数原型如下：
+
 ```c
 // 通过函数返回值返回结果（占位符形式）
 __simd_callee__ inline vector_<dtype> asc_shiftleft_scalar(vector_<dtype> src,
@@ -82,12 +110,50 @@ __simd_callee__ inline void asc_shiftleft_scalar(vector_<dtype>& dst,
                                                  int16_t shift,
                                                  vector_bool mask)
 ```
+<!-- end id10 -->
 
 ### dtype支持数据类型
 
-`dtype`取值为：`int8_t`、`uint8_t`、`int16_t`、`uint16_t`、`int32_t`、`uint32_t`。
+<!-- npu="960" id11 -->
+Ascend 960DT系列产品`dtype0`为源操作数数据类型，`dtype1`为位移量数据类型，对应关系如下（64bit 类型为软仿实现）：
+
+| `dtype0` | `dtype1` |
+|---|---|
+| `int8_t` | `uint8_t` |
+| `uint8_t` | `uint8_t` |
+| `int16_t` | `uint16_t` |
+| `uint16_t` | `uint16_t` |
+| `int32_t` | `uint32_t` |
+| `uint32_t` | `uint32_t` |
+| `int64_t` | `uint32_t` |
+| `uint64_t` | `uint32_t` |
+<!-- end id11 -->
+
+<!-- npu="950" id12 -->
+Ascend 950PR&950DT系列产品`dtype`取值为：`int8_t`、`uint8_t`、`int16_t`、`uint16_t`、`int32_t`、`uint32_t`。
+<!-- end id12 -->
 
 ### 函数原型典型示例
+
+<!-- npu="960" id13 -->
+Ascend 960DT系列产品的函数原型典型示例如下：
+
+```c
+// 通过函数返回值返回结果
+__simd_callee__ inline vector_int8_t asc_shiftleft_scalar(vector_int8_t src,
+                                                          uint8_t shift,
+                                                          vector_bool mask)
+
+// 通过引用参数输出结果
+__simd_callee__ inline void asc_shiftleft_scalar(vector_int8_t& dst,
+                                                 vector_int8_t src,
+                                                 uint8_t shift,
+                                                 vector_bool mask)
+```
+<!-- end id13 -->
+
+<!-- npu="950" id14 -->
+Ascend 950PR&950DT系列产品的函数原型典型示例如下：
 
 ```c
 // 通过函数返回值返回结果
@@ -101,6 +167,7 @@ __simd_callee__ inline void asc_shiftleft_scalar(vector_int8_t& dst,
                                                  int16_t shift,
                                                  vector_bool mask)
 ```
+<!-- end id14 -->
 
 ## 参数说明
 
@@ -110,7 +177,7 @@ __simd_callee__ inline void asc_shiftleft_scalar(vector_int8_t& dst,
 |---|---|---|
 | dst | 输出 | 目的操作数（矢量数据寄存器）。仅无返回值类型接口包含该参数，数据类型须与`src`一致。 |
 | src | 输入 | 源操作数（矢量数据寄存器）。 |
-| shift | 输入 | 位移量（标量），类型为`int16_t`。 |
+| shift | 输入 | 位移量（标量）。 |
 | mask | 输入 | 源操作数掩码（掩码寄存器），用于指示参与计算的元素。对应位置为1时参与计算，为0时不参与计算且输出结果对应元素置零。 |
 
 矢量数据寄存器和掩码寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
@@ -128,27 +195,44 @@ __simd_callee__ inline void asc_shiftleft_scalar(vector_int8_t& dst,
 
 ### 位移约束
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id15 -->
 - Ascend 950PR&950DT系列产品，当`shift`设置为负数时，将对源操作数执行右移操作，右移规则取决于源操作数的数据类型：
     - 源操作数为无符号整型：执行逻辑右移，高位补`0`。
     - 源操作数为有符号整型：执行算术右移，高位补符号位。
 - Ascend 950PR&950DT系列产品，当`shift`为负数，且绝对值大于`src`的数据类型位宽时，输出结果取决于源操作数的数据类型：
     - 源操作数为无符号整型：结果为 `0`；
     - 源操作数为有符号整型：结果收敛至符号位，源操作数为正数或`0`得到 `0`，为负数得到 `-1`。
-<!-- end id8 -->
+<!-- end id15 -->
+
+<!-- npu="960" id16 -->
+- Ascend 960DT系列产品，`shift`不支持设置为负数，负数行为未定义。
+<!-- end id16 -->
 - 当`shift`为正数，且值大于`src`的数据类型位宽时，输出结果中的有效元素置`0`。
 
+<!-- npu="960" id17 -->
+### 64bit（B64）形式约束
+
+`dtype0`为`int64_t` / `uint64_t`时为软仿实现，除通用约束外还需注意：
+
+- 软仿实现会额外占用 2 个矢量寄存器：若因此超出寄存器上限，编译器会改用 UB 溢出保证功能，性能下降；溢出量超过 6KB 时编译失败，请预留寄存器余量。
+- 64bit 形式的`shift`为`uint32_t`。
+- 掩码仅偶数位生效（第 0、2、4…位依次对应各元素）；全选直接用`asc_create_mask_b32(PAT_ALL)`。
+<!-- end id17 -->
+
+<!-- npu="950" id18 -->
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id9 -->
+<!-- npu="950" id19 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id9 -->
+<!-- end id19 -->
+
+以下调用示例代码仅Ascend 950PR&950DT系列产品支持。
 
 ```cpp
 #include <cstdint>
@@ -244,4 +328,6 @@ int main()
     aclFinalize();
     return passed ? 0 : 1;
 }
+
 ```
+<!-- end id18 -->

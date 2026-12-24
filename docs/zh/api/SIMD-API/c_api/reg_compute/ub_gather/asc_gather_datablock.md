@@ -24,32 +24,40 @@ version_changes:
     scope: "section:函数原型"
     scope_basis: resolved
     note: "增加按数据类型直接返回矢量数据寄存器的收集重载。"
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增 Ascend 960DT 系列产品支持（架构 9201）。"
 ---
 # asc_gather_datablock
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/reg_compute/ub_gather/asc_gather_datablock_res.md#id1 -->
 
 ## 功能说明
@@ -103,6 +111,10 @@ __simd_callee__ inline vector_<dst_dtype> asc_gather_datablock(__ubuf__ <src_dty
 | `vector_float` | `float` | `vector_float` |
 | `vector_int64_t` | `int64_t` | 不支持 |
 | `vector_uint64_t` | `uint64_t` | 不支持 |
+
+<!-- npu="960" id9 -->
+Ascend 960DT系列产品在上述类型基础上新增`fp8_e6m2_t`（dst类型为`vector_fp8_e6m2_t`，函数返回值形式为`vector_fp8_e6m2_t`），掩码控制与无掩码控制两种函数原型均支持通过引用参数或函数返回值输出结果。
+<!-- end id9 -->
 
 #### 函数原型典型示例
 
@@ -198,6 +210,10 @@ __simd_callee__ inline vector_int8_t asc_gather_datablock(__ubuf__ int8_t* src,
 - 通过引用参数输出结果的函数原型无返回值。
 - 通过函数返回值输出结果的函数原型返回收集结果，返回值类型与对应引用输出函数原型中`dst`参数的类型一致（去除引用）。
 
+## 流水类型
+
+PIPE_V
+
 ## 约束说明
 
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
@@ -212,13 +228,13 @@ __simd_callee__ inline vector_int8_t asc_gather_datablock(__ubuf__ int8_t* src,
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id10 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id8 -->
+<!-- end id10 -->
 
 ```c
 #include <cstdint>

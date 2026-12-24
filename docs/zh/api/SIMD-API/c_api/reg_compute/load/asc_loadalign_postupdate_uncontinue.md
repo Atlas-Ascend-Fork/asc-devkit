@@ -32,6 +32,11 @@ version_changes:
     scope: "overload:asc_loadalign_postupdate__Rvi4x2_RPUi4x2_u16_u16_vb"
     scope_basis: resolved
     note: "修复int4b_t非连续Post Update搬入仅更新局部指针副本的问题，确保源地址更新可回写调用方。"
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增 Ascend 960DT 系列产品支持（架构 9201）。"
 ---
 # asc_loadalign_postupdate（非连续对齐搬入）
 

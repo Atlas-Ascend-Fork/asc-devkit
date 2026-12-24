@@ -8,33 +8,41 @@ dependencies:
     kind: requires
     condition: "读改写前需先读取当前值"
 version: ">=8.5.0"
-version_changes: []
+version_changes:
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增 Ascend 960DT 系列产品支持（架构 9201）。"
 ---
 # asc_set_ctrl
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/spr/asc_set_ctrl_res.md#id1 -->
 
 ## 功能说明
@@ -61,9 +69,9 @@ __aicore__ inline void asc_set_ctrl(uint64_t config)
 
 |CTRL比特位    |功能|
 | :-------     | :---- |
-|CTRL[48]      |用于控制浮点计算/部分浮点精度转换的饱和模式。<br>- 1'b0：饱和模式，INF输出会被饱和为±MAX，NAN输出会被饱和为0；<br> - 1'b1：非饱和模式，INF/NAN保持原输出。<br> 该控制位支持如下数据类型：<br>- Vector侧浮点数计算时支持half数据类型，Cube侧Mmad类浮点计算支持对应接口支持的所有浮点数据类型；<br>- 浮点数精度转换时支持如下数据类型：hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、half、bfloat16_t。|
+|CTRL[48]      |用于控制浮点计算/部分浮点精度转换的饱和模式。<br>- 1'b0：饱和模式，INF输出会被饱和为±MAX，NAN输出会被饱和为0；<br> - 1'b1：非饱和模式，INF/NAN保持原输出。<br> 该控制位支持如下数据类型：<br>- Vector侧浮点数计算时支持half数据类型，Cube侧Mmad类浮点计算支持对应接口支持的所有浮点数据类型；<!-- npu="960" id9 --><br>- Ascend 960DT系列产品上浮点数精度转换时支持如下数据类型：hifloat8_t、fp8_e8m0_t、fp8_e6m2_t、fp8_e5m2_t、fp8_e4m3fn_t、half、bfloat16_t；<!-- end id9 --><!-- npu="950" id10 --><br>- Ascend 950PR&950DT系列产品上浮点数精度转换时支持如下数据类型：hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、half、bfloat16_t。<!-- end id10 -->|
 |CTRL[49]      |用于控制标量单元访问Unified Buffer（UB）时是否经过DCache。DCache的读取速度快于UB，因此在对UB进行大量读取，且UB中数据不被Vector单元写入时，可选择开启该模式。<br>- 1'b0：标量单元访问UB时，直接从UB中读取；<br> - 1'b1：标量单元访问UB时，从DCache中读取。|
-|CTRL[50]      |用于控制fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t相关场景的饱和模式。<br>- 1'b0：饱和模式；<br> - 1'b1：非饱和模式。|
+|CTRL[50]      |用于控制在饱和模式下进行Vector计算或使用Fixpipe流水进行搬运时NAN是否进行保留。<br>- 1'b0：NAN将被转换为0.0；<br> - 1'b1：NAN仍保持为NAN。<br>该控制位支持如下数据类型：<!-- npu="960" id11 --><br>- Ascend 960DT系列产品上支持如下数据类型：fp8_e8m0_t、fp8_e6m2_t、fp8_e5m2_t、fp8_e4m3fn_t。<!-- end id11 --><!-- npu="950" id12 --><br>- Ascend 950PR&950DT系列产品上支持如下数据类型：fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t。<!-- end id12 --> |
 |CTRL[53]      |用于控制整数计算指令的饱和模式。<br>- 1'b0：截断模式，溢出值按目标数据类型位数截断，保留低位，舍弃高位；<br>- 1'b1：饱和模式，溢出值饱和到±MAX。|
 |CTRL[56]      |MASK模式控制位。MASK用于辅助SIMD指令执行，由于CTRL[56]指示两种模式：<br>- 1'b0：向量操作中的掩码寄存器。每位对应向量中一个元素，标记该元素是否参与计算。'1'表示对应元素将被计算；'0'表示对应元素将不被计算；<br>- 1'b1：MASK[31:0]用于指示SIMD指令实际操作的元素数量。实际重复次数由VECTOR自动推断，此时参数repeat time(Xt[63:56])被忽略。|
 |CTRL[59]      |用于控制浮点数转整数或整数转整数时的精度转换饱和模式，仅在CTRL[60]开启时生效。<br>- 1'b0：饱和模式，溢出值饱和到±MAX；<br>- 1'b1：截断模式：溢出值按照目标数据类型位数截断，保留低位，舍弃高位。|
@@ -86,13 +94,13 @@ PIPE_S
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id13 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id8 -->
+<!-- end id13 -->
 
 ```cpp
 #include <cstdint>

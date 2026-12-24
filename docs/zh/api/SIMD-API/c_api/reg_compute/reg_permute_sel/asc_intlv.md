@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "把两个源矢量数据寄存器或掩码寄存器的元素交织后分别写入两个目的寄存器，掩码模式按 b8、b16、b32 后缀指定的位宽粒度交织，仅在 AIV 上生效。"
+description: "将两个矢量或掩码寄存器交织，分别输出低半和高半的结果。Ascend 960DT 还可用 asc_intlv_half_low 或 asc_intlv_half_high 单独输出其中一半。"
 tag:
   - roles: [compute]
   - operations: [interleave]
@@ -18,32 +18,40 @@ version_changes:
     scope: "page"
     scope_basis: kind_default
     note: "声明位置由 include/c_api/reg_compute/reg_vector.h（9.1.0 及更早）统一到 include/c_api/reg_compute/compute/reg_permute_sel.h（9.2.0 起）；本页只有引用输出形式，无返回值重载增减。"
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增 Ascend 960DT 系列产品支持（架构 9201）。"
 ---
 # asc_intlv
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_intlv_res.md#id1 -->
 
 ## 功能说明
@@ -55,9 +63,16 @@ version_changes:
 - **操作数为矢量数据寄存器：** 以元素为单位进行交织。`src0`和`src1`前半部分的元素依次交替写入`dst0`，后半部分的元素依次交替写入`dst1`。以`int8_t`类型为例，交织过程如下图所示。
 - **操作数为掩码寄存器：** 根据接口后缀指定的粒度进行交织。`asc_intlv_b8`以1bit为一组，`asc_intlv_b16`以2bit为一组，`asc_intlv_b32`以4bit为一组。
 
-**图 1** int8_t类型交织过程
+**图 1** int8_t类型交织过程<a id="fig-intlv"></a>
 
 ![](../../../../figures/asc_intlv.png)
+
+<!-- npu="960" id9 -->
+Ascend 960DT系列产品额外支持 asc_intlv_half_low 和 asc_intlv_half_high 接口，提供单输出dst：
+
+- asc_intlv_half_low的输出dst等价于asc_intlv输出的dst0，即对src0和src1的低一半元素进行交织，对应[图1](#fig-intlv)中的lower part。
+- asc_intlv_half_high的输出dst等价于asc_intlv输出的dst1，即对src0和src1的高一半元素进行交织，对应[图1](#fig-intlv)中的higher part。
+<!-- end id9 -->
 
 本接口为Reg矢量计算接口，仅在AIV上生效。
 
@@ -73,9 +88,37 @@ __simd_callee__ inline void asc_intlv(vector_<dtype>& dst0,
                                       vector_<dtype> src1)
 ```
 
+<!-- npu="960" id10 -->
+```c
+// 通过函数返回值返回结果（占位符形式）
+__simd_callee__ inline vector_<dtype> asc_intlv_half_low(vector_<dtype> src0,
+                                                         vector_<dtype> src1)
+
+// 通过引用参数输出结果（占位符形式）
+__simd_callee__ inline void asc_intlv_half_low(vector_<dtype>& dst,
+                                               vector_<dtype> src0,
+                                               vector_<dtype> src1)
+
+// 通过函数返回值返回结果（占位符形式）
+__simd_callee__ inline vector_<dtype> asc_intlv_half_high(vector_<dtype> src0,
+                                                          vector_<dtype> src1)
+
+// 通过引用参数输出结果（占位符形式）
+__simd_callee__ inline void asc_intlv_half_high(vector_<dtype>& dst,
+                                                vector_<dtype> src0,
+                                                vector_<dtype> src1)
+```
+<!-- end id10 -->
+
 #### dtype支持数据类型
 
-`dtype`取值为：`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e8m0_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`。
+<!-- npu="950" id11 -->
+Ascend 950PR&950DT系列产品的`dtype`取值为：`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e8m0_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`。
+<!-- end id11 -->
+
+<!-- npu="960" id12 -->
+Ascend 960DT系列产品的`dtype`取值为：`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e8m0_t`、`fp8_e6m2_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`。
+<!-- end id12 -->
 
 #### 函数原型典型示例
 
@@ -103,6 +146,30 @@ __simd_callee__ inline void asc_intlv_b32(vector_bool& dst0,
                                           vector_bool src1)
 ```
 
+<!-- npu="960" id13 -->
+```c
+// 通过函数返回值返回结果
+__simd_callee__ inline vector_bool asc_intlv_half_low_b8(vector_bool src0, vector_bool src1)
+__simd_callee__ inline vector_bool asc_intlv_half_low_b16(vector_bool src0, vector_bool src1)
+__simd_callee__ inline vector_bool asc_intlv_half_low_b32(vector_bool src0, vector_bool src1)
+
+// 通过引用参数输出结果
+__simd_callee__ inline void asc_intlv_half_low_b8(vector_bool& dst, vector_bool src0, vector_bool src1)
+__simd_callee__ inline void asc_intlv_half_low_b16(vector_bool& dst, vector_bool src0, vector_bool src1)
+__simd_callee__ inline void asc_intlv_half_low_b32(vector_bool& dst, vector_bool src0, vector_bool src1)
+
+// 通过函数返回值返回结果
+__simd_callee__ inline vector_bool asc_intlv_half_high_b8(vector_bool src0, vector_bool src1)
+__simd_callee__ inline vector_bool asc_intlv_half_high_b16(vector_bool src0, vector_bool src1)
+__simd_callee__ inline vector_bool asc_intlv_half_high_b32(vector_bool src0, vector_bool src1)
+
+// 通过引用参数输出结果
+__simd_callee__ inline void asc_intlv_half_high_b8(vector_bool& dst, vector_bool src0, vector_bool src1)
+__simd_callee__ inline void asc_intlv_half_high_b16(vector_bool& dst, vector_bool src0, vector_bool src1)
+__simd_callee__ inline void asc_intlv_half_high_b32(vector_bool& dst, vector_bool src0, vector_bool src1)
+```
+<!-- end id13 -->
+
 ## 参数说明
 
 ### 矢量数据寄存器交织模式
@@ -127,11 +194,18 @@ __simd_callee__ inline void asc_intlv_b32(vector_bool& dst0,
 | src0 | 输入 | 源操作数（掩码寄存器）。 |
 | src1 | 输入 | 源操作数（掩码寄存器）。 |
 
+<!-- npu="960" id14 -->
+>[!NOTE] 说明
+> asc_intlv_half_low中的dst与上表中的dst0的含义相同，asc_intlv_half_high中的dst与上表中的dst1含义相同。
+<!-- end id14 -->
+
 矢量数据寄存器和掩码寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 
 ## 返回值说明
 
-无
+<!-- npu="960" id15 -->
+通过函数返回值返回结果的函数原型返回交织结果，返回值类型与`src0`、`src1`一致。
+<!-- end id15 -->
 
 ## 约束说明
 
@@ -139,6 +213,9 @@ __simd_callee__ inline void asc_intlv_b32(vector_bool& dst0,
 
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
 - 源操作数和目的操作数为矢量数据寄存器或掩码寄存器。
+<!-- npu="960" id16 -->
+- `asc_intlv` 接口在Ascend 960DT系列产品上硬件指令已下线，改用软仿实现；软仿会额外占用 1 个矢量寄存器。若该开销使寄存器用量超出硬件上限，编译器会改用 UB 溢出保证功能，性能下降；溢出量超过 6KB 时编译失败。请预留寄存器余量。
+<!-- end id16 -->
 
 ### 寄存器约束
 
@@ -150,13 +227,13 @@ __simd_callee__ inline void asc_intlv_b32(vector_bool& dst0,
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id19 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id8 -->
+<!-- end id19 -->
 
 ```cpp
 #include <cstdint>

@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "把两个矢量数据寄存器或两个掩码寄存器的元素按奇偶索引解交织写入两个目的寄存器，偶数索引进前半部分、奇数索引进后半部分，仅在 AIV 上生效。"
+description: "将两个矢量或掩码寄存器按奇偶索引解交织。Ascend 960DT 还可用 asc_deintlv_even 或 asc_deintlv_odd 单独输出偶数或奇数索引的元素。"
 tag:
   - roles: [compute]
   - operations: [deinterleave]
@@ -18,32 +18,40 @@ version_changes:
     scope: "page"
     scope_basis: kind_default
     note: "声明位置由 include/c_api/reg_compute/reg_vector.h（9.1.0 及更早）统一到 include/c_api/reg_compute/compute/reg_permute_sel.h（9.2.0 起），与正文头文件路径一致；本页无函数返回值形式，也没有 9.1.0/9.2.0 的重载增减。"
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增 Ascend 960DT 系列产品支持（架构 9201）。"
 ---
 # asc_deintlv
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_deintlv_res.md#id1 -->
 
 ## 功能说明
@@ -55,13 +63,20 @@ version_changes:
 - **矢量数据解交织**：对两个源矢量数据寄存器中的有效元素逐对解交织。src0的偶数索引元素写入dst0前半部分，奇数索引元素写入dst1前半部分。src1的偶数索引元素写入dst0后半部分，奇数索引元素写入dst1后半部分。
 - **掩码解交织**：根据接口后缀指定的粒度，对两个源掩码寄存器中的比特位分组后进行解交织。`asc_deintlv_b8`以1bit为一组，`asc_deintlv_b16`以2bit为一组，`asc_deintlv_b32`以4bit为一组，组内比特位的顺序保持不变。分组从低位到高位按0开始编号。src0的偶数索引分组写入dst0前半部分，奇数索引分组写入dst1前半部分。src1的偶数索引分组写入dst0后半部分，奇数索引分组写入dst1后半部分。
 
-以int8_t数据类型为例，asc_deintlv的实现流程如图1所示：
+以int8_t数据类型为例，asc_deintlv的实现流程如[图1](#fig-deintlv)所示：
 
-**图1** 解交织实现流程
+**图1** 解交织实现流程<a id="fig-deintlv"></a>
 
 ![解交织实现流程](../../../../figures/capi_deintlv_reg.png)
 
 本接口为Reg矢量计算接口，仅在AIV上生效。
+
+<!-- npu="960" id9 -->
+Ascend 960DT系列产品额外支持 asc_deintlv_even 和 asc_deintlv_odd 接口，提供单输出dst：
+
+- asc_deintlv_even的输出dst等价于asc_deintlv输出的dst0，即对src0和src1的偶数索引位进行解交织，对应[图1](#fig-deintlv)中的lower part。
+- asc_deintlv_odd的输出dst等价于asc_deintlv输出的dst1，即对src0和src1的奇数索引位进行解交织，对应[图1](#fig-deintlv)中的higher part。
+<!-- end id9 -->
 
 ## 函数原型
 
@@ -75,9 +90,37 @@ __simd_callee__ inline void asc_deintlv(vector_<dtype>& dst0,
                                         vector_<dtype> src1)
 ```
 
+<!-- npu="960" id10 -->
+```c
+// 通过函数返回值返回结果（占位符形式）
+__simd_callee__ inline vector_<dtype> asc_deintlv_even(vector_<dtype> src0,
+                                                       vector_<dtype> src1)
+
+// 通过引用参数输出结果（占位符形式）
+__simd_callee__ inline void asc_deintlv_even(vector_<dtype>& dst,
+                                             vector_<dtype> src0,
+                                             vector_<dtype> src1)
+
+// 通过函数返回值返回结果（占位符形式）
+__simd_callee__ inline vector_<dtype> asc_deintlv_odd(vector_<dtype> src0,
+                                                      vector_<dtype> src1)
+
+// 通过引用参数输出结果（占位符形式）
+__simd_callee__ inline void asc_deintlv_odd(vector_<dtype>& dst,
+                                            vector_<dtype> src0,
+                                            vector_<dtype> src1)
+```
+<!-- end id10 -->
+
 #### dtype支持数据类型
 
-`dtype`取值为：`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e8m0_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`。
+<!-- npu="950" id11 -->
+Ascend 950PR&950DT系列产品的`dtype`取值为：`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e8m0_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`。
+<!-- end id11 -->
+
+<!-- npu="960" id12 -->
+Ascend 960DT系列产品的`dtype`取值为：`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e8m0_t`、`fp8_e6m2_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`。
+<!-- end id12 -->
 
 #### 函数原型典型示例
 
@@ -106,6 +149,30 @@ __simd_callee__ inline void asc_deintlv_b32(vector_bool& dst0,
                                             vector_bool src1)
 ```
 
+<!-- npu="960" id13 -->
+```c
+// 通过函数返回值返回结果
+__simd_callee__ inline vector_bool asc_deintlv_even_b8(vector_bool src0, vector_bool src1)
+__simd_callee__ inline vector_bool asc_deintlv_even_b16(vector_bool src0, vector_bool src1)
+__simd_callee__ inline vector_bool asc_deintlv_even_b32(vector_bool src0, vector_bool src1)
+
+// 通过引用参数输出结果
+__simd_callee__ inline void asc_deintlv_even_b8(vector_bool& dst, vector_bool src0, vector_bool src1)
+__simd_callee__ inline void asc_deintlv_even_b16(vector_bool& dst, vector_bool src0, vector_bool src1)
+__simd_callee__ inline void asc_deintlv_even_b32(vector_bool& dst, vector_bool src0, vector_bool src1)
+
+// 通过函数返回值返回结果
+__simd_callee__ inline vector_bool asc_deintlv_odd_b8(vector_bool src0, vector_bool src1)
+__simd_callee__ inline vector_bool asc_deintlv_odd_b16(vector_bool src0, vector_bool src1)
+__simd_callee__ inline vector_bool asc_deintlv_odd_b32(vector_bool src0, vector_bool src1)
+
+// 通过引用参数输出结果
+__simd_callee__ inline void asc_deintlv_odd_b8(vector_bool& dst, vector_bool src0, vector_bool src1)
+__simd_callee__ inline void asc_deintlv_odd_b16(vector_bool& dst, vector_bool src0, vector_bool src1)
+__simd_callee__ inline void asc_deintlv_odd_b32(vector_bool& dst, vector_bool src0, vector_bool src1)
+```
+<!-- end id13 -->
+
 ## 参数说明
 
 **表1** 参数说明（操作数为矢量数据寄存器）
@@ -126,15 +193,27 @@ __simd_callee__ inline void asc_deintlv_b32(vector_bool& dst0,
 | src0 | 输入 | 源掩码寄存器，参与解交织的操作数。其偶数索引分组写入dst0前半部分，奇数索引分组写入dst1前半部分。 |
 | src1 | 输入 | 源掩码寄存器，参与解交织的操作数。其偶数索引分组写入dst0后半部分，奇数索引分组写入dst1后半部分。 |
 
+<!-- npu="960" id14 -->
+>[!NOTE] 说明
+> asc_deintlv_even中的dst与上表中的dst0的含义相同，asc_deintlv_odd中的dst与上表中的dst1含义相同。
+<!-- end id14 -->
+
 矢量数据寄存器和掩码寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 
 ## 返回值说明
 
-无
+<!-- npu="960" id15 -->
+通过函数返回值返回结果的函数原型返回解交织结果，返回值类型与`src0`、`src1`一致。
+<!-- end id15 -->
 
 ## 约束说明
 
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
+
+<!-- npu="960" id16 -->
+- `asc_deintlv` 接口在Ascend 960DT系列产品上硬件指令已下线，改用软仿实现；软仿会额外占用 1 个矢量寄存器。若该开销使寄存器用量超出硬件上限，编译器会改用 UB 溢出保证功能，性能下降；溢出量超过 6KB 时编译失败。请预留寄存器余量。
+<!-- end id16 -->
+
 - src0、src1、dst0、dst1的数据类型需要保持一致。
 - src0和src1可以为同一个矢量数据寄存器或掩码寄存器。
 - dst0与dst1必须为不同的矢量数据寄存器或掩码寄存器，若两者引用同一寄存器将导致两个输出互相覆盖，结果未定义。
@@ -144,13 +223,13 @@ __simd_callee__ inline void asc_deintlv_b32(vector_bool& dst0,
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id10 -->
+<!-- npu="950" id19 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id10 -->
+<!-- end id19 -->
 
 本示例包含133个有效float元素，输入补零至192个元素后按完整寄存器解交织，并校验全部192个输出元素。解交织不会压紧尾块，src1的偶数、奇数索引元素仍分别从两个目的寄存器的后半部分开始写入。
 

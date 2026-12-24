@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "对两个源矢量逐元素相减并计算以差值为指数的自然指数函数的Reg融合计算接口，float输入走asc_exp_sub，half输入走asc_exp_sub_half2float并可选奇偶索引，仅在AIV上生效。"
+description: "对两个源矢量逐元素相减并计算以差值为指数的自然指数函数的Reg融合计算接口，float输入走asc_exp_sub；half输入在Ascend 950PR&950DT上走asc_exp_sub_half2float并可选奇偶索引，在Ascend 960DT上也可使用asc_exp_sub的half重载（结果为half），仅在AIV上生效。"
 tag:
   - roles: [compute]
   - operations: [exponential, subtract]
@@ -26,32 +26,50 @@ version_changes:
     scope: "overload:asc_exp_sub__vf32_vf32_vb"
     scope_basis: resolved
     note: "新增 float 输入的函数返回值形式重载 asc_exp_sub(vector_float, vector_float, vector_bool)，原 dst 引用形式保留（CANN_9_2_0 Release Notes 第 54 行的函数返回值形式补充批次）。"
+  - since: "9.3.0"
+    kind: overload_added
+    scope: "overload:asc_exp_sub__vf16_vf16_vb"
+    scope_basis: resolved
+    note: "新增 half 输入的函数返回值形式 asc_exp_sub(vector_half, vector_half, vector_bool)，返回 vector_half，仅 Ascend 960DT系列产品。"
+  - since: "9.3.0"
+    kind: overload_added
+    scope: "overload:asc_exp_sub__Rvf16_vf16_vf16_vb"
+    scope_basis: resolved
+    note: "新增 half 输入的 dst 引用形式 asc_exp_sub(vector_half& dst, vector_half, vector_half, vector_bool)，仅 Ascend 960DT系列产品。"
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增 Ascend 960DT 系列产品支持（架构 9201）。"
 ---
 # asc_exp_sub
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/reg_compute/reg_fused/asc_exp_sub_res.md#id1 -->
 
 ## 功能说明
@@ -75,11 +93,19 @@ version_changes:
   \end{cases}
   $$
 
+<!-- npu="960" id9 -->
+- `asc_exp_sub`（`half`输入，Ascend 960DT系列产品）用于`half`类型输入，逐元素计算以差值为指数的自然指数函数，结果仍为`half`。计算公式如下：
+
+  $$
+  result_i = e^{src0_i - src1_i}
+  $$
+<!-- end id9 -->
+
 本接口为Reg矢量计算接口，仅在AIV上生效。
 
 ## 函数原型
 
-- 用于处理`float`数据类型的源操作数。
+- 用于处理`float`数据类型的源操作数，目的操作数数据类型为`float`。
 
   ```c
   // 通过函数返回值返回结果
@@ -94,7 +120,24 @@ version_changes:
                                           vector_bool mask)
   ```
 
-- 处理`half`数据类型的源操作数，支持读取偶数索引或奇数索引的源数据。
+<!-- npu="960" id10 -->
+- 处理`half`数据类型的源操作数，目的操作数数据类型为`half`。仅支持Ascend 960DT系列产品。
+
+  ```c
+  // 通过函数返回值返回结果
+  __simd_callee__ inline vector_half asc_exp_sub(vector_half src0,
+                                                 vector_half src1,
+                                                 vector_bool mask)
+
+  // 通过引用参数输出结果
+  __simd_callee__ inline void asc_exp_sub(vector_half& dst,
+                                          vector_half src0,
+                                          vector_half src1,
+                                          vector_bool mask)
+  ```
+<!-- end id10 -->
+
+- 处理`half`数据类型的源操作数，支持读取偶数索引或奇数索引的源数据，目的操作数数据类型为`float`。
 
   ```c
   // 通过函数返回值返回结果
@@ -138,8 +181,13 @@ version_changes:
 
 ## 返回值说明
 
-- 通过引用参数输出结果的函数原型无返回值，计算结果写入`dst`。
-- 通过函数返回值输出结果的函数原型返回计算结果，返回值类型为`vector_float`。
+通过引用参数输出结果时，函数无返回值，计算结果写入`dst`。
+
+通过函数返回值输出结果时，若输入类型为`vector_float`，则`asc_exp_sub`返回`vector_float`。`asc_exp_sub_half2float`的输入类型为`vector_half`，返回值类型为`vector_float`。
+
+<!-- npu="960" id11 -->
+对于Ascend 960DT系列产品，`asc_exp_sub`还支持`vector_half`类型的输入，此时返回值类型为`vector_half`。
+<!-- end id11 -->
 
 ## 约束说明
 
@@ -151,7 +199,7 @@ version_changes:
 
 将以下代码保存为`example.asc`后，可通过`bisheng`命令编译运行。其中，`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id12 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
@@ -159,7 +207,7 @@ bisheng example.asc -o main --npu-arch=dav-3510 -lm && ./main
 ```
 
 **注意：** 本示例主机侧golden计算会调用需由libm提供的数学函数：`std::exp`，编译命令需要保留`-lm`以链接数学库。
-<!-- end id8 -->
+<!-- end id12 -->
 
 ```cpp
 #include <cmath>

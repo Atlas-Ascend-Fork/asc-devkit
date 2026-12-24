@@ -185,6 +185,14 @@ Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对�
 | [asc_unpack](reg_permute_sel/asc_unpack.md) | 矢量解包操作。 | `c_api/reg_compute/compute/reg_permute_sel.h` |
 | [asc_unsqueeze](reg_permute_sel/asc_unsqueeze.md) | 根据`mask`进行解压缩，将生成的数据输出到`dst`。 | `c_api/reg_compute/compute/reg_permute_sel.h` |
 
+<!-- npu="960" id1 -->
+针对Ascend 960DT系列产品，额外支持以下接口：
+
+| 接口名称 | 接口描述 | 最细粒度公共头文件 |
+| --- | --- | --- |
+| [asc_pack_datablock](reg_permute_sel/asc_pack_datablock.md) | 以DataBlock（32B）为粒度对矢量数据寄存器中的数据进行打包。 | `c_api/reg_compute/compute/reg_permute_sel.h` |
+<!-- end id1 -->
+
 ### 索引操作
 
 **表8** 索引操作接口
@@ -287,7 +295,7 @@ Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对�
 | [asc_uint82uint16](reg_convert/asc_uint82uint16.md) | 将`uint8_t`类型转换为`uint16_t`类型。 | `c_api/reg_compute/reg_convert.h` |
 | [asc_uint82uint32](reg_convert/asc_uint82uint32.md) | 将`uint8_t`类型转换为`uint32_t`类型，并支持指定源数据的读取位置。 | `c_api/reg_compute/reg_convert.h` |
 
-<!-- npu="960" id1 -->
+<!-- npu="960" id2 -->
 针对Ascend 960DT系列产品，额外支持以下接口：
 
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
@@ -301,7 +309,7 @@ Reg数据搬出接口用于将矢量数据寄存器、掩码寄存器或非对�
 | [asc_half2e4m3_rn](reg_convert/asc_half2e4m3_rn.md) | 按RINT舍入模式将`half`类型转换为`fp8_e4m3fn_t`类型，并支持指定转换结果的写入位置。 | `c_api/reg_compute/reg_convert.h` |
 | [asc_half2e5m2_rn](reg_convert/asc_half2e5m2_rn.md) | 按RINT舍入模式将`half`类型转换为`fp8_e5m2_t`类型，并支持指定转换结果的写入位置。 | `c_api/reg_compute/reg_convert.h` |
 | [asc_rcpe6m22bfloat16](reg_convert/asc_rcpe6m22bfloat16.md) | 对`fp8_e6m2_t`类型元素取倒数后转换为`bfloat16_t`类型。 | `c_api/reg_compute/reg_convert.h` |
-<!-- end id1 -->
+<!-- end id2 -->
 
 ### 同步控制
 

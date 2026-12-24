@@ -21,32 +21,40 @@ version_changes:
     scope: "section:函数原型"
     scope_basis: resolved
     note: "新增9组目的UB地址在前、源矢量寄存器在后的重载（int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float），CANN 9.1.0 Release Notes 逐项记载；本页函数原型即该组重载，include/c_api/reg_compute/scatter/ub_scatter.h 中9条 @override_id 与之一一对应。原「源矢量寄存器在前、目的UB地址在后」的重载在 9.1.0 进入废弃期，其说明与原型由 deprecated_interface/asc_scatter_deprecated.md 承载，故不在本页重复登记 deprecated 事件。"
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增 Ascend 960DT 系列产品支持（架构 9201）。"
 ---
 # asc_scatter
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/reg_compute/scatter/asc_scatter_res.md#id1 -->
 
 ## 功能说明
@@ -75,12 +83,15 @@ __simd_callee__ inline void asc_scatter(__ubuf__ <dtype>* dst,
 
 ### dtype支持数据类型
 
-**表1** dtype和index_dtype对应关系
+<!-- npu="960" id9 -->
+**表1** Ascend 960DT系列产品dtype和index_dtype对应关系
 
 | dtype | index_dtype |
 |---|---|
 | `int8_t` | `uint16_t` |
 | `uint8_t` | `uint16_t` |
+| `fp8_e8m0_t` | `uint16_t`|
+| `fp8_e6m2_t` | `uint16_t`|
 | `int16_t` | `uint16_t` |
 | `uint16_t` | `uint16_t` |
 | `half` | `uint16_t` |
@@ -89,6 +100,25 @@ __simd_callee__ inline void asc_scatter(__ubuf__ <dtype>* dst,
 | `uint32_t` | `uint32_t` |
 | `float` | `uint32_t` |
 
+<!-- end id9 -->
+
+<!-- npu="950" id10 -->
+**表2** Ascend 950PR&950DT系列产品dtype和index_dtype对应关系
+
+| dtype | index_dtype |
+|---|---|
+| `int8_t` | `uint16_t` |
+| `uint8_t` | `uint16_t` |
+| `fp8_e8m0_t` | `uint16_t`|
+| `int16_t` | `uint16_t` |
+| `uint16_t` | `uint16_t` |
+| `half` | `uint16_t` |
+| `bfloat16_t` | `uint16_t` |
+| `int32_t` | `uint32_t` |
+| `uint32_t` | `uint32_t` |
+| `float` | `uint32_t` |
+
+<!-- end id10 -->
 ### 函数原型典型示例
 
 ```c
@@ -100,7 +130,7 @@ __simd_callee__ inline void asc_scatter(__ubuf__ int8_t* dst,
 
 ## 参数说明
 
-**表2** 参数说明
+**表3** 参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 |---|---|---|
@@ -122,7 +152,13 @@ __simd_callee__ inline void asc_scatter(__ubuf__ int8_t* dst,
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
 - 源操作数和索引为矢量数据寄存器，目的操作数为UB地址。
 - `dst`起始地址需32字节对齐。
-- UB容量上限为256KB，用户可用容量随编译选项与编程场景变化（默认预留6KB SIMD VF栈和2KB Ascend C预留空间，可用248KB；SIMD与SIMT混合编程时再划分32KB～128KB作为Data Cache，可用容量进一步减少）。`index`索引后的实际写入地址不可超过实际可用容量。
+<!-- npu="960" id11 -->
+- 针对Ascend 960DT系列产品，UB总容量为384KB，用户可用容量随编译选项与编程场景变化（默认预留6KB SIMD VF栈和2KB Ascend C预留空间，可用376KB；SIMD与SIMT混合编程时再划分32KB～128KB作为Data Cache，可用容量进一步减少）。`index`索引后的实际写入地址不可超过实际可用容量。
+<!-- end id11 -->
+
+<!-- npu="950" id12 -->
+- 针对Ascend 950PR&950DT系列产品，UB总容量为256KB，用户可用容量随编译选项与编程场景变化（默认预留6KB SIMD VF栈和2KB Ascend C预留空间，可用248KB；SIMD与SIMT混合编程时再划分32KB～128KB作为Data Cache，可用容量进一步减少）。`index`索引后的实际写入地址不可超过实际可用容量。
+<!-- end id12 -->
 - 如果本指令与其他指令存在数据依赖，需要插入同步指令[asc_mem_bar](../reg_sync/asc_mem_bar.md)，保证多个指令串行化，防止出现异常数据。
 
 ### 分散搬出约束
@@ -136,13 +172,13 @@ __simd_callee__ inline void asc_scatter(__ubuf__ int8_t* dst,
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id13 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id8 -->
+<!-- end id13 -->
 
 ```c
 #include <cstdint>
@@ -157,8 +193,10 @@ constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 128;
 constexpr uint32_t ELEMENT_COUNT = 133;
+// 每次repeat的输出块按32字节对齐：144个uint16元素=288字节。
+constexpr uint32_t ALIGNED_ELEMENT_COUNT = 144;
 constexpr uint32_t REPEAT_TIMES = 3;
-constexpr uint32_t OUTPUT_COUNT = REPEAT_TIMES * ELEMENT_COUNT;
+constexpr uint32_t OUTPUT_COUNT = REPEAT_TIMES * ALIGNED_ELEMENT_COUNT;
 constexpr uint16_t SENTINEL = 0xffff;
 constexpr uint32_t INPUT_BYTES = ELEMENT_COUNT * sizeof(uint16_t);
 constexpr uint32_t OUTPUT_BYTES = OUTPUT_COUNT * sizeof(uint16_t);
@@ -182,7 +220,7 @@ __simd_vf__ inline void scatter_vf(
             vector_bool mask = asc_update_mask_b16(remaining_length);
             asc_loadalign(src, input + offset);
             asc_loadalign(index, indices + offset);
-            asc_scatter(output + repeat * ELEMENT_COUNT + offset, src, index, mask);
+            asc_scatter(output + repeat * ALIGNED_ELEMENT_COUNT + offset, src, index, mask);
         }
     }
 }
@@ -253,7 +291,7 @@ int main()
         for (uint32_t i = 0; i < ELEMENT_COUNT; ++i) {
             const uint16_t expected = input[i];
             const uint32_t block_offset = (i / ELEMENTS_PER_REGISTER) * ELEMENTS_PER_REGISTER;
-            const uint32_t position = repeat * ELEMENT_COUNT + block_offset + indices[i];
+            const uint32_t position = repeat * ALIGNED_ELEMENT_COUNT + block_offset + indices[i];
             if (output[position] != expected) {
                 std::cerr << "Mismatch at output[" << position << "]: expected " << expected << ", actual "
                           << output[position] << std::endl;

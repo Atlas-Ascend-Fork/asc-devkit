@@ -25,3 +25,13 @@ description: "汇总基于矢量数据寄存器的复合计算接口，列出各
 | [asc_exp_sub_half2float](asc_exp_sub.md) | $\begin{cases} result_i = e^{float(src0_{2i}) - float(src1_{2i})} & \text{提取偶数索引元素} \\ result_i = e^{float(src0_{2i+1}) - float(src1_{2i+1})} & \text{提取奇数索引元素} \end{cases}$ | `c_api/reg_compute/compute/reg_fused.h` |
 
 `asc_axpy`、`asc_madd`和`asc_mula`的公式中，等号右侧的`dst`表示计算前的目的操作数，等号左侧的`dst`表示写回后的结果。
+
+<!-- npu="960" id1 -->
+针对Ascend 960DT系列产品，额外支持以下接口：
+
+| 接口名称 | 接口描述 | 最细粒度公共头文件 |
+| --- | --- | --- |
+| [asc_fms](asc_fms.md) | $result_i = src0_i \times src1_i - src2_i$ | `c_api/reg_compute/compute/reg_fused.h` |
+| [asc_fnma](asc_fnma.md) | $result_i = -(src0_i \times src1_i) + src2_i$ | `c_api/reg_compute/compute/reg_fused.h` |
+| [asc_fnms](asc_fnms.md) | $result_i = -(src0_i \times src1_i) - src2_i$ | `c_api/reg_compute/compute/reg_fused.h` |
+<!-- end id1 -->

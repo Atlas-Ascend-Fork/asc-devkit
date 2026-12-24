@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "在 SIMD C API 场景下于 Kernel 中启动 Vector Function 子任务，用模板参数 funcPtr 指定以 __simd_vf__ 修饰的入口函数并通过可变参数传递实参，入口函数内可调用 Reg 矢量计算接口，仅 Ascend 950PR&950DT 生效。"
+description: "在 SIMD C API 场景下于 Kernel 中启动 Vector Function 子任务，用模板参数 func_ptr 指定以 __simd_vf__ 修饰的入口函数并通过可变参数传递实参，入口函数内可调用 Reg 矢量计算接口，仅 Ascend 950PR&950DT、960DT 生效。"
 tag:
   - roles: [control]
 dependencies:
@@ -14,33 +14,41 @@ dependencies:
     kind: related
     condition: "示例用该接口把 GM 数据搬入 UB 后再启动 Vector Function"
 version: ">=9.0.0"
-version_changes: []
+version_changes:
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增 Ascend 960DT 系列产品支持（架构 9201）。"
 ---
 # asc\_vf\_call
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/reg_compute/vf_call/asc_vf_call_res.md#id1 -->
 
 ## 功能说明
@@ -52,8 +60,8 @@ version_changes: []
 ## 函数原型
 
 ```cpp
-template <auto funcPtr, typename... Args>
-__aicore__ inline void asc_vf_call(Args &&...args)
+template <auto func_ptr, typename... Args>
+__aicore__ inline void asc_vf_call(Args&&... args)
 ```
 
 ## 参数说明
@@ -62,7 +70,7 @@ __aicore__ inline void asc_vf_call(Args &&...args)
 
 | 参数名 | 描述 |
 | :-- | :------------ |
-| funcPtr | 用于指定Vector Function入口函数。 |
+| func_ptr | 用于指定Vector Function入口函数。 |
 | Args | 定义可变参数，用于传递实参到Vector Function入口函数。 |
 
 **表2** 参数说明
@@ -80,6 +88,7 @@ __aicore__ inline void asc_vf_call(Args &&...args)
 - `asc_vf_call`启动Vector Function子任务时，子任务函数不能是类的成员函数，推荐使用普通函数或类静态函数，且入口函数必须使用`__simd_vf__`修饰宏。
 - `asc_vf_call`启动Vector Function子任务时，入参仅支持Ascend C的内置数据类型及其组成的指针、数组、结构体类型；传入Reg矢量计算C API的源/目的地址时，指针类型必须指向Unified Buffer（UB）内存。
 - Vector Function的流水类型为`PIPE_V`。Vector Function内部如存在UB地址重叠或跨流水依赖，需要根据具体接口约束插入[asc_mem_bar](../reg_sync/asc_mem_bar.md)。
+- `asc_vf_call`仅由AIV执行；在AIC上该调用为空操作。
 
 ## 调用示例
 

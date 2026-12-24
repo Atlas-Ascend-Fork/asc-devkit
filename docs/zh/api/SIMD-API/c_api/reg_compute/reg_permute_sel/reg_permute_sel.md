@@ -7,6 +7,9 @@ okftype: reference.index
 - **[asc_intlv](asc_intlv.md)**
 - **[asc_pack_to_high](asc_pack_to_high.md)**
 - **[asc_pack_to_low](asc_pack_to_low.md)**
+<!-- npu="960" id1 -->
+- **[asc_pack_datablock](asc_pack_datablock.md)**
+<!-- end id1 -->
 - **[asc_select](asc_select.md)**
 - **[asc_squeeze](asc_squeeze.md)**
 - **[asc_squeeze_and_storeunalign](asc_squeeze_and_storeunalign.md)**

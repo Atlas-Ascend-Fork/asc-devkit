@@ -449,6 +449,15 @@
           - [asc_reduce_min_datablock](SIMD-API/c_api/reg_compute/reg_reduce/asc_reduce_min_datablock.md)
           - [asc_reduce_sum](SIMD-API/c_api/reg_compute/reg_reduce/asc_reduce_sum.md)
           - [asc_reduce_sum_datablock](SIMD-API/c_api/reg_compute/reg_reduce/asc_reduce_sum_datablock.md)
+          <!-- npu="960" id19 -->
+          - [asc_datablock_reduce_max_stride](SIMD-API/c_api/reg_compute/reg_reduce/asc_datablock_reduce_max_stride.md)
+          - [asc_datablock_reduce_min_stride](SIMD-API/c_api/reg_compute/reg_reduce/asc_datablock_reduce_min_stride.md)
+          - [asc_datablock_reduce_sum_stride](SIMD-API/c_api/reg_compute/reg_reduce/asc_datablock_reduce_sum_stride.md)
+          - [asc_pair_reduce_sum_stride](SIMD-API/c_api/reg_compute/reg_reduce/asc_pair_reduce_sum_stride.md)
+          - [asc_reduce_max_last_elem](SIMD-API/c_api/reg_compute/reg_reduce/asc_reduce_max_last_elem.md)
+          - [asc_reduce_min_last_elem](SIMD-API/c_api/reg_compute/reg_reduce/asc_reduce_min_last_elem.md)
+          - [asc_reduce_sum_last_elem](SIMD-API/c_api/reg_compute/reg_reduce/asc_reduce_sum_last_elem.md)
+          <!-- end id19 -->
         - [聚合操作](SIMD-API/c_api/reg_compute/reg_gather/reg_gather.md)
           - [asc_gather](SIMD-API/c_api/reg_compute/reg_gather/asc_gather.md)
         - [广播操作](SIMD-API/c_api/reg_compute/reg_broadcast/reg_broadcast.md)
@@ -463,6 +472,11 @@
           - [asc_abs_sub](SIMD-API/c_api/reg_compute/reg_fused/asc_abs_sub.md)
           - [asc_axpy](SIMD-API/c_api/reg_compute/reg_fused/asc_axpy.md)
           - [asc_fma](SIMD-API/c_api/reg_compute/reg_fused/asc_fma.md)
+          <!-- npu="960" id20 -->
+          - [asc_fms](SIMD-API/c_api/reg_compute/reg_fused/asc_fms.md)
+          - [asc_fnma](SIMD-API/c_api/reg_compute/reg_fused/asc_fnma.md)
+          - [asc_fnms](SIMD-API/c_api/reg_compute/reg_fused/asc_fnms.md)
+          <!-- end id20 -->
           - [asc_leakyrelu](SIMD-API/c_api/reg_compute/reg_fused/asc_leakyrelu.md)
           - [asc_madd](SIMD-API/c_api/reg_compute/reg_fused/asc_madd.md)
           - [asc_mul_scalar_float2half_rna](SIMD-API/c_api/reg_compute/reg_fused/asc_mul_scalar_float2half_rna.md)
@@ -489,6 +503,9 @@
           - [asc_intlv](SIMD-API/c_api/reg_compute/reg_permute_sel/asc_intlv.md)
           - [asc_pack_to_high](SIMD-API/c_api/reg_compute/reg_permute_sel/asc_pack_to_high.md)
           - [asc_pack_to_low](SIMD-API/c_api/reg_compute/reg_permute_sel/asc_pack_to_low.md)
+          <!-- npu="960" id21 -->
+          - [asc_pack_datablock](SIMD-API/c_api/reg_compute/reg_permute_sel/asc_pack_datablock.md)
+          <!-- end id21 -->
           - [asc_select](SIMD-API/c_api/reg_compute/reg_permute_sel/asc_select.md)
           - [asc_squeeze](SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze.md)
           - [asc_squeeze_and_storeunalign](SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md)

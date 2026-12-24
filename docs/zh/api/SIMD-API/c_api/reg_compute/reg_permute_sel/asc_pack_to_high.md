@@ -18,40 +18,59 @@ version_changes:
     scope: "section:函数原型"
     scope_basis: resolved
     note: "增加函数返回值形式，将选出的内容写入结果的高半部分。"
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增 Ascend 960DT 系列产品支持（架构 9201）。"
 ---
 # asc_pack_to_high
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/reg_compute/reg_permute_sel/asc_pack_to_high_res.md#id1 -->
 
 ## 功能说明
 
 头文件路径为：`"c_api/reg_compute/compute/reg_permute_sel.h"`。
 
+<!-- npu="960" id9 -->
+Ascend 960DT系列产品
+
+将源操作数中的元素选取低8位（b16）、低16位（b32）或低32位（b64）写入目的操作数的高半部分。
+当源操作数为vector_bool时，其按bit位进行压缩，每2bit将其中的低位bit存储至目的操作数的高半部分。
+<!-- end id9 -->
+
+<!-- npu="950" id10 -->
+Ascend 950PR&950DT系列产品
+
 将源操作数中的元素选取低8位（b16）、低16位（b32）写入目的操作数的高半部分。
 当源操作数为vector_bool时，其按bit位进行压缩，每2bit将其中的低位bit存储至目的操作数的高半部分。
+<!-- end id10 -->
 
 > [!NOTE]说明
 > - 源操作数为矢量数据寄存器时，目的操作数的低半部分行为未定义。
@@ -72,27 +91,52 @@ __simd_callee__ inline void asc_pack_to_high(vector_<dtype_dst>& dst,
 
 // 通过函数返回值返回结果（占位符形式）
 __simd_callee__ inline vector_<dtype_dst> asc_pack_to_high(vector_<dtype_src> src)
-
-// 操作数为掩码寄存器
-__simd_callee__ inline void asc_pack_to_high(vector_bool& dst,
-                                             vector_bool src)
-
-// 操作数为掩码寄存器，通过函数返回值返回结果
-__simd_callee__ inline vector_bool asc_pack_to_high(vector_bool src)
 ```
 
 ### dtype支持数据类型
 
-dtype_src与dtype_dst支持的数据类型对如下：
+<!-- npu="960" id11 -->
+Ascend 960DT系列产品支持的数据类型对如下：
 
 | dtype_src | dtype_dst |
 |---|---|
-| uint16_t | uint8_t |
+| bool | bool |
 | int16_t | uint8_t |
-| uint32_t | uint16_t |
+| uint16_t | uint8_t |
 | int32_t | uint16_t |
+| uint32_t | uint16_t |
+| int64_t | uint32_t |
+| uint64_t | uint32_t |
+<!-- end id11 -->
+
+<!-- npu="950" id12 -->
+Ascend 950PR&950DT系列产品支持的数据类型对如下：
+
+| dtype_src | dtype_dst |
+|---|---|
+| bool | bool |
+| int16_t | uint8_t |
+| uint16_t | uint8_t |
+| int32_t | uint16_t |
+| uint32_t | uint16_t |
+<!-- end id12 -->
 
 ### 函数原型典型示例
+
+<!-- npu="960" id13 -->
+Ascend 960DT系列产品的函数原型典型示例如下：
+
+```c
+// 示例：将uint64_t矢量数据寄存器压缩为uint32_t。
+__simd_callee__ inline void asc_pack_to_high(vector_uint32_t& dst, vector_uint64_t src)
+
+// 示例：将vector_uint64_t的低32位写入vector_uint32_t的高半部分，通过函数返回值返回结果。
+__simd_callee__ inline vector_uint32_t asc_pack_to_high(vector_uint64_t src)
+```
+<!-- end id13 -->
+
+<!-- npu="950" id14 -->
+Ascend 950PR&950DT系列产品的函数原型典型示例如下：
 
 ```c
 // 示例：将uint16_t矢量数据寄存器压缩为uint8_t。
@@ -102,6 +146,7 @@ __simd_callee__ inline void asc_pack_to_high(vector_uint8_t& dst,
 // 示例：将uint16_t矢量数据寄存器压缩为uint8_t，通过函数返回值返回结果。
 __simd_callee__ inline vector_uint8_t asc_pack_to_high(vector_uint16_t src)
 ```
+<!-- end id14 -->
 
 ## 参数说明
 
@@ -119,6 +164,10 @@ __simd_callee__ inline vector_uint8_t asc_pack_to_high(vector_uint16_t src)
 - 通过引用参数输出结果的函数原型无返回值，压缩结果写入`dst`。
 - 通过函数返回值返回结果的函数原型返回压缩结果，类型为矢量数据寄存器或掩码寄存器，与`dst`的数据类型一致。
 
+## 流水类型
+
+PIPE_V
+
 ## 约束说明
 
 - Reg矢量计算C API通用约束请参见[通用约束](../overview.md#通用约束)。
@@ -128,13 +177,21 @@ __simd_callee__ inline vector_uint8_t asc_pack_to_high(vector_uint16_t src)
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[__NPU_ARCH__](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="960" id15 -->
+以Ascend 960DT系列产品（对应NPU架构为`dav-9201`）为例，编译运行命令如下：
+
+```bash
+bisheng example.asc -o main --npu-arch=dav-9201 && ./main
+```
+<!-- end id15 -->
+
+<!-- npu="950" id16 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id8 -->
+<!-- end id16 -->
 
 ```cpp
 #include <cstdint>

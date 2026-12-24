@@ -30,6 +30,11 @@ version_changes:
     scope: "overload:asc_loadalign__Rvi4x2_PUi4x2_u16_u16_vb"
     scope_basis: resolved
     note: "新增int4b_t数据与vector_int4x2_t目的寄存器的非连续对齐搬入重载。"
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增 Ascend 960DT 系列产品支持（架构 9201）。"
 ---
 # asc_loadalign（非连续对齐搬入）
 

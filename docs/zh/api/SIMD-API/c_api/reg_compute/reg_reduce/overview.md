@@ -23,3 +23,17 @@ description: "汇总基于矢量数据寄存器的归约计算接口，列出各
 DataBlock归约公式中，$k$表示从0开始的DataBlock索引，$B$表示一个DataBlock（32B）内的元素个数；$kB$至$(k+1)B-1$为第$k$个DataBlock的元素索引范围。
 
 `argmax`、`argmin`表示极值对应的索引，存在多个极值时保留最小索引，索引的原始位模式保存在`dst`的第1个元素。
+
+<!-- npu="960" id1 -->
+针对Ascend 960DT系列产品，额外支持以下接口：
+
+| 接口名称 | 接口描述 | 最细粒度公共头文件 |
+| --- | --- | --- |
+| [asc_datablock_reduce_max_stride](asc_datablock_reduce_max_stride.md) | 按掩码对每个DataBlock求最大值，在对应块中存放最大值、块内索引和`isNaN`标志。 | `c_api/reg_compute/compute/reg_reduce.h` |
+| [asc_datablock_reduce_min_stride](asc_datablock_reduce_min_stride.md) | 按掩码对每个DataBlock求最小值，在对应块中存放最小值、块内索引和`isNaN`标志。 | `c_api/reg_compute/compute/reg_reduce.h` |
+| [asc_datablock_reduce_sum_stride](asc_datablock_reduce_sum_stride.md) | 按掩码对每个DataBlock求和，将和值写入对应块的第0个元素。 | `c_api/reg_compute/compute/reg_reduce.h` |
+| [asc_pair_reduce_sum_stride](asc_pair_reduce_sum_stride.md) | 按掩码对相邻元素两两求和；`half`的和值存放在每4个元素的前两个位置，`float`的和值存放在偶数下标位置。 | `c_api/reg_compute/compute/reg_reduce.h` |
+| [asc_reduce_max_last_elem](asc_reduce_max_last_elem.md) | 合并各DataBlock的块内归约结果，输出最大值及其全局索引。 | `c_api/reg_compute/compute/reg_reduce.h` |
+| [asc_reduce_min_last_elem](asc_reduce_min_last_elem.md) | 合并各DataBlock的块内归约结果，输出最小值及其全局索引。 | `c_api/reg_compute/compute/reg_reduce.h` |
+| [asc_reduce_sum_last_elem](asc_reduce_sum_last_elem.md) | 对各DataBlock的第0个元素求和，将结果写入目的寄存器的第0个元素。 | `c_api/reg_compute/compute/reg_reduce.h` |
+<!-- end id1 -->
