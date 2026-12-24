@@ -45,7 +45,7 @@ __aicore__ static inline void asc_vf_call_impl(Args&&... args)
 #endif
     }
 }
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (ASC_DEVKIT_VERSION_NUM >= 90300000)
 template <auto Func>
 __aicore__ static inline void asc_vf_prefetch_impl()
 {

@@ -31,7 +31,7 @@ __aicore__ inline void asc_vf_call(Args&&... args)
     }
 }
 
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510) && (ASC_DEVKIT_VERSION_NUM >= 90300000)
 /**
  * @brief Prefetches a SIMD VF to reduce instruction-cache miss latency; effective only on AIV in __aicore__ space.
  *
