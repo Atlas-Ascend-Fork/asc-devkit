@@ -216,10 +216,11 @@ SelectorStatus AllGatherAutoSelector::SelectCcuScheduleAlgo(
                 return SelectorStatus::MATCH;
             }
             if (dataSize < AG_CCU_SEQUENCE_MAX_DATA_SIZE && frameNum <= MAX_FRAME_NUM_FOR_CCU_ALGO) {
-                // hccl 选 CcuSchedAllGatherSequenceMeshMesh，asc-devkit 未迁移，回退默认而非误选。
-                HCCL_DEBUG(
-                    "[AllGatherAutoSelector] SequenceMeshMesh is not present in asc-devkit yet, reset to default.");
-                return SelectorStatus::NOT_MATCH;
+                // hccl 原名 CcuSchedAllGatherSequenceMeshMesh（inter 槽位实挂 Mesh 模板）；devkit 按配方
+                // sequence[mesh,nhr] 以 CcuSchedAllGatherSequenceMeshNHR 承接（inter 槽位=NHR 模板，
+                // PC16 N=2 单步数学等价直发）。两名为同一分档位，双跑对拍经映射表换算。
+                selectAlgName = "CcuSchedAllGatherSequenceMeshNHR";
+                return SelectorStatus::MATCH;
             }
             if (frameNum <= MAX_FRAME_NUM_FOR_CCU_ALGO) {
                 selectAlgName = "CcuSchedAllGatherParallelMeshNHR";

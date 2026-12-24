@@ -97,3 +97,38 @@ TEST_F(CcuStAllGather, CcuSchedAllGatherSoleMesh_ForcedAlg_2Rank_SingleDie_Fp16_
     scenario.algConfig = "CcuSchedAllGatherSoleMesh";
     VerifyScenario(scenario);
 }
+
+namespace {
+
+// Sequence Mesh+NHR（CcuSchedAllGatherSequenceMeshNHR）：两级拓扑、强制指定算法名，全链路覆盖
+// executor CalcRes 的 CCU 分支（kernel 表合并与双 mission 角色映射）、KFC dispatch 两个新分支
+// 与 inter/intra 两个 kernel（含段序旗标接力）。框内 rank 数、框数由 TopoMeta 的 server 划分给出。
+CcuStScenario MakeSequenceScenario(const TopoMeta& topoMeta, HcclDataType dataType, uint64_t count)
+{
+    const uint32_t rankSize = CcuStFixture::CountRanks(topoMeta);
+    CcuStScenario scenario;
+    scenario.topoMeta = topoMeta;
+    scenario.dataType = dataType;
+    scenario.opType = HcclCMDType::HCCL_CMD_ALLGATHER;
+    scenario.count = count;
+    scenario.expectedAlgName = "CcuSchedAllGatherSequenceMeshNHR";
+    scenario.algConfig = "CcuSchedAllGatherSequenceMeshNHR";
+    scenario.sizes.assign(rankSize, std::vector<uint64_t>(rankSize, count * DATATYPE_SIZE_TABLE[dataType]));
+    return scenario;
+}
+
+} // namespace
+
+TEST_F(CcuStAllGather, CcuSchedAllGatherSequenceMeshNHR_2Frame8Rank_Fp32_OddCount)
+{
+    // 2 框 × 8 卡：lane 组 2 个成员，inter 段 NHR 单步等价逐对端直发。
+    VerifyScenario(MakeSequenceScenario(
+        TopoMeta{{{{0, 1, 2, 3, 4, 5, 6, 7}}, {{8, 9, 10, 11, 12, 13, 14, 15}}}}, HCCL_DATA_TYPE_FP32, 33));
+}
+
+TEST_F(CcuStAllGather, CcuSchedAllGatherSequenceMeshNHR_4Frame4Rank_Int8)
+{
+    // 4 框 × 4 卡：lane 组 4 个成员，inter 段 NHR 多步转发（slice 步长 = 框内 rank 数 × 槽位步进）。
+    VerifyScenario(MakeSequenceScenario(
+        TopoMeta{{{{0, 1, 2, 3}}, {{4, 5, 6, 7}}, {{8, 9, 10, 11}}, {{12, 13, 14, 15}}}}, HCCL_DATA_TYPE_INT8, 100));
+}

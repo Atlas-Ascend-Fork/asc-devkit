@@ -134,6 +134,9 @@ enum class AlgorithmType {
     CcuSchedAllToAllVSoleMeshMultiJetty = 162,
     // 与设备侧 hccl_ccu_v0_def.h 的 AlgorithmType 同值（163，AllReduce NHR 1D MultiJetty MultiLink）
     CcuSchedAllReduceSoleNHRMultiLink = 163,
+    // 与设备侧 hccl_ccu_v0_def.h 的 AlgorithmType 同值（164，Sequence Mesh+NHR AG 双 mission 接力；
+    // 162 已被 AllToAllVSoleMeshMultiJetty 占用，163 已被 AllReduce NHR 1D MultiJetty MultiLink 占用）
+    CcuSchedAllGatherSequenceMeshNHR = 164,
 };
 
 static const std::unordered_map<std::string, AlgorithmType> algorithmMap = {
@@ -154,6 +157,7 @@ static const std::unordered_map<std::string, AlgorithmType> algorithmMap = {
     {"CcuSchedAllGatherMesh1DMem2Mem", AlgorithmType::CcuAllGatherMeshMem2Mem1D},
     {"CcuSchedAllGatherSoleMesh", AlgorithmType::CcuSchedAllGatherSoleMesh},
     {"CcuSchedAllGatherSoleNHR", AlgorithmType::CcuSchedAllGatherSoleNHR},
+    {"CcuSchedAllGatherSequenceMeshNHR", AlgorithmType::CcuSchedAllGatherSequenceMeshNHR},
     {"CcuSchedAllReduceSoleNHR", AlgorithmType::CcuSchedAllReduceSoleNHR},
     {"CcuSchedAllReduceSoleNHRMultiLink", AlgorithmType::CcuSchedAllReduceSoleNHRMultiLink},
     {"CcuSchedReduceScatterConcurMeshNHRMultiLink", AlgorithmType::CcuSchedReduceScatterConcurMeshNHRMultiLink},

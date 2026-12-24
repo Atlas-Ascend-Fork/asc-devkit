@@ -72,6 +72,17 @@ HcclResult InheritKfcServerKernelArg(
                 kfcArg->algArg != nullptr ? "non-null" : "null"),
             HCCL_E_PARA);
     }
+    if (param.algName != nullptr && std::strcmp(param.algName, KFC_SEQUENCE_ALL_GATHER_ALG_NAME) == 0) {
+        // Sequence AG：两级 rank 布局经 executor 注入的 algArg（KfcSequenceAllGatherArg）
+        // 透传；inter 段的 lane 步进/通道由下方 isAllGatherSoleNhr 源分支按源 kernelArg 继承。
+        const auto* baseArg = static_cast<const CcuKernelArgBase*>(srcKernel.kernelArg);
+        CHK_PTR_NULL(baseArg);
+        kfcArg->algSubType = baseArg->algSubType;
+        kfcArg->algArg = baseArg->algArg;
+        CHK_PRT_RET(
+            kfcArg->algSubType != KFC_SEQUENCE_ALL_GATHER_SUB_TYPE || !kfcArg->algArg,
+            HCCL_ERROR("[SequenceAllGather] missing algorithm arguments"), HCCL_E_PARA);
+    }
 
     const bool isAllGather =
         MatchSrcKernel(srcName, param.opType, {"CcuKernelAllGatherMesh1DMem2Mem", HcclCMDType::HCCL_CMD_ALLGATHER});
@@ -331,13 +342,19 @@ HcclResult CcuTempKfcServer::CalcRes(
             sourceName == "CcuKernelKfcAllReduceNHR1DMem2Mem" && param.opType == HcclCMDType::HCCL_CMD_ALLREDUCE;
         const bool isAllReduceNhrMultiLink = sourceName == "CcuKernelKfcAllReduceNHR1DMultiJettyMem2Mem" &&
                                              param.opType == HcclCMDType::HCCL_CMD_ALLREDUCE;
+        // Sequence AG（CcuSchedAllGatherSequenceMeshNHR）：kernel 顺序 = 段序——
+        // mission 0 = inter（plain NHR 模板，源名 CcuKernelKfcAllGatherNHR1DMem2Mem）、
+        // mission 1 = intra（Mesh 模板，源名 CcuKernelAllGatherMesh1DMem2Mem）。
+        const bool isSequenceAg =
+            param.algName != nullptr && std::strcmp(param.algName, KFC_SEQUENCE_ALL_GATHER_ALG_NAME) == 0;
         const bool roleMatches =
             missionNum == 1U || (missionIndex == 0U && (isAllGather || isAllGatherKfc || isReduceScatter)) ||
             (missionIndex == 1U && (isAllGatherNhr || isReduceScatterNhr || isAllGatherSoleNhr)) ||
             (missionNum == KFC_MAX_MISSION_NUM && isAlltoAllKfcMultiJetty) || isAlltoAllMultiJetty ||
             isAllToAllVMultiJetty || (isSoleNhr2Die && isReduceScatterNhr2Die) ||
             (missionNum == KFC_MAX_MISSION_NUM && isHalfAlltoAllV) || (isSoleNhrDynDie && isAllReduceNhr) ||
-            isAllReduceNhrMultiLink;
+            isAllReduceNhrMultiLink || (isSequenceAg && missionIndex == 0U && isAllGatherSoleNhr) ||
+            (isSequenceAg && missionIndex == 1U && isAllGather);
         if ((!isAllGather && !isAllGatherKfc && !isAllGatherNhr && !isReduceScatter && !isReduceScatterPeerOnly &&
              !isReduceScatterNhr && !isReduceScatterNhr2Die && !isAlltoAll && !isAlltoAllKfcMultiJetty &&
              !isAllReduce && !isAllToAllV && !isAlltoAllMultiJetty && !isAllGatherSoleNhr && !isAllToAllVMultiJetty &&

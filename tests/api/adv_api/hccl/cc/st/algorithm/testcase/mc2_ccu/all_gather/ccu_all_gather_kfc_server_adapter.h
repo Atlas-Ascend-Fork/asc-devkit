@@ -20,6 +20,9 @@ namespace CcuSt {
 
 ScenarioData BuildAllGatherKfcServerScenario(const CcuStScenario& scenario, const std::vector<KernelHandle>& handles);
 
+ScenarioData BuildSequenceAllGatherKfcServerScenario(
+    const CcuStScenario& scenario, const std::vector<KernelHandle>& handles);
+
 } // namespace CcuSt
 } // namespace HcclSim
 

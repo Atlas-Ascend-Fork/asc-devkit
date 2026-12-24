@@ -14,6 +14,7 @@
 #include "ccu_all_gather.h"
 #include "ccu_kernel_kfc_server.h"
 #include "ccu_kernel_proxy.h"
+#include "ccu_temp_kfc_all_gather_nhr_1d_mem2mem.h"
 #include "kfc_server_protocol.h"
 
 #include <limits>
@@ -35,6 +36,34 @@ constexpr uint64_t SOURCE_BASE_OFFSET = 7;
 constexpr uint64_t DESTINATION_BASE_OFFSET = 11;
 constexpr uint64_t GUARD_SIZE = 32;
 constexpr uint64_t KFC_OP_ID = 1U;
+
+// 双 mission（Sequence AG）参数区：1 轮任务 + 终止哨兵，其后是 mission 0/1 各自的
+// turn-start / turn-end 两个 CKE 区（CompArgs：mission 1 的区从 mission 0 的 turn-end 之后起算）。
+constexpr uint32_t KFC_TWO_MISSION_CKE_REGIONS = 4U;
+constexpr uint32_t KFC_TWO_MISSION_PARAMETER_WORDS =
+    KFC_CKE_WORD_OFFSET + KFC_TWO_MISSION_CKE_REGIONS * KFC_CKE_REGION_WORDS;
+
+// kernel 程序的全局 rank / rankSize。SoleMesh 等扁平形态直接取 kernelArg；Sequence AG 的两个
+// mission 工作在子域（inter=lane 组、intra=框内组），kernelArg 的 rankId/rankSize 是子域口径，
+// 须经 subCommRanks 换算成全局 rank——RuntimeWorld 按 launches 下标校验 program 的 rankId/rankSize。
+bool ResolveAllGatherProgramGeometry(const mc2_ops_hccl::CcuKernelArgKfcServer& arg, uint32_t& rank, uint32_t& rankSize)
+{
+    if (arg.algSubType != mc2_ops_hccl::KFC_SEQUENCE_ALL_GATHER_SUB_TYPE) {
+        rank = arg.rankId;
+        rankSize = static_cast<uint32_t>(arg.rankSize);
+        return arg.channelCount == arg.rankSize - 1U;
+    }
+    const auto* sequenceArg = static_cast<const mc2_ops_hccl::KfcSequenceAllGatherArg*>(arg.algArg.get());
+    if (sequenceArg == nullptr || arg.subCommRanks.empty() || arg.rankId >= arg.subCommRanks[0].size()) {
+        return false;
+    }
+    const uint32_t peerSize = arg.role == mc2_ops_hccl::KfcServerRole::ALL_GATHER_SEQUENCE_NHR ?
+                                  sequenceArg->rankSizeLevel1 :
+                                  sequenceArg->rankSizeLevel0;
+    rank = arg.subCommRanks[0][arg.rankId];
+    rankSize = sequenceArg->rankSizeLevel0 * sequenceArg->rankSizeLevel1;
+    return arg.channelCount == peerSize - 1U;
+}
 
 struct AllGatherKfcServerConfig {
     mc2_ops_hccl::CcuKernelArgKfcServer kernelArg;
@@ -64,13 +93,15 @@ Result CaptureAllGatherKfcServerKernel(void* kernelArg)
     }
     auto& config = *static_cast<AllGatherKfcServerConfig*>(kernelArg);
     const auto& arg = config.kernelArg;
-    if (arg.opParam.opType != HcclCMDType::HCCL_CMD_ALLGATHER || arg.rankSize < 2U || arg.rankId >= arg.rankSize ||
-        arg.channelCount != arg.rankSize - 1U) {
+    uint32_t rank = 0U;
+    uint32_t rankSize = 0U;
+    if (arg.opParam.opType != HcclCMDType::HCCL_CMD_ALLGATHER ||
+        !ResolveAllGatherProgramGeometry(arg, rank, rankSize) || rankSize < 2U || rank >= rankSize) {
         return Result::PARAM_ERROR;
     }
 
     std::vector<ChannelHandle> channels(arg.channels, arg.channels + arg.channelCount);
-    CompilerContext::Current().ConfigureProgram(arg.rankId, static_cast<uint32_t>(arg.rankSize), channels);
+    CompilerContext::Current().ConfigureProgram(rank, rankSize, channels);
     const CcuResult result = mc2_ops_hccl::CcuKfcServerKernel(static_cast<CcuKernelArg>(&config.kernelArg));
     return result == CCU_SUCCESS ? Result::SUCCESS : Result::CONTRACT_ERROR;
 }
@@ -80,6 +111,7 @@ bool g_registered = []() {
         "CcuKernelKfcServer", CaptureAllGatherKfcServerKernel, ConvertAllGatherKfcServerArg,
         [](void* pointer) { delete static_cast<AllGatherKfcServerConfig*>(pointer); });
     CcuStAllGather::RegisterVariant("CcuSchedAllGatherSoleMesh", BuildAllGatherKfcServerScenario);
+    CcuStAllGather::RegisterVariant("CcuSchedAllGatherSequenceMeshNHR", BuildSequenceAllGatherKfcServerScenario);
     return true;
 }();
 
@@ -134,6 +166,50 @@ std::vector<uint64_t> PrepareKfcServerTaskArgs(const RankMemory& memory, uint32_
     return {parameterAddress, ckeAddress, 1U, 1U, 0U, 0x1000U + rank};
 }
 
+// Sequence AG（CcuSchedAllGatherSequenceMeshNHR）参数帧：与 CcuPrepareForSequenceAllGatherM2M 的
+// 布局一致（KfcSequenceAllGatherParamIndex）；段序旗标占本帧第 30 槽，每轮由 AIV prepare 复位为 0。
+void FillSequenceKfcQueue(RankMemory& memory, uint64_t sliceSize, uint64_t inputAddress, uint64_t outputAddress)
+{
+    memory.parameter.assign(KFC_TWO_MISSION_PARAMETER_WORDS, 0U);
+    uint64_t* frame = memory.parameter.data();
+    frame[HcclKfcProtocol::KFC_SEQUENCE_AG_OP_ID] = KFC_OP_ID;
+    frame[HcclKfcProtocol::KFC_SEQUENCE_AG_INPUT] = inputAddress;
+    frame[HcclKfcProtocol::KFC_SEQUENCE_AG_OUTPUT] = outputAddress;
+    frame[HcclKfcProtocol::KFC_SEQUENCE_AG_TOTAL_SIZE] = sliceSize;
+    // strideCount==0 时设备侧取每 rank 数据量作为输出槽位步进。
+    frame[HcclKfcProtocol::KFC_SEQUENCE_AG_OUTPUT_STRIDE] = sliceSize;
+    frame[HcclKfcProtocol::KFC_SEQUENCE_AG_NHR_PHASE_DONE_ADDR] =
+        memory.ParameterAddress() + HcclKfcProtocol::KFC_SEQUENCE_AG_NHR_PHASE_DONE_STORAGE * sizeof(uint64_t);
+
+    // inter 段本 rank 自身槽位的 GroupCopy 使用 GoSize，数值须与设备 prepare 的
+    // CalcGoSize(totalSize, CCU_LOOP_COUNT_M2M_AG, CCU_MEMSLICE_SIZE * 8) 一致（8 × 32KB）；
+    // 全零只会构建零长度拷贝，遗漏本 rank 的数据。
+    mc2_ops_hccl::LoopGroupConfig config{};
+    config.msInterleave = mc2_ops_hccl::CCU_MS_INTERLEAVE;
+    config.loopCount = mc2_ops_hccl::CCU_MS_LOCAL_COPY_LOOP_COUNT;
+    config.memSlice = mc2_ops_hccl::CCU_MS_SIZE * mc2_ops_hccl::LOCAL_COPY_MS_PER_LOOP;
+    const auto goSize = mc2_ops_hccl::CalGoSize(sliceSize, config);
+    frame[HcclKfcProtocol::KFC_SEQUENCE_AG_GO_SIZE_0] = goSize[0];
+    frame[HcclKfcProtocol::KFC_SEQUENCE_AG_GO_SIZE_1] = goSize[1];
+    frame[HcclKfcProtocol::KFC_SEQUENCE_AG_GO_SIZE_2] = goSize[2];
+    frame[HcclKfcProtocol::KFC_SEQUENCE_AG_GO_SIZE_3] = goSize[3];
+
+    // 队列第 2 项终止常驻 server。
+    frame[KFC_QUEUE_PARAM_WORDS] = std::numeric_limits<uint64_t>::max();
+    // turn-start 信号：mission 0 读 CKE 区 0，mission 1 读 CKE 区 2；哨兵轮次同样先等起始信号。
+    for (uint32_t entry = 0; entry < KFC_QUEUE_ENTRY_COUNT; ++entry) {
+        memory.parameter[KFC_CKE_WORD_OFFSET + entry] = 1U;
+        memory.parameter[KFC_CKE_WORD_OFFSET + 2U * KFC_CKE_REGION_WORDS + entry] = 1U;
+    }
+}
+
+std::vector<uint64_t> PrepareSequenceKfcServerTaskArgs(const RankMemory& memory, uint32_t rank, uint32_t missionIndex)
+{
+    const uint64_t parameterAddress = memory.ParameterAddress();
+    const uint64_t ckeAddress = parameterAddress + static_cast<uint64_t>(KFC_CKE_WORD_OFFSET) * sizeof(uint64_t);
+    return {parameterAddress, ckeAddress, 1U, 2U, missionIndex, 0x1000U + rank};
+}
+
 } // namespace
 
 ScenarioData BuildAllGatherKfcServerScenario(const CcuStScenario& scenario, const std::vector<KernelHandle>& handles)
@@ -163,6 +239,52 @@ ScenarioData BuildAllGatherKfcServerScenario(const CcuStScenario& scenario, cons
 
         FillKfcQueue(memory, rank, sliceSize, memory.InputAddress() + SOURCE_BASE_OFFSET, memory.OutputAddress());
         data.launches[rank] = RankLaunch{handles[rank], PrepareKfcServerTaskArgs(memory, rank), &memory};
+    }
+    return data;
+}
+
+// Sequence AG（CcuSchedAllGatherSequenceMeshNHR）双 mission 顺序接力：launches = mission 0（inter，
+// lane 组 NHR 聚合，完成后置段序旗标），launches2 = mission 1（intra，轮询段序旗标后做框内 Mesh
+// 散布）。RuntimeWorld 先后执行两组程序；mission 1 消费的旗标由 mission 0 的真实 kernel 写入
+// （inter 未置位则 intra 的轮询不退出，仿真报 deadlock），覆盖段序旗标接力；不覆盖两 mission
+// 的真实并发与 GM 可见性。期望输出由 srcOffsets/dstOffsets 按 AllGather 语义独立给出。
+ScenarioData BuildSequenceAllGatherKfcServerScenario(
+    const CcuStScenario& scenario, const std::vector<KernelHandle>& handles)
+{
+    (void)handles; // 双 mission 的 handle 经 CcuStFixture::LastHandleGroups() 获取
+    const uint32_t rankSize = CcuStFixture::CountRanks(scenario.topoMeta);
+    const uint64_t sliceSize = scenario.count * DATATYPE_SIZE_TABLE[scenario.dataType];
+
+    ScenarioData data;
+    data.memories.resize(rankSize);
+    data.launches.resize(rankSize);
+    data.launches2.resize(rankSize);
+    data.srcOffsets.assign(rankSize, std::vector<uint64_t>(rankSize, SOURCE_BASE_OFFSET));
+    data.dstOffsets.assign(rankSize, std::vector<uint64_t>(rankSize, 0U));
+
+    for (uint32_t source = 0; source < rankSize; ++source) {
+        for (uint32_t destination = 0; destination < rankSize; ++destination) {
+            data.dstOffsets[source][destination] = DESTINATION_BASE_OFFSET + static_cast<uint64_t>(source) * sliceSize;
+        }
+    }
+
+    for (uint32_t rank = 0; rank < rankSize; ++rank) {
+        RankMemory& memory = data.memories[rank];
+        memory.input.assign(SOURCE_BASE_OFFSET + sliceSize + GUARD_SIZE, 0x5a);
+        memory.output.assign(DESTINATION_BASE_OFFSET + rankSize * sliceSize + GUARD_SIZE, 0xa5);
+        for (uint64_t byte = 0; byte < sliceSize; ++byte) {
+            memory.input[SOURCE_BASE_OFFSET + byte] = static_cast<uint8_t>(17U + rank * 41U + byte);
+        }
+
+        FillSequenceKfcQueue(
+            memory, sliceSize, memory.InputAddress() + SOURCE_BASE_OFFSET,
+            memory.OutputAddress() + DESTINATION_BASE_OFFSET);
+        const auto& rankHandles = CcuStFixture::LastHandleGroups()[rank];
+        if (rankHandles.size() < 2U) {
+            continue; // 注册期未产出双 mission 程序：保留空 launch，由 RuntimeWorld 报合同错误
+        }
+        data.launches[rank] = RankLaunch{rankHandles[0], PrepareSequenceKfcServerTaskArgs(memory, rank, 0U), &memory};
+        data.launches2[rank] = RankLaunch{rankHandles[1], PrepareSequenceKfcServerTaskArgs(memory, rank, 1U), &memory};
     }
     return data;
 }

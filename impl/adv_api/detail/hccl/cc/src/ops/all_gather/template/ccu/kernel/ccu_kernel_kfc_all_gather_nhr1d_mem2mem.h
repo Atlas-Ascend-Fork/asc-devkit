@@ -35,6 +35,19 @@ CcuResult CcuKernelKfcAllGatherNHR1DMem2MemKernel(
     ccu::variable goSize2, ccu::variable goSize3, const ChannelHandle channels[], uint32_t channelCount,
     uint32_t rankSize, uint32_t rankId, uint32_t axisId, const std::vector<KfcNhrStepInfo>& stepInfoVector,
     const std::map<uint32_t, uint32_t>& rank2ChannelIdx, ccu::variable turnEndAddr);
+
+// Sequence Mesh+NHR AG 的 inter 段（mission 0，CcuSchedAllGatherSequenceMeshNHR 专用薄包装）：
+// lane 组 NHR 聚合——output 基址带 rankIdxLevel0 槽位偏移、slice 步长 = d0*rankStride，使 lane
+// 成员 k 的整块数据落到对端 output 的 (k*d0+r0)*rankStride 处（即 AllGather 全局槽位）；自身
+// turn-end 由内部 SoleNHR kernel 提前写（D3）；kernel 返回（含 lane 全员 PostSync，对端写入我
+// 方 output 已落盘可见）后置段序旗标，供 mission 1（intra Mesh）轮询开跑。
+CcuResult CcuKfcSequenceAllGatherNHRKernel(
+    ccu::variable inputBase, ccu::variable outputBase, ccu::variable tokenInfo, ccu::variable chunkSize,
+    ccu::variable rankStride, ccu::variable nhrPhaseDoneAddr, ccu::variable goSize0, ccu::variable goSize1,
+    ccu::variable goSize2, ccu::variable goSize3, const ChannelHandle channels[], uint32_t channelCount,
+    uint32_t rankSizeLevel0, uint32_t rankIdxLevel0, uint32_t rankSizeLevel1, uint32_t rankIdxLevel1,
+    const std::vector<KfcNhrStepInfo>& stepInfoVector, const std::map<uint32_t, uint32_t>& rank2ChannelIdx,
+    ccu::variable turnEndAddr);
 } // namespace mc2_ops_hccl
 
 #endif // HCCL_CCU_KERNEL_KFC_ALL_GATHER_NHR_1D_MEM2MEM_H

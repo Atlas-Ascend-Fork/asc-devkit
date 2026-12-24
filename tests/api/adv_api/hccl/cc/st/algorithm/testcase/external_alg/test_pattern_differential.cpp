@@ -963,7 +963,7 @@ TEST(PatternDifferential, MultiLevelClosExcludeEFPaths)
 // 即被捕获。族的取舍（不确定不立）：
 //   立断言 level0Nhr+level1Nhr 双 No：RS AICPU 7 数组、AG AICPU 11 数组（两族 AICPU 多层链
 //     在实例数读点前依次设 Level1Nhr/Level0Nhr 两道门）；
-//   立断言 level1Nhr 单 No：RS CCU 5 数组、AG CCU 4 数组、AR 全 10 数组（三链无 Level0Nhr
+//   立断言 level1Nhr 单 No：RS CCU 5 数组、AG CCU 6 数组、AR 全 10 数组（三链无 Level0Nhr
 //     读点，实例数读点只由 Level1Nhr 把守）；
 //   立断言 禁止 level0Inst：A2A 13 数组 + RS DPU + RS UBX/PCIE 4 数组（链从不读实例数）；
 //   不立断言：AG DPU（kDpuAllGatherSequenceMeshNHRPatterns）——SelectDPUAlgo :358 读 [0]==1 前无
@@ -1015,6 +1015,7 @@ TEST(PatternDifferential, ChainOrderInvariants)
     INST_BELOW_L1_NHR_GATE(kCcuSchedAllGatherParallelMeshNHRMultiLinkPatterns);
     // 缺口②（PC16 两层 Mesh plain 档）：Level1Nhr 门之后的两条可达支（小域/中大量）
     INST_BELOW_L1_NHR_GATE(kCcuSchedAllGatherParallelMeshNHRPatterns);
+    INST_BELOW_L1_NHR_GATE(kCcuSchedAllGatherSequenceMeshNHRPatterns);
     // AR 全族（AICPU :102 → :106；CCU :348 → :357；两链 grep 无 Level0Nhr 读点——AR 的
     // level0Inst 条目只带 level1Nhr=No 不带 level0Nhr，与链序一致，勿照抄 RS 双 No）
     INST_BELOW_L1_NHR_GATE(kAicpuAllReduceSoleNHRPatterns);
@@ -1047,14 +1048,14 @@ TEST(PatternDifferential, ChainOrderInvariants)
     NO_INST_CONSTRAINT(kDpuReduceScatterSequenceMeshMeshPatterns);
 }
 
-// 计数锚运行时复述：四族 58 数组（AG 17 / AR 10 / RS 18 / A2A 13，include 后实际清单
+// 计数锚运行时复述：四族 59 数组（AG 18 / AR 10 / RS 18 / A2A 13，include 后实际清单
 // 全列），N 与各 *alg_patterns.h 的 static_assert 一字不差。static_assert 已在本 TU 编译期
 // 把关，运行期复述的增量价值：①单一清单面——新增数组漏挂 static_assert 时本清单可见缺口；
 // ②条数与本文件模式遍历（PatternMatches 走注册表 patternCount）数值同源，防注册表侧
 // patternCount 与数组实体漂移时静默越界/漏读
 TEST(PatternDifferential, PatternArrayCountAnchors)
 {
-    // AG（17 数组）
+    // AG（18 数组）
     EXPECT_PATTERN_COUNT(kAicpuAllGatherSoleNHRPatterns, 9);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherParallelMeshNHRPatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherSequenceMeshConcurNHRPatterns, 1);
@@ -1072,6 +1073,7 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherConcurMeshNHRMultiLinkPatterns, 1);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherParallelMeshNHRMultiLinkPatterns, 1);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherParallelMeshNHRPatterns, 2);
+    EXPECT_PATTERN_COUNT(kCcuSchedAllGatherSequenceMeshNHRPatterns, 2);
 
     // AR（增加目标的 forced eligibility 数组）
     EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleNHRMultiLinkPatterns, 1);
@@ -1644,6 +1646,7 @@ TEST(PatternDifferential, RegisteredLenConjunctionsSatisfiableSomewhere)
 // 义务|L189 | CcuSchedAllGatherSoleMesh                                  | RankScan
 // 豁免|L200 | CcuSchedAllGatherSoleNHR(不可达)                              | -
 // 义务|L205 | CcuSchedAllGatherSoleMesh                                  | ZeroInst
+// 义务|L212 | CcuSchedAllGatherSequenceMeshNHR                          | RankScan
 // 义务|L224 | CcuSchedAllGatherSoleNHR                                   | NhrFaces
 // 义务|L227 | CcuSchedAllGatherSoleNHR                                   | ClosEF
 // 义务|L263 | AicpuAllGatherSoleNHR                                      | ShapeA

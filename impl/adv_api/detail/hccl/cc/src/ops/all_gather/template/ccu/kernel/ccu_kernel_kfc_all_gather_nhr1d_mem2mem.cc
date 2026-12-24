@@ -398,4 +398,49 @@ CcuResult CcuKernelKfcAllGatherNHR1DMem2MemKernel(
     return CCU_SUCCESS;
 }
 
+namespace {
+// 构图期以寄存器加法展开 result = value * times（times 为宿主常量；Parallel AG kernel 同款）。
+void AddVariableNTimes(ccu::variable& result, const ccu::variable& value, uint32_t times)
+{
+    result = 0U;
+    for (uint32_t i = 0; i < times; ++i) {
+        result += value;
+    }
+}
+} // namespace
+
+CcuResult CcuKfcSequenceAllGatherNHRKernel(
+    ccu::variable inputBase, ccu::variable outputBase, ccu::variable tokenInfo, ccu::variable chunkSize,
+    ccu::variable rankStride, ccu::variable nhrPhaseDoneAddr, ccu::variable goSize0, ccu::variable goSize1,
+    ccu::variable goSize2, ccu::variable goSize3, const ChannelHandle channels[], uint32_t channelCount,
+    uint32_t rankSizeLevel0, uint32_t rankIdxLevel0, uint32_t rankSizeLevel1, uint32_t rankIdxLevel1,
+    const std::vector<KfcNhrStepInfo>& stepInfoVector, const std::map<uint32_t, uint32_t>& rank2ChannelIdx,
+    ccu::variable turnEndAddr)
+{
+    // inter 段地址换算（宿主常量在构图期展开，无运行时乘法）：
+    //   interOutput = outputBase + r0*rankStride（lane 组内各成员 r0 相同，PreSync 交换同偏移基址）
+    //   level0Stride = d0*rankStride（lane 成员 k 的 slice 落在 k*level0Stride 处 = 帧槽位）
+    ccu::variable level0Offset;
+    ccu::variable level0Stride;
+    AddVariableNTimes(level0Offset, rankStride, rankIdxLevel0);
+    AddVariableNTimes(level0Stride, rankStride, rankSizeLevel0);
+    ccu::variable interOutput;
+    interOutput = outputBase + level0Offset;
+    ccu::variable zero;
+    zero = 0U;
+
+    // 复用 SoleNHR kernel 完成 lane 组 NHR 聚合：单 die（axisId=0）、整块 chunk、单步进（PC16
+    // N=2 时 GetNHRStepNum(2)=1，数学等价逐对端直发）。turn-end 由其内部提前写（D3）。
+    CCU_CHK_RET(CcuKernelKfcAllGatherNHR1DMem2MemKernel(
+        inputBase, interOutput, tokenInfo, chunkSize, zero, level0Stride, goSize0, goSize1, goSize2, goSize3, channels,
+        channelCount, rankSizeLevel1, rankIdxLevel1, 0U, stepInfoVector, rank2ChannelIdx, turnEndAddr));
+
+    // 段序旗标：inter kernel 返回即 lane 全员 PostSync 完成（对端写入我方 output 的数据已
+    // 落盘可见），置位后 mission 1（intra）方可读取 output 中转区。每轮由 AIV prepare 复位。
+    ccu::variable one;
+    one = 1U;
+    CCU_CHK_RET(ccu::store(nhrPhaseDoneAddr, one));
+    return CCU_SUCCESS;
+}
+
 } // namespace mc2_ops_hccl

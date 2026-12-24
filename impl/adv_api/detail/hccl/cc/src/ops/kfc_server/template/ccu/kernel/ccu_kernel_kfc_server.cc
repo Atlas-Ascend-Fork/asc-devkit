@@ -10,6 +10,7 @@
 
 #include "ccu_kernel_alg_base.h"
 #include "ccu_temp_kfc_all_gather_nhr_1d_multi_jetty_mem2mem.h"
+#include "ccu_temp_kfc_all_gather_nhr_1d_mem2mem.h"
 #include "../../../../all_gather/template/ccu/kernel/ccu_kernel_kfc_all_gather_mesh1d_mem2mem.h"
 #include "../../../../all_gather/template/ccu/kernel/ccu_kernel_kfc_all_gather_nhr1d_mem2mem.h"
 #include "../../../../all_gather/template/ccu/kernel/ccu_kernel_kfc_all_gather_nhr1d_multi_jetty_mem2mem.h"
@@ -160,6 +161,9 @@ static_assert(
     KFC_CONCURRENT_A2AV_PARAM_NUM <= CCU_PARAM_NUM_PER_DIE,
     "Concurrent AllToAllV parameters exceed the KFC server load width");
 static_assert(
+    KFC_SEQUENCE_AG_PARAM_NUM <= CCU_PARAM_NUM_PER_DIE,
+    "Sequence AllGather parameters exceed the KFC server load width");
+static_assert(
     KFC_A2A_MJ_PARAM_NUM <= CCU_PARAM_NUM_PER_DIE, "AllToAll MultiJetty parameters exceed the KFC server load width");
 static_assert(
     KFC_CONCURRENT_RS_PARAM_NUM <= CCU_PARAM_NUM_PER_DIE,
@@ -292,6 +296,14 @@ CcuResult MissionPreSync(const ccu::variable& func, KfcServerContext& ctx)
         return CCU_SUCCESS;
     }
 
+    // Sequence AG 双 mission 为旗标接力（inter 置位、intra 轮询后才进数据面），段序不经
+    // MiSync；两 mission 通道集不相交（lane 域/框内域）、CKE 区间按 mission 独立划分，
+    // MiSync 互斥栅栏对其是纯冗余握手（每 mission 1 record + 1 wait），还引入"inter 需
+    // 等 intra server 到场"的起步耦合。构图期短路，缩短 DispatchKfcSubKernel 前的派发序列。
+    if (ctx.arg->algSubType == KFC_SEQUENCE_ALL_GATHER_SUB_TYPE) {
+        return CCU_SUCCESS;
+    }
+
     // tag 栅栏实现 mission 间互斥等待。tag 按发出方 mission 命名，每个 kernel 只
     // export 一个 tag（同名 tag 会在 ProcessInterCtxRes 合并时冲突）；record 注册到
     // imported（发信号侧）、wait 注册到 exported（等信号侧），跨 mission 配对。
@@ -382,10 +394,13 @@ CcuResult LoadFuncParamFromMemory(
 // 本轮 SetTurnEndSig（D3）。判断须与 DispatchKfcSubKernel 的 SoleNHR AG 分支严格一致
 // （opType+role，二者由 algName 唯一决定，不会交叉）。不可对同一 WAIT 槽二次置位：
 // AIV 检测清零后残留的 1 会在 64 轮槽位回绕时造成假完成信号。
+// Sequence AG 的 inter mission（ALL_GATHER_SEQUENCE_NHR）同款：其 wrapper 内部经 SoleNHR
+// kernel 提前写 turn-end（早写让 AIV 在 intra 段仍跑时先行排队下一轮；段序旗标与 turn-end 无关）。
 static bool KernelEmitsEarlyTurnEnd(const KfcServerContext& ctx)
 {
     return ctx.arg->opParam.opType == HcclCMDType::HCCL_CMD_ALLGATHER &&
-           ctx.arg->role == KfcServerRole::ALL_GATHER_SOLE_NHR;
+           (ctx.arg->role == KfcServerRole::ALL_GATHER_SOLE_NHR ||
+            ctx.arg->role == KfcServerRole::ALL_GATHER_SEQUENCE_NHR);
 }
 
 // 并发 A2AV 双 mission 共帧取段：base 为各 mission 段首槽（MESH_INPUT/CLOS_INPUT），
@@ -432,6 +447,29 @@ static void DispatchKfcSubKernel(
                 param[KFC_PARALLEL_AG_PART1_GO_SIZE_2], param[KFC_PARALLEL_AG_PART1_GO_SIZE_3], ctx.arg->channels,
                 ctx.arg->channelCount, arg->rankSizeLevel0, arg->rankIdxLevel0, arg->rankSizeLevel1,
                 arg->rankIdxLevel1);
+        } else if (
+            ctx.arg->algSubType == KFC_SEQUENCE_ALL_GATHER_SUB_TYPE &&
+            ctx.arg->role == KfcServerRole::ALL_GATHER_SEQUENCE_NHR) {
+            // Sequence AG mission 0（inter 段）：lane 组 NHR 聚合，kernel 返回后置段序旗标。
+            // turn-end 由 wrapper 内部提前写（见 KernelEmitsEarlyTurnEnd）。
+            const auto* seqArg = static_cast<const KfcSequenceAllGatherArg*>(ctx.arg->algArg.get());
+            CcuKfcSequenceAllGatherNHRKernel(
+                param[KFC_SEQUENCE_AG_INPUT], param[KFC_SEQUENCE_AG_OUTPUT], ctx.token,
+                param[KFC_SEQUENCE_AG_TOTAL_SIZE], param[KFC_SEQUENCE_AG_OUTPUT_STRIDE],
+                param[KFC_SEQUENCE_AG_NHR_PHASE_DONE_ADDR], param[KFC_SEQUENCE_AG_GO_SIZE_0],
+                param[KFC_SEQUENCE_AG_GO_SIZE_1], param[KFC_SEQUENCE_AG_GO_SIZE_2], param[KFC_SEQUENCE_AG_GO_SIZE_3],
+                ctx.arg->channels, ctx.arg->channelCount, seqArg->rankSizeLevel0, seqArg->rankIdxLevel0,
+                seqArg->rankSizeLevel1, seqArg->rankIdxLevel1, ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx,
+                turnEndAddr);
+        } else if (ctx.arg->algSubType == KFC_SEQUENCE_ALL_GATHER_SUB_TYPE) {
+            // Sequence AG mission 1（intra 段）：轮询 inter 段序旗标后做框内 Mesh 散布
+            // （input=output 中转、isInputOutputEqual=1）。帧布局见 KfcSequenceAllGatherParamIndex。
+            const auto* seqArg = static_cast<const KfcSequenceAllGatherArg*>(ctx.arg->algArg.get());
+            CcuKfcSequenceAllGatherMeshKernel(
+                param[KFC_SEQUENCE_AG_INPUT], param[KFC_SEQUENCE_AG_OUTPUT], ctx.token,
+                param[KFC_SEQUENCE_AG_TOTAL_SIZE], param[KFC_SEQUENCE_AG_OUTPUT_STRIDE],
+                param[KFC_SEQUENCE_AG_NHR_PHASE_DONE_ADDR], ctx.arg->channels, ctx.arg->channelCount,
+                seqArg->rankSizeLevel0, seqArg->rankIdxLevel0, seqArg->rankSizeLevel1);
         } else if (ctx.arg->role == KfcServerRole::ALL_GATHER_NHR) {
             CcuKfcAllGatherNHR1DMultiJettyMem2MemKernel(
                 param[KFC_CONCURRENT_AG_NHR_INPUT], param[KFC_CONCURRENT_AG_NHR_OUTPUT], ctx.token,

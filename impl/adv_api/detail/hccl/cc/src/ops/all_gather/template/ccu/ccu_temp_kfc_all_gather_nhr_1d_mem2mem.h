@@ -16,6 +16,21 @@
 
 namespace mc2_ops_hccl {
 
+// CcuSchedAllGatherSequenceMeshNHR 的 sequence 子类型（KFC dispatch 消费；Parallel=4）。
+// 段序：mission 0 inter（lane NHR）先跑并置帧内 nhr 相位完成旗标，mission 1 intra（框内
+// Mesh 散布）轮询该旗标后开跑——两级接力由旗标保证，非 mission 并发。
+constexpr uint32_t KFC_SEQUENCE_ALL_GATHER_SUB_TYPE = 5U;
+
+// 只在 Host 上构建两阶段 CCU 程序时读取。运行时地址/长度仍从 XN 队列读取。
+// 两级 rank 布局（矩形 row-major，executor CalcRes 侧校验）：inter 段的 lane 步进/通道信息
+// 仍由 NHR 源 kernelArg（stepInfoVector/rank2ChannelIdx）继承，本结构只补 Mesh 段所需的层级量。
+struct KfcSequenceAllGatherArg {
+    uint32_t rankSizeLevel0 = 0;
+    uint32_t rankIdxLevel0 = 0;
+    uint32_t rankSizeLevel1 = 0;
+    uint32_t rankIdxLevel1 = 0;
+};
+
 // CcuSchedAllGatherSoleNHR / CcuSchedAllGatherParallelMeshNHR（缺口②，PC16 两层 Mesh plain 档）
 // 的 inter 槽位 KFC template。kernelFuncName 占位符由 CcuTempKfcServer::CalcRes
 // 替换为 CcuKernelKfcServer；stepInfoVector/rank2ChannelIdx 经 algArg 透明传递机制下发。
@@ -43,6 +58,15 @@ public:
     std::string Describe() const override
     {
         return StringFormat("Template of KFC AllGather NHR1D Mem2Mem with tempRankSize [%u].", subCommRanks_[0].size());
+    }
+
+    // 双注册 executor（AICPU+CCU 共用 InsV2AllGatherSequenceExecutorAicpu 模板实例化）的通道
+    // 注入接口占位：CCU-KFC 路径 kernel 自持通道、不走 host 侧 channel map，此空实现仅为满足
+    // 模板实例化（MultiJetty/Kfc RS 系模板同款）；CCU 路径运行时不会调到（isCcu 分支跳过）。
+    HcclResult SetchannelsPerRank(const std::map<u32, std::vector<ChannelInfo>>& channels) const
+    {
+        (void)channels;
+        return HCCL_SUCCESS;
     }
 
     HcclResult CalcRes(

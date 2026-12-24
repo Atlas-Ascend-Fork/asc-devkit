@@ -23,6 +23,9 @@ set(HCCL_MC2_CCU_EVENT_GROUP_TESTCASE ${CMAKE_CURRENT_SOURCE_DIR}/ccu_event_grou
 set(HCCL_SELECTOR_PRODUCT_SOURCES
     ${HCCL_CC_SRC_DIR}/ops/all_gather/selector/all_gather_auto_selector.cc
     ${HCCL_CC_SRC_DIR}/ops/all_gather/executor/ins_v2_all_gather_sole_executor.cc
+    # Sequence AG（CcuSchedAllGatherSequenceMeshNHR）注册所在 executor（CalcRes CCU 分支全链路用例）；
+    # 其 AICPU 模板的 vtable 符号由 hccl-model-proxy 的 KERNEL 库按需链入
+    ${HCCL_CC_SRC_DIR}/ops/all_gather/executor/ins_v2_all_gather_sequence_executor_aicpu.cc
     ${HCCL_CC_SRC_DIR}/ops/all_gather/template/ccu/ccu_temp_kfc_all_gather_mesh_1D_mem2mem.cc
     ${HCCL_CC_SRC_DIR}/ops/all_gather/template/ccu/kernel/ccu_kernel_kfc_all_gather_mesh1d_mem2mem.cc
     ${HCCL_CC_SRC_DIR}/ops/all_gather/template/ccu/kernel/ccu_kernel_kfc_all_gather_nhr1d_multi_jetty_mem2mem.cc
@@ -121,6 +124,7 @@ set(HCCL_SELECTOR_PRODUCT_SOURCES
     ${HCCL_CC_SRC_DIR}/ops/op_common/topo/topo_match_base_v2.cc
     ${HCCL_CC_SRC_DIR}/ops/op_common/topo/topo_match_one_level.cc
     ${HCCL_CC_SRC_DIR}/ops/op_common/topo/topo_match_one_level_detour.cc
+    ${HCCL_CC_SRC_DIR}/ops/op_common/topo/topo_match_two_level.cc
     ${HCCL_CC_SRC_DIR}/ops/op_common/topo/physical_level_build.cc
     ${HCCL_CC_SRC_DIR}/ops/op_common/topo/physical_level_normalize.cc
     ${HCCL_CC_SRC_DIR}/common/hccl_alloc_ctx_res.cc
@@ -154,6 +158,7 @@ add_executable(
     ${CMAKE_CURRENT_SOURCE_DIR}/ccu_resource_test.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ccu_topo_match_ubx_test.cpp
     ${HCCL_MC2_CCU_ALL_GATHER_DIR}/parallel_migration_testcase.cpp
+    ${HCCL_MC2_CCU_ALL_GATHER_DIR}/sequence_all_gather_migration_test.cpp
     ${HCCL_MC2_CCU_ALL_GATHER_DIR}/ccu_all_gather_kfc_server_adapter.cc
     ${HCCL_MC2_CCU_ALL_GATHER_DIR}/ccu_all_gather.cc
     ${HCCL_MC2_CCU_EVENT_GROUP_TESTCASE}

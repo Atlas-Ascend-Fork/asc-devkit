@@ -193,8 +193,8 @@ TEST_F(ST_ALL_GATHER_AICPU_TEST, ccu_selector_uses_parallel_mesh_nhr_plain_on_tw
 }
 
 // 缺口② rank 9..64 支：单卡 >= 4MiB（AG_CCU_SEQUENCE_MAX_DATA_SIZE，selector 的 dataSize 为
-// 单卡口径）越过 Sequence 档选 ParallelMeshNHR；[1MiB, 4MiB) 区间 Sequence 件未迁移，整支
-// 回退默认（NOT_MATCH）
+// 单卡口径）越过 Sequence 档选 ParallelMeshNHR；[128KB, 4MiB) 区间归 Sequence 档
+// （CcuSchedAllGatherSequenceMeshNHR）
 TEST_F(ST_ALL_GATHER_AICPU_TEST, ccu_selector_uses_parallel_mesh_nhr_plain_for_large_data_two_level_mesh)
 {
     AllGatherAutoSelector selector;
@@ -202,9 +202,10 @@ TEST_F(ST_ALL_GATHER_AICPU_TEST, ccu_selector_uses_parallel_mesh_nhr_plain_for_l
     OpParam param = MakeCcuParam();
     std::string algName;
 
-    // rank=32（>8 离开小域支）、单卡 2MiB：Sequence 占位支未迁移，回退默认
+    // rank=32（>8 离开小域支）、单卡 2MiB：落在 Sequence 档 [128KB, 4MiB)，选 SequenceMeshNHR
     param.DataDes.count = (2U * 1024U * 1024U) / sizeof(float);
-    EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::NOT_MATCH);
+    EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
+    EXPECT_EQ(algName, "CcuSchedAllGatherSequenceMeshNHR");
 
     // 单卡 >= 4MiB 越过 Sequence 门槛，选 plain ParallelMeshNHR
     param.DataDes.count = (4U * 1024U * 1024U) / sizeof(float);

@@ -95,6 +95,28 @@ enum KfcParallelAllGatherParamIndex : uint32_t {
     KFC_PARALLEL_AG_STORAGE_NUM = 32,
 };
 
+// Sequence Mesh+NHR AllGather（CcuSchedAllGatherSequenceMeshNHR）双 mission 接力：
+// mission 0 = inter（lane 组 NHR 聚合，含自身 turn-end D3）先跑，完成后置 nhr 相位完成旗标；
+// mission 1 = intra（框内 Mesh 散布）轮询旗标后开跑——段序由该旗标保证（每轮帧内复位）。
+// 帧内只携带不变量地址/尺寸；两级 rank 布局经 algArg（KfcSequenceAllGatherArg）下发。
+enum KfcSequenceAllGatherParamIndex : uint32_t {
+    KFC_SEQUENCE_AG_OP_ID = 0,
+    KFC_SEQUENCE_AG_INPUT = 1,
+    KFC_SEQUENCE_AG_OUTPUT = 2,
+    KFC_SEQUENCE_AG_TOTAL_SIZE = 3,
+    KFC_SEQUENCE_AG_OUTPUT_STRIDE = 4,
+    KFC_SEQUENCE_AG_NHR_PHASE_DONE_ADDR = 5,
+    KFC_SEQUENCE_AG_GO_SIZE_0 = 6,
+    KFC_SEQUENCE_AG_GO_SIZE_1 = 7,
+    KFC_SEQUENCE_AG_GO_SIZE_2 = 8,
+    KFC_SEQUENCE_AG_GO_SIZE_3 = 9,
+    KFC_SEQUENCE_AG_PARAM_NUM = 10,
+    // 段序旗标存于本帧 xn 队列记录的第 30 槽（与 Parallel AG 的相位完成旗标同机制，
+    // 供 Mesh/NHR 两个 CCU mission 做 GM 会合）。每轮由 AIV prepare 复位为 0。
+    KFC_SEQUENCE_AG_NHR_PHASE_DONE_STORAGE = 30,
+    KFC_SEQUENCE_AG_STORAGE_NUM = 32,
+};
+
 enum KfcConcurrentAllToAllParamIndex : uint32_t {
     KFC_CONCURRENT_A2A_OP_ID = 0,
     KFC_CONCURRENT_A2A_MESH_INPUT = 1,

@@ -14,6 +14,7 @@
 #include "executor_common_ops.h"
 #include "topo_match_base.h"
 #include "topo_match_multilevel.h"
+#include "topo_match_two_level.h"
 
 namespace mc2_ops_hccl {
 template <typename AlgTopoMatch, typename InsAlgTemplate0, typename InsAlgTemplate1>
@@ -54,6 +55,11 @@ private:
     uint32_t rankSizeLevel1_{0};
     uint32_t rankIdxLevel0_{0};
     uint32_t rankIdxLevel1_{0};
+
+    // CCU-SCHED 注册（CcuSchedAllGatherSequenceMeshNHR）经 KFC server 模型执行：本 executor 的
+    // CCU 分支只做资源合并/切分与簿记（模板 KernelRun 为空壳或 enqueue），实际执行由 AIV
+    // prepare 写参数帧 + KFC server 双 mission（inter NHR → intra Mesh，帧内旗标保段序）完成。
+    CommEngine engine_{CommEngine::COMM_ENGINE_AICPU};
 
     AlgHierarchyInfoForAllLevel algHierarchyInfo_;
     std::vector<ThreadHandle> threads_;

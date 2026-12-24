@@ -28,6 +28,15 @@ public:
             "Template of KFC AllGather Mesh1D Mem2Mem with tempRankSize [%u].", subCommRanks_[0].size());
     }
 
+    // 双注册 executor（AICPU+CCU 共用 InsV2AllGatherSequenceExecutorAicpu 模板实例化）的通道
+    // 注入接口占位：CCU-KFC 路径 kernel 自持通道、不走 host 侧 channel map，此空实现仅为满足
+    // 模板实例化（MultiJetty/Kfc RS 系模板同款）；CCU 路径运行时不会调到（isCcu 分支跳过）。
+    HcclResult SetchannelsPerRank(const std::map<u32, std::vector<ChannelInfo>>& channels) const
+    {
+        (void)channels;
+        return HCCL_SUCCESS;
+    }
+
     HcclResult CalcRes(
         HcclComm comm, const OpParam& param, const TopoInfoWithNetLayerDetails* topoInfo,
         AlgResourceRequest& resourceRequest) override;

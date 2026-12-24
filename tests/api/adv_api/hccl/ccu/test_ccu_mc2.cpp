@@ -929,7 +929,9 @@ TEST_F(CcuMc2TestSuite, algorithmMap_AllEntries)
     EXPECT_EQ(algorithmMap.at("CcuSchedAllReduceSoleNHR"), AlgorithmType::CcuSchedAllReduceSoleNHR);
     EXPECT_EQ(algorithmMap.at("CcuSchedAllReduceSoleNHRMultiLink"), AlgorithmType::CcuSchedAllReduceSoleNHRMultiLink);
     EXPECT_EQ(algorithmMap.at("CcuHalfAll2AllVMesh1D"), AlgorithmType::CcuHalfAll2AllVMesh1D);
-    EXPECT_EQ(algorithmMap.size(), 23U);
+    // CCU·AG·sequence[mesh,nhr]（两级序列，PC16 缺口①承接件）
+    EXPECT_EQ(algorithmMap.at("CcuSchedAllGatherSequenceMeshNHR"), AlgorithmType::CcuSchedAllGatherSequenceMeshNHR);
+    EXPECT_EQ(algorithmMap.size(), 24U);
 }
 
 TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
@@ -960,11 +962,15 @@ TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterConcurMeshNHRMultiLink), 156U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSoleNHR), 158U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherSoleNHR), 159U);
-    // 161 已被 upstream 并发 A2AV（Concurrent）占用，MultiJetty 顺延 162
+    // 显式值尾部链：160/161/162/163/164 与设备侧 hccl_ccu_v0_def.h 镜像同值（"与宿主侧同值"契约锚）；
+    // 161 已被 upstream 并发 A2AV（Concurrent）占用，MultiJetty 顺延 162，AllReduce NHR MultiLink 顺延
+    // 163，sequence[mesh,nhr] 再顺延 164
+    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSoleNHR), 160U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMeshConcurrent), 161U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMeshMultiJetty), 162U);
-    // AllReduce NHR 1D MultiJetty MultiLink（本仓迁移），163
+    // AllReduce NHR 1D MultiJetty MultiLink（本仓迁移），163；sequence[mesh,nhr] 再顺延 164
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSoleNHRMultiLink), 163U);
+    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherSequenceMeshNHR), 164U);
 }
 
 TEST_F(CcuMc2TestSuite, HcclAllocComResourceByTiling_CcuPath)

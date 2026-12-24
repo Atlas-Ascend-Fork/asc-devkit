@@ -58,7 +58,10 @@ enum class AlgorithmType : uint8_t {
     CcuSchedAllToAllVSoleMeshConcurrent = 161,
     CcuSchedAllToAllVSoleMeshMultiJetty = 162,
     // 与宿主侧 hccl_alloc_ctx_res.h 的 AlgorithmType 同值（163，AllReduce NHR 1D MultiJetty MultiLink）
-    CcuSchedAllReduceSoleNHRMultiLink = 163
+    CcuSchedAllReduceSoleNHRMultiLink = 163,
+    // 与宿主侧 hccl_alloc_ctx_res.h 的 AlgorithmType 同值（164，Sequence Mesh+NHR AG 双 mission 接力；
+    // 162 已被 AllToAllVSoleMeshMultiJetty 占用，163 已被 AllReduce NHR 1D MultiJetty MultiLink 占用）
+    CcuSchedAllGatherSequenceMeshNHR = 164
 };
 
 template <const auto& config>
@@ -171,6 +174,7 @@ private:
     __aicore__ inline void CcuPrepareForAllGatherSoleNhrM2M(__gm__ CommonPrepareParamCcu* commParam);
     __aicore__ inline void CcuPrepareForAllReduceSoleNhrM2M(__gm__ CommonPrepareParamCcu* commParam);
     __aicore__ inline void CcuPrepareForAllReduceSoleNhrMultiLinkM2M(__gm__ CommonPrepareParamCcu* commParam);
+    __aicore__ inline void CcuPrepareForSequenceAllGatherM2M(__gm__ CommonPrepareParamCcu* commParam);
 
 private:
     __gm__ HcclCombineOpParam* hcclContext_;

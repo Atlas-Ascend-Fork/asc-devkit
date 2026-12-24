@@ -32,6 +32,15 @@ CcuResult CcuKfcParallelAllGatherMesh1DMem2MemKernel(
     ccu::variable part1GoSize3, const ChannelHandle channels[], uint32_t channelCount, uint32_t rankSizeLevel0,
     uint32_t rankIdxLevel0, uint32_t rankSizeLevel1, uint32_t rankIdxLevel1);
 
+// Sequence Mesh+NHR AG 的 intra 段（mission 1，CcuSchedAllGatherSequenceMeshNHR 专用薄包装）：
+// 先轮询 nhr 相位完成旗标（mission 0 inter 段聚合结果已写入 output 中转区），再做框内 Mesh
+// 散布——input=output 中转（isInputOutputEqual=1 跳过本地拷贝）、repeat=帧数 d1、双 stride=
+// d0*rankStride、槽位偏移=r0*rankStride，把本 lane 已聚合的各帧行散布给框内全部对端。
+CcuResult CcuKfcSequenceAllGatherMeshKernel(
+    ccu::variable inputBase, ccu::variable outputBase, ccu::variable tokenInfo, ccu::variable chunkSize,
+    ccu::variable rankStride, ccu::variable nhrPhaseDoneAddr, const ChannelHandle channels[], uint32_t channelCount,
+    uint32_t rankSizeLevel0, uint32_t rankIdxLevel0, uint32_t rankSizeLevel1);
+
 } // namespace mc2_ops_hccl
 
 #endif // HCCL_CCU_KERNEL_KFC_ALL_GATHER_MESH_1D_MEM2MEM_H

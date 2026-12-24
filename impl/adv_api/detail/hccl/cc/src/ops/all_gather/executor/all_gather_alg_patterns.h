@@ -483,5 +483,43 @@ static_assert(
         PATTERN_NUM_CCU_SCHED_ALL_GATHER_PARALLEL_MESH_NHR,
     "AG CcuParallelPlain count drift");
 
+// AG sequence[mesh,nhr]·CCU（CcuSchedAllGatherSequenceMeshNHR 迁移件）：selector :208 支的忠实
+// 转录。前置闸：:152 恰两层 / :163 level0 Mesh / :174 Level1Nhr / :179 2die / :183 非单实例 /
+// :169 rank<=64 / :187 rank>8 / Level2UbRtp 排除与 CCU 家族其余行一致；进 :208 前还得让过
+// :204 SoleMesh 小数据支（len<128KB 且 rank<=32）——OR 条件拆 rank 段（SoleNHR 框数回退支的
+// 拆段先例）：rank 9..32 需 len>=128KB；rank 33..64 小数据支的 rank<=32 不成立，无下界。
+// frameNum<=16 的 0 下界是含点：[0]==0 退化形 gcd 归零时 CalcFrameNum 返回 0，selector 的
+// 0<=16 仍命中（mesh00 向量由 len 下界排除，不依赖 frameNum 下界）。
+static const TopoPattern kCcuSchedAllGatherSequenceMeshNHRPatterns[] = {
+    // 两层 Mesh，rank 9..32，单卡 [128KB, 4MB)、框数 <= 16
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetLevel1Nhr(Tri::No)
+        .SetTwoDieFullMesh(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetLevel0Inst({0, InstCmp::NE, 1})
+        .SetRankSize({9, 32})
+        .SetFrameNum({0, 16})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GE, LenScale::NONE, 128ULL * 1024})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k4MB}),
+    // 两层 Mesh，rank 33..64，单卡 < 4MB、框数 <= 16
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetLevel1Nhr(Tri::No)
+        .SetTwoDieFullMesh(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetLevel0Inst({0, InstCmp::NE, 1})
+        .SetRankSize({33, 64})
+        .SetFrameNum({0, 16})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k4MB}),
+};
+constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_GATHER_SEQUENCE_MESH_NHR = 2;
+static_assert(
+    sizeof(kCcuSchedAllGatherSequenceMeshNHRPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_CCU_SCHED_ALL_GATHER_SEQUENCE_MESH_NHR,
+    "AG CcuSequence count drift");
+
 } // namespace mc2_ops_hccl
 #endif // ALL_GATHER_ALG_PATTERNS_H

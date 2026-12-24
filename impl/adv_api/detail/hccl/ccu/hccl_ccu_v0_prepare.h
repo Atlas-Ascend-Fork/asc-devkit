@@ -34,6 +34,7 @@ static_assert(KFC_CONCURRENT_A2A_PARAM_NUM <= CCU_USED_XN_NUM, "Concurrent AllTo
 static_assert(KFC_CONCURRENT_A2AV_PARAM_NUM <= CCU_USED_XN_NUM, "Concurrent AllToAllV parameters exceed XN capacity");
 static_assert(KFC_CONCURRENT_RS_PARAM_NUM <= CCU_USED_XN_NUM, "Concurrent ReduceScatter parameters exceed XN capacity");
 static_assert(KFC_PARALLEL_AG_STORAGE_NUM <= CCU_USED_XN_NUM, "Parallel AllGather parameters exceed XN capacity");
+static_assert(KFC_SEQUENCE_AG_STORAGE_NUM <= CCU_USED_XN_NUM, "Sequence AllGather parameters exceed XN capacity");
 static_assert(CCU_USED_XN_NUM <= CCU_MSG_XN_NUM, "KFC loaded parameters exceed the message slot");
 
 __aicore__ inline void CalcPeerOnlyChunkParams(uint64_t sliceSize, uint64_t* tailSize, uint64_t* chunkLoopNum)
@@ -751,6 +752,43 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     xnData_[KFC_PARALLEL_AG_PART1_LAST_SLICE_PER_JETTY] = part1Size;
     xnData_[KFC_PARALLEL_AG_MESH_PHASE_DONE_STORAGE] = 0U;
     xnData_[KFC_PARALLEL_AG_NHR_PHASE_DONE_STORAGE] = 0U;
+}
+
+// Sequence Mesh+NHR AG（CcuSchedAllGatherSequenceMeshNHR）的 AIV prepare：
+// 双 mission 接力——mission 0（inter lane NHR 聚合）先跑、完成后置 nhr 相位完成旗标（本帧
+// xn 记录第 30 槽），mission 1（intra 框内 Mesh 散布）轮询旗标后开跑。每轮一帧承载整块
+// 数据（分轮走 repeat 机制）；两级 rank 布局经 algArg（KfcSequenceAllGatherArg，注册期注入）
+// 由 KFC dispatch 下发，帧内只写不变量地址/尺寸。布局见 KfcSequenceAllGatherParamIndex，
+// 与 KFC dispatch、CCU wrapper 三处索引必须一致。
+template <const auto& config>
+__aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::CcuPrepareForSequenceAllGatherM2M(
+    __gm__ CommonPrepareParamCcu* commParam)
+{
+    const uint64_t dataTypeSize = GetHcclDataTypeSize(commParam->dataType);
+    const uint64_t totalSize = commParam->count * dataTypeSize; // 每 rank 输入份 = inter 段整块 chunk
+    const uint64_t repeatOffset = totalSize * ccuParam_.repeatIndex;
+    // outputStride 即 AllGather 全局槽位步进（rankStride）：inter 帧槽位 = d0*stride、
+    // intra 行首槽位 = r0*stride（r0/d0/d1/r1 均经 algArg 由 dispatch 注入，帧内不重复）
+    const uint64_t outputStride = commParam->strideCount == 0U ? totalSize : commParam->strideCount * dataTypeSize;
+    const uint64_t inputBase = reinterpret_cast<uint64_t>(commParam->sendBuf) + repeatOffset;
+    const uint64_t outputBase = reinterpret_cast<uint64_t>(commParam->recvBuf) + repeatOffset;
+
+    GM_ADDR queueBase = newCcuFlag_ ? reinterpret_cast<GM_ADDR>(hcclNewContext_->xnAddr) : hcclContext_->xnOffset;
+    queueBase += static_cast<uint64_t>(ccuParam_.alltoallvCnt) * CCU_MSG_XN_NUM * CCU_XN_DATA_SIZE;
+
+    xnData_[KFC_SEQUENCE_AG_OP_ID] = GetOpId(commParam);
+    xnData_[KFC_SEQUENCE_AG_INPUT] = inputBase;
+    xnData_[KFC_SEQUENCE_AG_OUTPUT] = outputBase;
+    xnData_[KFC_SEQUENCE_AG_TOTAL_SIZE] = totalSize;
+    xnData_[KFC_SEQUENCE_AG_OUTPUT_STRIDE] = outputStride;
+    xnData_[KFC_SEQUENCE_AG_NHR_PHASE_DONE_ADDR] =
+        reinterpret_cast<uint64_t>(queueBase + KFC_SEQUENCE_AG_NHR_PHASE_DONE_STORAGE * CCU_XN_DATA_SIZE);
+    // goSize 服务 inter 段自身槽位的本地 GroupCopy（lane k 的块拷到 (k*d0+r0)*stride 处）
+    CalcGoSize(
+        totalSize, CCU_LOOP_COUNT_M2M_AG, CCU_MEMSLICE_SIZE * 8U, &xnData_[KFC_SEQUENCE_AG_GO_SIZE_0],
+        ccuProtocolVersion_);
+    // 段序旗标每轮复位（intra 段 isInputOutputEqual=1，无本地拷贝、无需 goSize）
+    xnData_[KFC_SEQUENCE_AG_NHR_PHASE_DONE_STORAGE] = 0U;
 }
 
 template <const auto& config>
