@@ -41,12 +41,14 @@ The support of each programming scenario on different products is shown in the f
     <tr>
         <th>Product</th>
         <th>SIMD</th>
+        <th>SIMT</th>
         <th>SIMT VF</th>
         <th>SIMD VF</th>
     </tr>
     <!-- npu="950" id10 -->
     <tr>
         <td>Ascend 950PR&950DT products</td>
+        <td>Supported</td>
         <td>Supported</td>
         <td>Supported</td>
         <td>Supported</td>
@@ -58,12 +60,14 @@ The support of each programming scenario on different products is shown in the f
         <td>Supported</td>
         <td>Not supported</td>
         <td>Not supported</td>
+        <td>Not supported</td>
     </tr>
     <!-- end id11 -->
     <!-- npu="910b" id12 -->
     <tr>
         <td>Atlas A2 products</td>
         <td>Supported</td>
+        <td>Not supported</td>
         <td>Not supported</td>
         <td>Not supported</td>
     </tr>
@@ -74,12 +78,14 @@ The support of each programming scenario on different products is shown in the f
         <td>Supported</td>
         <td>Not supported</td>
         <td>Not supported</td>
+        <td>Not supported</td>
     </tr>
     <!-- end id13 -->
     <!-- npu="310p" id14 -->
     <tr>
         <td>Atlas inference products Vector Core</td>
         <td>Supported</td>
+        <td>Not supported</td>
         <td>Not supported</td>
         <td>Not supported</td>
     </tr>
