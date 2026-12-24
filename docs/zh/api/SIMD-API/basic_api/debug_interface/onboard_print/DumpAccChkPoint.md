@@ -125,7 +125,7 @@ __aicore__ inline void DumpAccChkPoint(const GlobalTensor<T> &tensor, uint32_t i
   - Kirin9030处理器系列产品
   <!-- end id116 -->
 
-  单次调用DumpAccChkPoint打印的数据总量不可超过每核打印缓冲区大小，默认为32KB（还包括少量框架需要的头尾信息，通常可忽略）。使用时应注意，如果超出这个限制，则数据不会被打印。
+  单次调用DumpAccChkPoint打印的数据总量不可超过打印大小限制，默认为30KB。使用时应注意，如果超出这个限制，则数据不会被打印。
 <!-- end id114 -->
 
 ## 调用示例<a name="section82241477610"></a>

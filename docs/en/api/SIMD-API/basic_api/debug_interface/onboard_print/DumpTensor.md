@@ -131,7 +131,37 @@ DumpTensor: desc=5, addr=0, data_type=float16, position=UB, dump_size=32
   - Fixpipe Buffer stores hardware parameter bit fields, so the print result may not be bitwise identical to the original data in L1 Buffer. For the preceding Quant parameters, every 8 bytes retain bit[7:0], bit[31:13], and bit[46:37], with the expected value of `input & 0x00007fe0ffffe0ffULL`; for the preceding ReLU parameters, every 4 bytes retain bit[31:13], with the expected value of `word & 0xffffe000U`.
 <!-- end id113 --> 
 - For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- In SIMD scenarios, the total amount of data printed by a single call to this API must not exceed the print size limit, which defaults to 30KB. Note that if this limit is exceeded, the data will not be printed. You can configure this through the "simd\_printf\_fifo\_size\_per\_core" field in the [aclInit API](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/02_initialization_and_deinitialization.md#aclinit), with a configurable range from a minimum of 1KB to a maximum of 64MB. Note that if this limit is exceeded, the data will not be printed.
+<!-- npu="950,A3,910b,310p" id114 -->
+- Large Tensor printing is supported on the following products:
+  <!-- npu="950" id115 -->
+  - Ascend 950PR&950DT products
+  <!-- end id115 -->
+  <!-- npu="A3" id116 -->
+  - Atlas A3 products
+  <!-- end id116 -->
+  <!-- npu="910b" id117 -->
+  - Atlas A2 products
+  <!-- end id117 -->
+  <!-- npu="310p" id118 -->
+  - Atlas inference products AI Core
+  <!-- end id118 -->
+
+  In SIMD scenarios, NPU on-board debugging supports printing large tensors, meaning a single call can print a tensor whose data size exceeds the per-core print buffer size. Data segmentation and transmission are automatically handled by the framework. When a large tensor exceeds 32KB, only the content corresponding to the first 32KB is printed, the excess part is replaced with `...`, and a warning is issued. To view the complete data, enable debugging data dumping to disk and parse it with the [show_kernel_debug_data tool](../../../../../guide/programming_guide/appendix/show_kernel_debug_data_tool.md).
+<!-- end id114 -->
+<!-- npu="310b,x90,9030" id119 -->
+- For the following products:
+  <!-- npu="310b" id120 -->
+  - Atlas 200I/500 A2 inference products
+  <!-- end id120 -->
+  <!-- npu="x90" id121 -->
+  - Kirin X90 processor products
+  <!-- end id121 -->
+  <!-- npu="9030" id122 -->
+  - Kirin 9030 processor products
+  <!-- end id122 -->
+
+  The total amount of data printed by a single call to this API must not exceed the print size limit, which defaults to 30KB; otherwise, the data will not be printed. You can configure this through the `simd_printf_fifo_size_per_core` field in the [aclInit API](https://gitcode.com/cann/runtime/blob/master/docs/en/api_ref/02_initialization_and_deinitialization.md#aclinit), with a configurable range of `[1KB,64MB]`.
+<!-- end id119 -->
 
 ## Example<a name="section82241477610"></a>
 

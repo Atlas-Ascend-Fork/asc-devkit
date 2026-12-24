@@ -129,7 +129,6 @@ DumpTensor: desc=5, addr=0, data_type=float16, position=UB, dump_size=32
   - Fixpipe Buffer保存的是硬件参数位域，打印结果不一定与L1 Buffer中的原始数据按位相同。前级Quant参数每8字节保留bit[7:0]、bit[31:13]和bit[46:37]，期望值为`input & 0x00007fe0ffffe0ffULL`；前级ReLU参数每4字节保留bit[31:13]，期望值为`word & 0xffffe000U`。
 <!-- end id113 --> 
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
-- SIMD场景下，每核打印缓冲区大小默认为32KB，可通过[aclInit接口](https://gitcode.com/cann/runtime/blob/master/docs/zh/api_ref/02_initialization_and_deinitialization.md#aclinit)中的"simd\_printf\_fifo\_size\_per\_core"字段进行配置，配置范围最小为1KB，最大为64MB。
 <!-- npu="950,A3,910b,310p" id114 -->
 - 针对以下产品，支持超大Tensor打印：
   <!-- npu="950" id115 -->
@@ -159,7 +158,7 @@ DumpTensor: desc=5, addr=0, data_type=float16, position=UB, dump_size=32
   - Kirin9030处理器系列产品
   <!-- end id122 -->
 
-  单次调用本接口打印的数据总量不可超过每核打印缓冲区大小。使用时应注意，如果超出这个限制，则数据不会被打印。
+  单次调用本接口打印的数据总量不可超过打印大小限制，默认为30KB，超出时数据不会被打印。可通过[aclInit接口](https://gitcode.com/cann/runtime/blob/master/docs/zh/api_ref/02_initialization_and_deinitialization.md#aclinit)中的`simd_printf_fifo_size_per_core`字段配置，配置范围为`[1KB,64MB]`。
 <!-- end id119 -->
 
 ## 调用示例<a name="section82241477610"></a>

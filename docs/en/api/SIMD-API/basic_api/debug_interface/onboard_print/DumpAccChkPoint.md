@@ -101,7 +101,34 @@ None
 - For the Ascend 950PR&950DT products, when using this API to print L1 Tensor data, the HDK version is required to be upgraded to at least 25.7.RC1.6 or later.
 <!-- end id100 -->
 - For operand address alignment requirements, see [General Address Alignment Constraints](../../../general_description_and_constraints.md#section796754519912).
-- The total amount of data printed by a single DumpAccChkPoint call must not exceed 30KB (including a small amount of header and trailer information required by the framework, which can usually be ignored). Note that if this limit is exceeded, the data will not be printed.
+<!-- npu="950,A3,910b,310p" id109 -->
+- Large Tensor printing is supported on the following products:
+  <!-- npu="950" id110 -->
+  - Ascend 950PR&950DT products
+  <!-- end id110 -->
+  <!-- npu="A3" id111 -->
+  - Atlas A3 products
+  <!-- end id111 -->
+  <!-- npu="910b" id112 -->
+  - Atlas A2 products
+  <!-- end id112 -->
+  <!-- npu="310p" id113 -->
+  - Atlas inference products AI Core
+  <!-- end id113 -->
+
+  In SIMD scenarios, NPU on-board debugging supports printing large tensors, meaning a single call can print a tensor whose data size exceeds the per-core print buffer size. Data segmentation and transmission are automatically handled by the framework. When a large tensor exceeds 32KB, only the content corresponding to the first 32KB is printed, the excess part is replaced with `...`, and a warning is issued. To view the complete data, enable debugging data dumping to disk and parse it with the [show_kernel_debug_data tool](../../../../../guide/programming_guide/appendix/show_kernel_debug_data_tool.md).
+<!-- end id109 -->
+<!-- npu="x90,9030" id114 -->
+- For the following products:
+  <!-- npu="x90" id115 -->
+  - Kirin X90 processor products
+  <!-- end id115 -->
+  <!-- npu="9030" id116 -->
+  - Kirin 9030 processor products
+  <!-- end id116 -->
+
+  The total amount of data printed by a single DumpAccChkPoint call must not exceed the print size limit, which defaults to 30KB. Note that if this limit is exceeded, the data will not be printed.
+<!-- end id114 -->
 
 ## Example<a name="section82241477610"></a>
 
