@@ -285,7 +285,8 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_AICPU, config>:
     }
     normalSlotChecked = true;
     KERNEL_LOG(KERNEL_INFO, "Hccl send extMsg[%u] is available now.", curMsgPosition_[0U]);
-    compactExt = (rankNum <= HCCL_MAX_RANK_NUM_V2);
+    // MC2 servers in Toolkit 9.1 and 9.2 require separate counts and offsets with a valid flag.
+    compactExt = false;
     if (compactExt) {
         uint32_t xorCheck = HCCL_MSG_EXT_COMPACT_CTRL;
         constexpr uint64_t compactUpper32Mask = 0xFFFFFFFF00000000ULL;

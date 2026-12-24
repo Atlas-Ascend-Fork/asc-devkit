@@ -244,6 +244,42 @@ TEST_F(HcclSuiteAICPU, AlltoAll_repeat3_prepare1_commit0_wait3_success)
     }
 }
 
+TEST_F(HcclSuiteAICPU, AlltoAllV_sendsLegacyExtForSmallCounts)
+{
+    std::vector<uint8_t> workSpace(WORKSPACE_SIZE + 512);
+    auto* area = GetHcclMsgArea(workSpace.data());
+    OpResCtx ctx = GetOpResCtx(workSpace);
+    ctx.workspace = reinterpret_cast<uintptr_t>(area);
+    Mc2TilingAicpuTest tilingData{};
+    tilingData.cc.opType = static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALLTOALLV);
+    Hccl<HcclServerType::HCCL_SERVER_TYPE_AICPU> hccl;
+    hccl.InitV2(reinterpret_cast<GM_ADDR>(&ctx), static_cast<const void*>(&tilingData));
+    ASSERT_EQ(hccl.SetCcTilingV2(CC_TILING_OFFSET), 0);
+
+    uint64_t sendCounts[RANK_NUM] = {3, 3, 3, 3};
+    uint64_t sendOffsets[RANK_NUM] = {0, 3, 6, 9};
+    uint64_t recvCounts[RANK_NUM] = {3, 2, 1, 3};
+    uint64_t recvOffsets[RANK_NUM] = {0, 3, 5, 6};
+    auto handle = hccl.AlltoAllV<true>(
+        reinterpret_cast<GM_ADDR>(0x1234), sendCounts, sendOffsets, HcclDataType::HCCL_DATA_TYPE_INT8,
+        reinterpret_cast<GM_ADDR>(0x4321), recvCounts, recvOffsets, HcclDataType::HCCL_DATA_TYPE_INT8);
+    ASSERT_EQ(handle, 0);
+
+    const auto& queue = area->commMsg.singleMsg;
+    EXPECT_EQ(queue.sendMsgs[0].strideCount, 0U);
+    const auto& ext = queue.paramExtMsgList[0];
+    EXPECT_EQ(ext.valid, HCCL_MSG_VALID_MASK);
+    uint64_t checksum = HCCL_MSG_VALID_MASK;
+    for (uint32_t i = 0; i < RANK_NUM; ++i) {
+        EXPECT_EQ(ext.sendCounts[i], sendCounts[i]);
+        EXPECT_EQ(ext.sendOffset[i], sendOffsets[i]);
+        EXPECT_EQ(ext.recvCounts[i], recvCounts[i]);
+        EXPECT_EQ(ext.recvOffset[i], recvOffsets[i]);
+        checksum ^= sendCounts[i] ^ sendOffsets[i] ^ recvCounts[i] ^ recvOffsets[i];
+    }
+    EXPECT_EQ(ext.xorCheck, checksum);
+}
+
 TEST_F(HcclSuiteAICPU, AlltoAllV_repeat1_prepare1_commit1_wait1_success)
 {
     std::vector<uint8_t> workSpace(WORKSPACE_SIZE + 1024);
