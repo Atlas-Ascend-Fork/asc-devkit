@@ -2,31 +2,34 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id11 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
-<!-- end id11 -->
-<!-- npu="A3" id12 -->
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
 - Atlas A3系列产品：支持
-<!-- end id12 -->
-<!-- npu="910b" id13 -->
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
 - Atlas A2系列产品：支持
-<!-- end id13 -->
-<!-- npu="310b" id14 -->
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：不支持
-<!-- end id14 -->
-<!-- npu="310p" id15 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id15 -->
-<!-- npu="910" id16 -->
+<!-- end id6 -->
+<!-- npu="910" id7 -->
 - Atlas训练系列产品：不支持
-<!-- end id16 -->
-<!-- npu="x90" id1 -->
+<!-- end id7 -->
+<!-- npu="x90" id8 -->
 - KirinX90处理器系列产品：支持
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
+<!-- end id8 -->
+<!-- npu="9030" id9 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id2 -->
+<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/sort_operations/Sort_res.md#id1 -->
 
 ## 功能说明
@@ -35,29 +38,27 @@
 
     排序函数，按照数值大小进行降序排序。排序后的数据按照如下排布方式进行保存：
 
-    <!-- npu="950" id24 -->
-    Ascend 950PR&950DT系列产品采用方式一。
-    <!-- end id24 -->
-
-    <!-- npu="A3" id25 -->
-    Atlas A3系列产品采用方式一。
-    <!-- end id25 -->
-
-    <!-- npu="910b" id26 -->
-    Atlas A2系列产品采用方式一。
-    <!-- end id26 -->
-
-    <!-- npu="310p" id27 -->
-    Atlas推理系列产品AI Core采用方式二。
-    <!-- end id27 -->
-
-    <!-- npu="x90" id3 -->
-    KirinX90处理器系列产品采用方式一。
-    <!-- end id3 -->
-
-    <!-- npu="9030" id4 -->
-    Kirin9030处理器系列产品采用方式一。
-    <!-- end id4 -->
+  <!-- npu="960" id33 -->
+  - Ascend 960DT系列产品采用方式一。
+  <!-- end id33 -->
+  <!-- npu="950" id34 -->
+  - Ascend 950PR&950DT系列产品采用方式一。
+  <!-- end id34 -->
+  <!-- npu="A3" id11 -->
+  - Atlas A3系列产品采用方式一。
+  <!-- end id11 -->
+  <!-- npu="910b" id12 -->
+  - Atlas A2系列产品采用方式一。
+  <!-- end id12 -->
+  <!-- npu="310p" id13 -->
+  - Atlas推理系列产品AI Core采用方式二。
+  <!-- end id13 -->
+  <!-- npu="x90" id14 -->
+  - KirinX90处理器系列产品采用方式一。
+  <!-- end id14 -->
+  <!-- npu="9030" id15 -->
+  - Kirin9030处理器系列产品采用方式一。
+  <!-- end id15 -->
 
 - 排布方式一：
 
@@ -93,11 +94,19 @@
 
 - 对应带模板参数SortConfig的函数原型
 
-    <!-- npu="950" id28 -->
-    仅在Ascend 950PR&950DT系列产品上支持。
-    <!-- end id28 -->
+  <!-- npu="950,960" id16 -->
+  仅支持以下产品：
 
-    根据模板参数SortConfig，按其中指定的排序算法，对输入数据排序，排序结果可以指定升序或降序排序。
+  <!-- npu="960" id35 -->
+  Ascend 960DT系列产品
+  <!-- end id35 -->
+
+  <!-- npu="950" id36 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id36 -->
+  <!-- end id16 -->
+
+  根据模板参数SortConfig，按其中指定的排序算法，对输入数据排序，排序结果可以指定升序或降序排序。
 
     当函数原型带有输出索引dstIndexTensor参数，需要输出排序结果数据分别对应的索引；若输入带有索引srcIndexTensor参数，则输出索引即为原输入的索引，若输入不带有索引，则对输入数据从0开始生成所需排序数量的索引，最终输出索引即为对应输入数据的索引。如下两幅图，分别为输入带有索引和输入不带索引的数据排序示意图。
 
@@ -118,9 +127,17 @@
 
 - 带SortConfig
 
-    <!-- npu="950" id29 -->
-    仅在Ascend 950PR&950DT系列产品上支持。
-    <!-- end id29 -->
+  <!-- npu="950,960" id17 -->
+  仅支持以下产品：
+
+  <!-- npu="960" id37 -->
+  Ascend 960DT系列产品
+  <!-- end id37 -->
+
+  <!-- npu="950" id38 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id38 -->
+  <!-- end id17 -->
 
   - 接口框架申请临时空间
     - 不带srcIndexTensor和dstIndexTensor参数
@@ -181,7 +198,7 @@
 
     | 参数名 | 含义 |
     | --- | --- |
-    | T | 操作数的数据类型。支持的数据类型为：half、float。<!-- npu="x90" id5 --><br>    <br>KirinX90处理器系列产品，支持的数据类型为：half。<!-- end id5 --><!-- npu="9030" id6 --><br>    <br>Kirin9030处理器系列产品，支持的数据类型为：half。<!-- end id6 --> |
+    | T | 操作数的数据类型。支持的数据类型为：half、float。<!-- npu="x90" id18 --><br>    <br>KirinX90处理器系列产品，支持的数据类型为：half。<!-- end id18 --><!-- npu="9030" id19 --><br>    <br>Kirin9030处理器系列产品，支持的数据类型为：half。<!-- end id19 --> |
     | isFullSort | 是否开启全排序模式。全排序模式指将全部输入降序排序，非全排序模式下，排序方式请参考表2中的repeatTime说明。 |
 
     **表2**  参数说明
@@ -192,7 +209,7 @@
     | concat | 输入 | 源操作数，即接口功能说明中的score，shape为[n]。<br>    <br>类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。<br>    <br>LocalTensor的起始地址需要32字节对齐。<br>    <br>此源操作数的数据类型需要与目的操作数保持一致。 |
     | index | 输入 | 源操作数，shape为[n]。<br>    <br>类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。<br>    <br>LocalTensor的起始地址需要32字节对齐。<br>    <br>此源操作数固定为uint32_t数据类型。 |
     | tmp | 输入 | 临时空间。接口内部复杂计算时用于存储中间变量，由开发者提供，临时空间大小BufferSize的获取方式请参考[GetSortTmpSize](GetSortTmpSize.md)。数据类型与源操作数保持一致。<br>    <br>类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。<br>    <br>LocalTensor的起始地址需要32字节对齐。 |
-    | repeatTime | 输入 | 重复迭代次数，int32_t类型。<!-- npu="950" id17 --><br>    Ascend 950PR&950DT系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id17 --><!-- npu="A3" id18 --><br>    Atlas A3系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id18 --><!-- npu="910b" id19 --><br> Atlas A2系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id19 --><!-- npu="310p" id20 --><br>Atlas推理系列产品AI Core：每次迭代完成16个region proposal的排序，下次迭代concat和dst各跳过16个region proposal。取值范围：repeatTime∈[0,255]。<!-- end id20 --><!-- npu="x90" id7 --><br>KirinX90处理器系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id7 --><!-- npu="9030" id8 --><br>Kirin9030处理器系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id8 --> |
+    | repeatTime | 输入 | 重复迭代次数，int32_t类型。<!-- npu="960" id43 --><br>    Ascend 960DT系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32\*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id43 --><!-- npu="950" id44 --><br>    Ascend 950PR&950DT系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32\*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id44 --><!-- npu="A3" id21 --><br>    Atlas A3系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32\*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id21 --><!-- npu="910b" id22 --><br> Atlas A2系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32\*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id22 --><!-- npu="310p" id23 --><br>Atlas推理系列产品AI Core：每次迭代完成16个region proposal的排序，下次迭代concat和dst各跳过16个region proposal。取值范围：repeatTime∈[0,255]。<!-- end id23 --><!-- npu="x90" id24 --><br>KirinX90处理器系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32\*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id24 --><!-- npu="9030" id25 --><br>Kirin9030处理器系列产品：每次迭代完成32个元素的排序，下次迭代concat和index各跳过32个elements，dst跳过32\*8 Byte空间。取值范围：repeatTime∈[0,255]。<!-- end id25 --> |
 
 - 对应带SortConfig的函数原型
 
@@ -251,25 +268,30 @@
 
     该样例适用于：
 
-    <!-- npu="950" id21 -->
-    Ascend 950PR&950DT系列产品
-    <!-- end id21 -->
+  <!-- npu="960" id39 -->
+  Ascend 960DT系列产品
+  <!-- end id39 -->
 
-    <!-- npu="910b" id22 -->
-    Atlas A2系列产品
-    <!-- end id22 -->
+  <!-- npu="950" id40 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id40 -->
 
-    <!-- npu="A3" id23 -->
-    Atlas A3系列产品
-    <!-- end id23 -->
+  <!-- npu="910b" id27 -->
+  Atlas A2系列产品
+  <!-- end id27 -->
 
-    <!-- npu="x90" id9 -->
-    KirinX90处理器系列产品
-    <!-- end id9 -->
+  <!-- npu="A3" id28 -->
+  Atlas A3系列产品
+  <!-- end id28 -->
 
-    <!-- npu="9030" id10 -->
-    Kirin9030处理器系列产品
-    <!-- end id10 -->
+  <!-- npu="x90" id29 -->
+  KirinX90处理器系列产品
+  <!-- end id29 -->
+
+  <!-- npu="9030" id30 -->
+  Kirin9030处理器系列产品
+  <!-- end id30 -->
+  示例代码如下：
 
     ```cpp
     // sortedLocal：排序结果
@@ -310,9 +332,9 @@
 
     该样例适用于：
 
-    <!-- npu="310p" id30 -->
+    <!-- npu="310p" id31 -->
     Atlas推理系列产品AI Core
-    <!-- end id30 -->
+    <!-- end id31 -->
 
     ```cpp
     uint32_t m_elementCount = 64;
@@ -344,12 +366,17 @@
 - 带SortConfig
   - 处理1024个half类型数据，输入索引和输出索引为1024个uint32\_t类型数据。
 
-      该样例适用于：
+    该样例适用于以下产品：
 
-      <!-- npu="950" id31 -->
-      Ascend 950PR&950DT系列产品
-      <!-- end id31 -->
+    <!-- npu="960" id41 -->
+    Ascend 960DT系列产品
+    <!-- end id41 -->
 
+    <!-- npu="950" id42 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id42 -->
+
+    示例代码如下：
       ```cpp
       static constexpr AscendC::SortConfig config = {AscendC::SortType::RADIX_SORT, false};
       Sort<T, false, config>(dstLocal, dstIndexLocal, srcLocal, 1024);

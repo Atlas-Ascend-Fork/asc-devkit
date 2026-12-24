@@ -2,25 +2,28 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id5 -->
-<!-- npu="910" id6 -->
-- Atlas训练系列产品：不支持
 <!-- end id6 -->
+<!-- npu="910" id7 -->
+- Atlas训练系列产品：不支持
+<!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/normalization/DeepNorm_res.md#id1 -->
 
 ## 功能说明
@@ -59,7 +62,7 @@ SubLayer\(X\)通常是指在DeepNorm模型中的一个子层（sub-layer），�
 | --- | --- |
 | T | 操作数的数据类型。支持的数据类型为：half、float。 |
 | isReuseSrc | 是否允许修改源操作数，默认值为false。如果开发者允许源操作数被改写，可以设置该参数取值为true开启，开启后能够节省部分内存空间。<br><br>设置为true，则本接口内部计算时复用srcLocal的内存空间，节省内存空间；设置为false，则本接口内部计算时不复用srcLocal的内存空间。<br><br>对于float数据类型输入支持开启该参数，half数据类型输入不支持开启该参数。<br><br>isReuseSrc的使用样例请参考[更多样例](../math_compute/more_examples.md#section639165323915)。 |
-| isBasicBlock | srcTensor的shape信息满足基本块要求的情况下，可以设置该参数取值为true，开启该参数，用于提升性能，默认不开启。基本块要求srcTensor的shape需要满足如下条件：<br>尾轴即H的长度为64的倍数，但不超过2040；<br>非尾轴长度（B*S）为8的倍数。 |
+| isBasicBlock | srcTensor的shape信息满足基本块要求的情况下，可以设置该参数取值为true，开启该参数，用于提升性能，默认不开启。基本块要求srcTensor的shape需要满足如下条件：<br>尾轴即H的长度为64的倍数，但不超过2040；<br>非尾轴长度（B\*S）为8的倍数。 |
 
 **表2**  接口参数说明
 
@@ -89,11 +92,20 @@ SubLayer\(X\)通常是指在DeepNorm模型中的一个子层（sub-layer），�
 - 仅支持输入shape为ND格式。
 - 输入数据不满足对齐要求时，开发者需要进行补齐，补齐的数据应设置为0，防止出现异常值从而影响网络计算。
 
-<!-- npu="950" id7 -->
-- 针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
+<!-- npu="960,950" id8 -->
+- 对于以下产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）。
+
+  <!-- npu="960" id9 -->
+  Ascend 960DT系列产品
+  <!-- end id9 -->
+
+  <!-- npu="950" id10 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id10 -->
+
   - 配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
   - 配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
-<!-- end id7 -->
+<!-- end id8 -->
 
 ## 调用示例
 

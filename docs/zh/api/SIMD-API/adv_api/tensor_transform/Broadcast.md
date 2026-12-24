@@ -2,31 +2,34 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id5 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
-<!-- end id5 -->
-<!-- npu="A3" id6 -->
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
 - Atlas A3系列产品：支持
-<!-- end id6 -->
-<!-- npu="910b" id7 -->
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
 - Atlas A2系列产品：支持
-<!-- end id7 -->
-<!-- npu="310b" id8 -->
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：不支持
-<!-- end id8 -->
-<!-- npu="310p" id9 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id9 -->
-<!-- npu="910" id10 -->
+<!-- end id6 -->
+<!-- npu="910" id7 -->
 - Atlas训练系列产品：不支持
-<!-- end id10 -->
-<!-- npu="x90" id1 -->
+<!-- end id7 -->
+<!-- npu="x90" id8 -->
 - KirinX90处理器系列产品：支持
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
+<!-- end id8 -->
+<!-- npu="9030" id9 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id2 -->
+<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/tensor_transform/Broadcast_res.md#id1 -->
 
 ## 功能说明
@@ -75,9 +78,17 @@
 
 - 支持动态shape
 
-    <!-- npu="950" id11 -->
-    仅在Ascend 950PR&950DT系列产品上支持。
-    <!-- end id11 -->
+  <!-- npu="950,960" id10 -->
+  仅支持以下产品：
+
+  <!-- npu="960" id21 -->
+  Ascend 960DT系列产品
+  <!-- end id21 -->
+
+  <!-- npu="950" id22 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id22 -->
+  <!-- end id10 -->
 
     ```cpp
     template<class T, int constRank=-1, uint32_t* constDstShape = nullptr, uint32_t* constSrcShape = nullptr, bool constSrcInnerPad = false>
@@ -95,9 +106,17 @@
 
 - **核函数（Kernel）侧tiling计算接口**
 
-    <!-- npu="950" id12 -->
-    仅在Ascend 950PR&950DT系列产品上支持。
-    <!-- end id12 -->
+  <!-- npu="950,960" id11 -->
+  仅支持以下产品：
+
+  <!-- npu="960" id23 -->
+  Ascend 960DT系列产品
+  <!-- end id23 -->
+
+  <!-- npu="950" id24 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id24 -->
+  <!-- end id11 -->
 
     ```cpp
     template<class T, int constRank=-1, uint32_t* constDstShape = nullptr, uint32_t* constSrcShape = nullptr>
@@ -168,36 +187,47 @@
 - 当前仅支持ND格式的输入，不支持其他格式。
 - dim目前仅支持1或者2， axis目前仅支持0或者1。
 - 采用接口框架申请临时空间的方式时，须先构造[TPipe](../../basic_api/resource_management/TPipe/TPipe_constructor.md)，并通过[InitBuffer](../../basic_api/resource_management/TPipe/InitBuffer.md)等接口管理已占用的UB空间，避免接口申请的临时空间与其他数据重叠。
-<!-- npu="950" id19 -->
+<!-- npu="950" id12 -->
 - 对于Ascend 950PR&950DT系列产品，使用dim、axis模板参数的接口并显式传入sharedTmpBuffer时，二维广播使用该临时空间，不依赖TPipe申请临时空间或事件。未构造TPipe时，调用前须调用[InitSocState](../../basic_api/tool_interface/system_init/InitSocState.md)初始化AI Core的全局状态，并由调用者保证输入、输出及临时空间访问的同步。
-<!-- end id19 -->
+<!-- end id12 -->
 <!-- npu="310p" id13 -->
 - 对于Atlas推理系列产品AI Core，在dim=2且axis=1时，srcShape\[0\]必须为32B对齐，即当输入/输出Tensor的维度为2维，且广播的维度为1时，输入Tensor的第0维数据需为32字节的倍数。
 <!-- end id13 -->
 - 在dim=2，axis=0时，要求srcShape\[1\]必须32B对齐。
-<!-- npu="950" id14 -->
-- 对于Ascend 950PR&950DT系列产品，输入/输出tensor支持的维度数目，即rank支持的取值范围为\[1, 9\]。
+<!-- npu="950,960" id14 -->
+- 对于以下产品，输入/输出tensor支持的维度数目，即rank支持的取值范围为\[1, 9\]。
+
+  <!-- npu="960" id25 -->
+  Ascend 960DT系列产品
+  <!-- end id25 -->
+
+  <!-- npu="950" id26 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id26 -->
 <!-- end id14 -->
 - 支持的数据类型<a id="li12616155731718"></a>
 
-    <!-- npu="950" id15 -->
-    Ascend 950PR&950DT系列产品，支持的数据类型为：b8、b16、b32、b64位宽对应的数据类型，具体数据类型请参考[不同位宽对应的数据类型](../../basic_api/data_structures/builtin_data_types.md#section16395539499)。
-    <!-- end id15 -->
-    <!-- npu="A3" id16 -->
-    Atlas A3系列产品，支持的数据类型为：int8\_t、uint8\_t、half、float。
-    <!-- end id16 -->
-    <!-- npu="910b" id17 -->
-    Atlas A2系列产品，支持的数据类型为：int8\_t、uint8\_t、half、float。
-    <!-- end id17 -->
-    <!-- npu="310p" id18 -->
-    Atlas推理系列产品AI Core，支持的数据类型为：int8\_t、uint8\_t、half、float。
-    <!-- end id18 -->
-    <!-- npu="x90" id3 -->
-    KirinX90处理器系列产品，支持的数据类型为：int8\_t、uint8\_t、half、float。
-    <!-- end id3 -->
-    <!-- npu="9030" id4 -->
-    Kirin9030处理器系列产品，支持的数据类型为：int8\_t、uint8\_t、half、float。
-    <!-- end id4 -->
+  <!-- npu="960" id27 -->
+  - Ascend 960DT系列产品，支持的数据类型为：b8、b16、b32、b64位宽对应的数据类型，具体数据类型请参考[不同位宽对应的数据类型](../../basic_api/data_structures/builtin_data_types.md#section16395539499)。
+  <!-- end id27 -->
+  <!-- npu="950" id28 -->
+  - Ascend 950PR&950DT系列产品，支持的数据类型为：b8、b16、b32、b64位宽对应的数据类型，具体数据类型请参考[不同位宽对应的数据类型](../../basic_api/data_structures/builtin_data_types.md#section16395539499)。
+  <!-- end id28 -->
+  <!-- npu="A3" id16 -->
+  - Atlas A3系列产品，支持的数据类型为：int8\_t、uint8\_t、half、float。
+  <!-- end id16 -->
+  <!-- npu="910b" id17 -->
+  - Atlas A2系列产品，支持的数据类型为：int8\_t、uint8\_t、half、float。
+  <!-- end id17 -->
+  <!-- npu="310p" id18 -->
+  - Atlas推理系列产品AI Core，支持的数据类型为：int8\_t、uint8\_t、half、float。
+  <!-- end id18 -->
+  <!-- npu="x90" id19 -->
+  - KirinX90处理器系列产品，支持的数据类型为：int8\_t、uint8\_t、half、float。
+  <!-- end id19 -->
+  <!-- npu="9030" id20 -->
+  - Kirin9030处理器系列产品，支持的数据类型为：int8\_t、uint8\_t、half、float。
+  <!-- end id20 -->
 
 ## 调用示例
 

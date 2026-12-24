@@ -2,31 +2,34 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id3 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
-<!-- end id3 -->
-<!-- npu="A3" id4 -->
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
 - Atlas A3系列产品：支持
-<!-- end id4 -->
-<!-- npu="910b" id5 -->
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
 - Atlas A2系列产品：支持
-<!-- end id5 -->
-<!-- npu="310b" id6 -->
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：不支持
-<!-- end id6 -->
-<!-- npu="310p" id7 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id7 -->
-<!-- npu="910" id8 -->
+<!-- end id6 -->
+<!-- npu="910" id7 -->
 - Atlas训练系列产品：支持
-<!-- end id8 -->
-<!-- npu="x90" id1 -->
+<!-- end id7 -->
+<!-- npu="x90" id8 -->
 - KirinX90处理器系列产品：支持
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
+<!-- end id8 -->
+<!-- npu="9030" id9 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id2 -->
+<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/quantization/AscendQuant_res.md#id1 -->
 
 ## 功能说明
@@ -185,7 +188,17 @@ PER\_TOKEN/PER\_GROUP场景的计算逻辑如下：
 
 - dstTensor非固定数据类型
 
-  <!-- npu="950" id9 -->仅支持Ascend 950PR&950DT系列产品。<!-- end id9 -->
+  <!-- npu="950,960" id10 -->
+  仅支持以下产品：
+
+  <!-- npu="960" id22 -->
+  Ascend 960DT系列产品
+  <!-- end id22 -->
+
+  <!-- npu="950" id23 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id23 -->
+  <!-- end id10 -->
 
   - PER\_TENSOR量化：
     - 通过sharedTmpBuffer入参传入临时空间
@@ -438,46 +451,48 @@ struct AscendQuantParam {
 - 输入输出操作数参与计算的数据长度要求32B对齐。
 - 当Scale为float类型时，其取值范围仍为half类型的取值范围。
 - dstTensor非固定数据类型的函数原型支持情况如下：
-  <!-- npu="950" id12 -->
+  <!-- npu="960" id24 -->
+  - Ascend 960DT系列产品：支持。
+  <!-- end id24 -->
+  <!-- npu="950" id25 -->
   - Ascend 950PR&950DT系列产品：支持。
-  <!-- end id12 -->
-  <!-- npu="A3" id13 -->
+  <!-- end id25 -->
+  <!-- npu="A3" id12 -->
   - Atlas A3系列产品：不支持。
-  <!-- end id13 -->
-  <!-- npu="910b" id14 -->
+  <!-- end id12 -->
+  <!-- npu="910b" id13 -->
   - Atlas A2系列产品：不支持。
-  <!-- end id14 -->
-  <!-- npu="310p" id15 -->
+  <!-- end id13 -->
+  <!-- npu="310p" id14 -->
   - Atlas推理系列产品AI Core：不支持。
-  <!-- end id15 -->
-  <!-- npu="910" id16 -->
+  <!-- end id14 -->
+  <!-- npu="910" id15 -->
   - Atlas训练系列产品：不支持。
-  <!-- end id16 -->
-<!-- npu="910" id10 -->
+  <!-- end id15 -->
+<!-- npu="910" id16 -->
 - Atlas训练系列产品仅支持PER\_TENSOR量化，不支持PER\_CHANNEL量化、PER\_TOKEN量化、PER\_GROUP量化。
-<!-- end id10 -->
+<!-- end id16 -->
 
 - PER\_TOKEN/PER\_GROUP量化场景支持情况如下：
 
-  <!-- npu="950" id11 -->
+  <!-- npu="960" id26 -->
+  - Ascend 960DT系列产品：支持。
+  <!-- end id26 -->
+  <!-- npu="950" id27 -->
   - Ascend 950PR&950DT系列产品：支持。
-  <!-- end id11 -->
-
-  <!-- npu="A3" id17 -->
+  <!-- end id27 -->
+  <!-- npu="A3" id18 -->
   - Atlas A3系列产品：不支持。
-  <!-- end id17 -->
-
-  <!-- npu="910b" id18 -->
-  - Atlas A2系列产品：不支持。
   <!-- end id18 -->
-
-  <!-- npu="310p" id19 -->
-  - Atlas推理系列产品AI Core：不支持。
+  <!-- npu="910b" id19 -->
+  - Atlas A2系列产品：不支持。
   <!-- end id19 -->
-
-  <!-- npu="910" id20 -->
-  - Atlas训练系列产品：不支持。
+  <!-- npu="310p" id20 -->
+  - Atlas推理系列产品AI Core：不支持。
   <!-- end id20 -->
+  <!-- npu="910" id21 -->
+  - Atlas训练系列产品：不支持。
+  <!-- end id21 -->
 
 - PER\_TOKEN/PER\_GROUP场景，连续计算方向（即n方向）的数据量要求32B对齐。
 

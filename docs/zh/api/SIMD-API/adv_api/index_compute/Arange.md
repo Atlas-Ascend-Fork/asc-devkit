@@ -2,25 +2,28 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id5 -->
-<!-- npu="910" id6 -->
-- Atlas训练系列产品：不支持
 <!-- end id6 -->
+<!-- npu="910" id7 -->
+- Atlas训练系列产品：不支持
+<!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/index_compute/Arange_res.md#id1 -->
 
 ## 功能说明
@@ -59,7 +62,7 @@ __aicore__ inline void Arange(const LocalTensor<T>& dst, const T firstValue, con
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| dst | 输出 | 目的操作数。dst的大小应大于等于count * sizeof(T)。<br><br>类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。 |
+| dst | 输出 | 目的操作数。dst的大小应大于等于count \* sizeof(T)。<br><br>类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。 |
 | firstValue | 输入 | 等差数列的首个元素值。 |
 | diffValue | 输入 | 等差数列元素之间的差值，应大于等于0。 |
 | count | 输入 | 等差数列的长度。count>0。 |
@@ -73,18 +76,21 @@ __aicore__ inline void Arange(const LocalTensor<T>& dst, const T firstValue, con
 - 当前仅支持ND格式的输入，不支持其他格式。
 - 支持的数据类型<a id="li73338460199"></a>
 
-    <!-- npu="950" id7 -->
-    Ascend 950PR&950DT系列产品，支持的数据类型为：int16\_t、half、int32\_t、float、int64\_t。
-    <!-- end id7 -->
-    <!-- npu="A3" id8 -->
-    Atlas A3系列产品，支持的数据类型为：int16\_t、half、int32\_t、float。
-    <!-- end id8 -->
-    <!-- npu="910b" id9 -->
-    Atlas A2系列产品，支持的数据类型为：int16\_t、half、int32\_t、float。
-    <!-- end id9 -->
-    <!-- npu="310p" id10 -->
-    Atlas推理系列产品AI Core，支持的数据类型为：int16\_t、half、int32\_t、float。
-    <!-- end id10 -->
+  <!-- npu="960" id12 -->
+  - Ascend 960DT系列产品，支持的数据类型为：int16\_t、half、int32\_t、float、int64\_t。
+  <!-- end id12 -->
+  <!-- npu="950" id13 -->
+  - Ascend 950PR&950DT系列产品，支持的数据类型为：int16\_t、half、int32\_t、float、int64\_t。
+  <!-- end id13 -->
+  <!-- npu="A3" id9 -->
+  - Atlas A3系列产品，支持的数据类型为：int16\_t、half、int32\_t、float。
+  <!-- end id9 -->
+  <!-- npu="910b" id10 -->
+  - Atlas A2系列产品，支持的数据类型为：int16\_t、half、int32\_t、float。
+  <!-- end id10 -->
+  <!-- npu="310p" id11 -->
+  - Atlas推理系列产品AI Core，支持的数据类型为：int16\_t、half、int32\_t、float。
+  <!-- end id11 -->
 
 ## 调用示例
 

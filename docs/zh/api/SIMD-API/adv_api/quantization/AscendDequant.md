@@ -2,31 +2,34 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id7 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
-<!-- end id7 -->
-<!-- npu="A3" id8 -->
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
 - Atlas A3系列产品：支持
-<!-- end id8 -->
-<!-- npu="910b" id9 -->
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
 - Atlas A2系列产品：支持
-<!-- end id9 -->
-<!-- npu="310b" id10 -->
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：不支持
-<!-- end id10 -->
-<!-- npu="310p" id11 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id11 -->
-<!-- npu="910" id12 -->
+<!-- end id6 -->
+<!-- npu="910" id7 -->
 - Atlas训练系列产品：不支持
-<!-- end id12 -->
-<!-- npu="x90" id1 -->
+<!-- end id7 -->
+<!-- npu="x90" id8 -->
 - KirinX90处理器系列产品：支持
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
+<!-- end id8 -->
+<!-- npu="9030" id9 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id2 -->
+<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/quantization/AscendDequant_res.md#id1 -->
 
 ## 功能说明
@@ -120,9 +123,17 @@ PER\_TOKEN/PER\_GROUP场景的计算逻辑如下：
 
   - PER\_TOKEN/PER\_GROUP量化
 
-      <!-- npu="950" id21 -->
-      仅支持Ascend 950PR&950DT系列产品。
-      <!-- end id21 -->
+    <!-- npu="950,960" id10 -->
+    仅支持以下产品：
+
+    <!-- npu="960" id27 -->
+    Ascend 960DT系列产品
+    <!-- end id27 -->
+
+    <!-- npu="950" id28 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id28 -->
+    <!-- end id10 -->
 
     - 通过sharedTmpBuffer入参传入临时空间
 
@@ -216,7 +227,7 @@ struct AscendDeQuantConfig {
 | srcTensor | 输入 | 源操作数。类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。支持的数据类型为：int32_t。<br><br>shape为 [m, n]，n个输入数据所占字节数要求32字节对齐。 |
 | deqScale | 输入 | 源操作数。类型为标量或者[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)。类型为LocalTensor时，支持的TPosition为VECIN/VECCALC/VECOUT。不同型号支持的数据类型请参考[deqScale支持的数据类型](#li189021550175211)。<br><br>dstTensor、srcTensor、deqScale支持的数据类型组合请参考表5和表6。 |
 | sharedTmpBuffer | 输入 | 临时缓存。类型为[LocalTensor](../../basic_api/data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN/VECCALC/VECOUT。支持的数据类型为：uint8_t。<br><br>临时空间大小BufferSize的获取方式请参考[GetAscendDequantMaxMinTmpSize](GetAscendDequantMaxMinTmpSize.md)。 |
-| params | 输入 | srcTensor的shape信息。DequantParams类型，定义如下方代码所示，其中参数的含义如下。<br>m：srcTensor的行数。<br>n：srcTensor的列数。<br>calCount：针对srcTensor每一行，前calCount个数为有效数据，与deqScale的前calCount个数或者deqScale标量进行乘法计算。<br><br>请注意：<br>DequantParams.n * sizeof(T)必须是32字节的整数倍，T为srcTensor中元素的数据类型。<br>因为是每n个数中的前calCount个数进行乘法运算，因此DequantParams.n和calCount需要满足以下关系：1 <= DequantParams.calCount <= DequantParams.n。<br>deqScale为矢量时，DequantParams.calCount <= deqScale的元素个数。 |
+| params | 输入 | srcTensor的shape信息。DequantParams类型，定义如下方代码所示，其中参数的含义如下。<br>m：srcTensor的行数。<br>n：srcTensor的列数。<br>calCount：针对srcTensor每一行，前calCount个数为有效数据，与deqScale的前calCount个数或者deqScale标量进行乘法计算。<br><br>请注意：<br>DequantParams.n \* sizeof(T)必须是32字节的整数倍，T为srcTensor中元素的数据类型。<br>因为是每n个数中的前calCount个数进行乘法运算，因此DequantParams.n和calCount需要满足以下关系：1 <= DequantParams.calCount <= DequantParams.n。<br>deqScale为矢量时，DequantParams.calCount <= deqScale的元素个数。 |
 
 ```cpp
 struct DequantParams {
@@ -290,74 +301,70 @@ struct AscendDeQuantParam {
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
 - PER\_TOKEN/PER\_GROUP量化场景支持情况如下：
 
-  <!-- npu="950" id22 -->
+  <!-- npu="960" id29 -->
+  - Ascend 960DT系列产品：支持。
+  <!-- end id29 -->
+  <!-- npu="950" id30 -->
   - Ascend 950PR&950DT系列产品：支持。
-  <!-- end id22 -->
-
-  <!-- npu="A3" id23 -->
+  <!-- end id30 -->
+  <!-- npu="A3" id12 -->
   - Atlas A3系列产品：不支持。
-  <!-- end id23 -->
-
-  <!-- npu="910b" id24 -->
+  <!-- end id12 -->
+  <!-- npu="910b" id13 -->
   - Atlas A2系列产品：不支持。
-  <!-- end id24 -->
-
-  <!-- npu="310p" id25 -->
+  <!-- end id13 -->
+  <!-- npu="310p" id14 -->
   - Atlas推理系列产品AI Core：不支持。
-  <!-- end id25 -->
+  <!-- end id14 -->
 
 - PER\_TOKEN/PER\_GROUP场景，连续计算方向（即n方向）的数据量要求32B对齐。
 - 非PER\_TOKEN/PER\_GROUP场景dstTensor支持的数据类型<a id="li17926145114504"></a>
 
-  <!-- npu="950" id13 -->
+  <!-- npu="960" id31 -->
+  - Ascend 960DT系列产品，支持的数据类型为：half、bfloat16\_t、float。
+  <!-- end id31 -->
+  <!-- npu="950" id32 -->
   - Ascend 950PR&950DT系列产品，支持的数据类型为：half、bfloat16\_t、float。
-  <!-- end id13 -->
-
-  <!-- npu="A3" id14 -->
+  <!-- end id32 -->
+  <!-- npu="A3" id16 -->
   - Atlas A3系列产品，支持的数据类型为：half、bfloat16\_t、float。
-  <!-- end id14 -->
-
-  <!-- npu="910b" id15 -->
-  - Atlas A2系列产品，支持的数据类型为：half、bfloat16\_t、float。
-  <!-- end id15 -->
-
-  <!-- npu="310p" id16 -->
-  - Atlas推理系列产品AI Core，支持的数据类型为：half、float。
   <!-- end id16 -->
-
-  <!-- npu="x90" id3 -->
+  <!-- npu="910b" id17 -->
+  - Atlas A2系列产品，支持的数据类型为：half、bfloat16\_t、float。
+  <!-- end id17 -->
+  <!-- npu="310p" id18 -->
+  - Atlas推理系列产品AI Core，支持的数据类型为：half、float。
+  <!-- end id18 -->
+  <!-- npu="x90" id19 -->
   - KirinX90处理器系列产品，支持的数据类型为：half、float。
-  <!-- end id3 -->
-
-  <!-- npu="9030" id4 -->
+  <!-- end id19 -->
+  <!-- npu="9030" id20 -->
   - Kirin9030处理器系列产品，支持的数据类型为：half、float。
-  <!-- end id4 -->
+  <!-- end id20 -->
 
 - 非PER\_TOKEN/PER\_GROUP场景deqScale支持的数据类型<a id="li189021550175211"></a>
 
-  <!-- npu="950" id17 -->
+  <!-- npu="960" id33 -->
+  - Ascend 960DT系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float、bfloat16\_t；当deqScale为标量时，支持的数据类型为bfloat16\_t、float。
+  <!-- end id33 -->
+  <!-- npu="950" id34 -->
   - Ascend 950PR&950DT系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float、bfloat16\_t；当deqScale为标量时，支持的数据类型为bfloat16\_t、float。
-  <!-- end id17 -->
-
-  <!-- npu="A3" id18 -->
+  <!-- end id34 -->
+  <!-- npu="A3" id22 -->
   - Atlas A3系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float、bfloat16\_t；当deqScale为标量时，支持的数据类型为bfloat16\_t、float。
-  <!-- end id18 -->
-
-  <!-- npu="910b" id19 -->
+  <!-- end id22 -->
+  <!-- npu="910b" id23 -->
   - Atlas A2系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float、bfloat16\_t；当deqScale为标量时，支持的数据类型为bfloat16\_t、float。
-  <!-- end id19 -->
-
-  <!-- npu="310p" id20 -->
+  <!-- end id23 -->
+  <!-- npu="310p" id24 -->
   - Atlas推理系列产品AI Core，当deqScale为矢量时，支持的数据类型为：uint64\_t、float；当deqScale为标量时，支持的数据类型为float。
-  <!-- end id20 -->
-
-  <!-- npu="x90" id5 -->
+  <!-- end id24 -->
+  <!-- npu="x90" id25 -->
   - KirinX90处理器系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float；当deqScale为标量时，支持的数据类型为float。
-  <!-- end id5 -->
-
-  <!-- npu="9030" id6 -->
+  <!-- end id25 -->
+  <!-- npu="9030" id26 -->
   - Kirin9030处理器系列产品，当deqScale为矢量时，支持的数据类型为：uint64\_t、float；当deqScale为标量时，支持的数据类型为float。
-  <!-- end id6 -->
+  <!-- end id26 -->
 
 ## 调用示例
 

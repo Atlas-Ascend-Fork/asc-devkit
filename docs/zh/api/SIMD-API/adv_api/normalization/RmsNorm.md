@@ -2,31 +2,34 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id3 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
-<!-- end id3 -->
-<!-- npu="A3" id4 -->
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
 - Atlas A3系列产品：支持
-<!-- end id4 -->
-<!-- npu="910b" id5 -->
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
 - Atlas A2系列产品：支持
-<!-- end id5 -->
-<!-- npu="310b" id6 -->
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：不支持
-<!-- end id6 -->
-<!-- npu="310p" id7 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id7 -->
-<!-- npu="910" id8 -->
+<!-- end id6 -->
+<!-- npu="910" id7 -->
 - Atlas训练系列产品：不支持
-<!-- end id8 -->
-<!-- npu="x90" id1 -->
+<!-- end id7 -->
+<!-- npu="x90" id8 -->
 - KirinX90处理器系列产品：支持
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
+<!-- end id8 -->
+<!-- npu="9030" id9 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id2 -->
+<!-- end id9 -->
 <!-- npu="kirin1" id10 -->
 - KirinDev0001处理器系列产品：支持
 <!-- end id10 -->
@@ -77,7 +80,7 @@
 | 参数名 | 描述 |
 | --- | --- |
 | T | 操作数的数据类型。支持的数据类型为：half、float。 |
-| isBasicBlock | srcTensor和dstTensor的shape信息和Tiling切分策略满足基本块要求的情况下，可以设置该参数取值为true，开启该参数，用于提升性能，默认不开启。基本块要求srcTensor和dstTensor的shape需要满足如下条件：<br>last轴即H的长度为64的倍数，但小于2048；非last轴长度（B*S）为8的倍数。 |
+| isBasicBlock | srcTensor和dstTensor的shape信息和Tiling切分策略满足基本块要求的情况下，可以设置该参数取值为true，开启该参数，用于提升性能，默认不开启。基本块要求srcTensor和dstTensor的shape需要满足如下条件：<br>last轴即H的长度为64的倍数，但小于2048；非last轴长度（B\*S）为8的倍数。 |
 
 **表2**  接口参数说明
 
@@ -101,11 +104,20 @@
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../general_description_and_constraints.md#alignment_requirements)。
 - 当srcLocal的原始shape中H轴非32字节对齐时，开发者需要对原始输入在H轴方向补齐数据到32字节对齐，API的计算结果会覆盖dstLocal中对应srcLocal补齐位置的数据。
 
-<!-- npu="950" id9 -->
-- 针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
+<!-- npu="960,950" id13 -->
+- 对于以下产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）。
+
+  <!-- npu="960" id14 -->
+  Ascend 960DT系列产品
+  <!-- end id14 -->
+
+  <!-- npu="950" id15 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id15 -->
+
   - 配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
   - 配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
-<!-- end id9 -->
+<!-- end id13 -->
 
 ## 调用示例
 

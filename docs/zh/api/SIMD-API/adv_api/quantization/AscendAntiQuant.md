@@ -2,31 +2,34 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id11 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
-<!-- end id11 -->
-<!-- npu="A3" id12 -->
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
 - Atlas A3系列产品：支持
-<!-- end id12 -->
-<!-- npu="910b" id13 -->
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
 - Atlas A2系列产品：支持
-<!-- end id13 -->
-<!-- npu="310b" id14 -->
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：不支持
-<!-- end id14 -->
-<!-- npu="310p" id15 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id15 -->
-<!-- npu="910" id16 -->
+<!-- end id6 -->
+<!-- npu="910" id7 -->
 - Atlas训练系列产品：不支持
-<!-- end id16 -->
-<!-- npu="x90" id1 -->
+<!-- end id7 -->
+<!-- npu="x90" id8 -->
 - KirinX90处理器系列产品：支持
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
+<!-- end id8 -->
+<!-- npu="9030" id9 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id2 -->
+<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/quantization/AscendAntiQuant_res.md#id1 -->
 
 ## 功能说明
@@ -161,9 +164,17 @@ PER\_TOKEN/PER\_GROUP b8/float4场景的计算逻辑如下：
 
   - PER\_GROUP float4场景（按组量化）
 
-      <!-- npu="950" id34 -->
-      仅支持Ascend 950PR&950DT系列产品
-      <!-- end id34 -->
+    <!-- npu="950,960" id10 -->
+    仅支持以下产品：
+
+    <!-- npu="960" id42 -->
+    Ascend 960DT系列产品
+    <!-- end id42 -->
+
+    <!-- npu="950" id43 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id43 -->
+    <!-- end id10 -->
 
       ```cpp
       template <typename InputDataType, typename OutputDataType, bool isTranspose>
@@ -172,9 +183,17 @@ PER\_TOKEN/PER\_GROUP b8/float4场景的计算逻辑如下：
 
   - PER\_TOKEN/PER\_GROUP b8/float4场景（按token量化）/（按组量化）
 
-      <!-- npu="950" id35 -->
-      仅支持Ascend 950PR&950DT系列产品
-      <!-- end id35 -->
+    <!-- npu="950,960" id11 -->
+    仅支持以下产品：
+
+    <!-- npu="960" id44 -->
+    Ascend 960DT系列产品
+    <!-- end id44 -->
+
+    <!-- npu="950" id45 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id45 -->
+    <!-- end id11 -->
 
       ```cpp
       template <typename dstT, typename srcT, typename scaleT, const AscendAntiQuantConfig& config, const AscendAntiQuantPolicy& policy>
@@ -198,9 +217,17 @@ PER\_TOKEN/PER\_GROUP b8/float4场景的计算逻辑如下：
 
   - PER\_GROUP float4场景（groupSize固定为32）
 
-      <!-- npu="950" id36 -->
-      仅支持Ascend 950PR&950DT系列产品
-      <!-- end id36 -->
+    <!-- npu="950,960" id12 -->
+    仅支持以下产品：
+
+    <!-- npu="960" id46 -->
+    Ascend 960DT系列产品
+    <!-- end id46 -->
+
+    <!-- npu="950" id47 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id47 -->
+    <!-- end id12 -->
 
       ```cpp
       template <typename InputDataType, typename OutputDataType, bool isTranspose>
@@ -209,9 +236,17 @@ PER\_TOKEN/PER\_GROUP b8/float4场景的计算逻辑如下：
 
   - PER\_TOKEN/PER\_GROUP b8/float4场景（groupSize可配置）
 
-      <!-- npu="950" id37 -->
-      仅支持Ascend 950PR&950DT系列产品
-      <!-- end id37 -->
+    <!-- npu="950,960" id13 -->
+    仅支持以下产品：
+
+    <!-- npu="960" id48 -->
+    Ascend 960DT系列产品
+    <!-- end id48 -->
+
+    <!-- npu="950" id49 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id49 -->
+    <!-- end id13 -->
 
       ```cpp
       template <typename dstT, typename srcT, typename scaleT, const AscendAntiQuantConfig& config, const AscendAntiQuantPolicy& policy>
@@ -331,126 +366,118 @@ struct AscendAntiQuantParam {
 
 - PER\_TOKEN/PER\_GROUP b8/float4场景支持情况如下：
 
-  <!-- npu="950" id33 -->
+  <!-- npu="960" id50 -->
+  - Ascend 960DT系列产品：支持。
+  <!-- end id50 -->
+  <!-- npu="950" id51 -->
   - Ascend 950PR&950DT系列产品：支持。
-  <!-- end id33 -->
-
-  <!-- npu="A3" id38 -->
+  <!-- end id51 -->
+  <!-- npu="A3" id15 -->
   - Atlas A3系列产品：不支持。
-  <!-- end id38 -->
-
-  <!-- npu="910b" id39 -->
+  <!-- end id15 -->
+  <!-- npu="910b" id16 -->
   - Atlas A2系列产品：不支持。
-  <!-- end id39 -->
-
-  <!-- npu="310p" id40 -->
+  <!-- end id16 -->
+  <!-- npu="310p" id17 -->
   - Atlas推理系列产品AI Core：不支持。
-  <!-- end id40 -->
+  <!-- end id17 -->
 
 - PER\_TOKEN/PER\_GROUP b8/float4场景，连续计算方向（即n方向）的数据量要求32B对齐。
 - 非PER\_TOKEN/PER\_GROUP b8/float4场景dst支持的数据类型<a id="li117871685514"></a>
 
-  <!-- npu="950" id17 -->
+  <!-- npu="960" id52 -->
+  - Ascend 960DT系列产品，支持的数据类型为：half、bfloat16\_t。
+  <!-- end id52 -->
+  <!-- npu="950" id53 -->
   - Ascend 950PR&950DT系列产品，支持的数据类型为：half、bfloat16\_t。
-  <!-- end id17 -->
-
-  <!-- npu="A3" id18 -->
+  <!-- end id53 -->
+  <!-- npu="A3" id19 -->
   - Atlas A3系列产品，支持的数据类型为：half、bfloat16\_t。
-  <!-- end id18 -->
-
-  <!-- npu="910b" id19 -->
-  - Atlas A2系列产品，支持的数据类型为：half、bfloat16\_t。
   <!-- end id19 -->
-
-  <!-- npu="310p" id20 -->
-  - Atlas推理系列产品AI Core，支持的数据类型为：half。
+  <!-- npu="910b" id20 -->
+  - Atlas A2系列产品，支持的数据类型为：half、bfloat16\_t。
   <!-- end id20 -->
-
-  <!-- npu="x90" id3 -->
+  <!-- npu="310p" id21 -->
+  - Atlas推理系列产品AI Core，支持的数据类型为：half。
+  <!-- end id21 -->
+  <!-- npu="x90" id22 -->
   - KirinX90处理器系列产品，支持的数据类型为：half。
-  <!-- end id3 -->
-
-  <!-- npu="9030" id4 -->
+  <!-- end id22 -->
+  <!-- npu="9030" id23 -->
   - Kirin9030处理器系列产品，支持的数据类型为：half。
-  <!-- end id4 -->
+  <!-- end id23 -->
 
 - 非PER\_TOKEN/PER\_GROUP b8/float4场景src支持的数据类型<a id="li13336025165520"></a>
 
-  <!-- npu="950" id21 -->
+  <!-- npu="960" id54 -->
+  - Ascend 960DT系列产品，PER\_CHANNEL和PER\_TENSOR场景下支持的数据类型为：int8\_t、fp8\_e4m3fn\_t、fp8\_e5m2\_t、hifloat8\_t；PER\_GROUP float4场景下支持的数据类型为：fp4x2\_e2m1\_t、fp4x2\_e1m2\_t。
+  <!-- end id54 -->
+  <!-- npu="950" id55 -->
   - Ascend 950PR&950DT系列产品，PER\_CHANNEL和PER\_TENSOR场景下支持的数据类型为：int8\_t、fp8\_e4m3fn\_t、fp8\_e5m2\_t、hifloat8\_t；PER\_GROUP float4场景下支持的数据类型为：fp4x2\_e2m1\_t、fp4x2\_e1m2\_t。
-  <!-- end id21 -->
-
-  <!-- npu="A3" id22 -->
+  <!-- end id55 -->
+  <!-- npu="A3" id25 -->
   - Atlas A3系列产品，支持的数据类型为：int8\_t、int4b\_t。
-  <!-- end id22 -->
-
-  <!-- npu="910b" id23 -->
+  <!-- end id25 -->
+  <!-- npu="910b" id26 -->
   - Atlas A2系列产品，支持的数据类型为：int8\_t、int4b\_t。
-  <!-- end id23 -->
-
-  <!-- npu="310p" id24 -->
+  <!-- end id26 -->
+  <!-- npu="310p" id27 -->
   - Atlas推理系列产品AI Core，支持的数据类型为：int8\_t。
-  <!-- end id24 -->
-
-  <!-- npu="x90" id5 -->
+  <!-- end id27 -->
+  <!-- npu="x90" id28 -->
   - KirinX90处理器系列产品，支持的数据类型为：int8\_t。
-  <!-- end id5 -->
-
-  <!-- npu="9030" id6 -->
+  <!-- end id28 -->
+  <!-- npu="9030" id29 -->
   - Kirin9030处理器系列产品，支持的数据类型为：int8\_t。
-  <!-- end id6 -->
+  <!-- end id29 -->
 
 - 非PER\_TOKEN/PER\_GROUP b8/float4场景offset支持的数据类型<a id="li5382122225718"></a>
 
-  <!-- npu="950" id25 -->
+  <!-- npu="960" id56 -->
+  - Ascend 960DT系列产品，支持的数据类型为：half、bfloat16\_t。
+  <!-- end id56 -->
+  <!-- npu="950" id57 -->
   - Ascend 950PR&950DT系列产品，支持的数据类型为：half、bfloat16\_t。
-  <!-- end id25 -->
-
-  <!-- npu="A3" id26 -->
+  <!-- end id57 -->
+  <!-- npu="A3" id31 -->
   - Atlas A3系列产品，支持的数据类型为：half、bfloat16\_t。
-  <!-- end id26 -->
-
-  <!-- npu="910b" id27 -->
+  <!-- end id31 -->
+  <!-- npu="910b" id32 -->
   - Atlas A2系列产品，支持的数据类型为：half、bfloat16\_t。
-  <!-- end id27 -->
-
-  <!-- npu="310p" id28 -->
+  <!-- end id32 -->
+  <!-- npu="310p" id33 -->
   - Atlas推理系列产品AI Core，支持的数据类型为：half。
-  <!-- end id28 -->
-
-  <!-- npu="x90" id7 -->
+  <!-- end id33 -->
+  <!-- npu="x90" id34 -->
   - KirinX90处理器系列产品，支持的数据类型为：half。
-  <!-- end id7 -->
-
-  <!-- npu="9030" id8 -->
+  <!-- end id34 -->
+  <!-- npu="9030" id35 -->
   - Kirin9030处理器系列产品，支持的数据类型为：half。
-  <!-- end id8 -->
+  <!-- end id35 -->
 
 - 非PER\_TOKEN/PER\_GROUP b8/float4场景scale支持的数据类型<a id="li103341450906"></a>
 
-  <!-- npu="950" id29 -->
+  <!-- npu="960" id58 -->
+  - Ascend 960DT系列产品，PER\_CHANNEL和PER\_TENSOR场景下支持的数据类型为：half、bfloat16\_t；PER\_GROUP float4场景下支持的数据类型为：fp8\_e8m0\_t。
+  <!-- end id58 -->
+  <!-- npu="950" id59 -->
   - Ascend 950PR&950DT系列产品，PER\_CHANNEL和PER\_TENSOR场景下支持的数据类型为：half、bfloat16\_t；PER\_GROUP float4场景下支持的数据类型为：fp8\_e8m0\_t。
-  <!-- end id29 -->
-
-  <!-- npu="A3" id30 -->
+  <!-- end id59 -->
+  <!-- npu="A3" id37 -->
   - Atlas A3系列产品，支持的数据类型为：half、bfloat16\_t。
-  <!-- end id30 -->
-
-  <!-- npu="910b" id31 -->
+  <!-- end id37 -->
+  <!-- npu="910b" id38 -->
   - Atlas A2系列产品，支持的数据类型为：half、bfloat16\_t。
-  <!-- end id31 -->
-
-  <!-- npu="310p" id32 -->
+  <!-- end id38 -->
+  <!-- npu="310p" id39 -->
   - Atlas推理系列产品AI Core，支持的数据类型为：half。
-  <!-- end id32 -->
-
-  <!-- npu="x90" id9 -->
+  <!-- end id39 -->
+  <!-- npu="x90" id40 -->
   - KirinX90处理器系列产品，支持的数据类型为：half。
-  <!-- end id9 -->
-
-  <!-- npu="9030" id10 -->
+  <!-- end id40 -->
+  <!-- npu="9030" id41 -->
   - Kirin9030处理器系列产品，支持的数据类型为：half。
-  <!-- end id10 -->
+  <!-- end id41 -->
 
 ## 调用示例
 
