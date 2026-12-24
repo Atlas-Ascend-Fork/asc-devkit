@@ -94,8 +94,7 @@ The header file path is `"utils/debug/asc_assert.h"`.
 
 If a custom error message needs to be output when the assertion fails, a format string and corresponding parameters can be passed in after the condition.
 
-- In SIMD programming scenarios and SIMD VF programming scenarios, `assert` and `ascendc_assert` provide the same assertion capability, and either can be used.
-- In SIMT programming scenarios and SIMT VF programming scenarios, `assert` only supports the form without a message and does not output the custom error message specified by fmt and args; `ascendc_assert` supports outputting the custom error message specified by `fmt` and `args`.
+- In SIMD, SIMD VF, SIMT, and SIMT VF programming scenarios, `assert` and `ascendc_assert` provide the same assertion capability and either can be used. When `fmt` and `args` are provided, a failed assertion appends the custom error message to the standard assertion information.
 
 > [!CAUTION] Caution
 > This API is used for debugging. Using it affects operator performance. In production environments, disable it by setting [ASCENDC_DUMP=0](../../SIMD-API/basic_api/debug_interface/disable_ascendc_dump.md).

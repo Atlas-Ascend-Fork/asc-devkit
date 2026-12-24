@@ -4,7 +4,7 @@
 
 This example demonstrates how to use the `assert()` and `ascendc_assert()` interfaces in the SIMT programming model for on-board functional debugging.
 
-`assert()` checks a condition expected to hold (for example, the input shape does not exceed the upper limit). When the condition fails, it prints the standard assert header and then traps to terminate the kernel. `ascendc_assert()` supports the message form: when the assertion condition fails, it prints the standard assert header followed by a user-defined formatted message (printf-style format string with variadic arguments), which helps locate problems with business context.
+Both `assert()` and `ascendc_assert()` support the message form: when the assertion condition fails, each prints the standard assert header and may append a user-defined formatted message (printf-style format string with variadic arguments), which helps locate problems with business context.
 
 ## Supported Products and CANN Versions
 
@@ -25,7 +25,7 @@ This example demonstrates how to use the `assert()` and `ascendc_assert()` inter
 
 - Operator Function:
 
-  This example demonstrates in detail the practice of using the `assert()` and `ascendc_assert()` interfaces in SIMT implementation functions to debug assertions during operator execution: `assert()` checks that the input `in_shape` does not exceed the upper limit `MAX_SHAPE` (96), and `ascendc_assert()` checks that `in_shape` is not less than the lower limit `MIN_SHAPE` (64) and demonstrates the message form (with format string and arguments).
+  This example demonstrates in detail the practice of using the `assert()` and `ascendc_assert()` interfaces in SIMT implementation functions to debug assertions during operator execution: `assert()` checks that the input `in_shape` does not exceed the upper limit `MAX_SHAPE` (96), and `ascendc_assert()` checks that `in_shape` is not less than the lower limit `MIN_SHAPE` (64); both interfaces support the message form with a format string and arguments.
 
 
 - Operator Implementation:
@@ -41,8 +41,7 @@ This example demonstrates how to use the `assert()` and `ascendc_assert()` inter
   {
       if (threadIdx.x < 1) {
           printf("[SIMT] %s\n", "trap check start!");
-          // To demonstrate the message-less assert output with the default in_shape=128 (> MAX_SHAPE),
-          // assert the upper-bound condition expected to hold.
+          // Assert the upper-bound condition expected to hold; `assert` also accepts a format string and arguments.
           assert(in_shape <= MAX_SHAPE);
           printf("[SIMT] %s\n", "trap check 1!");
           printf("[SIMT] %s\n", "trap check 2!");

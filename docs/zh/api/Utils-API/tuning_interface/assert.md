@@ -92,8 +92,7 @@
 
 若需要在断言失败时输出自定义错误信息，可以在条件后传入格式字符串和对应参数。
 
-- SIMD编程场景和SIMD VF编程场景下`assert`和`ascendc_assert`提供相同的断言能力，可以任选其一使用。
-- SIMT编程场景和SIMT VF编程场景下`assert`只支持不带消息的形式，不输出fmt和args指定的自定义错误信息；`ascendc_assert`支持输出`fmt`和`args`指定的自定义错误信息。
+- SIMD、SIMD VF、SIMT和SIMT VF编程场景下，`assert`和`ascendc_assert`提供相同的断言能力，可以任选其一使用；传入`fmt`和`args`时，断言失败会在标准断言信息后输出自定义错误信息。
 
 > [!CAUTION]注意
 > 该接口用于调测，使用时会影响算子性能，生产环境建议通过设置[ASCENDC_DUMP=0](../../SIMD-API/basic_api/debug_interface/disable_ascendc_dump.md)关闭。

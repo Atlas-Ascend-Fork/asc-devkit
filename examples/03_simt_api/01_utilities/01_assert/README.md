@@ -4,7 +4,7 @@
 
 本样例演示在SIMT编程下使用`assert()`与`ascendc_assert()`接口实现上板进行功能调试的方法。
 
-`assert()`用于校验期望成立的条件（如输入shape不超过上限），条件不成立时打印标准断言头后trap终止；`ascendc_assert()`支持消息形式：断言条件不成立时，除标准断言头外还输出用户自定义的格式化消息（与`printf`同风格的格式串与变长实参），便于携带业务上下文定位问题。
+`assert()`和`ascendc_assert()`均支持消息形式：断言条件不成立时，除标准断言头外还可以输出用户自定义的格式化消息（与`printf`同风格的格式串与变长实参），便于携带业务上下文定位问题。
 
 ## 本样例支持的产品及CANN软件版本
 
@@ -25,7 +25,7 @@
 
 - 算子功能:
 
-  本样例详细展示了在SIMT实现函数中使用`assert()`与`ascendc_assert()`接口的实践方式，实现对算子执行过程中断言的调试：`assert()`校验输入`in_shape`不超过上限`MAX_SHAPE`（96），`ascendc_assert()`校验`in_shape`不低于下限`MIN_SHAPE`（64）并演示消息形式（携带格式串与实参）的用法。
+  本样例详细展示了在SIMT实现函数中使用`assert()`与`ascendc_assert()`接口的实践方式，实现对算子执行过程中断言的调试：`assert()`校验输入`in_shape`不超过上限`MAX_SHAPE`（96），`ascendc_assert()`校验`in_shape`不低于下限`MIN_SHAPE`（64）；两种接口都支持消息形式（携带格式串与实参）。
 
 
 - 算子实现:
@@ -41,7 +41,7 @@
   {
       if (threadIdx.x < 1) {
           printf("[SIMT] %s\n", "trap check start!");
-          // 为在默认 in_shape=128（> MAX_SHAPE）下演示无消息形式 assert 的打印，此处断言期望成立的上限条件。
+          // 断言期望成立的上限条件；assert 同样支持在条件后传入格式串和实参。
           assert(in_shape <= MAX_SHAPE);
           printf("[SIMT] %s\n", "trap check 1!");
           printf("[SIMT] %s\n", "trap check 2!");
