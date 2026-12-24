@@ -22,6 +22,7 @@
 #include "include/adv_api/hccl/internal/hccl_tiling_msg.h"
 #include "tiling/platform/platform_ascendc.h"
 #include "hccl_symbol_loader.h"
+#include <set>
 
 using namespace std;
 using namespace HcclApi;
@@ -29,12 +30,38 @@ using namespace HcclApi;
 namespace AscendC {
 namespace {
 
+static const std::set<std::string> REGISTERED_CCU_ALGORITHMS = {
+    "CcuSchedAllGatherSoleMesh",
+    "CcuSchedAllGatherConcurMeshNHRMultiLink",
+    "CcuSchedAllGatherParallelMeshNHRMultiLink",
+    "CcuSchedReduceScatterSoleMesh",
+    "CcuSchedAllToAllSoleMesh",
+    "CcuSchedAllToAllVSoleMesh",
+    "CcuSchedAllReduceSoleMesh",
+    "CcuSchedReduceScatterSoleMeshPeerOnly",
+    "CcuSchedAllToAllMesh1DMultiJetty",
+    "CcuSchedReduceScatterSoleNHRMultiLink",
+    "CcuSchedReduceScatterConcurMeshNHRMultiLink",
+    "CcuSchedAllToAllSoleMeshConcurrent"};
+
+// 外部名（含 '['）在此宽松放行：精确判断在 mc2 侧 CheckCcuAlgorithmsRegistered
+// （排在 version 校验之前），语法错/无候选由其报错，信息更详细。
+// commEngine 非 CCU 系直接 false——version=101 仅 CCU 链消费。
+bool IsCcuAlgorithmRegistered(const std::string& algConfig, uint8_t commEngine)
+{
+    if (commEngine != 5U && commEngine != 6U) {
+        return false;
+    }
+    if (REGISTERED_CCU_ALGORITHMS.count(algConfig) != 0U) {
+        return true;
+    }
+    return algConfig.find('[') != std::string::npos;
+}
+
 constexpr uint8_t DEV_TYPE_A2 = 1U;
 constexpr uint8_t DEV_TYPE_A5 = 6U;
 constexpr uint8_t DEV_TYPE_A6 = 8U;
 
-// 外部名先过语法校验：语法错不设101（version影响CCU链后续流程），词法错误明细由mc2侧报出。
-// commEngine 非 CCU 系直接 false——version=101 仅 CCU 链消费。
 uint8_t ResolveDevType(const std::string& socVersion)
 {
     if (socVersion.empty()) {
@@ -59,10 +86,6 @@ bool IsCcuNewFrameworkEnabled(uint8_t commEngine, uint8_t devType)
 {
     const bool isCcuCommEngine = (commEngine == 5U || commEngine == 6U);
     const bool supportsCcuNewVersion = (devType == DEV_TYPE_A5 || devType == DEV_TYPE_A6);
-    TILING_LOG_DEBUG(
-        "IsCcuNewFrameworkEnabled check: commEngine[%u], devType[%u], isCcuCommEngine[%u], "
-        "supportsCcuNewVersion[%u], enabled[%u].",
-        commEngine, devType, isCcuCommEngine, supportsCcuNewVersion, isCcuCommEngine && supportsCcuNewVersion);
     return isCcuCommEngine && supportsCcuNewVersion;
 }
 
@@ -102,6 +125,41 @@ void PrintMc2CcTiling(const Mc2CcTilingInner& tiling)
 } // namespace
 
 namespace {
+
+#ifndef ASCEND_IS_AICPU
+int32_t QueryAscDevkitVersion()
+{
+    const char* homePath = std::getenv("ASCEND_HOME_PATH");
+    if (homePath == nullptr || homePath[0] == '\0') {
+        return 0;
+    }
+    // tiling_api is a static archive. Its consumers may not link libascendcl.
+    const auto getVersion = HcclSymbolLoader::GetInstance().Load<int (*)(char*, int32_t*)>(
+        "libascendcl.so", "aclsysGetVersionNum", std::string(homePath) + "/lib64/");
+    if (getVersion == nullptr) {
+        return 0;
+    }
+    char pkgName[] = "asc-devkit";
+    int32_t version = 0;
+    const int ret = getVersion(pkgName, &version);
+    if (ret != 0) {
+        TILING_LOG_WARNING("Failed to query asc-devkit version, ret[%d], keeping the default MC2 tiling version.", ret);
+        return 0;
+    }
+    return version;
+}
+
+int32_t GetAscDevkitVersion()
+{
+#ifdef UT_TEST
+    // Tests simulate multiple toolkit versions in the same process.
+    return QueryAscDevkitVersion();
+#else
+    static const int32_t version = QueryAscDevkitVersion();
+    return version;
+#endif
+}
+#endif
 
 uint32_t SetDevType(Mc2InitTilingInner* tilingInner)
 {
@@ -183,9 +241,22 @@ uint32_t Mc2CcTilingConfig::GetTiling(::Mc2InitTiling& tiling)
         tilingInner->offset[i] = 0;
     }
     ASCENDC_HOST_ASSERT(SetDevType(tilingInner) == EXIT_SUCCESS, return EXIT_FAILURE, "SetDevType failed.");
-    if (IsCcuNewFrameworkEnabled(impl_.commEngine_, tilingInner->devType)) {
-        tilingInner->version = INIT_TILING_CCU_NEW_VERSION;
+#ifndef ASCEND_IS_AICPU
+    constexpr int32_t ASC_DEVKIT_VERSION_9_2_0 = 90200000;
+    constexpr int32_t ASC_DEVKIT_VERSION_9_3_0 = 90300000;
+    const int32_t ascDevkitVersion = GetAscDevkitVersion();
+    if (ascDevkitVersion >= ASC_DEVKIT_VERSION_9_3_0) {
+        TILING_LOG_DEBUG("asc-devkit version >= 9.3.0, using IsCcuNewFrameworkEnabled");
+        if (IsCcuNewFrameworkEnabled(impl_.commEngine_, tilingInner->devType)) {
+            tilingInner->version = INIT_TILING_CCU_NEW_VERSION;
+        }
+    } else if (ascDevkitVersion >= ASC_DEVKIT_VERSION_9_2_0) {
+        TILING_LOG_DEBUG("asc-devkit version is 9.2.x, using IsCcuAlgorithmRegistered");
+        if (IsCcuAlgorithmRegistered(impl_.algConfig_, impl_.commEngine_)) {
+            tilingInner->version = INIT_TILING_CCU_NEW_VERSION;
+        }
     }
+#endif
 
     TILING_LOG_DEBUG("Mc2InitTiling addr %#lx", impl_.initTilingAddr_);
     PrintMc2InitTiling(*tilingInner);
