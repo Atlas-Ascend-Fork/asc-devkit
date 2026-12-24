@@ -2,48 +2,51 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id14 -->
-- KirinX90处理器系列产品：支持
-<!-- end id14 -->
-<!-- npu="9020" id12 -->
-- Kirin9020处理器系列产品：支持
-<!-- end id12 -->
-<!-- npu="9030" id13 -->
-- Kirin9030处理器系列产品：支持
-<!-- end id13 -->
-<!-- npu="9050" id8 -->
-- Kirin9050处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002处理器系列产品：支持
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：支持
 <!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003处理器系列产品：支持
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：支持
 <!-- end id11 -->
+<!-- npu="9050" id12 -->
+- Kirin9050处理器系列产品：支持
+<!-- end id12 -->
+<!-- npu="kirin1" id13 -->
+- KirinDev0001处理器系列产品：支持
+<!-- end id13 -->
+<!-- npu="kirin2" id14 -->
+- KirinDev0002处理器系列产品：支持
+<!-- end id14 -->
+<!-- npu="kirin3" id15 -->
+- KirinDev0003处理器系列产品：支持
+<!-- end id15 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/Exp_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -70,7 +73,7 @@ __simd_callee__ inline void Exp(U& dstReg, U& srcReg, MaskReg& mask)
 | 参数名 | 描述 |
 | --- | --- |
 | T | 操作数数据类型。支持的数据类型请参考[数据类型](#数据类型)。 |
-| mode | 可配置为[MaskMergeMode](../aux_data_types/MaskMergeMode.md)枚举值或指向ExpSpecificMode结构体的指针。<br>&bull; 配置MaskMergeMode：选择MERGING模式或ZEROING模式。<br>&nbsp;&nbsp;&bull; ZEROING模式下，mask未筛选的元素在dstReg中置零。<br>&nbsp;&nbsp;&bull; MERGING模式当前不支持。<br>&bull; 配置ExpSpecificMode，定义如下：<br><code>enum class ExpAlgo {<br>    INTRINSIC = 0,<br>    PRECISION_1ULP_FTZ_TRUE,<br>    PRECISION_1ULP_FTZ_FALSE,<br>};<br>struct ExpSpecificMode {<br>    MaskMergeMode mrgMode = MaskMergeMode::ZEROING;<br>    ExpAlgo algo = ExpAlgo::INTRINSIC;<br>};</code><br>&bull; mrgMode：选择MERGING模式或ZEROING模式。<br>&bull; algo：用于选择Exp算法及配置Subnormal模式，详细说明请参考[关键特性说明](#关键特性说明)。<br>&nbsp;&nbsp;&bull; ExpAlgo::INTRINSIC：默认算法，最大精度误差为1ulp。对于half、float类型，Subnormal处理受编译选项--cce-ftz控制（默认值为true）。<br>&nbsp;&nbsp;&bull; ExpAlgo::PRECISION_1ULP_FTZ_TRUE：使用单指令计算，最大精度误差为1ulp。<br>&nbsp;&nbsp;&bull; ExpAlgo::PRECISION_1ULP_FTZ_FALSE：通过软件仿真实现，支持Subnormal数据计算，最大精度误差为1ulp。 |
+| mode | 可配置为[MaskMergeMode](../aux_data_types/MaskMergeMode.md)枚举值或指向ExpSpecificMode结构体的指针。<br>&bull; 配置MaskMergeMode：选择MERGING模式或ZEROING模式。<br>&nbsp;&nbsp;&bull; ZEROING模式下，mask未筛选的元素在dstReg中置零。<br>&nbsp;&nbsp;&bull; MERGING模式当前不支持。<br>&bull; 配置ExpSpecificMode，定义如下：<br><code>enum class ExpAlgo {<br>    INTRINSIC = 0,<br>    PRECISION_1ULP_FTZ_TRUE,<br>    PRECISION_1ULP_FTZ_FALSE,<br>};<br><!-- npu="960" id16 -->enum class ExpPrecision {<br>    NORMAL = 0, <br>    HIGH,<br>};<!-- end id16 --><br>struct ExpSpecificMode {<br>    MaskMergeMode mrgMode = MaskMergeMode::ZEROING;<br>    ExpAlgo algo = ExpAlgo::INTRINSIC;<br>    <!-- npu="960" id17 -->ExpPrecision precision = ExpPrecision::NORMAL;<!-- end id17 --><br>};</code><br>&bull; mrgMode：选择MERGING模式或ZEROING模式。<br>&bull; algo：用于选择Exp算法及配置Subnormal模式，详细说明请参考[关键特性说明](#关键特性说明)。<br>&nbsp;&nbsp;&bull; ExpAlgo::INTRINSIC：默认算法，最大精度误差为1ulp。对于half、float类型，Subnormal处理受编译选项--cce-ftz控制（默认值为true）。<br>&nbsp;&nbsp;&bull; ExpAlgo::PRECISION_1ULP_FTZ_TRUE：使用单指令计算，最大精度误差为1ulp。<br>&nbsp;&nbsp;&bull; ExpAlgo::PRECISION_1ULP_FTZ_FALSE：通过软件仿真实现，支持Subnormal数据计算，最大精度误差为1ulp。 <br><!-- npu="960" id18 -->&bull; precision：用于配置源操作数为half数据类型时的计算精度，仅对Ascend 960DT系列产品生效。<br>&nbsp;&nbsp;&bull; ExpPrecision::NORMAL，以half数据类型直接参与运算，最大误差为1ULP。<br>&nbsp;&nbsp;&bull; ExpPrecision::HIGH，升精度到float类型进行计算，输出仍为half类型，误差为0ULP。<!-- end id18 -->|
 | U | 源操作数和目的操作数的[RegTensor](../register_data_types/RegTensor.md)类型，例如RegTensor&lt;half&gt;，由编译器自动推导，用户不需要填写。 |
 
 **表 2**  参数说明
@@ -113,6 +116,11 @@ ExpAlgo::INTRINSIC为默认算法。--cce-ftz=false时保留Subnormal；--cce-ft
 - ExpAlgo::PRECISION_1ULP_FTZ_TRUE使用单指令计算，始终采用FTZ模式。
 - ExpAlgo::PRECISION_1ULP_FTZ_FALSE通过软件仿真实现，支持Subnormal数据计算。
 
+<!-- npu="960" id19 -->
+#### 配置half精度模式
+
+该特性仅支持Ascend 960DT系列产品，配置后half数据类型会先升精度到float类型进行计算，再将计算结果以饱和模式转化为half数据类型输出。
+<!-- end id19 -->
 #### 使用建议
 
 由于保留Subnormal的计算行为通过软件仿真实现，在--cce-ftz=true（默认值）时，一般场景建议使用默认的ExpAlgo::INTRINSIC或显式选择ExpAlgo::PRECISION_1ULP_FTZ_TRUE，以获得更好的性能；需要精确输出Subnormal时，使用ExpAlgo::PRECISION_1ULP_FTZ_FALSE。
@@ -136,8 +144,8 @@ __simd_vf__ inline void ExpVF(__ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint32_t
     AscendC::Reg::RegTensor<T> dstReg;
     AscendC::Reg::MaskReg mask;
     // 1ulp精度及Subnormal模式
-    // static constexpr AscendC::Reg::ExpSpecificMode mode = {
-    //     AscendC::Reg::MaskMergeMode::ZEROING, AscendC::ExpAlgo::PRECISION_1ULP_FTZ_FALSE};
+    // static constexpr AscendC::Reg::ExpSpecificMode mode = {AscendC::Reg::MaskMergeMode::ZEROING,
+    //       AscendC::ExpAlgo::PRECISION_1ULP_FTZ_FALSE, AscendC::ExpPrecision::NORMAL};
     for (uint16_t i = 0; i < repeatTimes; i++) {
         mask = AscendC::Reg::UpdateMask<T>(count);
         AscendC::Reg::LoadAlign(srcReg, srcAddr + i * oneRepeatSize);

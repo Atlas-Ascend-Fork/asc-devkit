@@ -2,51 +2,51 @@
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="960" id21 -->
+<!-- npu="960" id1 -->
 - Ascend 960DT系列产品：支持
-<!-- end id21 -->
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id17 -->
-- KirinX90处理器系列产品：支持
-<!-- end id17 -->
-<!-- npu="9020" id12 -->
-- Kirin9020处理器系列产品：支持
-<!-- end id12 -->
-<!-- npu="9030" id16 -->
-- Kirin9030处理器系列产品：支持
-<!-- end id16 -->
-<!-- npu="9050" id8 -->
-- Kirin9050处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002处理器系列产品：支持
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：支持
 <!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003处理器系列产品：支持
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：支持
 <!-- end id11 -->
+<!-- npu="9050" id12 -->
+- Kirin9050处理器系列产品：支持
+<!-- end id12 -->
+<!-- npu="kirin1" id13 -->
+- KirinDev0001处理器系列产品：支持
+<!-- end id13 -->
+<!-- npu="kirin2" id14 -->
+- KirinDev0002处理器系列产品：支持
+<!-- end id14 -->
+<!-- npu="kirin3" id15 -->
+- KirinDev0003处理器系列产品：支持
+<!-- end id15 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reduction_compute/Reduce_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -61,12 +61,12 @@ ReduceType::MAX：根据mask，计算源操作数srcReg内有效元素中的最�
 
 ReduceType::MIN：根据mask，计算源操作数srcReg内有效元素中的最小值和索引，将结果写入目的操作数dstReg，当存在多个最小值时，会将第一个最小值的索引保存在dstReg中。
 
-<!-- npu="960" id22 -->
+<!-- npu="960" id16 -->
 针对Ascend 960DT系列产品，可通过`ReduceSpecificMode`的`pos`指定归约结果的分布方式。上述说明以默认的连续分布为例。
 
 - 连续分布（`CONTINUOUS`，默认）：归约结果从`dstReg`的低位开始连续存放。求最大值或最小值时，索引紧随极值存放。
 - 离散分布（`DATABLOCK_DISCRETE`）：归约结果按DataBlock分散存放在`dstReg`中。调用时仍需传入`mask`，但不使用它筛选源元素。
-<!-- end id22 -->
+<!-- end id16 -->
 
 ## 函数原型<a name="section620mcpsimp"></a>
 
@@ -97,7 +97,7 @@ __simd_callee__ inline void Reduce(S& dstReg, V srcReg, MaskReg mask)
 | srcReg | 源操作数。<br>类型为RegTensor。 |
 | mask | 源操作数元素操作的有效指示，详细说明请参考[MaskReg](../register_data_types/MaskReg.md)。 |
 
-<!-- npu="960" id24 -->
+<!-- npu="960" id17 -->
 <a id="reduce-specific-mode"></a>
 **Ascend 960DT系列产品的分布配置**
 
@@ -115,11 +115,11 @@ struct ReduceSpecificMode {
 
 - `mrgMode`指定掩码合并模式，仅支持`MaskMergeMode::ZEROING`。
 - `pos`指定分布方式，默认为`DistributionPos::CONTINUOUS`，也可设为`DistributionPos::DATABLOCK_DISCRETE`。
-<!-- end id24 -->
+<!-- end id17 -->
 
 ## 数据类型
 
-<!-- npu="960" id25 -->
+<!-- npu="960" id18 -->
 **表** Ascend 960DT系列产品，不同分布方式下的数据类型支持情况
 
 箭头从源类型指向目的类型。单独列出的类型要求源和目的类型相同。
@@ -130,7 +130,7 @@ struct ReduceSpecificMode {
 | `SUM` | 离散 | half、int32_t、uint32_t、float |
 | `MAX`、`MIN` | 连续 | half、int16_t、uint16_t、int32_t、uint32_t、float、int64_t、uint64_t |
 | `MAX`、`MIN` | 离散 | half、int16_t、uint16_t、int32_t、uint32_t、float |
-<!-- end id25 -->
+<!-- end id18 -->
 
 <!-- npu="950" id19 -->
 **表** Ascend 950PR&950DT系列产品，ReduceType::SUM数据类型支持情况
@@ -161,16 +161,16 @@ struct ReduceSpecificMode {
 <!-- end id19 -->
 
 
-<!-- npu="x90,9030" id13 -->
+<!-- npu="x90,9030" id20 -->
 **表** KirinX90/Kirin9030处理器系列产品，版本ReduceType::SUM、ReduceType::MAX、ReduceType::MIN数据类型支持情况
 
 | dstReg | srcReg |
 | --- | --- |
 | half | half |
 | float | float |
-<!-- end id13 -->
+<!-- end id20 -->
 
-<!-- npu="9020" id14 -->
+<!-- npu="9020" id21 -->
 **表** Kirin9020处理器系列产品，ReduceType::SUM数据类型支持情况
 
 | dstReg | srcReg |
@@ -197,9 +197,9 @@ struct ReduceSpecificMode {
 | int32_t | int32_t |
 | uint32_t | uint32_t |
 | float | float |
-<!-- end id14 -->
+<!-- end id21 -->
 
-<!-- npu="9050" id20 -->
+<!-- npu="9050" id22 -->
 **表** Kirin9050处理器系列产品，ReduceType::SUM数据类型支持情况
 
 | dstReg | srcReg |
@@ -222,7 +222,7 @@ struct ReduceSpecificMode {
 | int32_t | int32_t |
 | uint32_t | uint32_t |
 | float | float |
-<!-- end id20 -->
+<!-- end id22 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reduction_compute/Reduce_res.md#id2 -->
 
@@ -232,11 +232,12 @@ struct ReduceSpecificMode {
 
 ## 约束说明<a name="section177921451558"></a>
 
-<!-- npu="960" id26 -->
+<!-- npu="960" id23 -->
+- 对于Ascend 960DT系列产品，该接口软仿实现，额外占用一个寄存器。调用该接口时，如果寄存器使用数量超限，会导致性能下降。
 - 针对Ascend 960DT系列产品，`mask`的作用取决于结果的分布方式。
   - 连续分布（`CONTINUOUS`）时，`mask`指定参与归约的源元素，具体规则见下文。
   - 离散分布（`DATABLOCK_DISCRETE`）时，调用接口仍需传入`mask`，但`SUM`、`MAX`和`MIN`均不使用该参数筛选源元素。如需排除部分源元素，请使用连续分布。
-<!-- end id26 -->
+<!-- end id23 -->
 
 - 对于归约求数据总和，mask指定源操作数是否参与计算，不参与计算的元素，被当作0进行处理。
 - 对于归约求最大值，mask指定源操作数是否参与计算，不参与计算的元素，被当作数据类型的最小值进行处理。
@@ -368,7 +369,7 @@ AscendC::Reg::StoreAlign(dstAddr, dstReg, pregVL1);
       }
       ```
 
-<!-- npu="960" id27 -->
+<!-- npu="960" id24 -->
 - 按DataBlock离散分布示例
 
   针对Ascend 960DT系列产品，以下示例通过`&mode`指定离散分布，并使用全掩码。
@@ -386,4 +387,4 @@ AscendC::Reg::StoreAlign(dstAddr, dstReg, pregVL1);
       Reduce<ReduceType::SUM, float, float, &mode>(dstReg, srcReg, mask);
   }
   ```
-<!-- end id27 -->
+<!-- end id24 -->

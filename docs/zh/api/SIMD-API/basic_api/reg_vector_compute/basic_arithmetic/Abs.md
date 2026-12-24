@@ -2,48 +2,51 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id14 -->
-- KirinX90处理器系列产品：支持
-<!-- end id14 -->
-<!-- npu="9020" id12 -->
-- Kirin9020处理器系列产品：支持
-<!-- end id12 -->
-<!-- npu="9030" id13 -->
-- Kirin9030处理器系列产品：支持
-<!-- end id13 -->
-<!-- npu="9050" id8 -->
-- Kirin9050处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002处理器系列产品：支持
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：支持
 <!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003处理器系列产品：支持
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：支持
 <!-- end id11 -->
+<!-- npu="9050" id12 -->
+- Kirin9050处理器系列产品：支持
+<!-- end id12 -->
+<!-- npu="kirin1" id13 -->
+- KirinDev0001处理器系列产品：支持
+<!-- end id13 -->
+<!-- npu="kirin2" id14 -->
+- KirinDev0002处理器系列产品：支持
+<!-- end id14 -->
+<!-- npu="kirin3" id15 -->
+- KirinDev0003处理器系列产品：支持
+<!-- end id15 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/Abs_res.md#id1 -->
 
@@ -128,23 +131,30 @@
 
 - 当目的操作数和源操作数数据类型不一致时，目的操作数和源操作数不可重叠。
 - 整型数据的计算结果如果超出数据类型的表示范围会采取非饱和截断，比如int8_t类型，srcReg为-128，其绝对值128会被截断成-128。
-<!-- npu="950" id16 -->
-- 针对Ascend 950PR&950DT系列产品，仅complex32和complex64类型的接口内部计算涉及Subnormal，处理方式受编译选项--cce-ftz控制（默认值为true）：
+<!-- npu="960" id16 -->
+- 针对Ascend 960DT系列产品，仅complex32和complex64类型的接口内部计算涉及Subnormal，处理方式受编译选项--cce-ftz控制（默认值为true）：
     - --cce-ftz=false时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
     - --cce-ftz=true时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
 <!-- end id16 -->
+
+<!-- npu="950" id17 -->
+- 针对Ascend 950PR&950DT系列产品，仅complex32和complex64类型的接口内部计算涉及Subnormal，处理方式受编译选项--cce-ftz控制（默认值为true）：
+    - --cce-ftz=false时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
+    - --cce-ftz=true时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
+<!-- end id17 -->
+
 <!-- npu="x90" id18 -->
 - 针对KirinX90处理器系列产品，T支持的数据类型为：int8_t、int16_t、int32_t、half、float。
 <!-- end id18 -->
-<!-- npu="9020" id15 -->
+<!-- npu="9020" id19 -->
 - 针对Kirin9020处理器系列产品，T支持的数据类型为：int8_t、int16_t、int32_t、half、float。
-<!-- end id15 -->
-<!-- npu="9030" id17 -->
-- 针对Kirin9030处理器系列产品，T支持的数据类型为：int8_t、int16_t、int32_t、half、float。
-<!-- end id17 -->
-<!-- npu="9050" id19 -->
-- 针对Kirin9050处理器系列产品，T支持的数据类型为：int8_t、int16_t、int32_t、half、float。
 <!-- end id19 -->
+<!-- npu="9030" id20 -->
+- 针对Kirin9030处理器系列产品，T支持的数据类型为：int8_t、int16_t、int32_t、half、float。
+<!-- end id20 -->
+<!-- npu="9050" id21 -->
+- 针对Kirin9050处理器系列产品，T支持的数据类型为：int8_t、int16_t、int32_t、half、float。
+<!-- end id21 -->
 
 ## 调用示例<a name="section642mcpsimp"></a>
 
