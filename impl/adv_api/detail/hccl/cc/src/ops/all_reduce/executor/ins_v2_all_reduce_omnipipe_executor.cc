@@ -614,7 +614,10 @@ HcclResult InsV2AllReduceOmniPipeExecutor<
         u32 intraPodStepNum = omniPipeSliceInfoRS.dataSliceLevel0.size() / interPodStepNum;
         for (u32 stepZ = 0; stepZ < interPodStepNum; stepZ++) {
             if (rankSizeLevel2_ > 1) {
-                HCCL_DEBUG("rankSizeLevel2_ > 1-----RS-Z");
+                HCCL_DEBUG(
+                    "[InsV2AllReduceOmniPipeExecutor][OrchestrateLoop] execute level-2 RS step, "
+                    "loop[%llu], stepZ[%u], rankSize[%llu].",
+                    loop, stepZ, static_cast<u64>(rankSizeLevel2_));
                 CHK_RET(GenTemplateAlgParamsByDimData(
                     tempAlgParamMap[OMNIPIPE_RS_LEVEL2], omniPipeSliceInfoRS.dataSliceLevel2[stepZ]));
                 CHK_RET(PreSyncInterThreads(controlThread_, tempMainThreadsLevel2RS_, ntfIdxCtrlToTempLevel2RS_));
@@ -624,7 +627,10 @@ HcclResult InsV2AllReduceOmniPipeExecutor<
             for (u32 stepXY = 0; stepXY < intraPodStepNum; stepXY++) {
                 CHK_RET(PreSyncInterThreads(controlThread_, tempMainThreadsLevel01RS_, ntfIdxCtrlToTempLevel01RS_));
                 if (rankSizeLevel0_ > 1) {
-                    HCCL_DEBUG("rankSizeLevel0_ > 1-----RS-X");
+                    HCCL_DEBUG(
+                        "[InsV2AllReduceOmniPipeExecutor][OrchestrateLoop] execute level-0 RS step, "
+                        "loop[%llu], stepZ[%u], stepXY[%u], rankSize[%llu].",
+                        loop, stepZ, stepXY, static_cast<u64>(rankSizeLevel0_));
                     CHK_RET(GenTemplateAlgParamsByDimData(
                         tempAlgParamMap[OMNIPIPE_RS_LEVEL0],
                         omniPipeSliceInfoRS.dataSliceLevel0[stepZ * intraPodStepNum + stepXY]));
@@ -632,7 +638,10 @@ HcclResult InsV2AllReduceOmniPipeExecutor<
                         param, tempAlgParamMap[OMNIPIPE_RS_LEVEL0], tempResMap[OMNIPIPE_RS_LEVEL0]));
                 }
                 if (rankSizeLevel1_ > 1) {
-                    HCCL_DEBUG("rankSizeLevel1_ > 1-----RS-Y");
+                    HCCL_DEBUG(
+                        "[InsV2AllReduceOmniPipeExecutor][OrchestrateLoop] execute level-1 RS step, "
+                        "loop[%llu], stepZ[%u], stepXY[%u], rankSize[%llu].",
+                        loop, stepZ, stepXY, static_cast<u64>(rankSizeLevel1_));
                     CHK_RET(GenTemplateAlgParamsByDimData(
                         tempAlgParamMap[OMNIPIPE_RS_LEVEL1],
                         omniPipeSliceInfoRS.dataSliceLevel1[stepZ * intraPodStepNum + stepXY]));
@@ -651,7 +660,10 @@ HcclResult InsV2AllReduceOmniPipeExecutor<
         intraPodStepNum = omniPipeSliceInfoAG.dataSliceLevel0.size() / interPodStepNum;
         for (u32 stepZ = 0; stepZ < interPodStepNum; stepZ++) {
             if (rankSizeLevel2_ > 1) {
-                HCCL_DEBUG("rankSizeLevel2_ > 1-----AG-Z");
+                HCCL_DEBUG(
+                    "[InsV2AllReduceOmniPipeExecutor][OrchestrateLoop] execute level-2 AG step, "
+                    "loop[%llu], stepZ[%u], rankSize[%llu].",
+                    loop, stepZ, static_cast<u64>(rankSizeLevel2_));
                 CHK_RET(PreSyncInterThreads(controlThread_, tempMainThreadsLevel2AG_, ntfIdxCtrlToTempLevel2AG_));
                 CHK_RET(GenTemplateAlgParamsByDimData(
                     tempAlgParamMap[OMNIPIPE_AG_LEVEL2], omniPipeSliceInfoAG.dataSliceLevel2[stepZ]));

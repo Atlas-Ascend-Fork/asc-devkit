@@ -35,7 +35,8 @@ SelectorStatus AlltoAllVAutoSelector::SelectAicpuAlgo(
         topoInfo == nullptr, HCCL_ERROR("[AlltoAllVAutoSelector] topoInfo is nullptr."), SelectorStatus::NOT_MATCH);
     if (topoInfo->userRankSize <= 1U) {
         HCCL_WARNING(
-            "[AlltoAllVAutoSelector] rankSize[%u] is not supported by local AICPU AllToAllV.", topoInfo->userRankSize);
+            "[AlltoAllVAutoSelector] rankSize[%u] is not supported by local AICPU AllToAllV, expected rankSize > 1.",
+            topoInfo->userRankSize);
         return SelectorStatus::NOT_MATCH;
     }
     // 对齐 hccl alltoallv_auto_selector.cc:110-118：跨框多级 MESH_1D 时 Pairwise 优先于 SoleMesh；
@@ -63,8 +64,11 @@ SelectorStatus AlltoAllVAutoSelector::SelectAicpuAlgo(
     }
     if (topoInfo->level0Topo != Level0Shape::MESH_1D_CLOS || topoInfo->topoLevelNums != 1U || topoInfo->level0PcieMix) {
         HCCL_WARNING(
-            "[AlltoAllVAutoSelector] rankSize[%u], level0Topo[%u] is not supported by local AICPU AllToAllV.",
-            topoInfo->userRankSize, static_cast<u32>(topoInfo->level0Topo));
+            "[AlltoAllVAutoSelector] rankSize[%u], level0Topo[%u], topoLevelNums[%u], level0PcieMix[%d] is not "
+            "supported by local AICPU AllToAllV, expected level0Topo[MESH_1D_CLOS], topoLevelNums[1], "
+            "level0PcieMix[0].",
+            topoInfo->userRankSize, static_cast<u32>(topoInfo->level0Topo), topoInfo->topoLevelNums,
+            topoInfo->level0PcieMix);
         return SelectorStatus::NOT_MATCH;
     }
 #if defined(HCCL_CANN_COMPAT_850)
@@ -72,9 +76,14 @@ SelectorStatus AlltoAllVAutoSelector::SelectAicpuAlgo(
     return SelectorStatus::NOT_MATCH;
 #else
     bool isMeshNumEqualToClosNum = false;
+    const HcclResult meshClosRet = CheckMeshNumEqualToClosNum(topoInfo, isMeshNumEqualToClosNum);
     CHK_PRT_RET(
-        CheckMeshNumEqualToClosNum(topoInfo, isMeshNumEqualToClosNum) != HCCL_SUCCESS,
-        HCCL_ERROR("[AlltoAllVAutoSelector] failed to compare Mesh/CLOS rank counts."), SelectorStatus::NOT_MATCH);
+        meshClosRet != HCCL_SUCCESS,
+        HCCL_ERROR(
+            "[AlltoAllVAutoSelector] failed to compare Mesh/CLOS rank counts, ret[%d], level0Topo[%u], "
+            "topoLevelNums[%u].",
+            static_cast<int>(meshClosRet), static_cast<u32>(topoInfo->level0Topo), topoInfo->topoLevelNums),
+        SelectorStatus::NOT_MATCH);
     if (isMeshNumEqualToClosNum && topoInfo->userRankSize <= CONCURRENT_RANK_LIMIT) {
         selectAlgName = "AicpuAllToAllVSoleMeshConcurrent";
     } else {

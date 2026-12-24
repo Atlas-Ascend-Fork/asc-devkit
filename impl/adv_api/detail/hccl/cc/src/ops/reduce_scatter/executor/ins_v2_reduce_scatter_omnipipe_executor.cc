@@ -528,7 +528,10 @@ InsV2ReduceScatterOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate
         for (u32 i = 0; i < level2StepCount; i++) {
             HCCL_DEBUG("[InsV2ReduceScatterOmniPipeExecutor][OrchestrateLoop]Step [%u] in level2", i);
             if (rankSizeLevel2_ > 1) {
-                HCCL_DEBUG("rankSizeLevel2_ > 1");
+                HCCL_DEBUG(
+                    "[InsV2ReduceScatterOmniPipeExecutor][OrchestrateLoop] execute level-2 RS template, "
+                    "loop[%llu], stepZ[%u], rankSize[%llu].",
+                    loop, i, static_cast<u64>(rankSizeLevel2_));
                 CHK_RET(GenTemplateAlgParamsByDimData(
                     tempAlgParamMap[OMNIPIPE_LEVEL2], omnipipeSliceInfo.dataSliceLevel2[i]));
                 CHK_RET(PreSyncInterThreads(controlThread_, tempMainThreadsLevel2_, notifyIdxCtrlToTempLevel2_));
@@ -539,14 +542,20 @@ InsV2ReduceScatterOmniPipeExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate
                 CHK_RET(PreSyncInterThreads(controlThread_, tempMainThreadsLevel01_, notifyIdxCtrlToTempLevel01_));
                 // 初始化并执行机内template任务
                 if (rankSizeLevel0_ > 1) {
-                    HCCL_DEBUG("rankSizeLevel0_ > 1");
+                    HCCL_DEBUG(
+                        "[InsV2ReduceScatterOmniPipeExecutor][OrchestrateLoop] execute level-0 RS template, "
+                        "loop[%llu], stepZ[%u], stepXY[%u], rankSize[%llu].",
+                        loop, i, j, static_cast<u64>(rankSizeLevel0_));
                     CHK_RET(GenTemplateAlgParamsByDimData(
                         tempAlgParamMap[0], omnipipeSliceInfo.dataSliceLevel0[i * level0StepCount + j]));
                     CHK_RET(
                         tempMap[0]->KernelRun(param, tempAlgParamMap[OMNIPIPE_LEVEL0], tempResMap[OMNIPIPE_LEVEL0]));
                 }
                 if (rankSizeLevel1_ > 1) {
-                    HCCL_DEBUG("rankSizeLevel1_ > 1");
+                    HCCL_DEBUG(
+                        "[InsV2ReduceScatterOmniPipeExecutor][OrchestrateLoop] execute level-1 RS template, "
+                        "loop[%llu], stepZ[%u], stepXY[%u], rankSize[%llu].",
+                        loop, i, j, static_cast<u64>(rankSizeLevel1_));
                     CHK_RET(GenTemplateAlgParamsByDimData(
                         tempAlgParamMap[1], omnipipeSliceInfo.dataSliceLevel1[i * level0StepCount + j]));
                     CHK_RET(

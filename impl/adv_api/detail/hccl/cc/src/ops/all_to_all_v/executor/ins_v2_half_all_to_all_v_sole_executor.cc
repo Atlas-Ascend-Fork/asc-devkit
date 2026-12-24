@@ -62,7 +62,7 @@ HcclResult InsV2HalfAlltoAllVSoleExecutor<AlgTopoMatch, InsAlgTemplate>::Orchest
     const OpParam& param, const AlgResourceCtxSerializable& resCtx)
 {
     HCCL_INFO(
-        "[InsV2HalfAlltoAllVSoleExecutor][Orchestrate] Start, varMemSize[%llu], opType[%u], algName[%s].",
+        "[InsV2HalfAlltoAllVSoleExecutor][Orchestrate] Start, varMemSize[%llu bytes], opType[%u], algName[%s].",
         static_cast<unsigned long long>(param.varMemSize), static_cast<u32>(param.opType), param.algName);
 
     myRank_ = resCtx.topoInfo.userRank;
@@ -150,8 +150,8 @@ HcclResult InsV2HalfAlltoAllVSoleExecutor<AlgTopoMatch, InsAlgTemplate>::Orchest
 
     InsAlgTemplate algTemplate(param, resCtx.topoInfo.userRank, resCtx.algHierarchyInfo.infos[0]);
     HCCL_DEBUG(
-        "[InsV2HalfAlltoAllVSoleExecutor][OrchestrateLoop] myRank[%u], perRankCapacity[%llu], ccuKernels[%lu]", myRank_,
-        static_cast<unsigned long long>(perRankCapacity), templateAlgRes.ccuKernels.size());
+        "[InsV2HalfAlltoAllVSoleExecutor][OrchestrateLoop] myRank[%u], perRankCapacity[%llu bytes], ccuKernels[%zu]",
+        myRank_, static_cast<unsigned long long>(perRankCapacity), templateAlgRes.ccuKernels.size());
     CHK_RET(algTemplate.KernelRun(param, tempAlgParams, templateAlgRes));
     HCCL_INFO("[InsV2HalfAlltoAllVSoleExecutor][OrchestrateLoop] End.");
     return HCCL_SUCCESS;

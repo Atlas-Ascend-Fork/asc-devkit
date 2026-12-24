@@ -35,15 +35,27 @@ HcclResult TopoMatchAllReduceNHRMultiLink::MatchTopo(
     TopoInfoWithNetLayerDetails* topoInfo, AlgHierarchyInfoForAllLevel& algHierarchyInfo, const AlgAttrs& algAttrs)
 {
     CHK_PTR_NULL(topoInfo);
+    const bool topologySupported = IsAllReduceNHRMultiLinkTopoSupported(*topoInfo);
+    const bool engineSupported = algAttrs.engine == OpExecuteConfig::AICPU_TS;
+    const bool algoTypesSupported = algAttrs.algoTypes == std::vector<AlgoType>{AlgoType::NHR_MULTILINK};
     CHK_PRT_RET(
-        !IsAllReduceNHRMultiLinkTopoSupported(*topoInfo) || algAttrs.engine != OpExecuteConfig::AICPU_TS ||
-            algAttrs.algoTypes != std::vector<AlgoType>{AlgoType::NHR_MULTILINK},
-        HCCL_ERROR("[NHRMultiLink] unsupported topology or engine"), HCCL_E_NOT_SUPPORT);
+        !topologySupported || !engineSupported || !algoTypesSupported,
+        HCCL_ERROR(
+            "[NHRMultiLink] unsupported input: topologySupported[%d], engine[%u] (expected AICPU_TS[%u]), "
+            "algoTypesSupported[%d] (expected NHR_MULTILINK).",
+            topologySupported, static_cast<u32>(algAttrs.engine), static_cast<u32>(OpExecuteConfig::AICPU_TS),
+            algoTypesSupported),
+        HCCL_E_NOT_SUPPORT);
     TopoMatchOneLevel oneLevel;
     CHK_RET(oneLevel.MatchTopo(topoInfo, algHierarchyInfo, algAttrs));
     CHK_PRT_RET(
         algHierarchyInfo.physicalIdxForAlgoLevels.size() != 1 || algHierarchyInfo.physicalIdxForAlgoLevels[0].empty(),
-        HCCL_ERROR("[NHRMultiLink] missing physical anchor"), HCCL_E_INTERNAL);
+        HCCL_ERROR(
+            "[NHRMultiLink] missing physical anchor, hierarchyLevels[%zu], level0Anchors[%zu].",
+            algHierarchyInfo.physicalIdxForAlgoLevels.size(),
+            algHierarchyInfo.physicalIdxForAlgoLevels.empty() ? 0U :
+                                                                algHierarchyInfo.physicalIdxForAlgoLevels[0].size()),
+        HCCL_E_INTERNAL);
     auto& sources = algHierarchyInfo.physicalIdxForAlgoLevels[0];
     const auto anchorIdx = static_cast<u32>(sources[0]);
     CHK_PRT_RET(

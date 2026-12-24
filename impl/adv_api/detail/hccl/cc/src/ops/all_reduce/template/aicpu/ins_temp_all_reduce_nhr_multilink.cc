@@ -423,16 +423,25 @@ HcclResult InsTempAllReduceNHRMultiLink::RunReduceScatter(
             reduceOp_};
 
         if (isDmaRead_) {
+            const HcclResult readReduceRet = SendRecvReadReduce(sendRecvReduceInfo, threads.at(channelIdx));
             CHK_PRT_RET(
-                SendRecvReadReduce(sendRecvReduceInfo, threads.at(channelIdx)),
-                HCCL_ERROR("[InsTempAllReduceNHRMultiLink] RunReduceScatter SendRecvReduce failed"),
+                readReduceRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempAllReduceNHRMultiLink][RunReduceScatter] SendRecvReadReduce failed, ret[%d], "
+                    "channelIdx[%u], fromRank[%u], toRank[%u].",
+                    static_cast<int>(readReduceRet), channelIdx, stepInfo.fromRank, stepInfo.toRank),
                 HcclResult::HCCL_E_INTERNAL);
         } else {
             // 对称内存路径统一推模式：tx 源为本端 input 中的部分和，目标为对端 input 对称窗口，
             // 切片构造在上方已按 supportSymmetricMemAccess_ 就绪
+            const HcclResult writeReduceRet =
+                SendRecvBatchWriteReduce(sendRecvReduceInfo, threads.at(channelIdx), true);
             CHK_PRT_RET(
-                SendRecvBatchWriteReduce(sendRecvReduceInfo, threads.at(channelIdx), true),
-                HCCL_ERROR("[InsTempAllReduceNHRMultiLink] RunReduceScatter SendRecvReduce failed"),
+                writeReduceRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempAllReduceNHRMultiLink][RunReduceScatter] SendRecvBatchWriteReduce failed, ret[%d], "
+                    "channelIdx[%u], fromRank[%u], toRank[%u].",
+                    static_cast<int>(writeReduceRet), channelIdx, stepInfo.fromRank, stepInfo.toRank),
                 HcclResult::HCCL_E_INTERNAL);
         }
     }
@@ -506,18 +515,32 @@ HcclResult InsTempAllReduceNHRMultiLink::RunAllGather(
             {{sendSrcSlicesList, sendDstSlicesList}, {recvSrcSlicesList, recvDstSlicesList}}};
 
         if (supportSymmetricMemAccess_) {
+            const HcclResult batchReadRet = SendRecvBatchRead(sendRecvInfo, threads.at(channelIdx));
             CHK_PRT_RET(
-                SendRecvBatchRead(sendRecvInfo, threads.at(channelIdx)),
-                HCCL_ERROR("[InsTempAllReduceNHRMultiLink] RunAllGather SendRecvBatchRead failed"),
+                batchReadRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempAllReduceNHRMultiLink][RunAllGather] SendRecvBatchRead failed, ret[%d], "
+                    "channelIdx[%u], fromRank[%u], toRank[%u].",
+                    static_cast<int>(batchReadRet), channelIdx, stepInfo.fromRank, stepInfo.toRank),
                 HcclResult::HCCL_E_INTERNAL);
         } else if (isDmaRead_) {
+            const HcclResult readRet = SendRecvRead(sendRecvInfo, threads.at(channelIdx));
             CHK_PRT_RET(
-                SendRecvRead(sendRecvInfo, threads.at(channelIdx)),
-                HCCL_ERROR("[InsTempAllReduceNHRMultiLink] RunAllGather SendRecv failed"), HcclResult::HCCL_E_INTERNAL);
+                readRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempAllReduceNHRMultiLink][RunAllGather] SendRecvRead failed, ret[%d], channelIdx[%u], "
+                    "fromRank[%u], toRank[%u].",
+                    static_cast<int>(readRet), channelIdx, stepInfo.fromRank, stepInfo.toRank),
+                HcclResult::HCCL_E_INTERNAL);
         } else {
+            const HcclResult batchWriteRet = SendRecvBatchWrite(sendRecvInfo, threads.at(channelIdx));
             CHK_PRT_RET(
-                SendRecvBatchWrite(sendRecvInfo, threads.at(channelIdx)),
-                HCCL_ERROR("[InsTempAllReduceNHRMultiLink] RunAllGather SendRecv failed"), HcclResult::HCCL_E_INTERNAL);
+                batchWriteRet != HcclResult::HCCL_SUCCESS,
+                HCCL_ERROR(
+                    "[InsTempAllReduceNHRMultiLink][RunAllGather] SendRecvBatchWrite failed, ret[%d], "
+                    "channelIdx[%u], fromRank[%u], toRank[%u].",
+                    static_cast<int>(batchWriteRet), channelIdx, stepInfo.fromRank, stepInfo.toRank),
+                HcclResult::HCCL_E_INTERNAL);
         }
     }
 
@@ -586,9 +609,13 @@ HcclResult InsTempAllReduceNHRMultiLink::RunLastStepReadToOutput(
     TxRxChannels sendRecvChannels(sendChannel, recvChannel);
     SendRecvInfo readInfo(sendRecvChannels, readSlicesList);
 
+    const HcclResult batchReadRet = SendRecvBatchRead(readInfo, threads.at(channelIdx));
     CHK_PRT_RET(
-        SendRecvBatchRead(readInfo, threads.at(channelIdx)),
-        HCCL_ERROR("[InsTempAllReduceNHRMultiLink] RunLastStepReadToOutput SendRecvBatchRead failed"),
+        batchReadRet != HcclResult::HCCL_SUCCESS,
+        HCCL_ERROR(
+            "[InsTempAllReduceNHRMultiLink][RunLastStepReadToOutput] SendRecvBatchRead failed, ret[%d], "
+            "channelIdx[%u], fromRank[%u], toRank[%u].",
+            static_cast<int>(batchReadRet), channelIdx, lastStepInfo.fromRank, lastStepInfo.toRank),
         HcclResult::HCCL_E_INTERNAL);
 
     return HcclResult::HCCL_SUCCESS;

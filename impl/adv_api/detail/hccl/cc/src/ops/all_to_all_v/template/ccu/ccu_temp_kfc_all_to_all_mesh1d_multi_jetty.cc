@@ -93,8 +93,8 @@ HcclResult CcuTempKfcAllToAllMesh1DMultiJetty::KernelRun(
     templateResource.submitInfos.push_back(submitInfo);
 
     HCCL_INFO(
-        "[CcuTempKfcAllToAllMesh1DMultiJetty] inputAddr[%llu], outputAddr[%llu], sliceSize[%llu], "
-        "srcStride[%llu], srcOffset[%llu], dstOffset[%llu]",
+        "[CcuTempKfcAllToAllMesh1DMultiJetty] inputAddr[%llu], outputAddr[%llu], sliceSize[%llu bytes], "
+        "srcStride[%llu bytes], srcOffset[%llu bytes], dstOffset[%llu bytes]",
         inputAddr, outputAddr, sliceSize, srcStride, srcOffset, dstOffset);
     return HCCL_SUCCESS;
 }

@@ -490,8 +490,8 @@ HcclResult InsTempAllToAllVPairwise::RunFullMesh(
                 std::vector<DataSlice> txSrcSlices{txSrcSlice};
                 std::vector<DataSlice> txDstSlices{txDstSlice};
                 HCCL_DEBUG(
-                    "[RunFullMesh] TX targetRank[%u] src inputPtr+offset[%llu] size[%llu] -> "
-                    "dst remoteCclMem+offset[%llu] size[%llu]",
+                    "[RunFullMesh] TX targetRank[%u] src inputPtr+offset[%llu bytes] size[%llu bytes] -> "
+                    "dst remoteCclMem+offset[%llu bytes] size[%llu bytes]",
                     targetRank, tempAlgParams.sdispls[targetRank] * dataTypeSize_,
                     tempAlgParams.sendCounts[targetRank] * dataTypeSize_,
                     (CCL_BUFF_BASE_SLOT + remoteCclBuffIdx) * scratchBufferSizePerRank_,

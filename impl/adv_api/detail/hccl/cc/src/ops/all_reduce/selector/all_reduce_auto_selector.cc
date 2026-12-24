@@ -122,7 +122,7 @@ SelectorStatus AllReduceAutoSelector::SelectAicpuAlgo(
                         // hccl：AicpuAllReduceSequenceMeshConcurNHR；devkit 未迁移，返回 NOT_MATCH。
                         HCCL_WARNING(
                             "[AllReduceAutoSelector] hccl algo[AicpuAllReduceSequenceMeshConcurNHR] is not migrated to "
-                            "devkit, dataSize[%llu].",
+                            "devkit, dataSize[%llu] bytes.",
                             dataSize);
                         return SelectorStatus::NOT_MATCH;
                     }
@@ -173,7 +173,7 @@ SelectorStatus AllReduceAutoSelector::SelectMeshAlgoAicpuUBX(
             // hccl：AicpuAllReduceConcurMeshTwoShotNHR；devkit 未迁移，返回 NOT_MATCH。
             HCCL_WARNING(
                 "[AllReduceAutoSelector] hccl algo[AicpuAllReduceConcurMeshTwoShotNHR] is not migrated to devkit, "
-                "dataSize[%llu].",
+                "dataSize[%llu] bytes.",
                 dataSize);
             return SelectorStatus::NOT_MATCH;
         }
@@ -186,7 +186,7 @@ SelectorStatus AllReduceAutoSelector::SelectMeshAlgoAicpuUBX(
             // hccl：AicpuAllReducePipeLineMeshNHR；devkit 未迁移，返回 NOT_MATCH。
             HCCL_WARNING(
                 "[AllReduceAutoSelector] hccl algo[AicpuAllReducePipeLineMeshNHR] is not migrated to devkit, "
-                "dataSize[%llu].",
+                "dataSize[%llu] bytes.",
                 dataSize);
             return SelectorStatus::NOT_MATCH;
         }
@@ -194,7 +194,7 @@ SelectorStatus AllReduceAutoSelector::SelectMeshAlgoAicpuUBX(
         // hccl：AicpuAllReduceParallelMeshNHRMultiJetty；devkit 未迁移，返回 NOT_MATCH。
         HCCL_WARNING(
             "[AllReduceAutoSelector] hccl algo[AicpuAllReduceParallelMeshNHRMultiJetty] is not migrated to devkit, "
-            "dataSize[%llu].",
+            "dataSize[%llu] bytes.",
             dataSize);
         return SelectorStatus::NOT_MATCH;
     } else {
@@ -221,7 +221,7 @@ SelectorStatus AllReduceAutoSelector::SelectMeshAlgoAicpu(
 
     double ratio;
     if (topoInfo->userRankSize == 0) {
-        HCCL_WARNING("[AllReduceAutoSelector] the selector userRankSize not set");
+        HCCL_WARNING("[AllReduceAutoSelector] the selector userRankSize is not set");
         ratio = 1;
     } else {
         ratio = DEFAULT_RANK_SIZE / topoInfo->userRankSize / topoInfo->userRankSize;
@@ -238,7 +238,7 @@ SelectorStatus AllReduceAutoSelector::SelectMeshAlgoAicpu(
             // hccl：AicpuAllReduceSoleMeshConcur；devkit 未迁移，返回 NOT_MATCH。
             HCCL_WARNING(
                 "[AllReduceAutoSelector] hccl algo[AicpuAllReduceSoleMeshConcur] is not migrated to devkit, "
-                "dataSize[%llu].",
+                "dataSize[%llu] bytes.",
                 dataSize);
             return SelectorStatus::NOT_MATCH;
         } else if (dataSize <= AR_AICPU_1D_SMALL_DATA_SIZE) {
@@ -248,7 +248,7 @@ SelectorStatus AllReduceAutoSelector::SelectMeshAlgoAicpu(
                 // hccl：AicpuAllReduceSoleMeshConcur；devkit 未迁移，返回 NOT_MATCH。
                 HCCL_WARNING(
                     "[AllReduceAutoSelector] hccl algo[AicpuAllReduceSoleMeshConcur] is not migrated to devkit, "
-                    "dataSize[%llu].",
+                    "dataSize[%llu] bytes.",
                     dataSize);
                 return SelectorStatus::NOT_MATCH;
             }

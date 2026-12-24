@@ -122,7 +122,8 @@ HcclResult InsV2AlltoAllVSoleExecutor<AlgTopoMatch, InsAlgTemplate>::CalcAlgHier
     CHK_PRT_RET(
         !IsSupportedMesh1DTopo(topoInfo->level0Topo),
         HCCL_ERROR(
-            "[InsV2AlltoAllVSoleExecutor][CalcAlgHierarchyInfo] unsupported level0Topo[%u].",
+            "[InsV2AlltoAllVSoleExecutor][CalcAlgHierarchyInfo] unsupported level0Topo[%u], "
+            "supported values are MESH_1D, CLOS, and MESH_1D_CLOS.",
             static_cast<u32>(topoInfo->level0Topo)),
         HCCL_E_NOT_SUPPORT);
     AlgTopoMatch topoMatch;
@@ -139,7 +140,8 @@ HcclResult InsV2AlltoAllVSoleExecutor<AlgTopoMatch, InsAlgTemplate>::CalcRes(
     CHK_PRT_RET(
         !IsSupportedMesh1DTopo(topoInfo->level0Topo),
         HCCL_ERROR(
-            "[InsV2AlltoAllVSoleExecutor][CalcRes] unsupported level0Topo[%u].",
+            "[InsV2AlltoAllVSoleExecutor][CalcRes] unsupported level0Topo[%u], "
+            "supported values are MESH_1D, CLOS, and MESH_1D_CLOS.",
             static_cast<u32>(topoInfo->level0Topo)),
         HCCL_E_NOT_SUPPORT);
     std::vector<std::vector<u32>> templateHierarchyInfo;
@@ -155,7 +157,9 @@ HcclResult InsV2AlltoAllVSoleExecutor<AlgTopoMatch, InsAlgTemplate>::ValidateAnd
     CHK_PRT_RET(
         !IsSupportedMesh1DTopo(resCtx.topoInfo.level0Topo),
         HCCL_ERROR(
-            "[InsV2AlltoAllVSoleExecutor] unsupported level0Topo[%u].", static_cast<u32>(resCtx.topoInfo.level0Topo)),
+            "[InsV2AlltoAllVSoleExecutor] unsupported level0Topo[%u], "
+            "supported values are MESH_1D, CLOS, and MESH_1D_CLOS.",
+            static_cast<u32>(resCtx.topoInfo.level0Topo)),
         HCCL_E_NOT_SUPPORT);
     rankSize_ = resCtx.topoInfo.userRankSize;
     myRank_ = resCtx.topoInfo.userRank;
@@ -165,15 +169,24 @@ HcclResult InsV2AlltoAllVSoleExecutor<AlgTopoMatch, InsAlgTemplate>::ValidateAnd
     CHK_PRT_RET(
         !IsValidDataType(param.all2AllVDataDes.sendType) || !IsValidDataType(param.all2AllVDataDes.recvType),
         HCCL_ERROR(
-            "[InsV2AlltoAllVSoleExecutor] invalid sendType[%u] or recvType[%u].",
-            static_cast<u32>(param.all2AllVDataDes.sendType), static_cast<u32>(param.all2AllVDataDes.recvType)),
+            "[InsV2AlltoAllVSoleExecutor] invalid sendType[%u] or recvType[%u], valid range is [0, %u).",
+            static_cast<u32>(param.all2AllVDataDes.sendType), static_cast<u32>(param.all2AllVDataDes.recvType),
+            static_cast<u32>(HCCL_DATA_TYPE_RESERVED)),
         HCCL_E_PARA);
     CHK_PRT_RET(
         param.all2AllVDataDes.sendType != param.all2AllVDataDes.recvType,
-        HCCL_ERROR("[InsV2AlltoAllVSoleExecutor] send/recv datatype must match."), HCCL_E_PARA);
+        HCCL_ERROR(
+            "[InsV2AlltoAllVSoleExecutor] send/recv datatype must match, sendType[%u], recvType[%u].",
+            static_cast<u32>(param.all2AllVDataDes.sendType), static_cast<u32>(param.all2AllVDataDes.recvType)),
+        HCCL_E_PARA);
     dataType_ = param.all2AllVDataDes.sendType;
     dataTypeSize_ = DATATYPE_SIZE_TABLE[dataType_];
-    CHK_PRT_RET(dataTypeSize_ == 0U, HCCL_ERROR("[InsV2AlltoAllVSoleExecutor] datatype size is zero."), HCCL_E_PARA);
+    CHK_PRT_RET(
+        dataTypeSize_ == 0U,
+        HCCL_ERROR(
+            "[InsV2AlltoAllVSoleExecutor] datatype size is zero, dataType[%u], dataTypeSize[%llu].",
+            static_cast<u32>(dataType_), static_cast<unsigned long long>(dataTypeSize_)),
+        HCCL_E_PARA);
     CHK_PRT_RET(
         param.varMemSize != ALL_TO_ALL_V_VECTOR_NUM * static_cast<u64>(rankSize_) * sizeof(u64),
         HCCL_ERROR(

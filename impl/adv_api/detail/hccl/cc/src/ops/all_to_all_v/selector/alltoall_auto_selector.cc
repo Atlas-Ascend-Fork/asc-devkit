@@ -188,9 +188,14 @@ SelectorStatus AlltoAllAutoSelector::SelectAicpuAlgo(
         return SelectorStatus::NOT_MATCH;
     }
     bool isMeshNumEqualToClosNum = false;
+    const HcclResult meshClosRet = CheckMeshNumEqualToClosNum(topoInfo, isMeshNumEqualToClosNum);
     CHK_PRT_RET(
-        CheckMeshNumEqualToClosNum(topoInfo, isMeshNumEqualToClosNum) != HCCL_SUCCESS,
-        HCCL_ERROR("[AlltoAllAutoSelector] failed to compare Mesh/CLOS rank counts."), SelectorStatus::NOT_MATCH);
+        meshClosRet != HCCL_SUCCESS,
+        HCCL_ERROR(
+            "[AlltoAllAutoSelector] failed to compare Mesh/CLOS rank counts, ret[%d], level0Topo[%u], "
+            "topoLevelNums[%u].",
+            static_cast<int>(meshClosRet), static_cast<u32>(topoInfo->level0Topo), topoInfo->topoLevelNums),
+        SelectorStatus::NOT_MATCH);
     // 选择期（tiling）无真实计数，sendCounts 为 nullptr 时按 0 处理，统一走最小数据量路径
     const auto* sendCounts = static_cast<const u64*>(opParam.all2AllVDataDes.sendCounts);
     const u64 sendCount0 = (sendCounts == nullptr) ? 0U : sendCounts[0];
