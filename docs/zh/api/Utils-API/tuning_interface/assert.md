@@ -39,12 +39,14 @@
     <tr>
         <th>产品</th>
         <th>SIMD</th>
+        <th>SIMT</th>
         <th>SIMT VF</th>
         <th>SIMD VF</th>
     </tr>
     <!-- npu="950" id10 -->
     <tr>
         <td>Ascend 950PR&950DT系列产品</td>
+        <td>支持</td>
         <td>支持</td>
         <td>支持</td>
         <td>支持</td>
@@ -56,12 +58,14 @@
         <td>支持</td>
         <td>不支持</td>
         <td>不支持</td>
+        <td>不支持</td>
     </tr>
     <!-- end id11 -->
     <!-- npu="910b" id12 -->
     <tr>
         <td>Atlas A2系列产品</td>
         <td>支持</td>
+        <td>不支持</td>
         <td>不支持</td>
         <td>不支持</td>
     </tr>
@@ -72,12 +76,14 @@
         <td>支持</td>
         <td>不支持</td>
         <td>不支持</td>
+        <td>不支持</td>
     </tr>
     <!-- end id13 -->
     <!-- npu="310p" id14 -->
     <tr>
         <td>Atlas推理系列产品Vector Core</td>
         <td>支持</td>
+        <td>不支持</td>
         <td>不支持</td>
         <td>不支持</td>
     </tr>
