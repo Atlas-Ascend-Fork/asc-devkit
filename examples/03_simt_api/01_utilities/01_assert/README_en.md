@@ -4,7 +4,7 @@
 
 This example demonstrates how to use the `assert()` and `ascendc_assert()` interfaces in the SIMT programming model for on-board functional debugging.
 
-`ascendc_assert()` supports the message form: when the assertion condition fails, it prints the standard assert header followed by a user-defined formatted message (printf-style format string with variadic arguments), which helps locate problems with business context.
+Both `assert()` and `ascendc_assert()` support the message form: when the assertion condition fails, each prints the standard assert header and may append a user-defined formatted message (printf-style format string with variadic arguments), which helps locate problems with business context.
 
 ## Supported Products and CANN Versions
 
@@ -25,7 +25,7 @@ This example demonstrates how to use the `assert()` and `ascendc_assert()` inter
 
 - Operator Function:
 
-  This example demonstrates in detail the practice of using the `assert()` and `ascendc_assert()` interfaces in SIMT implementation functions to debug assertions during operator execution. The `ascendc_assert()` part demonstrates the message form (with format string and arguments).
+  This example demonstrates in detail the practice of using the `assert()` and `ascendc_assert()` interfaces in SIMT implementation functions to debug assertions during operator execution; both interfaces support the message form (with format string and arguments), and the `ascendc_assert()` part demonstrates it.
 
 
 - Operator Implementation:
