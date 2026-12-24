@@ -996,9 +996,9 @@ class TestOpCompilationUt(unittest.TestCase):
                     meta_dir = test_output.name + "/kernel_meta_test/kernel_meta/"
                     os.mkdir(meta_dir)
 
-                    open(meta_dir + test_bin_name + ".o", "w")
+                    open(meta_dir + test_bin_name + ".o", "w").close()
                     with open(meta_dir + test_bin_name + ".json", "w") as f:
-                        f.write("{}")
+                        json.dump({"binFileName": test_bin_name, "binFileSuffix": ".o"}, f)
 
                     return meta_dir + test_bin_name + ".json"
 
@@ -1006,7 +1006,7 @@ class TestOpCompilationUt(unittest.TestCase):
                 patchSingleOpCompile.return_value.op_compile = MagicMock(side_effect=create_op_bin)
 
                 test_op_compilation = OpCompilation(opc_compile_args)
-                test_op_compilation.single_op_compilation(op_json)
+                self.assertTrue(test_op_compilation.single_op_compilation(op_json))
 
                 assert patchSingleOpCompile.call_args.args[1]["deterministic"] == "true"
 
