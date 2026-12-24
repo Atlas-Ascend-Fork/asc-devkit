@@ -68,7 +68,7 @@ version_changes:
   <!-- npu="950" id25 -->
   Ascend 950PR&950DT系列产品
   <!-- end id25 -->
-  
+
   该接口通常用于VF场景外设置掩码寄存器，配合Reg矢量计算接口使用。
 <!-- end id9 -->
 
@@ -132,7 +132,7 @@ PIPE_S
   <!-- npu="950" id28 -->
   Ascend 950PR&950DT系列产品
   <!-- end id28 -->
-  
+
   该接口用于在VF场景外设置掩码寄存器。在Reg矢量计算配置时，通过[asc_get_mask_spr](../../reg_compute/reg_mask/asc_get_mask_spr.md)接口中的`asc_get_mask_spr_b16`或`asc_get_mask_spr_b32`配合获取掩码寄存器的值。更推荐用户使用VF场景内[掩码寄存器操作](../../reg_compute/reg_mask/reg_mask.md)章节中的接口完成Reg矢量计算掩码配置。
 <!-- end id15 -->
 

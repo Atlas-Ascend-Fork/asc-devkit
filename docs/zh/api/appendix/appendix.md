@@ -1,4 +1,4 @@
-# 附录<a name="ZH-CN_TOPIC_0000002515978690"></a>
+# 附录
 
 - **[API流水类型汇总](api_pipeline_type_summary.md)**
 
@@ -24,7 +24,7 @@
 
 - **[Reg矢量计算接口精度标准汇总](reg_vector_compute_interface_precision_standard_summary.md)**
 
-- **[Reg矢量计算接口指令单双发汇总](reg_vector_compute_interface_instruction_single_dual_issue_summary.md)**
+- **[Reg矢量计算接口指令发射能力汇总](reg_vector_compute_interface_instruction_single_dual_issue_summary.md)**
 
 - **[Reg矢量计算接口理论性能汇总](reg_vector_compute_interface_theoretical_perf_summary.md)**
 

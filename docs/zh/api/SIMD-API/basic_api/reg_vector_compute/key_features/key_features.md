@@ -15,7 +15,7 @@ Reg矢量计算架构中，Vector Function（VF）是实现高性能向量计算
 
 ## 指令双发优化
 
-Reg矢量计算接口指令单双发的情况请参考[Reg矢量计算接口指令单双发汇总](../../../../appendix/reg_vector_compute_interface_instruction_single_dual_issue_summary.md)。
+Reg矢量计算接口的指令发射能力请参考[Reg矢量计算接口指令发射能力汇总](../../../../appendix/reg_vector_compute_interface_instruction_single_dual_issue_summary.md)。
 
 指令双发优化的性能优化详细内容请参考[算子实践参考-指令双发优化](../../../../../guide/operator_practice/simd_operator_optimization/vector_compute/vf_optimization/dual_issue_optimization.md)。
 

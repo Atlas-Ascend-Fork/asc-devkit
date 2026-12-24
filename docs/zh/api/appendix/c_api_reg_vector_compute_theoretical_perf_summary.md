@@ -2,13 +2,17 @@
 
 本节汇总介绍了C API Reg矢量计算接口的理论性能，本节内容仅针对如下型号生效：
 
-<!-- npu="950" id1 -->
-Ascend 950PR&950DT系列产品
+<!-- npu="960" id1 -->
+Ascend 960DT系列产品
 <!-- end id1 -->
+<!-- npu="950" id2 -->
+Ascend 950PR&950DT系列产品
+<!-- end id2 -->
 
 本节汇总的理论性能均为单指令理论性能，软仿实现的接口和数据类型不提供理论性能。
 
-**表1**  基础算术
+<!-- npu="950" id3 -->
+**表**  基础算术（[NPU架构版本3510](../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
 
 | 接口 | 源操作数数据类型 | 目的操作数数据类型 | 理论并行度（elements/cycle） |
 | -------- | ---------------- | ---------------- | ---------------- |
@@ -59,8 +63,63 @@ Ascend 950PR&950DT系列产品
 | asc_relu | half | half | 128 |
 | asc_relu | int32_t | int32_t | 64 |
 | asc_relu | float | float | 64 |
+<!-- end id3 -->
 
-**表2**  逻辑算术
+<!-- npu="960" id4 -->
+**表**  基础算术（[NPU架构版本9201](../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
+
+| 接口 | 源操作数数据类型 | 目的操作数数据类型 | 理论并行度（elements/cycle） |
+| -------- | ---------------- | ---------------- | ---------------- |
+| asc_abs | int8_t | int8_t | 256 |
+| asc_abs | int16_t | int16_t | 128 |
+| asc_abs | half | half | 128 |
+| asc_abs | int32_t | int32_t | 64 |
+| asc_abs | float | float | 64 |
+| asc_add_scalar | int8_t | int8_t | 256 |
+| asc_add_scalar | uint8_t | uint8_t | 256 |
+| asc_add_scalar | int16_t | int16_t | 128 |
+| asc_add_scalar | uint16_t | uint16_t | 128 |
+| asc_add_scalar | half | half | 128 |
+| asc_add_scalar | bfloat16_t | bfloat16_t | 128 |
+| asc_add_scalar | int32_t | int32_t | 64 |
+| asc_add_scalar | uint32_t | uint32_t | 64 |
+| asc_add_scalar | float | float | 64 |
+| asc_ln | half | half | 32 |
+| asc_ln | float | float | 32 |
+| asc_max_scalar | int8_t | int8_t | 256 |
+| asc_max_scalar | uint8_t | uint8_t | 256 |
+| asc_max_scalar | int16_t | int16_t | 128 |
+| asc_max_scalar | uint16_t | uint16_t | 128 |
+| asc_max_scalar | half | half | 128 |
+| asc_max_scalar | bfloat16_t | bfloat16_t | 128 |
+| asc_max_scalar | int32_t | int32_t | 64 |
+| asc_max_scalar | uint32_t | uint32_t | 64 |
+| asc_max_scalar | float | float | 64 |
+| asc_min_scalar | int8_t | int8_t | 256 |
+| asc_min_scalar | uint8_t | uint8_t | 256 |
+| asc_min_scalar | int16_t | int16_t | 128 |
+| asc_min_scalar | uint16_t | uint16_t | 128 |
+| asc_min_scalar | half | half | 128 |
+| asc_min_scalar | bfloat16_t | bfloat16_t | 128 |
+| asc_min_scalar | int32_t | int32_t | 64 |
+| asc_min_scalar | uint32_t | uint32_t | 64 |
+| asc_min_scalar | float | float | 64 |
+| asc_mul_scalar | int16_t | int16_t | 64 |
+| asc_mul_scalar | uint16_t | uint16_t | 64 |
+| asc_mul_scalar | half | half | 128 |
+| asc_mul_scalar | int32_t | int32_t | 32 |
+| asc_mul_scalar | uint32_t | uint32_t | 32 |
+| asc_mul_scalar | float | float | 64 |
+| asc_neg | int8_t | int8_t | 256 |
+| asc_neg | int16_t | int16_t | 128 |
+| asc_neg | half | half | 128 |
+| asc_neg | int32_t | int32_t | 64 |
+| asc_neg | float | float | 64 |
+| asc_relu | half | half | 128 |
+| asc_relu | int32_t | int32_t | 64 |
+| asc_relu | float | float | 64 |
+<!-- end id4 -->
+**表**  逻辑算术
 
 | 接口 | 源操作数数据类型 | 目的操作数数据类型 | 理论并行度（elements/cycle） |
 | -------- | ---------------- | ---------------- | ---------------- |
@@ -86,7 +145,7 @@ Ascend 950PR&950DT系列产品
 | asc_or | uint32_t | uint32_t | 64 |
 | asc_or | float | float | 64 |
 
-**表3**  复合计算
+**表**  复合计算
 
 | 接口 | 源操作数数据类型 | 目的操作数数据类型 | 理论并行度（elements/cycle） |
 | -------- | ---------------- | ---------------- | ---------------- |
@@ -95,7 +154,7 @@ Ascend 950PR&950DT系列产品
 | asc_axpy | half | half | 128 |
 | asc_axpy | float | float | 64 |
 
-**表4**  比较与选择
+**表**  比较与选择
 
 | 接口 | 源操作数数据类型 | 目的操作数数据类型 | 理论并行度（elements/cycle） |
 | -------- | ---------------- | ---------------- | ---------------- |
@@ -185,7 +244,7 @@ Ascend 950PR&950DT系列产品
 | asc_select | uint32_t | uint32_t | 64 |
 | asc_select | float | float | 64 |
 
-**表5**  类型转换
+**表**  类型转换
 
 | 接口 | 源操作数数据类型 | 目的操作数数据类型 | 理论并行度（elements/cycle） |
 | -------- | ---------------- | ---------------- | ---------------- |
@@ -194,7 +253,14 @@ Ascend 950PR&950DT系列产品
 | asc_int322int64 | int32_t | int64_t | 32 |
 | asc_int322uint16 | int32_t | uint16_t | 64 |
 
-**表6**  归约计算
+<!-- npu="960" id5 -->
+Ascend 960DT系列产品还支持以下类型转换接口，理论并行度均为64 elements/cycle：
+
+- `asc_bfloat162e6m2_rn`：源操作数数据类型为bfloat16_t，目的操作数数据类型为fp8_e6m2_t。
+- `asc_e6m22bfloat16`和`asc_rcpe6m22bfloat16`：源操作数数据类型为fp8_e6m2_t，目的操作数数据类型为bfloat16_t。
+<!-- end id5 -->
+
+**表**  归约计算
 
 | 接口 | 源操作数数据类型 | 目的操作数数据类型 | 理论并行度（elements/cycle） |
 | -------- | ---------------- | ---------------- | ---------------- |
@@ -235,7 +301,7 @@ Ascend 950PR&950DT系列产品
 | asc_reduce_sum_datablock | uint32_t | uint32_t | 64 |
 | asc_reduce_sum_datablock | float | float | 64 |
 
-**表7**  直方图计算
+**表**  直方图计算
 
 | 接口 | 源操作数数据类型 | 目的操作数数据类型 | 理论并行度（elements/cycle） |
 | -------- | ---------------- | ---------------- | ---------------- |

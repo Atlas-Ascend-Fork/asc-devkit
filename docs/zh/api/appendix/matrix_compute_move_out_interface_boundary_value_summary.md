@@ -2,19 +2,22 @@
 
 本节汇总介绍了L0C Buffer->GM/L0C Buffer->L1 Buffer/L0C Buffer->UB搬运接口在L0C Buffer中存在inf/-inf/nan等边界值时的输出结果，涉及接口如下：
 
-**表1**  矩阵计算搬出相关接口说明
+**表**  矩阵计算搬出相关接口说明
 
 | 搬运路径 | 基础API | C API |
 |---|---|---|
 | L0C Buffer->GM | [Fixpipe（L0C到GM）](../SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md) | [asc_copy_l0c2gm](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md) |
 | L0C Buffer->L1 Buffer | [Fixpipe（L0C到L1）](../SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToL1.md) | [asc_copy_l0c2l1](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md) |
-| L0C Buffer->UB | [Fixpipe（L0C到UB）](../SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToUB.md)、[DataCopy（L0C到UB）](../SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopy_L0CToUB.md) | [asc_copy_l0c2ub](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md) |
+| L0C Buffer->UB | [Fixpipe（L0C到UB）](../SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToUB.md)<!-- npu="950" id1 -->、[DataCopy（L0C到UB）](../SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopy_L0CToUB.md)（仅适用于Ascend 950PR&950DT系列产品）<!-- end id1 --> | [asc_copy_l0c2ub](../SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md) |
 
 以下内容针对如下型号生效：
 
-<!-- npu="950" id1 -->
+<!-- npu="960" id2 -->
+- Ascend 960DT系列产品
+<!-- end id2 -->
+<!-- npu="950" id3 -->
 - Ascend 950PR&950DT系列产品
-<!-- end id1 -->
+<!-- end id3 -->
 
 ## 概述
 
@@ -43,7 +46,7 @@
 
 L0C Buffer中存储的float类型数据来自矩阵乘计算的结果，当输入矩阵A中包含inf/-inf/nan时，L0C Buffer中对应行会出现inf/-inf/nan。
 
-**表2**  float类型L0C Buffer中存在inf/-inf/nan时，各输出类型的计算结果说明
+**表**  float类型L0C Buffer中存在inf/-inf/nan时，各输出类型的计算结果说明
 
 | 输出数据类型 | 随路量化模式 | L0C Buffer中的元素取值 | 饱和模式输出元素取值       | 非饱和模式输出元素取值 |
 | --- | --- | --- |------------------|-------------|
@@ -97,7 +100,7 @@ L0C Buffer中存储的float类型数据来自矩阵乘计算的结果，当输�
 
 L0C Buffer中存储的int32_t类型数据来自矩阵乘计算的结果，不会产生inf/nan，但量化后可能产生溢出。
 
-**表3**  int32_t类型L0C Buffer量化溢出时的计算结果说明
+**表**  int32_t类型L0C Buffer量化溢出时的计算结果说明
 
 | 输出数据类型 | 随路量化模式 | L0C Buffer中的元素取值 | 输出元素取值 |
 | --- | --- | --- | --- |
@@ -114,15 +117,23 @@ L0C Buffer中存储的int32_t类型数据来自矩阵乘计算的结果，不会
 
 ## NoQuant（无量化）场景
 
-NoQuant模式不做类型转换和量化，L0C Buffer中的float或int32_t数据原样搬运到目标Buffer。CTRL[48]不支持这两种数据类型，饱和模式与非饱和模式下结果一致。float数据可能包含inf/-inf/nan（来自含特殊值的矩阵乘输入），保持原样输出；int32_t为矩阵乘的整数结果，不含inf/nan。NoQuant场景还覆盖了NZ2NZ、NZ2ND、双目标按M维度拆分、双目标按N维度拆分等输出格式，验证float场景下inf/-inf/nan在各种格式转换和双目标拆分中均能正确传递。
+NoQuant模式不做类型转换和量化，L0C Buffer中的float或int32_t数据原样搬运到目标Buffer。CTRL[48]不支持这两种数据类型，饱和模式与非饱和模式下结果一致。float数据可能包含inf/-inf/nan（来自含特殊值的矩阵乘输入），保持原样输出；int32_t为矩阵乘的整数结果，不含inf/nan。
 
-**表4**  NoQuant模式下float类型L0C Buffer中存在inf/-inf/nan时的输出结果
+NoQuant场景支持NZ2NZ和NZ2ND两种格式转换，单目标模式下的输出结果如下表所示。
 
-| 场景 | 输出格式 | 双目标 | L0C Buffer中的元素取值 | 输出元素取值 | 说明 |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Nz | 否 | +inf/-inf/nan | +inf/-inf/nan | 原样保留 |
-| 2 | ND | 否 | +inf/-inf/nan | +inf/-inf/nan | 原样保留 |
-| 3 | ND | 是（按M拆分） | +inf/-inf/nan | +inf/-inf/nan | 双目标均正确传递 |
-| 4 | ND | 是（按N拆分） | +inf/-inf/nan | +inf/-inf/nan | 双目标均正确传递 |
+**表**  NoQuant模式下float类型L0C Buffer中存在inf/-inf/nan时的输出结果
 
-注：表4仅针对float类型，int32_t不含inf/nan，无需单独验证。场景3按M维度拆分时M需为2的倍数，场景4按N维度拆分时N需为32的倍数。
+| 场景 | 输出格式 | L0C Buffer中的元素取值 | 输出元素取值 | 说明 |
+| --- | --- | --- | --- | --- |
+| 1 | Nz | +inf/-inf/nan | +inf/-inf/nan | 原样保留 |
+| 2 | ND | +inf/-inf/nan | +inf/-inf/nan | 原样保留 |
+
+注：上表仅针对float类型，int32_t不含inf/nan。
+
+<!-- npu="950" id4 -->
+针对Ascend 950PR&950DT系列产品，ND输出格式还支持双目标模式。按M维度拆分时，M需为2的倍数；按N维度拆分时，N需为32的倍数。两种拆分方式均可将+inf/-inf/nan原样传递至两个目标。
+<!-- end id4 -->
+
+<!-- npu="960" id5 -->
+针对Ascend 960DT系列产品，NoQuant场景不支持双目标模式。
+<!-- end id5 -->

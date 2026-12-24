@@ -1,7 +1,9 @@
-# API流水类型汇总<a name="ZH-CN_TOPIC_0000002533354434"></a>
+# API流水类型汇总
 
 本节汇总介绍了一些主要的API的流水类型，以下内容针对如下型号生效：
-
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品
+<!-- end id1 -->
 <!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品
 <!-- end id2 -->
@@ -12,13 +14,15 @@
 - Atlas A2系列产品
 <!-- end id4 -->
 
-<!-- npu="950" id5 -->
-针对Ascend 950PR&950DT系列产品：<br>单个VF是PIPE_V流水，用户不需要管理VF和VF之间的同步，VF内的不同的Reg矢量接口存在数据依赖时需要调用[LocalMemBar](../SIMD-API/basic_api/reg_vector_compute/sync_control/LocalMemBar.md)进行同步。
+<!-- npu="960" id5 -->
+针对Ascend 960DT系列产品：<br>单个VF是PIPE_V流水，用户不需要管理VF和VF之间的同步，VF内的不同的Reg矢量接口存在数据依赖时需要调用[LocalMemBar](../SIMD-API/basic_api/reg_vector_compute/sync_control/LocalMemBar.md)进行同步。
 <!-- end id5 -->
 
-**表1**  Memory矢量计算API流水类型汇总
+<!-- npu="950" id6 -->
+针对Ascend 950PR&950DT系列产品：<br>单个VF是PIPE_V流水，用户不需要管理VF和VF之间的同步，VF内的不同的Reg矢量接口存在数据依赖时需要调用[LocalMemBar](../SIMD-API/basic_api/reg_vector_compute/sync_control/LocalMemBar.md)进行同步。
+<!-- end id6 -->
 
-<a name="table132070121817"></a>
+**表**  Memory矢量计算API流水类型汇总
 
 | API类型 | API接口名称 | 执行核（AIC/AIV） | 流水类型 |
 | --- | --- | --- | --- |
@@ -50,7 +54,6 @@
 | 基础算术 | Prelu | AIV | PIPE_V |
 | 基础算术 | LeakyRelu | AIV | PIPE_V |
 | 基础算术 | BilinearInterpolation | AIV | PIPE_V |
-| 基础算术 | Reciprocal | AIV | PIPE_V |
 | 逻辑计算 | Not | AIV | PIPE_V |
 | 逻辑计算 | And | AIV | PIPE_V |
 | 逻辑计算 | Or | AIV | PIPE_V |
@@ -92,7 +95,6 @@
 | 归约计算 | ReduceMin | AIV | PIPE_V |
 | 归约计算 | ReduceSum | AIV | PIPE_V |
 | 归约计算 | GetReduceRepeatSumSpr | AIV | PIPE_S |
-| 归约计算 | GetReduceRepeatMaxMinSpr | AIV | PIPE_S |
 | 数据排布转换 | Transpose | AIV | PIPE_V |
 | 数据排布转换 | TransDataTo5HD | AIV | PIPE_V |
 | 数据填充 | Brcb | AIV | PIPE_V |
@@ -117,9 +119,7 @@
 | 数据搬运 | DataCopy(UB->UB) | AIV | PIPE_V |
 | 数据搬运 | Copy | AIV | PIPE_V |
 
-**表2**  Cube API流水类型汇总
-
-<a name="table12311219174812"></a>
+**表**  Cube API流水类型汇总
 
 | API接口名称 | 执行核（AIC/AIV） | 流水类型 |
 | --- | --- | --- |
@@ -129,25 +129,21 @@
 | LoadData(GM->L0) | AIC | PIPE_MTE2 |
 | LoadData(L1->L0) | AIC | PIPE_MTE1 |
 | LoadDataWithTranspose(L1->L0) | AIC | PIPE_MTE1 |
-| LoadDataWithSparse(L1->L0) | AIC | PIPE_MTE1 |
 | DataCopy(L1->BT) | AIC | PIPE_MTE1 |
 | DataCopy(L1->FB) | AIC | PIPE_FIX |
-| DataCopyPad(UB->L1) | AIC | <!-- npu="950" id6 -->针对Ascend 950PR&950DT系列产品：<br>PIPE_MTE3。<br><!-- end id6 --><!-- npu="A3" id7 -->针对Atlas A3系列产品：<br>PIPE_MTE3、PIPE_MTE2。<br><!-- end id7 --><!-- npu="910b" id8 -->针对Atlas A2系列产品：<br>PIPE_MTE3、PIPE_MTE2。<br><!-- end id8 --> |
+| DataCopyPad(UB->L1) | AIC |<!-- npu="960" id7 -->针对Ascend 960DT系列产品：<br>PIPE_MTE3。<br><!-- end id7 --> <!-- npu="950" id8 -->针对Ascend 950PR&950DT系列产品：<br>PIPE_MTE3。<br><!-- end id8 --><!-- npu="A3" id9 -->针对Atlas A3系列产品：<br>PIPE_MTE3、PIPE_MTE2。<br><!-- end id9 --><!-- npu="910b" id10 -->针对Atlas A2系列产品：<br>PIPE_MTE3、PIPE_MTE2。<br><!-- end id10 --> |
 | Fill(L1) | AIC | PIPE_MTE2 |
 | Fill(L0) | AIC | PIPE_MTE1 |
 | SetFmatrix | AIC | PIPE_S |
-| SetLoadDataBoundary | AIC | PIPE_S |
 | SetLoadDataRepeat | AIC | PIPE_S |
 | SetLoadDataPaddingValue | AIC | PIPE_S |
 | Mmad | AIC | PIPE_M |
 | MmadMx | AIC | PIPE_M |
-| MmadWithSparse | AIC | PIPE_M |
 | SetMMColumnMajor/SetMMRowMajor | AIC | PIPE_S |
 | SetHF32Mode | AIC | PIPE_S |
 | SetHF32TransMode | AIC | PIPE_S |
 | DataCopy(L0C->GM) | AIC | PIPE_FIX |
 | DataCopy(L0C->L1) | AIC | PIPE_FIX |
-| DataCopy(L0C->UB) | AIC | PIPE_FIX |
 | DataCopy(L1->GM) | AIC | PIPE_MTE3 |
 | Fixpipe(L0C->GM) | AIC | PIPE_FIX |
 | Fixpipe(L0C->L1) | AIC | PIPE_FIX |
@@ -156,10 +152,28 @@
 | SetFixPipeConfig | AIC | PIPE_S |
 | SetFixpipePreQuantFlag | AIC | PIPE_S |
 | SetFixpipeNz2ndFlag | AIC | PIPE_S |
-| SetFixpipeNz2dnFlag | AIC | PIPE_S |
 | SetLreluALPHA | AIC | PIPE_S |
 
-**表3**  标量计算指令流水类型汇总
+<!-- npu="A3,910b" id11 -->
+**表**  Cube API流水类型汇总（仅适用于[NPU架构版本2201](../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
+
+| API接口名称 | 执行核（AIC/AIV） | 流水类型 |
+| --- | --- | --- |
+| LoadDataWithSparse(L1->L0) | AIC | PIPE_MTE1 |
+| SetLoadDataBoundary | AIC | PIPE_S |
+| MmadWithSparse | AIC | PIPE_M |
+<!-- end id11 -->
+
+<!-- npu="950" id12 -->
+**表**  Cube API流水类型汇总（仅适用于[NPU架构版本3510](../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
+
+| API接口名称 | 执行核（AIC/AIV） | 流水类型 |
+| --- | --- | --- |
+| DataCopy(L0C->UB) | AIC | PIPE_FIX |
+| SetFixpipeNz2dnFlag | AIC | PIPE_S |
+<!-- end id12 -->
+
+**表**  标量计算指令流水类型汇总
 
 | API接口名称 | 流水类型 |
 | --- | --- |
@@ -172,9 +186,7 @@
 | Cast（bfloat16_t转float） | PIPE_S |
 | Nop | PIPE_S |
 
-**表4**  同步指令流水类型汇总
-
-<a name="table1054353913238"></a>
+**表**  同步指令流水类型汇总
 
 | API接口名称 | 流水类型 |
 | --- | --- |
@@ -189,9 +201,7 @@
 | Mutex::Lock | PIPE_S |
 | Mutex::UnLock | PIPE_S |
 
-**表5**  原子操作流水类型汇总
-
-<a name="table25871912193814"></a>
+**表**  原子操作流水类型汇总
 
 | API接口名称 | 流水类型 |
 | --- | --- |
@@ -200,17 +210,13 @@
 | SetAtomicMin | PIPE_S |
 | SetAtomicType | PIPE_S |
 | DisableDmaAtomic | PIPE_S |
-| GetStoreAtomicConfig(ISASI) | PIPE_S |
-| SetStoreAtomicConfig(ISASI) | PIPE_S |
 | AtomicAdd | PIPE_S |
 | AtomicMax | PIPE_S |
 | AtomicMin | PIPE_S |
 | AtomicCas | PIPE_S |
 | AtomicExch | PIPE_S |
 
-**表6**  工具接口流水类型汇总
-
-<a name="table1147331317457"></a>
+**表**  工具接口流水类型汇总
 
 | API接口名称 | 流水类型 |
 | --- | --- |
@@ -228,9 +234,8 @@
 | GetRuntimeUBSize | PIPE_S |
 | GetVecLen | PIPE_S |
 | CeilDivision | PIPE_S |
-| GetSsbufBaseAddr | PIPE_S |
 
-**表7**  缓存控制接口流水类型汇总
+**表**  缓存控制接口流水类型汇总
 
 | API接口名称 | 流水类型 |
 | --- | --- |
@@ -240,3 +245,40 @@
 | DataCacheCleanAndInvalid | PIPE_S |
 | ICachePreLoad(ISASI) | PIPE_S |
 | GetICachePreloadStatus(ISASI) | PIPE_S |
+
+<!-- npu="A3,910b,950" id13 -->
+**表**  仅适用于[NPU架构版本2201/3510](../../guide/programming_guide/language_extension/simd_builtin_keywords.md)的API流水类型汇总
+
+| API类型 | API接口名称 | 流水类型 |
+| --- | --- | --- |
+| Memory矢量计算（归约计算） | GetReduceRepeatMaxMinSpr | PIPE_S |
+| 原子操作 | GetStoreAtomicConfig(ISASI) | PIPE_S |
+| 原子操作 | SetStoreAtomicConfig(ISASI) | PIPE_S |
+| 工具接口 | GetSsbufBaseAddr | PIPE_S |
+
+注：上表中Memory矢量计算API的执行核为AIV。
+<!-- end id13 -->
+
+<!-- npu="960" id14 -->
+**表**  仅适用于[NPU架构版本9201](../../guide/programming_guide/language_extension/simd_builtin_keywords.md)的API流水类型汇总
+
+| API类型 | API接口名称 | 流水类型 |
+| --- | --- | --- |
+| Memory矢量计算（复合计算） | MulDstSub | PIPE_V |
+| Memory矢量计算（复合计算） | FusedMulSubDst | PIPE_V |
+| Memory矢量计算（复合计算） | NegMulDstAdd | PIPE_V |
+| Memory矢量计算（复合计算） | NegMulDstSub | PIPE_V |
+| Memory矢量计算（复合计算） | FusedNegMulAddDst | PIPE_V |
+| Memory矢量计算（复合计算） | FusedNegMulSubDst | PIPE_V |
+| Memory矢量计算（复合计算） | ReciprocalCast | PIPE_V |
+| Memory矢量计算（数据重排） | MaskInterleave | PIPE_V |
+| Memory矢量计算（数据重排） | MaskDeinterleave | PIPE_V |
+| Memory矢量计算（数据搬运） | GatherDataCopy | PIPE_MTE2 |
+| Memory矢量计算（数据搬运） | RemoteDataCopy | PIPE_MTE3 |
+| Memory矢量计算（数据搬运） | ScatterDataCopy | PIPE_MTE3 |
+| 缓存控制 | MultiDataCachelinePreload | PIPE_S |
+| 缓存控制 | Prefetch | PIPE_MTE2 |
+| 缓存控制 | PrefetchStop | PIPE_MTE2 |
+
+注：上表中Memory矢量计算API的执行核为AIV。
+<!-- end id14 -->

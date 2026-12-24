@@ -1,7 +1,10 @@
-# Vector指令理论性能汇总<a name="ZH-CN_TOPIC_0000002557396789"></a>
+# Vector指令理论性能汇总
 
 本节汇总介绍了一些主要的Vector指令的理论性能，以下内容针对如下型号生效：
 
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品
+<!-- end id1 -->
 <!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品
 <!-- end id2 -->
@@ -16,13 +19,20 @@
 
 - 缓存控制、同步控制和原子操作类指令，不涉及理论性能。
 - 对于矢量计算API，若接口调用的传入参数`count`或`repeatTime`取值为0，不会执行计算操作，不会对目的操作数进行写入，该接口将被视为NOP（空操作），但相较于不调用会有额外性能耗时。
+<!-- npu="950,960" id5 -->
+<!-- npu="960" id6 -->
+针对Ascend 960DT系列产品：
 
-<!-- npu="950" id5 -->
+- Memory矢量计算API主要由Reg矢量计算API实现，这类Memory矢量计算API不涉及理论性能。部分数据排布转换类、排序组合类、数据搬运类、标量计算类、工具接口类的指令理论性能汇总请参考表1-表5。
+- SIMT相关API的理论性能请参考[SIMT指令理论性能汇总](./SIMT_instruction_theoretical_perf_summary.md)。
+<!-- end id6 -->
+
+<!-- npu="950" id7 -->
 针对Ascend 950PR&950DT系列产品：
 
 - Memory矢量计算API主要由Reg矢量计算API实现，这类Memory矢量计算API不涉及理论性能。部分数据排布转换类、排序组合类、数据搬运类、标量计算类、工具接口类的指令理论性能汇总请参考表1-表5。
 - SIMT相关API的理论性能请参考[SIMT指令理论性能汇总](./SIMT_instruction_theoretical_perf_summary.md)。
-
+<!-- end id7 -->
 **表1**  数据排布转换类指令理论性能汇总
 
 <a id="table1"></a>
@@ -89,14 +99,15 @@
 
 <!-- end id5 -->
 
-<!-- npu="A3,910b" id6 -->
+<!-- npu="A3,910b" id8 -->
 针对如下产品型号：Vector指令理论性能汇总请参考表6-表18。
-<!-- npu="A3" id1 -->
+<!-- npu="A3" id9 -->
 - Atlas A3系列产品
-<!-- end id1 -->
-<!-- npu="910b" id7 -->
+<!-- end id9 -->
+
+<!-- npu="910b" id10 -->
 - Atlas A2系列产品
-<!-- end id7 -->
+<!-- end id10 -->
 
 **表6**  基础算术类指令理论性能汇总
 
@@ -362,4 +373,4 @@
 | GetProgramCounter | 软仿指令，不涉及理论性能 |
 | GetArchVersion | 软仿指令，不涉及理论性能 |
 
-<!-- end id6 -->
+<!-- end id8 -->
