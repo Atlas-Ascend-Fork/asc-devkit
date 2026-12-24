@@ -66,12 +66,12 @@ enum NnopbaseHcclServerType {
     NNOPBASE_HCCL_SERVER_TYPE_CCU,
     NNOPBASE_HCCL_SERVER_TYPE_END
 };
-uint32_t socSupportList[] = {SOC_VERSION_ASCEND910A,SOC_VERSION_ASCEND910B};
-uint32_t socSupportListLen = 2;
+uint32_t socSupportList[] = {SOC_VERSION_ASCEND910A,SOC_VERSION_ASCEND910B,SOC_VERSION_ASCEND950};
+uint32_t socSupportListLen = 3;
 
-static const char *socNameList[] = {"ascend910", "ascend910b"};
-static const size_t socNameListLen = 2;
-NnopbaseHcclServerType hcclServerTypeList[] = {NNOPBASE_HCCL_SERVER_TYPE_AICPU,NNOPBASE_HCCL_SERVER_TYPE_MTE};
+static const char *socNameList[] = {"ascend910", "ascend910b", "ascend950"};
+static const size_t socNameListLen = 3;
+NnopbaseHcclServerType hcclServerTypeList[] = {NNOPBASE_HCCL_SERVER_TYPE_AICPU,NNOPBASE_HCCL_SERVER_TYPE_MTE,NNOPBASE_HCCL_SERVER_TYPE_CCU};
 
 TensorDesc inputDesc0_0[1] =
     {{ge::DT_FLOAT, ge::FORMAT_ND}};
@@ -89,8 +89,16 @@ SupportInfo list1_0 = {inputDesc1_0, 1, outputDesc1_0, 1};
 SupportInfo supportInfo1[1] = {list1_0};
 OpSocSupportInfo socSupportInfo1= {supportInfo1, 1};
 
-OpSocSupportInfo opSocSupportList[2] = {socSupportInfo0, socSupportInfo1};
-OpSupportList supportList = {opSocSupportList, 2};
+TensorDesc inputDesc2_0[1] =
+    {{ge::DT_FLOAT, ge::FORMAT_ND}};
+TensorDesc outputDesc2_0[1] =
+    {{ge::DT_FLOAT, ge::FORMAT_ND}};
+SupportInfo list2_0 = {inputDesc2_0, 1, outputDesc2_0, 1};
+SupportInfo supportInfo2[1] = {list2_0};
+OpSocSupportInfo socSupportInfo2= {supportInfo2, 1};
+
+OpSocSupportInfo opSocSupportList[3] = {socSupportInfo0, socSupportInfo1, socSupportInfo2};
+OpSupportList supportList = {opSocSupportList, 3};
 
 [[maybe_unused]] uint32_t NNOPBASE_MC2Test = 0U;
 } // namespace

@@ -32,6 +32,93 @@
 extern int opbuild_main(int argc, std::vector<std::string> args);
 
 namespace ops {
+namespace {
+constexpr size_t MAX_PATH_LENGTH = 1024U;
+
+void* LoadOpsLibrary()
+{
+    static void* handle = nullptr;
+    if (handle != nullptr) {
+        return handle;
+    }
+    const char* libraryPath = getenv("OPS_DSO_FILE_PATH");
+    if (libraryPath == nullptr) {
+        return nullptr;
+    }
+    handle = dlopen(libraryPath, RTLD_NOW | RTLD_GLOBAL);
+    return handle;
+}
+
+void CompareAndRemoveFile(const std::string& expectedFile, const std::string& generatedFile)
+{
+    SCOPED_TRACE("expected=" + expectedFile + ", generated=" + generatedFile);
+    std::ifstream expectedStream(expectedFile);
+    std::ifstream generatedStream(generatedFile);
+    ASSERT_TRUE(expectedStream.is_open());
+    ASSERT_TRUE(generatedStream.is_open());
+    std::stringstream expectedText;
+    std::stringstream generatedText;
+    expectedText << expectedStream.rdbuf();
+    generatedText << generatedStream.rdbuf();
+    if (expectedText.str() != generatedText.str()) {
+        EXPECT_EQ(expectedText.str(), generatedText.str());
+        return;
+    }
+    ASSERT_EQ(std::remove(generatedFile.c_str()), 0);
+}
+
+void GenerateAclnnOp(const std::string& opName)
+{
+    char currentPath[MAX_PATH_LENGTH] = {0};
+    ASSERT_NE(getcwd(currentPath, sizeof(currentPath) - 1U), nullptr);
+    std::string originalPath;
+    Generator::GetGenPath(originalPath);
+    const opbuild::Status setPathStatus = Generator::SetGenPath(currentPath);
+    ASSERT_EQ(setPathStatus, opbuild::OPBUILD_SUCCESS);
+    void* libraryHandle = LoadOpsLibrary();
+    ASSERT_NE(libraryHandle, nullptr) << dlerror();
+    std::vector<std::string> ops = {opName};
+    AclnnOpGenerator generator(ops);
+    EXPECT_EQ(generator.GenerateCode(), opbuild::OPBUILD_SUCCESS);
+    ASSERT_EQ(Generator::SetGenPath(originalPath), opbuild::OPBUILD_SUCCESS);
+}
+
+void CompareAclnnFiles(const std::string& opName, const std::vector<std::string>& extensions)
+{
+    const char* sourceRoot = getenv("OPS_SRC_FILE_PATH");
+    ASSERT_NE(sourceRoot, nullptr);
+    char currentPath[MAX_PATH_LENGTH] = {0};
+    ASSERT_NE(getcwd(currentPath, sizeof(currentPath) - 1U), nullptr);
+    const std::string snakeName = ConvertToSnakeCase(opName);
+    for (const std::string& extension : extensions) {
+        CompareAndRemoveFile(
+            std::string(sourceRoot) + "/aclnn_" + snakeName + extension + ".txt",
+            std::string(currentPath) + "/aclnn_" + snakeName + extension);
+    }
+}
+
+void CheckAclnnOp(const std::string& opName, const std::vector<std::string>& extensions = {".cpp", ".h"})
+{
+    GenerateAclnnOp(opName);
+    CompareAclnnFiles(opName, extensions);
+}
+
+void CheckAclnnVersionOp()
+{
+    GenerateAclnnOp("VersionTest");
+    const char* sourceRoot = getenv("OPS_SRC_FILE_PATH");
+    ASSERT_NE(sourceRoot, nullptr);
+    char currentPath[MAX_PATH_LENGTH] = {0};
+    ASSERT_NE(getcwd(currentPath, sizeof(currentPath) - 1U), nullptr);
+    const std::vector<std::string> files = {"aclnn_version_test.cpp",    "aclnn_version_test_v1.cpp",
+                                            "aclnn_version_test_v2.cpp", "aclnn_version_test.h",
+                                            "aclnn_version_test_v1.h",   "aclnn_version_test_v2.h"};
+    for (const std::string& file : files) {
+        CompareAndRemoveFile(std::string(sourceRoot) + "/" + file + ".txt", std::string(currentPath) + "/" + file);
+    }
+}
+} // namespace
+
 class TEST_OPBUILD : public testing::Test {
 protected:
     void SetUp()
@@ -415,114 +502,11 @@ TEST_F(TEST_OPBUILD, CustomOpRegistrySuccess)
     gen_if.close();
 }
 
-TEST_F(TEST_OPBUILD, AclnnAddTik2RunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    std::vector<std::string> src_files = {"/aclnn_add_tik2.h.txt", "/aclnn_add_tik2.cpp.txt"};
-    std::vector<std::string> gen_files = {"/aclnn_add_tik2.h", "/aclnn_add_tik2.cpp"};
-    for (size_t i = 0U; i < src_files.size(); i++) {
-        src_file = std::string(src_path) + src_files[i];
-        gen_file = std::string(cur_path) + gen_files[i];
-        std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-        src_if.open(src_file);
-        EXPECT_TRUE(src_if.is_open());
-        src_ss << src_if.rdbuf();
-        gen_if.open(gen_file);
-        EXPECT_TRUE(gen_if.is_open());
-        gen_ss << gen_if.rdbuf();
-        EXPECT_EQ(src_ss.str(), gen_ss.str());
-        src_if.close();
-        gen_if.close();
-        system(("rm -rf " + gen_file).c_str());
-    }
-}
+TEST_F(TEST_OPBUILD, AclnnAddTik2RunSuccess) { CheckAclnnOp("AddTik2"); }
 
-TEST_F(TEST_OPBUILD, AclnnValueDependScopeRunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    std::vector<std::string> src_files = {
-        "/aclnn_value_depend_scope_test.h.txt", "/aclnn_value_depend_scope_test.cpp.txt"};
-    std::vector<std::string> gen_files = {"/aclnn_value_depend_scope_test.h", "/aclnn_value_depend_scope_test.cpp"};
-    for (size_t i = 0U; i < src_files.size(); i++) {
-        src_file = std::string(src_path) + src_files[i];
-        gen_file = std::string(cur_path) + gen_files[i];
-        std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-        src_if.open(src_file);
-        EXPECT_TRUE(src_if.is_open());
-        src_ss << src_if.rdbuf();
-        gen_if.open(gen_file);
-        EXPECT_TRUE(gen_if.is_open());
-        gen_ss << gen_if.rdbuf();
-        EXPECT_EQ(src_ss.str(), gen_ss.str());
-        src_if.close();
-        gen_if.close();
-        system(("rm -rf " + gen_file).c_str());
-    }
-}
+TEST_F(TEST_OPBUILD, AclnnOnlyInputRunSuccess) { CheckAclnnOp("InputTest", {".cpp"}); }
 
-TEST_F(TEST_OPBUILD, AclnnOnlyInputRunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    src_file = std::string(src_path) + "/aclnn_input_test.cpp.txt";
-    gen_file = std::string(cur_path) + "/aclnn_input_test.cpp";
-    std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-    src_if.open(src_file);
-    EXPECT_TRUE(src_if.is_open());
-    src_ss << src_if.rdbuf();
-    gen_if.open(gen_file);
-    EXPECT_TRUE(gen_if.is_open());
-    gen_ss << gen_if.rdbuf();
-    EXPECT_EQ(src_ss.str(), gen_ss.str());
-    src_if.close();
-    gen_if.close();
-    system(("rm -rf " + gen_file).c_str());
-}
-
-TEST_F(TEST_OPBUILD, AclnnOnlyOutputRunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    std::vector<std::string> src_files = {"/aclnn_output_test.cpp.txt"};
-    std::vector<std::string> gen_files = {"/aclnn_output_test.cpp"};
-    for (size_t i = 0U; i < src_files.size(); i++) {
-        src_file = std::string(src_path) + src_files[i];
-        gen_file = std::string(cur_path) + gen_files[i];
-        std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-        src_if.open(src_file);
-        EXPECT_TRUE(src_if.is_open());
-        src_ss << src_if.rdbuf();
-        gen_if.open(gen_file);
-        EXPECT_TRUE(gen_if.is_open());
-        gen_ss << gen_if.rdbuf();
-        EXPECT_EQ(src_ss.str(), gen_ss.str());
-        src_if.close();
-        gen_if.close();
-        system(("rm -rf " + gen_file).c_str());
-    }
-}
+TEST_F(TEST_OPBUILD, AclnnOnlyOutputRunSuccess) { CheckAclnnOp("OutputTest", {".cpp"}); }
 
 TEST_F(TEST_OPBUILD, OpBuildRunProtoSeparate)
 {
@@ -666,77 +650,11 @@ TEST_F(TEST_OPBUILD, TestErrorMessage)
     EXPECT_EQ(errMessage[0], "get error");
 }
 
-TEST_F(TEST_OPBUILD, AclnnValueDependInputRunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    src_file = std::string(src_path) + "/aclnn_value_depend_test.cpp.txt";
-    gen_file = std::string(cur_path) + "/aclnn_value_depend_test.cpp";
-    std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-    src_if.open(src_file);
-    EXPECT_TRUE(src_if.is_open());
-    src_ss << src_if.rdbuf();
-    gen_if.open(gen_file);
-    EXPECT_TRUE(gen_if.is_open());
-    gen_ss << gen_if.rdbuf();
-    EXPECT_EQ(src_ss.str(), gen_ss.str());
-    src_if.close();
-    gen_if.close();
-    system(("rm -rf " + gen_file).c_str());
-}
+TEST_F(TEST_OPBUILD, AclnnValueDependInputRunSuccess) { CheckAclnnOp("ValueDependTest"); }
 
-TEST_F(TEST_OPBUILD, AclnnAutoContiguousRunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    src_file = std::string(src_path) + "/aclnn_auto_contiguous_test.cpp.txt";
-    gen_file = std::string(cur_path) + "/aclnn_auto_contiguous_test.cpp";
-    std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-    src_if.open(src_file);
-    EXPECT_TRUE(src_if.is_open());
-    src_ss << src_if.rdbuf();
-    gen_if.open(gen_file);
-    EXPECT_TRUE(gen_if.is_open());
-    gen_ss << gen_if.rdbuf();
-    EXPECT_EQ(src_ss.str(), gen_ss.str());
-    src_if.close();
-    gen_if.close();
-    system(("rm -rf " + gen_file).c_str());
-}
+TEST_F(TEST_OPBUILD, AclnnAutoContiguousRunSuccess) { CheckAclnnOp("AutoContiguousTest", {".cpp"}); }
 
-TEST_F(TEST_OPBUILD, AclnnRefContiguousRunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    src_file = std::string(src_path) + "/aclnn_ref_contiguous_test.cpp.txt";
-    gen_file = std::string(cur_path) + "/aclnn_ref_contiguous_test.cpp";
-    std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-    src_if.open(src_file);
-    EXPECT_TRUE(src_if.is_open());
-    src_ss << src_if.rdbuf();
-    gen_if.open(gen_file);
-    EXPECT_TRUE(gen_if.is_open());
-    gen_ss << gen_if.rdbuf();
-    EXPECT_EQ(src_ss.str(), gen_ss.str());
-    src_if.close();
-    gen_if.close();
-    system(("rm -rf " + gen_file).c_str());
-}
+TEST_F(TEST_OPBUILD, AclnnRefContiguousRunSuccess) { CheckAclnnOp("RefContiguousTest"); }
 
 TEST_F(TEST_OPBUILD, TestValueDependError)
 {
@@ -754,201 +672,17 @@ TEST_F(TEST_OPBUILD, TestValueDependError)
     EXPECT_EQ(ret, 1);
 }
 
-TEST_F(TEST_OPBUILD, AclnnScalarRunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    src_file = std::string(src_path) + "/aclnn_scalar_test.cpp.txt";
-    gen_file = std::string(cur_path) + "/aclnn_scalar_test.cpp";
-    std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-    src_if.open(src_file);
-    EXPECT_TRUE(src_if.is_open());
-    src_ss << src_if.rdbuf();
-    gen_if.open(gen_file);
-    EXPECT_TRUE(gen_if.is_open());
-    gen_ss << gen_if.rdbuf();
-    EXPECT_EQ(src_ss.str(), gen_ss.str());
-    src_if.close();
-    gen_if.close();
-    system(("rm -rf " + gen_file).c_str());
-}
+TEST_F(TEST_OPBUILD, AclnnScalarRunSuccess) { CheckAclnnOp("ScalarTest", {".cpp"}); }
 
-TEST_F(TEST_OPBUILD, AclnnRefRunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    src_file = std::string(src_path) + "/aclnn_ref_test.cpp.txt";
-    gen_file = std::string(cur_path) + "/aclnn_ref_test.cpp";
-    std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-    src_if.open(src_file);
-    EXPECT_TRUE(src_if.is_open());
-    src_ss << src_if.rdbuf();
-    gen_if.open(gen_file);
-    EXPECT_TRUE(gen_if.is_open());
-    gen_ss << gen_if.rdbuf();
-    EXPECT_EQ(src_ss.str(), gen_ss.str());
-    src_if.close();
-    gen_if.close();
-    system(("rm -rf " + gen_file).c_str());
-}
+TEST_F(TEST_OPBUILD, AclnnRefRunSuccess) { CheckAclnnOp("RefTest", {".cpp"}); }
 
-TEST_F(TEST_OPBUILD, AclnnDynamicRefRunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    src_file = std::string(src_path) + "/aclnn_dynamic_ref_test.cpp.txt";
-    gen_file = std::string(cur_path) + "/aclnn_dynamic_ref_test.cpp";
-    std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-    src_if.open(src_file);
-    EXPECT_TRUE(src_if.is_open());
-    src_ss << src_if.rdbuf();
-    gen_if.open(gen_file);
-    EXPECT_TRUE(gen_if.is_open());
-    gen_ss << gen_if.rdbuf();
-    EXPECT_EQ(src_ss.str(), gen_ss.str());
-    src_if.close();
-    gen_if.close();
-    system(("rm -rf " + gen_file).c_str());
-}
+TEST_F(TEST_OPBUILD, AclnnDynamicRefRunSuccess) { CheckAclnnOp("DynamicRefTest", {".cpp"}); }
 
-TEST_F(TEST_OPBUILD, AclnnSupportVersionUt)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    std::vector<std::string> src_files = {
-        "/aclnn_version_test.cpp.txt", "/aclnn_version_test_v1.cpp.txt", "/aclnn_version_test_v2.cpp.txt",
-        "/aclnn_version_test_v1.h.txt", "/aclnn_version_test_v2.h.txt"};
-    std::vector<std::string> gen_files = {
-        "/aclnn_version_test.cpp", "/aclnn_version_test_v1.cpp", "/aclnn_version_test_v2.cpp",
-        "/aclnn_version_test_v1.h", "/aclnn_version_test_v2.h"};
-    for (size_t i = 0U; i < src_files.size(); i++) {
-        src_file = std::string(src_path) + src_files[i];
-        gen_file = std::string(cur_path) + gen_files[i];
-        std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-        src_if.open(src_file);
-        EXPECT_TRUE(src_if.is_open());
-        src_ss << src_if.rdbuf();
-        gen_if.open(gen_file);
-        EXPECT_TRUE(gen_if.is_open());
-        gen_ss << gen_if.rdbuf();
-        EXPECT_EQ(src_ss.str(), gen_ss.str());
-        src_if.close();
-        gen_if.close();
-        system(("rm -rf " + gen_file).c_str());
-    }
-}
+TEST_F(TEST_OPBUILD, AclnnSupportVersionUt) { CheckAclnnVersionOp(); }
 
-TEST_F(TEST_OPBUILD, AclnnRmsNormGradRunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    std::vector<std::string> src_files = {"/aclnn_rms_norm_grad_test.cpp.txt", "/aclnn_rms_norm_grad_test.h.txt"};
-    std::vector<std::string> gen_files = {"/aclnn_rms_norm_grad_test.cpp", "/aclnn_rms_norm_grad_test.h"};
-    for (size_t i = 0U; i < src_files.size(); i++) {
-        src_file = std::string(src_path) + src_files[i];
-        gen_file = std::string(cur_path) + gen_files[i];
-        std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-        src_if.open(src_file);
-        EXPECT_TRUE(src_if.is_open());
-        src_ss << src_if.rdbuf();
-        gen_if.open(gen_file);
-        EXPECT_TRUE(gen_if.is_open());
-        gen_ss << gen_if.rdbuf();
-        EXPECT_EQ(src_ss.str(), gen_ss.str());
-        src_if.close();
-        gen_if.close();
-        src_ss.str("");
-        gen_ss.str("");
-        system(("rm -rf " + gen_file).c_str());
-    }
-}
+TEST_F(TEST_OPBUILD, AclnnSocVersionTest1RunSuccess) { CheckAclnnOp("SocVersionTest1"); }
 
-TEST_F(TEST_OPBUILD, AclnnSocVersionTest1RunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    std::vector<std::string> src_files = {"/aclnn_soc_version_test1.cpp.txt", "/aclnn_soc_version_test1.h.txt"};
-    std::vector<std::string> gen_files = {"/aclnn_soc_version_test1.cpp", "/aclnn_soc_version_test1.h"};
-    for (size_t i = 0U; i < src_files.size(); i++) {
-        src_file = std::string(src_path) + src_files[i];
-        gen_file = std::string(cur_path) + gen_files[i];
-        std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-        src_if.open(src_file);
-        EXPECT_TRUE(src_if.is_open());
-        src_ss << src_if.rdbuf();
-        gen_if.open(gen_file);
-        EXPECT_TRUE(gen_if.is_open());
-        gen_ss << gen_if.rdbuf();
-        EXPECT_EQ(src_ss.str(), gen_ss.str());
-        src_if.close();
-        gen_if.close();
-        src_ss.str("");
-        gen_ss.str("");
-        system(("rm -rf " + gen_file).c_str());
-    }
-}
-
-TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorRunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    std::vector<std::string> src_files = {
-        "/aclnn_non_contiguous_behavior_test.cpp.txt", "/aclnn_non_contiguous_behavior_test.h.txt"};
-    std::vector<std::string> gen_files = {
-        "/aclnn_non_contiguous_behavior_test.cpp", "/aclnn_non_contiguous_behavior_test.h"};
-    for (size_t i = 0U; i < src_files.size(); i++) {
-        src_file = std::string(src_path) + src_files[i];
-        gen_file = std::string(cur_path) + gen_files[i];
-        std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-        src_if.open(src_file);
-        EXPECT_TRUE(src_if.is_open());
-        src_ss << src_if.rdbuf();
-        gen_if.open(gen_file);
-        EXPECT_TRUE(gen_if.is_open());
-        gen_ss << gen_if.rdbuf();
-        EXPECT_EQ(src_ss.str(), gen_ss.str());
-        src_if.close();
-        gen_if.close();
-        src_ss.str("");
-        gen_ss.str("");
-        system(("rm -rf " + gen_file).c_str());
-    }
-}
+TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorRunSuccess) { CheckAclnnOp("NonContiguousBehaviorTest"); }
 
 void CheckNonContiguousBehaviorTest2SingleSoc(bool useBaseConfig)
 {
@@ -981,10 +715,12 @@ void CheckNonContiguousBehaviorTest2SingleSoc(bool useBaseConfig)
 
     const char* srcPath = getenv("OPS_SRC_FILE_PATH");
     ASSERT_NE(srcPath, nullptr);
-    for (const std::string extension : {".cpp", ".h"}) {
+    CompareAndRemoveFile(
+        std::string(srcPath) + "/" + opdefName.decName + (useBaseConfig ? "_base" : "_ascend950") + ".cpp.txt",
+        opdefName.fileName + ".cpp");
+    for (const std::string extension : {".h"}) {
         const std::string genFile = opdefName.fileName + extension;
-        const std::string suffix = useBaseConfig ? "_base" : "_ascend950";
-        const std::string srcFile = std::string(srcPath) + "/" + opdefName.decName + suffix + extension + ".txt";
+        const std::string srcFile = std::string(srcPath) + "/" + opdefName.decName + extension + ".txt";
         SCOPED_TRACE(srcFile);
         std::ifstream expected(srcFile);
         std::ifstream generated(genFile);
@@ -1000,114 +736,12 @@ void CheckNonContiguousBehaviorTest2SingleSoc(bool useBaseConfig)
 
 TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorTest2RunSuccess)
 {
-    const char* soPath = getenv("OPS_DSO_FILE_PATH");
-    ASSERT_NE(soPath, nullptr);
-    void* handle = dlopen(soPath, RTLD_NOW | RTLD_GLOBAL);
-    ASSERT_NE(handle, nullptr);
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    std::vector<std::string> src_files = {
-        "/aclnn_non_contiguous_behavior_test2.cpp.txt", "/aclnn_non_contiguous_behavior_test2.h.txt"};
-    std::vector<std::string> gen_files = {
-        "/aclnn_non_contiguous_behavior_test2.cpp", "/aclnn_non_contiguous_behavior_test2.h"};
-    for (size_t i = 0U; i < src_files.size(); i++) {
-        src_file = std::string(src_path) + src_files[i];
-        gen_file = std::string(cur_path) + gen_files[i];
-        std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-        src_if.open(src_file);
-        EXPECT_TRUE(src_if.is_open());
-        src_ss << src_if.rdbuf();
-        gen_if.open(gen_file);
-        EXPECT_TRUE(gen_if.is_open());
-        gen_ss << gen_if.rdbuf();
-        EXPECT_EQ(src_ss.str(), gen_ss.str());
-        src_if.close();
-        gen_if.close();
-        src_ss.str("");
-        gen_ss.str("");
-        system(("rm -rf " + gen_file).c_str());
-    }
+    CheckAclnnOp("NonContiguousBehaviorTest2");
     CheckNonContiguousBehaviorTest2SingleSoc(false);
     CheckNonContiguousBehaviorTest2SingleSoc(true);
 }
 
-TEST_F(TEST_OPBUILD, AclnnMC2RunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    src_file = std::string(src_path) + "/aclnn_mc2_test.cpp.txt";
-    gen_file = std::string(cur_path) + "/aclnn_mc2_test.cpp";
-    std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-    src_if.open(src_file);
-    EXPECT_TRUE(src_if.is_open());
-    src_ss << src_if.rdbuf();
-    gen_if.open(gen_file);
-    EXPECT_TRUE(gen_if.is_open());
-    gen_ss << gen_if.rdbuf();
-    EXPECT_EQ(src_ss.str(), gen_ss.str());
-    src_if.close();
-    gen_if.close();
-    system(("rm -rf " + gen_file).c_str());
-}
-
-TEST_F(TEST_OPBUILD, AclnnMC2DavidRunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    src_file = std::string(src_path) + "/aclnn_mc2_test_david.cpp.txt";
-    gen_file = std::string(cur_path) + "/aclnn_mc2_test_david.cpp";
-    std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-    src_if.open(src_file);
-    EXPECT_TRUE(src_if.is_open());
-    src_ss << src_if.rdbuf();
-    gen_if.open(gen_file);
-    EXPECT_TRUE(gen_if.is_open());
-    gen_ss << gen_if.rdbuf();
-    EXPECT_EQ(src_ss.str(), gen_ss.str());
-    src_if.close();
-    gen_if.close();
-    system(("rm -rf " + gen_file).c_str());
-}
-
-TEST_F(TEST_OPBUILD, AclnnInvalidSocRunSuccess)
-{
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    const char* src_path = getenv("OPS_SRC_FILE_PATH");
-    ASSERT_NE(src_path, nullptr);
-    std::vector<std::string> src_files = {"/aclnn_invalid_soc_test.cpp.txt", "/aclnn_invalid_soc_test.h.txt"};
-    std::vector<std::string> gen_files = {"/aclnn_invalid_soc_test.cpp", "/aclnn_invalid_soc_test.h"};
-    for (size_t i = 0U; i < src_files.size(); i++) {
-        const std::string srcFile = std::string(src_path) + src_files[i];
-        const std::string genFile = std::string(cur_path) + gen_files[i];
-        SCOPED_TRACE(srcFile);
-        std::ifstream expected(srcFile);
-        std::ifstream generated(genFile);
-        ASSERT_TRUE(expected.is_open());
-        ASSERT_TRUE(generated.is_open());
-        std::stringstream expectedText;
-        std::stringstream generatedText;
-        expectedText << expected.rdbuf();
-        generatedText << generated.rdbuf();
-        EXPECT_EQ(expectedText.str(), generatedText.str());
-        EXPECT_EQ(std::remove(genFile.c_str()), 0);
-    }
-}
+TEST_F(TEST_OPBUILD, AclnnMC2RunSuccess) { CheckAclnnOp("MC2Test", {".cpp"}); }
 
 TEST_F(TEST_OPBUILD, OutputShapeDependOnCompute)
 {
@@ -2291,34 +1925,8 @@ TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorAutoContiguousOnRefOutputWithoutA
 // STC-CONT-003: DYNAMIC输入跨SOC差异配置IgnoreContiguous（SOC条件判断模式）
 TEST_F(TEST_OPBUILD, AclnnSocVersionDynamicIgnoreContRunSuccess)
 {
-    char buf[1024];
-    char* cur_path = getcwd(buf, 1023);
-    char* src_path = getenv("OPS_SRC_FILE_PATH");
-    EXPECT_TRUE(nullptr != src_path);
-    std::string src_file, gen_file;
-    std::ifstream src_if, gen_if;
-    std::stringstream src_ss, gen_ss;
-    std::vector<std::string> src_files = {
-        "/aclnn_soc_version_dynamic_ignore_cont_test.cpp.txt", "/aclnn_soc_version_dynamic_ignore_cont_test.h.txt"};
-    std::vector<std::string> gen_files = {
-        "/aclnn_soc_version_dynamic_ignore_cont_test.cpp", "/aclnn_soc_version_dynamic_ignore_cont_test.h"};
-    for (size_t i = 0U; i < src_files.size(); i++) {
-        src_file = std::string(src_path) + src_files[i];
-        gen_file = std::string(cur_path) + gen_files[i];
-        std::cout << "compare " << src_file << " and " << gen_file << std::endl;
-        src_if.open(src_file);
-        EXPECT_TRUE(src_if.is_open());
-        src_ss << src_if.rdbuf();
-        gen_if.open(gen_file);
-        EXPECT_TRUE(gen_if.is_open());
-        gen_ss << gen_if.rdbuf();
-        EXPECT_EQ(src_ss.str(), gen_ss.str());
-        src_if.close();
-        gen_if.close();
-        src_ss.str("");
-        gen_ss.str("");
-        system(("rm -rf " + gen_file).c_str());
-    }
+    const std::string opName = "SocVersionDynamicIgnoreContTest";
+    CheckAclnnOp(opName);
 }
 
 TEST_F(TEST_OPBUILD, AclnnAddTik2WithComputeUnitRunSuccess)

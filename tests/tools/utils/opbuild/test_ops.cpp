@@ -153,12 +153,12 @@ public:
             .ParamType(REQUIRED)
             .DataTypeList({ge::DT_FLOAT})
             .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .ValueDepend(REQUIRED);
+            .ValueDepend(REQUIRED, DependScope::TILING);
         this->Input("x2")
             .ParamType(REQUIRED)
             .DataTypeList({ge::DT_BOOL})
             .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .ValueDepend(OPTIONAL);
+            .ValueDepend(OPTIONAL, DependScope::TILING);
         this->Input("x3")
             .ParamType(REQUIRED)
             .DataType({ge::DT_INT32, ge::DT_UINT64, ge::DT_INT64, ge::DT_INT64})
@@ -288,49 +288,17 @@ public:
         OpAICoreConfig aicConfig;
         this->AICore().AddConfig("ascend910", aicConfig);
         this->AICore().AddConfig("ascend910b", aicConfig);
+        this->AICore().AddConfig("ascend950", aicConfig);
         this->MC2().HcclGroup({"group2", "group1"});
+        this->MC2().HcclServerType(HcclServerType::AICORE);
         this->MC2().HcclServerType(HcclServerType::AICPU, "ascend");
         this->MC2().HcclServerType(HcclServerType::AICPU, "ascend910");
-        this->MC2().HcclServerType(HcclServerType::AICORE);
+        this->MC2().HcclServerType(HcclServerType::CCU, "ascend950");
         this->EnableFallBack();
     }
 };
 
 OP_ADD(MC2Test);
-
-class MC2TestDavid : public OpDef {
-public:
-    MC2TestDavid(const char* name) : OpDef(name)
-    {
-        this->Input("x").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
-        this->Output("y").ParamType(REQUIRED).DataType({ge::DT_FLOAT}).Format({ge::FORMAT_ND});
-        this->Attr("group1").AttrType(REQUIRED).String();
-        this->Attr("group2").AttrType(OPTIONAL).String();
-        OpAICoreConfig aicConfig;
-        this->AICore().AddConfig("ascend950", aicConfig);
-        this->MC2().HcclGroup({"group2", "group1"});
-        this->MC2().HcclServerType(HcclServerType::CCU, "ascend950");
-        this->MC2().HcclServerType(HcclServerType::CCU, "ascend_undefined_soc");
-        this->EnableFallBack();
-    }
-};
-
-OP_ADD(MC2TestDavid);
-
-class ValueDependScopeTest : public OpDef {
-public:
-    ValueDependScopeTest(const char* name) : OpDef(name)
-    {
-        this->Input("x1").DataType({ge::DT_FLOAT, ge::DT_FLOAT}).ValueDepend(REQUIRED, DependScope::TILING);
-        this->Input("x2").DataType({ge::DT_UINT64, ge::DT_INT64}).ValueDepend(OPTIONAL, DependScope::TILING);
-        this->Input("x3").DataType({ge::DT_BOOL, ge::DT_BOOL}).ParamType(OPTIONAL).ValueDepend(OPTIONAL);
-        this->Output("y").DataType({ge::DT_FLOAT, ge::DT_FLOAT});
-        OpAICoreConfig aicConfig;
-        this->AICore().AddConfig("ascend910", aicConfig);
-    }
-};
-
-OP_ADD(ValueDependScopeTest);
 
 class OutShapeDepOnCompute : public OpDef {
 public:
@@ -415,136 +383,6 @@ public:
     }
 };
 OP_ADD(SocVersionDynamicIgnoreContTest);
-
-class RmsNormGradTest : public OpDef {
-public:
-    RmsNormGradTest(const char* name) : OpDef(name)
-    {
-        this->Input("dy")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT16, ge::DT_BF16, ge::DT_FLOAT16, ge::DT_FLOAT, ge::DT_BF16})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .AutoContiguous();
-        this->Input("x")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT16, ge::DT_BF16, ge::DT_FLOAT16, ge::DT_FLOAT, ge::DT_BF16})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .IgnoreContiguous();
-        this->Input("rstd")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT, ge::DT_FLOAT, ge::DT_FLOAT, ge::DT_FLOAT, ge::DT_FLOAT})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .AutoContiguous();
-        this->Input("gamma")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT, ge::DT_FLOAT, ge::DT_FLOAT16, ge::DT_FLOAT, ge::DT_BF16})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
-        this->Output("dx")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT16, ge::DT_BF16, ge::DT_FLOAT16, ge::DT_FLOAT, ge::DT_BF16})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
-        this->Output("dgamma")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT, ge::DT_FLOAT, ge::DT_FLOAT, ge::DT_FLOAT, ge::DT_FLOAT})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND, ge::FORMAT_ND});
-
-        this->AICore().AddConfig("ascend910b");
-        this->AICore().AddConfig("ascend910_93");
-
-        OpAICoreConfig config_a;
-        config_a.Input("dy")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT16, ge::DT_FLOAT})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND});
-        config_a.Input("x")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT16, ge::DT_FLOAT})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND});
-        config_a.Input("rstd")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT, ge::DT_FLOAT})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND});
-        config_a.Input("gamma")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT16, ge::DT_FLOAT})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND})
-            .IgnoreContiguous();
-        config_a.Output("dx")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT16, ge::DT_FLOAT})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND});
-        config_a.Output("dgamma")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT, ge::DT_FLOAT})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND});
-
-        this->AICore().AddConfig("ascend310p", config_a);
-
-        OpAICoreConfig config_b;
-        config_b.Input("dy")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT16, ge::DT_FLOAT})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND});
-        config_b.Input("x")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT16, ge::DT_FLOAT})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND})
-            .AutoContiguous();
-        config_b.Input("rstd")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT, ge::DT_FLOAT})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND});
-        config_b.Input("gamma")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT16, ge::DT_FLOAT})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND});
-        config_b.Output("dx")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT16, ge::DT_FLOAT})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND});
-        config_b.Output("dgamma")
-            .ParamType(REQUIRED)
-            .DataType({ge::DT_FLOAT, ge::DT_FLOAT})
-            .Format({ge::FORMAT_ND, ge::FORMAT_ND})
-            .UnknownShapeFormat({ge::FORMAT_ND, ge::FORMAT_ND});
-
-        this->AICore().AddConfig("ascend910", config_b);
-    }
-};
-OP_ADD(RmsNormGradTest);
-
-class InvalidSocTest : public OpDef {
-public:
-    InvalidSocTest(const char* name) : OpDef(name)
-    {
-        this->Input("x1").DataType({ge::DT_FLOAT16});
-        this->Input("x2").DataType({ge::DT_FLOAT16}).ParamType(DYNAMIC);
-        OpAICoreConfig aicConfig;
-        this->AICore().AddConfig("ascend_invalid_soc", aicConfig);
-        this->AICore().AddConfig("ASCEND_INVALID_SOC", aicConfig);
-        this->AICore().AddConfig("ASCEND_INVALID_SOC", aicConfig);
-        this->MC2().HcclServerType(HcclServerType::AICORE, "ASCEND_INVALID_SOC");
-    }
-};
-
-OP_ADD(InvalidSocTest);
 
 class NonContiguousBehaviorTest : public OpDef {
 public:

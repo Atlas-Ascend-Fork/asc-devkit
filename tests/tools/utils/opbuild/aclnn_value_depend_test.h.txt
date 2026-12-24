@@ -3,8 +3,8 @@
  * calution: this file was generated automatically do not change it.
 */
 
-#ifndef ACLNN_NON_CONTIGUOUS_BEHAVIOR_TEST2_H_
-#define ACLNN_NON_CONTIGUOUS_BEHAVIOR_TEST2_H_
+#ifndef ACLNN_VALUE_DEPEND_TEST_H_
+#define ACLNN_VALUE_DEPEND_TEST_H_
 
 #include "aclnn/acl_meta.h"
 
@@ -12,25 +12,37 @@
 extern "C" {
 #endif
 
-/* function: aclnnNonContiguousBehaviorTest2GetWorkspaceSize
+/* function: aclnnValueDependTestGetWorkspaceSize
  * parameters :
  * x : required
- * y : required
- * xs : dynamic
+ * x1 : required
+ * x2 : required
+ * x3 : required
  * out : required
  * workspaceSize : size of workspace(output).
  * executor : executor context(output).
  */
 __attribute__((visibility("default")))
-aclnnStatus aclnnNonContiguousBehaviorTest2GetWorkspaceSize(
+aclnnStatus aclnnValueDependTestGetWorkspaceSize(
     const aclTensor *x,
-    const aclTensor *y,
-    const aclTensorList *xs,
+    const aclFloatArray *x1,
+    const aclBoolArray *x2,
+    const aclIntArray *x3,
     const aclTensor *out,
     uint64_t *workspaceSize,
     aclOpExecutor **executor);
 
-/* function: aclnnNonContiguousBehaviorTest2
+__attribute__((visibility("default")))
+aclnnStatus aclnnValueDependTestTensorGetWorkspaceSize(
+    const aclTensor *x,
+    const aclTensor *x1,
+    const aclTensor *x2,
+    const aclTensor *x3,
+    const aclTensor *out,
+    uint64_t *workspaceSize,
+    aclOpExecutor **executor);
+
+/* function: aclnnValueDependTest
  * parameters :
  * workspace : workspace memory addr(input).
  * workspaceSize : size of workspace(input).
@@ -38,7 +50,7 @@ aclnnStatus aclnnNonContiguousBehaviorTest2GetWorkspaceSize(
  * stream : acl stream.
  */
 __attribute__((visibility("default")))
-aclnnStatus aclnnNonContiguousBehaviorTest2(
+aclnnStatus aclnnValueDependTest(
     void *workspace,
     uint64_t workspaceSize,
     aclOpExecutor *executor,
