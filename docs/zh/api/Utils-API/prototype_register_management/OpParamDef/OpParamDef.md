@@ -24,6 +24,8 @@
 
 -   **[AutoContiguous](AutoContiguous.md)**  
 
+- **[NonContiguousBehavior](NonContiguousBehavior.md)**
+
 -   **[Scalar](Scalar.md)**  
 
 -   **[ScalarList](ScalarList.md)**  

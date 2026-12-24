@@ -4,6 +4,8 @@
 
 配置该参数，当单算子API（aclnnxxx）接口中的输入（aclTensor类型）是非连续tensor时，框架会自动将其转换为连续tensor。
 
+推荐使用同等能力且粒度细化到单个输入的[NonContiguousBehavior](NonContiguousBehavior.md)接口替代本接口，对应配置为`NonContiguousBehavior(NonContiguousBehaviorType::AUTO_CONTIGUOUS)`。
+
 **该接口仅在如下场景支持：**
 
 -   通过单算子API执行的方式开发单算子调用应用。
@@ -24,5 +26,7 @@ OpParamDef &AutoContiguous()
 OpParamDef算子定义，OpParamDef请参考[OpParamDef](OpParamDef.md)。
 
 ## 约束说明<a name="zh-cn_topic_0000001711819448_zh-cn_topic_0000001526594958_zh-cn_topic_0000001525424352_section19165124931511"></a>
+
+本接口不能与`NonContiguousBehavior`在同一`OpAICoreConfig`中混用。
 
 当一个Input调用了AutoContiguous\(\)后，其他未调用IgnoreContiguous\(\)的Input也会在框架中默认进行非连续tensor转连续tensor的处理。
