@@ -219,7 +219,8 @@ static bool NnopbaseMatchSocName(const char *socName, const char * const *nameLi
 }
 static const char *socMatch0Names[] = {"ascend910_93", "ascend910b"};
 static const char *socMatch1Names[] = {"ascend310p"};
-static const char *socMatch2Names[] = {"ascend910", "ascend910_93", "ascend910b"};
+static const char *socMatch2Names[] = {"ascend910"};
+static const char *socMatch3Names[] = {"ascend910", "ascend910_93", "ascend910b"};
 } // namespace
 
 extern void NnopbaseOpLogE(const aclnnStatus code, const char *const expr);
@@ -257,11 +258,11 @@ extern aclnnStatus __attribute__((weak)) NnopbaseAddSocNameList(void *executor, 
 extern aclnnStatus NnopbaseAddScalarInput(void *executor, const aclScalar *scalar, const uint32_t index, const int32_t srcIndex, const ge::DataType dtype);
 extern aclnnStatus NnopbaseAddScalarListInput(void *executor, const aclScalarList *scalarList, const uint32_t index, const int32_t srcIndex, const ge::DataType dtype);
 extern void NnopbaseAddOpTypeId(void *executor, const uint32_t opTypeId);
-extern aclnnStatus __attribute__((weak)) NnopbaseAddParamName(void *executor, const uint32_t index, const char *name, const bool isInput);
+extern aclnnStatus NnopbaseAddParamName(void *executor, const uint32_t index, const char *name, const bool isInput);
 extern aclnnStatus __attribute__((weak)) NnopbaseSetFormatMatchMode(void *executor, const uint32_t mode);
 extern aclnnStatus NnopbaseSetRef(void *executor, const size_t inputIrIdx, const size_t outputIrIdx);
-extern void __attribute__((weak)) NnopbaseSetMatchArgsFlag(void *executor);
-extern bool __attribute__((weak)) NnopbaseMatchArgs(void *executor, uint64_t *workspaceLen);
+extern void NnopbaseSetMatchArgsFlag(void *executor);
+extern bool NnopbaseMatchArgs(void *executor, uint64_t *workspaceLen);
 extern void __attribute__((weak)) NnopbaseSetParamCheckMode(void *executor, const uint32_t mode);
 extern aclnnStatus NnopbaseGetUnContiguousTensors(void *executor, const aclTensorList **inTensors);
 extern aclnnStatus NnopbaseSetUnContExecutor(void *executor, aclOpExecutor *inExe, const size_t inWsSize);
@@ -274,6 +275,10 @@ extern void *NnopbaseGetApiFunc(const char *funcName);
 using AclnnContiguousGetWorkspaceSizeFunc = aclnnStatus (*)(const aclTensorList *, uint64_t *, aclOpExecutor **);
 using AclnnViewCopyGetWorkspaceSizeFunc = aclnnStatus (*)(const aclTensorList *, const aclTensorList *, uint64_t *, aclOpExecutor **);
 using AclnnFunc = aclnnStatus (*)(void *, uint64_t, aclOpExecutor *, aclrtStream);
+#define NNOPBASE_NON_CONTIGUOUS_REJECT          0U
+#define NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS 1U
+#define NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH     2U
+extern aclnnStatus __attribute__((weak)) NnopbaseSetNonContiguousBehavior(void *executor, const uint32_t index, const char *name, const bool isInput, const uint32_t policy);
 
 #define ACLNN_SUCCESS  0
 #define ACLNN_ERR_PARAM_NULLPTR 161001
@@ -323,6 +328,7 @@ aclnnStatus aclnnRmsNormGradTestGetWorkspaceSize(
     NNOPBASE_ASSERT_NOTNULL_RETVAL(gamma);
     NNOPBASE_ASSERT_NOTNULL_RETVAL(dxOut);
     NNOPBASE_ASSERT_NOTNULL_RETVAL(dgammaOut);
+    const char *currentSocName = (NnopbaseGetSocName != NULL) ? NnopbaseGetSocName() : NULL;
 
     if (!executorSpace) {
         NNOPBASE_ASSERT_OK_RETVAL(NnopbaseCreateExecutorSpace(&executorSpace));
@@ -333,10 +339,7 @@ aclnnStatus aclnnRmsNormGradTestGetWorkspaceSize(
     NNOPBASE_ASSERT_NOTNULL_RETVAL(executor);
     *executor = reinterpret_cast<aclOpExecutor *>(nnopExecutor);
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddTilingId(*executor, &tilingId));
-    if (NnopbaseSetMatchArgsFlag != NULL) {
-        NnopbaseSetMatchArgsFlag(*executor);
-    }
-    const char *currentSocName = (NnopbaseGetSocName != NULL) ? NnopbaseGetSocName() : NULL;
+    NnopbaseSetMatchArgsFlag(*executor);
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddInput(*executor, dy, 0));
     if ((currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch0Names, 2))) {
         NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddIgnoreContinuesInput(*executor, x, 1));
@@ -351,20 +354,42 @@ aclnnStatus aclnnRmsNormGradTestGetWorkspaceSize(
     }
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddOutput(*executor, dxOut, 0));
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddOutput(*executor, dgammaOut, 1));
-    if (NnopbaseMatchArgs != NULL) {
-        if (NnopbaseMatchArgs(*executor, workspaceSize)) {
-            NnopbaseReportApiInfo(timeStamp, dfxId);
-            return ACLNN_SUCCESS;
+    if (NnopbaseSetNonContiguousBehavior != NULL) {
+        if ((currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch1Names, 1))) {
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "dy", true, NNOPBASE_NON_CONTIGUOUS_REJECT));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "x", true, NNOPBASE_NON_CONTIGUOUS_REJECT));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 2, "rstd", true, NNOPBASE_NON_CONTIGUOUS_REJECT));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 3, "gamma", true, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "dxOut", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "dgammaOut", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
+        }
+        else if ((currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch2Names, 1))) {
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "dy", true, NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "x", true, NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 2, "rstd", true, NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 3, "gamma", true, NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "dxOut", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "dgammaOut", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
+        }
+        else if ((currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch0Names, 2))) {
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "dy", true, NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "x", true, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 2, "rstd", true, NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 3, "gamma", true, NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "dxOut", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "dgammaOut", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
         }
     }
-    if (NnopbaseAddParamName != NULL) {
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "dy", true));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 1, "x", true));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 2, "rstd", true));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 3, "gamma", true));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "dxOut", false));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 1, "dgammaOut", false));
+    if (NnopbaseMatchArgs(*executor, workspaceSize)) {
+        NnopbaseReportApiInfo(timeStamp, dfxId);
+        return ACLNN_SUCCESS;
     }
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "dy", true));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 1, "x", true));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 2, "rstd", true));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 3, "gamma", true));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "dxOut", false));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 1, "dgammaOut", false));
     if (NnopbaseAddSocNameList != NULL) {
         NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddSocNameList(*executor, &supportList, socNameList, socNameListLen));
     } else {
@@ -373,7 +398,7 @@ aclnnStatus aclnnRmsNormGradTestGetWorkspaceSize(
 
     uint64_t inContWorkspaceSize = 0U;
     const aclTensorList *inUnContTensors = nullptr;
-    if (NnopbaseGetSocName == NULL || (currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch2Names, 3))) {
+    if (NnopbaseGetSocName == NULL || (currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch3Names, 3))) {
         aclOpExecutor *aclInExecutor = nullptr;
         NnopbaseGetUnContiguousTensors(*executor, &inUnContTensors);
         if (inUnContTensors != nullptr) {
@@ -402,7 +427,7 @@ aclnnStatus aclnnRmsNormGradTest(
     uint64_t inContWorkspaceSize = 0U;
     aclOpExecutor *aclInExecutor = nullptr;
     void *inWorkspace = nullptr;
-    if (NnopbaseGetSocName == NULL || (currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch2Names, 3))) {
+    if (NnopbaseGetSocName == NULL || (currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch3Names, 3))) {
         NnopbaseGetUnContExecutor(executor, &aclInExecutor, &inContWorkspaceSize);
         if (workspaceSize < inContWorkspaceSize) {
             const std::string value = std::to_string(workspaceSize);

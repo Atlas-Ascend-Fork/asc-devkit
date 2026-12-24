@@ -546,4 +546,118 @@ public:
 
 OP_ADD(InvalidSocTest);
 
+class NonContiguousBehaviorTest : public OpDef {
+public:
+    NonContiguousBehaviorTest(const char* name) : OpDef(name)
+    {
+        this->Input("x")
+            .ParamType(REQUIRED)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::REJECT);
+        this->Input("self").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        this->Output("y").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        this->Output("self").ParamType(REQUIRED).DataType({ge::DT_INT64});
+
+        OpAICoreConfig inheritConfig;
+        inheritConfig.Input("x").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        inheritConfig.Input("self").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        inheritConfig.Output("y").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        inheritConfig.Output("self").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        this->AICore().AddConfig("ascend910_93", inheritConfig);
+
+        OpAICoreConfig legacyConfig;
+        legacyConfig.Input("x").ParamType(REQUIRED).DataType({ge::DT_INT64}).AutoContiguous();
+        legacyConfig.Input("self").ParamType(REQUIRED).DataType({ge::DT_INT64}).IgnoreContiguous();
+        legacyConfig.Output("y").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        legacyConfig.Output("self").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        this->AICore().AddConfig("ascend910", legacyConfig);
+
+        OpAICoreConfig behaviorConfig;
+        behaviorConfig.Input("x")
+            .ParamType(REQUIRED)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::PASSTHROUGH);
+        behaviorConfig.Input("self")
+            .ParamType(REQUIRED)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::AUTO_CONTIGUOUS);
+        behaviorConfig.Output("y")
+            .ParamType(REQUIRED)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::REJECT);
+        behaviorConfig.Output("self")
+            .ParamType(REQUIRED)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::AUTO_CONTIGUOUS);
+        this->AICore().AddConfig("ascend910b", behaviorConfig);
+
+        OpAICoreConfig behaviorConfig2;
+        behaviorConfig2.Input("x")
+            .ParamType(REQUIRED)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::AUTO_CONTIGUOUS);
+        behaviorConfig2.Input("self")
+            .ParamType(REQUIRED)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::REJECT);
+        behaviorConfig2.Output("y")
+            .ParamType(REQUIRED)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::PASSTHROUGH);
+        behaviorConfig2.Output("self")
+            .ParamType(REQUIRED)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::REJECT);
+        this->AICore().AddConfig("ascend950", behaviorConfig2);
+    }
+};
+OP_ADD(NonContiguousBehaviorTest);
+
+class NonContiguousBehaviorTest2 : public OpDef {
+public:
+    NonContiguousBehaviorTest2(const char* name) : OpDef(name)
+    {
+        this->Input("x").ParamType(REQUIRED).DataType({ge::DT_INT64}).AutoContiguous();
+        this->Input("y").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        this->Input("xs").ParamType(DYNAMIC).DataType({ge::DT_INT64});
+        this->Output("k").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        OpAICoreConfig legacyConfig;
+        legacyConfig.Input("x").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        legacyConfig.Input("y").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        legacyConfig.Input("xs").ParamType(DYNAMIC).DataType({ge::DT_INT64});
+        legacyConfig.Output("k").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        this->AICore().AddConfig("ascend910b", legacyConfig);
+        this->AICore().AddConfig("ascend910_93", legacyConfig);
+
+        OpAICoreConfig partialBehaviorConfig;
+        partialBehaviorConfig.Input("x")
+            .ParamType(REQUIRED)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::PASSTHROUGH);
+        partialBehaviorConfig.Input("y").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        partialBehaviorConfig.Input("xs")
+            .ParamType(DYNAMIC)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::REJECT);
+        partialBehaviorConfig.Output("k").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        this->AICore().AddConfig("ascend960", partialBehaviorConfig);
+
+        OpAICoreConfig behaviorConfig;
+        behaviorConfig.Input("x")
+            .ParamType(REQUIRED)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::PASSTHROUGH);
+        behaviorConfig.Input("y")
+            .ParamType(REQUIRED)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::AUTO_CONTIGUOUS);
+        behaviorConfig.Input("xs")
+            .ParamType(DYNAMIC)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::PASSTHROUGH);
+        behaviorConfig.Output("k").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        this->AICore().AddConfig("ascend950", behaviorConfig);
+    }
+};
+OP_ADD(NonContiguousBehaviorTest2);
 } // namespace ops

@@ -136,12 +136,12 @@ constexpr const char* OP_ACLNN_EXTERN_FUNC =
     "extern aclnnStatus NnopbaseAddScalarListInput(void *executor, const aclScalarList *scalarList, "
     "const uint32_t index, const int32_t srcIndex, const ge::DataType dtype);\n"
     "extern void NnopbaseAddOpTypeId(void *executor, const uint32_t opTypeId);\n"
-    "extern aclnnStatus __attribute__((weak)) NnopbaseAddParamName(void *executor, const uint32_t index, "
+    "extern aclnnStatus NnopbaseAddParamName(void *executor, const uint32_t index, "
     "const char *name, const bool isInput);\n"
     "extern aclnnStatus __attribute__((weak)) NnopbaseSetFormatMatchMode(void *executor, const uint32_t mode);\n"
     "extern aclnnStatus NnopbaseSetRef(void *executor, const size_t inputIrIdx, const size_t outputIrIdx);\n"
-    "extern void __attribute__((weak)) NnopbaseSetMatchArgsFlag(void *executor);\n"
-    "extern bool __attribute__((weak)) NnopbaseMatchArgs(void *executor, uint64_t *workspaceLen);\n"
+    "extern void NnopbaseSetMatchArgsFlag(void *executor);\n"
+    "extern bool NnopbaseMatchArgs(void *executor, uint64_t *workspaceLen);\n"
     "extern void __attribute__((weak)) NnopbaseSetParamCheckMode(void *executor, const uint32_t mode);\n";
 
 constexpr const int32_t K_DIFF_NUM = 32;
@@ -759,9 +759,8 @@ void AclnnOpGenerator::AclnnOpGenCodeAddInputTensors(
     if (!ValidateInputContiguousConflict(opDef)) {
         return;
     }
-    std::vector<InputContiguousConfig> contConfigs = GetInputContiguousConfigs(opDef);
+    std::vector<ContiguousParamConfig> contConfigs = GetContiguousPolicyConfigs(opDef).inputs;
     if (needSocCheck) {
-        GenerateCurrentSocDeclaration(outfile, "    ");
         for (size_t i = 0U; i < inputs.size(); i++) {
             OpDefIoDesc opDefIoDesc{inputs[i], opdefName.inputsName[i], i, opType};
             if (inputs[i].IsOutputShapeDependOnCompute()) {
@@ -1308,9 +1307,8 @@ void AclnnOpGenerator::AclnnOpGenCodeExecutor(OpDef& opDef, ofstream& outfile) c
                              "    NNOPBASE_ASSERT_NOTNULL_RETVAL(executor);\n"
                              "    *executor = reinterpret_cast<aclOpExecutor *>(nnopExecutor);\n"
                              "    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddTilingId(*executor, &tilingId));\n"
-                             "    if (NnopbaseSetMatchArgsFlag != NULL) {\n"
-                             "        NnopbaseSetMatchArgsFlag(*executor);\n"
-                             "    }\n";
+                             "    NnopbaseSetMatchArgsFlag(*executor);\n"
+                             "";
     outfile << str;
     if (IsSupportProduct(opDef)) {
         outfile << "#ifdef ACLNN_WITH_BINARY\n";
@@ -1742,14 +1740,21 @@ void AclnnOpGenerator::CollectSocMatchArrays(OpDef& opDef) const
     socMatchArrayIndex_.clear();
     socMatchCounter_ = 0;
 
-    std::vector<InputContiguousConfig> contConfigs = GetInputContiguousConfigs(opDef);
+    ContiguousConfigSet contConfigSet = GetContiguousPolicyConfigs(opDef);
+    std::vector<ContiguousParamConfig>& contConfigs = contConfigSet.inputs;
     std::vector<OpParamDef>& inputs = opDef.GetInputs();
     for (size_t i = 0; i < inputs.size(); i++) {
-        bool hasIgnoreCont = false;
-        std::vector<std::string> ignoreContSocs;
-        GetIgnoreContSocsForInput(contConfigs, i, hasIgnoreCont, ignoreContSocs);
-        if (hasIgnoreCont && ignoreContSocs.size() < contConfigs[i].socContiguousType.size()) {
-            GetOrCreateSocMatchArray(ignoreContSocs);
+        bool hasPassThrough = false;
+        std::vector<std::string> passThroughSocs;
+        GetPassThroughSocsForParam(contConfigs, i, hasPassThrough, passThroughSocs);
+        if (hasPassThrough && passThroughSocs.size() < contConfigs[i].socPolicy.size()) {
+            GetOrCreateSocMatchArray(passThroughSocs);
+        }
+    }
+
+    if (!IsBaseContiguousPolicyForAllSocs(contConfigSet)) {
+        for (const auto& socGroup : GetContiguousPolicySocGroups(contConfigSet)) {
+            GetOrCreateSocMatchArray(socGroup);
         }
     }
 
@@ -1775,38 +1780,42 @@ void AclnnOpGenerator::EmitSocMatchArrays(std::ofstream& outfile) const
     }
 }
 
-void AclnnOpGenerator::GetIgnoreContSocsForInput(
-    const std::vector<InputContiguousConfig>& contConfigs, size_t idx, bool& hasIgnoreCont,
-    std::vector<std::string>& ignoreContSocs) const
+void AclnnOpGenerator::GetPassThroughSocsForParam(
+    const std::vector<ContiguousParamConfig>& contConfigs, size_t idx, bool& hasPassThrough,
+    std::vector<std::string>& passThroughSocs) const
 {
-    hasIgnoreCont = false;
-    ignoreContSocs.clear();
+    hasPassThrough = false;
+    passThroughSocs.clear();
     if (idx < contConfigs.size()) {
-        for (auto& pair : contConfigs[idx].socContiguousType) {
-            if (pair.second == ContiguousType::IgnoreContiguous) {
-                hasIgnoreCont = true;
-                ignoreContSocs.push_back(pair.first);
+        if (contConfigs[idx].socPolicy.empty()) {
+            hasPassThrough = contConfigs[idx].basePolicy.policy == ContiguousPolicy::PASSTHROUGH;
+            return;
+        }
+        for (auto& pair : contConfigs[idx].socPolicy) {
+            if (pair.second.policy == ContiguousPolicy::PASSTHROUGH) {
+                hasPassThrough = true;
+                passThroughSocs.push_back(pair.first);
             }
         }
     }
 }
 
 void AclnnOpGenerator::GenDynamicInputIgnoreContCode(
-    OpDefIoDesc& opDefIoDesc, const std::vector<InputContiguousConfig>& contConfigs, std::ofstream& outfile,
+    OpDefIoDesc& opDefIoDesc, const std::vector<ContiguousParamConfig>& contConfigs, std::ofstream& outfile,
     const OpCodeGenConfig& genConfig) const
 {
-    bool hasIgnoreCont = false;
-    std::vector<std::string> ignoreContSocs;
-    GetIgnoreContSocsForInput(contConfigs, opDefIoDesc.index, hasIgnoreCont, ignoreContSocs);
-    if (hasIgnoreCont && ignoreContSocs.size() < contConfigs[opDefIoDesc.index].socContiguousType.size()) {
-        GenerateSocConditionCode(ignoreContSocs, outfile, false, genConfig.indent);
+    bool hasPassThrough = false;
+    std::vector<std::string> passThroughSocs;
+    GetPassThroughSocsForParam(contConfigs, opDefIoDesc.index, hasPassThrough, passThroughSocs);
+    if (hasPassThrough && passThroughSocs.size() < contConfigs[opDefIoDesc.index].socPolicy.size()) {
+        GenerateSocConditionCode(passThroughSocs, outfile, false, genConfig.indent);
         outfile << genConfig.indent << "    ";
         GenDynamicInputWeakSymbolCode(opDefIoDesc, outfile, genConfig.indent + "    ");
         outfile << genConfig.indent << "} else {\n";
         outfile << genConfig.indent << "    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddDynamicInput(*executor, "
                 << opDefIoDesc.inputName << ", " << opDefIoDesc.index << "));\n";
         outfile << genConfig.indent << "}\n";
-    } else if (hasIgnoreCont) {
+    } else if (hasPassThrough) {
         outfile << genConfig.indent;
         GenDynamicInputWeakSymbolCode(opDefIoDesc, outfile, genConfig.indent);
     } else {
@@ -1828,21 +1837,26 @@ void AclnnOpGenerator::GenDynamicInputWeakSymbolCode(
 }
 
 void AclnnOpGenerator::GenInputIgnoreContCode(
-    OpDefIoDesc& opDefIoDesc, const std::vector<InputContiguousConfig>& contConfigs, std::ofstream& outfile,
+    OpDefIoDesc& opDefIoDesc, const std::vector<ContiguousParamConfig>& contConfigs, std::ofstream& outfile,
     const OpCodeGenConfig& genConfig) const
 {
-    bool hasIgnoreCont = false;
-    std::vector<std::string> ignoreContSocs;
-    GetIgnoreContSocsForInput(contConfigs, opDefIoDesc.index, hasIgnoreCont, ignoreContSocs);
-    if (hasIgnoreCont && ignoreContSocs.size() < contConfigs[opDefIoDesc.index].socContiguousType.size()) {
-        GenerateSocConditionCode(ignoreContSocs, outfile, false, genConfig.indent);
+    std::vector<std::string> passSocs;
+    if (opDefIoDesc.index < contConfigs.size()) {
+        for (const auto& pair : contConfigs[opDefIoDesc.index].socPolicy) {
+            if (pair.second.policy == ContiguousPolicy::PASSTHROUGH) {
+                passSocs.push_back(pair.first);
+            }
+        }
+    }
+    if (!passSocs.empty() && passSocs.size() < contConfigs[opDefIoDesc.index].socPolicy.size()) {
+        GenerateSocConditionCode(passSocs, outfile, false, genConfig.indent);
         outfile << genConfig.indent << "    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddIgnoreContinuesInput(*executor, "
                 << opDefIoDesc.inputName << ", " << opDefIoDesc.index << "));\n";
         outfile << genConfig.indent << "} else {\n";
         outfile << genConfig.indent << "    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddInput(*executor, "
                 << opDefIoDesc.inputName << ", " << opDefIoDesc.index << "));\n";
         outfile << genConfig.indent << "}\n";
-    } else if (hasIgnoreCont) {
+    } else if (!passSocs.empty()) {
         outfile << genConfig.indent << "NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddIgnoreContinuesInput(*executor, "
                 << opDefIoDesc.inputName << ", " << opDefIoDesc.index << "));\n";
     } else {
@@ -1853,7 +1867,7 @@ void AclnnOpGenerator::GenInputIgnoreContCode(
 
 void AclnnOpGenerator::GenSingleInputCode(
     OpDefIoDesc& opDefIoDesc, OpDefName& opdefName, std::ofstream& outfile, const OpCodeGenConfig& genConfig,
-    const std::vector<InputContiguousConfig>& contConfigs) const
+    const std::vector<ContiguousParamConfig>& contConfigs) const
 {
     const char* const valueDepend = opDefIoDesc.input.GetValueDepend().GetString();
     if (!genConfig.valueDependApi && !std::string(valueDepend).empty()) {
@@ -1872,23 +1886,7 @@ void AclnnOpGenerator::GenSingleInputCode(
             AclnnSetErrorMessage(str, opDefIoDesc.opType);
         }
     } else if (opDefIoDesc.input.GetParamType() == DYNAMIC) {
-        if (genConfig.needSocCheck) {
-            GenDynamicInputIgnoreContCode(opDefIoDesc, contConfigs, outfile, genConfig);
-        } else if (genConfig.useBaseConfig) {
-            if (opDefIoDesc.input.GetIgnoreContiguous()) {
-                outfile << genConfig.indent;
-                GenDynamicInputWeakSymbolCode(opDefIoDesc, outfile, genConfig.indent);
-            } else {
-                outfile << genConfig.indent << "NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddDynamicInput(*executor, "
-                        << opDefIoDesc.inputName << ", " << opDefIoDesc.index << "));\n";
-            }
-        } else if (opDefIoDesc.input.GetIgnoreContiguous()) {
-            outfile << genConfig.indent;
-            GenDynamicInputWeakSymbolCode(opDefIoDesc, outfile, genConfig.indent);
-        } else {
-            outfile << genConfig.indent << "NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddDynamicInput(*executor, "
-                    << opDefIoDesc.inputName << ", " << opDefIoDesc.index << "));\n";
-        }
+        GenDynamicInputIgnoreContCode(opDefIoDesc, contConfigs, outfile, genConfig);
     } else if (genConfig.needSocCheck) {
         GenInputIgnoreContCode(opDefIoDesc, contConfigs, outfile, genConfig);
     } else if (genConfig.useBaseConfig) {
@@ -1904,137 +1902,464 @@ void AclnnOpGenerator::GenSingleInputCode(
     }
 }
 
-bool AclnnOpGenerator::ValidateInputContiguousConflict(OpDef& opDef) const
+void AclnnOpGenerator::SetIncompatiblePolicyError(const std::string& subject, const std::string& soc) const
 {
-    const std::string opType = opDef.GetOpType().GetString();
+    const std::string configScope = soc.empty() ? "the same OpAICoreConfig" : "the " + soc + " OpAICoreConfig";
+    Generator::SetErrorMessage(
+        subject + " has incompatible NonContiguousBehavior and AutoContigous/IgnoreContiguous API called in " +
+        configScope + ", please migrate to NonContiguousBehavior.");
+}
 
-    // 检查baseInputs（默认配置）是否有冲突
-    std::vector<OpParamDef>& baseInputs = opDef.GetInputs();
-    for (auto& input : baseInputs) {
-        if (input.GetIgnoreContiguous() && input.GetAutoContiguous()) {
-            std::string errMsg = "Input '" + std::string(input.GetParamName().GetString()) + "' of op " + opType +
-                                 " has both AutoContiguous and IgnoreContiguous configured, which is conflicting.";
-            Generator::SetErrorMessage(errMsg);
-            return false;
+bool AclnnOpGenerator::ValidateSameParamPolicy(OpParamDef& param, const PolicyCheckContext& context) const
+{
+    const bool hasBehavior = param.IsNonContiguousBehaviorSet();
+    const bool hasAuto = param.GetAutoContiguous();
+    const bool hasIgnore = param.GetIgnoreContiguous();
+    if (!hasBehavior) {
+        if (!(hasAuto && hasIgnore)) {
+            return true;
         }
+        const std::string legacyErr =
+            context.paramLabel + " '" + std::string(param.GetParamName().GetString()) + "' of op " + context.opType +
+            " has both AutoContiguous and IgnoreContiguous configured" + context.socSuffix + ", which is conflicting.";
+        Generator::SetErrorMessage(legacyErr);
+        return false;
     }
+    if (!hasAuto && !hasIgnore) {
+        return true;
+    }
+    SetIncompatiblePolicyError(
+        context.paramLabel + " '" + std::string(param.GetParamName().GetString()) + "' of op " + context.opType,
+        context.soc);
+    return false;
+}
 
-    // 检查每个SOC配置是否有冲突
-    for (auto& aicoreItem : opDef.AICore().GetAICoreConfigs()) {
-        std::string socVer = ToLower(aicoreItem.first.GetString());
-        OpAICoreConfig aicoreConfig = aicoreItem.second;
-        std::vector<OpParamDef> mergedInputs = opDef.GetMergeInputs(aicoreConfig);
-
-        for (auto& input : mergedInputs) {
-            if (input.GetIgnoreContiguous() && input.GetAutoContiguous()) {
-                std::string errMsg = "Input '" + std::string(input.GetParamName().GetString()) + "' of op " + opType +
-                                     " has both AutoContiguous and IgnoreContiguous configured on SOC " + socVer +
-                                     ", which is conflicting.";
-                Generator::SetErrorMessage(errMsg);
-                return false;
-            }
+bool AclnnOpGenerator::ValidateSameConfigParams(
+    std::vector<OpParamDef>& params, const PolicyCheckContext& context) const
+{
+    for (auto& param : params) {
+        if (!ValidateSameParamPolicy(param, context)) {
+            return false;
         }
     }
     return true;
 }
 
-void AclnnOpGenerator::CheckAutoContiguousWarning(OpDef& opDef) const
+bool AclnnOpGenerator::HasConfigPolicyType(
+    std::vector<OpParamDef>& inputs, std::vector<OpParamDef>& outputs, const bool isBehavior) const
 {
-    const std::string opType = opDef.GetOpType().GetString();
-    std::vector<InputContiguousConfig> contConfigs = GetInputContiguousConfigs(opDef);
-    // 收集所有SOC版本
-    std::set<std::string> allSocs;
-    for (const auto& config : contConfigs) {
-        for (const auto& pair : config.socContiguousType) {
-            allSocs.insert(pair.first);
+    for (auto& param : inputs) {
+        const bool hasPolicy = isBehavior ? param.IsNonContiguousBehaviorSet() :
+                                            (param.GetAutoContiguous() || param.GetIgnoreContiguous());
+        if (hasPolicy) {
+            return true;
         }
     }
-    // 辅助函数：将输入名称列表拼接为逗号分隔的字符串
-    auto joinInputs = [](const std::vector<std::string>& inputs) -> std::string {
-        std::string result;
-        for (size_t i = 0; i < inputs.size(); i++) {
-            if (i > 0)
-                result += ", ";
-            result += inputs[i];
+    for (auto& param : outputs) {
+        const bool hasPolicy = isBehavior ? param.IsNonContiguousBehaviorSet() :
+                                            (param.GetAutoContiguous() || param.GetIgnoreContiguous());
+        if (hasPolicy) {
+            return true;
         }
-        return result;
-    };
-    // 遍历每个SOC，检查AutoContiguous配置
-    for (const std::string& socVer : allSocs) {
-        std::vector<std::string> autoContInputs; // 配置了AutoContiguous的输入
-        std::vector<std::string> defaultInputs;  // 既没有AutoContiguous也没有IgnoreContiguous的输入
-        for (const auto& config : contConfigs) {
-            auto it = config.socContiguousType.find(socVer);
-            if (it != config.socContiguousType.end()) {
-                if (it->second == ContiguousType::AutoContiguous) {
-                    autoContInputs.push_back(config.inputName);
-                } else if (it->second == ContiguousType::Default) {
-                    defaultInputs.push_back(config.inputName);
-                }
+    }
+    return false;
+}
+
+bool AclnnOpGenerator::ValidateRefBehaviorPair(
+    const std::vector<OpParamDef>& inputs, const std::vector<OpParamDef>& outputs, const std::string& opType,
+    const std::string& soc) const
+{
+    for (const auto& input : inputs) {
+        if (!input.IsNonContiguousBehaviorSet()) {
+            continue;
+        }
+        for (const auto& output : outputs) {
+            if (!output.IsNonContiguousBehaviorSet() || input.GetParamName() != output.GetParamName()) {
+                continue;
             }
+            if (input.GetNonContiguousBehavior() == output.GetNonContiguousBehavior()) {
+                continue;
+            }
+            const std::string name(input.GetParamName().GetString());
+            const std::string configScope = soc.empty() ? "the same OpAICoreConfig" : "the " + soc + " OpAICoreConfig";
+            Generator::SetErrorMessage(
+                "Input '" + name + "' and Output '" + name + "' of op " + opType +
+                " has conflicting NonContiguousBehavior configurations in " + configScope + ": " +
+                GetBehaviorName(input.GetNonContiguousBehavior()) + " for the input and " +
+                GetBehaviorName(output.GetNonContiguousBehavior()) +
+                " for the output. A Ref input and output must be configured with the same NonContiguousBehavior.");
+            return false;
         }
-        // 如果有AutoContiguous输入，且有默认输入，打印WARNING
-        if (!autoContInputs.empty() && !defaultInputs.empty()) {
-            ASCENDLOGW(
-                "In %s, op %s has inputs [%s] configured with AutoContiguous, "
-                "but inputs [%s] have no AutoContiguous or IgnoreContiguous configured. "
-                "During aclnn execution, these inputs will also transform from non-contiguous to contiguous tensor.",
-                socVer.c_str(), opType.c_str(), joinInputs(autoContInputs).c_str(), joinInputs(defaultInputs).c_str());
+    }
+    return true;
+}
+
+bool AclnnOpGenerator::ValidateBaseContiguousPolicies(OpDef& opDef) const
+{
+    const PolicyCheckContext inputContext{"Input", opDef.GetOpType().GetString(), "", ""};
+    const PolicyCheckContext outputContext{"Output", opDef.GetOpType().GetString(), "", ""};
+    std::vector<OpParamDef> inputs = opDef.GetInputs();
+    std::vector<OpParamDef> outputs = opDef.GetOutputs();
+    if (!ValidateSameConfigParams(inputs, inputContext) || !ValidateSameConfigParams(outputs, outputContext)) {
+        return false;
+    }
+    if (HasConfigPolicyType(inputs, outputs, true) && HasConfigPolicyType(inputs, outputs, false)) {
+        SetIncompatiblePolicyError(opDef.GetOpType().GetString(), "");
+        return false;
+    }
+    return ValidateRefBehaviorPair(inputs, outputs, opDef.GetOpType().GetString(), "");
+}
+
+bool AclnnOpGenerator::ValidateSocContiguousPolicies(OpDef& opDef, OpAICoreConfig& config, const std::string& soc) const
+{
+    const std::string opType = opDef.GetOpType().GetString();
+    const PolicyCheckContext inputContext{"Input", opType, " on SOC " + soc, soc};
+    const PolicyCheckContext outputContext{"Output", opType, " on SOC " + soc, soc};
+    std::vector<OpParamDef> inputs = config.GetInputs();
+    std::vector<OpParamDef> outputs = config.GetOutputs();
+    if (!ValidateSameConfigParams(inputs, inputContext) || !ValidateSameConfigParams(outputs, outputContext)) {
+        return false;
+    }
+    const bool hasBehavior = HasConfigPolicyType(inputs, outputs, true);
+    const bool hasLegacy = HasConfigPolicyType(inputs, outputs, false);
+    if (hasBehavior && hasLegacy) {
+        SetIncompatiblePolicyError(opType, soc);
+        return false;
+    }
+    std::vector<OpParamDef> mergedInputs = opDef.GetMergeInputs(config);
+    std::vector<OpParamDef> mergedOutputs = opDef.GetMergeOutputs(config);
+    return ValidateRefBehaviorPair(mergedInputs, mergedOutputs, opType, soc);
+}
+
+bool AclnnOpGenerator::ValidateInputContiguousConflict(OpDef& opDef) const
+{
+    if (!ValidateBaseContiguousPolicies(opDef)) {
+        return false;
+    }
+    for (auto& item : opDef.AICore().GetAICoreConfigs()) {
+        const std::string soc = ToLower(item.first.GetString());
+        if (soc.find("kirin") == 0U) {
+            continue;
+        }
+        if (!ValidateSocContiguousPolicies(opDef, item.second, soc)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+std::string AclnnOpGenerator::JoinPolicyNames(const std::vector<std::string>& names) const
+{
+    std::string result;
+    for (size_t i = 0; i < names.size(); i++) {
+        if (i > 0) {
+            result += ", ";
+        }
+        result += names[i];
+    }
+    return result;
+}
+
+void AclnnOpGenerator::CollectLegacyAutoWarningNames(
+    const std::vector<ContiguousParamConfig>& contConfigs, const std::string& soc, AutoWarningNames& names) const
+{
+    for (const auto& config : contConfigs) {
+        const auto policyIt = config.socPolicy.find(soc);
+        if (policyIt == config.socPolicy.end()) {
+            continue;
+        }
+        if (policyIt->second.source == ContiguousPolicySource::LEGACY_AUTO) {
+            names.explicitAuto.push_back(config.paramName);
+        } else if (policyIt->second.source == ContiguousPolicySource::LEGACY_AUTO_INHERITED) {
+            names.inheritedAuto.push_back(config.paramName);
         }
     }
 }
 
-std::vector<InputContiguousConfig> AclnnOpGenerator::GetInputContiguousConfigs(OpDef& opDef) const
+void AclnnOpGenerator::EmitLegacyAutoWarning(
+    const AutoWarningNames& names, const std::string& soc, const std::string& opType) const
 {
-    std::vector<InputContiguousConfig> configs;
-    std::vector<OpParamDef>& baseInputs = opDef.GetInputs();
-
-    // 初始化每个输入的配置
-    for (size_t i = 0; i < baseInputs.size(); i++) {
-        InputContiguousConfig config;
-        config.inputName = baseInputs[i].GetParamName().GetString();
-        config.inputIndex = static_cast<int32_t>(i);
-        configs.push_back(config);
+    if (names.explicitAuto.empty() || names.inheritedAuto.empty()) {
+        return;
     }
+    ASCENDLOGW(
+        "In %s, op %s has inputs [%s] configured with AutoContiguous, "
+        "but inputs [%s] have no AutoContiguous or IgnoreContiguous configured. "
+        "During aclnn execution, these inputs will also transform from non-contiguous to contiguous tensor.",
+        soc.c_str(), opType.c_str(), JoinPolicyNames(names.explicitAuto).c_str(),
+        JoinPolicyNames(names.inheritedAuto).c_str());
+}
 
-    // 遍历每个Soc配置，收集每个输入的contiguous类型
-    for (auto& aicoreItem : opDef.AICore().GetAICoreConfigs()) {
-        std::string socVer = ToLower(aicoreItem.first.GetString());
-        if (socVer.find("kirin") == 0U) {
+void AclnnOpGenerator::CheckAutoContiguousWarning(OpDef& opDef) const
+{
+    const ContiguousConfigSet contConfigs = GetContiguousPolicyConfigs(opDef);
+    const std::string opType = opDef.GetOpType().GetString();
+    for (const auto& soc : contConfigs.socNames) {
+        AutoWarningNames names;
+        CollectLegacyAutoWarningNames(contConfigs.inputs, soc, names);
+        EmitLegacyAutoWarning(names, soc, opType);
+    }
+}
+
+ContiguousParamConfig* AclnnOpGenerator::FindParamConfig(
+    std::vector<ContiguousParamConfig>& contConfigs, const std::string& name) const
+{
+    for (auto& config : contConfigs) {
+        if (config.paramName == name) {
+            return &config;
+        }
+    }
+    return nullptr;
+}
+
+ContiguousPolicyConfig AclnnOpGenerator::NormalizeParamPolicy(
+    OpParamDef& param, const bool isInput, const bool useBehavior) const
+{
+    if (useBehavior && param.IsNonContiguousBehaviorSet()) {
+        if (param.GetNonContiguousBehavior() == NonContiguousBehaviorType::AUTO_CONTIGUOUS) {
+            return {ContiguousPolicy::AUTO_CONTIGUOUS, ContiguousPolicySource::BEHAVIOR};
+        }
+        if (param.GetNonContiguousBehavior() == NonContiguousBehaviorType::PASSTHROUGH) {
+            return {ContiguousPolicy::PASSTHROUGH, ContiguousPolicySource::BEHAVIOR};
+        }
+        return {ContiguousPolicy::REJECT, ContiguousPolicySource::BEHAVIOR};
+    }
+    if (!useBehavior && param.GetIgnoreContiguous()) {
+        return {ContiguousPolicy::PASSTHROUGH, ContiguousPolicySource::LEGACY_IGNORE};
+    }
+    if (!useBehavior && param.GetAutoContiguous()) {
+        return {ContiguousPolicy::AUTO_CONTIGUOUS, ContiguousPolicySource::LEGACY_AUTO};
+    }
+    return {isInput ? ContiguousPolicy::REJECT : ContiguousPolicy::PASSTHROUGH, ContiguousPolicySource::DEFAULT};
+}
+
+void AclnnOpGenerator::InitPolicyConfigs(
+    const std::vector<OpParamDef>& params, const bool isInput, ContiguousConfigSet& configs) const
+{
+    std::vector<ContiguousParamConfig>& targets = isInput ? configs.inputs : configs.outputs;
+    for (size_t i = 0; i < params.size(); i++) {
+        ContiguousParamConfig config;
+        config.paramName = params[i].GetParamName().GetString();
+        config.paramIndex = static_cast<int32_t>(i);
+        config.isTensor = !params[i].IsScalarOrScalarList();
+        config.isArrayApi = params[i].IsValueDepend();
+        targets.push_back(config);
+    }
+}
+
+void AclnnOpGenerator::CollectBasePolicies(OpDef& opDef, ContiguousConfigSet& configs) const
+{
+    InitPolicyConfigs(opDef.GetInputs(), true, configs);
+    InitPolicyConfigs(opDef.GetOutputs(), false, configs);
+    std::vector<OpParamDef> inputs = opDef.GetInputs();
+    std::vector<OpParamDef> outputs = opDef.GetOutputs();
+    configs.baseUsesBehavior = HasConfigPolicyType(inputs, outputs, true);
+    for (size_t i = 0; i < inputs.size() && i < configs.inputs.size(); i++) {
+        configs.inputs[i].basePolicy = NormalizeParamPolicy(inputs[i], true, configs.baseUsesBehavior);
+    }
+    for (size_t i = 0; i < outputs.size() && i < configs.outputs.size(); i++) {
+        configs.outputs[i].basePolicy = NormalizeParamPolicy(outputs[i], false, configs.baseUsesBehavior);
+    }
+}
+
+void AclnnOpGenerator::CollectSocParamPolicies(SocPolicyContext& context, ContiguousConfigSet& configs) const
+{
+    std::vector<ContiguousParamConfig>& targets = context.isInput ? configs.inputs : configs.outputs;
+    for (auto& mergedParam : context.mergedParams) {
+        ContiguousParamConfig* config = FindParamConfig(targets, mergedParam.GetParamName().GetString());
+        if (config == nullptr) {
             continue;
         }
-        OpAICoreConfig aicoreConfig = aicoreItem.second;
-        std::vector<OpParamDef> mergedInputs = opDef.GetMergeInputs(aicoreConfig);
+        config->socPolicy[context.soc] = NormalizeParamPolicy(mergedParam, context.isInput, context.useBehavior);
+    }
+}
 
-        for (size_t i = 0; i < mergedInputs.size() && i < configs.size(); i++) {
-            ContiguousType contType = ContiguousType::Default;
-            if (mergedInputs[i].GetIgnoreContiguous()) {
-                contType = ContiguousType::IgnoreContiguous;
-            } else if (mergedInputs[i].GetAutoContiguous()) {
-                contType = ContiguousType::AutoContiguous;
-            }
-            configs[i].socContiguousType[socVer] = contType;
+void AclnnOpGenerator::InheritSocLegacyAutoPolicy(const std::string& soc, ContiguousConfigSet& configs) const
+{
+    bool hasLegacyAuto = false;
+    for (const auto& config : configs.inputs) {
+        const auto policyIt = config.socPolicy.find(soc);
+        hasLegacyAuto = hasLegacyAuto || (policyIt != config.socPolicy.end() &&
+                                          policyIt->second.source == ContiguousPolicySource::LEGACY_AUTO);
+    }
+    if (!hasLegacyAuto) {
+        return;
+    }
+    for (auto& config : configs.inputs) {
+        const auto policyIt = config.socPolicy.find(soc);
+        if (policyIt != config.socPolicy.end() && policyIt->second.source == ContiguousPolicySource::DEFAULT) {
+            config.socPolicy[soc] = {ContiguousPolicy::AUTO_CONTIGUOUS, ContiguousPolicySource::LEGACY_AUTO_INHERITED};
         }
     }
+}
 
+void AclnnOpGenerator::CollectSocPolicies(
+    OpDef& opDef, const std::string& soc, OpAICoreConfig& config, ContiguousConfigSet& configs) const
+{
+    std::vector<OpParamDef> mergedInputs = opDef.GetMergeInputs(config);
+    std::vector<OpParamDef> mergedOutputs = opDef.GetMergeOutputs(config);
+    std::vector<OpParamDef> socInputs = config.GetInputs();
+    std::vector<OpParamDef> socOutputs = config.GetOutputs();
+    const bool hasBehavior = HasConfigPolicyType(socInputs, socOutputs, true);
+    const bool hasLegacy = HasConfigPolicyType(socInputs, socOutputs, false);
+    const bool useBehavior = hasBehavior || (!hasLegacy && configs.baseUsesBehavior);
+    SocPolicyContext inputContext{mergedInputs, soc, true, useBehavior};
+    SocPolicyContext outputContext{mergedOutputs, soc, false, useBehavior};
+    CollectSocParamPolicies(inputContext, configs);
+    CollectSocParamPolicies(outputContext, configs);
+    InheritSocLegacyAutoPolicy(soc, configs);
+}
+
+ContiguousConfigSet AclnnOpGenerator::GetContiguousPolicyConfigs(OpDef& opDef) const
+{
+    ContiguousConfigSet configs;
+    CollectBasePolicies(opDef, configs);
+    for (auto& item : opDef.AICore().GetAICoreConfigs()) {
+        const std::string soc = ToLower(item.first.GetString());
+        if (soc.find("kirin") == 0U) {
+            continue;
+        }
+        configs.socNames.insert(soc);
+        CollectSocPolicies(opDef, soc, item.second, configs);
+    }
     return configs;
+}
+
+std::vector<std::vector<std::string>> AclnnOpGenerator::GetContiguousPolicySocGroups(
+    const ContiguousConfigSet& contConfigs) const
+{
+    std::map<std::string, std::vector<std::string>> groupedSocs;
+    for (const auto& soc : contConfigs.socNames) {
+        std::string key;
+        AppendPolicyGroupKey(key, contConfigs.inputs, soc);
+        AppendPolicyGroupKey(key, contConfigs.outputs, soc);
+        groupedSocs[key].push_back(soc);
+    }
+    std::vector<std::vector<std::string>> groups;
+    groups.reserve(groupedSocs.size());
+    for (auto& item : groupedSocs) {
+        groups.push_back(std::move(item.second));
+    }
+    return groups;
+}
+
+void AclnnOpGenerator::AppendPolicyGroupKey(
+    std::string& key, const std::vector<ContiguousParamConfig>& contConfigs, const std::string& soc) const
+{
+    for (const auto& config : contConfigs) {
+        const auto policyIt = config.socPolicy.find(soc);
+        if (policyIt == config.socPolicy.end()) {
+            continue;
+        }
+        key += config.paramName;
+        key += ":" + std::to_string(static_cast<uint32_t>(policyIt->second.policy));
+        key += ";";
+    }
+}
+
+bool AclnnOpGenerator::IsBaseContiguousPolicyForAllSocs(const ContiguousConfigSet& contConfigs) const
+{
+    for (const auto& soc : contConfigs.socNames) {
+        if (!IsSamePolicyForSoc(contConfigs.inputs, soc) || !IsSamePolicyForSoc(contConfigs.outputs, soc)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool AclnnOpGenerator::IsOutputAutoPolicyAllowed(
+    const ContiguousParamConfig& output, const ContiguousPolicyConfig& policyConfig,
+    const ContiguousConfigSet& contConfigs, const std::string& soc) const
+{
+    if (policyConfig.source != ContiguousPolicySource::BEHAVIOR ||
+        policyConfig.policy != ContiguousPolicy::AUTO_CONTIGUOUS) {
+        return true;
+    }
+    for (const auto& input : contConfigs.inputs) {
+        if (input.paramName != output.paramName) {
+            continue;
+        }
+        const auto inputPolicy = soc.empty() ? input.basePolicy : input.socPolicy.at(soc);
+        if (inputPolicy.policy == ContiguousPolicy::AUTO_CONTIGUOUS) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void AclnnOpGenerator::SetOutputAutoPolicyError(
+    const ContiguousParamConfig& output, const std::string& opType, const std::string& soc,
+    const ContiguousPolicyConfig* inputPolicy) const
+{
+    const std::string socSuffix = soc.empty() ? "" : " on SOC " + soc;
+    std::string message = "Output '" + output.paramName + "' of op " + opType +
+                          " is configured with NonContiguousBehavior AUTO_CONTIGUOUS" + socSuffix +
+                          ", but AUTO_CONTIGUOUS for an output requires a Ref input with the same name and both "
+                          "the Ref input and output to be configured with AUTO_CONTIGUOUS";
+    if (inputPolicy != nullptr) {
+        message += "; the effective NonContiguousBehavior of the Ref input is ";
+        message += GetPolicyDisplayName(inputPolicy->policy);
+    }
+    Generator::SetErrorMessage(message + ".");
+}
+
+bool AclnnOpGenerator::ValidateOutputAutoPoliciesForSoc(
+    const ContiguousConfigSet& contConfigs, const std::string& opType, const std::string& soc) const
+{
+    for (const auto& output : contConfigs.outputs) {
+        const ContiguousPolicyConfig& policyConfig = soc.empty() ? output.basePolicy : output.socPolicy.at(soc);
+        if (!IsOutputAutoPolicyAllowed(output, policyConfig, contConfigs, soc)) {
+            const ContiguousPolicyConfig* inputPolicy = nullptr;
+            for (const auto& input : contConfigs.inputs) {
+                if (input.paramName == output.paramName) {
+                    inputPolicy = soc.empty() ? &input.basePolicy : &input.socPolicy.at(soc);
+                    break;
+                }
+            }
+            SetOutputAutoPolicyError(output, opType, soc, inputPolicy);
+            return false;
+        }
+    }
+    return true;
+}
+
+bool AclnnOpGenerator::ValidateOutputAutoContiguousPolicy(OpDef& opDef) const
+{
+    const ContiguousConfigSet contConfigs = GetContiguousPolicyConfigs(opDef);
+    const std::string opType = opDef.GetOpType().GetString();
+    if (contConfigs.socNames.empty() && !ValidateOutputAutoPoliciesForSoc(contConfigs, opType, "")) {
+        return false;
+    }
+    for (const auto& soc : contConfigs.socNames) {
+        if (!ValidateOutputAutoPoliciesForSoc(contConfigs, opType, soc)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool AclnnOpGenerator::IsSamePolicyForSoc(
+    const std::vector<ContiguousParamConfig>& contConfigs, const std::string& soc) const
+{
+    for (const auto& config : contConfigs) {
+        const auto policyIt = config.socPolicy.find(soc);
+        if (policyIt == config.socPolicy.end() || policyIt->second.policy != config.basePolicy.policy) {
+            return false;
+        }
+    }
+    return true;
 }
 
 std::map<std::string, bool> AclnnOpGenerator::GetSocAutoContiguousMap(OpDef& opDef) const
 {
+    ContiguousConfigSet contConfigs = GetContiguousPolicyConfigs(opDef);
     std::map<std::string, bool> socAutoContMap;
 
-    for (auto& aicoreItem : opDef.AICore().GetAICoreConfigs()) {
-        std::string socVer = ToLower(aicoreItem.first.GetString());
-        if (socVer.find("kirin") == 0U) {
-            continue;
-        }
-        OpAICoreConfig aicoreConfig = aicoreItem.second;
-        std::vector<OpParamDef> mergedInputs = opDef.GetMergeInputs(aicoreConfig);
-
+    for (const auto& socVer : contConfigs.socNames) {
         bool hasAutoCont = false;
-        for (auto& input : mergedInputs) {
-            if (input.GetAutoContiguous()) {
+        for (const auto& config : contConfigs.inputs) {
+            auto it = config.socPolicy.find(socVer);
+            if (it != config.socPolicy.end() && it->second.policy == ContiguousPolicy::AUTO_CONTIGUOUS) {
                 hasAutoCont = true;
                 break;
             }
@@ -2051,55 +2376,82 @@ bool AclnnOpGenerator::NeedSocCheckForContiguous(OpDef& opDef) const
     if (!ValidateInputContiguousConflict(opDef)) {
         return false;
     }
+    if (!ValidateOutputAutoContiguousPolicy(opDef)) {
+        return false;
+    }
 
-    // 检查Input的IgnoreContiguous配置是否有SOC差异
-    std::vector<InputContiguousConfig> contConfigs = GetInputContiguousConfigs(opDef);
-    for (auto& config : contConfigs) {
-        bool hasIgnoreCont = false;
-        bool hasNotIgnoreCont = false;
-        for (auto& pair : config.socContiguousType) {
-            if (pair.second == ContiguousType::IgnoreContiguous) {
-                hasIgnoreCont = true;
-            } else {
-                hasNotIgnoreCont = true;
+    const ContiguousConfigSet contConfigSet = GetContiguousPolicyConfigs(opDef);
+    if (HasSocPassThroughDifference(contConfigSet.inputs, contConfigSet.socNames) ||
+        HasSocOutputPolicyDifference(contConfigSet.outputs, contConfigSet.socNames)) {
+        return true;
+    }
+    return HasSocAutoContiguousDifference(opDef);
+}
+
+bool AclnnOpGenerator::HasSocPassThroughDifference(
+    const std::vector<ContiguousParamConfig>& contConfigs, const std::set<std::string>& socs) const
+{
+    for (const auto& config : contConfigs) {
+        bool hasPassThrough = false;
+        bool hasNotPassThrough = false;
+        for (const auto& soc : socs) {
+            const auto policyIt = config.socPolicy.find(soc);
+            if (policyIt == config.socPolicy.end()) {
+                continue;
             }
+            hasPassThrough = hasPassThrough || policyIt->second.policy == ContiguousPolicy::PASSTHROUGH;
+            hasNotPassThrough = hasNotPassThrough || policyIt->second.policy != ContiguousPolicy::PASSTHROUGH;
         }
-        // 如果部分SOC配置了IgnoreContiguous，部分没有，则需要SOC判断
-        if (hasIgnoreCont && hasNotIgnoreCont) {
+        if (hasPassThrough && hasNotPassThrough) {
             return true;
         }
     }
+    return false;
+}
 
-    // 检查AutoContiguous配置是否有SOC差异
-    std::map<std::string, bool> socAutoContMap = GetSocAutoContiguousMap(opDef);
-    bool hasAutoCont = false;
-    bool hasNotAutoCont = false;
-    for (auto& pair : socAutoContMap) {
-        if (pair.second) {
-            hasAutoCont = true;
-        } else {
-            hasNotAutoCont = true;
+bool AclnnOpGenerator::HasSocOutputPolicyDifference(
+    const std::vector<ContiguousParamConfig>& contConfigs, const std::set<std::string>& socs) const
+{
+    for (const auto& config : contConfigs) {
+        ContiguousPolicy firstPolicy = ContiguousPolicy::REJECT;
+        bool hasPolicy = false;
+        for (const auto& soc : socs) {
+            const auto policyIt = config.socPolicy.find(soc);
+            if (policyIt == config.socPolicy.end()) {
+                continue;
+            }
+            if (!hasPolicy) {
+                firstPolicy = policyIt->second.policy;
+                hasPolicy = true;
+            } else if (policyIt->second.policy != firstPolicy) {
+                return true;
+            }
         }
     }
-    // 如果部分SOC支持AutoContiguous，部分不支持，则需要SOC判断
-    if (hasAutoCont && hasNotAutoCont) {
-        return true;
-    }
-
     return false;
+}
+
+bool AclnnOpGenerator::HasSocAutoContiguousDifference(OpDef& opDef) const
+{
+    const auto socAutoContMap = GetSocAutoContiguousMap(opDef);
+    bool hasAutoCont = false;
+    bool hasNotAutoCont = false;
+    for (const auto& pair : socAutoContMap) {
+        hasAutoCont = hasAutoCont || pair.second;
+        hasNotAutoCont = hasNotAutoCont || !pair.second;
+    }
+    return hasAutoCont && hasNotAutoCont;
 }
 
 void AclnnOpGenerator::AclnnGenUncontDeclaration(OpDef& opDef, ofstream& outfile) const
 {
-    // 检查默认配置是否有AutoContiguous
-    bool hasAutoCont = IsSupportAutoContiguous(opDef.GetInputs());
-    // 如果默认配置没有，再检查所有SOC配置
-    if (!hasAutoCont) {
-        std::map<std::string, bool> socAutoContMap = GetSocAutoContiguousMap(opDef);
-        for (auto& pair : socAutoContMap) {
-            if (pair.second) {
+    ContiguousConfigSet contConfigs = GetContiguousPolicyConfigs(opDef);
+    bool hasAutoCont = false;
+    for (const auto& socVer : contConfigs.socNames) {
+        for (const auto& config : contConfigs.inputs) {
+            auto policyIt = config.socPolicy.find(socVer);
+            if (policyIt != config.socPolicy.end() && policyIt->second.policy == ContiguousPolicy::AUTO_CONTIGUOUS) {
                 hasAutoCont = true;
-                break;
             }
         }
     }
@@ -2122,6 +2474,14 @@ void AclnnOpGenerator::AclnnGenUncontDeclaration(OpDef& opDef, ofstream& outfile
         outfile << "using AclnnViewCopyGetWorkspaceSizeFunc = "
                    "aclnnStatus (*)(const aclTensorList *, const aclTensorList *, uint64_t *, aclOpExecutor **);\n";
         outfile << "using AclnnFunc = aclnnStatus (*)(void *, uint64_t, aclOpExecutor *, aclrtStream);\n";
+    }
+    if (!contConfigs.inputs.empty() || !contConfigs.outputs.empty()) {
+        outfile << "#define NNOPBASE_NON_CONTIGUOUS_REJECT          0U\n";
+        outfile << "#define NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS 1U\n";
+        outfile << "#define NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH     2U\n";
+        outfile << "extern aclnnStatus __attribute__((weak)) NnopbaseSetNonContiguousBehavior";
+        outfile << "(void *executor, const uint32_t index, const char *name, const bool isInput, "
+                   "const uint32_t policy);\n";
     }
 }
 
@@ -2329,14 +2689,161 @@ void AclnnOpGenerator::AclnnOpGenAddParamName(OpDef& opDef, const OpDefName& opd
 {
     std::vector<OpParamDef>& inputs = opDef.GetInputs();
     std::vector<OpParamDef>& outputs = opDef.GetOutputs();
-    outfile << "    if (NnopbaseAddParamName != NULL) {\n";
     for (size_t i = 0U; i < inputs.size(); i++) {
-        outfile << "        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, " << i << ", \""
+        outfile << "    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, " << i << ", \""
                 << opdefName.inputsName[i] << "\", true));\n";
     }
     for (size_t i = 0U; i < outputs.size(); i++) {
-        outfile << "        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, " << i << ", \""
+        outfile << "    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, " << i << ", \""
                 << opdefName.outputsName[i] << "\", false));\n";
+    }
+}
+
+const char* AclnnOpGenerator::GetPolicyName(const ContiguousPolicy policy) const
+{
+    switch (policy) {
+        case ContiguousPolicy::AUTO_CONTIGUOUS:
+            return "NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS";
+        case ContiguousPolicy::PASSTHROUGH:
+            return "NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH";
+        case ContiguousPolicy::REJECT:
+        default:
+            return "NNOPBASE_NON_CONTIGUOUS_REJECT";
+    }
+}
+
+const char* AclnnOpGenerator::GetBehaviorName(const NonContiguousBehaviorType behavior) const
+{
+    switch (behavior) {
+        case NonContiguousBehaviorType::AUTO_CONTIGUOUS:
+            return "AUTO_CONTIGUOUS";
+        case NonContiguousBehaviorType::PASSTHROUGH:
+            return "PASSTHROUGH";
+        case NonContiguousBehaviorType::REJECT:
+        default:
+            return "REJECT";
+    }
+}
+
+const char* AclnnOpGenerator::GetPolicyDisplayName(const ContiguousPolicy policy) const
+{
+    switch (policy) {
+        case ContiguousPolicy::AUTO_CONTIGUOUS:
+            return "AUTO_CONTIGUOUS";
+        case ContiguousPolicy::PASSTHROUGH:
+            return "PASSTHROUGH";
+        case ContiguousPolicy::REJECT:
+        default:
+            return "REJECT";
+    }
+}
+
+void AclnnOpGenerator::EmitContiguousPolicy(const ContiguousParamConfig& config, const PolicyEmitContext& context) const
+{
+    const std::vector<std::string>& names =
+        context.isInput ? context.opdefName.inputsName : context.opdefName.outputsName;
+    const std::string& paramName = names.at(static_cast<size_t>(config.paramIndex));
+    context.outfile << context.indent << "NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, "
+                    << static_cast<uint32_t>(config.paramIndex) << ", \"" << paramName << "\", "
+                    << (context.isInput ? "true" : "false") << ", " << GetPolicyName(context.policy) << "));\n";
+}
+
+bool AclnnOpGenerator::IsTensorParamForApi(const ContiguousParamConfig& config, const bool valueDependApi) const
+{
+    return config.isTensor && (valueDependApi || !config.isArrayApi);
+}
+
+bool AclnnOpGenerator::HasContiguousTensorParam(const ContiguousConfigSet& contConfigs, const bool valueDependApi) const
+{
+    for (const auto& config : contConfigs.inputs) {
+        if (IsTensorParamForApi(config, valueDependApi)) {
+            return true;
+        }
+    }
+    for (const auto& config : contConfigs.outputs) {
+        if (IsTensorParamForApi(config, valueDependApi)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void AclnnOpGenerator::EmitBaseContiguousPolicies(
+    const ContiguousConfigSet& contConfigs, const OpDefName& opdefName, ofstream& outfile,
+    const bool valueDependApi) const
+{
+    PolicyEmitContext inputContext{opdefName, outfile, "        ", true, ContiguousPolicy::REJECT};
+    for (const auto& config : contConfigs.inputs) {
+        if (!IsTensorParamForApi(config, valueDependApi)) {
+            continue;
+        }
+        inputContext.policy = config.basePolicy.policy;
+        EmitContiguousPolicy(config, inputContext);
+    }
+    PolicyEmitContext outputContext{opdefName, outfile, "        ", false, ContiguousPolicy::REJECT};
+    for (const auto& config : contConfigs.outputs) {
+        if (!IsTensorParamForApi(config, valueDependApi)) {
+            continue;
+        }
+        outputContext.policy = config.basePolicy.policy;
+        EmitContiguousPolicy(config, outputContext);
+    }
+}
+
+void AclnnOpGenerator::EmitSocContiguousPolicies(
+    const ContiguousConfigSet& contConfigs, const std::string& soc, const OpDefName& opdefName, ofstream& outfile,
+    const bool valueDependApi) const
+{
+    PolicyEmitContext context{opdefName, outfile, "            ", true, ContiguousPolicy::REJECT};
+    for (const auto& config : contConfigs.inputs) {
+        if (!IsTensorParamForApi(config, valueDependApi)) {
+            continue;
+        }
+        context.policy = config.socPolicy.at(soc).policy;
+        EmitContiguousPolicy(config, context);
+    }
+    context.isInput = false;
+    for (const auto& config : contConfigs.outputs) {
+        if (!IsTensorParamForApi(config, valueDependApi)) {
+            continue;
+        }
+        context.policy = config.socPolicy.at(soc).policy;
+        EmitContiguousPolicy(config, context);
+    }
+}
+
+void AclnnOpGenerator::EmitSocPolicyGroups(
+    const ContiguousConfigSet& contConfigs, const OpDefName& opdefName, ofstream& outfile,
+    const bool valueDependApi) const
+{
+    const auto socGroups = GetContiguousPolicySocGroups(contConfigs);
+    for (size_t i = 0; i < socGroups.size(); i++) {
+        if (i == 0U) {
+            GenerateSocConditionCode(socGroups[i], outfile, false, "        ");
+        } else {
+            outfile << "        else ";
+            GenerateSocConditionCode(socGroups[i], outfile, false, "");
+        }
+        EmitSocContiguousPolicies(contConfigs, socGroups[i].front(), opdefName, outfile, valueDependApi);
+        outfile << "        }\n";
+    }
+}
+
+void AclnnOpGenerator::AclnnOpGenSetNonContiguousBehavior(
+    OpDef& opDef, const OpDefName& opdefName, ofstream& outfile, const bool valueDependApi) const
+{
+    const ContiguousConfigSet contConfigs = GetContiguousPolicyConfigs(opDef);
+    if (contConfigs.inputs.empty() && contConfigs.outputs.empty()) {
+        return;
+    }
+    if (!HasContiguousTensorParam(contConfigs, valueDependApi)) {
+        return;
+    }
+    outfile << "    if (NnopbaseSetNonContiguousBehavior != NULL) {\n";
+    if (contConfigs.socNames.empty() || IsBaseContiguousPolicyForAllSocs(contConfigs)) {
+        EmitBaseContiguousPolicies(contConfigs, opdefName, outfile, valueDependApi);
+    } else {
+        EmitSocPolicyGroups(contConfigs, opdefName, outfile, valueDependApi);
     }
     outfile << "    }\n";
 }
@@ -2365,11 +2872,9 @@ void AclnnOpGenerator::AclnnOpGenFormatMode(OpDef& opDef, ofstream& outfile) con
 
 void AclnnOpGenerator::AclOpGenMatchArgsFunc(ofstream& outfile) const
 {
-    outfile << "    if (NnopbaseMatchArgs != NULL) {\n";
-    outfile << "        if (NnopbaseMatchArgs(*executor, workspaceSize)) {\n";
-    outfile << "            NnopbaseReportApiInfo(timeStamp, dfxId);\n";
-    outfile << "            return ACLNN_SUCCESS;\n";
-    outfile << "        }\n";
+    outfile << "    if (NnopbaseMatchArgs(*executor, workspaceSize)) {\n";
+    outfile << "        NnopbaseReportApiInfo(timeStamp, dfxId);\n";
+    outfile << "        return ACLNN_SUCCESS;\n";
     outfile << "    }\n";
 }
 
@@ -2379,6 +2884,14 @@ void AclnnOpGenerator::AclopGenCodeCommon(
     std::vector<OpParamDef>& outputs = opDef.GetOutputs();
     AclnnOpGenCodeParamDesc(opDef, outfile, version);
     AclnnOpGenCodeParamCheck(opDef.GetInputs(), outputs, opdefName, outfile);
+    const bool hasIo = !opDef.GetInputs().empty() || !outputs.empty();
+    const ContiguousConfigSet policyConfigs = GetContiguousPolicyConfigs(opDef);
+    const bool needSocCheck = hasIo && NeedSocCheckForContiguous(opDef);
+    const bool needPolicySocCheck =
+        hasIo && !policyConfigs.socNames.empty() && !IsBaseContiguousPolicyForAllSocs(policyConfigs);
+    if (needSocCheck || needPolicySocCheck) {
+        GenerateCurrentSocDeclaration(outfile, "    ");
+    }
     AclnnOpGenCodeExecutor(opDef, outfile);
     if (opDef.MC2().GetHcclServerType() != HcclServerType::MAX) {
         outfile << "    if (NnopbaseSetHcclServerTypeBySocName != NULL) {\n";
@@ -2390,11 +2903,6 @@ void AclnnOpGenerator::AclopGenCodeCommon(
                    "socSupportList, socSupportListLen);\n";
         outfile << "    }\n";
     }
-
-    // 检查是否需要SOC判断
-    bool needSocCheck = NeedSocCheckForContiguous(opDef);
-    // 标记是否需要SOC判断，传递给后续函数使用
-    // 不再在此处声明currentSoc，而是在AclnnOpGenCodeAddInputTensors中处理
 
     AclnnOpGenFormatMode(opDef, outfile);
     AclnnOpGenCodeSetRef(opDef.GetInputs(), outputs, outfile);
@@ -2409,19 +2917,26 @@ void AclnnOpGenerator::AclopGenCodeCommon(
     if (opDef.AICore().GetZeroEleOutputLaunchFlag()) {
         outfile << "    NnopbaseSetZeroEleOutputLaunchFlag(*executor);\n";
     }
-    AclOpGenMatchArgsFunc(outfile);
     if (opDef.GetInputs().size() == 0U && outputs.size() == 0U) {
         return;
-    } else {
-        AclnnOpGenAddParamName(opDef, opdefName, outfile);
-        outfile << "    if (NnopbaseAddSocNameList != NULL) {\n";
-        outfile << "        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddSocNameList(*executor, &supportList, socNameList, "
-                   "socNameListLen));\n";
-        outfile << "    } else {\n";
-        outfile << "        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddSupportList(*executor, &supportList, socSupportList"
-                << ", socSupportListLen));\n";
-        outfile << "    }\n";
     }
+    AclnnOpGenSetNonContiguousBehavior(opDef, opdefName, outfile, valueDependApi);
+    AclnnOpGenCodeAfterAddTensors(opDef, opdefName, outfile, needSocCheck);
+}
+
+void AclnnOpGenerator::AclnnOpGenCodeAfterAddTensors(
+    OpDef& opDef, const OpDefName& opdefName, std::ofstream& outfile, const bool needSocCheck) const
+{
+    // cache 匹配之前已完成非连续策略检查；policy 不参与缓存匹配。
+    AclOpGenMatchArgsFunc(outfile);
+    AclnnOpGenAddParamName(opDef, opdefName, outfile);
+    outfile << "    if (NnopbaseAddSocNameList != NULL) {\n";
+    outfile << "        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddSocNameList(*executor, &supportList, socNameList, "
+               "socNameListLen));\n";
+    outfile << "    } else {\n";
+    outfile << "        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddSupportList(*executor, &supportList, socSupportList"
+            << ", socSupportListLen));\n";
+    outfile << "    }\n";
     AclnnOpGenCodeSetUnContInfo(opDef, outfile, needSocCheck);
     const char* optionalParamCheckEnv = getenv("ACLNN_OPTIONAL_PARAM_CHECK");
     if (optionalParamCheckEnv != nullptr && strlen(optionalParamCheckEnv) != 0U) {
@@ -2815,7 +3330,7 @@ void AclnnOpGenerator::AclnnOpGenCodeRunWithWorkspaceImpl(OpDef& opDef, OpDefNam
     outfile << "    uint64_t timeStamp = NnopbaseMsprofSysTime();\n";
     outfile << "    static NnopbaseDfxId dfxId = {0x60000, __func__, false};\n";
 
-    bool needSocCheck = NeedSocCheckForContiguous(opDef);
+    bool needSocCheck = HasSocAutoContiguousDifference(opDef);
     if (needSocCheck) {
         GenerateCurrentSocDeclaration(outfile, "    ");
     }
@@ -2954,6 +3469,31 @@ void AclnnOpGenerator::AclopGenVersionCode(
     AclnnOpGenCodeRunWithWorkspaceVersionImpl(opdefName, outVersionfile);
 }
 
+void AclnnOpGenerator::AclopGenOpCode(
+    OpDef& opDef, OpDefName& opdefName, const std::string& prefixName, const std::set<uint32_t>& versions,
+    uint32_t maxVersion) const
+{
+    if (maxVersion != 0U) {
+        opdefName.prefixName = prefixName + opdefName.opName + "V" + to_string(maxVersion);
+        AclopGenVersionCode(opDef, opdefName, prefixName, versions, maxVersion);
+        return;
+    }
+    opdefName.prefixName = prefixName + opdefName.opName;
+    opdefName.maxDecName = opdefName.decName;
+    string declFile = opdefName.fileName + ".h";
+    ofstream headerStream = AclnnOpGenHeaderFileStart(declFile, opdefName.macroNmae, 0U);
+    AclnnOpGenCodeWorkspaceDelcare(opDef, opdefName, headerStream, 0U);
+    AclnnOpGenHeaderFileDel(opdefName.maxDecName, headerStream, false);
+    string implFile = opdefName.fileName + ".cpp";
+    ofstream outfile = ofstream(implFile);
+    chmod(implFile.c_str(), S_IRUSR | S_IWUSR);
+    AclnnOpGenCodeRunForWorkspaceImpl(opDef, opdefName, 0U, outfile, false);
+    if (IsOpValueDepend(opDef)) {
+        AclnnOpGenCodeRunForWorkspaceImpl(opDef, opdefName, 0U, outfile, true);
+    }
+    AclnnOpGenCodeRunWithWorkspaceImpl(opDef, opdefName, outfile);
+}
+
 opbuild::Status AclnnOpGenerator::GenerateCode(void)
 {
     ASCENDLOGI("Aclnn GenerateCode called!");
@@ -2988,31 +3528,17 @@ opbuild::Status AclnnOpGenerator::GenerateCode(void)
         std::set<uint32_t> versions;
         uint32_t maxVersion = 0U;
         opDef.FollowImpl();
+        // Each OpDef is validated once before code generation. Later SOC-check paths reuse the
+        // validators, but must not append the same configuration error repeatedly.
+        if (!ValidateInputContiguousConflict(opDef) || !ValidateOutputAutoContiguousPolicy(opDef)) {
+            continue;
+        }
         if (!GetConfigVerion(opDef, versions, maxVersion)) {
             ASCENDLOGE("%s get config version failed!", op.c_str());
             return opbuild::OPBUILD_FAILED;
         }
         CheckAutoContiguousWarning(opDef);
-
-        if (maxVersion != 0U) {
-            opdefName.prefixName = projectName[1] + opdefName.opName + "V" + to_string(maxVersion);
-            AclopGenVersionCode(opDef, opdefName, projectName[1], versions, maxVersion);
-        } else {
-            opdefName.prefixName = projectName[1] + opName;
-            opdefName.maxDecName = opdefName.decName;
-            string declFile = opdefName.fileName + ".h";
-            ofstream headerStream = AclnnOpGenHeaderFileStart(declFile, opdefName.macroNmae, 0U);
-            AclnnOpGenCodeWorkspaceDelcare(opDef, opdefName, headerStream, 0U);
-            AclnnOpGenHeaderFileDel(opdefName.maxDecName, headerStream, false);
-            string implFile = opdefName.fileName + ".cpp";
-            ofstream outfile = ofstream(implFile);
-            chmod(implFile.c_str(), S_IRUSR | S_IWUSR);
-            AclnnOpGenCodeRunForWorkspaceImpl(opDef, opdefName, 0U, outfile, false);
-            if (IsOpValueDepend(opDef)) {
-                AclnnOpGenCodeRunForWorkspaceImpl(opDef, opdefName, 0U, outfile, true);
-            }
-            AclnnOpGenCodeRunWithWorkspaceImpl(opDef, opdefName, outfile);
-        }
+        AclopGenOpCode(opDef, opdefName, projectName[1], versions, maxVersion);
     }
     ASCENDLOGI("Aclnn GenerateCode end!");
     return opbuild::OPBUILD_SUCCESS;

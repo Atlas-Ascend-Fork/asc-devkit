@@ -118,11 +118,11 @@ extern aclnnStatus __attribute__((weak)) NnopbaseAddSocNameList(void *executor, 
 extern aclnnStatus NnopbaseAddScalarInput(void *executor, const aclScalar *scalar, const uint32_t index, const int32_t srcIndex, const ge::DataType dtype);
 extern aclnnStatus NnopbaseAddScalarListInput(void *executor, const aclScalarList *scalarList, const uint32_t index, const int32_t srcIndex, const ge::DataType dtype);
 extern void NnopbaseAddOpTypeId(void *executor, const uint32_t opTypeId);
-extern aclnnStatus __attribute__((weak)) NnopbaseAddParamName(void *executor, const uint32_t index, const char *name, const bool isInput);
+extern aclnnStatus NnopbaseAddParamName(void *executor, const uint32_t index, const char *name, const bool isInput);
 extern aclnnStatus __attribute__((weak)) NnopbaseSetFormatMatchMode(void *executor, const uint32_t mode);
 extern aclnnStatus NnopbaseSetRef(void *executor, const size_t inputIrIdx, const size_t outputIrIdx);
-extern void __attribute__((weak)) NnopbaseSetMatchArgsFlag(void *executor);
-extern bool __attribute__((weak)) NnopbaseMatchArgs(void *executor, uint64_t *workspaceLen);
+extern void NnopbaseSetMatchArgsFlag(void *executor);
+extern bool NnopbaseMatchArgs(void *executor, uint64_t *workspaceLen);
 extern void __attribute__((weak)) NnopbaseSetParamCheckMode(void *executor, const uint32_t mode);
 extern aclnnStatus NnopbaseGetUnContiguousTensors(void *executor, const aclTensorList **inTensors);
 extern aclnnStatus NnopbaseSetUnContExecutor(void *executor, aclOpExecutor *inExe, const size_t inWsSize);
@@ -135,6 +135,10 @@ extern void *NnopbaseGetApiFunc(const char *funcName);
 using AclnnContiguousGetWorkspaceSizeFunc = aclnnStatus (*)(const aclTensorList *, uint64_t *, aclOpExecutor **);
 using AclnnViewCopyGetWorkspaceSizeFunc = aclnnStatus (*)(const aclTensorList *, const aclTensorList *, uint64_t *, aclOpExecutor **);
 using AclnnFunc = aclnnStatus (*)(void *, uint64_t, aclOpExecutor *, aclrtStream);
+#define NNOPBASE_NON_CONTIGUOUS_REJECT          0U
+#define NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS 1U
+#define NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH     2U
+extern aclnnStatus __attribute__((weak)) NnopbaseSetNonContiguousBehavior(void *executor, const uint32_t index, const char *name, const bool isInput, const uint32_t policy);
 
 #define ACLNN_SUCCESS  0
 #define ACLNN_ERR_PARAM_NULLPTR 161001
@@ -186,24 +190,23 @@ aclnnStatus aclnnRefContiguousTestGetWorkspaceSize(
     NNOPBASE_ASSERT_NOTNULL_RETVAL(executor);
     *executor = reinterpret_cast<aclOpExecutor *>(nnopExecutor);
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddTilingId(*executor, &tilingId));
-    if (NnopbaseSetMatchArgsFlag != NULL) {
-        NnopbaseSetMatchArgsFlag(*executor);
-    }
+    NnopbaseSetMatchArgsFlag(*executor);
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetRef(*executor, 0, 0));
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddInput(*executor, selfRef, 0));
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddInput(*executor, x, 1));
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddOutput(*executor, selfRef, 0));
-    if (NnopbaseMatchArgs != NULL) {
-        if (NnopbaseMatchArgs(*executor, workspaceSize)) {
-            NnopbaseReportApiInfo(timeStamp, dfxId);
-            return ACLNN_SUCCESS;
-        }
+    if (NnopbaseSetNonContiguousBehavior != NULL) {
+        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "selfRef", true, NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS));
+        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "x", true, NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS));
+        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "selfRef", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
     }
-    if (NnopbaseAddParamName != NULL) {
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "selfRef", true));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 1, "x", true));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "selfRef", false));
+    if (NnopbaseMatchArgs(*executor, workspaceSize)) {
+        NnopbaseReportApiInfo(timeStamp, dfxId);
+        return ACLNN_SUCCESS;
     }
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "selfRef", true));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 1, "x", true));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "selfRef", false));
     if (NnopbaseAddSocNameList != NULL) {
         NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddSocNameList(*executor, &supportList, socNameList, socNameListLen));
     } else {

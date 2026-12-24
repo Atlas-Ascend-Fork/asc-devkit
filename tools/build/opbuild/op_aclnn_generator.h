@@ -60,17 +60,67 @@ struct OpDefName {
     bool hasOutputShapeDepend;
 };
 
-// 辅助结构：存储每个输入在不同 Soc 上的 Contiguous 配置
-enum class ContiguousType : int32_t {
-    Default = 0,          // 默认(无特殊配置)
-    IgnoreContiguous = 1, // 忽略连续性检查
-    AutoContiguous = 2    // 自动转换为连续tensor
+// 辅助结构：归一旧配置与 NonContiguousBehavior 后的最终策略
+enum class ContiguousPolicy : uint32_t {
+    REJECT = 0,
+    AUTO_CONTIGUOUS = 1,
+    PASSTHROUGH = 2,
 };
 
-struct InputContiguousConfig {
-    std::string inputName;
-    int32_t inputIndex = -1;
-    std::map<std::string, ContiguousType> socContiguousType;
+enum class ContiguousPolicySource : uint32_t {
+    DEFAULT = 0,
+    LEGACY_AUTO,
+    LEGACY_IGNORE,
+    BEHAVIOR,
+    LEGACY_AUTO_INHERITED,
+};
+
+struct ContiguousPolicyConfig {
+    ContiguousPolicy policy = ContiguousPolicy::REJECT;
+    ContiguousPolicySource source = ContiguousPolicySource::DEFAULT;
+};
+
+struct ContiguousParamConfig {
+    std::string paramName;
+    int32_t paramIndex = -1;
+    bool isTensor = true;
+    bool isArrayApi = false;
+    ContiguousPolicyConfig basePolicy;
+    std::map<std::string, ContiguousPolicyConfig> socPolicy;
+};
+
+struct PolicyEmitContext {
+    const OpDefName& opdefName;
+    std::ofstream& outfile;
+    std::string indent;
+    bool isInput;
+    ContiguousPolicy policy;
+};
+
+struct PolicyCheckContext {
+    std::string paramLabel;
+    std::string opType;
+    std::string socSuffix;
+    std::string soc;
+};
+
+struct AutoWarningNames {
+    std::vector<std::string> explicitAuto;
+    std::vector<std::string> inheritedAuto;
+};
+
+struct SocPolicyContext {
+    std::vector<OpParamDef> mergedParams;
+    std::string soc;
+    bool isInput;
+    bool useBehavior;
+};
+
+struct ContiguousConfigSet {
+    std::vector<ContiguousParamConfig> inputs;
+    std::vector<ContiguousParamConfig> outputs;
+    std::set<std::string> socNames;
+    bool baseUsesBehavior = false;
 };
 
 struct OpDefIoDesc {
@@ -195,16 +245,58 @@ public:
     void AclnnGenNameSpaceInfo(std::ofstream& outfile, OpDef& opDef) const;
     void AclnnGenCheckInfo(std::ofstream& outfile, bool needInvalidArgumentReport = false) const;
     bool IsSupportAutoContiguous(std::vector<OpParamDef>& inputs) const;
-    // 获取每个输入在不同Soc上的Contiguous配置
-    std::vector<InputContiguousConfig> GetInputContiguousConfigs(OpDef& opDef) const;
+    // 获取每个输入/输出在不同Soc上归一后的Contiguous策略
+    ContiguousConfigSet GetContiguousPolicyConfigs(OpDef& opDef) const;
+    ContiguousParamConfig* FindParamConfig(
+        std::vector<ContiguousParamConfig>& contConfigs, const std::string& name) const;
+    ContiguousPolicyConfig NormalizeParamPolicy(OpParamDef& param, bool isInput, bool useBehavior) const;
+    void InitPolicyConfigs(const std::vector<OpParamDef>& params, bool isInput, ContiguousConfigSet& configs) const;
+    void CollectBasePolicies(OpDef& opDef, ContiguousConfigSet& configs) const;
+    void CollectSocParamPolicies(SocPolicyContext& context, ContiguousConfigSet& configs) const;
+    void InheritSocLegacyAutoPolicy(const std::string& soc, ContiguousConfigSet& configs) const;
+    void CollectSocPolicies(
+        OpDef& opDef, const std::string& soc, OpAICoreConfig& config, ContiguousConfigSet& configs) const;
+    // 按全部输入/输出的最终policy对SOC分组，用于生成完整的policy配置
+    std::vector<std::vector<std::string>> GetContiguousPolicySocGroups(const ContiguousConfigSet& contConfigs) const;
+    void AppendPolicyGroupKey(
+        std::string& key, const std::vector<ContiguousParamConfig>& contConfigs, const std::string& soc) const;
+    bool IsBaseContiguousPolicyForAllSocs(const ContiguousConfigSet& contConfigs) const;
+    bool IsSamePolicyForSoc(const std::vector<ContiguousParamConfig>& contConfigs, const std::string& soc) const;
+    bool IsOutputAutoPolicyAllowed(
+        const ContiguousParamConfig& output, const ContiguousPolicyConfig& policyConfig,
+        const ContiguousConfigSet& contConfigs, const std::string& soc) const;
+    void SetOutputAutoPolicyError(
+        const ContiguousParamConfig& output, const std::string& opType, const std::string& soc,
+        const ContiguousPolicyConfig* inputPolicy) const;
+    bool ValidateOutputAutoPoliciesForSoc(
+        const ContiguousConfigSet& contConfigs, const std::string& opType, const std::string& soc) const;
+    bool ValidateOutputAutoContiguousPolicy(OpDef& opDef) const;
     // 检查是否有Soc配置了AutoContiguous
     std::map<std::string, bool> GetSocAutoContiguousMap(OpDef& opDef) const;
     // 检查是否需要SOC判断（用于Input的IgnoreContiguous差异或AutoContiguous差异）
     bool NeedSocCheckForContiguous(OpDef& opDef) const;
-    // 校验同一个输入在同一个SOC上是否同时配置了AutoContiguous和IgnoreContiguous（两者冲突）
+    bool HasSocPassThroughDifference(
+        const std::vector<ContiguousParamConfig>& contConfigs, const std::set<std::string>& socs) const;
+    bool HasSocOutputPolicyDifference(
+        const std::vector<ContiguousParamConfig>& contConfigs, const std::set<std::string>& socs) const;
+    bool HasSocAutoContiguousDifference(OpDef& opDef) const;
+    // 校验同一个输入/输出在同一个SOC上新旧非连续策略是否冲突
     bool ValidateInputContiguousConflict(OpDef& opDef) const;
+    void SetIncompatiblePolicyError(const std::string& subject, const std::string& soc) const;
+    bool ValidateSameParamPolicy(OpParamDef& param, const PolicyCheckContext& context) const;
+    bool ValidateSameConfigParams(std::vector<OpParamDef>& params, const PolicyCheckContext& context) const;
+    bool HasConfigPolicyType(std::vector<OpParamDef>& inputs, std::vector<OpParamDef>& outputs, bool isBehavior) const;
+    bool ValidateRefBehaviorPair(
+        const std::vector<OpParamDef>& inputs, const std::vector<OpParamDef>& outputs, const std::string& opType,
+        const std::string& soc) const;
+    bool ValidateBaseContiguousPolicies(OpDef& opDef) const;
+    bool ValidateSocContiguousPolicies(OpDef& opDef, OpAICoreConfig& config, const std::string& soc) const;
     // 检查AutoContiguous配置并打印WARNING日志
     void CheckAutoContiguousWarning(OpDef& opDef) const;
+    std::string JoinPolicyNames(const std::vector<std::string>& names) const;
+    void CollectLegacyAutoWarningNames(
+        const std::vector<ContiguousParamConfig>& contConfigs, const std::string& soc, AutoWarningNames& names) const;
+    void EmitLegacyAutoWarning(const AutoWarningNames& names, const std::string& soc, const std::string& opType) const;
     void AclnnGenUncontDeclaration(OpDef& opDef, std::ofstream& outfile) const;
     void AclnnGenCodeDecImpl(
         std::string& declFile, std::ofstream& outfile, bool needInvalidArgumentReport = false) const;
@@ -221,23 +313,42 @@ public:
         const std::string& indent = "    ") const;
     void GenerateCurrentSocDeclaration(std::ofstream& outfile, const std::string& indent = "    ") const;
     void GenerateViewDeclaration(std::ofstream& outfile, const std::string& indent = "    ") const;
-    void GetIgnoreContSocsForInput(
-        const std::vector<InputContiguousConfig>& contConfigs, size_t idx, bool& hasIgnoreCont,
-        std::vector<std::string>& ignoreContSocs) const;
+    void GetPassThroughSocsForParam(
+        const std::vector<ContiguousParamConfig>& contConfigs, size_t idx, bool& hasPassThrough,
+        std::vector<std::string>& passThroughSocs) const;
     void GenSingleInputCode(
         OpDefIoDesc& opDefIoDesc, OpDefName& opdefName, std::ofstream& outfile, const OpCodeGenConfig& genConfig,
-        const std::vector<InputContiguousConfig>& contConfigs) const;
+        const std::vector<ContiguousParamConfig>& contConfigs) const;
     void GenDynamicInputIgnoreContCode(
-        OpDefIoDesc& opDefIoDesc, const std::vector<InputContiguousConfig>& contConfigs, std::ofstream& outfile,
+        OpDefIoDesc& opDefIoDesc, const std::vector<ContiguousParamConfig>& contConfigs, std::ofstream& outfile,
         const OpCodeGenConfig& genConfig) const;
     void GenDynamicInputWeakSymbolCode(
         OpDefIoDesc& opDefIoDesc, std::ofstream& outfile, const std::string& indent) const;
     void GenInputIgnoreContCode(
-        OpDefIoDesc& opDefIoDesc, const std::vector<InputContiguousConfig>& contConfigs, std::ofstream& outfile,
+        OpDefIoDesc& opDefIoDesc, const std::vector<ContiguousParamConfig>& contConfigs, std::ofstream& outfile,
         const OpCodeGenConfig& genConfig) const;
     void AclnnOpGenCodeSetUnContInfo(OpDef& opDef, std::ofstream& outfile, bool needSocCheck) const;
+    void AclnnOpGenSetNonContiguousBehavior(
+        OpDef& opDef, const OpDefName& opdefName, std::ofstream& outfile, bool valueDependApi) const;
+    const char* GetPolicyName(ContiguousPolicy policy) const;
+    const char* GetBehaviorName(NonContiguousBehaviorType behavior) const;
+    const char* GetPolicyDisplayName(ContiguousPolicy policy) const;
+    void EmitContiguousPolicy(const ContiguousParamConfig& config, const PolicyEmitContext& context) const;
+    bool IsTensorParamForApi(const ContiguousParamConfig& config, bool valueDependApi) const;
+    bool HasContiguousTensorParam(const ContiguousConfigSet& contConfigs, bool valueDependApi) const;
+    void EmitBaseContiguousPolicies(
+        const ContiguousConfigSet& contConfigs, const OpDefName& opdefName, std::ofstream& outfile,
+        bool valueDependApi) const;
+    void EmitSocContiguousPolicies(
+        const ContiguousConfigSet& contConfigs, const std::string& soc, const OpDefName& opdefName,
+        std::ofstream& outfile, bool valueDependApi) const;
+    void EmitSocPolicyGroups(
+        const ContiguousConfigSet& contConfigs, const OpDefName& opdefName, std::ofstream& outfile,
+        bool valueDependApi) const;
     void AclopGenCodeCommon(
         OpDef& opDef, OpDefName& opdefName, std::ofstream& outfile, uint32_t version, bool valueDependApi) const;
+    void AclnnOpGenCodeAfterAddTensors(
+        OpDef& opDef, const OpDefName& opdefName, std::ofstream& outfile, bool needSocCheck) const;
     void AclnnOpGenIoParam(
         std::vector<OpParamDef>& params, std::vector<std::string>& paramName, uint32_t version, const bool isInput,
         std::ofstream& outfile) const;
@@ -260,6 +371,9 @@ public:
     bool GetConfigVerion(OpDef& opDef, std::set<uint32_t>& versions, uint32_t& maxVersion) const;
     void AclopGenVersionCode(
         OpDef& opDef, OpDefName& opdefName, std::string prefixName, std::set<uint32_t> versions,
+        uint32_t maxVersion) const;
+    void AclopGenOpCode(
+        OpDef& opDef, OpDefName& opdefName, const std::string& prefixName, const std::set<uint32_t>& versions,
         uint32_t maxVersion) const;
     void AclnnOpGenCodeAttrParamDesc(
         std::vector<OpAttrDef>& attrs, const std::string& desc, std::ofstream& outfile, uint32_t version) const;

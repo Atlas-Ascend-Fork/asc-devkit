@@ -117,12 +117,16 @@ extern aclnnStatus __attribute__((weak)) NnopbaseAddSocNameList(void *executor, 
 extern aclnnStatus NnopbaseAddScalarInput(void *executor, const aclScalar *scalar, const uint32_t index, const int32_t srcIndex, const ge::DataType dtype);
 extern aclnnStatus NnopbaseAddScalarListInput(void *executor, const aclScalarList *scalarList, const uint32_t index, const int32_t srcIndex, const ge::DataType dtype);
 extern void NnopbaseAddOpTypeId(void *executor, const uint32_t opTypeId);
-extern aclnnStatus __attribute__((weak)) NnopbaseAddParamName(void *executor, const uint32_t index, const char *name, const bool isInput);
+extern aclnnStatus NnopbaseAddParamName(void *executor, const uint32_t index, const char *name, const bool isInput);
 extern aclnnStatus __attribute__((weak)) NnopbaseSetFormatMatchMode(void *executor, const uint32_t mode);
 extern aclnnStatus NnopbaseSetRef(void *executor, const size_t inputIrIdx, const size_t outputIrIdx);
-extern void __attribute__((weak)) NnopbaseSetMatchArgsFlag(void *executor);
-extern bool __attribute__((weak)) NnopbaseMatchArgs(void *executor, uint64_t *workspaceLen);
+extern void NnopbaseSetMatchArgsFlag(void *executor);
+extern bool NnopbaseMatchArgs(void *executor, uint64_t *workspaceLen);
 extern void __attribute__((weak)) NnopbaseSetParamCheckMode(void *executor, const uint32_t mode);
+#define NNOPBASE_NON_CONTIGUOUS_REJECT          0U
+#define NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS 1U
+#define NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH     2U
+extern aclnnStatus __attribute__((weak)) NnopbaseSetNonContiguousBehavior(void *executor, const uint32_t index, const char *name, const bool isInput, const uint32_t policy);
 extern aclnnStatus __attribute__((weak)) NnopbaseAddOutputShapeDependTensor(void *executor, aclTensor *tensor, const uint32_t index);
 
 #define ACLNN_SUCCESS  0
@@ -180,9 +184,7 @@ aclnnStatus aclnnOutShapeDepOnComputeGetWorkspaceSize(
     NNOPBASE_ASSERT_NOTNULL_RETVAL(executor);
     *executor = reinterpret_cast<aclOpExecutor *>(nnopExecutor);
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddTilingId(*executor, &tilingId));
-    if (NnopbaseSetMatchArgsFlag != NULL) {
-        NnopbaseSetMatchArgsFlag(*executor);
-    }
+    NnopbaseSetMatchArgsFlag(*executor);
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddIntArrayInput(*executor, x1, 0));
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddIntArrayInput(*executor, x2, 1));
     if (NnopbaseAddOutputShapeDependTensor != NULL) {
@@ -190,19 +192,20 @@ aclnnStatus aclnnOutShapeDepOnComputeGetWorkspaceSize(
         NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddOutput(*executor, y2Out, 1));
         NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddDynamicOutput(*executor, y3Out, 2));
     }
-    if (NnopbaseMatchArgs != NULL) {
-        if (NnopbaseMatchArgs(*executor, workspaceSize)) {
-            NnopbaseReportApiInfo(timeStamp, dfxId);
-            return ACLNN_SUCCESS;
-        }
+    if (NnopbaseSetNonContiguousBehavior != NULL) {
+        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "y1Out", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
+        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "y2Out", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
+        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 2, "y3Out", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
     }
-    if (NnopbaseAddParamName != NULL) {
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "x1", true));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 1, "x2", true));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "y1Out", false));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 1, "y2Out", false));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 2, "y3Out", false));
+    if (NnopbaseMatchArgs(*executor, workspaceSize)) {
+        NnopbaseReportApiInfo(timeStamp, dfxId);
+        return ACLNN_SUCCESS;
     }
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "x1", true));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 1, "x2", true));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "y1Out", false));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 1, "y2Out", false));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 2, "y3Out", false));
     if (NnopbaseAddSocNameList != NULL) {
         NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddSocNameList(*executor, &supportList, socNameList, socNameListLen));
     } else {
@@ -247,9 +250,7 @@ aclnnStatus aclnnOutShapeDepOnComputeTensorGetWorkspaceSize(
     NNOPBASE_ASSERT_NOTNULL_RETVAL(executor);
     *executor = reinterpret_cast<aclOpExecutor *>(nnopExecutor);
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddTilingId(*executor, &tilingId));
-    if (NnopbaseSetMatchArgsFlag != NULL) {
-        NnopbaseSetMatchArgsFlag(*executor);
-    }
+    NnopbaseSetMatchArgsFlag(*executor);
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddInput(*executor, x1, 0));
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddInput(*executor, x2, 1));
     if (NnopbaseAddOutputShapeDependTensor != NULL) {
@@ -257,19 +258,22 @@ aclnnStatus aclnnOutShapeDepOnComputeTensorGetWorkspaceSize(
         NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddOutput(*executor, y2Out, 1));
         NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddDynamicOutput(*executor, y3Out, 2));
     }
-    if (NnopbaseMatchArgs != NULL) {
-        if (NnopbaseMatchArgs(*executor, workspaceSize)) {
-            NnopbaseReportApiInfo(timeStamp, dfxId);
-            return ACLNN_SUCCESS;
-        }
+    if (NnopbaseSetNonContiguousBehavior != NULL) {
+        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "x1", true, NNOPBASE_NON_CONTIGUOUS_REJECT));
+        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "x2", true, NNOPBASE_NON_CONTIGUOUS_REJECT));
+        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "y1Out", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
+        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "y2Out", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
+        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 2, "y3Out", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
     }
-    if (NnopbaseAddParamName != NULL) {
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "x1", true));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 1, "x2", true));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "y1Out", false));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 1, "y2Out", false));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 2, "y3Out", false));
+    if (NnopbaseMatchArgs(*executor, workspaceSize)) {
+        NnopbaseReportApiInfo(timeStamp, dfxId);
+        return ACLNN_SUCCESS;
     }
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "x1", true));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 1, "x2", true));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "y1Out", false));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 1, "y2Out", false));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 2, "y3Out", false));
     if (NnopbaseAddSocNameList != NULL) {
         NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddSocNameList(*executor, &supportList, socNameList, socNameListLen));
     } else {

@@ -122,12 +122,16 @@ extern aclnnStatus __attribute__((weak)) NnopbaseAddSocNameList(void *executor, 
 extern aclnnStatus NnopbaseAddScalarInput(void *executor, const aclScalar *scalar, const uint32_t index, const int32_t srcIndex, const ge::DataType dtype);
 extern aclnnStatus NnopbaseAddScalarListInput(void *executor, const aclScalarList *scalarList, const uint32_t index, const int32_t srcIndex, const ge::DataType dtype);
 extern void NnopbaseAddOpTypeId(void *executor, const uint32_t opTypeId);
-extern aclnnStatus __attribute__((weak)) NnopbaseAddParamName(void *executor, const uint32_t index, const char *name, const bool isInput);
+extern aclnnStatus NnopbaseAddParamName(void *executor, const uint32_t index, const char *name, const bool isInput);
 extern aclnnStatus __attribute__((weak)) NnopbaseSetFormatMatchMode(void *executor, const uint32_t mode);
 extern aclnnStatus NnopbaseSetRef(void *executor, const size_t inputIrIdx, const size_t outputIrIdx);
-extern void __attribute__((weak)) NnopbaseSetMatchArgsFlag(void *executor);
-extern bool __attribute__((weak)) NnopbaseMatchArgs(void *executor, uint64_t *workspaceLen);
+extern void NnopbaseSetMatchArgsFlag(void *executor);
+extern bool NnopbaseMatchArgs(void *executor, uint64_t *workspaceLen);
 extern void __attribute__((weak)) NnopbaseSetParamCheckMode(void *executor, const uint32_t mode);
+#define NNOPBASE_NON_CONTIGUOUS_REJECT          0U
+#define NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS 1U
+#define NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH     2U
+extern aclnnStatus __attribute__((weak)) NnopbaseSetNonContiguousBehavior(void *executor, const uint32_t index, const char *name, const bool isInput, const uint32_t policy);
 extern aclnnStatus NnopbaseSetMc2(void *const executor);
 extern aclnnStatus NnopbaseSetHcomGroup(void *const executor, char *const group);
 extern void NnopbaseSetHcclServerTypeList(void *executor, NnopbaseHcclServerType *hcclServerTypeList, const uint32_t *socSupportList, size_t socSupportListLen);
@@ -184,9 +188,7 @@ aclnnStatus aclnnMC2TestDavidGetWorkspaceSize(
     NNOPBASE_ASSERT_NOTNULL_RETVAL(executor);
     *executor = reinterpret_cast<aclOpExecutor *>(nnopExecutor);
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddTilingId(*executor, &tilingId));
-    if (NnopbaseSetMatchArgsFlag != NULL) {
-        NnopbaseSetMatchArgsFlag(*executor);
-    }
+    NnopbaseSetMatchArgsFlag(*executor);
     if (NnopbaseSetHcclServerTypeBySocName != NULL) {
         NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetHcclServerTypeBySocName(*executor, hcclServerTypeList, socNameList, socNameListLen));
     } else {
@@ -205,16 +207,16 @@ aclnnStatus aclnnMC2TestDavidGetWorkspaceSize(
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetMc2(*executor));
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetHcomGroup(*executor, group2Optional));
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetHcomGroup(*executor, group1));
-    if (NnopbaseMatchArgs != NULL) {
-        if (NnopbaseMatchArgs(*executor, workspaceSize)) {
-            NnopbaseReportApiInfo(timeStamp, dfxId);
-            return ACLNN_SUCCESS;
-        }
+    if (NnopbaseSetNonContiguousBehavior != NULL) {
+        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "x", true, NNOPBASE_NON_CONTIGUOUS_REJECT));
+        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "out", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
     }
-    if (NnopbaseAddParamName != NULL) {
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "x", true));
-        NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "out", false));
+    if (NnopbaseMatchArgs(*executor, workspaceSize)) {
+        NnopbaseReportApiInfo(timeStamp, dfxId);
+        return ACLNN_SUCCESS;
     }
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "x", true));
+    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddParamName(*executor, 0, "out", false));
     if (NnopbaseAddSocNameList != NULL) {
         NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddSocNameList(*executor, &supportList, socNameList, socNameListLen));
     } else {

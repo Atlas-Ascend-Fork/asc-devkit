@@ -156,6 +156,20 @@ REG_OP(InvalidSocTest)
     .DYNAMIC_INPUT(x2, ge::TensorType::ALL())
     .OP_END_FACTORY_REG(InvalidSocTest);
 
+REG_OP(NonContiguousBehaviorTest)
+    .INPUT(x, ge::TensorType::ALL())
+    .INPUT(self, ge::TensorType::ALL())
+    .OUTPUT(y, ge::TensorType::ALL())
+    .OUTPUT(self, ge::TensorType::ALL())
+    .OP_END_FACTORY_REG(NonContiguousBehaviorTest);
+
+REG_OP(NonContiguousBehaviorTest2)
+    .INPUT(x, ge::TensorType::ALL())
+    .INPUT(y, ge::TensorType::ALL())
+    .DYNAMIC_INPUT(xs, ge::TensorType::ALL())
+    .OUTPUT(k, ge::TensorType::ALL())
+    .OP_END_FACTORY_REG(NonContiguousBehaviorTest2);
+
 }
 
 #endif

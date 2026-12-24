@@ -333,7 +333,7 @@ target_link_directories(ascendc_ut_asc_tikcpp_utest_opbuild PRIVATE
 target_link_libraries(ascendc_ut_asc_tikcpp_utest_opbuild PRIVATE
     $<BUILD_INTERFACE:intf_llt_pub_basic>
     -Wl,--no-as-needed
-    c_sec graph graph_base register dl
+    c_sec graph graph_base register opp_registry dl
     -Wl,--as-needed
 )
 

@@ -9,7 +9,9 @@
  */
 #include <gtest/gtest.h>
 #include <cmath>
+#include <cstdio>
 #include <stdlib.h>
+#include <dlfcn.h>
 #include <iostream>
 #include <sstream>
 #include <fstream>
@@ -231,6 +233,10 @@ TEST_F(TEST_OPBUILD, NotGenerateAclnnInterface)
     char* so_path = getenv("OPS_DSO_FILE_PATH");
     EXPECT_TRUE(nullptr != so_path);
     int ret = opbuild_main(3, {"opbuild", so_path, "."});
+    std::vector<std::string> errMessage = Generator::GetErrorMessage();
+    for (size_t i = 0U; i < errMessage.size(); i++) {
+        std::cout << "opbuild error[" << i << "]: " << errMessage[i] << std::endl;
+    }
     EXPECT_EQ(ret, 0);
     unsetenv("OPS_ACLNN_GEN");
 }
@@ -912,6 +918,124 @@ TEST_F(TEST_OPBUILD, AclnnSocVersionTest1RunSuccess)
     }
 }
 
+TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorRunSuccess)
+{
+    char buf[1024];
+    char* cur_path = getcwd(buf, 1023);
+    char* src_path = getenv("OPS_SRC_FILE_PATH");
+    EXPECT_TRUE(nullptr != src_path);
+    std::string src_file, gen_file;
+    std::ifstream src_if, gen_if;
+    std::stringstream src_ss, gen_ss;
+    std::vector<std::string> src_files = {
+        "/aclnn_non_contiguous_behavior_test.cpp.txt", "/aclnn_non_contiguous_behavior_test.h.txt"};
+    std::vector<std::string> gen_files = {
+        "/aclnn_non_contiguous_behavior_test.cpp", "/aclnn_non_contiguous_behavior_test.h"};
+    for (size_t i = 0U; i < src_files.size(); i++) {
+        src_file = std::string(src_path) + src_files[i];
+        gen_file = std::string(cur_path) + gen_files[i];
+        std::cout << "compare " << src_file << " and " << gen_file << std::endl;
+        src_if.open(src_file);
+        EXPECT_TRUE(src_if.is_open());
+        src_ss << src_if.rdbuf();
+        gen_if.open(gen_file);
+        EXPECT_TRUE(gen_if.is_open());
+        gen_ss << gen_if.rdbuf();
+        EXPECT_EQ(src_ss.str(), gen_ss.str());
+        src_if.close();
+        gen_if.close();
+        src_ss.str("");
+        gen_ss.str("");
+        system(("rm -rf " + gen_file).c_str());
+    }
+}
+
+void CheckNonContiguousBehaviorTest2SingleSoc(bool useBaseConfig)
+{
+    // A single supported SOC exercises the common AddInput path without SOC dispatch.
+    OpDef opDef = OpDefFactory::OpDefCreate("NonContiguousBehaviorTest2");
+    auto& configs = opDef.AICore().GetAICoreConfigs();
+    for (auto it = configs.begin(); it != configs.end();) {
+        if (useBaseConfig || std::string(it->first.GetString()) != "ascend950") {
+            it = configs.erase(it);
+        } else {
+            ++it;
+        }
+    }
+    if (useBaseConfig) {
+        opDef.Input("xs").IgnoreContiguous();
+        char* argv[] = {"opbuild", "--compute_unit=ascend950"};
+        opbuild::Params::GetInstance().Parse(2, argv);
+    }
+    opDef.FollowImpl();
+    std::vector<std::string> opsvec({"NonContiguousBehaviorTest2"});
+    AclnnOpGenerator opGen(opsvec);
+    ASSERT_TRUE(opGen.ValidateInputContiguousConflict(opDef));
+    ASSERT_TRUE(opGen.ValidateOutputAutoContiguousPolicy(opDef));
+    OpDefName opdefName = {};
+    opdefName.opName = "NonContiguousBehaviorTest2";
+    opdefName.macroNmae = "aclnn_NonContiguousBehaviorTest2";
+    opdefName.decName = "aclnn_non_contiguous_behavior_test2";
+    opdefName.fileName = opdefName.decName;
+    opGen.AclopGenOpCode(opDef, opdefName, "aclnn", {}, 0U);
+
+    const char* srcPath = getenv("OPS_SRC_FILE_PATH");
+    ASSERT_NE(srcPath, nullptr);
+    for (const std::string extension : {".cpp", ".h"}) {
+        const std::string genFile = opdefName.fileName + extension;
+        const std::string suffix = useBaseConfig ? "_base" : "_ascend950";
+        const std::string srcFile = std::string(srcPath) + "/" + opdefName.decName + suffix + extension + ".txt";
+        SCOPED_TRACE(srcFile);
+        std::ifstream expected(srcFile);
+        std::ifstream generated(genFile);
+        ASSERT_TRUE(expected.is_open());
+        ASSERT_TRUE(generated.is_open());
+        std::stringstream expectedText, generatedText;
+        expectedText << expected.rdbuf();
+        generatedText << generated.rdbuf();
+        EXPECT_EQ(expectedText.str(), generatedText.str());
+        EXPECT_EQ(std::remove(genFile.c_str()), 0);
+    }
+}
+
+TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorTest2RunSuccess)
+{
+    const char* soPath = getenv("OPS_DSO_FILE_PATH");
+    ASSERT_NE(soPath, nullptr);
+    void* handle = dlopen(soPath, RTLD_NOW | RTLD_GLOBAL);
+    ASSERT_NE(handle, nullptr);
+    char buf[1024];
+    char* cur_path = getcwd(buf, 1023);
+    char* src_path = getenv("OPS_SRC_FILE_PATH");
+    EXPECT_TRUE(nullptr != src_path);
+    std::string src_file, gen_file;
+    std::ifstream src_if, gen_if;
+    std::stringstream src_ss, gen_ss;
+    std::vector<std::string> src_files = {
+        "/aclnn_non_contiguous_behavior_test2.cpp.txt", "/aclnn_non_contiguous_behavior_test2.h.txt"};
+    std::vector<std::string> gen_files = {
+        "/aclnn_non_contiguous_behavior_test2.cpp", "/aclnn_non_contiguous_behavior_test2.h"};
+    for (size_t i = 0U; i < src_files.size(); i++) {
+        src_file = std::string(src_path) + src_files[i];
+        gen_file = std::string(cur_path) + gen_files[i];
+        std::cout << "compare " << src_file << " and " << gen_file << std::endl;
+        src_if.open(src_file);
+        EXPECT_TRUE(src_if.is_open());
+        src_ss << src_if.rdbuf();
+        gen_if.open(gen_file);
+        EXPECT_TRUE(gen_if.is_open());
+        gen_ss << gen_if.rdbuf();
+        EXPECT_EQ(src_ss.str(), gen_ss.str());
+        src_if.close();
+        gen_if.close();
+        src_ss.str("");
+        gen_ss.str("");
+        system(("rm -rf " + gen_file).c_str());
+    }
+    CheckNonContiguousBehaviorTest2SingleSoc(false);
+    CheckNonContiguousBehaviorTest2SingleSoc(true);
+}
+
 TEST_F(TEST_OPBUILD, AclnnMC2RunSuccess)
 {
     char buf[1024];
@@ -958,6 +1082,31 @@ TEST_F(TEST_OPBUILD, AclnnMC2DavidRunSuccess)
     src_if.close();
     gen_if.close();
     system(("rm -rf " + gen_file).c_str());
+}
+
+TEST_F(TEST_OPBUILD, AclnnInvalidSocRunSuccess)
+{
+    char buf[1024];
+    char* cur_path = getcwd(buf, 1023);
+    const char* src_path = getenv("OPS_SRC_FILE_PATH");
+    ASSERT_NE(src_path, nullptr);
+    std::vector<std::string> src_files = {"/aclnn_invalid_soc_test.cpp.txt", "/aclnn_invalid_soc_test.h.txt"};
+    std::vector<std::string> gen_files = {"/aclnn_invalid_soc_test.cpp", "/aclnn_invalid_soc_test.h"};
+    for (size_t i = 0U; i < src_files.size(); i++) {
+        const std::string srcFile = std::string(src_path) + src_files[i];
+        const std::string genFile = std::string(cur_path) + gen_files[i];
+        SCOPED_TRACE(srcFile);
+        std::ifstream expected(srcFile);
+        std::ifstream generated(genFile);
+        ASSERT_TRUE(expected.is_open());
+        ASSERT_TRUE(generated.is_open());
+        std::stringstream expectedText;
+        std::stringstream generatedText;
+        expectedText << expected.rdbuf();
+        generatedText << generated.rdbuf();
+        EXPECT_EQ(expectedText.str(), generatedText.str());
+        EXPECT_EQ(std::remove(genFile.c_str()), 0);
+    }
 }
 
 TEST_F(TEST_OPBUILD, OutputShapeDependOnCompute)
@@ -1904,6 +2053,239 @@ TEST_F(TEST_OPBUILD, AclnnContiguousConflictSoc)
                               "configured on SOC ascend910b, which is conflicting.";
     setContiguousConflictErrorMessage(hasErrorMessage, errMessage, expectedErr);
     EXPECT_EQ(hasErrorMessage, true);
+}
+
+// STC-CONT-007: 同一AICoreConfig中其他输入/输出显式配置旧策略时禁止混用
+TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorConflictOnOtherParam)
+{
+    std::string fileName = "non_contiguous_behavior_other_conflict_" + std::to_string(getpid()) + ".txt";
+    std::ofstream outfile = std::ofstream(fileName);
+    OpDef opDef("NonContiguousBehaviorOtherConflict");
+    opDef.Input("x1").ParamType(REQUIRED).DataType({ge::DT_INT64});
+    opDef.Input("x2").ParamType(REQUIRED).DataType({ge::DT_INT64});
+    opDef.Output("y1").ParamType(REQUIRED).DataType({ge::DT_INT64});
+
+    OpAICoreConfig configBehavior;
+    configBehavior.Input("x1")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_INT64})
+        .NonContiguousBehavior(NonContiguousBehaviorType::PASSTHROUGH);
+    configBehavior.Input("x2").ParamType(REQUIRED).DataType({ge::DT_INT64}).IgnoreContiguous();
+    configBehavior.Output("y1").ParamType(REQUIRED).DataType({ge::DT_INT64});
+    opDef.AICore().AddConfig("ascend910b", configBehavior);
+
+    std::vector<std::string> opsvec({"NonContiguousBehaviorOtherConflict"});
+    AclnnOpGenerator opGen(opsvec);
+    (void)opGen.NeedSocCheckForContiguous(opDef);
+    outfile.close();
+
+    std::vector<std::string> errMessage = Generator::GetErrorMessage();
+    bool hasErrorMessage = false;
+    std::string expectedErr =
+        "NonContiguousBehaviorOtherConflict has incompatible NonContiguousBehavior and AutoContigous/IgnoreContiguous "
+        "API called in the ascend910b OpAICoreConfig, please migrate to NonContiguousBehavior.";
+    setContiguousConflictErrorMessage(hasErrorMessage, errMessage, expectedErr);
+    EXPECT_EQ(hasErrorMessage, true);
+    system(("rm -rf " + fileName).c_str());
+}
+
+// STC-CONT-007B: 同一AICoreConfig的同一参数同时配置Behavior和旧策略时禁止混用
+TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorConflictOnSameParam)
+{
+    std::string fileName = "non_contiguous_behavior_same_param_conflict_" + std::to_string(getpid()) + ".txt";
+    std::ofstream outfile = std::ofstream(fileName);
+    OpDef opDef("NonContiguousBehaviorSameParamConflict");
+    opDef.Input("x").ParamType(REQUIRED).DataType({ge::DT_INT64});
+    opDef.Output("y").ParamType(REQUIRED).DataType({ge::DT_INT64});
+
+    OpAICoreConfig conflictConfig;
+    conflictConfig.Input("x")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_INT64})
+        .AutoContiguous()
+        .NonContiguousBehavior(NonContiguousBehaviorType::PASSTHROUGH);
+    conflictConfig.Output("y").ParamType(REQUIRED).DataType({ge::DT_INT64});
+    opDef.AICore().AddConfig("ascend910b", conflictConfig);
+
+    std::vector<std::string> opsvec({"NonContiguousBehaviorSameParamConflict"});
+    AclnnOpGenerator opGen(opsvec);
+    (void)opGen.NeedSocCheckForContiguous(opDef);
+    outfile.close();
+
+    std::vector<std::string> errMessage = Generator::GetErrorMessage();
+    bool hasErrorMessage = false;
+    const std::string expectedErr =
+        "Input 'x' of op NonContiguousBehaviorSameParamConflict has incompatible NonContiguousBehavior and "
+        "AutoContigous/IgnoreContiguous API called in the ascend910b OpAICoreConfig, please migrate to "
+        "NonContiguousBehavior.";
+    setContiguousConflictErrorMessage(hasErrorMessage, errMessage, expectedErr);
+    EXPECT_EQ(hasErrorMessage, true);
+    system(("rm -rf " + fileName).c_str());
+}
+
+// STC-CONT-008: Ref输入输出同名在Base配置不同NonContiguousBehavior时禁止生成
+TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorConflictOnRefParam)
+{
+    std::string fileName = "non_contiguous_behavior_ref_param_conflict_" + std::to_string(getpid()) + ".txt";
+    std::ofstream outfile = std::ofstream(fileName);
+    OpDef opDef("NonContiguousBehaviorRefParamConflict");
+    opDef.Input("self")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_INT64})
+        .NonContiguousBehavior(NonContiguousBehaviorType::AUTO_CONTIGUOUS);
+    opDef.Output("self")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_INT64})
+        .NonContiguousBehavior(NonContiguousBehaviorType::PASSTHROUGH);
+    opDef.AICore().AddConfig("ascend910b");
+
+    std::vector<std::string> opsvec({"NonContiguousBehaviorRefParamConflict"});
+    AclnnOpGenerator opGen(opsvec);
+    (void)opGen.NeedSocCheckForContiguous(opDef);
+    outfile.close();
+
+    std::vector<std::string> errMessage = Generator::GetErrorMessage();
+    bool hasErrorMessage = false;
+    const std::string expectedErr =
+        "Input 'self' and Output 'self' of op NonContiguousBehaviorRefParamConflict has conflicting "
+        "NonContiguousBehavior configurations in the same OpAICoreConfig: AUTO_CONTIGUOUS for the input and "
+        "PASSTHROUGH for the output. A Ref input and output must be configured with the same "
+        "NonContiguousBehavior.";
+    setContiguousConflictErrorMessage(hasErrorMessage, errMessage, expectedErr);
+    EXPECT_EQ(hasErrorMessage, true);
+    system(("rm -rf " + fileName).c_str());
+}
+
+// STC-CONT-009: Ref输入输出同名在SOC合并后得到不同NonContiguousBehavior时禁止生成
+TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorConflictOnRefParamSoc)
+{
+    std::string fileName = "non_contiguous_behavior_ref_param_soc_conflict_" + std::to_string(getpid()) + ".txt";
+    std::ofstream outfile = std::ofstream(fileName);
+    OpDef opDef("NonContiguousBehaviorRefParamSocConflict");
+    opDef.Input("self")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_INT64})
+        .NonContiguousBehavior(NonContiguousBehaviorType::REJECT);
+    opDef.Output("self")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_INT64})
+        .NonContiguousBehavior(NonContiguousBehaviorType::REJECT);
+
+    OpAICoreConfig conflictConfig;
+    conflictConfig.Output("self")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_INT64})
+        .NonContiguousBehavior(NonContiguousBehaviorType::PASSTHROUGH);
+    opDef.AICore().AddConfig("ascend910b", conflictConfig);
+
+    std::vector<std::string> opsvec({"NonContiguousBehaviorRefParamSocConflict"});
+    AclnnOpGenerator opGen(opsvec);
+    (void)opGen.NeedSocCheckForContiguous(opDef);
+    outfile.close();
+
+    std::vector<std::string> errMessage = Generator::GetErrorMessage();
+    bool hasErrorMessage = false;
+    const std::string expectedErr =
+        "Input 'self' and Output 'self' of op NonContiguousBehaviorRefParamSocConflict has conflicting "
+        "NonContiguousBehavior configurations in the ascend910b OpAICoreConfig: REJECT for the input and "
+        "PASSTHROUGH for the output. A Ref input and output must be configured with the same "
+        "NonContiguousBehavior.";
+    setContiguousConflictErrorMessage(hasErrorMessage, errMessage, expectedErr);
+    EXPECT_EQ(hasErrorMessage, true);
+    system(("rm -rf " + fileName).c_str());
+}
+
+// STC-CONT-010: 非Ref输出配置AUTO_CONTIGUOUS时当前暂不支持，禁止生成
+TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorAutoContiguousOnOutput)
+{
+    std::string fileName = "non_contiguous_behavior_output_auto_contiguous_" + std::to_string(getpid()) + ".txt";
+    std::ofstream outfile = std::ofstream(fileName);
+    OpDef opDef("NonContiguousBehaviorOutputAutoContiguous");
+    opDef.Input("x").ParamType(REQUIRED).DataType({ge::DT_INT64});
+    opDef.Output("y")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_INT64})
+        .NonContiguousBehavior(NonContiguousBehaviorType::AUTO_CONTIGUOUS);
+    opDef.AICore().AddConfig("ascend910b");
+
+    std::vector<std::string> opsvec({"NonContiguousBehaviorOutputAutoContiguous"});
+    AclnnOpGenerator opGen(opsvec);
+    (void)opGen.NeedSocCheckForContiguous(opDef);
+    outfile.close();
+
+    std::vector<std::string> errMessage = Generator::GetErrorMessage();
+    bool hasErrorMessage = false;
+    const std::string expectedErr = "Output 'y' of op NonContiguousBehaviorOutputAutoContiguous is configured with "
+                                    "NonContiguousBehavior AUTO_CONTIGUOUS on SOC ascend910b, but "
+                                    "AUTO_CONTIGUOUS for an output requires a Ref input with the same name and both "
+                                    "the Ref input and output to be configured with AUTO_CONTIGUOUS.";
+    setContiguousConflictErrorMessage(hasErrorMessage, errMessage, expectedErr);
+    EXPECT_EQ(hasErrorMessage, true);
+    system(("rm -rf " + fileName).c_str());
+}
+
+// STC-CONT-011: SOC非Ref输出配置AUTO_CONTIGUOUS时当前暂不支持，禁止生成
+TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorAutoContiguousOnSocOutput)
+{
+    std::string fileName = "non_contiguous_behavior_soc_output_auto_contiguous_" + std::to_string(getpid()) + ".txt";
+    std::ofstream outfile = std::ofstream(fileName);
+    OpDef opDef("NonContiguousBehaviorSocOutputAutoContiguous");
+    opDef.Input("x").ParamType(REQUIRED).DataType({ge::DT_INT64});
+    opDef.Output("y").ParamType(REQUIRED).DataType({ge::DT_INT64});
+
+    OpAICoreConfig behaviorConfig;
+    behaviorConfig.Output("y")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_INT64})
+        .NonContiguousBehavior(NonContiguousBehaviorType::AUTO_CONTIGUOUS);
+    opDef.AICore().AddConfig("ascend910b", behaviorConfig);
+
+    std::vector<std::string> opsvec({"NonContiguousBehaviorSocOutputAutoContiguous"});
+    AclnnOpGenerator opGen(opsvec);
+    (void)opGen.NeedSocCheckForContiguous(opDef);
+    outfile.close();
+
+    std::vector<std::string> errMessage = Generator::GetErrorMessage();
+    bool hasErrorMessage = false;
+    const std::string expectedErr =
+        "Output 'y' of op NonContiguousBehaviorSocOutputAutoContiguous is configured with "
+        "NonContiguousBehavior AUTO_CONTIGUOUS on SOC ascend910b, but AUTO_CONTIGUOUS for an output requires a "
+        "Ref input with the same name and both the Ref input and output to be configured with "
+        "AUTO_CONTIGUOUS.";
+    setContiguousConflictErrorMessage(hasErrorMessage, errMessage, expectedErr);
+    EXPECT_EQ(hasErrorMessage, true);
+    system(("rm -rf " + fileName).c_str());
+}
+
+// STC-CONT-012: Ref输出配置AUTO_CONTIGUOUS但同名输入未配置AUTO时禁止生成
+TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorAutoContiguousOnRefOutputWithoutAutoInput)
+{
+    std::string fileName = "non_contiguous_behavior_ref_output_without_auto_" + std::to_string(getpid()) + ".txt";
+    std::ofstream outfile = std::ofstream(fileName);
+    OpDef opDef("NonContiguousBehaviorRefOutputWithoutAutoInput");
+    opDef.Input("self").ParamType(REQUIRED).DataType({ge::DT_INT64});
+    opDef.Output("self")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_INT64})
+        .NonContiguousBehavior(NonContiguousBehaviorType::AUTO_CONTIGUOUS);
+    opDef.AICore().AddConfig("ascend910b");
+
+    std::vector<std::string> opsvec({"NonContiguousBehaviorRefOutputWithoutAutoInput"});
+    AclnnOpGenerator opGen(opsvec);
+    (void)opGen.NeedSocCheckForContiguous(opDef);
+    outfile.close();
+
+    std::vector<std::string> errMessage = Generator::GetErrorMessage();
+    bool hasErrorMessage = false;
+    const std::string expectedErr =
+        "Output 'self' of op NonContiguousBehaviorRefOutputWithoutAutoInput is configured with "
+        "NonContiguousBehavior AUTO_CONTIGUOUS on SOC ascend910b, but AUTO_CONTIGUOUS for an output requires a "
+        "Ref input with the same name and both the Ref input and output to be configured with AUTO_CONTIGUOUS; "
+        "the effective "
+        "NonContiguousBehavior of the Ref input is REJECT.";
+    setContiguousConflictErrorMessage(hasErrorMessage, errMessage, expectedErr);
+    EXPECT_EQ(hasErrorMessage, true);
+    system(("rm -rf " + fileName).c_str());
 }
 
 // STC-CONT-003: DYNAMIC输入跨SOC差异配置IgnoreContiguous（SOC条件判断模式）
