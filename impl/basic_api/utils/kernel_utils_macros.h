@@ -165,6 +165,7 @@ enum FuncMetaType {                       // function level TLV type
     F_TYPE_DETERMINISTIC_INFO = 13,
     F_TYPE_FUNCTION_ENTRY_INFO = 14,
     F_TYPE_BLOCK_NUM_INFO = 15,
+    F_TYPE_SCH_MODE = 18,
     F_TYPE_COMPAT_MODE = 21,
     F_TYPE_MAX
 };
@@ -192,6 +193,11 @@ enum FuncCompatMode { // function level TLV compat mode value
 struct FuncMetaCompatibilityMode {
     BaseTlv head;
     uint32_t compatMode;
+};
+
+struct FuncMetaSchMode {
+    BaseTlv head;
+    uint32_t schMode; // schedule mode
 };
 
 enum CrossCoreSyncType { // function level TLV type

@@ -87,6 +87,7 @@ class FuncMetaType(enum.Enum):
     F_TYPE_L0_EXCEPTION_DFX_IS_TIK = 6  # DFX tlv mark for TIK
     F_TYPE_PARAM_SUMMARY = 16  # Runtime parameter summary
     F_TYPE_PARAM_INFO = 17  # Runtime parameter layout
+    F_TYPE_SCH_MODE = 18  # runtime schedule mode
     F_TYPE_COMPAT_MODE = 21  # compat mode tlv
     F_TYPE_MAX = -1
 
@@ -377,6 +378,11 @@ class DFXSectionGenerator:
             section_var += f"{kernel_name}_kernel_metainfo_compat_mode_section __attribute__ "
             section_var += f'((used, section (".ascend.meta.{kernel_name}"))) = '
             section_var += "{{F_TYPE_COMPAT_MODE, 4}, M_TYPE_COMPAT};\n"
+
+            section_var += "static const struct FuncMetaSchMode "
+            section_var += f"{kernel_name}_kernel_metainfo_sch_mode_section __attribute__ "
+            section_var += f'((used, section (".ascend.meta.{kernel_name}"))) = '
+            section_var += "{{F_TYPE_SCH_MODE, 4}, 1};\n"
 
         return section_var
 
