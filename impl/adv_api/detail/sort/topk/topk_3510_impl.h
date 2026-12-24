@@ -374,6 +374,45 @@ __simd_callee__ inline void CollectGivenPosByte(
     RegTensor<uint8_t>& colWorkBits, __ubuf__ uint64_t* src, uint16_t byteNum, const int32_t srcOffset,
     __ubuf__ uint64_t* tmpLocal)
 {
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162)
+    // Ascend5162A: Vector Reg is 32B. The legacy half-VL StoreAlign below would use 16B-strided (non-32B-aligned)
+    // addresses. Extract the target byte from 8 whole u64 vectors with deinterleave instead; no temp buffer needed.
+    static_cast<void>(tmpLocal);
+    constexpr uint32_t eleCountPerVL = GetVecLen() / sizeof(uint64_t);
+    __ubuf__ uint64_t* src64 = src + (srcOffset >> 1);
+    RegTensor<uint64_t> in0, in1, in2, in3, in4, in5, in6, in7;
+    MaskReg fullMaskU64 = CreateMask<uint64_t>();
+    Reg::LoadAlign(in0, src64 + eleCountPerVL * 0U);
+    Reg::LoadAlign(in1, src64 + eleCountPerVL * 1U);
+    Reg::LoadAlign(in2, src64 + eleCountPerVL * 2U);
+    Reg::LoadAlign(in3, src64 + eleCountPerVL * 3U);
+    Reg::LoadAlign(in4, src64 + eleCountPerVL * 4U);
+    Reg::LoadAlign(in5, src64 + eleCountPerVL * 5U);
+    Reg::LoadAlign(in6, src64 + eleCountPerVL * 6U);
+    Reg::LoadAlign(in7, src64 + eleCountPerVL * 7U);
+    int16_t byteShift = static_cast<int16_t>((byteNum - 1U) * 8U);
+    ShiftRights(in0, in0, byteShift, fullMaskU64);
+    ShiftRights(in1, in1, byteShift, fullMaskU64);
+    ShiftRights(in2, in2, byteShift, fullMaskU64);
+    ShiftRights(in3, in3, byteShift, fullMaskU64);
+    ShiftRights(in4, in4, byteShift, fullMaskU64);
+    ShiftRights(in5, in5, byteShift, fullMaskU64);
+    ShiftRights(in6, in6, byteShift, fullMaskU64);
+    ShiftRights(in7, in7, byteShift, fullMaskU64);
+
+    RegTensor<uint32_t> low32_0, low32_1, low32_2, low32_3, high32Dummy;
+    DeInterleave(low32_0, high32Dummy, (RegTensor<uint32_t>&)in0, (RegTensor<uint32_t>&)in1);
+    DeInterleave(low32_1, high32Dummy, (RegTensor<uint32_t>&)in2, (RegTensor<uint32_t>&)in3);
+    DeInterleave(low32_2, high32Dummy, (RegTensor<uint32_t>&)in4, (RegTensor<uint32_t>&)in5);
+    DeInterleave(low32_3, high32Dummy, (RegTensor<uint32_t>&)in6, (RegTensor<uint32_t>&)in7);
+
+    RegTensor<uint16_t> low16_0, low16_1, high16Dummy;
+    DeInterleave(low16_0, high16Dummy, (RegTensor<uint16_t>&)low32_0, (RegTensor<uint16_t>&)low32_1);
+    DeInterleave(low16_1, high16Dummy, (RegTensor<uint16_t>&)low32_2, (RegTensor<uint16_t>&)low32_3);
+
+    RegTensor<uint8_t> high8Dummy;
+    DeInterleave(colWorkBits, high8Dummy, (RegTensor<uint8_t>&)low16_0, (RegTensor<uint8_t>&)low16_1);
+#else
     uint32_t loadCount = GetVecLen() / sizeof(uint32_t);
     uint32_t realCount = loadCount / 2;
 
@@ -419,12 +458,74 @@ __simd_callee__ inline void CollectGivenPosByte(
     Reg::LoadAlign(work3, tmpU32 + loadCount * 3);
 
     GetLowestByte(colWorkBits, work0, work1, work2, work3);
+#endif
 }
 
 __simd_callee__ inline void CompareHighBytesBeforePos(
     MaskReg& filterMask, __ubuf__ uint64_t*& src, MaskReg& maskReg, uint64_t value, uint16_t byteNum, int32_t srcOffset,
     __ubuf__ uint64_t* tmpLocal)
 {
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162)
+    // Ascend5162A: Vector Reg is 32B. The legacy half-VL StoreAlign below would use 16B-strided
+    // (non-32B-aligned) addresses. Shift and split the prefix into high/low u32 words in
+    // registers (whole-VL ops) instead.
+    static_cast<void>(tmpLocal);
+    constexpr uint32_t eleCountPerVL = GetVecLen() / sizeof(uint64_t);
+    __ubuf__ uint64_t* src64 = src + (srcOffset >> 1);
+    RegTensor<uint64_t> in0, in1, in2, in3, in4, in5, in6, in7;
+    MaskReg fullMaskU64 = CreateMask<uint64_t>();
+    Reg::LoadAlign(in0, src64 + eleCountPerVL * 0U);
+    Reg::LoadAlign(in1, src64 + eleCountPerVL * 1U);
+    Reg::LoadAlign(in2, src64 + eleCountPerVL * 2U);
+    Reg::LoadAlign(in3, src64 + eleCountPerVL * 3U);
+    Reg::LoadAlign(in4, src64 + eleCountPerVL * 4U);
+    Reg::LoadAlign(in5, src64 + eleCountPerVL * 5U);
+    Reg::LoadAlign(in6, src64 + eleCountPerVL * 6U);
+    Reg::LoadAlign(in7, src64 + eleCountPerVL * 7U);
+    int16_t maskOffsets = static_cast<int16_t>(byteNum * 8U);
+    if (maskOffsets >= 64) {
+        Duplicate(in0, static_cast<uint64_t>(0), fullMaskU64);
+        Duplicate(in1, static_cast<uint64_t>(0), fullMaskU64);
+        Duplicate(in2, static_cast<uint64_t>(0), fullMaskU64);
+        Duplicate(in3, static_cast<uint64_t>(0), fullMaskU64);
+        Duplicate(in4, static_cast<uint64_t>(0), fullMaskU64);
+        Duplicate(in5, static_cast<uint64_t>(0), fullMaskU64);
+        Duplicate(in6, static_cast<uint64_t>(0), fullMaskU64);
+        Duplicate(in7, static_cast<uint64_t>(0), fullMaskU64);
+    } else {
+        ShiftRights(in0, in0, maskOffsets, fullMaskU64);
+        ShiftRights(in1, in1, maskOffsets, fullMaskU64);
+        ShiftRights(in2, in2, maskOffsets, fullMaskU64);
+        ShiftRights(in3, in3, maskOffsets, fullMaskU64);
+        ShiftRights(in4, in4, maskOffsets, fullMaskU64);
+        ShiftRights(in5, in5, maskOffsets, fullMaskU64);
+        ShiftRights(in6, in6, maskOffsets, fullMaskU64);
+        ShiftRights(in7, in7, maskOffsets, fullMaskU64);
+    }
+    RegTensor<uint32_t> low0, low1, low2, low3, high0, high1, high2, high3;
+    DeInterleave(low0, high0, (RegTensor<uint32_t>&)in0, (RegTensor<uint32_t>&)in1);
+    DeInterleave(low1, high1, (RegTensor<uint32_t>&)in2, (RegTensor<uint32_t>&)in3);
+    DeInterleave(low2, high2, (RegTensor<uint32_t>&)in4, (RegTensor<uint32_t>&)in5);
+    DeInterleave(low3, high3, (RegTensor<uint32_t>&)in6, (RegTensor<uint32_t>&)in7);
+    uint32_t highValue = static_cast<uint32_t>(value >> 32);
+    uint32_t lowValue = static_cast<uint32_t>(value & 0xffffffffU);
+    MaskReg fullMask = CreateMask<uint32_t>();
+    MaskReg highMask0, highMask1, highMask2, highMask3;
+    MaskReg lowMask0, lowMask1, lowMask2, lowMask3;
+    CompareScalar<uint32_t, CMPMODE::EQ>(highMask0, high0, highValue, fullMask);
+    CompareScalar<uint32_t, CMPMODE::EQ>(highMask1, high1, highValue, fullMask);
+    CompareScalar<uint32_t, CMPMODE::EQ>(highMask2, high2, highValue, fullMask);
+    CompareScalar<uint32_t, CMPMODE::EQ>(highMask3, high3, highValue, fullMask);
+    CompareScalar<uint32_t, CMPMODE::EQ>(lowMask0, low0, lowValue, fullMask);
+    CompareScalar<uint32_t, CMPMODE::EQ>(lowMask1, low1, lowValue, fullMask);
+    CompareScalar<uint32_t, CMPMODE::EQ>(lowMask2, low2, lowValue, fullMask);
+    CompareScalar<uint32_t, CMPMODE::EQ>(lowMask3, low3, lowValue, fullMask);
+    MaskReg highRes, lowRes, res;
+    TransToB8Mask(lowRes, lowMask0, lowMask1, lowMask2, lowMask3);
+    TransToB8Mask(highRes, highMask0, highMask1, highMask2, highMask3);
+    MaskAnd(res, highRes, lowRes, maskReg);
+    MaskAnd(filterMask, maskReg, res, maskReg);
+#else
     __ubuf__ uint32_t* srcU32 = (__ubuf__ uint32_t*)src;
     __ubuf__ uint32_t* tmpU32 = (__ubuf__ uint32_t*)tmpLocal;
 
@@ -495,6 +596,7 @@ __simd_callee__ inline void CompareHighBytesBeforePos(
     MaskReg res;
     MaskAnd(res, highRes, lowRes, maskReg);
     MaskAnd(filterMask, maskReg, res, maskReg);
+#endif
 }
 
 __simd_callee__ inline void FilterDataAndGivenByteFromOri(
@@ -872,6 +974,14 @@ __simd_vf__ inline void GatherGreaterAndEqualKIndex(
     MaskInterleave<uint32_t>(lowMask, tmpMask, fullMask, zeroMask);
     MaskInterleave<uint32_t>(highMask, tmpMask, zeroMask, fullMask);
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162)
+    // Ascend5162A: Vector Reg is 32B. numsPerRound int32 elements are only 16B, so a 32B-aligned
+    // whole-VL load plus lane Gather replaces the 16B-strided load.
+    RegTensor<int32_t> idxEvenSeq, idxOddSeq;
+    Arange(idxEvenSeq, static_cast<int32_t>(0));
+    Arange(idxOddSeq, static_cast<int32_t>(numsPerRound));
+#endif
+
     UnalignReg unalignReg;
     for (uint16_t i = 0; i < repeatTimes; ++i) {
         MaskReg maskReg = UpdateMask<uint32_t>(firstCount);
@@ -883,7 +993,17 @@ __simd_vf__ inline void GatherGreaterAndEqualKIndex(
         MaskAnd(cmpMask, cmpMask, indexMask, indexMask);
 
         RegTensor<int32_t> index;
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162)
+        RegTensor<int32_t> rawIndex;
+        Reg::LoadAlign(rawIndex, inputIndex + (i >> 1) * eleCountPerVL);
+        if ((i & 1U) == 0U) {
+            Reg::Gather(index, rawIndex, (RegTensor<uint32_t>&)idxEvenSeq);
+        } else {
+            Reg::Gather(index, rawIndex, (RegTensor<uint32_t>&)idxOddSeq);
+        }
+#else
         Reg::LoadAlign(index, inputIndex + i * numsPerRound);
+#endif
 
         RegTensor<int32_t> outIndex;
         GatherMask<int32_t, GatherMaskMode::STORE_REG>(outIndex, index, cmpMask);
@@ -901,7 +1021,17 @@ __simd_vf__ inline void GatherGreaterAndEqualKIndex(
         MaskAnd(cmpMask, cmpMask, indexMask, indexMask);
 
         RegTensor<int32_t> index;
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162)
+        RegTensor<int32_t> rawIndex;
+        Reg::LoadAlign(rawIndex, inputIndex + (i >> 1) * eleCountPerVL);
+        if ((i & 1U) == 0U) {
+            Reg::Gather(index, rawIndex, (RegTensor<uint32_t>&)idxEvenSeq);
+        } else {
+            Reg::Gather(index, rawIndex, (RegTensor<uint32_t>&)idxOddSeq);
+        }
+#else
         Reg::LoadAlign(index, inputIndex + i * numsPerRound);
+#endif
 
         RegTensor<int32_t> outIndex;
         GatherMask<int32_t, GatherMaskMode::STORE_REG>(outIndex, index, cmpMask);
