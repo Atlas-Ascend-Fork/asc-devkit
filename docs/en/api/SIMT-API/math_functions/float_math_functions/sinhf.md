@@ -80,7 +80,7 @@ The input data supported by this API is within the range of \[-89.4, 89.4\].
 - SIMD and SIMT mixed programming scenario:
 
     ```cpp
-    #include "simt_api/math_functions.h"
+    #include "simt_api/asc_simt.h"
 
     __simt_vf__ __launch_bounds__(256) inline void compute_sinhf_vf(__gm__ float *result, __gm__ const float *x, uint32_t count)
     {

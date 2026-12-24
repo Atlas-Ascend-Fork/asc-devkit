@@ -81,7 +81,7 @@ inline float scalbnf(float x, int32_t n)
 - SIMD与SIMT混合编程场景：
 
     ```cpp
-    #include "simt_api/math_functions.h"
+    #include "simt_api/asc_simt.h"
 
     __simt_vf__ __launch_bounds__(256) inline void compute_scalbnf_vf(__gm__ float *result, __gm__ const int *n, __gm__ const float *x, uint32_t count)
     {

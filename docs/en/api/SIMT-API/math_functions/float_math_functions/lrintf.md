@@ -78,7 +78,7 @@ None
 - SIMD and SIMT mixed programming scenario:
 
     ```cpp
-    #include "simt_api/math_functions.h"
+    #include "simt_api/asc_simt.h"
 
     __simt_vf__ __launch_bounds__(256) inline void compute_lrintf_vf(__gm__ long int *result, __gm__ const float *x, uint32_t count)
     {

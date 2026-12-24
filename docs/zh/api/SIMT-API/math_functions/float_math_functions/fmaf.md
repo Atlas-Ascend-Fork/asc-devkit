@@ -86,7 +86,7 @@ x \* y + z的值。
 - SIMD与SIMT混合编程场景：
 
     ```cpp
-    #include "simt_api/math_functions.h"
+    #include "simt_api/asc_simt.h"
 
     __simt_vf__ __launch_bounds__(256) inline void compute_fmaf_vf(__gm__ float *result, __gm__ const float *x, __gm__ const float *y, __gm__ const float *z, uint32_t count)
     {

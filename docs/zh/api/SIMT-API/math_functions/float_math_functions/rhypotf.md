@@ -83,7 +83,7 @@ x^2 + y^2的平方根的倒数。
 - SIMD与SIMT混合编程场景：
 
     ```cpp
-    #include "simt_api/math_functions.h"
+    #include "simt_api/asc_simt.h"
 
     __simt_vf__ __launch_bounds__(256) inline void compute_rhypotf_vf(__gm__ float *result, __gm__ const float *x, __gm__ const float *y, uint32_t count)
     {

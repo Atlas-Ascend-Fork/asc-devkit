@@ -82,7 +82,7 @@ Returns the square root of a\[0\]^2 + a\[1\]^2 + ...+ a\[n-1\]^2.
 - SIMD and SIMT mixed programming scenario:
 
     ```cpp
-    #include "simt_api/math_functions.h"
+    #include "simt_api/asc_simt.h"
 
     __simt_vf__ __launch_bounds__(256) inline void compute_normf_vf(__gm__ float *result, __gm__ const int *n, __gm__ float *vector_data, uint32_t count)
     {

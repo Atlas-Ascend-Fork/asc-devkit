@@ -83,7 +83,7 @@ inline int __float2int_rz(const float x)
 - SIMD与SIMT混合编程场景：
 
     ```cpp
-    #include "simt_api/device_functions.h"
+    #include "simt_api/asc_simt.h"
 
     __simt_vf__ __launch_bounds__(1024) inline void kernel__float2int_rz(__gm__ int32_t* dst, __gm__ float* x, uint32_t total_length)
     {
