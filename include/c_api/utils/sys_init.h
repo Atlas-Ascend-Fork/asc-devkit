@@ -36,7 +36,7 @@
  * clearing any data memory.
  *
  * @override_id asc_init__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @call_scope AIC or AIV kernel entry initialization; call once at the start of a __global__ kernel to reset control
  *   state left by prior kernels without clearing data memory.

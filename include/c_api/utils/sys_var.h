@@ -35,7 +35,7 @@
  * @brief Returns the SMMU tag version, encoding the release date of the system memory management unit.
  *
  * @override_id asc_get_smmu_tag_version__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @return Returns int64_t SMMU tag version register value.
  * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
@@ -48,7 +48,7 @@ __aicore__ inline int64_t asc_get_smmu_tag_version();
  * @brief Returns the physical base address of the current core's stack.
  *
  * @override_id asc_get_phy_stack_base__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @return Returns uint64_t physical stack base address.
  * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
@@ -61,7 +61,7 @@ __aicore__ inline int64_t asc_get_phy_stack_base();
  * @brief Reads the 64-bit STATUS register value that records warning events during kernel execution.
  *
  * @override_id asc_get_status__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @return Returns int64_t read-only core status register value.
  * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
@@ -74,7 +74,7 @@ __aicore__ inline int64_t asc_get_status();
  * @brief Returns the system virtual base address of the current core context.
  *
  * @override_id asc_get_sys_virtual_base__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @return Returns int64_t read-only system virtual base address.
  * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
@@ -87,7 +87,7 @@ __aicore__ inline int64_t asc_get_sys_virtual_base();
  * @brief Reads the number of Cube or Vector cores configured on the current AI Core.
  *
  * @override_id asc_get_sub_block_num__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @return Returns int64_t total sub-block count for the current kernel launch configuration.
  * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
@@ -100,7 +100,7 @@ __aicore__ inline int64_t asc_get_sub_block_num();
  * @brief Returns the logical index of the AIC or AIV within the current logical AI Core in separation mode.
  *
  * @override_id asc_get_sub_block_id__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @return Returns int64_t sub-block ID (AIC/AIV index within the logical AI Core).
  * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
@@ -113,7 +113,7 @@ __aicore__ inline int64_t asc_get_sub_block_id();
  * @brief Returns the raw 64-bit system cycle counter value.
  *
  * @override_id asc_get_system_cycle__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @return Returns int64_t monotonic hardware cycle counter value (insert pipe sync beforehand when timing other
  *   pipes).
@@ -127,7 +127,7 @@ __aicore__ inline int64_t asc_get_system_cycle();
  * @brief Returns the current system time in microseconds, converted internally from the cycle counter.
  *
  * @override_id asc_get_system_clock__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @return Returns int64_t monotonic system clock value in microseconds.
  * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
@@ -148,7 +148,7 @@ __aicore__ inline int64_t asc_get_ffts_base_addr();
  * @brief Returns the physical ID of the current compute core (AIC or AIV).
  *
  * @override_id asc_get_core_id__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @return Returns int64_t logical AI Core block ID of the current kernel instance.
  * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
@@ -162,7 +162,7 @@ __aicore__ inline uint64_t asc_get_overflow_status();
  * @brief Converts an on-chip memory offset into the physical address used directly by hardware.
  *
  * @override_id asc_get_phy_buf_addr__u64
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] offset Address offset within on-chip memory, ranging from 0 to the physical memory size.
  *
  * @return Returns uint64_t physical buffer address (do not mix with static UB array allocations).
@@ -176,7 +176,7 @@ __aicore__ inline uint64_t asc_get_phy_buf_addr(uint64_t offset);
  * @brief Returns the program counter value pointing at the current instruction.
  *
  * @override_id asc_get_program_counter__z
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  *
  * @return Returns int64_t PC pointer (low 48 bits 0..47 hold the valid GM address; mask with 0xFFFFFFFFFFFF).
  * @call_scope AIC or AIV kernel scope outside __simd_vf__ (read-only system query).
@@ -214,7 +214,7 @@ __aicore__ inline void asc_set_ffts_base_addr(uint64_t config);
  * @brief Returns the chip's vector register length VL in bytes as a compile-time constant.
  *
  * @override_id asc_get_vf_len__z
- * @archs 3510
+ * @archs 3510 9201
  *
  * @return Returns SIMD vector register length VL in BYTES as int64_t (256 on dav-3510), not element count; divide by
  *   sizeof(T) for lane count (64 FP32 / 128 FP16).
