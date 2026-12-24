@@ -2,31 +2,34 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id5 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
-<!-- end id5 -->
-<!-- npu="A3" id6 -->
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
 - Atlas A3系列产品：支持
-<!-- end id6 -->
-<!-- npu="910b" id7 -->
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
 - Atlas A2系列产品：支持
-<!-- end id7 -->
-<!-- npu="310b" id8 -->
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：支持
-<!-- end id8 -->
-<!-- npu="310p" id9 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id9 -->
-<!-- npu="910" id10 -->
+<!-- end id6 -->
+<!-- npu="910" id7 -->
 - Atlas训练系列产品：不支持
-<!-- end id10 -->
-<!-- npu="x90" id1 -->
+<!-- end id7 -->
+<!-- npu="x90" id8 -->
 - KirinX90处理器系列产品：支持
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
+<!-- end id8 -->
+<!-- npu="9030" id9 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id2 -->
+<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/activation_functions/SoftMax_interface/SoftmaxFlashV2_res.md#id1 -->
 
 ## 功能说明
@@ -109,13 +112,12 @@ def softmax_flash_2(src, inmax=None, insum=None, update=None):
       __aicore__ inline void SoftmaxFlashV2(const LocalTensor<T>& dstTensor, const LocalTensor<T>& outReduceMax, const LocalTensor<T>& outExpSum, const LocalTensor<T>& outMax, const LocalTensor<T>& srcTensor, const LocalTensor<T>& outExpMax, const LocalTensor<T>& inExpSum, const LocalTensor<T>& inMax, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
       ```
 
-      <!-- npu="310b" id22 -->
+      <!-- npu="310b" id10 -->
       Atlas 200I/500 A2推理产品不支持该接口。
-      <!-- end id22 -->
-
-      <!-- npu="310p" id23 -->
+      <!-- end id10 -->
+      <!-- npu="310p" id11 -->
       Atlas推理系列产品AI Core不支持该接口。
-      <!-- end id23 -->
+      <!-- end id11 -->
 
   - LocalTensor的数据类型不同，不输出ReduceMax
 
@@ -139,13 +141,12 @@ def softmax_flash_2(src, inmax=None, insum=None, update=None):
       __aicore__ inline void SoftmaxFlashV2(const LocalTensor<T>& dstTensor, const LocalTensor<T>& outReduceMax, const LocalTensor<T>& outExpSum, const LocalTensor<T>& outMax, const LocalTensor<T>& srcTensor, const LocalTensor<T>& outExpMax, const LocalTensor<T>& inExpSum, const LocalTensor<T>& inMax, const LocalTensor<uint8_t>& sharedTmpBuffer, const SoftMaxTiling& tiling, const SoftMaxShapeInfo& softmaxShapeInfo = {})
       ```
 
-      <!-- npu="310b" id13 -->
+      <!-- npu="310b" id12 -->
       Atlas 200I/500 A2推理产品不支持该接口。
-      <!-- end id13 -->
-
-      <!-- npu="310p" id14 -->
+      <!-- end id12 -->
+      <!-- npu="310p" id13 -->
       Atlas推理系列产品AI Core不支持该接口。
-      <!-- end id14 -->
+      <!-- end id13 -->
 
   - LocalTensor的数据类型不同，不输出ReduceMax
 
@@ -179,9 +180,9 @@ def softmax_flash_2(src, inmax=None, insum=None, update=None):
 | T | 操作数的数据类型。支持的数据类型为：half、float。 |
 | isUpdate | 是否开启update部分中的计算。 |
 | isReuseSource | 该参数预留，传入默认值false即可。 |
-| isBasicBlock | srcTensor和dstTensor的shape信息和Tiling切分策略满足基本块要求的情况下，可以设置为true开启该参数用于提升性能，默认为false表示不开启。是否满足基本块的要求，可以采用如下两种方式之一判断：<br>srcTensor和dstTensor的shape信息[m,n]需要满足如下条件：尾轴长度n小于2048并且大于等于256/sizeof(T)（即half场景下n最小为128，float场景下n最小为64），同时n是64的倍数；非尾轴长度的乘积m为8的倍数。<br><br>在Tiling实现中，通过调用[IsBasicBlockInSoftMax](IsBasicBlockInSoftMax.md)判断Tiling切分策略是否满足基本块的切分要求。<!-- npu="310b" id15 --><br><br>针对Atlas 200I/500 A2推理产品，该参数为预留参数，暂未启用，为后续的功能扩展做保留，保持默认值即可。<!-- end id15 --> |
-| isDataFormatNZ | 当前输入输出的数据格式是否为NZ格式，默认数据格式为ND，即默认取值为false。<!-- npu="310b" id16 --><br><br>针对Atlas 200I/500 A2推理产品，不支持配置为NZ格式。<!-- end id16 --> |
-| config | 结构体模板参数，此参数可选配，SoftmaxConfig类型，具体定义如下方代码所示，其中参数的含义为：<br>isCheckTiling：是否需要检查shape和tiling的一致性；若不一致，API内会根据shape重新计算所需tiling。默认取值true：API内部会检查一致性。<br>oriSrcM：原始非尾轴长度的乘积。设置该参数后，将shape常量化，编译过程中使用常量化的shape。<br>oriSrcK：原始尾轴长度。设置该参数后，将shape常量化，编译过程中使用常量化的shape。<br>mode：输出shape的处理模式。当输入输出的数据格式为NZ格式时，不支持配置mode参数。SoftmaxMode类型，取值如下：<br>SOFTMAX_NORMAL ：默认值，常规模式，对输出数据做Broadcast，使得输出shape由(m, 1)拓展成(m, 8)（输出为float数据类型）或者(m, 16)（输出为half数据类型）。<br>SOFTMAX_OUTPUT_WITHOUT_BRC ：非拓展模式，不对输出数据做Broadcast，输出shape均为(m, 1)，相应的输入参数（例如inExpSumTensor、inMaxTensor），shape也均为(m, 1)。<br><br>此参数一般用于配合核函数（Kernel）侧tiling计算的接口使用。<br><br>注意：设置了oriSrcM与oriSrcK后，模板参数isBasicBlock不生效，计算数据是否为基本块由API内部判断并处理。<!-- npu="950" id17 --><br><br>针对Ascend 950PR&950DT系列产品，支持该参数。<!-- end id17 --><!-- npu="A3" id18 --><br><br>Atlas A3系列产品，支持该参数。<!-- end id18 --><!-- npu="910b" id19 --><br><br>Atlas A2系列产品，支持该参数。<!-- end id19 --><!-- npu="310b" id20 --><br><br>针对Atlas 200I/500 A2推理产品，该参数为预留参数，暂未启用，保持默认值即可。<!-- end id20 --><!-- npu="310p" id21 --><br><br>Atlas推理系列产品AI Core，支持该参数，不支持配置mode。<!-- end id21 --><!-- npu="x90" id3 --><br><br>针对KirinX90处理器系列产品，支持该参数。<!-- end id3 --><!-- npu="9030" id4 --><br><br>针对Kirin9030处理器系列产品，支持该参数。<!-- end id4 --> |
+| isBasicBlock | srcTensor和dstTensor的shape信息和Tiling切分策略满足基本块要求的情况下，可以设置为true开启该参数用于提升性能，默认为false表示不开启。是否满足基本块的要求，可以采用如下两种方式之一判断：<br>srcTensor和dstTensor的shape信息[m,n]需要满足如下条件：尾轴长度n小于2048并且大于等于256/sizeof(T)（即half场景下n最小为128，float场景下n最小为64），同时n是64的倍数；非尾轴长度的乘积m为8的倍数。<br><br>在Tiling实现中，通过调用[IsBasicBlockInSoftMax](IsBasicBlockInSoftMax.md)判断Tiling切分策略是否满足基本块的切分要求。<!-- npu="310b" id14 --><br><br>针对Atlas 200I/500 A2推理产品，该参数为预留参数，暂未启用，为后续的功能扩展做保留，保持默认值即可。<!-- end id14 --> |
+| isDataFormatNZ | 当前输入输出的数据格式是否为NZ格式，默认数据格式为ND，即默认取值为false。<!-- npu="310b" id15 --><br><br>针对Atlas 200I/500 A2推理产品，不支持配置为NZ格式。<!-- end id15 --> |
+| config | 结构体模板参数，此参数可选配，SoftmaxConfig类型，具体定义如下方代码所示，其中参数的含义为：<br>isCheckTiling：是否需要检查shape和tiling的一致性；若不一致，API内会根据shape重新计算所需tiling。默认取值true：API内部会检查一致性。<br>oriSrcM：原始非尾轴长度的乘积。设置该参数后，将shape常量化，编译过程中使用常量化的shape。<br>oriSrcK：原始尾轴长度。设置该参数后，将shape常量化，编译过程中使用常量化的shape。<br>mode：输出shape的处理模式。当输入输出的数据格式为NZ格式时，不支持配置mode参数。SoftmaxMode类型，取值如下：<br>SOFTMAX_NORMAL：默认值，常规模式，对输出数据做Broadcast，使得输出shape由(m, 1)拓展成(m, 8)（输出为float数据类型）或者(m, 16)（输出为half数据类型）。<br>SOFTMAX_OUTPUT_WITHOUT_BRC：非拓展模式，不对输出数据做Broadcast，输出shape均为(m, 1)，相应的输入参数（例如inExpSumTensor、inMaxTensor），shape也均为(m, 1)。<br><br>此参数一般用于配合核函数（Kernel）侧tiling计算的接口使用。<br><br>注意：设置了oriSrcM与oriSrcK后，模板参数isBasicBlock不生效，计算数据是否为基本块由API内部判断并处理。<!-- npu="960" id25 --><br><br>针对Ascend 960DT系列产品，支持该参数。<!-- end id25 --><!-- npu="950" id26 --><br><br>针对Ascend 950PR&950DT系列产品，支持该参数。<!-- end id26 --><!-- npu="A3" id17 --><br><br>Atlas A3系列产品，支持该参数。<!-- end id17 --><!-- npu="910b" id18 --><br><br>Atlas A2系列产品，支持该参数。<!-- end id18 --><!-- npu="310b" id19 --><br><br>针对Atlas 200I/500 A2推理产品，该参数为预留参数，暂未启用，保持默认值即可。<!-- end id19 --><!-- npu="310p" id20 --><br><br>Atlas推理系列产品AI Core，支持该参数，不支持配置mode。<!-- end id20 --><!-- npu="x90" id21 --><br><br>针对KirinX90处理器系列产品，支持该参数。<!-- end id21 --><!-- npu="9030" id22 --><br><br>针对Kirin9030处理器系列产品，支持该参数。<!-- end id22 --> |
 
 ```cpp
 struct SoftmaxConfig {
@@ -239,14 +240,23 @@ struct SoftMaxShapeInfo {
 
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 - 不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
-<!-- npu="A3,910b,310p" id11 -->
+<!-- npu="A3,910b,310p" id23 -->
 - 当参数softmaxShapeInfo中srcM != oriSrcM或者srcK != oriSrcK时，开发者需要对GM上的原始输入\(oriSrcM, oriSrcK\)在M或K方向补齐数据到\(srcM, srcK\)，补齐的数据会参与部分运算，在输入输出复用的场景下，API的计算结果会覆盖srcTensor中补齐的原始数据，在输入输出不复用的场景下，API的计算结果会覆盖dstTensor中对应srcTensor补齐位置的数据。
-<!-- end id11 -->
+<!-- end id23 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/activation_functions/SoftMax_interface/SoftmaxFlashV2_res.md#id2 -->
 
-<!-- npu="950" id24 -->
-- 针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
+<!-- npu="960,950" id24 -->
+- 对于以下产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）。
+
+  <!-- npu="960" id27 -->
+  Ascend 960DT系列产品
+  <!-- end id27 -->
+
+  <!-- npu="950" id28 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id28 -->
+
   - 配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
   - 配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
 <!-- end id24 -->

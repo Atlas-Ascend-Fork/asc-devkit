@@ -2,25 +2,28 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id5 -->
-<!-- npu="910" id6 -->
-- Atlas训练系列产品：不支持
 <!-- end id6 -->
+<!-- npu="910" id7 -->
+- Atlas训练系列产品：不支持
+<!-- end id7 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/activation_functions/LogSoftMax_interface/LogSoftMax_res.md#id1 -->
 
 ## 功能说明
@@ -114,15 +117,23 @@ struct SoftMaxShapeInfo {
 - **不支持源操作数与目的操作数地址重叠。**
 - 不支持sharedTmpBuffer与源操作数和目的操作数地址重叠。
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
-<!-- npu="A3,910b,310p" id7 -->
+<!-- npu="A3,910b,310p" id8 -->
 - 当参数softmaxShapeInfo中srcM != oriSrcM或者srcK != oriSrcK时，开发者需要对GM上的原始输入\(oriSrcM, oriSrcK\)在M或K方向补齐数据到\(srcM, srcK\)，补齐的数据会参与部分运算，在输入输出复用的场景下，API的计算结果会覆盖srcTensor中补齐的原始数据，在输入输出不复用的场景下，API的计算结果会覆盖dstTensor中对应srcTensor补齐位置的数据。
-<!-- end id7 -->
+<!-- end id8 -->
+<!-- npu="960,950" id9 -->
+- 对于以下产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）。
 
-<!-- npu="950" id8 -->
-- 针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
+  <!-- npu="960" id10 -->
+  Ascend 960DT系列产品
+  <!-- end id10 -->
+
+  <!-- npu="950" id11 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id11 -->
+
   - 配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
   - 配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
-<!-- end id8 -->
+<!-- end id9 -->
 
 ## 调用示例
 

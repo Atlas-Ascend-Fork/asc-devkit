@@ -2,31 +2,34 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id3 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
-<!-- end id3 -->
-<!-- npu="A3" id4 -->
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
 - Atlas A3系列产品：支持
-<!-- end id4 -->
-<!-- npu="910b" id5 -->
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
 - Atlas A2系列产品：支持
-<!-- end id5 -->
-<!-- npu="310b" id6 -->
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：不支持
-<!-- end id6 -->
-<!-- npu="310p" id7 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id7 -->
-<!-- npu="910" id8 -->
+<!-- end id6 -->
+<!-- npu="910" id7 -->
 - Atlas训练系列产品：不支持
-<!-- end id8 -->
-<!-- npu="x90" id1 -->
+<!-- end id7 -->
+<!-- npu="x90" id8 -->
 - KirinX90处理器系列产品：支持
-<!-- end id1 -->
-<!-- npu="9030" id2 -->
+<!-- end id8 -->
+<!-- npu="9030" id9 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id2 -->
+<!-- end id9 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/activation_functions/Silu_interface/Silu_res.md#id1 -->
 
 ## 功能说明
@@ -40,7 +43,7 @@
 ## 函数原型
 
 ```cpp
-template <typename T, bool isReuseSource = false>
+template <typename T, bool isReuseSource = false, bool highPrecision = false>
 __aicore__ inline void Silu(const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, uint32_t dataSize)
 ```
 
@@ -52,6 +55,7 @@ __aicore__ inline void Silu(const LocalTensor<T>& dstLocal, const LocalTensor<T>
 | --- | --- |
 | T | 操作数的数据类型。支持的数据类型为：half、float。 |
 | isReuseSource | 是否允许修改源操作数。该参数预留，传入默认值false即可。 |
+| highPrecision | 是否开启高精度模式。默认值为false，表示不开启。<!-- npu="960" id13 --><br><br>仅在Ascend 960DT系列产品上且T为half时生效。T为float时，该参数不影响计算精度和性能。<!-- end id13 --><!-- npu="950,A3,910b,310p,x90,9030" id14 --><br><br>该参数在以下产品上保留但不生效：<!-- end id14 --><!-- npu="950" id15 --><br>&bull; Ascend 950PR&950DT系列产品<!-- end id15 --><!-- npu="A3" id16 --><br>&bull; Atlas A3系列产品<!-- end id16 --><!-- npu="910b" id17 --><br>&bull; Atlas A2系列产品<!-- end id17 --><!-- npu="310p" id18 --><br>&bull; Atlas推理系列产品AI Core<!-- end id18 --><!-- npu="x90" id19 --><br>&bull; KirinX90处理器系列产品<!-- end id19 --><!-- npu="9030" id20 --><br>&bull; Kirin9030处理器系列产品<!-- end id20 --> |
 
 **表2**  接口参数说明
 
@@ -71,11 +75,20 @@ __aicore__ inline void Silu(const LocalTensor<T>& dstLocal, const LocalTensor<T>
 - **不支持源操作数与目的操作数地址重叠。**
 - 当前仅支持ND格式的输入，不支持其他格式。
 
-<!-- npu="950" id9 -->
-- 针对Ascend 950PR&950DT系列产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）：
+<!-- npu="960,950" id10 -->
+- 对于以下产品，接口内部计算对Subnormal的处理方式受编译选项`--cce-ftz`控制（默认值为`true`）。
+
+  <!-- npu="960" id11 -->
+  Ascend 960DT系列产品
+  <!-- end id11 -->
+
+  <!-- npu="950" id12 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id12 -->
+
   - 配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
   - 配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
-<!-- end id9 -->
+<!-- end id10 -->
 
 ## 调用示例
 
