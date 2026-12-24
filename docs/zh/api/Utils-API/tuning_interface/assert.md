@@ -164,13 +164,15 @@ ascendc_assert(expr, fmt, args...)
 - SIMD VF场景下，本接口需要使用2KB预留UB空间传递断言信息。开启`--cce-disable-asc-reserved-ubuf`选项后，本接口不可用。
 - SIMD VF场景下，`simd_printf_fifo_size_per_core`建议配置为3KB以上。配置过小且打印数据量较大时，断言失败信息不会被打印，但接口仍会触发异常。
 
-<!-- npu="950" id15 -->
+<!-- npu="960,950" id15 -->
 ### SIMT编程场景/SIMT VF编程场景
 
 - 不支持CPU域调试。
 - 断言失败信息通过Global Memory中的缓存空间输出，与[printf](printf.md)共享该缓存空间，缓存空间大小默认为2MB。
 - 本接口会引入一定的性能开销，开销大小受断言调用次数、线程规模和Kernel构成等因素影响。
-- SIMT编程场景、SIMT VF编程场景下，使用单条assert的Kernel相较于不使用assert的Kernel，性能劣化小于10%。各线程规模与断言数量下的实测开销参考值见[附录](#simt编程场景assert性能)，附录数据为特定测试配置下的观测值，可在评估Kernel性能时酌情参考。
+<!-- npu="950" id20 -->
+- SIMT编程场景、SIMT VF编程场景下，以Ascend 950PR产品为例，使用单条assert的Kernel相较于不使用assert的Kernel，性能劣化小于10%。各线程规模与断言数量下的实测开销参考值见[附录](#simt编程场景assert性能)，附录数据为特定测试配置下的观测值，可在评估Kernel性能时酌情参考。
+<!-- end id20 -->
 <!-- end id15 -->
 
 ## 调用示例
