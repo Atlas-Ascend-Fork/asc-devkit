@@ -15,7 +15,17 @@ set(ascend950_list   ascend950pr_9599 ascend950pr_958a ascend950pr_9589 ascend95
     ascend950pr_950z ascend950dt_950x ascend950dt_950y ascend950dt_95a1 ascend950dt_95a2 ascend950dt_9591 ascend950dt_9592  ascend950dt_959z ascend950dt_958z ascend950dt_957y ascend950dt_9595 ascend950dt_9596
     ascend950dt_9581 ascend950dt_9582 ascend950dt_9583 ascend950dt_9584 ascend950dt_9585 ascend950dt_9586 ascend950dt_9587 ascend950dt_9588 ascend950dt_9571
     ascend950dt_9572 ascend950dt_9573 ascend950dt_9574 ascend950dt_9575 ascend950dt_9576 ascend950dt_9577 ascend950dt_9578 ascend350_354f   ascend350_355e)
-set(ascend960_list ascend960dt_969b5 ascend960dt_969b6 ascend960dt_968b7 ascend960dt_966b7 ascend960dt_966b8 ascend960dt_966b8z ascend960dt_961by ascend960dt_961bz ascend960pr_963a1 ascend960pr_969a1 ascend960pr_964a1)
+set(ascend960_list
+    ascend960dt_969b5 ascend960dt_969b6 ascend960dt_968b7 ascend960dt_966b7 ascend960dt_966b8
+    ascend960dt_966b8z ascend960dt_961by ascend960dt_961bz ascend960dt_966a7 ascend960dt_966a8
+    ascend960dt_966b3 ascend960dt_966b4 ascend960dt_966bf ascend960dt_966bg ascend960dt_966c7
+    ascend960dt_966c8 ascend960dt_966cf ascend960dt_966cg ascend960dt_968a7 ascend960dt_968aw
+    ascend960dt_968ax ascend960dt_968ay ascend960dt_968b3 ascend960dt_968bf ascend960dt_968c7
+    ascend960dt_968cf ascend960dt_969a5 ascend960dt_969a6 ascend960dt_969av ascend960dt_969aw
+    ascend960dt_969ax ascend960dt_969ay ascend960dt_969b1 ascend960dt_969b2 ascend960dt_969bd
+    ascend960dt_969be ascend960dt_969c5 ascend960dt_969c6 ascend960dt_969cd ascend960dt_969ce
+    ascend960pr_963a1 ascend960pr_969a1 ascend960pr_964a1
+)
 set(kirinx90_list kirinx90)
 set(kirin8020_list kirin8020)
 set(kirin9020_list kirin9020)

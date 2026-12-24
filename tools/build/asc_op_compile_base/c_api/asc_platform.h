@@ -191,6 +191,38 @@ constexpr const char* Ascend960DT_966B8 = "Ascend960DT_966B8";
 constexpr const char* Ascend960DT_966B8Z = "Ascend960DT_966B8Z";
 constexpr const char* Ascend960DT_961BZ = "Ascend960DT_961BZ";
 constexpr const char* Ascend960DT_961BY = "Ascend960DT_961BY";
+constexpr const char* Ascend960DT_966A7 = "Ascend960DT_966A7";
+constexpr const char* Ascend960DT_966A8 = "Ascend960DT_966A8";
+constexpr const char* Ascend960DT_966B3 = "Ascend960DT_966B3";
+constexpr const char* Ascend960DT_966B4 = "Ascend960DT_966B4";
+constexpr const char* Ascend960DT_966Bf = "Ascend960DT_966Bf";
+constexpr const char* Ascend960DT_966Bg = "Ascend960DT_966Bg";
+constexpr const char* Ascend960DT_966C7 = "Ascend960DT_966C7";
+constexpr const char* Ascend960DT_966C8 = "Ascend960DT_966C8";
+constexpr const char* Ascend960DT_966Cf = "Ascend960DT_966Cf";
+constexpr const char* Ascend960DT_966Cg = "Ascend960DT_966Cg";
+constexpr const char* Ascend960DT_968A7 = "Ascend960DT_968A7";
+constexpr const char* Ascend960DT_968Aw = "Ascend960DT_968Aw";
+constexpr const char* Ascend960DT_968Ax = "Ascend960DT_968Ax";
+constexpr const char* Ascend960DT_968Ay = "Ascend960DT_968Ay";
+constexpr const char* Ascend960DT_968B3 = "Ascend960DT_968B3";
+constexpr const char* Ascend960DT_968Bf = "Ascend960DT_968Bf";
+constexpr const char* Ascend960DT_968C7 = "Ascend960DT_968C7";
+constexpr const char* Ascend960DT_968Cf = "Ascend960DT_968Cf";
+constexpr const char* Ascend960DT_969A5 = "Ascend960DT_969A5";
+constexpr const char* Ascend960DT_969A6 = "Ascend960DT_969A6";
+constexpr const char* Ascend960DT_969Av = "Ascend960DT_969Av";
+constexpr const char* Ascend960DT_969Aw = "Ascend960DT_969Aw";
+constexpr const char* Ascend960DT_969Ax = "Ascend960DT_969Ax";
+constexpr const char* Ascend960DT_969Ay = "Ascend960DT_969Ay";
+constexpr const char* Ascend960DT_969B1 = "Ascend960DT_969B1";
+constexpr const char* Ascend960DT_969B2 = "Ascend960DT_969B2";
+constexpr const char* Ascend960DT_969Bd = "Ascend960DT_969Bd";
+constexpr const char* Ascend960DT_969Be = "Ascend960DT_969Be";
+constexpr const char* Ascend960DT_969C5 = "Ascend960DT_969C5";
+constexpr const char* Ascend960DT_969C6 = "Ascend960DT_969C6";
+constexpr const char* Ascend960DT_969Cd = "Ascend960DT_969Cd";
+constexpr const char* Ascend960DT_969Ce = "Ascend960DT_969Ce";
 constexpr const char* Ascend960PR = "Ascend960PR";
 constexpr const char* Ascend960PR_969A1 = "Ascend960PR_969A1";
 constexpr const char* Ascend960PR_963A1 = "Ascend960PR_963A1";
@@ -696,6 +728,14 @@ private:
                                            Ascend350_354f,     Ascend350_355e,    Kirin9050,         KirinDev0001,
                                            KirinDev0002,       KirinDev0003,      Ascend960DT_969B5, Ascend960DT_968B7,
                                            Ascend960DT_966B7,  Ascend960DT_969B6, Ascend960DT_966B8, Ascend960DT_966B8Z,
+                                           Ascend960DT_966A7,  Ascend960DT_966A8, Ascend960DT_966B3, Ascend960DT_966B4,
+                                           Ascend960DT_966Bf,  Ascend960DT_966Bg, Ascend960DT_966C7, Ascend960DT_966C8,
+                                           Ascend960DT_966Cf,  Ascend960DT_966Cg, Ascend960DT_968A7, Ascend960DT_968Aw,
+                                           Ascend960DT_968Ax,  Ascend960DT_968Ay, Ascend960DT_968B3, Ascend960DT_968Bf,
+                                           Ascend960DT_968C7,  Ascend960DT_968Cf, Ascend960DT_969A5, Ascend960DT_969A6,
+                                           Ascend960DT_969Av,  Ascend960DT_969Aw, Ascend960DT_969Ax, Ascend960DT_969Ay,
+                                           Ascend960DT_969B1,  Ascend960DT_969B2, Ascend960DT_969Bd, Ascend960DT_969Be,
+                                           Ascend960DT_969C5,  Ascend960DT_969C6, Ascend960DT_969Cd, Ascend960DT_969Ce,
                                            Ascend960DT_961BZ,  Ascend960DT_961BY, Ascend960PR,       Ascend960PR_969A1,
                                            Ascend960PR_963A1,  Ascend960PR_964A1, Ascend_5162A,      Kirin9020};
     enum platformconf::TIK_VERSION current_tik_version_ = platformconf::TIK_VERSION::TIK_1_0;
