@@ -252,16 +252,29 @@ constexpr uint32_t DATA_BYTES = SRC_COUNT * sizeof(uint8_t);
 constexpr uint32_t TOTAL_LENGTH = SRC_COUNT;
 __simd_vf__ inline void unpack(
     __ubuf__ uint16_t* lower, __ubuf__ uint16_t* upper, __ubuf__ uint8_t* src, uint32_t one_repeat_size,
-    uint16_t repeat_time)
+    uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_offset,
+    uint32_t tail_dst_offset, uint32_t dst_repeat_size)
 {
-    // 保留剩余有效元素数，供更新掩码处理尾块。
-    uint32_t remaining_length = DST_COUNT;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t offset = i * one_repeat_size;
-        const uint32_t dst_offset = (offset / SRC_ELEMENTS_PER_REGISTER) * DST_ELEMENTS_PER_REGISTER;
+    const auto full_mask = asc_create_mask_b16(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg address = asc_update_addr_reg_b8(one_repeat_size);
+        const addr_reg dst_address = asc_update_addr_reg_b16(dst_repeat_size);
         vector_uint16_t lower_reg;
         vector_uint16_t upper_reg;
         vector_uint8_t src_reg;
+        asc_loadalign(src_reg, src, address);
+        asc_unpack_lower(lower_reg, src_reg);
+        asc_unpack_upper(upper_reg, src_reg);
+        asc_storealign(lower, lower_reg, dst_address, full_mask);
+        asc_storealign(upper, upper_reg, dst_address, full_mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        const uint32_t offset = tail_offset;
+        const uint32_t dst_offset = tail_dst_offset;
+        vector_uint16_t lower_reg;
+        vector_uint16_t upper_reg;
+        vector_uint8_t src_reg;
+        uint32_t remaining_length = tail_mask_count;
         vector_bool mask = asc_update_mask_b16(remaining_length);
         asc_loadalign(src_reg, src + offset);
         asc_unpack_lower(lower_reg, src_reg);
@@ -281,9 +294,17 @@ __global__ __vector__ void asc_unpack_kernel(__gm__ uint16_t* lower, __gm__ uint
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
     uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint8_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    const uint32_t mask_lanes_b16 = asc_get_vf_len() / sizeof(uint16_t);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint16_t has_tail = static_cast<uint16_t>(TOTAL_LENGTH % one_repeat_size != 0);
+    const uint32_t tail_mask_count = (DST_COUNT) - full_repeats_wide * mask_lanes_b16;
+    const uint32_t tail_offset = full_repeats_wide * one_repeat_size;
+    const uint32_t tail_dst_offset = (tail_offset / SRC_ELEMENTS_PER_REGISTER) * DST_ELEMENTS_PER_REGISTER;
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<unpack>(lower_local, upper_local, src_local, one_repeat_size, repeat_time);
+    asc_vf_call<unpack>(
+        lower_local, upper_local, src_local, one_repeat_size, full_repeats, has_tail, tail_mask_count,
+        tail_offset, tail_dst_offset, asc_get_vf_len() / sizeof(uint16_t));
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);

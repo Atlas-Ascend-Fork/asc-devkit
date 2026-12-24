@@ -54,75 +54,87 @@ VF融合优化可分为三个阶段：VF浅度融合、VF深度融合和VF内自
 
 ### C API
 
-使用 `--cce-simd-vf-fusion=true` 开启自动融合。以下保留独立的VF调用：先除后加示例计算 `1/x + 1`；先加后乘示例计算 `(x+x)*x`。后者的反例让第二阶段按逆序遍历相同的块，正例采用相同遍历顺序。每块64个float；输入与中间结果为分离且32B对齐的UB区域，除法输入须非零。是否融合应检查编译产物。
+使用 `--cce-simd-vf-fusion=true` 开启自动融合。以下示例分别调用两个VF：先除后加示例计算 `1/x + 1`；先加后乘示例计算 `(x+x)*x`。后者的反例让第二阶段按逆序遍历相同的块，正例采用相同遍历顺序。每块64个float；Kernel传入每轮元素数和本次调用的整块数。输入与中间结果为分离且32B对齐的UB区域，除法输入须非零。是否融合应检查编译产物。
 
 ```cpp
 #include "c_api/asc_simd.h"
-__simd_vf__ inline void div_c(__ubuf__ float* x, __ubuf__ float* y, uint16_t blocks)
+__simd_vf__ inline void div_c(__ubuf__ float* x, __ubuf__ float* y, uint32_t one_repeat_size, uint16_t blocks)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
+    vector_float one;
+    asc_duplicate_scalar(one, 1.0f);
     for (uint16_t i = 0; i < blocks; ++i) {
-        uint32_t offset = i * 64;
+        const addr_reg addr = asc_update_addr_reg_b32(one_repeat_size);
         vector_float a;
-        asc_loadalign(a, x + offset);
-        vector_float v, one;
-        asc_duplicate_scalar(one, 1.0f);
+        asc_loadalign(a, x, addr);
+        vector_float v;
         asc_div(v, one, a, mask);
-        asc_storealign(y + offset, v, mask);
+        asc_storealign(y, v, addr, mask);
     }
 }
 
-__simd_vf__ inline void add_c(__ubuf__ float* x, __ubuf__ float* y, uint16_t blocks)
+__simd_vf__ inline void add_c(__ubuf__ float* x, __ubuf__ float* y, uint32_t one_repeat_size, uint16_t blocks)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < blocks; ++i) {
-        uint32_t offset = i * 64;
+        const addr_reg addr = asc_update_addr_reg_b32(one_repeat_size);
         vector_float a;
-        asc_loadalign(a, x + offset);
+        asc_loadalign(a, x, addr);
         vector_float v;
         asc_add_scalar(v, a, 1.0f, mask);
-        asc_storealign(y + offset, v, mask);
+        asc_storealign(y, v, addr, mask);
     }
 }
 
-__simd_vf__ inline void double_c(__ubuf__ float* x, __ubuf__ float* y, uint16_t blocks)
+__simd_vf__ inline void double_c(__ubuf__ float* x, __ubuf__ float* y, uint32_t one_repeat_size, uint16_t blocks)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < blocks; ++i) {
-        uint32_t offset = i * 64;
+        const addr_reg addr = asc_update_addr_reg_b32(one_repeat_size);
         vector_float a;
-        asc_loadalign(a, x + offset);
+        asc_loadalign(a, x, addr);
         vector_float v;
         asc_add(v, a, a, mask);
-        asc_storealign(y + offset, v, mask);
+        asc_storealign(y, v, addr, mask);
     }
 }
 
-template <bool Reverse>
-__simd_vf__ inline void mul_c(__ubuf__ float* x, __ubuf__ float* y, uint16_t blocks)
+template <bool reverse>
+__simd_vf__ inline void mul_c(__ubuf__ float* x, __ubuf__ float* y, uint32_t one_repeat_size, uint16_t blocks)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
-    for (uint16_t i = 0; i < blocks; ++i) {
-        uint32_t offset = (Reverse ? blocks - 1 - i : i) * 64;
-        vector_float a;
-        asc_loadalign(a, x + offset);
-        vector_float b;
-        asc_loadalign(b, y + offset);
-        vector_float v;
-        asc_mul(v, a, b, mask);
-        asc_storealign(y + offset, v, mask);
+    if constexpr (reverse) {
+        // 反例：第二阶段逆序访问，两个VF的遍历顺序不一致。
+        for (uint16_t i = 0; i < blocks; ++i) {
+            const uint32_t offset = uint32_t(blocks - 1 - i) * one_repeat_size;
+            vector_float a, b, v;
+            asc_loadalign(a, x + offset);
+            asc_loadalign(b, y + offset);
+            asc_mul(v, a, b, mask);
+            asc_storealign(y + offset, v, mask);
+        }
+    } else {
+        for (uint16_t i = 0; i < blocks; ++i) {
+            const addr_reg addr = asc_update_addr_reg_b32(one_repeat_size);
+            vector_float a, b, v;
+            asc_loadalign(a, x, addr);
+            asc_loadalign(b, y, addr);
+            asc_mul(v, a, b, mask);
+            asc_storealign(y, v, addr, mask);
+        }
     }
 }
 
-template <bool Reverse>
+template <bool reverse>
 __aicore__ inline void fusion_c(__ubuf__ float* x, __ubuf__ float* y, uint16_t blocks, bool reciprocal)
 {
+    const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(float);
     if (reciprocal) {
-        asc_vf_call<div_c>(x, y, blocks);
-        asc_vf_call<add_c>(y, y, blocks);
+        asc_vf_call<div_c>(x, y, one_repeat_size, blocks);
+        asc_vf_call<add_c>(y, y, one_repeat_size, blocks);
     } else {
-        asc_vf_call<double_c>(x, y, blocks);
-        asc_vf_call<mul_c<Reverse>>(x, y, blocks);
+        asc_vf_call<double_c>(x, y, one_repeat_size, blocks);
+        asc_vf_call<mul_c<reverse>>(x, y, one_repeat_size, blocks);
     }
 }
 // 加乘反例：fusion_c<true>(x, y, blocks, false)。

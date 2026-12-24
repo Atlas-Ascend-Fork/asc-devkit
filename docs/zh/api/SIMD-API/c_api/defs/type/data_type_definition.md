@@ -195,24 +195,47 @@ __simd_vf__ inline void neg_vf(
 
 - 单参数版本
 
+    以下示例通过地址寄存器对两个`int8_t`数组逐元素相加，并分别处理整块和尾块。源和目的地址按32B对齐，源缓冲区需覆盖尾块的完整向量读取范围。
+
     ```cpp
     __simd_vf__ inline void add_vf(
-        __ubuf__ int8_t* dst_addr, __ubuf__ int8_t* src0_addr, __ubuf__ int8_t* src1_addr, uint32_t count,
-        uint16_t one_repeat_size, uint16_t repeat_count)
+        __ubuf__ int8_t* dst_addr, __ubuf__ int8_t* src0_addr, __ubuf__ int8_t* src1_addr,
+        uint32_t one_repeat_size, uint16_t full_repeats, uint16_t has_tail,
+        uint32_t tail_count, uint32_t tail_offset)
     {
         vector_int8_t src0_reg;
         vector_int8_t src1_reg;
         vector_int8_t dst_reg;
-        vector_bool mask;
+        vector_bool full_mask = asc_create_mask_b8(PAT_ALL);
         addr_reg offset_reg;
-        for (uint16_t i = 0; i < repeat_count; ++i) {
+        for (uint16_t i = 0; i < full_repeats; ++i) {
             offset_reg = asc_update_addr_reg_b8(one_repeat_size);
-            mask = asc_update_mask_b8(count);
             asc_loadalign(src0_reg, src0_addr, offset_reg);
             asc_loadalign(src1_reg, src1_addr, offset_reg);
-            asc_add(dst_reg, src0_reg, src1_reg, mask);
-            asc_storealign(dst_addr, dst_reg, offset_reg, mask);
+            asc_add(dst_reg, src0_reg, src1_reg, full_mask);
+            asc_storealign(dst_addr, dst_reg, offset_reg, full_mask);
         }
+        for (uint16_t i = 0; i < has_tail; ++i) {
+            uint32_t remaining = tail_count;
+            vector_bool tail_mask = asc_update_mask_b8(remaining);
+            asc_loadalign(src0_reg, src0_addr + tail_offset);
+            asc_loadalign(src1_reg, src1_addr + tail_offset);
+            asc_add(dst_reg, src0_reg, src1_reg, tail_mask);
+            asc_storealign(dst_addr + tail_offset, dst_reg, tail_mask);
+        }
+    }
+
+    __aicore__ inline void call_add(
+        __ubuf__ int8_t* dst_addr, __ubuf__ int8_t* src0_addr, __ubuf__ int8_t* src1_addr, uint32_t count)
+    {
+        const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(int8_t);
+        const uint32_t full_repeats_wide = count / one_repeat_size;
+        const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+        const uint32_t tail_count = count % one_repeat_size;
+        const uint16_t has_tail = (tail_count != 0);
+        const uint32_t tail_offset = count - tail_count;
+        asc_vf_call<add_vf>(dst_addr, src0_addr, src1_addr, one_repeat_size, full_repeats,
+            has_tail, tail_count, tail_offset);
     }
     ```
 

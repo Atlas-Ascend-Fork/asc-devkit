@@ -182,20 +182,33 @@ constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint8_t MUTEX_ID = 0;
 
 __simd_vf__ inline void reduce(
-    __ubuf__ uint32_t* dst, __ubuf__ uint32_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ uint32_t* dst, __ubuf__ uint32_t* src, uint32_t total_length, uint32_t one_repeat_size,
+    uint32_t dst_repeat_size, uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count,
+    uint32_t tail_src_offset, uint32_t tail_dst_offset)
 {
-    // 保留剩余有效元素数，供更新掩码处理尾块。
-    uint32_t remaining_length = TOTAL_LENGTH;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t offset = i * one_repeat_size;
+    // 每轮固定写出8个归约值，输出掩码独立于输入尾块掩码。
+    uint32_t result_count = dst_repeat_size;
+    vector_bool dst_mask = asc_update_mask_b32(result_count);
+    const auto full_mask = asc_create_mask_b32(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg src_addr = asc_update_addr_reg_b32(one_repeat_size);
+        const addr_reg dst_addr = asc_update_addr_reg_b32(dst_repeat_size);
         vector_uint32_t dst_reg, src_reg;
+        asc_loadalign(src_reg, src, src_addr);
+        asc_reduce_min_datablock(dst_reg, src_reg, full_mask);
+        asc_storealign(dst, dst_reg, dst_addr, dst_mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        uint32_t tail_result_count = dst_repeat_size;
+        vector_bool tail_result_mask = asc_update_mask_b32(tail_result_count);
+        const uint32_t tail_src_addr = tail_src_offset;
+        const uint32_t tail_dst_addr = tail_dst_offset;
+        vector_uint32_t dst_reg, src_reg;
+        uint32_t remaining_length = tail_mask_count;
         vector_bool mask = asc_update_mask_b32(remaining_length);
-        asc_loadalign(src_reg, src + offset);
+        asc_loadalign(src_reg, src + tail_src_addr);
         asc_reduce_min_datablock(dst_reg, src_reg, mask);
-        // 每轮只写出8个归约值；输入掩码不能作为输出掩码。
-        uint32_t result_count = 8;
-        vector_bool dst_mask = asc_update_mask_b32(result_count);
-        asc_storealign(dst + i * (ELEMENTS_PER_REGISTER / 8), dst_reg, dst_mask);
+        asc_storealign(dst + tail_dst_addr, dst_reg, tail_result_mask);
     }
 }
 __global__ __vector__ void asc_reduce_min_datablock_kernel(__gm__ uint32_t* dst, __gm__ uint32_t* src)
@@ -206,10 +219,20 @@ __global__ __vector__ void asc_reduce_min_datablock_kernel(__gm__ uint32_t* dst,
     asc_copy_gm2ub_align(src_local, src, PADDED_ELEMENT_COUNT * sizeof(uint32_t));
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint32_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    constexpr uint32_t one_repeat_size = asc_get_vf_len() / sizeof(uint32_t);
+    constexpr uint32_t repeat_count = AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size);
+    constexpr uint32_t dst_repeat_size = asc_get_vf_len() / 32; // 每个32字节DataBlock产生一个结果。
+    const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint16_t has_tail = static_cast<uint16_t>(TOTAL_LENGTH % one_repeat_size != 0);
+    const uint32_t tail_mask_count = (TOTAL_LENGTH) - full_repeats_wide * mask_lanes_b32;
+    const uint32_t tail_src_offset = full_repeats_wide * (one_repeat_size);
+    const uint32_t tail_dst_offset = full_repeats_wide * (dst_repeat_size);
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<reduce>(dst_local, src_local, one_repeat_size, repeat_time);
+    asc_vf_call<reduce>(
+        dst_local, src_local, TOTAL_LENGTH, one_repeat_size, dst_repeat_size, full_repeats, has_tail,
+        tail_mask_count, tail_src_offset, tail_dst_offset);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);

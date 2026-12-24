@@ -80,64 +80,171 @@
 
 #### 30000个float的二分累加与分层归约
 
-下面保留原30000个float的对照规模。输入UB按32768个float分配，函数先将末尾2768个元素清零，再比较二分累加与逐级整寄存器归约；两种写法均覆盖全部有效输入。src是可复用的工作区，执行过程中会被覆盖，正反例须分别重新搬入相同输入。dst至少预留8个float，src和dst互不重叠且起始地址32字节对齐。调用前等待GM到UB搬入完成，搬出结果前等待VF完成。原性能数据对应Basic API实现，C API耗时需另测。
+下面对30000个`float`元素分别采用二分累加和分层归约。输入UB按32768个元素分配，VF先将末尾2768个元素清零，再执行9个二分阶段或3个分层阶段；每种方案调用一次VF。Kernel计算各阶段的长度、分块数和偏移，并通过标量参数传入VF。
+
+分层归约的每个阶段共用一个非对齐写回缓存，在整块和尾块写入完成后统一收尾，并通过屏障保证下一阶段读取到结果。`src`执行过程中会被覆盖，分别运行两种方案时需重新搬入相同输入。`dst`至少预留8个`float`，`src`和`dst`互不重叠且起始地址32字节对齐；调用前等待GM到UB搬入完成，搬出结果前等待VF完成。本节已有性能数据对应Basic API实现，C API示例不引用该性能结果。
 
 ```cpp
 #include "c_api/asc_simd.h"
-template <bool Binary>
-__simd_vf__ inline void reduce_long_c(__ubuf__ float* src, __ubuf__ float* dst)
+__simd_callee__ inline void pad_long_input_c(
+    __ubuf__ float* padding_start, uint32_t one_repeat_size, uint16_t padding_blocks,
+    uint32_t padding_tail, uint32_t padding_tail_offset, uint32_t padding_count)
 {
-    vector_float zero, result;
+    vector_float zero;
     asc_duplicate_scalar(zero, 0.0f);
     vector_store_unalign padding;
-    for (uint16_t i = 0; i < 44; ++i) {
-        uint32_t offset = uint32_t(i) * 64;
-        uint32_t count = 2768 - offset < 64 ? 2768 - offset : 64;
-        asc_storeunalign(src + 30000 + offset, padding, zero, count);
+    // 由同一个writer写入43个完整VL和16个尾元素，再统一收尾。
+    for (uint16_t i = 0; i < padding_blocks; ++i) {
+        asc_storeunalign(padding_start + uint32_t(i) * one_repeat_size, padding, zero, one_repeat_size);
     }
-    asc_storeunalign_post(src + 30000, padding, 2768);
+    asc_storeunalign(padding_start + padding_tail_offset, padding, zero, padding_tail);
+    asc_storeunalign_post(padding_start, padding, padding_count);
     asc_mem_bar(VST_VLD);
-    auto all = asc_create_mask_b32(PAT_ALL);
-    if constexpr (Binary) {
-        uint32_t halfLength = 16384;
-        // 32768个元素经9次二分相加后剩64个元素。
-        for (uint16_t stage = 0; stage < 9; ++stage) {
-            for (uint16_t block = 0; block < halfLength / 64; ++block) {
-                uint32_t offset = uint32_t(block) * 64;
-                vector_float left, right, sum;
-                asc_loadalign(left, src + offset);
-                asc_loadalign(right, src + halfLength + offset);
-                asc_add(sum, left, right, all);
-                asc_storealign(src + offset, sum, all);
-            }
-            asc_mem_bar(VST_VLD);
-            halfLength /= 2;
-        }
-        vector_float value;
-        asc_loadalign(value, src);
-        asc_reduce_sum(result, value, all);
-    } else {
-        uint32_t length = 32768;
-        // 逐级归约：32768 -> 512 -> 8 -> 1，部分和紧凑写回工作区。
-        for (uint16_t stage = 0; stage < 3; ++stage) {
-            uint32_t blocks = (length + 63) / 64;
-            uint32_t remaining = length;
-            vector_store_unalign partial;
-            for (uint16_t block = 0; block < blocks; ++block) {
-                vector_float value;
-                asc_loadalign(value, src + uint32_t(block) * 64);
-                asc_reduce_sum(result, value, asc_update_mask_b32(remaining));
-                asc_storeunalign(src + block, partial, result, 1);
-            }
-            asc_storeunalign_post(src, partial, blocks);
-            asc_mem_bar(VST_VLD);
-            length = blocks;
-        }
+}
+
+__simd_callee__ inline void reduce_binary_stage_c(
+    __ubuf__ float* src, uint32_t one_repeat_size, uint32_t right_offset, uint16_t blocks, vector_bool all)
+{
+    __ubuf__ float* right_start = src + right_offset;
+    for (uint16_t block = 0; block < blocks; ++block) {
+        const addr_reg addr = asc_update_addr_reg_b32(one_repeat_size);
+        vector_float left, right, sum;
+        asc_loadalign(left, src, addr);
+        asc_loadalign(right, right_start, addr);
+        asc_add(sum, left, right, all);
+        asc_storealign(src, sum, addr, all);
     }
+    asc_mem_bar(VST_VLD);
+}
+
+__simd_callee__ inline vector_float reduce_hierarchical_stage_c(
+    __ubuf__ float* src, uint32_t one_repeat_size, uint16_t full_blocks, uint32_t tail_count,
+    uint32_t tail_offset, uint16_t has_tail, uint16_t output_count, vector_bool all)
+{
+    vector_store_unalign partial;
+    vector_float result;
+    for (uint16_t block = 0; block < full_blocks; ++block) {
+        const addr_reg addr = asc_update_addr_reg_b32(one_repeat_size);
+        vector_float value;
+        asc_loadalign(value, src, addr);
+        asc_reduce_sum(result, value, all);
+        asc_storeunalign(src + block, partial, result, 1);
+    }
+    for (uint16_t block = 0; block < has_tail; ++block) {
+        uint32_t remaining = tail_count;
+        const auto tail_mask = asc_update_mask_b32(remaining);
+        vector_float value;
+        asc_loadalign(value, src + tail_offset);
+        asc_reduce_sum(result, value, tail_mask);
+        asc_storeunalign(src + full_blocks, partial, result, 1);
+    }
+    // 所有完整块及可选尾块共用一个writer，阶段末只收尾一次。
+    asc_storeunalign_post(src, partial, output_count);
+    asc_mem_bar(VST_VLD);
+    return result;
+}
+
+__simd_vf__ inline void reduce_long_binary_c(
+    __ubuf__ float* src, __ubuf__ float* dst, __ubuf__ float* padding_start, uint32_t one_repeat_size,
+    uint16_t padding_blocks, uint32_t padding_tail, uint32_t padding_tail_offset, uint32_t padding_count,
+    uint32_t right0, uint16_t blocks0, uint32_t right1, uint16_t blocks1,
+    uint32_t right2, uint16_t blocks2, uint32_t right3, uint16_t blocks3,
+    uint32_t right4, uint16_t blocks4, uint32_t right5, uint16_t blocks5,
+    uint32_t right6, uint16_t blocks6, uint32_t right7, uint16_t blocks7,
+    uint32_t right8, uint16_t blocks8)
+{
+    pad_long_input_c(padding_start, one_repeat_size, padding_blocks, padding_tail, padding_tail_offset, padding_count);
+    const auto all = asc_create_mask_b32(PAT_ALL);
+    // 在同一个VF中依次执行9个原地二分阶段。
+    reduce_binary_stage_c(src, one_repeat_size, right0, blocks0, all);
+    reduce_binary_stage_c(src, one_repeat_size, right1, blocks1, all);
+    reduce_binary_stage_c(src, one_repeat_size, right2, blocks2, all);
+    reduce_binary_stage_c(src, one_repeat_size, right3, blocks3, all);
+    reduce_binary_stage_c(src, one_repeat_size, right4, blocks4, all);
+    reduce_binary_stage_c(src, one_repeat_size, right5, blocks5, all);
+    reduce_binary_stage_c(src, one_repeat_size, right6, blocks6, all);
+    reduce_binary_stage_c(src, one_repeat_size, right7, blocks7, all);
+    reduce_binary_stage_c(src, one_repeat_size, right8, blocks8, all);
+    vector_float value, result;
+    asc_loadalign(value, src);
+    asc_reduce_sum(result, value, all);
     asc_storealign(dst, result, asc_create_mask_b32(PAT_VL1));
 }
-// 二分累加方案：asc_vf_call<reduce_long_c<true>>(src, dst)。
-// 分层归约方案：asc_vf_call<reduce_long_c<false>>(src, dst)。
+
+__simd_vf__ inline void reduce_long_hierarchical_c(
+    __ubuf__ float* src, __ubuf__ float* dst, __ubuf__ float* padding_start, uint32_t one_repeat_size,
+    uint16_t padding_blocks, uint32_t padding_tail, uint32_t padding_tail_offset, uint32_t padding_count,
+    uint16_t full0, uint32_t tail0, uint32_t offset0, uint16_t has_tail0, uint16_t outputs0,
+    uint16_t full1, uint32_t tail1, uint32_t offset1, uint16_t has_tail1, uint16_t outputs1,
+    uint16_t full2, uint32_t tail2, uint32_t offset2, uint16_t has_tail2, uint16_t outputs2)
+{
+    const auto all = asc_create_mask_b32(PAT_ALL);
+    pad_long_input_c(padding_start, one_repeat_size, padding_blocks, padding_tail, padding_tail_offset, padding_count);
+    // 32768 -> 512 -> 8 -> 1；每阶段独立维护writer、一次收尾和屏障。
+    vector_float result = reduce_hierarchical_stage_c(
+        src, one_repeat_size, full0, tail0, offset0, has_tail0, outputs0, all);
+    result = reduce_hierarchical_stage_c(
+        src, one_repeat_size, full1, tail1, offset1, has_tail1, outputs1, all);
+    result = reduce_hierarchical_stage_c(
+        src, one_repeat_size, full2, tail2, offset2, has_tail2, outputs2, all);
+    asc_storealign(dst, result, asc_create_mask_b32(PAT_VL1));
+}
+
+// 保存各归约阶段的分块参数。
+struct long_reduce_stage_c {
+    uint32_t length;
+    uint16_t blocks;
+    uint16_t full_blocks;
+    uint32_t tail_count;
+    uint32_t tail_offset;
+    uint16_t has_tail;
+};
+
+template <bool binary>
+__aicore__ inline void call_reduce_long_c(__ubuf__ float* src, __ubuf__ float* dst)
+{
+    constexpr uint32_t input_length = 30000;
+    constexpr uint32_t padded_length = 32768;
+    constexpr uint32_t one_repeat_size = asc_get_vf_len() / sizeof(float);
+    constexpr uint32_t padding_count = padded_length - input_length;
+    constexpr uint32_t padding_blocks_wide = padding_count / one_repeat_size;
+    const uint16_t padding_blocks = static_cast<uint16_t>(padding_blocks_wide);
+    constexpr uint32_t padding_tail = padding_count % one_repeat_size; // 本例固定为16。
+    constexpr uint32_t padding_tail_offset = padding_count - padding_tail;
+    constexpr uint16_t stages = binary ? 9 : 3;
+    long_reduce_stage_c plan[stages];
+    uint32_t length = binary ? padded_length / 2 : padded_length;
+    for (uint16_t stage = 0; stage < stages; ++stage) {
+        const uint32_t full_blocks = length / one_repeat_size;
+        const uint32_t tail_count = length % one_repeat_size;
+        const uint32_t tail_offset = length - tail_count;
+        const uint16_t has_tail = (tail_count != 0);
+        uint32_t blocks = full_blocks;
+        if constexpr (!binary) {
+            blocks += (length % one_repeat_size != 0);
+        }
+        plan[stage] = {length, static_cast<uint16_t>(blocks), static_cast<uint16_t>(full_blocks),
+                       tail_count, tail_offset, has_tail};
+        length = binary ? length / 2 : blocks;
+    }
+    if constexpr (binary) {
+        asc_vf_call<reduce_long_binary_c>(
+            src, dst, src + input_length, one_repeat_size, padding_blocks, padding_tail, padding_tail_offset, padding_count,
+            plan[0].length, plan[0].blocks, plan[1].length, plan[1].blocks,
+            plan[2].length, plan[2].blocks, plan[3].length, plan[3].blocks,
+            plan[4].length, plan[4].blocks, plan[5].length, plan[5].blocks,
+            plan[6].length, plan[6].blocks, plan[7].length, plan[7].blocks,
+            plan[8].length, plan[8].blocks);
+    } else {
+        asc_vf_call<reduce_long_hierarchical_c>(
+            src, dst, src + input_length, one_repeat_size, padding_blocks, padding_tail, padding_tail_offset, padding_count,
+            plan[0].full_blocks, plan[0].tail_count, plan[0].tail_offset, plan[0].has_tail, plan[0].blocks,
+            plan[1].full_blocks, plan[1].tail_count, plan[1].tail_offset, plan[1].has_tail, plan[1].blocks,
+            plan[2].full_blocks, plan[2].tail_count, plan[2].tail_offset, plan[2].has_tail, plan[2].blocks);
+    }
+}
+// 二分累加方案：call_reduce_long_c<true>(src, dst)。
+// 分层归约方案：call_reduce_long_c<false>(src, dst)。
 ```
 
 #### 256个float的归约组合
@@ -183,29 +290,44 @@ __simd_vf__ inline void reduce_row_c(__ubuf__ float* src, __ubuf__ float* dst)
 }
 ```
 
-三次块内归约与“块内归约后整寄存器归约”的对照如下，分别选择 `ThreeStages=true` 和 `ThreeStages=false`。tmp为独立、32B对齐且至少64个float的UB临时区，前32个元素存放第一层部分和，其余空间保障完整寄存器读取合法。
+三次块内归约与“块内归约后整寄存器归约”的对照如下，分别选择 `three_stages=true` 和 `three_stages=false`。tmp为独立、32B对齐且至少64个float的UB临时区，前32个元素存放第一层部分和，其余空间保障完整寄存器读取合法。
 
 ```cpp
-template <bool ThreeStages>
-__simd_vf__ inline void block_stages_c(__ubuf__ float* src, __ubuf__ float* dst, __ubuf__ float* tmp)
+template <bool three_stages>
+__simd_vf__ inline void block_stages_c(
+    __ubuf__ float* src, __ubuf__ float* dst, __ubuf__ float* tmp,
+    uint32_t one_repeat_size, uint32_t partial_stride, uint16_t repeats)
 {
     auto mask = asc_create_mask_b32(PAT_ALL);
-    for (uint16_t i = 0; i < 4; ++i) {
+    const auto partial_mask = asc_create_mask_b32(PAT_VL8);
+    for (uint16_t i = 0; i < repeats; ++i) {
+        const addr_reg src_addr = asc_update_addr_reg_b32(one_repeat_size);
+        const addr_reg tmp_addr = asc_update_addr_reg_b32(partial_stride);
         vector_float v, part;
-        asc_loadalign(v, src + i * 64);
+        asc_loadalign(v, src, src_addr);
         asc_reduce_sum_datablock(part, v, mask);
-        asc_storealign(tmp + i * 8, part, asc_create_mask_b32(PAT_VL8));
+        asc_storealign(tmp, part, tmp_addr, partial_mask);
     }
     asc_mem_bar(VST_VLD);
     vector_float partial, result;
     asc_loadalign(partial, tmp);
-    if constexpr (ThreeStages) {
+    if constexpr (three_stages) {
         asc_reduce_sum_datablock(result, partial, asc_create_mask_b32(PAT_VL32));
         asc_reduce_sum_datablock(result, result, asc_create_mask_b32(PAT_VL4));
     } else {
         asc_reduce_sum(result, partial, asc_create_mask_b32(PAT_VL32));
     }
     asc_storealign(dst, result, asc_create_mask_b32(PAT_VL1));
+}
+
+template <bool three_stages>
+__aicore__ inline void call_block_stages_c(__ubuf__ float* src, __ubuf__ float* dst, __ubuf__ float* tmp)
+{
+    constexpr uint32_t length = 256;
+    const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(float);
+    constexpr uint32_t partial_stride = one_repeat_size / (32 / sizeof(float));
+    constexpr uint16_t repeats = length / one_repeat_size;
+    asc_vf_call<block_stages_c<three_stages>>(src, dst, tmp, one_repeat_size, partial_stride, repeats);
 }
 ```
 

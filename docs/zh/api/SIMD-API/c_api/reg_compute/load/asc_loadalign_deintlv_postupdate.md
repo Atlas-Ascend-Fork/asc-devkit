@@ -167,18 +167,28 @@ constexpr uint32_t OUTPUT_BYTES = STORAGE_ELEMENTS * sizeof(uint8_t);
 constexpr uint32_t TOTAL_LENGTH = PAIR_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
 __simd_vf__ inline void asc_loadalign_deintlv_postupdate_vf(
-    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t full_repeats,
+    uint16_t has_tail, uint32_t tail_even_mask_count, uint32_t tail_odd_mask_count,
+    uint32_t tail_output_offset)
 {
     vector_uint8_t even_reg;
     vector_uint8_t odd_reg;
-    uint32_t remaining_length_even = (OUTPUT_ELEMENTS + 1) / 2;
-    uint32_t remaining_length_odd = OUTPUT_ELEMENTS / 2;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
+    const auto full_even_mask = asc_create_mask_b8(PAT_ALL);
+    const auto full_odd_mask = asc_create_mask_b8(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg address = asc_update_addr_reg_b8(512);
+        asc_loadalign_deintlv_postupdate(even_reg, odd_reg, input, 512);
+        asc_storealign(output, even_reg, address, full_even_mask);
+        asc_storealign(output + one_repeat_size, odd_reg, address, full_odd_mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        uint32_t remaining_length_even = tail_even_mask_count;
         vector_bool even_mask = asc_update_mask_b8(remaining_length_even);
+        uint32_t remaining_length_odd = tail_odd_mask_count;
         vector_bool odd_mask = asc_update_mask_b8(remaining_length_odd);
         asc_loadalign_deintlv_postupdate(even_reg, odd_reg, input, 512);
-        asc_storealign(output + i * 512, even_reg, even_mask);
-        asc_storealign(output + i * 512 + one_repeat_size, odd_reg, odd_mask);
+        asc_storealign(output + tail_output_offset, even_reg, even_mask);
+        asc_storealign(output + tail_output_offset + one_repeat_size, odd_reg, odd_mask);
     }
 }
 
@@ -192,9 +202,17 @@ __global__ __vector__ void asc_loadalign_deintlv_postupdate_kernel(__gm__ uint8_
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
     uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint8_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    const uint32_t mask_lanes_b8 = asc_get_vf_len() / sizeof(uint8_t);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint16_t has_tail = static_cast<uint16_t>(TOTAL_LENGTH % one_repeat_size != 0);
+    const uint32_t tail_even_mask_count = ((OUTPUT_ELEMENTS + 1) / 2) - full_repeats_wide * mask_lanes_b8;
+    const uint32_t tail_odd_mask_count = (OUTPUT_ELEMENTS / 2) - full_repeats_wide * mask_lanes_b8;
+    const uint32_t tail_output_offset = full_repeats_wide * 512;
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<asc_loadalign_deintlv_postupdate_vf>(output_local, input_local, one_repeat_size, repeat_time);
+    asc_vf_call<asc_loadalign_deintlv_postupdate_vf>(
+        output_local, input_local, one_repeat_size, full_repeats, has_tail, tail_even_mask_count,
+        tail_odd_mask_count, tail_output_offset);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);

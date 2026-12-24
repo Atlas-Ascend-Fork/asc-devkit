@@ -78,16 +78,16 @@ __aicore__ inline void store_matrix_c(__gm__ float* dst, __cc__ float* src, uint
         asc_quant_mode::NoQuant, asc_relu_pre_mode::NONE, false, true, false, false);
 }
 
-__simd_vf__ inline void add_matrix_results_c(__ubuf__ float* src0, __ubuf__ float* src1, __ubuf__ float* dst)
+__simd_vf__ inline void add_matrix_results_c(__ubuf__ float* src0, __ubuf__ float* src1, __ubuf__ float* dst, uint32_t row_stride)
 {
-    uint32_t remaining = 64;
-    auto mask = asc_update_mask_b32(remaining);
+    const auto mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t row = 0; row < 16; ++row) {
+        const addr_reg address = asc_update_addr_reg_b32(row_stride);
         vector_float x, y, z;
-        asc_loadalign(x, src0 + row * 64);
-        asc_loadalign(y, src1 + row * 64);
+        asc_loadalign(x, src0, address);
+        asc_loadalign(y, src1, address);
         asc_add(z, x, y, mask);
-        asc_storealign(dst + row * 64, z, mask);
+        asc_storealign(dst, z, address, mask);
     }
 }
 
@@ -99,7 +99,7 @@ __aicore__ inline void finish_accumulate_c(
     asc_copy_gm2ub_align(secondUb, second, 32 * 32 * sizeof(float));
     asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-    asc_vf_call<add_matrix_results_c>(firstUb, secondUb, outputUb);
+    asc_vf_call<add_matrix_results_c>(firstUb, secondUb, outputUb, asc_get_vf_len() / sizeof(float));
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_copy_ub2gm_align(output, outputUb, 32 * 32 * sizeof(float));

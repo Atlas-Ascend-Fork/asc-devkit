@@ -150,14 +150,14 @@ __simd_vf__ inline void mull_vf(
 {
     vector_uint32_t src0;
     vector_uint32_t src1;
-    uint32_t count = ELEMENT_COUNT;
+    vector_bool mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < repeat_time; ++i) {
-        vector_bool mask = asc_update_mask_b32(count);
-        asc_loadalign(src0, input0 + i * one_repeat_size);
-        asc_loadalign(src1, input1 + i * one_repeat_size);
+        const addr_reg address = asc_update_addr_reg_b32(one_repeat_size);
+        asc_loadalign(src0, input0, address);
+        asc_loadalign(src1, input1, address);
         auto result = asc_mull(src0, src1, mask);
-        asc_storealign(output_low + i * one_repeat_size, result.first, mask);
-        asc_storealign(output_high + i * one_repeat_size, result.second, mask);
+        asc_storealign(output_low, result.first, address, mask);
+        asc_storealign(output_high, result.second, address, mask);
     }
 }
 

@@ -172,23 +172,37 @@ constexpr uint32_t OUTPUT_BYTES = START_OFFSET + TOTAL_LENGTH;
 constexpr uint32_t PADDED_OUTPUT_BYTES = START_OFFSET + PADDED_ELEMENT_COUNT + 32;
 
 __simd_vf__ inline void post_postupdate_vf(
-    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t full_repeats,
+    uint16_t has_tail, uint32_t tail_offset, uint32_t tail_count, uint16_t has_output)
 {
     vector_store_unalign unalign_reg;
     __ubuf__ uint8_t* dst = output + START_OFFSET;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t offset = i * one_repeat_size;
-        const uint32_t valid_count =
-            (offset + ELEMENTS_PER_REGISTER < TOTAL_LENGTH) ? ELEMENTS_PER_REGISTER : TOTAL_LENGTH - offset;
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg input_offset = asc_update_addr_reg_b8(one_repeat_size);
         vector_uint8_t src;
-        asc_loadalign(src, input + offset);
-        asc_storeunalign_postupdate(dst, unalign_reg, src, valid_count);
+        asc_loadalign(src, input, input_offset);
+        asc_storeunalign_postupdate(dst, unalign_reg, src, one_repeat_size);
     }
-    asc_storeunalign_post_postupdate(dst, unalign_reg, 0);
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        vector_uint8_t src;
+        asc_loadalign(src, input + tail_offset);
+        asc_storeunalign_postupdate(dst, unalign_reg, src, tail_count);
+    }
+    if (has_output != 0) {
+        asc_storeunalign_post_postupdate(dst, unalign_reg, 0);
+    }
 }
 
 __global__ __vector__ void post_postupdate_kernel(__gm__ uint8_t* output, __gm__ uint8_t* input)
 {
+    const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(uint8_t);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint32_t tail_count = TOTAL_LENGTH % one_repeat_size;
+    const uint16_t has_tail = tail_count != 0;
+    const uint32_t tail_offset = TOTAL_LENGTH - tail_count;
+    constexpr uint16_t has_output = TOTAL_LENGTH != 0;
+
     asc_init();
     __ubuf__ uint8_t output_local[PADDED_OUTPUT_BYTES];
     __ubuf__ uint8_t input_local[PADDED_ELEMENT_COUNT];
@@ -196,10 +210,10 @@ __global__ __vector__ void post_postupdate_kernel(__gm__ uint8_t* output, __gm__
     asc_copy_gm2ub_align(input_local, input, PADDED_ELEMENT_COUNT);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint8_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<post_postupdate_vf>(output_local, input_local, one_repeat_size, repeat_time);
+    asc_vf_call<post_postupdate_vf>(
+        output_local, input_local, one_repeat_size, full_repeats, has_tail, tail_offset, tail_count,
+        has_output);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
@@ -214,7 +228,7 @@ int main()
     std::vector<uint8_t> input(PADDED_ELEMENT_COUNT, 0);
     std::vector<uint8_t> output(OUTPUT_BYTES, 0);
     for (uint32_t i = 0; i < TOTAL_LENGTH; ++i)
-        input[i] = static_cast<uint8_t>(i);
+        input[i] = static_cast<uint8_t>((i % 251) + 1);
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint8_t* input_device = nullptr;

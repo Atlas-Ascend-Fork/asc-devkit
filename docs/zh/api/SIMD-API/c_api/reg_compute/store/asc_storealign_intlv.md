@@ -279,15 +279,12 @@ __simd_vf__ inline void store_intlv_vf(
     asc_loadalign(src0, input0);
     asc_loadalign(src1, input1);
     addr_reg offset;
-    uint32_t remaining = STORE_COUNT + 5;
     for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t valid_count = remaining > STORE_COUNT ? STORE_COUNT : remaining;
         asc_storealign_intlv(output + i * DIRECT_STRIDE, src0, src1);
         asc_storealign_intlv(
             output + IMMEDIATE_BASE + i * DIRECT_STRIDE, src0, src1, static_cast<int32_t>(IMMEDIATE_OFFSET));
         offset = asc_update_addr_reg_b16(ADDR_STRIDE);
         asc_storealign_intlv(output + ADDR_BASE, src0, src1, offset);
-        remaining -= valid_count;
     }
 }
 

@@ -173,26 +173,45 @@ constexpr uint32_t DATA_BYTES = SRC_COUNT * sizeof(uint8_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = SRC_COUNT;
 __simd_vf__ inline void histogram(
-    __ubuf__ uint16_t* low, __ubuf__ uint16_t* high, __ubuf__ uint8_t* src, uint32_t one_repeat_size,
-    uint16_t repeat_time)
+    __ubuf__ uint16_t* low, __ubuf__ uint16_t* high, __ubuf__ uint8_t* src, uint32_t total_length,
+    uint32_t one_repeat_size, uint32_t dst_repeat_size, uint16_t full_repeats, uint16_t has_tail,
+    uint32_t tail_src_mask_count, uint32_t tail_src_offset, uint32_t tail_dst_offset,
+    uint32_t tail_output_count)
 {
-    uint32_t remaining_length_src = SRC_COUNT;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t offset = i * one_repeat_size;
-        const uint32_t dst_offset = (offset / SRC_ELEMENTS_PER_REGISTER) * DST_ELEMENTS_PER_REGISTER;
-        // 输入尾块只有5个有效元素，但仍生成全部128个累计阈值。
-        uint32_t remaining_length_dst = DST_ELEMENTS_PER_REGISTER;
+    // 每轮均写出全部128个阈值，输入尾块不缩短输出。
+    const auto dst_mask = asc_create_mask_b16(PAT_ALL);
+    const auto full_src_mask = asc_create_mask_b8(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg src_addr = asc_update_addr_reg_b8(one_repeat_size);
+        const addr_reg dst_addr = asc_update_addr_reg_b16(dst_repeat_size);
         vector_uint16_t low_reg, high_reg;
         vector_uint8_t src_reg;
-        vector_bool src_mask = asc_update_mask_b8(remaining_length_src);
-        vector_bool dst_mask = asc_update_mask_b16(remaining_length_dst);
         asc_duplicate_scalar(low_reg, static_cast<uint16_t>(0), dst_mask);
         asc_duplicate_scalar(high_reg, static_cast<uint16_t>(0), dst_mask);
-        asc_loadalign(src_reg, src + offset);
+        asc_loadalign(src_reg, src, src_addr);
+        asc_cumulative_histogram_bin0(low_reg, src_reg, full_src_mask);
+        asc_cumulative_histogram_bin1(high_reg, src_reg, full_src_mask);
+        asc_storealign(low, low_reg, dst_addr, dst_mask);
+        asc_storealign(high, high_reg, dst_addr, dst_mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        // 尾轮写回一个完整结果向量。
+        uint32_t output_remaining = tail_output_count;
+        const auto tail_output_mask = asc_update_mask_b16(output_remaining);
+        const uint32_t tail_src_addr = tail_src_offset;
+        const uint32_t tail_dst_addr = tail_dst_offset;
+        // 输入尾块只有5个有效元素，但仍生成全部128个累计阈值。
+        vector_uint16_t low_reg, high_reg;
+        vector_uint8_t src_reg;
+        uint32_t remaining_length_src = tail_src_mask_count;
+        vector_bool src_mask = asc_update_mask_b8(remaining_length_src);
+        asc_duplicate_scalar(low_reg, static_cast<uint16_t>(0), tail_output_mask);
+        asc_duplicate_scalar(high_reg, static_cast<uint16_t>(0), tail_output_mask);
+        asc_loadalign(src_reg, src + tail_src_addr);
         asc_cumulative_histogram_bin0(low_reg, src_reg, src_mask);
         asc_cumulative_histogram_bin1(high_reg, src_reg, src_mask);
-        asc_storealign(low + dst_offset, low_reg, dst_mask);
-        asc_storealign(high + dst_offset, high_reg, dst_mask);
+        asc_storealign(low + tail_dst_addr, low_reg, tail_output_mask);
+        asc_storealign(high + tail_dst_addr, high_reg, tail_output_mask);
     }
 }
 
@@ -208,10 +227,21 @@ __global__ __vector__ void asc_cumulative_histogram_kernel(
     asc_copy_gm2ub_align(high_local, high, DST_COUNT * sizeof(uint16_t));
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint8_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    constexpr uint32_t dst_repeat_size = asc_get_vf_len() / sizeof(uint16_t);
+    constexpr uint32_t one_repeat_size = asc_get_vf_len() / sizeof(uint8_t);
+    constexpr uint32_t repeat_count = AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size);
+    const uint32_t mask_lanes_b8 = asc_get_vf_len() / sizeof(uint8_t);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint16_t has_tail = static_cast<uint16_t>(TOTAL_LENGTH % one_repeat_size != 0);
+    const uint32_t tail_src_mask_count = (TOTAL_LENGTH) - full_repeats_wide * mask_lanes_b8;
+    const uint32_t tail_src_offset = full_repeats_wide * (one_repeat_size);
+    const uint32_t tail_dst_offset = full_repeats_wide * (dst_repeat_size);
+    const uint32_t tail_output_count = dst_repeat_size;
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<histogram>(low_local, high_local, src_local, one_repeat_size, repeat_time);
+    asc_vf_call<histogram>(
+        low_local, high_local, src_local, TOTAL_LENGTH, one_repeat_size, dst_repeat_size, full_repeats,
+        has_tail, tail_src_mask_count, tail_src_offset, tail_dst_offset, tail_output_count);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
@@ -228,7 +258,7 @@ int main()
     std::vector<uint16_t> low(DST_COUNT, 0), high(DST_COUNT, 0);
     std::vector<uint16_t> golden_low(DST_COUNT, 0), golden_high(DST_COUNT, 0);
     for (uint32_t i = 0; i < SRC_COUNT; ++i)
-        src[i] = static_cast<uint8_t>(i);
+        src[i] = static_cast<uint8_t>(i % 251 + 1);
     for (uint32_t offset = 0; offset < SRC_COUNT; offset += SRC_ELEMENTS_PER_REGISTER) {
         const uint32_t dst_offset = (offset / SRC_ELEMENTS_PER_REGISTER) * DST_ELEMENTS_PER_REGISTER;
         const uint32_t chunk_count =

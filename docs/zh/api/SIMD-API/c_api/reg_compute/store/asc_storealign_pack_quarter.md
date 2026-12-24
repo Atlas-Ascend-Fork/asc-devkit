@@ -244,23 +244,36 @@ constexpr uint8_t SENTINEL = 0xa5;
 constexpr uint32_t TOTAL_LENGTH = ELEMENT_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint32_t);
 __simd_vf__ inline void pack_quarter_vf(
-    __ubuf__ uint8_t* output, __ubuf__ uint32_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ uint8_t* output, __ubuf__ uint32_t* input, uint32_t one_repeat_size, uint16_t full_repeats,
+    uint16_t has_tail, uint32_t tail_tail_mask_count, uint32_t tail_input_offset, uint32_t tail_offset, uint32_t output_stride_words)
 {
     vector_int32_t src_i32;
     vector_uint32_t src_u32;
     vector_float src_f32;
-    // 保留剩余有效元素数，供更新掩码处理尾块。
-    uint32_t remaining_length = ELEMENT_COUNT;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        asc_loadalign(src_i32, reinterpret_cast<__ubuf__ int32_t*>(input) + i * PACKED_BYTES);
-        asc_loadalign(src_u32, input + i * PACKED_BYTES);
-        asc_loadalign(src_f32, reinterpret_cast<__ubuf__ float*>(input) + i * PACKED_BYTES);
+    const auto full_tail_mask = asc_create_mask_b32(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg input_address = asc_update_addr_reg_b32(one_repeat_size);
+        const addr_reg output_address = asc_update_addr_reg_b32(output_stride_words);
+        asc_loadalign(src_i32, reinterpret_cast<__ubuf__ int32_t*>(input), input_address);
+        asc_loadalign(src_u32, input, input_address);
+        asc_loadalign(src_f32, reinterpret_cast<__ubuf__ float*>(input), input_address);
+        asc_storealign_pack_quarter(reinterpret_cast<__ubuf__ int32_t*>(output), src_i32, output_address, full_tail_mask);
+        asc_storealign_pack_quarter(
+            reinterpret_cast<__ubuf__ uint32_t*>(output + SECTION_BYTES), src_u32, output_address, full_tail_mask);
+        asc_storealign_pack_quarter(
+            reinterpret_cast<__ubuf__ float*>(output + 2 * SECTION_BYTES), src_f32, output_address, full_tail_mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        asc_loadalign(src_i32, reinterpret_cast<__ubuf__ int32_t*>(input) + tail_input_offset);
+        asc_loadalign(src_u32, input + tail_input_offset);
+        asc_loadalign(src_f32, reinterpret_cast<__ubuf__ float*>(input) + tail_input_offset);
+        uint32_t remaining_length = tail_tail_mask_count;
         vector_bool tail_mask = asc_update_mask_b32(remaining_length);
-        asc_storealign_pack_quarter(reinterpret_cast<__ubuf__ int32_t*>(output + i * STEP_BYTES), src_i32, tail_mask);
+        asc_storealign_pack_quarter(reinterpret_cast<__ubuf__ int32_t*>(output + tail_offset), src_i32, tail_mask);
         asc_storealign_pack_quarter(
-            reinterpret_cast<__ubuf__ uint32_t*>(output + SECTION_BYTES + i * STEP_BYTES), src_u32, tail_mask);
+            reinterpret_cast<__ubuf__ uint32_t*>(output + SECTION_BYTES + tail_offset), src_u32, tail_mask);
         asc_storealign_pack_quarter(
-            reinterpret_cast<__ubuf__ float*>(output + 2 * SECTION_BYTES + i * STEP_BYTES), src_f32, tail_mask);
+            reinterpret_cast<__ubuf__ float*>(output + 2 * SECTION_BYTES + tail_offset), src_f32, tail_mask);
     }
 }
 
@@ -275,9 +288,17 @@ __global__ __vector__ void asc_storealign_pack_quarter_kernel(__gm__ uint8_t* ou
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
     uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint32_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint16_t has_tail = static_cast<uint16_t>(TOTAL_LENGTH % one_repeat_size != 0);
+    const uint32_t tail_tail_mask_count = (ELEMENT_COUNT) - full_repeats_wide * mask_lanes_b32;
+    const uint32_t tail_input_offset = full_repeats_wide * PACKED_BYTES;
+    const uint32_t tail_offset = full_repeats_wide * STEP_BYTES;
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<pack_quarter_vf>(output_local, input_local, one_repeat_size, repeat_time);
+    asc_vf_call<pack_quarter_vf>(
+        output_local, input_local, one_repeat_size, full_repeats, has_tail, tail_tail_mask_count,
+        tail_input_offset, tail_offset, STEP_BYTES / sizeof(uint32_t));
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);

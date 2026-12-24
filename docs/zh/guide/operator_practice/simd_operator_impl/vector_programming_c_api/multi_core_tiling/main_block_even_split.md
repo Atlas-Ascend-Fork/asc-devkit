@@ -99,27 +99,33 @@ struct MainTileOnlyTiling {
     }
     ```
 
-- `Process`函数基于成员变量`tileNum`循环处理主块数据。`xLocal`、`yLocal`、`zLocal`为显式分配的UB数组。循环次数采用`tileNum + (lastTileLength > 0U ? 1U : 0U)`的通用形式计算，主块均分场景下`lastTileLength`为0，循环次数即等于`tileNum`。每轮循环以`mainTileLength`作为当前主块的元素数量，通过`loopIdx * mainTileLength`计算核内偏移`startElement`，依次完成输入搬入、Add计算和输出搬出。
+- `Process`函数基于成员变量`tileNum`循环处理主块数据。`x_local`、`y_local`、`z_local`为显式分配的UB数组。循环次数采用`tileNum + (lastTileLength > 0U ? 1U : 0U)`的通用形式计算，主块均分场景下`lastTileLength`为0，循环次数即等于`tileNum`。每轮循环以`mainTileLength`作为当前主块的元素数量，通过`loop_idx * mainTileLength`计算核内偏移`start_element`，依次完成输入搬入、Add计算和输出搬出。
 
     ```cpp
     __aicore__ inline void Process()
     {
-        __ubuf__ half xLocal[mainTileLength];
-        __ubuf__ half yLocal[mainTileLength];
-        __ubuf__ half zLocal[mainTileLength];
+        __ubuf__ half x_local[mainTileLength];
+        __ubuf__ half y_local[mainTileLength];
+        __ubuf__ half z_local[mainTileLength];
     
-        uint32_t totalLoop = this->tileNum + (this->lastTileLength > 0U ? 1U : 0U);
-        for (uint32_t loopIdx = 0; loopIdx < totalLoop; loopIdx++) {
-            uint32_t curLen = (loopIdx < this->tileNum) ? mainTileLength : this->lastTileLength;
-            uint32_t startElement = loopIdx * mainTileLength;
-            asc_copy_gm2ub_align(xLocal, xGm + startElement, curLen * sizeof(half));
-            asc_copy_gm2ub_align(yLocal, yGm + startElement, curLen * sizeof(half));
+        uint32_t total_loop = this->tileNum + (this->lastTileLength > 0U ? 1U : 0U);
+        for (uint32_t loop_idx = 0; loop_idx < total_loop; loop_idx++) {
+            uint32_t cur_len = (loop_idx < this->tileNum) ? mainTileLength : this->lastTileLength;
+            uint32_t start_element = loop_idx * mainTileLength;
+            asc_copy_gm2ub_align(x_local, xGm + start_element, cur_len * sizeof(half));
+            asc_copy_gm2ub_align(y_local, yGm + start_element, cur_len * sizeof(half));
             asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
             asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-            asc_vf_call<add_vf<half>>(zLocal, xLocal, yLocal, curLen);
+            const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(half);
+            const uint32_t full_blocks = cur_len / one_repeat_size;
+            const uint32_t tail_count = cur_len % one_repeat_size;
+            const uint32_t tail_offset = cur_len - tail_count;
+            const uint16_t has_tail = (tail_count != 0);
+            const auto full_repeats = static_cast<uint16_t>(full_blocks);
+            asc_vf_call<add_vf<half>>(z_local, x_local, y_local, one_repeat_size, full_repeats, tail_count, tail_offset, has_tail);
             asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
             asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
-            asc_copy_ub2gm_align(zGm + startElement, zLocal, curLen * sizeof(half));
+            asc_copy_ub2gm_align(zGm + start_element, z_local, cur_len * sizeof(half));
             // 下一轮复用同一组UB前，等待本轮读写全部结束。
             asc_sync();
         }
@@ -132,24 +138,49 @@ struct MainTileOnlyTiling {
 
 上述计算通过asc_vf_call调用以下矢量函数。实际源文件中将该定义放在调用位置之前；输入UB数组须按完整VL（256字节）向上对齐预留，搬运仍只处理实际数据长度。
 
+Kernel按当前块的实际长度计算每轮元素数、整块数、尾长、尾偏移和0/1尾块标记并传入VF；VF在整块循环前创建并复用全掩码，尾块循环内复制尾长并更新尾掩码。本例主块3200个half对应25次迭代。
+
 ```cpp
 #include "c_api/asc_simd.h"
 
 template <typename T>
-__simd_vf__ inline void add_vf(__ubuf__ T* dst, __ubuf__ T* x, __ubuf__ T* y, uint32_t count)
+__simd_vf__ inline void add_vf(
+    __ubuf__ T* dst, __ubuf__ T* x, __ubuf__ T* y, uint32_t one_repeat_size, uint16_t full_repeats,
+    uint32_t tail_count, uint32_t tail_offset, uint16_t has_tail)
 {
-    uint32_t remain = count;
-    for (uint32_t i = 0; i < count; i += 256 / sizeof(T)) {
-        vector_bool mask;
+    using Vector = decltype(asc_loadalign(x));
+    vector_bool full_mask;
+    if constexpr (sizeof(T) == 2) {
+        full_mask = asc_create_mask_b16(PAT_ALL);
+    } else {
+        full_mask = asc_create_mask_b32(PAT_ALL);
+    }
+    for (uint16_t block = 0; block < full_repeats; ++block) {
+        addr_reg addr;
         if constexpr (sizeof(T) == 2) {
-            mask = asc_update_mask_b16(remain);
+            addr = asc_update_addr_reg_b16(one_repeat_size);
         } else {
-            mask = asc_update_mask_b32(remain);
+            addr = asc_update_addr_reg_b32(one_repeat_size);
         }
-        auto a = asc_loadalign(x + i);
-        auto b = asc_loadalign(y + i);
-        auto result = asc_add(a, b, mask);
-        asc_storealign(dst + i, result, mask);
+        Vector a, b;
+        asc_loadalign(a, x, addr);
+        asc_loadalign(b, y, addr);
+        auto result = asc_add(a, b, full_mask);
+        asc_storealign(dst, result, addr, full_mask);
+    }
+    for (uint16_t block = 0; block < has_tail; ++block) {
+        uint32_t remain = tail_count;
+        vector_bool tail_mask;
+        if constexpr (sizeof(T) == 2) {
+            tail_mask = asc_update_mask_b16(remain);
+        } else {
+            tail_mask = asc_update_mask_b32(remain);
+        }
+        Vector a, b;
+        asc_loadalign(a, x + tail_offset);
+        asc_loadalign(b, y + tail_offset);
+        auto result = asc_add(a, b, tail_mask);
+        asc_storealign(dst + tail_offset, result, tail_mask);
     }
 }
 ```

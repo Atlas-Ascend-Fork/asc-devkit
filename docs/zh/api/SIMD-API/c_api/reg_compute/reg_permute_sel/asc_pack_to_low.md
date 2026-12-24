@@ -244,51 +244,79 @@ constexpr uint32_t DST_COUNT = REPEAT_COUNT * DST_ELEMENTS_PER_REGISTER;
 constexpr uint32_t DATA_BYTES = SRC_COUNT * sizeof(uint16_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = SRC_COUNT;
-__simd_vf__ inline void Pack(
-    __ubuf__ uint8_t* low, __ubuf__ uint8_t* high, __ubuf__ uint16_t* src, uint32_t one_repeat_size,
-    uint16_t repeat_time)
+__simd_vf__ inline void pack(
+    __ubuf__ uint8_t* low, __ubuf__ uint16_t* src, uint32_t total_length, uint32_t one_repeat_size,
+    uint32_t dst_repeat_size, uint16_t full_repeats, uint16_t has_tail, uint32_t tail_src_mask_count,
+    uint32_t tail_src_offset, uint32_t tail_dst_offset, uint32_t tail_output_count)
 {
     vector_bool dst_mask = asc_create_mask_b8(PAT_ALL);
-    // 保留剩余有效元素数，供更新掩码处理尾块。
-    uint32_t remaining_length = SRC_COUNT;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t offset = i * one_repeat_size;
-        vector_bool src_mask = asc_update_mask_b16(remaining_length);
-        const uint32_t dst_offset = (offset / ELEMENTS_PER_REGISTER) * DST_ELEMENTS_PER_REGISTER;
+    const auto src_full_mask = asc_create_mask_b16(PAT_ALL);
+    const auto full_src_mask = asc_create_mask_b16(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg src_addr = asc_update_addr_reg_b16(one_repeat_size);
+        const addr_reg dst_addr = asc_update_addr_reg_b8(dst_repeat_size);
         vector_uint8_t low_reg;
-        vector_uint8_t high_reg;
         vector_uint16_t src_reg;
         vector_uint16_t valid_src;
-        asc_loadalign(src_reg, src + offset);
-        asc_duplicate_scalar(valid_src, static_cast<uint16_t>(0), asc_create_mask_b16(PAT_ALL));
-        asc_copy(valid_src, src_reg, src_mask);
-        asc_duplicate_scalar(low_reg, static_cast<uint8_t>(0), dst_mask);
-        asc_duplicate_scalar(high_reg, static_cast<uint8_t>(0), dst_mask);
+        asc_loadalign(src_reg, src, src_addr);
+        // asc_copy会保留未选位置，因此每轮都须重新清零valid_src。
+        asc_duplicate_scalar(valid_src, static_cast<uint16_t>(0), src_full_mask);
+        asc_copy(valid_src, src_reg, full_src_mask);
         asc_pack_to_low(low_reg, valid_src);
 
-        asc_storealign(low + dst_offset, low_reg, dst_mask);
+        // pack只定义结果的低半区，另一半不用于结果校验。
+        asc_storealign(low, low_reg, dst_addr, dst_mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        // 尾轮写回一个完整结果向量。
+        uint32_t output_remaining = tail_output_count;
+        const auto tail_output_mask = asc_update_mask_b8(output_remaining);
+        const uint32_t tail_src_addr = tail_src_offset;
+        const uint32_t tail_dst_addr = tail_dst_offset;
+        uint32_t remaining_length = tail_src_mask_count;
+        vector_bool src_mask = asc_update_mask_b16(remaining_length);
+        vector_uint8_t low_reg;
+        vector_uint16_t src_reg;
+        vector_uint16_t valid_src;
+        asc_loadalign(src_reg, src + tail_src_addr);
+        // asc_copy会保留未选位置，因此每轮都须重新清零valid_src。
+        asc_duplicate_scalar(valid_src, static_cast<uint16_t>(0), src_full_mask);
+        asc_copy(valid_src, src_reg, src_mask);
+        asc_pack_to_low(low_reg, valid_src);
+
+        // pack只定义结果的低半区，另一半不用于结果校验。
+        asc_storealign(low + tail_dst_addr, low_reg, tail_output_mask);
     }
 }
 
-__global__ __vector__ void AscPackToLowKernel(__gm__ uint8_t* low, __gm__ uint8_t* high, __gm__ uint16_t* src)
+__global__ __vector__ void AscPackToLowKernel(__gm__ uint8_t* low, __gm__ uint16_t* src)
 {
     asc_init();
     __ubuf__ uint8_t low_local[DST_COUNT];
-    __ubuf__ uint8_t high_local[DST_COUNT];
     __ubuf__ uint16_t src_local[PADDED_SRC_COUNT];
     asc_lock(PIPE_MTE2, MUTEX_ID);
     asc_copy_gm2ub_align(src_local, src, PADDED_SRC_COUNT * sizeof(uint16_t));
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint16_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    constexpr uint32_t dst_repeat_size = asc_get_vf_len() / sizeof(uint8_t);
+    constexpr uint32_t one_repeat_size = asc_get_vf_len() / sizeof(uint16_t);
+    constexpr uint32_t repeat_count = AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size);
+    const uint32_t mask_lanes_b16 = asc_get_vf_len() / sizeof(uint16_t);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint16_t has_tail = static_cast<uint16_t>(TOTAL_LENGTH % one_repeat_size != 0);
+    const uint32_t tail_src_mask_count = (TOTAL_LENGTH) - full_repeats_wide * mask_lanes_b16;
+    const uint32_t tail_src_offset = full_repeats_wide * (one_repeat_size);
+    const uint32_t tail_dst_offset = full_repeats_wide * (dst_repeat_size);
+    const uint32_t tail_output_count = dst_repeat_size;
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<Pack>(low_local, high_local, src_local, one_repeat_size, repeat_time);
+    asc_vf_call<pack>(
+        low_local, src_local, TOTAL_LENGTH, one_repeat_size, dst_repeat_size, full_repeats, has_tail,
+        tail_src_mask_count, tail_src_offset, tail_dst_offset, tail_output_count);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
     asc_copy_ub2gm_align(low, low_local, DST_COUNT);
-    asc_copy_ub2gm_align(high, high_local, DST_COUNT);
     asc_unlock(PIPE_MTE3, MUTEX_ID);
     asc_sync();
 }
@@ -296,11 +324,10 @@ __global__ __vector__ void AscPackToLowKernel(__gm__ uint8_t* low, __gm__ uint8_
 
 int main()
 {
-    std::vector<uint16_t> src(PADDED_SRC_COUNT, 0);
+    // 使用非零填充值，校验尾轮无效元素是否被清零。
+    std::vector<uint16_t> src(PADDED_SRC_COUNT, 0x00A5u);
     std::vector<uint8_t> low(DST_COUNT, 0);
-    std::vector<uint8_t> high(DST_COUNT, 0);
     std::vector<uint8_t> golden_low(DST_COUNT, 0);
-    std::vector<uint8_t> golden_high(DST_COUNT, 0);
     for (uint32_t i = 0; i < SRC_COUNT; ++i) {
         src[i] = static_cast<uint16_t>(0x1200U + i);
         const uint32_t dst_offset = (i / ELEMENTS_PER_REGISTER) * DST_ELEMENTS_PER_REGISTER + i % ELEMENTS_PER_REGISTER;
@@ -312,30 +339,24 @@ int main()
     aclrtMalloc(reinterpret_cast<void**>(&src_device), PADDED_SRC_COUNT * sizeof(uint16_t), ACL_MEM_MALLOC_HUGE_FIRST);
     uint8_t* low_device = nullptr;
     aclrtMalloc(reinterpret_cast<void**>(&low_device), (DST_COUNT) * sizeof(uint8_t), ACL_MEM_MALLOC_HUGE_FIRST);
-    uint8_t* high_device = nullptr;
-    aclrtMalloc(reinterpret_cast<void**>(&high_device), (DST_COUNT) * sizeof(uint8_t), ACL_MEM_MALLOC_HUGE_FIRST);
     aclrtMemcpy(
         src_device, src.size() * sizeof(uint16_t), src.data(), src.size() * sizeof(uint16_t),
         ACL_MEMCPY_HOST_TO_DEVICE);
-    AscPackToLowKernel<<<1, 0>>>(low_device, high_device, src_device);
+    AscPackToLowKernel<<<1, 0>>>(low_device, src_device);
     aclrtSynchronizeDevice();
     aclrtMemcpy(
         low.data(), low.size() * sizeof(uint8_t), low_device, low.size() * sizeof(uint8_t), ACL_MEMCPY_DEVICE_TO_HOST);
-    aclrtMemcpy(
-        high.data(), high.size() * sizeof(uint8_t), high_device, high.size() * sizeof(uint8_t),
-        ACL_MEMCPY_DEVICE_TO_HOST);
     PrintData("Input", src);
     PrintData("Low output", low);
     PrintData("Low Golden", golden_low);
-    PrintData("High output", high);
-    PrintData("High Golden", golden_high);
     bool passed = true;
-    for (uint32_t i = 0; i < SRC_COUNT; ++i) {
-        const uint32_t dst_offset = (i / ELEMENTS_PER_REGISTER) * DST_ELEMENTS_PER_REGISTER + i % ELEMENTS_PER_REGISTER;
-        passed = passed && low[dst_offset] == golden_low[dst_offset];
+    for (uint32_t repeat = 0; repeat < REPEAT_COUNT; ++repeat) {
+        for (uint32_t i = 0; i < ELEMENTS_PER_REGISTER; ++i) {
+            const uint32_t dst_offset = repeat * DST_ELEMENTS_PER_REGISTER + i;
+            passed = passed && low[dst_offset] == golden_low[dst_offset];
+        }
     }
     std::cout << (passed ? "[Success] asc_pack_to_low passed." : "[Failed] asc_pack_to_low failed.") << std::endl;
-    aclrtFree(high_device);
     aclrtFree(low_device);
     aclrtFree(src_device);
     aclrtResetDevice(0);

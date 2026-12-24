@@ -260,27 +260,17 @@ constexpr uint32_t ADDR_STRIDE = 7;
 constexpr uint16_t SENTINEL = 0xffff;
 constexpr uint32_t BUFFER_BYTES = ELEMENT_COUNT * sizeof(uint16_t);
 
-// 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
-constexpr uint32_t TOTAL_LENGTH = REPEAT_TIMES;
-constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint16_t);
 __simd_vf__ inline void store_first_vf(
-    __ubuf__ uint16_t* output, __ubuf__ uint16_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ uint16_t* output, __ubuf__ uint16_t* input, uint16_t repeat_time, uint32_t addr_stride)
 {
     vector_uint16_t src;
     asc_loadalign(src, input);
-    addr_reg offset;
-    // 保留剩余有效元素数，供更新掩码处理尾块。
-    uint32_t remaining_length = TOTAL_LENGTH;
     for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint16_t valid_count = remaining_length > one_repeat_size ? one_repeat_size : remaining_length;
-        for (uint16_t j = 0; j < valid_count; ++j) {
-            const uint32_t index = i * one_repeat_size + j;
-            asc_storealign_1st(output + DIRECT_BASE + index, src);
-            asc_storealign_1st(output + IMMEDIATE_BASE + index, src, static_cast<int32_t>(IMMEDIATE_OFFSET));
-            offset = asc_update_addr_reg_b16(ADDR_STRIDE);
-            asc_storealign_1st(output + ADDR_BASE, src, offset);
-        }
-        remaining_length -= valid_count;
+        // 分别演示直接指针、立即数偏移和地址寄存器三种写法。
+        asc_storealign_1st(output + DIRECT_BASE + i, src);
+        asc_storealign_1st(output + IMMEDIATE_BASE + i, src, static_cast<int32_t>(IMMEDIATE_OFFSET));
+        const addr_reg offset = asc_update_addr_reg_b16(addr_stride);
+        asc_storealign_1st(output + ADDR_BASE, src, offset);
     }
 }
 
@@ -294,10 +284,10 @@ __global__ __vector__ void store_first_kernel(__gm__ uint16_t* output, __gm__ ui
     asc_copy_gm2ub(output_local, output, BUFFER_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint16_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    const uint16_t repeat_time = static_cast<uint16_t>(REPEAT_TIMES);
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<store_first_vf>(output_local, input_local, one_repeat_size, repeat_time);
+    asc_vf_call<store_first_vf>(
+        output_local, input_local, repeat_time, ADDR_STRIDE);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);

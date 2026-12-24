@@ -260,20 +260,43 @@ constexpr uint32_t DATA_BYTES = FLOAT_COUNT * sizeof(float);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = FLOAT_COUNT;
 __simd_vf__ inline void compute(
-    __ubuf__ float* float_dst, __ubuf__ float* half_even_dst, __ubuf__ float* half_odd_dst, __ubuf__ float* float_src0,
-    __ubuf__ float* float_src1, __ubuf__ half* half_src0, __ubuf__ half* half_src1, uint32_t one_repeat_size,
-    uint16_t repeat_time)
+    __ubuf__ float* float_dst, __ubuf__ float* half_even_dst, __ubuf__ float* half_odd_dst,
+    __ubuf__ float* float_src0, __ubuf__ float* float_src1, __ubuf__ half* half_src0,
+    __ubuf__ half* half_src1, uint32_t one_repeat_size, uint16_t full_repeats, uint16_t has_tail,
+    uint32_t tail_mask_count, uint32_t tail_mask_b16_count, uint32_t tail_offset, uint32_t half_repeat_size)
 {
-    // 保留剩余有效元素数，供更新掩码处理尾块。
-    uint32_t remaining_length = FLOAT_COUNT;
-    uint32_t remaining_length_2 = HALF_COUNT;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t offset = i * one_repeat_size;
+    const auto full_mask = asc_create_mask_b32(PAT_ALL);
+    const auto full_mask_b16 = asc_create_mask_b16(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg address = asc_update_addr_reg_b32(one_repeat_size);
+        const addr_reg address_1 = asc_update_addr_reg_b16(half_repeat_size);
         vector_float float_src0_reg;
         vector_float float_src1_reg;
         vector_half half_src0_reg;
         vector_half half_src1_reg;
+        asc_loadalign(float_src0_reg, float_src0, address);
+        asc_loadalign(float_src1_reg, float_src1, address);
+        asc_loadalign(half_src0_reg, half_src0, address_1);
+        asc_loadalign(half_src1_reg, half_src1, address_1);
+
+        vector_float float_result = asc_exp_sub(float_src0_reg, float_src1_reg, full_mask);
+        vector_float half_even_result;
+        asc_exp_sub_half2float(half_even_result, half_src0_reg, half_src1_reg, full_mask_b16, ASC_POSITION_EVEN);
+        vector_float half_odd_result = asc_exp_sub_half2float(half_src0_reg, half_src1_reg, full_mask_b16, ASC_POSITION_ODD);
+
+        asc_storealign(float_dst, float_result, address, full_mask);
+        asc_storealign(half_even_dst, half_even_result, address, full_mask);
+        asc_storealign(half_odd_dst, half_odd_result, address, full_mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        const uint32_t offset = tail_offset;
+        vector_float float_src0_reg;
+        vector_float float_src1_reg;
+        vector_half half_src0_reg;
+        vector_half half_src1_reg;
+        uint32_t remaining_length = tail_mask_count;
         vector_bool mask = asc_update_mask_b32(remaining_length);
+        uint32_t remaining_length_2 = tail_mask_b16_count;
         vector_bool mask_b16 = asc_update_mask_b16(remaining_length_2);
         asc_loadalign(float_src0_reg, float_src0 + offset);
         asc_loadalign(float_src1_reg, float_src1 + offset);
@@ -311,11 +334,19 @@ __global__ __vector__ void asc_exp_sub_kernel(
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
     uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(float));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint16_t has_tail = static_cast<uint16_t>(TOTAL_LENGTH % one_repeat_size != 0);
+    const uint32_t tail_mask_count = (FLOAT_COUNT) - full_repeats_wide * mask_lanes_b32;
+    const uint32_t mask_lanes_b16 = asc_get_vf_len() / sizeof(uint16_t);
+    const uint32_t tail_mask_b16_count = (HALF_COUNT) - full_repeats_wide * mask_lanes_b16;
+    const uint32_t tail_offset = full_repeats_wide * one_repeat_size;
     asc_lock(PIPE_V, MUTEX_ID);
     asc_vf_call<compute>(
-        float_dst_local, half_even_dst_local, half_odd_dst_local, float_src0_local, float_src1_local, half_src0_local,
-        half_src1_local, one_repeat_size, repeat_time);
+        float_dst_local, half_even_dst_local, half_odd_dst_local, float_src0_local, float_src1_local,
+        half_src0_local, half_src1_local, one_repeat_size, full_repeats, has_tail, tail_mask_count,
+        tail_mask_b16_count, tail_offset, one_repeat_size * 2);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
@@ -340,13 +371,13 @@ int main()
     std::vector<float> half_even_golden(FLOAT_COUNT);
     std::vector<float> half_odd_golden(FLOAT_COUNT);
     for (uint32_t i = 0; i < FLOAT_COUNT; ++i) {
-        float_src0[i] = static_cast<float>(i % 8) * 0.125f;
-        float_src1[i] = static_cast<float>((i + 1) % 8) * 0.125f;
+        float_src0[i] = static_cast<float>(i % 13) * 0.125f;
+        float_src1[i] = static_cast<float>((i + 1) % 11) * 0.125f;
         float_golden[i] = std::exp(float_src0[i] - float_src1[i]);
     }
     for (uint32_t i = 0; i < HALF_COUNT; ++i) {
-        half_src0[i] = static_cast<half>(static_cast<float>(i % 8) * 0.125f);
-        half_src1[i] = static_cast<half>(static_cast<float>((i + 2) % 8) * 0.125f);
+        half_src0[i] = static_cast<half>(static_cast<float>(i % 13) * 0.125f);
+        half_src1[i] = static_cast<half>(static_cast<float>((i + 2) % 11) * 0.125f);
     }
     for (uint32_t i = 0; i < FLOAT_COUNT; ++i) {
         half_even_golden[i] = std::exp(static_cast<float>(half_src0[2 * i]) - static_cast<float>(half_src1[2 * i]));

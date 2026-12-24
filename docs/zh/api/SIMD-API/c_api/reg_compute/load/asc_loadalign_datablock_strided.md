@@ -159,14 +159,23 @@ constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * DATABLOCK_BYTES;
 constexpr uint8_t MUTEX_ID = 0;
 
 __simd_vf__ inline void asc_loadalign_datablock_strided_vf(
-    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t full_repeats,
+    uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_input_offset, uint32_t tail_output_offset, uint32_t input_stride, uint32_t output_stride)
 {
-    // 保留剩余有效元素数，供更新掩码处理尾块。
-    uint32_t remaining_length = DATABLOCK_COUNT * DATABLOCK_BYTES;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
+    const auto full_mask = asc_create_mask_b8(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg address = asc_update_addr_reg_b8(output_stride);
+        const uint32_t input_offset = i * input_stride;
+        // 起始块偏移通过指针指定，repeat_stride不是本次读取的起始偏移。
+        vector_uint8_t dst = asc_loadalign_datablock_strided(
+            input + input_offset + START_BLOCK * DATABLOCK_BYTES, BLOCK_STRIDE, REPEAT_STRIDE, full_mask);
+        asc_storealign(output, dst, address, full_mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        uint32_t remaining_length = tail_mask_count;
         vector_bool mask = asc_update_mask_b8(remaining_length);
-        const uint32_t input_offset = i * INPUT_BYTES_PER_REPEAT;
-        const uint32_t output_offset = i * OUTPUT_BYTES_PER_REPEAT;
+        const uint32_t input_offset = tail_input_offset;
+        const uint32_t output_offset = tail_output_offset;
         // 起始块偏移通过指针指定，repeat_stride不是本次读取的起始偏移。
         vector_uint8_t dst = asc_loadalign_datablock_strided(
             input + input_offset + START_BLOCK * DATABLOCK_BYTES, BLOCK_STRIDE, REPEAT_STRIDE, mask);
@@ -185,9 +194,17 @@ __global__ __vector__ void asc_loadalign_datablock_strided_kernel(__gm__ uint8_t
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
     uint32_t one_repeat_size = asc_get_vf_len() / DATABLOCK_BYTES;
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    const uint32_t mask_lanes_b8 = asc_get_vf_len() / sizeof(uint8_t);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint16_t has_tail = static_cast<uint16_t>(TOTAL_LENGTH % one_repeat_size != 0);
+    const uint32_t tail_mask_count = (DATABLOCK_COUNT * DATABLOCK_BYTES) - full_repeats_wide * mask_lanes_b8;
+    const uint32_t tail_input_offset = full_repeats_wide * INPUT_BYTES_PER_REPEAT;
+    const uint32_t tail_output_offset = full_repeats_wide * OUTPUT_BYTES_PER_REPEAT;
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<asc_loadalign_datablock_strided_vf>(output_local, input_local, one_repeat_size, repeat_time);
+    asc_vf_call<asc_loadalign_datablock_strided_vf>(
+        output_local, input_local, one_repeat_size, full_repeats, has_tail, tail_mask_count,
+        tail_input_offset, tail_output_offset, INPUT_BYTES_PER_REPEAT, OUTPUT_BYTES_PER_REPEAT);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);

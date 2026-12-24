@@ -193,34 +193,42 @@ constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 128;
 constexpr uint32_t ELEMENT_COUNT = 133;
-// 每次repeat的输出块按32字节对齐：144个uint16元素=288字节。
-constexpr uint32_t ALIGNED_ELEMENT_COUNT = 144;
 constexpr uint32_t REPEAT_TIMES = 3;
-constexpr uint32_t OUTPUT_COUNT = REPEAT_TIMES * ALIGNED_ELEMENT_COUNT;
+// 掩码不限制asc_loadalign的读取范围，输入和索引均按完整寄存器块分配。
+constexpr uint32_t INPUT_CAPACITY =
+    ((ELEMENT_COUNT + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER) * ELEMENTS_PER_REGISTER;
+// 每行存储跨度为144个uint16_t元素。
+constexpr uint32_t ALIGNMENT_ELEMENTS = 32 / sizeof(uint16_t);
+constexpr uint32_t OUTPUT_STRIDE =
+    ((ELEMENT_COUNT + ALIGNMENT_ELEMENTS - 1) / ALIGNMENT_ELEMENTS) * ALIGNMENT_ELEMENTS;
+constexpr uint32_t OUTPUT_COUNT = REPEAT_TIMES * OUTPUT_STRIDE;
 constexpr uint16_t SENTINEL = 0xffff;
-constexpr uint32_t INPUT_BYTES = ELEMENT_COUNT * sizeof(uint16_t);
+constexpr uint32_t INPUT_BYTES = INPUT_CAPACITY * sizeof(uint16_t);
 constexpr uint32_t OUTPUT_BYTES = OUTPUT_COUNT * sizeof(uint16_t);
 
-constexpr uint32_t DATA_BYTES = INPUT_BYTES;
-// 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
-constexpr uint32_t TOTAL_LENGTH = ELEMENT_COUNT;
 __simd_vf__ inline void scatter_vf(
-    __ubuf__ uint16_t* output, __ubuf__ uint16_t* input, __ubuf__ uint16_t* indices, uint32_t one_repeat_size,
-    uint16_t repeat_time)
+    __ubuf__ uint16_t* output, __ubuf__ uint16_t* input, __ubuf__ uint16_t* indices, uint32_t total_length,
+    uint32_t one_repeat_size, uint32_t output_stride, uint16_t row_count, uint16_t full_repeats,
+    uint16_t has_tail, uint32_t tail_offset, uint32_t tail_count)
 {
     vector_uint16_t src;
     vector_uint16_t index;
-    asc_loadalign(src, input);
-    asc_loadalign(index, indices);
-    for (uint16_t repeat = 0; repeat < REPEAT_TIMES; ++repeat) {
-        // 每次重新遍历输入时重置计数，内层循环由asc_update_mask_b16自动更新。
-        uint32_t remaining_length = ELEMENT_COUNT;
-        for (uint16_t i = 0; i < repeat_time; ++i) {
-            const uint32_t offset = i * one_repeat_size;
-            vector_bool mask = asc_update_mask_b16(remaining_length);
-            asc_loadalign(src, input + offset);
-            asc_loadalign(index, indices + offset);
-            asc_scatter(output + repeat * ALIGNED_ELEMENT_COUNT + offset, src, index, mask);
+    const auto full_mask = asc_create_mask_b16(PAT_ALL);
+    for (uint16_t repeat = 0; repeat < row_count; ++repeat) {
+        for (uint16_t i = 0; i < full_repeats; ++i) {
+            // 输入和索引按内层块步长读取，每行重新遍历。
+            const addr_reg input_addr = asc_update_addr_reg_b16(one_repeat_size);
+            asc_loadalign(src, input, input_addr);
+            asc_loadalign(index, indices, input_addr);
+            // 目的地址由行起点和块内偏移确定。
+            asc_scatter(output + repeat * output_stride + i * one_repeat_size, src, index, full_mask);
+        }
+        for (uint16_t i = 0; i < has_tail; ++i) {
+            uint32_t remaining_length = tail_count;
+            const auto mask = asc_update_mask_b16(remaining_length);
+            asc_loadalign(src, input + tail_offset);
+            asc_loadalign(index, indices + tail_offset);
+            asc_scatter(output + repeat * output_stride + tail_offset, src, index, mask);
         }
     }
 }
@@ -229,18 +237,26 @@ __global__ __vector__ void asc_scatter_kernel(__gm__ uint16_t* output, __gm__ ui
 {
     asc_init();
     __ubuf__ uint16_t output_local[OUTPUT_COUNT];
-    __ubuf__ uint16_t input_local[ELEMENT_COUNT];
-    __ubuf__ uint16_t index_local[ELEMENT_COUNT];
+    __ubuf__ uint16_t input_local[INPUT_CAPACITY];
+    __ubuf__ uint16_t index_local[INPUT_CAPACITY];
     asc_lock(PIPE_MTE2, MUTEX_ID);
     asc_copy_gm2ub_align(output_local, output, OUTPUT_BYTES);
     asc_copy_gm2ub_align(input_local, input, INPUT_BYTES);
     asc_copy_gm2ub_align(index_local, indices, INPUT_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint16_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    constexpr uint32_t one_repeat_size = asc_get_vf_len() / sizeof(uint16_t);
+    constexpr uint32_t repeat_count = AscendC::Std::ceil_div(ELEMENT_COUNT, one_repeat_size);
+    const uint16_t repeat_time = static_cast<uint16_t>(repeat_count);
+    const uint16_t row_count = static_cast<uint16_t>(REPEAT_TIMES);
+    const uint16_t full_repeats = static_cast<uint16_t>(ELEMENT_COUNT / one_repeat_size);
+    const uint32_t tail_count = ELEMENT_COUNT % one_repeat_size;
+    const uint16_t has_tail = static_cast<uint16_t>(tail_count != 0);
+    const uint32_t tail_offset = ELEMENT_COUNT - tail_count;
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<scatter_vf>(output_local, input_local, index_local, one_repeat_size, repeat_time);
+    asc_vf_call<scatter_vf>(
+        output_local, input_local, index_local, ELEMENT_COUNT, one_repeat_size, OUTPUT_STRIDE, row_count,
+        full_repeats, has_tail, tail_offset, tail_count);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
@@ -252,8 +268,8 @@ __global__ __vector__ void asc_scatter_kernel(__gm__ uint16_t* output, __gm__ ui
 
 int main()
 {
-    std::vector<uint16_t> input(ELEMENT_COUNT);
-    std::vector<uint16_t> indices(ELEMENT_COUNT);
+    std::vector<uint16_t> input(INPUT_CAPACITY, 0);
+    std::vector<uint16_t> indices(INPUT_CAPACITY, 0);
     std::vector<uint16_t> output(OUTPUT_COUNT, SENTINEL);
     for (uint32_t i = 0; i < ELEMENT_COUNT; ++i) {
         input[i] = static_cast<uint16_t>(i + 1);
@@ -291,12 +307,20 @@ int main()
         for (uint32_t i = 0; i < ELEMENT_COUNT; ++i) {
             const uint16_t expected = input[i];
             const uint32_t block_offset = (i / ELEMENTS_PER_REGISTER) * ELEMENTS_PER_REGISTER;
-            const uint32_t position = repeat * ALIGNED_ELEMENT_COUNT + block_offset + indices[i];
+            const uint32_t position = repeat * OUTPUT_STRIDE + block_offset + indices[i];
             if (output[position] != expected) {
                 std::cerr << "Mismatch at output[" << position << "]: expected " << expected << ", actual "
                           << output[position] << std::endl;
                 passed = false;
                 break;
+            }
+        }
+        // 尾轮仅写有效的5个元素，行尾对齐填充区必须保持哨兵值。
+        for (uint32_t i = ELEMENT_COUNT; i < OUTPUT_STRIDE && passed; ++i) {
+            const uint32_t position = repeat * OUTPUT_STRIDE + i;
+            if (output[position] != SENTINEL) {
+                std::cerr << "Padding overwritten at output[" << position << "]" << std::endl;
+                passed = false;
             }
         }
     }

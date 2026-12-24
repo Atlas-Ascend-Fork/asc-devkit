@@ -66,11 +66,10 @@ for (uint16_t i = 0; i < REPEAT_TIMES; ++i) {
 vector_half src0_reg;
 vector_half src1_reg;
 vector_half dst_reg;
-vector_bool mask;
+vector_bool mask = asc_create_mask_b16(PAT_ALL);
 addr_reg offset;
 for (uint16_t i = 0; i < repeat_times; ++i) {
     offset = asc_update_addr_reg_b16(one_repeat_size);
-    mask = asc_update_mask_b16(output_length);
     asc_loadalign(src0_reg, src0, offset);
     asc_loadalign(src1_reg, src1, offset);
     asc_add(dst_reg, src0_reg, src1_reg, mask);
@@ -86,9 +85,8 @@ for (uint16_t i = 0; i < repeat_times; ++i) {
 vector_half src0_reg;
 vector_half src1_reg;
 vector_half dst_reg;
-vector_bool mask;
+vector_bool mask = asc_create_mask_b16(PAT_ALL);
 for (uint16_t i = 0; i < repeat_times; ++i) {
-    mask = asc_update_mask_b16(output_length);
     asc_loadalign_postupdate(src0_reg, src0, one_repeat_size);
     asc_loadalign_postupdate(src1_reg, src1, one_repeat_size);
     asc_add(dst_reg, src0_reg, src1_reg, mask);

@@ -188,12 +188,21 @@ constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint8_t);
 constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 constexpr uint32_t PADDED_BUFFER_BYTES = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 __simd_vf__ inline void convert(
-    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ uint8_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint32_t address_stride_b32, uint16_t full_repeats,
+    uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_offset)
 {
-    // 保留剩余有效元素数，供更新掩码处理尾块。
-    uint32_t remaining_length = TOTAL_LENGTH / sizeof(uint32_t);
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t offset = i * one_repeat_size;
+    const auto full_mask = asc_create_mask_b32(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg address = asc_update_addr_reg_b32(address_stride_b32);
+        vector_float dst;
+        vector_int64_t src;
+        asc_loadalign(src, reinterpret_cast<__ubuf__ int64_t*>(input), address);
+        asc_int642float_rn(dst, src, full_mask, ASC_POSITION_EVEN);
+        asc_storealign(reinterpret_cast<__ubuf__ float*>(output), dst, address, full_mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        const uint32_t offset = tail_offset;
+        uint32_t remaining_length = tail_mask_count;
         vector_bool mask = asc_update_mask_b32(remaining_length);
         vector_float dst;
         vector_int64_t src;
@@ -212,9 +221,16 @@ __global__ __vector__ void asc_int642float_kernel(__gm__ uint8_t* output, __gm__
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
     uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint8_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    const uint32_t address_stride_b32 = one_repeat_size / sizeof(uint32_t);
+    const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint16_t has_tail = static_cast<uint16_t>(TOTAL_LENGTH % one_repeat_size != 0);
+    const uint32_t tail_mask_count = (TOTAL_LENGTH / sizeof(uint32_t)) - full_repeats_wide * mask_lanes_b32;
+    const uint32_t tail_offset = full_repeats_wide * one_repeat_size;
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<convert>(output_local, input_local, one_repeat_size, repeat_time);
+    asc_vf_call<convert>(
+        output_local, input_local, one_repeat_size, address_stride_b32, full_repeats, has_tail, tail_mask_count, tail_offset);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
@@ -230,9 +246,10 @@ int main()
     std::vector<uint8_t> input(PADDED_BUFFER_BYTES);
     std::vector<uint8_t> output(PADDED_BUFFER_BYTES, 0xff);
     std::vector<uint8_t> golden(PADDED_BUFFER_BYTES);
+    constexpr size_t ZERO_INPUT_BYTES = 256;
     for (size_t i = 0; i < PADDED_BUFFER_BYTES; ++i) {
-        input[i] = input_pattern[i % sizeof(input_pattern)];
-        golden[i] = (i < TOTAL_LENGTH) ? golden_pattern[i % sizeof(golden_pattern)] : input[i];
+        input[i] = i < ZERO_INPUT_BYTES ? 0 : input_pattern[i % sizeof(input_pattern)];
+        golden[i] = i < ZERO_INPUT_BYTES ? 0 : ((i < TOTAL_LENGTH) ? golden_pattern[i % sizeof(golden_pattern)] : input[i]);
     }
     aclInit(nullptr);
     aclrtSetDevice(0);

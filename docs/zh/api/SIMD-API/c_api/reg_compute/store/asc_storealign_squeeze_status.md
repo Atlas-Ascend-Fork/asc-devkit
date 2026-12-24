@@ -116,29 +116,35 @@ namespace {
 constexpr uint8_t MUTEX_ID = 0;
 
 constexpr uint32_t ELEMENTS_PER_REGISTER = 64;
-constexpr uint32_t DATA_BYTES = 137 * sizeof(uint32_t);
+constexpr uint32_t DATA_BYTES = 137 * sizeof(float);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
-constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(uint32_t);
+constexpr uint32_t TOTAL_LENGTH = DATA_BYTES / sizeof(float);
 // 按单轮处理能力向上取整，确保非整寄存器长度的尾块也被处理。
 constexpr uint32_t REPEAT_COUNT = (TOTAL_LENGTH + ELEMENTS_PER_REGISTER - 1) / ELEMENTS_PER_REGISTER;
 // 按完整寄存器块扩展UB容量，避免尾轮整寄存器访问越界；有效范围仍由掩码控制。
 constexpr uint32_t PADDED_ELEMENT_COUNT = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t STATUS_WORD_COUNT = 128;
-constexpr uint32_t SQUEEZE_STATUS_BYTES = TOTAL_LENGTH * sizeof(float);
+constexpr uint32_t SQUEEZE_STATUS_BYTES = DATA_BYTES;
 
 __simd_vf__ inline void store_squeeze_status(
     __ubuf__ uint32_t* status, __ubuf__ float* packed, __ubuf__ float* input, uint32_t one_repeat_size,
-    uint16_t repeat_time)
+    uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_offset)
 {
     vector_float squeezed;
     vector_store_unalign unalign_reg;
 
     asc_squeeze_and_storeunalign_init();
-    // 保留剩余有效元素数，供更新掩码处理尾块。
-    uint32_t remaining_length = TOTAL_LENGTH;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t offset = i * one_repeat_size;
+    const auto full_mask = asc_create_mask_b32(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg address = asc_update_addr_reg_b32(one_repeat_size);
         vector_float src;
+        asc_loadalign(src, input, address); // 将输入数据加载到矢量数据寄存器。
+        asc_squeeze_and_storeunalign(packed, squeezed, unalign_reg, src, full_mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        const uint32_t offset = tail_offset;
+        vector_float src;
+        uint32_t remaining_length = tail_mask_count;
         vector_bool mask = asc_update_mask_b32(remaining_length);
         asc_loadalign(src, input + offset); // 将输入数据加载到矢量数据寄存器。
         asc_squeeze_and_storeunalign(packed, squeezed, unalign_reg, src, mask);
@@ -149,7 +155,8 @@ __simd_vf__ inline void store_squeeze_status(
     asc_storealign_squeeze_status(status);
 }
 
-__global__ __vector__ void store_squeeze_status_kernel(__gm__ uint32_t* output, __gm__ float* input)
+__global__ __vector__ void store_squeeze_status_kernel(
+    __gm__ uint32_t* output, __gm__ float* packed_output, __gm__ float* input)
 {
     asc_init();
     __ubuf__ float input_local[PADDED_ELEMENT_COUNT];
@@ -160,13 +167,21 @@ __global__ __vector__ void store_squeeze_status_kernel(__gm__ uint32_t* output, 
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
     uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint32_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint16_t has_tail = static_cast<uint16_t>(TOTAL_LENGTH % one_repeat_size != 0);
+    const uint32_t tail_mask_count = (TOTAL_LENGTH) - full_repeats_wide * mask_lanes_b32;
+    const uint32_t tail_offset = full_repeats_wide * one_repeat_size;
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<store_squeeze_status>(status_local, packed_local, input_local, one_repeat_size, repeat_time);
+    asc_vf_call<store_squeeze_status>(
+        status_local, packed_local, input_local, one_repeat_size, full_repeats, has_tail, tail_mask_count,
+        tail_offset);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
     asc_copy_ub2gm_align(output, status_local, sizeof(status_local));
+    asc_copy_ub2gm_align(packed_output, packed_local, DATA_BYTES);
     asc_unlock(PIPE_MTE3, MUTEX_ID);
     asc_sync();
 }
@@ -176,6 +191,7 @@ int main()
 {
     std::vector<float> input(PADDED_ELEMENT_COUNT, 0.0F);
     std::vector<uint32_t> output(STATUS_WORD_COUNT, 0U);
+    std::vector<float> packed(TOTAL_LENGTH, -1.0F);
     for (uint32_t i = 0; i < TOTAL_LENGTH; ++i) {
         input[i] = static_cast<float>(i);
     }
@@ -185,6 +201,7 @@ int main()
     }
     float* input_device = nullptr;
     uint32_t* output_device = nullptr;
+    float* packed_device = nullptr;
     bool success =
         aclrtMalloc(reinterpret_cast<void**>(&input_device), input.size() * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST) ==
             ACL_SUCCESS &&
@@ -192,18 +209,29 @@ int main()
             reinterpret_cast<void**>(&output_device), output.size() * sizeof(uint32_t), ACL_MEM_MALLOC_HUGE_FIRST) ==
             ACL_SUCCESS;
     if (success) {
+        success = aclrtMalloc(
+                      reinterpret_cast<void**>(&packed_device), DATA_BYTES, ACL_MEM_MALLOC_HUGE_FIRST) == ACL_SUCCESS;
+    }
+    if (success) {
         success = aclrtMemcpy(
                       input_device, input.size() * sizeof(float), input.data(), input.size() * sizeof(float),
                       ACL_MEMCPY_HOST_TO_DEVICE) == ACL_SUCCESS;
     }
     if (success) {
-        store_squeeze_status_kernel<<<1, 0>>>(output_device, input_device);
+        store_squeeze_status_kernel<<<1, 0>>>(output_device, packed_device, input_device);
         success = aclrtSynchronizeDevice() == ACL_SUCCESS;
     }
     if (success) {
         success = aclrtMemcpy(
                       output.data(), output.size() * sizeof(uint32_t), output_device, output.size() * sizeof(uint32_t),
                       ACL_MEMCPY_DEVICE_TO_HOST) == ACL_SUCCESS;
+    }
+    if (success) {
+        success = aclrtMemcpy(packed.data(), DATA_BYTES, packed_device, DATA_BYTES, ACL_MEMCPY_DEVICE_TO_HOST) ==
+                  ACL_SUCCESS;
+    }
+    if (packed_device != nullptr) {
+        aclrtFree(packed_device);
     }
     if (input_device != nullptr) {
         aclrtFree(input_device);
@@ -217,6 +245,9 @@ int main()
         return 1;
     }
     success = success && output[0] == SQUEEZE_STATUS_BYTES;
+    for (uint32_t i = 0; i < TOTAL_LENGTH; ++i) {
+        success = success && packed[i] == input[i];
+    }
     std::cout << (success ? "PASS" : "FAIL") << '\n';
     return success ? 0 : 1;
 }

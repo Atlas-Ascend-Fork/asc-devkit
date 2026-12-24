@@ -182,23 +182,38 @@ constexpr uint32_t TOTAL_CARRY_WORDS = REPEAT_COUNT * CARRY_WORDS;
 
 __simd_vf__ inline void addc_vf(
     __ubuf__ uint32_t* dst, __ubuf__ uint32_t* carry_out, __ubuf__ uint32_t* src0, __ubuf__ uint32_t* src1,
-    uint32_t one_repeat_size, uint16_t repeat_time)
+    uint32_t one_repeat_size, uint16_t full_repeats, uint16_t has_tail, uint32_t tail_mask_count,
+    uint32_t tail_offset, uint32_t carry_stride, uint32_t tail_carry_offset)
 {
-    // 保留剩余有效元素数，供更新掩码处理尾块。
-    uint32_t remaining_length = TOTAL_LENGTH;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t offset = i * one_repeat_size;
+    const auto full_mask = asc_create_mask_b32(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg address = asc_update_addr_reg_b32(one_repeat_size);
         vector_uint32_t dst_reg;
         vector_uint32_t src0_reg;
         vector_uint32_t src1_reg;
         vector_bool carry;
+        vector_bool carry_src = full_mask;
+        asc_loadalign(src0_reg, src0, address);
+        asc_loadalign(src1_reg, src1, address);
+        asc_addc(carry, dst_reg, src0_reg, src1_reg, carry_src, full_mask);
+        asc_storealign(dst, dst_reg, address, full_mask);
+        const addr_reg carry_address = asc_update_addr_reg_b32(carry_stride);
+        asc_storealign(carry_out, carry, carry_address);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        const uint32_t offset = tail_offset;
+        vector_uint32_t dst_reg;
+        vector_uint32_t src0_reg;
+        vector_uint32_t src1_reg;
+        vector_bool carry;
+        uint32_t remaining_length = tail_mask_count;
         vector_bool mask = asc_update_mask_b32(remaining_length);
         vector_bool carry_src = mask;
         asc_loadalign(src0_reg, src0 + offset);
         asc_loadalign(src1_reg, src1 + offset);
         asc_addc(carry, dst_reg, src0_reg, src1_reg, carry_src, mask);
         asc_storealign(dst + offset, dst_reg, mask);
-        asc_storealign(carry_out + offset / ELEMENTS_PER_REGISTER * CARRY_WORDS, carry);
+        asc_storealign(carry_out + tail_carry_offset, carry);
     }
 }
 
@@ -216,9 +231,18 @@ __global__ __vector__ void asc_addc_kernel(
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
     uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint32_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint16_t has_tail = static_cast<uint16_t>(TOTAL_LENGTH % one_repeat_size != 0);
+    const uint32_t tail_mask_count = (TOTAL_LENGTH) - full_repeats_wide * mask_lanes_b32;
+    const uint32_t tail_offset = full_repeats_wide * one_repeat_size;
+    const uint32_t carry_stride = asc_get_vf_len() / 8 / sizeof(uint32_t);
+    const uint32_t tail_carry_offset = full_repeats_wide * carry_stride;
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<addc_vf>(dst_local, carry_local, src0_local, src1_local, one_repeat_size, repeat_time);
+    asc_vf_call<addc_vf>(
+        dst_local, carry_local, src0_local, src1_local, one_repeat_size, full_repeats, has_tail,
+        tail_mask_count, tail_offset, carry_stride, tail_carry_offset);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
@@ -241,8 +265,8 @@ int main()
 
     for (uint32_t i = 0; i < TOTAL_LENGTH; ++i) {
         src0[i] = std::numeric_limits<uint32_t>::max() - i;
-        src1[i] = i + 2;
-        golden[i] = 2;
+        src1[i] = i + 2 + i % 13;
+        golden[i] = static_cast<uint32_t>(static_cast<uint64_t>(src0[i]) + src1[i] + 1);
     }
     for (uint32_t repeat = 0; repeat < REPEAT_COUNT; ++repeat) {
         const uint32_t valid_count = (TOTAL_LENGTH - repeat * ELEMENTS_PER_REGISTER > ELEMENTS_PER_REGISTER) ?

@@ -34,35 +34,38 @@
 ```cpp
 #include "c_api/asc_simd.h"
 
-template <bool IsExp>
-__simd_vf__ inline void unary_c(__ubuf__ float* src, __ubuf__ float* dst)
+template <bool is_exp>
+__simd_vf__ inline void unary_c(
+    __ubuf__ float* src, __ubuf__ float* dst, uint32_t one_repeat_size, uint16_t repeat_times)
 {
-    uint32_t remaining = 1024;
-    for (uint32_t i = 0; i < 1024; i += 64) {
-        vector_bool mask = asc_update_mask_b32(remaining);
+    const auto mask = asc_create_mask_b32(PAT_ALL);
+    for (uint16_t block = 0; block < repeat_times; ++block) {
+        const addr_reg addr = asc_update_addr_reg_b32(one_repeat_size);
         vector_float value, result;
-        asc_loadalign(value, src + i);
-        if constexpr (IsExp) {
+        asc_loadalign(value, src, addr);
+        if constexpr (is_exp) {
             asc_exp(result, value, mask);
         } else {
             asc_abs(result, value, mask);
         }
-        asc_storealign(dst + i, result, mask);
+        asc_storealign(dst, result, addr, mask);
     }
 }
 
-template <bool Fused>
+template <bool fused>
 __aicore__ inline void exp_abs_c(__gm__ float* src, __gm__ float* dst)
 {
     constexpr uint32_t length = 1024;
+    const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(float);
+    const uint16_t repeat_times = length / one_repeat_size; // 本例的1024个元素恰好占16个VL。
     __ubuf__ float input[length], intermediate[length], output[length];
     asc_copy_gm2ub_align(input, src, length * sizeof(float));
     asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-    asc_vf_call<unary_c<true>>(input, intermediate);
-    if constexpr (Fused) {
+    asc_vf_call<unary_c<true>>(input, intermediate, one_repeat_size, repeat_times);
+    if constexpr (fused) {
         // Exp结果写入UB后，Abs直接读取该UB结果。
-        asc_vf_call<unary_c<false>>(intermediate, output);
+        asc_vf_call<unary_c<false>>(intermediate, output, one_repeat_size, repeat_times);
     } else {
         asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
         asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
@@ -72,7 +75,7 @@ __aicore__ inline void exp_abs_c(__gm__ float* src, __gm__ float* dst)
         asc_copy_gm2ub_align(input, dst, length * sizeof(float));
         asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
         asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-        asc_vf_call<unary_c<false>>(input, output);
+        asc_vf_call<unary_c<false>>(input, output, one_repeat_size, repeat_times);
     }
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
@@ -83,7 +86,7 @@ __aicore__ inline void exp_abs_c(__gm__ float* src, __gm__ float* dst)
 
 【反例】
 
-`Fused=false`时，将Exp结果写回GM后再搬入UB执行Abs。
+`fused=false`时，将Exp结果写回GM后再搬入UB执行Abs。
 
 ```cpp
 // 由设备函数调用，src、dst分别指向1024个float的GM输入和输出。
@@ -92,7 +95,7 @@ exp_abs_c<false>(src, dst);
 
 【正例】
 
-`Fused=true`时，将Exp结果保留在UB中，供Abs直接读取。
+`fused=true`时，将Exp结果保留在UB中，供Abs直接读取。
 
 ```cpp
 exp_abs_c<true>(src, dst);

@@ -119,20 +119,15 @@ constexpr uint32_t MASK_OUTPUT_STORAGE_WORD_COUNT = REPEAT_COUNT * OUTPUT_WORDS_
 constexpr uint32_t TOTAL_MASK_INPUT_BYTES = MASK_INPUT_WORD_COUNT * sizeof(uint32_t);
 constexpr uint32_t TOTAL_MASK_OUTPUT_BYTES = MASK_OUTPUT_STORAGE_WORD_COUNT * sizeof(uint32_t);
 
-// 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
-constexpr uint32_t TOTAL_LENGTH = MASK_OUTPUT_WORD_COUNT;
-constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint32_t);
 __simd_vf__ inline void asc_loadalign_mask_downsample_vf(
-    __ubuf__ uint32_t* output, __ubuf__ uint32_t* mask_input, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ uint32_t* output, __ubuf__ uint32_t* mask_input, uint32_t input_words_per_repeat,
+    uint32_t output_words_per_repeat, uint16_t repeat_time)
 {
-    uint32_t remaining = MASK_OUTPUT_WORD_COUNT;
     for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t valid_count = remaining > OUTPUT_WORDS_PER_MASK ? OUTPUT_WORDS_PER_MASK : remaining;
-        const uint32_t input_offset = i * INPUT_WORDS_PER_MASK;
-        const uint32_t output_offset = i * OUTPUT_WORDS_PER_MASK;
-        vector_bool mask = asc_loadalign_mask_downsample(mask_input + input_offset);
-        asc_storealign(output + output_offset, mask);
-        remaining -= valid_count;
+        // 按每个掩码32字节的步长写回。
+        vector_bool mask = asc_loadalign_mask_downsample(mask_input + i * input_words_per_repeat);
+        const addr_reg output_addr = asc_update_addr_reg_b32(output_words_per_repeat);
+        asc_storealign(output, mask, output_addr);
     }
 }
 
@@ -145,10 +140,12 @@ __global__ __vector__ void asc_loadalign_mask_downsample_kernel(__gm__ uint32_t*
     asc_copy_gm2ub_align(mask_local, mask_input, TOTAL_MASK_INPUT_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = asc_get_vf_len() / sizeof(uint32_t) / 8;
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    constexpr uint32_t one_repeat_size = asc_get_vf_len() / 8 / sizeof(uint32_t);
+    constexpr uint32_t repeat_count = AscendC::Std::ceil_div(MASK_OUTPUT_WORD_COUNT, one_repeat_size);
+    const uint16_t repeat_time = static_cast<uint16_t>(repeat_count);
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<asc_loadalign_mask_downsample_vf>(output_local, mask_local, one_repeat_size, repeat_time);
+    asc_vf_call<asc_loadalign_mask_downsample_vf>(
+        output_local, mask_local, INPUT_WORDS_PER_MASK, one_repeat_size, repeat_time);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
@@ -161,8 +158,15 @@ __global__ __vector__ void asc_loadalign_mask_downsample_kernel(__gm__ uint32_t*
 int main()
 {
     std::vector<uint32_t> output(MASK_OUTPUT_STORAGE_WORD_COUNT, 0);
-    std::vector<uint32_t> golden(MASK_OUTPUT_STORAGE_WORD_COUNT, 0x55555555u);
-    std::vector<uint32_t> mask_input(MASK_INPUT_WORD_COUNT, 0x33333333u);
+    std::vector<uint32_t> golden(MASK_OUTPUT_STORAGE_WORD_COUNT);
+    std::vector<uint32_t> mask_input(MASK_INPUT_WORD_COUNT);
+    // 按实际输入和输出块跨度设置不同图案，便于发现重复读取同一块的问题。
+    for (uint32_t i = 0; i < MASK_INPUT_WORD_COUNT; ++i) {
+        mask_input[i] = (i / INPUT_WORDS_PER_MASK) % 2 == 0 ? 0x33333333u : 0xCCCCCCCCu;
+    }
+    for (uint32_t i = 0; i < MASK_OUTPUT_STORAGE_WORD_COUNT; ++i) {
+        golden[i] = (i / OUTPUT_WORDS_PER_MASK) % 2 == 0 ? 0x55555555u : 0xAAAAAAAAu;
+    }
 
     aclInit(nullptr);
     aclrtSetDevice(0);

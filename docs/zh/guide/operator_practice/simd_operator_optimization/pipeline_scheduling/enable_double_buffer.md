@@ -70,34 +70,46 @@ t2时，Ping中的输入区和输出区相互独立，因此数据块2搬入和�
 
 采用基于指针的C语言编程方式时，Double Buffer不是单一开关，需要在核函数（Kernel）中手动申请Ping和Pong两组Unified Buffer（UB）缓冲区，根据数据块序号交替选择缓冲区，并使用[asc_lock](../../../../api/SIMD-API/c_api/sync/intra_core_sync/asc_lock.md)和[asc_unlock](../../../../api/SIMD-API/c_api/sync/intra_core_sync/asc_unlock.md)接口约束同一缓冲区的读取、写入和再次复用。
 
-下面直接摘录[融合向量计算Double Buffer样例源码](../../../../../../examples/02_simd_c_api/02_features/01_reg_vector_compute/00_add_double_buffer/add_double_buffer.asc)中的`fused_compute_vf`、`add_baseline`和`add_double_buffer`函数，函数名、参数、计算和流水调度均与样例一致。本节适用于Ascend 950PR&950DT系列产品。头文件、编译期常量和Host启动代码见[样例说明](../../../../../../examples/02_simd_c_api/02_features/01_reg_vector_compute/00_add_double_buffer/README.md)，此处代码需结合完整样例使用。
+下面以[融合向量计算Double Buffer样例](../../../../../../examples/02_simd_c_api/02_features/01_reg_vector_compute/00_add_double_buffer/add_double_buffer.asc)展示单缓冲区和双缓冲区的实现，适用于Ascend 950PR&950DT系列产品。两个Kernel共用`fused_compute_vf`，分别使用一组缓冲区和Ping/Pong两组缓冲区完成计算。VF使用`uint16_t`循环计数器，分块参数由Kernel计算并传入。头文件、常量和Host启动代码见[样例说明](../../../../../../examples/02_simd_c_api/02_features/01_reg_vector_compute/00_add_double_buffer/README.md)。
 
-样例先计算`t0 = x + y`，再执行`ti+1 = ti * x + y`融合递推；单缓冲区基线与双缓冲区版本使用相同的`fused_compute_vf`，仅改变缓冲区安排和同步调度。`MAX_DATA_COPY_LENGTH`确定单个缓冲区容量，`DATA_COPY_LENGTH`确定每轮搬运量，`current_length`处理尾块。常量定义与计算规格以样例源码为准。
+样例先计算`t0 = x + y`，再执行`ti+1 = ti * x + y`融合递推，默认递推14次。中间结果保存在寄存器中，每块数据只需在递推前加载、递推后写回。`MAX_DATA_COPY_LENGTH`确定单个缓冲区容量，`DATA_COPY_LENGTH`确定每轮搬运量，`current_length`用于处理尾块。
 
 ```cpp
 __simd_vf__ inline void fused_compute_vf(
-    __ubuf__ half* z_local, __ubuf__ half* x_local, __ubuf__ half* y_local, uint32_t element_count)
+    __ubuf__ half* z_local, __ubuf__ half* x_local, __ubuf__ half* y_local,
+    uint32_t elements_per_vf, uint16_t full_repeats, uint32_t tail_count, uint32_t tail_offset,
+    uint16_t has_tail, uint16_t fused_iterations)
 {
-    constexpr uint32_t elements_per_vf = VF_LENGTH / sizeof(half);
-    const uint16_t repeat_times = static_cast<uint16_t>((element_count + elements_per_vf - 1) / elements_per_vf);
     vector_half x_reg;
     vector_half y_reg;
     vector_half z_reg;
     vector_half temp_reg;
-    vector_bool mask;
-    // 每次迭代处理一个向量宽度，最后一个不足向量宽度的数据块通过Mask处理。
-    for (uint16_t i = 0; i < repeat_times; ++i) {
-        mask = asc_update_mask_b16(element_count);
+    const auto mask = asc_create_mask_b16(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
         asc_loadalign(x_reg, x_local + i * elements_per_vf);
         asc_loadalign(y_reg, y_local + i * elements_per_vf);
         // t0 = x + y。
         asc_add(z_reg, x_reg, y_reg, mask);
         // ti+1 = ti * x + y；中间结果保留在寄存器中，不增加GM和UB搬运量。
-        for (uint32_t fused_idx = 0; fused_idx < FUSED_ITERATIONS; ++fused_idx) {
+        for (uint16_t fused_idx = 0; fused_idx < fused_iterations; ++fused_idx) {
             asc_mul(temp_reg, z_reg, x_reg, mask);
             asc_add(z_reg, temp_reg, y_reg, mask);
         }
         asc_storealign(z_local + i * elements_per_vf, z_reg, mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        uint32_t remaining = tail_count;
+        const auto tail_mask = asc_update_mask_b16(remaining);
+        asc_loadalign(x_reg, x_local + tail_offset);
+        asc_loadalign(y_reg, y_local + tail_offset);
+        // t0 = x + y。
+        asc_add(z_reg, x_reg, y_reg, tail_mask);
+        // ti+1 = ti * x + y；中间结果保留在寄存器中，不增加GM和UB搬运量。
+        for (uint16_t fused_idx = 0; fused_idx < fused_iterations; ++fused_idx) {
+            asc_mul(temp_reg, z_reg, x_reg, tail_mask);
+            asc_add(z_reg, temp_reg, y_reg, tail_mask);
+        }
+        asc_storealign(z_local + tail_offset, z_reg, tail_mask);
     }
 }
 ```
@@ -109,6 +121,8 @@ __simd_vf__ inline void fused_compute_vf(
 ```cpp
 __vector__ __global__ void add_baseline(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z)
 {
+    const uint32_t elements_per_vf = asc_get_vf_len() / sizeof(half);
+    constexpr uint16_t fused_iterations = static_cast<uint16_t>(FUSED_ITERATIONS);
     asc_init();
 
     // 为每个核分配连续的矩阵行。
@@ -164,7 +178,13 @@ __vector__ __global__ void add_baseline(__gm__ uint8_t* x, __gm__ uint8_t* y, __
 
         // 等待输入数据就绪，再通过Vector流水执行融合计算。
         asc_lock(PIPE_V, mutex_id);
-        asc_vf_call<fused_compute_vf>(z_local, x_local, y_local, current_length);
+        const uint32_t full_repeats = current_length / elements_per_vf;
+        const uint32_t tail_count = current_length % elements_per_vf;
+        const uint32_t tail_offset = current_length - tail_count;
+        const uint16_t has_tail = (tail_count != 0);
+        asc_vf_call<fused_compute_vf>(
+            z_local, x_local, y_local, elements_per_vf, static_cast<uint16_t>(full_repeats),
+            tail_count, tail_offset, has_tail, fused_iterations);
         asc_unlock(PIPE_V, mutex_id);
 
         // 等待计算结果就绪，再通过MTE3流水将z数据块从UB搬回GM。
@@ -185,6 +205,8 @@ __vector__ __global__ void add_baseline(__gm__ uint8_t* x, __gm__ uint8_t* y, __
 ```cpp
 __vector__ __global__ void add_double_buffer(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm__ uint8_t* z)
 {
+    const uint32_t elements_per_vf = asc_get_vf_len() / sizeof(half);
+    constexpr uint16_t fused_iterations = static_cast<uint16_t>(FUSED_ITERATIONS);
     asc_init();
 
     // 为每个核分配连续的矩阵行。
@@ -250,7 +272,13 @@ __vector__ __global__ void add_double_buffer(__gm__ uint8_t* x, __gm__ uint8_t* 
         // 等待x/y数据就绪且z Buffer可写，再计算当前数据块。
         asc_lock(PIPE_V, input_mutex_id);
         asc_lock(PIPE_V, output_mutex_id);
-        asc_vf_call<fused_compute_vf>(z_local, x_local, y_local, current_length);
+        const uint32_t full_repeats = current_length / elements_per_vf;
+        const uint32_t tail_count = current_length % elements_per_vf;
+        const uint32_t tail_offset = current_length - tail_count;
+        const uint16_t has_tail = (tail_count != 0);
+        asc_vf_call<fused_compute_vf>(
+            z_local, x_local, y_local, elements_per_vf, static_cast<uint16_t>(full_repeats),
+            tail_count, tail_offset, has_tail, fused_iterations);
         asc_unlock(PIPE_V, input_mutex_id);
         asc_unlock(PIPE_V, output_mutex_id);
 

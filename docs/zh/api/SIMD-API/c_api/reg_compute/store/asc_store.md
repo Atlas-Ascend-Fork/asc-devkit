@@ -206,24 +206,15 @@ constexpr uint32_t OUTPUT_BYTES = OUTPUT_COUNT * sizeof(uint16_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = TOTAL_STORE_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint16_t);
-__simd_vf__ inline void store_vf(
-    __ubuf__ uint16_t* output, __ubuf__ uint16_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void store_vf(__ubuf__ uint16_t* output, __ubuf__ uint16_t* input)
 {
     vector_uint16_t src;
     asc_loadalign(src, input);
-    uint32_t remaining = TOTAL_STORE_COUNT;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t valid_count = remaining > ELEMENT_COUNT ? ELEMENT_COUNT : remaining;
-        if (valid_count == ELEMENT_COUNT) {
-            asc_store(output + FULL_BASE + i * FULL_STRIDE, src);
-        } else {
-            asc_store(output + FULL_BASE + i * FULL_STRIDE, src, valid_count);
-        }
-        asc_store(
-            output + PARTIAL_BASE + PARTIAL_OFFSET + i * PARTIAL_STRIDE, src,
-            valid_count > PARTIAL_COUNT ? PARTIAL_COUNT : valid_count);
-        remaining -= valid_count;
-    }
+    // 当前示例为一个完整128元素块和一个16元素块，分别展示两种重载。
+    asc_store(output + FULL_BASE, src);
+    asc_store(output + PARTIAL_BASE + PARTIAL_OFFSET, src, PARTIAL_COUNT);
+    asc_store(output + FULL_BASE + FULL_STRIDE, src, PARTIAL_COUNT);
+    asc_store(output + PARTIAL_BASE + PARTIAL_OFFSET + PARTIAL_STRIDE, src, PARTIAL_COUNT);
 }
 
 __global__ __vector__ void store_kernel(__gm__ uint16_t* output, __gm__ uint16_t* input)
@@ -236,10 +227,8 @@ __global__ __vector__ void store_kernel(__gm__ uint16_t* output, __gm__ uint16_t
     asc_copy_gm2ub(output_local, output, OUTPUT_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint16_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<store_vf>(output_local, input_local, one_repeat_size, repeat_time);
+    asc_vf_call<store_vf>(output_local, input_local);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);

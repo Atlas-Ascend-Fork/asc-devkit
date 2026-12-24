@@ -108,9 +108,9 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```cpp
 /*
  * 以下示例对259个half元素执行加法。
- * 每轮手动维护剩余元素数，前两轮使用`PAT_ALL`，最后一轮使用`PAT_VL3`处理3个尾部元素；
+ * 完整块循环使用`PAT_ALL`，独立的尾块循环使用`asc_update_mask_b16`处理Kernel传入的3个尾部元素；
  * 尾块通过掩码限制有效处理范围。
- * pat_mode仅支持表1列出的模式，其他尾块长度需要选择适合的模式或采用其他处理方式。
+ * pat_mode仅支持表1列出的模式；一般尾块长度通过`asc_update_mask`生成掩码。
  */
 #include <cstdint>
 #include <iostream>
@@ -129,20 +129,27 @@ constexpr uint32_t BUFFER_ELEMENTS = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t BUFFER_BYTES = BUFFER_ELEMENTS * sizeof(half);
 
 __simd_vf__ inline void add_vf(
-    __ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ half* dst, __ubuf__ half* src0, __ubuf__ half* src1, uint32_t one_repeat_size,
+    uint16_t full_repeat_time, uint32_t tail_offset, uint16_t has_tail, uint32_t tail_count)
 {
     vector_half src0_reg, src1_reg, dst_reg;
-    uint32_t remaining = TOTAL_LENGTH;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t offset = i * one_repeat_size;
-        // half为16位数据，使用b16；其他数据类型应根据元素位宽选择b8或b32。
-        // 本例尾块固定为3个元素，因此选择PAT_VL3；接口不会自动更新remaining。
-        vector_bool mask = remaining >= one_repeat_size ? asc_create_mask_b16(PAT_ALL) : asc_create_mask_b16(PAT_VL3);
-        asc_loadalign(src0_reg, src0 + offset);
-        asc_loadalign(src1_reg, src1 + offset);
-        asc_add(dst_reg, src0_reg, src1_reg, mask);
-        asc_storealign(dst + offset, dst_reg, mask);
-        remaining = remaining > one_repeat_size ? remaining - one_repeat_size : 0;
+    // half为16位数据，使用b16；完整块复用同一个全掩码。
+    vector_bool full_mask = asc_create_mask_b16(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeat_time; ++i) {
+        const addr_reg addr = asc_update_addr_reg_b16(one_repeat_size);
+        asc_loadalign(src0_reg, src0, addr);
+        asc_loadalign(src1_reg, src1, addr);
+        asc_add(dst_reg, src0_reg, src1_reg, full_mask);
+        asc_storealign(dst, dst_reg, addr, full_mask);
+    }
+    // 本例尾块固定为3个元素；没有尾块时不读取尾块地址。
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        uint32_t remaining_length = tail_count;
+        vector_bool tail_mask = asc_update_mask_b16(remaining_length);
+        asc_loadalign(src0_reg, src0 + tail_offset);
+        asc_loadalign(src1_reg, src1 + tail_offset);
+        asc_add(dst_reg, src0_reg, src1_reg, tail_mask);
+        asc_storealign(dst + tail_offset, dst_reg, tail_mask);
     }
 }
 
@@ -157,10 +164,16 @@ __global__ __vector__ void asc_create_mask_kernel(__gm__ half* dst, __gm__ half*
     asc_copy_gm2ub_align(src1_local, src1, BUFFER_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(half));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    constexpr uint32_t one_repeat_size = asc_get_vf_len() / sizeof(half);
+    constexpr uint32_t full_repeat_count = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeat_time = static_cast<uint16_t>(full_repeat_count);
+    const uint32_t tail_offset = full_repeat_count * one_repeat_size;
+    const uint32_t tail_count = TOTAL_LENGTH - tail_offset;
+    const uint16_t has_tail = static_cast<uint16_t>(tail_count != 0);
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<add_vf>(dst_local, src0_local, src1_local, one_repeat_size, repeat_time);
+    asc_vf_call<add_vf>(
+        dst_local, src0_local, src1_local, one_repeat_size, full_repeat_time, tail_offset, has_tail,
+        tail_count);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);

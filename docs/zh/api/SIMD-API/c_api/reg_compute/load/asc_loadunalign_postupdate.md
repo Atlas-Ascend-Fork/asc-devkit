@@ -247,24 +247,37 @@ constexpr uint32_t BUFFER_BYTES = BUFFER_ELEMENTS * sizeof(uint8_t);
 constexpr uint32_t TOTAL_LENGTH = DATA_ELEMENTS;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
 __simd_vf__ inline void asc_loadunalign_postupdate_vf(
-    __ubuf__ uint8_t* dst, __ubuf__ uint8_t* src, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ uint8_t* dst, __ubuf__ uint8_t* src, uint32_t one_repeat_size, uint16_t full_repeats,
+    uint16_t has_tail, uint32_t tail_count, uint16_t has_output)
 {
     vector_load_unalign load_unalign_reg;
     vector_store_unalign store_unalign_reg;
     vector_uint8_t dst_reg;
-    asc_loadunalign_pre(load_unalign_reg, src);
-    uint32_t remaining = DATA_ELEMENTS;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint16_t valid_count = remaining > one_repeat_size ? one_repeat_size : remaining;
-        asc_loadunalign_postupdate(dst_reg, load_unalign_reg, src, valid_count);
-        asc_storeunalign_postupdate(dst, store_unalign_reg, dst_reg, valid_count);
-        remaining -= valid_count;
+    if (has_output != 0) {
+        asc_loadunalign_pre(load_unalign_reg, src);
     }
-    asc_storeunalign_post_postupdate(dst, store_unalign_reg, 0);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        asc_loadunalign_postupdate(dst_reg, load_unalign_reg, src, one_repeat_size);
+        asc_storeunalign_postupdate(dst, store_unalign_reg, dst_reg, one_repeat_size);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        asc_loadunalign_postupdate(dst_reg, load_unalign_reg, src, tail_count);
+        asc_storeunalign_postupdate(dst, store_unalign_reg, dst_reg, tail_count);
+    }
+    if (has_output != 0) {
+        asc_storeunalign_post_postupdate(dst, store_unalign_reg, 0);
+    }
 }
 
 __global__ __vector__ void asc_loadunalign_postupdate_kernel(__gm__ uint8_t* output, __gm__ uint8_t* input)
 {
+    const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(uint8_t);
+    const uint32_t full_repeats_wide = DATA_ELEMENTS / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint32_t tail_count = DATA_ELEMENTS % one_repeat_size;
+    const uint16_t has_tail = tail_count != 0;
+    constexpr uint16_t has_output = DATA_ELEMENTS != 0;
+
     asc_init();
     __ubuf__ uint8_t input_local[BUFFER_ELEMENTS];
     __ubuf__ uint8_t output_local[BUFFER_ELEMENTS];
@@ -272,10 +285,10 @@ __global__ __vector__ void asc_loadunalign_postupdate_kernel(__gm__ uint8_t* out
     asc_copy_gm2ub_align(input_local, input, BUFFER_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint8_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<asc_loadunalign_postupdate_vf>(output_local + 1, input_local + 1, one_repeat_size, repeat_time);
+    asc_vf_call<asc_loadunalign_postupdate_vf>(
+        output_local + 1, input_local + 1, one_repeat_size, full_repeats, has_tail, tail_count,
+        has_output);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);

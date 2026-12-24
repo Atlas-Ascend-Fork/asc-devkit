@@ -66,9 +66,11 @@ __global__ __vector__ void gather_and_adds_kernel(
 |:---|:---|:---|
 | output | \_\_ubuf\_\_ float\* | SIMD adds阶段的输出地址 |
 | input | \_\_ubuf\_\_ float\* | SIMD adds阶段的输入地址 |
-| count | uint32\_t | 单核处理的数据总量 |
 | one\_repeat\_size | uint32\_t | 每轮处理的float元素个数 |
-| repeat\_times | uint16\_t | 完成count个元素所需的循环次数 |
+| full\_repeats | uint16\_t | 完整向量块数 |
+| tail\_count | uint32\_t | 尾块有效元素数 |
+| tail\_offset | uint32\_t | 尾块起始元素偏移 |
+| has\_tail | uint16\_t | 0或1，是否处理尾块 |
 
 通过以上分析，得到Ascend C gather & adds算子的设计规格如下：
 
@@ -102,7 +104,13 @@ __global__ __vector__ void gather_and_adds_kernel(
 
     ...
     // 2. 调用SIMD函数完成加1操作
-    asc_vf_call<simd_adds>(local_output, local_output, index_total_length_per_block, one_repeat_size, repeat_times);
+    const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(float);
+    const uint32_t full_repeats = index_total_length_per_block / one_repeat_size;
+    const uint32_t tail_count = index_total_length_per_block % one_repeat_size;
+    const uint32_t tail_offset = index_total_length_per_block - tail_count;
+    const uint16_t has_tail = (tail_count != 0);
+    asc_vf_call<simd_adds>(local_output, local_output, one_repeat_size,
+        static_cast<uint16_t>(full_repeats), tail_count, tail_offset, has_tail);
 
     // 依赖PIPE_V和PIPE_MTE3流水同步
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
@@ -165,29 +173,29 @@ uint32_t idx = blockIdx.x * blockDim.x + threadIdx.x;
 constexpr float ADDS_ADDEND = 1.0f;
 
 __simd_vf__ inline void simd_adds(
-    __ubuf__ float* output, __ubuf__ float* input, uint32_t count, uint32_t one_repeat_size, uint16_t repeat_times)
+    __ubuf__ float* output, __ubuf__ float* input, uint32_t one_repeat_size, uint16_t full_repeats,
+    uint32_t tail_count, uint32_t tail_offset, uint16_t has_tail)
 {
-    // 初始化SIMD矢量数据寄存器，源操作数
-    vector_float src_reg0;
-    // 初始化SIMD矢量数据寄存器，目的操作数
-    vector_float dst_reg0;
-    // 初始化SIMD矢量计算标记寄存器
-    vector_bool mask_reg;
-
-    for (uint16_t i = 0; i < repeat_times; i++) {
-        mask_reg = asc_update_mask_b32(count);
-        // 从UB搬运数据到SIMD矢量数据寄存器
-        asc_loadalign(src_reg0, input + i * one_repeat_size);
-        // 调用asc_add_scalar接口完成加1运算
-        asc_add_scalar(dst_reg0, src_reg0, ADDS_ADDEND, mask_reg);
-        // 从SIMD矢量数据寄存器搬运数据到UB
-        asc_storealign(output + i * one_repeat_size, dst_reg0, mask_reg);
+    vector_float src_reg0, dst_reg0;
+    const auto full_mask = asc_create_mask_b32(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg address = asc_update_addr_reg_b32(one_repeat_size);
+        asc_loadalign(src_reg0, input, address);
+        asc_add_scalar(dst_reg0, src_reg0, ADDS_ADDEND, full_mask);
+        asc_storealign(output, dst_reg0, address, full_mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        uint32_t remaining = tail_count;
+        const auto tail_mask = asc_update_mask_b32(remaining);
+        asc_loadalign(src_reg0, input + tail_offset);
+        asc_add_scalar(dst_reg0, src_reg0, ADDS_ADDEND, tail_mask);
+        asc_storealign(output + tail_offset, dst_reg0, tail_mask);
     }
 }
 ```
 
 使用\_\_simd\_vf\_\_函数类型限定符标识SIMD VF函数入口，使其可以被[asc\_vf\_call](../../../api/SIMD-API/basic_api/reg_vector_compute/vf_call/asc_vf_call.md)调用。
 
-simd\_adds函数实现对UB上的数据做加1计算。函数中循环repeat\_times次完成单核数据处理。input为SIMT阶段写入UB的gather结果，output为加1后的UB输出；本样例调用时input和output均传入local\_output。one\_repeat\_size表示每轮处理的float元素个数，repeat\_times表示完成count个元素所需的循环次数。
+simd\_adds函数实现对UB上的数据做加1计算。函数先处理full\_repeats个整块，再通过独立的0/1次循环处理尾块。input为SIMT阶段写入UB的gather结果，output为加1后的UB输出；本样例调用时input和output均传入local\_output。one\_repeat\_size、full\_repeats、tail\_count、tail\_offset和has\_tail均由Kernel计算并传入。输入UB须覆盖尾块的完整向量读取范围。
 
 循环中，使用[asc_loadalign](../../../api/SIMD-API/c_api/reg_compute/load/asc_loadalign.md)接口将数据从UB搬运到SIMD矢量数据寄存器，使用[asc_add_scalar](../../../api/SIMD-API/c_api/reg_compute/reg_arith/asc_add_scalar.md)接口完成数据加1运算，使用[asc_storealign](../../../api/SIMD-API/c_api/reg_compute/store/asc_storealign.md)接口将数据从SIMD矢量数据寄存器搬运到UB。

@@ -186,18 +186,19 @@ constexpr uint32_t CARRY_WORDS = ELEMENT_COUNT / 8;
 
 __simd_vf__ inline void sub_carry_vf(
     __ubuf__ uint32_t* dst, __ubuf__ uint32_t* carry_out, __ubuf__ uint32_t* src0, __ubuf__ uint32_t* src1,
-    uint16_t one_repeat_size, uint16_t repeat_time)
+    uint16_t one_repeat_size, uint16_t repeat_time, uint32_t carry_stride)
 {
     vector_uint32_t src0_reg;
     vector_uint32_t src1_reg;
-    uint32_t count = ELEMENT_COUNT;
+    vector_bool mask = asc_create_mask_b32(PAT_ALL);
     for (uint16_t i = 0; i < repeat_time; ++i) {
-        vector_bool mask = asc_update_mask_b32(count);
-        asc_loadalign(src0_reg, src0 + i * one_repeat_size);
-        asc_loadalign(src1_reg, src1 + i * one_repeat_size);
+        const addr_reg address = asc_update_addr_reg_b32(one_repeat_size);
+        const addr_reg address_1 = asc_update_addr_reg_b32(carry_stride);
+        asc_loadalign(src0_reg, src0, address);
+        asc_loadalign(src1_reg, src1, address);
         auto result = asc_sub_carry(src0_reg, src1_reg, mask);
-        asc_storealign(dst + i * one_repeat_size, result.first, mask);
-        asc_storealign(carry_out + i * (one_repeat_size / 8), result.second);
+        asc_storealign(dst, result.first, address, mask);
+        asc_storealign(carry_out, result.second, address_1);
     }
 }
 
@@ -216,7 +217,8 @@ __global__ __vector__ void asc_sub_carry_kernel(
     asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
     uint16_t one_repeat_size = asc_get_vf_len() / sizeof(uint32_t);
     uint16_t repeat_time = ELEMENT_COUNT / one_repeat_size;
-    asc_vf_call<sub_carry_vf>(dst_local, carry_local, src0_local, src1_local, one_repeat_size, repeat_time);
+    const uint32_t carry_stride = one_repeat_size / 8;
+    asc_vf_call<sub_carry_vf>(dst_local, carry_local, src0_local, src1_local, one_repeat_size, repeat_time, carry_stride);
     asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
     asc_copy_ub2gm_align(dst, dst_local, ELEMENT_COUNT * sizeof(uint32_t));

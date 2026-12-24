@@ -146,18 +146,30 @@ constexpr uint32_t DATA_BYTES = ELEMENT_COUNT * sizeof(uint16_t);
 // 统一记录实际处理长度，用于计算迭代次数并限制尾轮的有效范围。
 constexpr uint32_t TOTAL_LENGTH = ELEMENT_COUNT;
 __simd_vf__ inline void extract_mask(
-    __ubuf__ uint32_t* output, __ubuf__ uint16_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ uint32_t* output, __ubuf__ uint16_t* input, uint32_t total_length, uint32_t one_repeat_size,
+    uint32_t mask_words_per_repeat, uint16_t full_repeats, uint16_t has_tail, uint32_t tail_valid_mask_count,
+    uint32_t tail_src_offset, uint32_t tail_dst_offset)
 {
     vector_uint16_t src_reg;
-    // 保留剩余有效元素数，供更新掩码处理尾块。
-    uint32_t remaining_length = ELEMENT_COUNT;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t offset = i * ELEMENTS_PER_REGISTER;
-        vector_bool valid_mask = asc_update_mask_b16(remaining_length);
-        asc_loadalign(src_reg, input + offset);
+    vector_bool all_mask = asc_create_mask_b16(PAT_ALL);
+    const auto full_valid_mask = asc_create_mask_b16(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg src_addr = asc_update_addr_reg_b16(one_repeat_size);
+        const addr_reg dst_addr = asc_update_addr_reg_b32(mask_words_per_repeat);
+        asc_loadalign(src_reg, input, src_addr);
         vector_bool mask = asc_extract_mask(src_reg, 0);
-        mask = asc_and(mask, valid_mask, asc_create_mask_b16(PAT_ALL));
-        asc_storealign(output + i * MASK_WORDS_PER_REGISTER, mask);
+        mask = asc_and(mask, full_valid_mask, all_mask);
+        asc_storealign(output, mask, dst_addr);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        const uint32_t tail_src_addr = tail_src_offset;
+        const uint32_t tail_dst_addr = tail_dst_offset;
+        uint32_t remaining_length = tail_valid_mask_count;
+        vector_bool valid_mask = asc_update_mask_b16(remaining_length);
+        asc_loadalign(src_reg, input + tail_src_addr);
+        vector_bool mask = asc_extract_mask(src_reg, 0);
+        mask = asc_and(mask, valid_mask, all_mask);
+        asc_storealign(output + tail_dst_addr, mask);
     }
 }
 __global__ __vector__ void asc_extract_mask_kernel(__gm__ uint32_t* output, __gm__ uint16_t* input)
@@ -169,10 +181,19 @@ __global__ __vector__ void asc_extract_mask_kernel(__gm__ uint32_t* output, __gm
     asc_copy_gm2ub_align(input_local, input, STORAGE_COUNT * sizeof(uint16_t));
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint16_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    constexpr uint32_t one_repeat_size = asc_get_vf_len() / sizeof(uint16_t);
+    constexpr uint32_t repeat_count = AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size);
+    const uint32_t mask_lanes_b16 = asc_get_vf_len() / sizeof(uint16_t);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint16_t has_tail = static_cast<uint16_t>(TOTAL_LENGTH % one_repeat_size != 0);
+    const uint32_t tail_valid_mask_count = (TOTAL_LENGTH) - full_repeats_wide * mask_lanes_b16;
+    const uint32_t tail_src_offset = full_repeats_wide * (one_repeat_size);
+    const uint32_t tail_dst_offset = full_repeats_wide * MASK_WORDS_PER_REGISTER;
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<extract_mask>(output_local, input_local, one_repeat_size, repeat_time);
+    asc_vf_call<extract_mask>(
+        output_local, input_local, TOTAL_LENGTH, one_repeat_size, MASK_WORDS_PER_REGISTER, full_repeats,
+        has_tail, tail_valid_mask_count, tail_src_offset, tail_dst_offset);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
@@ -186,7 +207,7 @@ int main()
     std::vector<uint16_t> input(STORAGE_COUNT, 0);
     std::vector<uint32_t> output(OUTPUT_WORD_COUNT, 0);
     for (uint32_t i = 0; i < ELEMENT_COUNT; ++i)
-        input[i] = static_cast<uint16_t>(i);
+        input[i] = static_cast<uint16_t>(i * 37U + i / ELEMENTS_PER_REGISTER * 19U + 11U);
     aclInit(nullptr);
     aclrtSetDevice(0);
     uint16_t* input_device = nullptr;
@@ -204,8 +225,17 @@ int main()
         ACL_MEMCPY_DEVICE_TO_HOST);
     print_data("Input", input);
     print_data("Output", output);
-    const bool passed = true;
-    std::cout << "[Success] asc_extract_mask completed." << std::endl;
+    std::vector<uint32_t> golden(OUTPUT_WORD_COUNT, 0);
+    // part为0时取每组的前16字节，b16有效掩码仅保留每对位的最低位。
+    for (uint32_t lane = 0; lane < ELEMENT_COUNT; ++lane) {
+        const uint32_t block = lane / ELEMENTS_PER_REGISTER;
+        const uint32_t bit = lane % ELEMENTS_PER_REGISTER;
+        const uint32_t selected_word = block * ELEMENTS_PER_REGISTER + bit / 16;
+        const uint32_t mask_bit = 2 * lane;
+        golden[mask_bit / 32] |= ((input[selected_word] >> (bit % 16)) & 1U) << (mask_bit % 32);
+    }
+    const bool passed = output == golden;
+    std::cout << (passed ? "[Success] asc_extract_mask passed." : "[Failed] asc_extract_mask failed.") << std::endl;
     aclrtFree(input_device);
     aclrtFree(output_device);
     aclrtResetDevice(0);

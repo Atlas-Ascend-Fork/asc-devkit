@@ -97,7 +97,7 @@ vector_bool，掩码寄存器。
 
 ## 调用示例
 
-以下示例对385个`float`元素求绝对值。`asc_update_mask_b32`在每轮生成掩码并自动更新剩余元素数，最后一轮仅处理1个有效元素；结果校验仅覆盖有效元素范围。
+以下示例对385个`float`元素求绝对值。完整块在循环外通过`asc_create_mask_b32(PAT_ALL)`创建全掩码并复用；独立的尾块循环内用`asc_update_mask_b32`处理Kernel传入的1个有效元素并回写局部余量；结果校验仅覆盖有效元素范围。
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
@@ -157,15 +157,22 @@ constexpr uint32_t BUFFER_ELEMENTS = REPEAT_COUNT * ELEMENTS_PER_REGISTER;
 constexpr uint32_t BUFFER_BYTES = BUFFER_ELEMENTS * sizeof(float);
 
 __simd_vf__ inline void exercise(
-    __ubuf__ float* output, __ubuf__ float* input, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ float* output, __ubuf__ float* input, uint32_t one_repeat_size, uint16_t full_repeats,
+    uint16_t has_tail, uint32_t tail_mask_count, uint32_t tail_offset)
 {
     vector_float src_reg;
     vector_float dst_reg;
 
-    uint32_t remaining_length = TOTAL_LENGTH;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t offset = i * one_repeat_size;
-        // 接口自动更新剩余元素数，并为尾块生成掩码。
+    const auto full_mask = asc_create_mask_b32(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg address = asc_update_addr_reg_b32(one_repeat_size);
+        asc_loadalign(src_reg, input, address);
+        asc_abs(dst_reg, src_reg, full_mask);
+        asc_storealign(output, dst_reg, address, full_mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        const uint32_t offset = tail_offset;
+        uint32_t remaining_length = tail_mask_count;
         vector_bool mask = asc_update_mask_b32(remaining_length);
         asc_loadalign(src_reg, input + offset);
         asc_abs(dst_reg, src_reg, mask);
@@ -183,9 +190,15 @@ __global__ __vector__ void asc_update_mask_kernel(__gm__ float* output, __gm__ f
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
     uint16_t one_repeat_size = asc_get_vf_len() / sizeof(float);
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    const uint32_t mask_lanes_b32 = asc_get_vf_len() / sizeof(uint32_t);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint16_t has_tail = static_cast<uint16_t>(TOTAL_LENGTH % one_repeat_size != 0);
+    const uint32_t tail_mask_count = (TOTAL_LENGTH) - full_repeats_wide * mask_lanes_b32;
+    const uint32_t tail_offset = full_repeats_wide * one_repeat_size;
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<exercise>(output_local, input_local, one_repeat_size, repeat_time);
+    asc_vf_call<exercise>(
+        output_local, input_local, one_repeat_size, full_repeats, has_tail, tail_mask_count, tail_offset);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);

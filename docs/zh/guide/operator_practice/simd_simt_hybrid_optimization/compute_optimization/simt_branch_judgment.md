@@ -60,10 +60,9 @@ SIMT线程层次结构为：
 
 ```cpp
 __simd_vf__ inline void floor_mod_simd(
-    __ubuf__ int32_t* z_addr, __ubuf__ int32_t* x_addr, __ubuf__ int32_t* y_addr, const uint32_t count)
+    __ubuf__ int32_t* z_addr, __ubuf__ int32_t* x_addr, __ubuf__ int32_t* y_addr,
+    uint32_t one_repeat_size, uint16_t full_repeats, uint32_t tail_count, uint32_t tail_offset, uint16_t has_tail)
 {
-    constexpr uint32_t one_repeat_size = asc_get_vf_len() / sizeof(int32_t);
-    uint16_t loop_times = ceil_div(count, one_repeat_size);
     vector_int32_t x_value;
     vector_int32_t y_value;
     vector_int32_t mod_value;
@@ -71,18 +70,17 @@ __simd_vf__ inline void floor_mod_simd(
     vector_int32_t default_value;
     vector_int32_t sign_value;
 
-    vector_bool mask;
+    const auto mask = asc_create_mask_b32(PAT_ALL);
     vector_bool select_mask;
     vector_bool adjust_mask;
-    uint32_t mask_count = count;
 
     asc_duplicate_scalar(default_value, int32_t(-1));
     asc_duplicate_scalar(sign_value, static_cast<int32_t>(FMOD_B32_SIGN));
 
-    for (uint16_t i = 0; i < loop_times; i++) {
-        mask = asc_update_mask_b32(mask_count);
-        asc_loadalign(x_value, x_addr + i * one_repeat_size);
-        asc_loadalign(y_value, y_addr + i * one_repeat_size);
+    for (uint16_t i = 0; i < full_repeats; i++) {
+        const addr_reg address = asc_update_addr_reg_b32(one_repeat_size);
+        asc_loadalign(x_value, x_addr, address);
+        asc_loadalign(y_value, y_addr, address);
 
         asc_div(temp_value, x_value, y_value, mask);
         asc_mul(temp_value, y_value, temp_value, mask);
@@ -98,9 +96,44 @@ __simd_vf__ inline void floor_mod_simd(
         asc_ne(select_mask, x_value, y_value, mask);
         asc_and(adjust_mask, select_mask, adjust_mask, mask);
         asc_select(mod_value, mod_value, temp_value, adjust_mask);
-        asc_storealign(z_addr + i * one_repeat_size, mod_value, mask);
+        asc_storealign(z_addr, mod_value, address, mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        uint32_t remaining = tail_count;
+        const auto tail_mask = asc_update_mask_b32(remaining);
+        asc_loadalign(x_value, x_addr + tail_offset);
+        asc_loadalign(y_value, y_addr + tail_offset);
+
+        asc_div(temp_value, x_value, y_value, tail_mask);
+        asc_mul(temp_value, y_value, temp_value, tail_mask);
+        asc_sub(mod_value, x_value, temp_value, tail_mask);
+
+        asc_ne_scalar(select_mask, y_value, int32_t(0), tail_mask);
+        asc_select(temp_value, mod_value, default_value, select_mask);
+
+        asc_add(mod_value, temp_value, y_value, tail_mask);
+        asc_ne_scalar(adjust_mask, temp_value, int32_t(0), tail_mask);
+        asc_and(x_value, temp_value, sign_value, tail_mask);
+        asc_and(y_value, y_value, sign_value, tail_mask);
+        asc_ne(select_mask, x_value, y_value, tail_mask);
+        asc_and(adjust_mask, select_mask, adjust_mask, tail_mask);
+        asc_select(mod_value, mod_value, temp_value, adjust_mask);
+        asc_storealign(z_addr + tail_offset, mod_value, tail_mask);
     }
 }
+```
+
+以下代码在Kernel中计算分块参数并调用SIMD VF。源UB需覆盖最后一次完整向量加载；调用前完成输入搬入及同步。
+
+```cpp
+const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(int32_t);
+const uint32_t full_repeats = count / one_repeat_size;
+const uint32_t tail_count = count % one_repeat_size;
+const uint32_t tail_offset = count - tail_count;
+const uint16_t has_tail = (tail_count != 0);
+// 完成输入搬入与同步后调用VF。
+asc_vf_call<floor_mod_simd>(z_addr, x_addr, y_addr, one_repeat_size,
+    static_cast<uint16_t>(full_repeats), tail_count, tail_offset, has_tail);
 ```
 
 【正例】

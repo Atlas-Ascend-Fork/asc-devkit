@@ -144,7 +144,8 @@ constexpr uint32_t OUTPUT_BYTES = BIN_COUNT * sizeof(uint16_t);
 constexpr uint32_t TOTAL_LENGTH = INPUT_COUNT;
 constexpr uint32_t DATA_BYTES = TOTAL_LENGTH * sizeof(uint8_t);
 __simd_vf__ inline void histogram_vf(
-    __ubuf__ uint16_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t repeat_time)
+    __ubuf__ uint16_t* output, __ubuf__ uint8_t* input, uint32_t one_repeat_size, uint16_t full_repeats,
+    uint16_t has_tail, uint32_t tail_src_mask_count, uint32_t tail_offset)
 {
     vector_uint8_t src;
     vector_uint16_t dst0;
@@ -153,10 +154,16 @@ __simd_vf__ inline void histogram_vf(
 
     asc_duplicate_scalar(dst0, static_cast<uint16_t>(0));
     asc_duplicate_scalar(dst1, static_cast<uint16_t>(0));
-    // 保留剩余有效元素数，供更新掩码处理尾块。
-    uint32_t remaining_length = INPUT_COUNT;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t offset = i * one_repeat_size;
+    const auto full_src_mask = asc_create_mask_b8(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg address = asc_update_addr_reg_b8(one_repeat_size);
+        asc_loadalign(src, input, address);
+        asc_frequency_histogram_bin0(dst0, src, full_src_mask);
+        asc_frequency_histogram_bin1(dst1, src, full_src_mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        const uint32_t offset = tail_offset;
+        uint32_t remaining_length = tail_src_mask_count;
         vector_bool src_mask = asc_update_mask_b8(remaining_length);
         asc_loadalign(src, input + offset);
         asc_frequency_histogram_bin0(dst0, src, src_mask);
@@ -176,9 +183,15 @@ __global__ __vector__ void asc_frequency_histogram_kernel(__gm__ uint16_t* outpu
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
     uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(uint8_t));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
+    const uint32_t mask_lanes_b8 = asc_get_vf_len() / sizeof(uint8_t);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint16_t has_tail = static_cast<uint16_t>(TOTAL_LENGTH % one_repeat_size != 0);
+    const uint32_t tail_src_mask_count = (INPUT_COUNT) - full_repeats_wide * mask_lanes_b8;
+    const uint32_t tail_offset = full_repeats_wide * one_repeat_size;
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<histogram_vf>(output_local, input_local, one_repeat_size, repeat_time);
+    asc_vf_call<histogram_vf>(
+        output_local, input_local, one_repeat_size, full_repeats, has_tail, tail_src_mask_count, tail_offset);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
@@ -194,7 +207,7 @@ int main()
     std::vector<uint16_t> output(BIN_COUNT, 0);
     std::vector<uint16_t> expected(BIN_COUNT, 0);
     for (uint32_t i = 0; i < INPUT_COUNT; ++i) {
-        input[i] = static_cast<uint8_t>((i * 37U + 11U) & 0xffU);
+        input[i] = static_cast<uint8_t>((i * 37U + 11U) % 251U);
         ++expected[input[i]];
     }
 

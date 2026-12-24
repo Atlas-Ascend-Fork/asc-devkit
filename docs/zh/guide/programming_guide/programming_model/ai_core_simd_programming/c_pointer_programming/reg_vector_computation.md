@@ -329,14 +329,14 @@ __simd_vf__ inline void add_vf(
     vector_float src0_reg;
     vector_float src1_reg;
     vector_float dst_reg;
-    vector_bool mask = asc_create_mask_b32(MASK_PATTERN_ALL);
+    vector_bool mask = asc_create_mask_b32(PAT_ALL);
 
     for (uint16_t i = 0; i < repeat_times; ++i) {
-        uint32_t offset = i * one_repeat_size;
-        asc_loadalign(src0_reg, src0_addr + offset);
-        asc_loadalign(src1_reg, src1_addr + offset);
+        const addr_reg address = asc_update_addr_reg_b32(one_repeat_size);
+        asc_loadalign(src0_reg, src0_addr, address);
+        asc_loadalign(src1_reg, src1_addr, address);
         asc_add(dst_reg, src0_reg, src1_reg, mask);
-        asc_storealign(dst_addr + offset, dst_reg, mask);
+        asc_storealign(dst_addr, dst_reg, address, mask);
     }
 }
 
@@ -344,7 +344,7 @@ __simd_vf__ inline void add_vf(
 __aicore__ inline void compute(
     __ubuf__ float* dst_addr, __ubuf__ float* src0_addr, __ubuf__ float* src1_addr, uint32_t count)
 {
-    constexpr uint32_t one_repeat_size = 64; // VL / sizeof(float) = 256 / 4
+    const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(float);
     uint16_t repeat_times = count / one_repeat_size;
 
     asc_vf_call<add_vf>(dst_addr, src0_addr, src1_addr, one_repeat_size, repeat_times);
@@ -569,26 +569,42 @@ asc_select(dst_reg, cmp_mask, src0_reg, src1_reg, SELMODE::SEL, mask);
 
 #### 尾块处理
 
-当待计算数据总量不是`VL`的整数倍时，最后一轮迭代需要处理不足一个VL的数据。Reg矢量编程通过`asc_update_mask_b*`实现尾块处理：每次调用根据剩余元素数生成当前轮的mask，并在生成后自动减去一个VL对应的元素数。此种写法可以减少循环内通过if判断尾块的操作，避免违反Hardware Loop的约束条件。
+当待计算数据总量不是`VL`的整数倍时，Kernel计算整块数、尾长、尾偏移和0/1尾块标记，并作为标量传入VF。整块使用第一个整块循环前通过`asc_create_mask_b*(PAT_ALL)`创建的全有效掩码；最后的尾块由独立0/1次循环处理，在该循环体内复制有效尾长，再调用`asc_update_mask_b*`生成尾掩码。零尾块时不更新尾掩码，也不执行尾块加载或写回。输入须按完整VL向上预留，加载不受写回掩码限制。
 
 ```cpp
 __simd_vf__ inline void add_vf(
-    __ubuf__ float* dst_addr, __ubuf__ float* src0_addr, __ubuf__ float* src1_addr, uint32_t count,
-    uint32_t one_repeat_size, uint16_t repeat_times)
+    __ubuf__ float* dst_addr, __ubuf__ float* src0_addr, __ubuf__ float* src1_addr,
+    uint32_t one_repeat_size, uint16_t full_repeats, uint32_t tail_count, uint32_t tail_offset, uint16_t has_tail)
 {
-    vector_float src0_reg;
-    vector_float src1_reg;
-    vector_float dst_reg;
-    uint32_t remainCount = count;
-
-    for (uint16_t i = 0; i < repeat_times; ++i) {
-        vector_bool mask = asc_update_mask_b32(remainCount);
-        uint32_t offset = i * one_repeat_size;
-        asc_loadalign(src0_reg, src0_addr + offset);
-        asc_loadalign(src1_reg, src1_addr + offset);
-        asc_add(dst_reg, src0_reg, src1_reg, mask);
-        asc_storealign(dst_addr + offset, dst_reg, mask);
+    vector_float src0_reg, src1_reg, dst_reg;
+    const auto full_mask = asc_create_mask_b32(PAT_ALL);
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg address = asc_update_addr_reg_b32(one_repeat_size);
+        asc_loadalign(src0_reg, src0_addr, address);
+        asc_loadalign(src1_reg, src1_addr, address);
+        asc_add(dst_reg, src0_reg, src1_reg, full_mask);
+        asc_storealign(dst_addr, dst_reg, address, full_mask);
     }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        uint32_t remaining = tail_count;
+        const auto tail_mask = asc_update_mask_b32(remaining);
+        asc_loadalign(src0_reg, src0_addr + tail_offset);
+        asc_loadalign(src1_reg, src1_addr + tail_offset);
+        asc_add(dst_reg, src0_reg, src1_reg, tail_mask);
+        asc_storealign(dst_addr + tail_offset, dst_reg, tail_mask);
+    }
+}
+
+__aicore__ inline void compute_tail(
+    __ubuf__ float* dst_addr, __ubuf__ float* src0_addr, __ubuf__ float* src1_addr, uint32_t count)
+{
+    const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(float);
+    const uint32_t full_repeats = count / one_repeat_size;
+    const uint32_t tail_count = count % one_repeat_size;
+    const uint32_t tail_offset = count - tail_count;
+    const uint16_t has_tail = (tail_count != 0);
+    asc_vf_call<add_vf>(dst_addr, src0_addr, src1_addr, one_repeat_size,
+        static_cast<uint16_t>(full_repeats), tail_count, tail_offset, has_tail);
 }
 ```
 
@@ -614,9 +630,7 @@ if constexpr (has_bias) {
     asc_add(dst_reg, src_reg, bias_reg, mask);
 }
 
-// 尾块场景：用for(1)替代if
-uint16_t tail = count % one_repeat_size;
-uint16_t has_tail = !!tail;
+// tail为尾块有效元素数；有尾块时has_tail为1，否则为0。
 for (uint16_t i = 0; i < has_tail; ++i) {
     // 尾块处理内容
 }
@@ -626,9 +640,10 @@ for (uint16_t i = 0; i < has_tail; ++i) {
 
 ```cpp
 for (uint16_t i = 0; i < repeat_times; ++i) {
-    asc_loadalign(src_reg, src_addr + i * one_repeat_size);
+    const addr_reg address = asc_update_addr_reg_b32(one_repeat_size);
+    asc_loadalign(src_reg, src_addr, address);
     asc_add(dst_reg, src_reg, bias_reg, mask);
-    asc_storealign(dst_addr + i * one_repeat_size, dst_reg, mask);
+    asc_storealign(dst_addr, dst_reg, address, mask);
 }
 ```
 

@@ -131,8 +131,6 @@ constexpr uint32_t ELEMENTS_PER_AIV = MATRIX_ELEMENTS / 2;
 constexpr uint32_t INPUT_BYTES = MATRIX_ELEMENTS * sizeof(half);
 constexpr uint32_t FP32_RESULT_BYTES = MATRIX_ELEMENTS * sizeof(float);
 constexpr uint32_t FP32_BYTES_PER_AIV = ELEMENTS_PER_AIV * sizeof(float);
-constexpr uint32_t ELEMENTS_PER_VF = 64;
-constexpr uint32_t AIV_REPEAT_TIMES = ELEMENTS_PER_AIV / ELEMENTS_PER_VF;
 constexpr uint32_t DATA_BLOCK_BYTES = 32;
 constexpr int64_t OUTPUT_READY_FLAG_ID = 0;
 constexpr float OUTPUT_SCALE = 2.0F;
@@ -141,16 +139,17 @@ constexpr float OUTPUT_SCALE = 2.0F;
 constexpr int64_t PREFETCH_LENGTH = 2;
 constexpr int64_t PC_ADDRESS_MASK = 0xFFFFFFFFFFFF;
 
-__simd_vf__ inline void ScaleResult(__ubuf__ float* output, __ubuf__ float* input)
+__simd_vf__ inline void scale_result(
+    __ubuf__ float* output, __ubuf__ float* input, uint32_t one_repeat_size, uint16_t repeat_time)
 {
-    for (uint32_t i = 0; i < AIV_REPEAT_TIMES; ++i) {
+    vector_bool mask = asc_create_mask_b32(PAT_ALL);
+    for (uint16_t i = 0; i < repeat_time; ++i) {
         vector_float input_reg;
         vector_float output_reg;
-        uint32_t count = ELEMENTS_PER_VF;
-        vector_bool mask = asc_update_mask_b32(count);
-        asc_loadalign(input_reg, input + i * ELEMENTS_PER_VF);
+        const addr_reg address = asc_update_addr_reg_b32(one_repeat_size);
+        asc_loadalign(input_reg, input, address);
         asc_mul_scalar(output_reg, input_reg, OUTPUT_SCALE, mask);
-        asc_storealign(output + i * ELEMENTS_PER_VF, output_reg, mask);
+        asc_storealign(output, output_reg, address, mask);
     }
 }
 
@@ -201,7 +200,9 @@ __global__ __mix__(1, 2) void MatmulScaleKernel(
         asc_copy_gm2ub_align(result_ub, matmul_result + aiv_index * ELEMENTS_PER_AIV, FP32_BYTES_PER_AIV);
         asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);
         asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
-        ScaleResult(output_ub, result_ub);
+        constexpr uint32_t one_repeat_size = asc_get_vf_len() / sizeof(float);
+        constexpr uint32_t blocks = ELEMENTS_PER_AIV / one_repeat_size;
+        scale_result(output_ub, result_ub, one_repeat_size, static_cast<uint16_t>(blocks));
         asc_sync_notify(PIPE_V, PIPE_MTE3, EVENT_ID0);
         asc_sync_wait(PIPE_V, PIPE_MTE3, EVENT_ID0);
         asc_copy_ub2gm_align(output + aiv_index * ELEMENTS_PER_AIV, output_ub, FP32_BYTES_PER_AIV);

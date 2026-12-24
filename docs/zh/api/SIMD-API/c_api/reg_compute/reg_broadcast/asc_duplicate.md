@@ -113,7 +113,7 @@ __simd_callee__ inline void asc_duplicate(vector_int8_t& dst,
 | --- | --- | --- |
 | dst | 输出 | 目的操作数（矢量数据寄存器），保存广播结果。数据类型需要与src保持一致。仅无返回值类型接口包含该参数。 |
 | src | 输入 | 源操作数（矢量数据寄存器），其最低位元素作为待广播的数据。数据类型需要与dst保持一致。 |
-| mask | 输入 | 源操作数元素操作的有效指示（掩码寄存器）。mask筛选的元素在dst中填充为src的最低位元素，未筛选的元素在dst中置零。 |
+| mask | 输入 | 目的操作数中接收广播值的位置（掩码寄存器）。mask筛选的位置填充为src的最低位元素，未筛选的位置置零；mask不筛选src。 |
 
 矢量数据寄存器和掩码寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 
@@ -163,32 +163,41 @@ constexpr uint32_t ACTIVE_COUNT = 16;
 constexpr uint32_t BUFFER_BYTES = TOTAL_LENGTH * sizeof(float);
 constexpr uint32_t PADDED_BUFFER_BYTES = PADDED_ELEMENT_COUNT * sizeof(float);
 
-__simd_vf__ inline void duplicate(
-    __ubuf__ float* dst, __ubuf__ float* src, uint32_t one_repeat_size, uint16_t repeat_time)
+__simd_vf__ inline void duplicate(__ubuf__ float* dst, __ubuf__ float* src, uint32_t one_repeat_size,
+    uint16_t full_repeats, uint16_t has_tail, uint32_t tail_offset, uint32_t tail_count, uint32_t tail_active_count)
 {
-    vector_float src_reg;
+    uint32_t active_count = ACTIVE_COUNT;
+    const auto active_mask = asc_update_mask_b32(active_count);
+    const auto store_mask = asc_create_mask_b32(PAT_ALL);
     vector_float dst_reg;
-    // 剩余有效元素数由asc_update_mask_b32逐轮更新，无需按offset重新计算。
-    uint32_t remaining_length = TOTAL_LENGTH;
-    for (uint16_t i = 0; i < repeat_time; ++i) {
-        const uint32_t offset = i * one_repeat_size;
-        // active_mask控制本轮广播的生效位置：最多启用前ACTIVE_COUNT个元素，尾块不足时只启用有效元素。
-        // 例如133个元素按每轮64个处理，ACTIVE_COUNT为16时，三轮分别启用16、16、5个元素。
-        // remaining_length_active是本轮的独立计数；update_mask会将它扣减到0，因此每轮都要重新计算。
-        // 必须在生成store_mask之前计算，因为生成store_mask会更新跨轮使用的remaining_length。
-        uint32_t remaining_length_active = remaining_length < ACTIVE_COUNT ? remaining_length : ACTIVE_COUNT;
-        vector_bool active_mask = asc_update_mask_b32(remaining_length_active);
-        // store_mask控制写回范围，三轮分别写回64、64、5个有效元素，并自动更新剩余数量。
-        // 广播未生效的位置也可能需要写回，因此不能直接用active_mask代替store_mask。
-        vector_bool store_mask = asc_update_mask_b32(remaining_length);
-        asc_loadalign(src_reg, src + offset);
+    vector_float src_reg;
+    for (uint16_t i = 0; i < full_repeats; ++i) {
+        const addr_reg offset = asc_update_addr_reg_b32(one_repeat_size);
+        asc_loadalign(src_reg, src, offset);
         dst_reg = asc_duplicate(src_reg, active_mask);
-        asc_storealign(dst + offset, dst_reg, store_mask);
+        asc_storealign(dst, dst_reg, offset, store_mask);
+    }
+    for (uint16_t i = 0; i < has_tail; ++i) {
+        uint32_t tail_active_remaining = tail_active_count;
+        uint32_t tail_store_count = tail_count;
+        const auto tail_active_mask = asc_update_mask_b32(tail_active_remaining);
+        const auto tail_store_mask = asc_update_mask_b32(tail_store_count);
+        asc_loadalign(src_reg, src + tail_offset);
+        dst_reg = asc_duplicate(src_reg, tail_active_mask);
+        asc_storealign(dst + tail_offset, dst_reg, tail_store_mask);
     }
 }
 
 __global__ __vector__ void asc_duplicate_kernel(__gm__ float* dst, __gm__ float* src)
 {
+    const uint32_t one_repeat_size = asc_get_vf_len() / sizeof(float);
+    const uint32_t full_repeats_wide = TOTAL_LENGTH / one_repeat_size;
+    const uint16_t full_repeats = static_cast<uint16_t>(full_repeats_wide);
+    const uint32_t tail_count = TOTAL_LENGTH % one_repeat_size;
+    const uint16_t has_tail = tail_count != 0;
+    const uint32_t tail_offset = TOTAL_LENGTH - tail_count;
+    const uint32_t tail_active_count = tail_count < ACTIVE_COUNT ? tail_count : ACTIVE_COUNT;
+
     asc_init();
     __ubuf__ float dst_local[PADDED_ELEMENT_COUNT];
     __ubuf__ float src_local[PADDED_ELEMENT_COUNT];
@@ -196,10 +205,9 @@ __global__ __vector__ void asc_duplicate_kernel(__gm__ float* dst, __gm__ float*
     asc_copy_gm2ub_align(src_local, src, PADDED_BUFFER_BYTES);
     asc_unlock(PIPE_MTE2, MUTEX_ID);
 
-    uint32_t one_repeat_size = static_cast<uint32_t>(asc_get_vf_len() / sizeof(float));
-    uint16_t repeat_time = static_cast<uint16_t>(AscendC::Std::ceil_div(TOTAL_LENGTH, one_repeat_size));
     asc_lock(PIPE_V, MUTEX_ID);
-    asc_vf_call<duplicate>(dst_local, src_local, one_repeat_size, repeat_time);
+    asc_vf_call<duplicate>(dst_local, src_local, one_repeat_size, full_repeats, has_tail, tail_offset, tail_count,
+        tail_active_count);
     asc_unlock(PIPE_V, MUTEX_ID);
 
     asc_lock(PIPE_MTE3, MUTEX_ID);
