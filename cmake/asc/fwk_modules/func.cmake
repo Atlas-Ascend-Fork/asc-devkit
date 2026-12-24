@@ -1280,7 +1280,7 @@ function(npu_op_package_add target_package_name)
         ERROR_VARIABLE EXEC_ERROR
       )
       if (${EXEC_RESULT})
-        message(FATAL_ERROR, "get op type failed, gen error: ${EXEC_ERROR}")
+        message(FATAL_ERROR "get op type failed, gen error: ${EXEC_ERROR}")
       endif()
 
       # compile op one by one with ascendc_compile_kernel.py
