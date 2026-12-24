@@ -21,7 +21,7 @@
 #include "topo_match_one_level_detour.h"
 #if !defined(AICPU_COMPILE) && MC2_CLIENT_ENABLE_CCU
 #include "ccu_temp_kfc_all_gather_mesh_1D_mem2mem.h"
-#include "ccu_temp_kfc_all_gather_nhr_1D_multi_jetty_mem2mem.h"
+#include "ccu_temp_kfc_all_gather_nhr_1d_multi_jetty_mem2mem.h"
 #endif
 #include "alg_meta_registry.h"
 #include "all_gather_alg_patterns.h"

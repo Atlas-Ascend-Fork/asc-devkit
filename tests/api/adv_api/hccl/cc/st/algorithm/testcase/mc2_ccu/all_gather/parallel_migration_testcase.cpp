@@ -10,7 +10,7 @@
 
 #include "ccu_fixture.h"
 #include "ccu_kernel_kfc_server.h"
-#include "ccu_temp_kfc_all_gather_nhr_1D_multi_jetty_mem2mem.h"
+#include "ccu_temp_kfc_all_gather_nhr_1d_multi_jetty_mem2mem.h"
 #include "sim_world.h"
 #include "acl/acl_rt.h"
 #include "op_common.h"

@@ -196,9 +196,10 @@ HcclResult CreateChannelFromLink(
         "%s local device phyId: %u, remote device phyId: %u.", funcName.c_str(),
         channelDesc.localEndpoint.loc.device.devPhyId, channelDesc.remoteEndpoint.loc.device.devPhyId);
     HCCL_INFO(
-        "%s Add channel request between %zu and %zu, netLayerIdx %u, "
-        "linkListIdx %u, protocol %zu",
-        funcName.c_str(), myRank, channelDesc.remoteRank, netLayer, idx, channelDesc.remoteEndpoint.protocol);
+        "%s Add channel request between %u and %u, netLayerIdx %u, "
+        "linkListIdx %u, protocol %u",
+        funcName.c_str(), myRank, channelDesc.remoteRank, netLayer, idx,
+        static_cast<uint32_t>(channelDesc.remoteEndpoint.protocol));
     channelDesc.channelProtocol = link.linkAttr.linkProtocol;
     channelDesc.notifyNum = NORMAL_NOTIFY_NUM;
     channels.push_back(channelDesc);

@@ -298,7 +298,10 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
                                                                                   GetKfcMissionNumByType(algorithmType);
     handleMissionNum_[handleId] = missionNum;
     if (handleParamGM_[handleId].commType.prepareType == HcclCMDType::HCCL_CMD_ALLGATHER) {
-        if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherParallelMeshNHRMultiLink)) {
+        if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherParallelMeshNHRMultiLink) ||
+            algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherParallelMeshNHR)) {
+            // plain 档（缺口②）与 MultiLink 档共用 parallel 两阶段参数帧（parts 0/1 + 相位完成槽，
+            // NHR 侧 jettyNum=1 口径一致）
             ccuUsedXnNum_ = KFC_PARALLEL_AG_STORAGE_NUM;
             CcuPrepareForParallelAllGatherM2M(&handleParamGM_[handleId]);
         } else if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherSoleNHR)) {
@@ -617,6 +620,7 @@ __aicore__ inline uint8_t HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>
     uint8_t missionNum = 1U;
     if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherConcurMeshNHRMultiLink) ||
         algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherParallelMeshNHRMultiLink) ||
+        algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherParallelMeshNHR) ||
         algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllSoleMeshConcurrent) ||
         algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterConcurMeshNHRMultiLink) ||
         algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMeshConcurrent) ||

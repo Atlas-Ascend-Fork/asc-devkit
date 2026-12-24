@@ -24,10 +24,17 @@ enum class AlgorithmType : uint8_t {
     CcuAllGatherMesh2D,
     CcuSchedAllGatherConcurMeshNHRMultiLink = 3,
     CcuSchedAllGatherParallelMeshNHRMultiLink = 4,
+    // 与宿主侧 hccl_alloc_ctx_res.h 的 AlgorithmType 同值（5，缺口② PC16 两层 Mesh plain 档）
+    CcuSchedAllGatherParallelMeshNHR = 5,
+    // 6 预留：AG SequenceMeshMesh（缺口①）；7 预留：Concur 挂档（§9.1 命名待定，仅占号）
+    CcuSchedAllGatherSequenceMeshMesh = 6,
     CcuReduceScatterMesh1D = 50,
     CcuReduceScatterMeshMem2Mem1D,
     CcuReduceScatterMesh2D,
     CcuReduceScatterMeshMem2Mem1DPeerOnly = 53,
+    // 与宿主侧同值钉位预留（未迁移，仅占号）：54=RS SequenceMeshMesh（缺口⑤）、55=RS SoleMesh2Die（缺口⑥）
+    CcuSchedReduceScatterSequenceMeshMesh = 54,
+    CcuSchedReduceScatterSoleMesh2Die = 55,
     CcuAllReduceMesh1D = 100,
     CcuAllReduceMeshMem2Mem1D,
     CcuAllReduceMesh2DOneShot,

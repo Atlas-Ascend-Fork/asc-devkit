@@ -201,12 +201,9 @@ SelectorStatus AllGatherAutoSelector::SelectCcuScheduleAlgo(
                 if (dataSize <= AG_CCU_CLOS_SMALL_DATA_SIZE) {
                     selectAlgName = "CcuSchedAllGatherSoleMesh";
                 } else if (frameNum <= MAX_FRAME_NUM_FOR_CCU_ALGO) {
-                    // hccl 选 CcuSchedAllGatherParallelMeshNHR，asc-devkit 未迁移，回退默认而非误选。
-                    HCCL_DEBUG("[AllGatherAutoSelector] ParallelMeshNHR is not present in asc-devkit yet, reset to "
-                               "default.");
-                    return SelectorStatus::NOT_MATCH;
+                    selectAlgName = "CcuSchedAllGatherParallelMeshNHR";
                 } else {
-                    // 框数超过 kernel repeatNum 上限，hccl fallback 到 SoleNHR。
+                    // 框数超过 kernel repeatNum 上限，fallback 到 NHR1DMem2Mem。
                     HCCL_INFO(
                         "[AllGatherAutoSelector] frameNum[%u] > %u, fallback to NHR1DMem2Mem.", frameNum,
                         MAX_FRAME_NUM_FOR_CCU_ALGO);
@@ -225,10 +222,8 @@ SelectorStatus AllGatherAutoSelector::SelectCcuScheduleAlgo(
                 return SelectorStatus::NOT_MATCH;
             }
             if (frameNum <= MAX_FRAME_NUM_FOR_CCU_ALGO) {
-                // hccl 选 CcuSchedAllGatherParallelMeshNHR，asc-devkit 未迁移，回退默认而非误选。
-                HCCL_DEBUG(
-                    "[AllGatherAutoSelector] ParallelMeshNHR is not present in asc-devkit yet, reset to default.");
-                return SelectorStatus::NOT_MATCH;
+                selectAlgName = "CcuSchedAllGatherParallelMeshNHR";
+                return SelectorStatus::MATCH;
             }
             // 框数超过 kernel repeatNum 上限，hccl fallback 到 SoleNHR。
             HCCL_INFO(

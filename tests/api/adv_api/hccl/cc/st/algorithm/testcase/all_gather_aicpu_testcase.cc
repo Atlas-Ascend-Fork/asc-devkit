@@ -122,6 +122,10 @@ TopoInfoWithNetLayerDetails MakeSequenceTopo(u32 level0Size = 4U, u32 level1Size
     topo.topoLevelNums = 2U;
     topo.level0PcieMix = false;
     topo.netLayerDetails.localNetInsSizeOfLayer = {level0Size, level1Size};
+    // instSizeListOfLayer 必填：两层 CCU AG 入口在分支前先算 frameNum（CalcFrameNum 读 [0]），
+    // 空向量是越界读（前置契约：真实链路 HcclCalcTopoInfo 总是填充；同 test_pattern_differential
+    // 的 MakeTwoLevelMeshTopo 夹具口径）
+    topo.netLayerDetails.instSizeListOfLayer = {{level0Size}};
     return topo;
 }
 
@@ -144,6 +148,7 @@ TEST_F(ST_ALL_GATHER_AICPU_TEST, local_registry_contains_all_gather_algorithms)
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherParallelMeshNHRMultiJetty"), nullptr);
 #if !defined(AICPU_COMPILE) && MC2_CLIENT_ENABLE_CCU
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "CcuSchedAllGatherParallelMeshNHRMultiLink"), nullptr);
+    EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "CcuSchedAllGatherParallelMeshNHR"), nullptr);
 #endif
 }
 
@@ -165,6 +170,51 @@ TEST_F(ST_ALL_GATHER_AICPU_TEST, ccu_selector_uses_parallel_mesh_nhr_multilink_i
     param.DataDes.count = (16U * 1024U * 1024U) / sizeof(float);
     EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::NOT_MATCH);
     EXPECT_EQ(param.opExecuteConfig, OpExecuteConfig::CCU_SCHED);
+}
+
+// 缺口②（PC16 两层 Mesh plain 档）：两层 MESH_1D 的 CCU 分档——
+// rank <= 8 支：单卡 > 1MiB（越过 AG_CCU_CLOS_SMALL_DATA_SIZE 的 SoleMesh 档）选 ParallelMeshNHR
+TEST_F(ST_ALL_GATHER_AICPU_TEST, ccu_selector_uses_parallel_mesh_nhr_plain_on_two_level_mesh)
+{
+    AllGatherAutoSelector selector;
+    TopoInfoWithNetLayerDetails topo = MakeSequenceTopo(4U, 2U);
+    OpParam param = MakeCcuParam();
+    std::string algName;
+
+    // 单卡 <= 1MiB 落 SoleMesh 小档
+    param.DataDes.count = (1U * 1024U * 1024U) / sizeof(float);
+    EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
+    EXPECT_EQ(algName, "CcuSchedAllGatherSoleMesh");
+
+    // 单卡 > 1MiB、框数 <= 16 选 plain ParallelMeshNHR
+    param.DataDes.count = (1U * 1024U * 1024U) / sizeof(float) + 1U;
+    EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
+    EXPECT_EQ(algName, "CcuSchedAllGatherParallelMeshNHR");
+}
+
+// 缺口② rank 9..64 支：单卡 >= 4MiB（AG_CCU_SEQUENCE_MAX_DATA_SIZE，selector 的 dataSize 为
+// 单卡口径）越过 Sequence 档选 ParallelMeshNHR；[1MiB, 4MiB) 区间 Sequence 件未迁移，整支
+// 回退默认（NOT_MATCH）
+TEST_F(ST_ALL_GATHER_AICPU_TEST, ccu_selector_uses_parallel_mesh_nhr_plain_for_large_data_two_level_mesh)
+{
+    AllGatherAutoSelector selector;
+    TopoInfoWithNetLayerDetails topo = MakeSequenceTopo(8U, 4U);
+    OpParam param = MakeCcuParam();
+    std::string algName;
+
+    // rank=32（>8 离开小域支）、单卡 2MiB：Sequence 占位支未迁移，回退默认
+    param.DataDes.count = (2U * 1024U * 1024U) / sizeof(float);
+    EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::NOT_MATCH);
+
+    // 单卡 >= 4MiB 越过 Sequence 门槛，选 plain ParallelMeshNHR
+    param.DataDes.count = (4U * 1024U * 1024U) / sizeof(float);
+    EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
+    EXPECT_EQ(algName, "CcuSchedAllGatherParallelMeshNHR");
+
+    // 框数 17（rank=34、[0]=2）超过上限：单卡 >= 4MiB 也回落 SoleNHR
+    TopoInfoWithNetLayerDetails topoFrame17 = MakeSequenceTopo(2U, 17U);
+    EXPECT_EQ(selector.Select(param, &topoFrame17, algName), SelectorStatus::MATCH);
+    EXPECT_EQ(algName, "CcuSchedAllGatherSoleNHR");
 }
 
 TEST_F(ST_ALL_GATHER_AICPU_TEST, aicpu_selector_obeys_count_and_rank_boundaries)

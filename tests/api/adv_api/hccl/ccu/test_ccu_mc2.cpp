@@ -920,6 +920,7 @@ TEST_F(CcuMc2TestSuite, algorithmMap_AllEntries)
     EXPECT_EQ(
         algorithmMap.at("CcuSchedAllGatherParallelMeshNHRMultiLink"),
         AlgorithmType::CcuSchedAllGatherParallelMeshNHRMultiLink);
+    EXPECT_EQ(algorithmMap.at("CcuSchedAllGatherParallelMeshNHR"), AlgorithmType::CcuSchedAllGatherParallelMeshNHR);
     EXPECT_EQ(
         algorithmMap.at("CcuSchedReduceScatterConcurMeshNHRMultiLink"),
         AlgorithmType::CcuSchedReduceScatterConcurMeshNHRMultiLink);
@@ -928,7 +929,7 @@ TEST_F(CcuMc2TestSuite, algorithmMap_AllEntries)
     EXPECT_EQ(algorithmMap.at("CcuSchedAllReduceSoleNHR"), AlgorithmType::CcuSchedAllReduceSoleNHR);
     EXPECT_EQ(algorithmMap.at("CcuSchedAllReduceSoleNHRMultiLink"), AlgorithmType::CcuSchedAllReduceSoleNHRMultiLink);
     EXPECT_EQ(algorithmMap.at("CcuHalfAll2AllVMesh1D"), AlgorithmType::CcuHalfAll2AllVMesh1D);
-    EXPECT_EQ(algorithmMap.size(), 22U);
+    EXPECT_EQ(algorithmMap.size(), 23U);
 }
 
 TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
@@ -937,6 +938,12 @@ TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuAllGatherMeshMem2Mem1D), 1U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuAllGatherMesh2D), 2U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherConcurMeshNHRMultiLink), 3U);
+    // 缺口②（PC16 两层 Mesh plain 档）落 5；6/54/55 为并行迁移批次钉位预留
+    // （AG SequenceMeshMesh 缺口① / RS SequenceMeshMesh 缺口⑤ / RS SoleMesh2Die 缺口⑥，algorithmMap 暂不登记）
+    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherParallelMeshNHR), 5U);
+    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherSequenceMeshMesh), 6U);
+    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSequenceMeshMesh), 54U);
+    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSoleMesh2Die), 55U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuReduceScatterMesh1D), 50U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuReduceScatterMeshMem2Mem1D), 51U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuReduceScatterMesh2D), 52U);

@@ -446,5 +446,42 @@ static_assert(
         PATTERN_NUM_CCU_SCHED_ALL_GATHER_PARALLEL_MESH_NHR_MULTI_LINK,
     "AG CcuParallel count drift");
 
+// CcuSchedAllGatherParallelMeshNHR（缺口②，PC16 两层 Mesh plain 档）：两层 MESH_1D、
+// Level1Nhr/2DieFullMesh 单实例等前置分支已离开、rank <= 64（CCU 调度上限）。两条 pattern
+// 对应 selector 两条可达支：小域支（rank <= 8，单卡 > 1MiB，越过 AG_CCU_CLOS_SMALL_DATA_SIZE
+// 的 SoleMesh 档）与中大量支（rank 9..64，单卡 >= 4MiB 即 AG_CCU_SEQUENCE_MAX_DATA_SIZE 门槛
+// ——selector 的 dataSize 为单卡口径，Sequence 件迁移后两者的分界即此）。selector 只在
+// frameNum <= 16 时选本算法，超过则回落 SoleNHR；模式面以 FrameNum 子句编码同一边界，与
+// kCcuSchedAllGatherSoleNHRPatterns 的 {17, kMaxU32} 互补（hccl ALG_ATTRS 不编码该边界）
+static const TopoPattern kCcuSchedAllGatherParallelMeshNHRPatterns[] = {
+    // 两层 Mesh，rank <= 8，单卡 > 1MiB，框数 <= 16
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetLevel1Nhr(Tri::No)
+        .SetTwoDieFullMesh(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetLevel0Inst({0, InstCmp::NE, 1})
+        .SetRankSize({0, 8})
+        .SetFrameNum({0, 16})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k1MB}),
+    // 两层 Mesh，rank 9..64，单卡 >= 4MiB，框数 <= 16
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetLevel1Nhr(Tri::No)
+        .SetTwoDieFullMesh(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetLevel0Inst({0, InstCmp::NE, 1})
+        .SetRankSize({9, 64})
+        .SetFrameNum({0, 16})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GE, LenScale::NONE, k4MB}),
+};
+constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_GATHER_PARALLEL_MESH_NHR = 2;
+static_assert(
+    sizeof(kCcuSchedAllGatherParallelMeshNHRPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_CCU_SCHED_ALL_GATHER_PARALLEL_MESH_NHR,
+    "AG CcuParallelPlain count drift");
+
 } // namespace mc2_ops_hccl
 #endif // ALL_GATHER_ALG_PATTERNS_H

@@ -32,6 +32,9 @@ constexpr uint32_t KFC_SERVER_SIGNAL_REGION_NUM = KFC_SIGNAL_REGION_NUM;
 
 constexpr char KFC_CONCURRENT_ALL_GATHER_ALG_NAME[] = "CcuSchedAllGatherConcurMeshNHRMultiLink";
 constexpr char KFC_PARALLEL_ALL_GATHER_ALG_NAME[] = "CcuSchedAllGatherParallelMeshNHRMultiLink";
+// plain 档（PC16 缺口②，两层 Mesh 形态）：inter 槽位为 plain NHR 模板（每对端 1 条链路），
+// 复用 parallel 两阶段程序（mesh+NHR 双 mission 交叉），inter 双 die 超出双 mission 拓扑显式拒绝
+constexpr char KFC_PARALLEL_ALL_GATHER_PLAIN_ALG_NAME[] = "CcuSchedAllGatherParallelMeshNHR";
 constexpr char KFC_CONCURRENT_ALL_TO_ALL_ALG_NAME[] = "CcuSchedAllToAllSoleMeshConcurrent";
 constexpr char KFC_CONCURRENT_ALL_TO_ALL_V_ALG_NAME[] = "CcuSchedAllToAllVSoleMeshConcurrent";
 constexpr char KFC_A2A_MULTI_JETTY_ALG_NAME[] = "CcuSchedAllToAllSoleMeshMultiJetty";
@@ -62,6 +65,7 @@ inline uint32_t GetKfcServerMissionNum(const char* algName)
     }
     if (std::strcmp(algName, KFC_CONCURRENT_ALL_GATHER_ALG_NAME) == 0 ||
         std::strcmp(algName, KFC_PARALLEL_ALL_GATHER_ALG_NAME) == 0 ||
+        std::strcmp(algName, KFC_PARALLEL_ALL_GATHER_PLAIN_ALG_NAME) == 0 ||
         std::strcmp(algName, KFC_CONCURRENT_ALL_TO_ALL_ALG_NAME) == 0 ||
         std::strcmp(algName, KFC_CONCURRENT_ALL_TO_ALL_V_ALG_NAME) == 0 ||
         std::strcmp(algName, KFC_CONCURRENT_REDUCE_SCATTER_ALG_NAME) == 0 ||

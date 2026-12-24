@@ -1013,6 +1013,8 @@ TEST(PatternDifferential, ChainOrderInvariants)
     INST_BELOW_L1_NHR_GATE(kCcuSchedAllGatherSoleMeshPatterns);
     INST_BELOW_L1_NHR_GATE(kCcuSchedAllGatherConcurMeshNHRMultiLinkPatterns);
     INST_BELOW_L1_NHR_GATE(kCcuSchedAllGatherParallelMeshNHRMultiLinkPatterns);
+    // 缺口②（PC16 两层 Mesh plain 档）：Level1Nhr 门之后的两条可达支（小域/中大量）
+    INST_BELOW_L1_NHR_GATE(kCcuSchedAllGatherParallelMeshNHRPatterns);
     // AR 全族（AICPU :102 → :106；CCU :348 → :357；两链 grep 无 Level0Nhr 读点——AR 的
     // level0Inst 条目只带 level1Nhr=No 不带 level0Nhr，与链序一致，勿照抄 RS 双 No）
     INST_BELOW_L1_NHR_GATE(kAicpuAllReduceSoleNHRPatterns);
@@ -1045,14 +1047,14 @@ TEST(PatternDifferential, ChainOrderInvariants)
     NO_INST_CONSTRAINT(kDpuReduceScatterSequenceMeshMeshPatterns);
 }
 
-// 计数锚运行时复述：四族 57 数组（AG 16 / AR 10 / RS 18 / A2A 13，include 后实际清单
+// 计数锚运行时复述：四族 58 数组（AG 17 / AR 10 / RS 18 / A2A 13，include 后实际清单
 // 全列），N 与各 *alg_patterns.h 的 static_assert 一字不差。static_assert 已在本 TU 编译期
 // 把关，运行期复述的增量价值：①单一清单面——新增数组漏挂 static_assert 时本清单可见缺口；
 // ②条数与本文件模式遍历（PatternMatches 走注册表 patternCount）数值同源，防注册表侧
 // patternCount 与数组实体漂移时静默越界/漏读
 TEST(PatternDifferential, PatternArrayCountAnchors)
 {
-    // AG（16 数组）
+    // AG（17 数组）
     EXPECT_PATTERN_COUNT(kAicpuAllGatherSoleNHRPatterns, 9);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherParallelMeshNHRPatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherSequenceMeshConcurNHRPatterns, 1);
@@ -1069,6 +1071,7 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherSoleMeshPatterns, 7);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherConcurMeshNHRMultiLinkPatterns, 1);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherParallelMeshNHRMultiLinkPatterns, 1);
+    EXPECT_PATTERN_COUNT(kCcuSchedAllGatherParallelMeshNHRPatterns, 2);
 
     // AR（增加目标的 forced eligibility 数组）
     EXPECT_PATTERN_COUNT(kAicpuAllReduceSoleNHRMultiLinkPatterns, 1);
@@ -1151,6 +1154,9 @@ TEST(PatternDifferential, NhrGateAndSingleInstanceFaces)
     // rank<=64 过 :169 门（64 是含点）——rank 扫描的 1024 档被该门否决故本支需专用向量
     const TopoInfoWithNetLayerDetails topoFrame32 = MakeTwoLevelMeshTopo(64U, false, 2U);
     ExpectDifferential(HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::CCU, topoFrame32, k256KB, "frame32·AG·CCU·256KB");
+    // 同一向量单卡 >= 4MiB：selector 仍回落 SoleNHR，plain ParallelMeshNHR 的模式面靠
+    // FrameNum<=16 子句排除（无该子句时与 SoleNHR 的 {17, kMaxU32} 模式重叠）
+    ExpectDifferential(HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::CCU, topoFrame32, k4MB, "frame32·AG·CCU·4MB");
 }
 
 // 多层 MESH_1D 分档面（基础矩阵的多层向量均落 CLOS/两层数据档，3 层 else 支、≥4 层支与

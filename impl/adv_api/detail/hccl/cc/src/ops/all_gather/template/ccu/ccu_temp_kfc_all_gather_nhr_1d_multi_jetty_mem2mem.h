@@ -12,7 +12,7 @@
 #define HCCL_CCU_TEMP_KFC_ALL_GATHER_NHR_1D_MULTI_JETTY_MEM2MEM_H
 
 #include "utils.h"
-#include "ccu_alg_template_base.h"
+#include "ccu_temp_kfc_all_gather_nhr_1d_mem2mem_base.h"
 #include "kfc_server_protocol.h"
 
 namespace mc2_ops_hccl {
@@ -40,7 +40,11 @@ struct CcuKernelArgKfcAllGatherNHR1DMultiJettyMem2Mem : CcuKernelArgBase {
     std::vector<std::vector<uint32_t>> subCommRanks;
 };
 
-class CcuTempKfcAllGatherNHR1DMultiJettyMem2Mem : public CcuAlgTemplateBase {
+// MultiJetty 薄类（每端口对称物理链路各建 1 条 channel，单 kernel 轮转）：
+// 建链注入 CalcChannelRequestNhrMultiJetty（isIsolation 缺省 false 显式封装）；
+// kernelNum=1、无 die 分桶——均用基类默认（零 override，即单 die 声明）。
+// 消费者：CcuSchedAllGatherParallelMeshNHRMultiLink / CcuSchedAllGatherConcurMeshNHRMultiLink。
+class CcuTempKfcAllGatherNHR1DMultiJettyMem2Mem : public CcuTempKfcAllGatherNHR1DMem2MemBase {
 public:
     CcuTempKfcAllGatherNHR1DMultiJettyMem2Mem() = default;
     CcuTempKfcAllGatherNHR1DMultiJettyMem2Mem(
@@ -56,30 +60,13 @@ public:
     HcclResult CalcRes(
         HcclComm comm, const OpParam& param, const TopoInfoWithNetLayerDetails* topoInfo,
         AlgResourceRequest& resourceRequest) override;
-    HcclResult KernelRun(
-        const OpParam& param, const TemplateDataParams& templateDataParams,
-        TemplateResource& templateResource) override;
-    HcclResult GetRes(AlgResourceRequest& resourceRequest) const override;
-    u64 GetThreadNum() const override;
-    u64 CalcScratchMultiple(BufferType inBuffType, BufferType outBuffType) override;
-    // The generic parallel executor contains an AICPU-only runtime branch.
-    // CCU never consumes that channel map; keeping this no-op interface lets
-    // the shared executor instantiate without changing its control flow.
-    HcclResult SetchannelsPerRank(const std::map<u32, std::vector<ChannelInfo>>& channels) const
-    {
-        (void)channels;
-        return HCCL_SUCCESS;
-    }
 
 private:
-    HcclResult CalcNhrInfo(std::vector<KfcNhrStepInfo>& stepInfoVector) const;
-    HcclResult GetStepInfo(u32 step, u32 stepNum, KfcNhrStepInfo& stepInfo) const;
-    uint32_t RemoteRankIdToSubRank(uint32_t remoteRankId) const;
-
-    uint32_t mySubCommRank_ = 0;
-    uint32_t tempRankSize_ = 0;
+    // MultiJetty 建链结果的协议过滤（UBC_CTP 校验）：plain 链路不过滤，本形态每条 channel
+    // 必须为 UBC_CTP，否则建链结果与模板语义不符
+    HcclResult FilterChannels(const std::vector<HcclChannelDesc>& channelDescs) const;
 };
 
 } // namespace mc2_ops_hccl
 
-#endif
+#endif // HCCL_CCU_TEMP_KFC_ALL_GATHER_NHR_1D_MULTI_JETTY_MEM2MEM_H

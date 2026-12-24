@@ -15,12 +15,14 @@
 #include "ins_temp_all_gather_nhr.h"
 #if !defined(AICPU_COMPILE) && MC2_CLIENT_ENABLE_CCU
 #include "ccu_temp_kfc_all_gather_mesh_1D_mem2mem.h"
-#include "ccu_temp_kfc_all_gather_nhr_1D_multi_jetty_mem2mem.h"
+#include "ccu_temp_kfc_all_gather_nhr_1d_mem2mem.h"
+#include "ccu_temp_kfc_all_gather_nhr_1d_multi_jetty_mem2mem.h"
 #endif
 #include "topo_match_pcie_mix.h"
 #include "alg_data_trans_wrapper.h"
 
 #include "topo_match_multilevel.h"
+#include "topo_match_two_level.h"
 #include "topo_match_ubx.h"
 #include "alg_meta_registry.h"
 #include "all_gather_alg_patterns.h"
@@ -148,6 +150,49 @@ HcclResult InsV2AllGatherParallelExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgT
                 HCCL_E_PARA);
         }
         arg->jettyNum = nhr->jettyNum;
+        arg->stepInfoVector = nhr->stepInfoVector;
+        arg->rank2ChannelIdx = nhr->rank2ChannelIdx;
+        mesh->algSubType = nhr->algSubType = KFC_PARALLEL_ALL_GATHER_SUB_TYPE;
+        mesh->algArg = nhr->algArg = arg;
+    } else if (param.algName != nullptr && std::strcmp(param.algName, KFC_PARALLEL_ALL_GATHER_PLAIN_ALG_NAME) == 0) {
+        // plain 档（缺口②，PC16 两层 Mesh 形态）：inter 槽位为 plain NHR 模板（每对端 1 条链路），
+        // 复用 parallel 两阶段程序。KFC 双 mission 拓扑容纳 mesh+单 die NHR；inter 域链路跨双 die
+        // （dieNum=2，需三 mission）超出 KFC_MAX_MISSION_NUM，此处显式拒绝（fail-fast）。
+        // 已登记限制（非静默缺陷）：die 数在资源期建链后由 GetDieInfoFromChannelDescs 探测，
+        // selector 阶段 topoInfo 无该维度、无法前置门控；三 mission 拓扑为 KFC 基础设施后续工作项。
+        // 期间遇此形态可经 algConfig/HCCL_ALGO 钉 sole[nhr] 回落 CcuSchedAllGatherSoleNHR
+        // （其 KFC 形态双 mission 全 NHR，可承接双 die）。
+        CHK_PRT_RET(
+            intraTempRequest.ccuKernelInfos.size() != 1U || interTempRequest.ccuKernelInfos.size() != 1U,
+            HCCL_ERROR("[ParallelAllGather] plain form expects one Mesh and one single-die NHR kernel "
+                       "(dual-die inter channels exceed the KFC dual-mission topology); "
+                       "pin sole[nhr] via algConfig/HCCL_ALGO to fall back to CcuSchedAllGatherSoleNHR"),
+            HCCL_E_NOT_SUPPORT);
+        auto mesh = std::make_shared<CcuKernelArgBase>();
+        intraTempRequest.ccuKernelInfos[0].setKernelArg(mesh);
+        auto* nhr = static_cast<CcuKernelArgKfcAllGatherNHR1DMem2Mem*>(interTempRequest.ccuKernelInfos[0].kernelArg);
+        CHK_PTR_NULL(nhr);
+        auto arg = std::make_shared<KfcParallelAllGatherArg>();
+        arg->rankSizeLevel0 = intraHierarchyInfo[0].size();
+        arg->rankIdxLevel0 = topoInfo->userRank % arg->rankSizeLevel0;
+        arg->rankSizeLevel1 = nhr->rankSize;
+        arg->rankIdxLevel1 = nhr->rankId;
+        // 地址公式要求矩形、连续的 row-major rank 布局；强制指定算法也须检查。
+        CHK_PRT_RET(
+            arg->rankSizeLevel0 < 2U || arg->rankSizeLevel1 < 2U ||
+                arg->rankSizeLevel0 * arg->rankSizeLevel1 != topoInfo->userRankSize,
+            HCCL_ERROR("[ParallelAllGather] unsupported rectangular rank layout"), HCCL_E_PARA);
+        for (uint32_t i = 0; i < arg->rankSizeLevel0; ++i) {
+            CHK_PRT_RET(
+                intraHierarchyInfo[0][i] != arg->rankIdxLevel1 * arg->rankSizeLevel0 + i,
+                HCCL_ERROR("[ParallelAllGather] non-contiguous Mesh ranks"), HCCL_E_PARA);
+        }
+        for (uint32_t i = 0; i < arg->rankSizeLevel1; ++i) {
+            CHK_PRT_RET(
+                interHierarchyInfo[0][i] != i * arg->rankSizeLevel0 + arg->rankIdxLevel0,
+                HCCL_ERROR("[ParallelAllGather] non-contiguous NHR ranks"), HCCL_E_PARA);
+        }
+        arg->jettyNum = 1U; // plain 档每对端 1 条链路（与 MultiLink 档 NHR 侧 jettyNum 收敛口径一致）
         arg->stepInfoVector = nhr->stepInfoVector;
         arg->rank2ChannelIdx = nhr->rank2ChannelIdx;
         mesh->algSubType = nhr->algSubType = KFC_PARALLEL_ALL_GATHER_SUB_TYPE;
@@ -637,6 +682,14 @@ REGISTER_EXECUTOR_BY_TWO_TEMPS(
 REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_ALLGATHER, CcuSchedAllGatherParallelMeshNHRMultiLink, AlgEngine::CCU,
     "parallel[mesh,nhr.multi_channel]", COND_NONE, kCcuSchedAllGatherParallelMeshNHRMultiLinkPatterns, 0);
+// 缺口②（PC16 两层 Mesh plain 档）：注册形态对照 hccl parallel_executor.cc:843-848 同构
+// （TopoMatchTwoLevel + Mesh1DMem2Mem + plain NHR1DMem2Mem），devkit 侧落 KFC 形态
+REGISTER_EXECUTOR_BY_TWO_TEMPS(
+    HcclCMDType::HCCL_CMD_ALLGATHER, CcuSchedAllGatherParallelMeshNHR, InsV2AllGatherParallelExecutor,
+    TopoMatchTwoLevel, CcuTempKfcAllGatherMesh1DMem2Mem, CcuTempKfcAllGatherNHR1DMem2Mem);
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_ALLGATHER, CcuSchedAllGatherParallelMeshNHR, AlgEngine::CCU, "parallel[mesh,nhr]", COND_NONE,
+    kCcuSchedAllGatherParallelMeshNHRPatterns, 0);
 #endif
 } // namespace mc2_ops_hccl
 // 算法注册

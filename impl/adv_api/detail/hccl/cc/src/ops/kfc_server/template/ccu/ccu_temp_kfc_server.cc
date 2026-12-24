@@ -15,7 +15,7 @@
 #include "hccl_ccu_res.h"
 #include "ccu_res_dl.h"
 #include "alg_data_trans_wrapper.h"
-#include "ccu_temp_kfc_all_gather_nhr_1D_multi_jetty_mem2mem.h"
+#include "ccu_temp_kfc_all_gather_nhr_1d_multi_jetty_mem2mem.h"
 #include "ccu_temp_kfc_all_gather_nhr_1d_mem2mem.h"
 #include "ccu_temp_all_to_all_mesh1d_multi_jetty.h"
 #include "ccu_temp_kfc_reduce_scatter_nhr_1D_multi_jetty_mem2mem.h"
@@ -54,7 +54,12 @@ HcclResult InheritKfcServerKernelArg(
     // 构图期宿主常量：MissionPreSync 按 mission 选择同步 tag 依赖它（CCU_IF 是运行时分支，
     // 两个分支的 tag 注册都会执行，会造成双 mission kernel 间 exported tag 冲突）
     kfcArg->hostMissionIndex = missionIndex;
-    if (param.algName != nullptr && std::strcmp(param.algName, KFC_PARALLEL_ALL_GATHER_ALG_NAME) == 0) {
+    const bool isParallelAllGather =
+        param.algName != nullptr && (std::strcmp(param.algName, KFC_PARALLEL_ALL_GATHER_ALG_NAME) == 0 ||
+                                     std::strcmp(param.algName, KFC_PARALLEL_ALL_GATHER_PLAIN_ALG_NAME) == 0);
+    if (isParallelAllGather) {
+        // MultiLink（jetty inter）与 plain（缺口②，Nhr inter）两档共用 KFC_PARALLEL_ALL_GATHER_SUB_TYPE
+        // 两阶段程序：algSubType/algArg 由 parallel executor 的 KFC 分支在源 kernelArg 上统一置放
         const auto* baseArg = static_cast<const CcuKernelArgBase*>(srcKernel.kernelArg);
         CHK_PTR_NULL(baseArg);
         kfcArg->algSubType = baseArg->algSubType;
@@ -328,7 +333,7 @@ HcclResult CcuTempKfcServer::CalcRes(
                                              param.opType == HcclCMDType::HCCL_CMD_ALLREDUCE;
         const bool roleMatches =
             missionNum == 1U || (missionIndex == 0U && (isAllGather || isAllGatherKfc || isReduceScatter)) ||
-            (missionIndex == 1U && (isAllGatherNhr || isReduceScatterNhr)) ||
+            (missionIndex == 1U && (isAllGatherNhr || isReduceScatterNhr || isAllGatherSoleNhr)) ||
             (missionNum == KFC_MAX_MISSION_NUM && isAlltoAllKfcMultiJetty) || isAlltoAllMultiJetty ||
             isAllToAllVMultiJetty || (isSoleNhr2Die && isReduceScatterNhr2Die) ||
             (missionNum == KFC_MAX_MISSION_NUM && isHalfAlltoAllV) || (isSoleNhrDynDie && isAllReduceNhr) ||

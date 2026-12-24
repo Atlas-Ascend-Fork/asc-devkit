@@ -94,10 +94,22 @@ enum class AlgorithmType {
     CcuAllGatherMesh2D = 2,
     CcuSchedAllGatherConcurMeshNHRMultiLink = 3,
     CcuSchedAllGatherParallelMeshNHRMultiLink = 4,
+    // 缺口②（PC16 两层 Mesh plain 档，每对端 1 条链路；与 MultiLink=4 同族 plain 形态）
+    CcuSchedAllGatherParallelMeshNHR = 5,
+    // 以下为本轮一并钉位的迁移预留（算法未注册、algorithmMap 暂不登记，落地时补名映射即可；
+    // 钉位目的：避免并行迁移批次各自追加时编号冲突）：
+    // AG 组 6 预留：SequenceMeshMesh（缺口①，两层 Mesh 接力档）
+    CcuSchedAllGatherSequenceMeshMesh = 6,
+    // AG 组 7 预留：Concur 域级并发挂档（§9.1，devkit 侧命名待定，仅占号）
     CcuReduceScatterMesh1D = 50,
     CcuReduceScatterMeshMem2Mem1D = 51,
     CcuReduceScatterMesh2D = 52,
+    // 53 号成员名沿用旧名（algorithmMap 键/设备镜像 hccl_ccu_v0_def.h/test_ccu_mc2.cpp 均已固化，勿改名）
     CcuReduceScatterMeshMem2Mem1DPeerOnly = 53,
+    // RS 组 54/55 预留（钉位，避免并行迁移批次追加冲突；算法未注册、algorithmMap 暂不登记）：
+    // 54 预留 RS SequenceMeshMesh（缺口⑤）、55 预留 RS SoleMesh2Die（缺口⑥）
+    CcuSchedReduceScatterSequenceMeshMesh = 54,
+    CcuSchedReduceScatterSoleMesh2Die = 55,
     CcuAllReduceMesh1D = 100,
     CcuAllReduceMeshMem2Mem1D = 101,
     CcuAllReduceMesh2DOneShot = 102,
@@ -129,6 +141,7 @@ static const std::unordered_map<std::string, AlgorithmType> algorithmMap = {
     {"CcuAllGatherMeshMem2Mem1D", AlgorithmType::CcuAllGatherMeshMem2Mem1D},
     {"CcuSchedAllGatherConcurMeshNHRMultiLink", AlgorithmType::CcuSchedAllGatherConcurMeshNHRMultiLink},
     {"CcuSchedAllGatherParallelMeshNHRMultiLink", AlgorithmType::CcuSchedAllGatherParallelMeshNHRMultiLink},
+    {"CcuSchedAllGatherParallelMeshNHR", AlgorithmType::CcuSchedAllGatherParallelMeshNHR},
     {"CcuSchedReduceScatterSoleMesh", AlgorithmType::CcuReduceScatterMeshMem2Mem1D},
     {"CcuSchedReduceScatterSoleMeshPeerOnly", AlgorithmType::CcuReduceScatterMeshMem2Mem1DPeerOnly},
     {"CcuSchedAllToAllSoleMesh", AlgorithmType::CcuSchedAllToAllSoleMesh},
