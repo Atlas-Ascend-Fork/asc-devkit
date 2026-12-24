@@ -6,4 +6,6 @@
 
 - **[核间同步](inter_core_sync/inter_core_sync.md)**  
 
+- **[GroupSync](group_sync/group_sync.md)**
+
 - **[任务间同步](inter_task_sync/inter_task_sync.md)**  

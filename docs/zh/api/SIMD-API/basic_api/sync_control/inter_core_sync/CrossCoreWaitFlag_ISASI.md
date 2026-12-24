@@ -2,27 +2,30 @@
 
 ## 产品支持情况<a id="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI_res.md#id1 -->
 
 ## 功能说明<a id="section618mcpsimp"></a>
@@ -42,44 +45,52 @@ __aicore__ inline void CrossCoreWaitFlag(uint16_t flagId)
 
 ### 模板参数及输入参数说明
 
-**表1**  模板参数说明
+**表**  模板参数说明
 
 | 参数名 | 描述 |
 | --- | --- |
-| modeId | 核间同步的模式，默认值为0。不同产品对该参数的生效情况及支持的流水类型请参见[模板参数默认值及生效情况](#template-parameter-defaults)。<br>不同产品对同步模式的支持情况请参见[modeId支持的取值说明](#modeId支持的取值说明)。<br>各个模式支持的对应核函数（Kernel）类型请参照[表3](#table3)。 |
+| modeId | 核间同步的模式，默认值为0。不同产品对该参数的生效情况及支持的流水类型请参见[模板参数默认值及生效情况](#template-parameter-defaults)。<br>不同产品对同步模式的支持情况请参见[modeId支持的取值说明](#modeId支持的取值说明)。<br>各个模式支持的对应核函数（Kernel）类型请参照约束说明。 |
 | pipe | 设置该接口阻塞的流水类型，默认值为PIPE_S。不同产品对该参数的生效情况及支持的流水类型请参见[模板参数默认值及生效情况](#template-parameter-defaults)。 |
 
 ### 模板参数默认值及生效情况<a id="template-parameter-defaults"></a>
 
-<!-- npu="950" id8 -->
-- 针对Ascend 950PR&950DT系列产品，两个模板参数的使用描述如下：
+<!-- npu="960" id9 -->
+针对Ascend 960DT系列产品：
 
-    - modeId
-        - `modeId`不直接作为硬件指令的输入，CrossCoreWaitFlag会根据该参数选择对应的硬件指令。
-        - 模式0、模式1和模式2使用相同的硬件指令。省略`modeId`时使用默认值`0`，不影响接口功能；但**建议显式传入与CrossCoreSetFlag相同的`modeId`**，便于确认两个接口的同步模式匹配。
-        - 模式4使用的硬件指令与模式0、模式1和模式2不同，**必须显式传入`modeId=4`**，否则接口会按照默认的模式0执行，导致同步行为不符合预期。
-    - pipe
-        - `pipe`作为硬件指令的输入，参数取值**生效**，用于指定CrossCoreWaitFlag阻塞的流水。
-        - 省略`pipe`时使用默认值`PIPE_S`。
-        - 模式0、模式1、模式2和模式4支持`PIPE_S`、`PIPE_V`、`PIPE_M`、`PIPE_MTE1`、`PIPE_MTE2`、`PIPE_MTE3`、`PIPE_FIX`，不支持`PIPE_ALL`。
-<!-- end id8 -->
-<!-- npu="A3,910b" id9 -->
-- 针对如下产品，**参数取值不影响硬件指令功能**，两个模板参数的使用描述如下：
-
-    <!-- npu="A3" id10 -->
-    - Atlas A3系列产品
-    <!-- end id10 -->
-    <!-- npu="910b" id11 -->
-    - Atlas A2系列产品
-    <!-- end id11 -->
-
-    `modeId`和`pipe`均不作为硬件指令的输入，建议按如下方式配置：
-
-    - modeId：省略该参数不影响接口功能；但**建议显式传入与CrossCoreSetFlag相同的`modeId`**，便于确认两个接口的同步模式匹配。
-    - pipe：**建议省略该参数并使用默认值`PIPE_S`**。无论`pipe`取值为何，CrossCoreWaitFlag都会阻塞**全部流水**的后续指令。
+- `modeId`：默认值为`0`。使用模式0或模式1时，建议显式传入与CrossCoreSetFlag相同的`modeId`；使用模式4时**必须显式传入`modeId=4`**，不能省略并使用默认值`0`。
+- `pipe`：指定阻塞的流水，默认为`PIPE_S`。模式0、模式1和模式4支持`PIPE_S`、`PIPE_V`、`PIPE_M`、`PIPE_MTE1`、`PIPE_MTE2`、`PIPE_MTE3`、`PIPE_FIX`，不支持`PIPE_ALL`。
 <!-- end id9 -->
 
-**表2**  参数说明
+<!-- npu="950" id10 -->
+针对Ascend 950PR&950DT系列产品：
+
+- modeId
+    - `modeId`不直接作为硬件指令的输入，CrossCoreWaitFlag会根据该参数选择对应的硬件指令。
+    - 模式0、模式1和模式2使用相同的硬件指令。省略`modeId`时使用默认值`0`，不影响接口功能；但**建议显式传入与CrossCoreSetFlag相同的`modeId`**，便于确认两个接口的同步模式匹配。
+    - 模式4使用的硬件指令与模式0、模式1和模式2不同，**必须显式传入`modeId=4`**，否则接口会按照默认的模式0执行，导致同步行为不符合预期。
+- pipe
+    - `pipe`作为硬件指令的输入，参数取值**生效**，用于指定CrossCoreWaitFlag阻塞的流水。
+    - 省略`pipe`时使用默认值`PIPE_S`。
+    - 模式0、模式1、模式2和模式4支持`PIPE_S`、`PIPE_V`、`PIPE_M`、`PIPE_MTE1`、`PIPE_MTE2`、`PIPE_MTE3`、`PIPE_FIX`，不支持`PIPE_ALL`。
+<!-- end id10 -->
+
+<!-- npu="A3,910b" id11 -->
+针对如下产品，**参数取值不影响硬件指令功能**，两个模板参数的使用描述如下：
+
+<!-- npu="A3" id12 -->
+- Atlas A3系列产品
+<!-- end id12 -->
+<!-- npu="910b" id13 -->
+- Atlas A2系列产品
+<!-- end id13 -->
+
+`modeId`和`pipe`均不作为硬件指令的输入，建议按如下方式配置：
+
+- modeId：省略该参数不影响接口功能；但**建议显式传入与CrossCoreSetFlag相同的`modeId`**，便于确认两个接口的同步模式匹配。
+- pipe：**建议省略该参数并使用默认值`PIPE_S`**。无论`pipe`取值为何，CrossCoreWaitFlag都会阻塞**全部流水**的后续指令。
+<!-- end id11 -->
+
+**表**  参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
@@ -88,29 +99,39 @@ __aicore__ inline void CrossCoreWaitFlag(uint16_t flagId)
 ### modeId支持的取值说明<a id="modeId支持的取值说明"></a>
 
 不同产品对同步模式的支持情况如下：
-<!-- npu="950" id12 -->
+<!-- npu="960" id14 -->
+- 针对Ascend 960DT系列产品，支持模式0、模式1和模式4。**模式2已废弃**，建议改用模式4。迁移时，将CrossCoreSetFlag和CrossCoreWaitFlag的`modeId`均改为`4`，两端使用相同的`flagId`（0~15）。
+<!-- end id14 -->
+
+<!-- npu="950" id15 -->
 - 针对Ascend 950PR&950DT系列产品，支持的同步模式为：模式0、模式1、模式2、模式4。
-<!-- end id12 -->
-<!-- npu="A3,910b" id13 -->
+<!-- end id15 -->
+<!-- npu="A3,910b" id16 -->
 - 针对如下产品，支持的同步模式为：模式0、模式1、模式2。
-    <!-- npu="A3" id14 -->
+    <!-- npu="A3" id17 -->
     - Atlas A3系列产品
-    <!-- end id14 -->
-    <!-- npu="910b" id15 -->
+    <!-- end id17 -->
+    <!-- npu="910b" id18 -->
     - Atlas A2系列产品
-    <!-- end id15 -->
-<!-- end id13 -->
+    <!-- end id18 -->
+<!-- end id16 -->
 
 ### flagId取值范围说明<a id="flagId取值范围说明"></a>
 
 - 核间同步的模式为模式0、1、2时，支持的取值范围为0-15。
-<!-- npu="950" id16 -->
+<!-- npu="950" id19 -->
 - 针对Ascend 950PR&950DT系列产品，核间同步的模式为模式4时，支持的取值范围情况如下：
     - AIV0发起的flagId 0-15的CrossCoreSetFlag操作对应AIC CrossCoreWaitFlag中flagId 0-15的操作。
     - AIV1发起的flagId 0-15的CrossCoreSetFlag操作对应AIC CrossCoreWaitFlag中flagId 16-31的操作。
     - AIC发起的flagId 0-15的CrossCoreSetFlag操作对应AIV0 CrossCoreWaitFlag中flagId 0-15的操作。
     - AIC发起的flagId 16-31的CrossCoreSetFlag操作对应AIV1 CrossCoreWaitFlag中flagId 0-15的操作。
-<!-- end id16 -->
+<!-- end id19 -->
+
+<!-- npu="960" id20 -->
+- 针对Ascend 960DT系列产品，核间同步的模式为模式4时，AIC和AIV各有16个flagId，支持的取值范围均为0-15，且AIC与AIV使用相同的flagId直接对应，情况如下：
+    - AIV发起的flagId 0-15的CrossCoreSetFlag操作对应AIC CrossCoreWaitFlag中flagId 0-15的操作。
+    - AIC发起的flagId 0-15的CrossCoreSetFlag操作对应AIV CrossCoreWaitFlag中flagId 0-15的操作。
+<!-- end id20 -->
 
 此外，当与Matmul高阶API或SyncAll接口同时使用时，开发者自行使用的flagId还需注意避免与这些接口内部已占用的flagId冲突，详见[核间同步flagId占用说明](key_features.md#inter_core_sync_flagid_usage)。
 
@@ -120,9 +141,9 @@ __aicore__ inline void CrossCoreWaitFlag(uint16_t flagId)
 
 ## 约束说明<a id="section633mcpsimp"></a>
 
-- 由于当核函数（Kernel）类型为KERNEL_TYPE_AIC_ONLY或KERNEL_TYPE_AIV_ONLY时，硬件不会开启调度模块，也就无法正常进行核间同步。各同步模式支持的[函数执行空间限定符](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#函数执行空间限定符)和[核函数（Kernel）类型](../../tool_interface/execution_mode/set_Kernel_type.md)如下表所示：
+- 当核函数（Kernel）类型为KERNEL_TYPE_AIC_ONLY或KERNEL_TYPE_AIV_ONLY时，硬件不会开启调度模块，也就无法正常进行核间同步。2201、3510架构各同步模式支持的[函数执行空间限定符](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#函数执行空间限定符)和[核函数（Kernel）类型](../../tool_interface/execution_mode/set_Kernel_type.md)如下表所示：
 
-    **表3**  模式与支持的核函数（Kernel）类型配置<a id="table3"></a>
+    **表**  2201、3510架构的核函数（Kernel）类型配置（模式4仅适用于3510架构）<a id="table3"></a>
 
     | 模式 | 支持的函数执行空间限定符 | 支持的核函数（Kernel）类型配置 |
     | --- | --- | --- |
@@ -131,15 +152,32 @@ __aicore__ inline void CrossCoreWaitFlag(uint16_t flagId)
     | 2 | \_\_mix\_\_(1, 1)、\_\_mix\_\_(1, 2) | KERNEL\_TYPE\_MIX\_AIC\_1\_1、KERNEL\_TYPE\_MIX\_AIC\_1\_2 |
     | 4 | \_\_mix\_\_(1, 2) | KERNEL\_TYPE\_MIX\_AIC\_1\_2 |
 
+<!-- npu="960" id21 -->
+  
+- Ascend 960DT系列产品不支持`__mix__(1, 2)`。核函数配置如下：
+  
+    **表**  9201架构的核函数（Kernel）类型配置<a id="table4"></a>
+
+    | 模式 | 支持的函数执行空间限定符 | 支持的核函数（Kernel）类型配置 |
+    | --- | --- | --- |
+    | 0 | \_\_mix\_\_(0, 1)、\_\_mix\_\_(1, 0)、\_\_mix\_\_(1, 1) | KERNEL\_TYPE\_MIX\_AIV\_1\_0、KERNEL\_TYPE\_MIX\_AIC\_1\_0、KERNEL\_TYPE\_MIX\_AIC\_1\_1 |
+    | 1 | \_\_mix\_\_(1, 1) | KERNEL\_TYPE\_MIX\_AIC\_1\_1 |
+    | 4 | \_\_mix\_\_(1, 1) | KERNEL\_TYPE\_MIX\_AIC\_1\_1 |
+<!-- end id21 -->
+
 - CrossCoreWaitFlag必须与[CrossCoreSetFlag](CrossCoreSetFlag_ISASI.md)接口配合使用，避免计算核一直处于阻塞阶段。建议显式配置与配对CrossCoreSetFlag相同的modeId，以便确认Set与Wait使用相同的同步模式。
 
 - 以下接口内部实现中使用了CrossCoreSetFlag和CrossCoreWaitFlag会占用一部分flagId，开发者同时使用CrossCoreSetFlag/CrossCoreWaitFlag与这些接口时，需注意避免flagId使用冲突，各接口flagId占用的完整说明参见[核间同步flagId占用说明](key_features.md#inter_core_sync_flagid_usage)。
 
 - flagId相关的约束：
     - 对于模式0、1、2，每个AIC和每个AIV都各自有16个flagId，支持的取值范围为0-15。如果flagId的值超出该范围，则截取低4bit（例如，flagId=17时，截取后为1）。
-    <!-- npu="950" id17 -->
+    <!-- npu="950" id22 -->
     - 针对Ascend 950PR&950DT系列产品，核间同步的模式为模式4时，AIC有32个flagId，支持的取值范围为0-31，如果flagId的值超出该范围，则截取低5bit（例如，flagId=35时，截取后为3）；AIV有16个flagId，支持的取值范围为0-15，如果flagId的值超出该范围，则截取低4bit（例如，flagId=17时，截取后为1）。
-    <!-- end id17 -->
+    <!-- end id22 -->
+
+    <!-- npu="960" id23 -->
+    - 针对Ascend 960DT系列产品，核间同步的模式为模式4时，AIC和AIV各有16个flagId，支持的取值范围均为0-15，如果flagId的值超出该范围，则截取低4bit（例如，flagId=17时，截取后为1）。AIC与AIV使用相同的flagId直接对应，不存在flagId偏移。
+    <!-- end id23 -->
     - 每个flagId都对应一个计数器，当调用[CrossCoreWaitFlag](CrossCoreWaitFlag_ISASI.md)时，若计数器值为0则会阻塞后续指令下发，已下发指令可正常执行；当调度模块感知到核间同步（CrossCoreSetFlag）全部完成后，会将对应CrossCoreWaitFlag的计数器的值增加1。此时，计数器值为非0，阻塞解除，并且将对应计数器的值减去1进行还原。具体执行逻辑与细节可以参考[关键特性说明](key_features.md)。flagId对应的计数器计数范围为0-15。如果计数器的值超出该范围，则会异常报错，中断流程。
 - 模式0、1、2下，同一个flagId用于不同核间同步模式的约束：
     - 同一核上，若同一个flagId需用于不同核间同步模式，须在模式切换前完成前一个模式的所有同步操作——即确保该flagId关联的所有CrossCoreSetFlag与配套CrossCoreWaitFlag调用均已执行完毕。
@@ -158,7 +196,25 @@ __aicore__ inline void CrossCoreWaitFlag(uint16_t flagId)
 
 ## 调用示例<a id="section837496171220"></a>
 
-**表4**  样例描述
+<!-- npu="960" id24 -->
+**针对Ascend 960DT系列产品**
+
+以下示例在`__mix__(1, 1)`核函数中使用模式4替代原模式2。AIV发送信号，同一个AI Core内的AIC等待该信号。
+
+```cpp
+if (ASCEND_IS_AIV) {
+    AscendC::CrossCoreSetFlag<4, PIPE_MTE3>(0);
+}
+if (ASCEND_IS_AIC) {
+    AscendC::CrossCoreWaitFlag<4, PIPE_FIX>(0);
+}
+```
+<!-- end id24 -->
+
+<!-- npu="A3,910b,950" id25 -->
+**针对Ascend 950PR&950DT系列产品、Atlas A3系列产品、Atlas A2系列产品**
+
+**表**  样例描述
 
 | SCENARIO_NUM取值 | 业务场景 | 使用的同步模式 |
 | --- | --- | --- |
@@ -194,3 +250,4 @@ __aicore__ inline void CrossCoreWaitFlag(uint16_t flagId)
 ```
 
 完整样例请参考[CrossCoreSetFlag和CrossCoreWaitFlag核间同步样例](../../../../../../../examples/01_simd_cpp_api/03_basic_api/05_sync_control/cross_core_set_wait_flag)。
+<!-- end id25 -->

@@ -1782,6 +1782,16 @@
 
       - [同步控制](SIMD-API/basic_api/sync_control/sync_control.md)
         - [系统同步能力概述](SIMD-API/basic_api/sync_control/system_sync_overview.md)
+        <!-- npu="960" id15 -->
+        - [GroupSync](SIMD-API/basic_api/sync_control/group_sync/group_sync.md)
+          - [GroupSync简介](SIMD-API/basic_api/sync_control/group_sync/GroupSync_intro.md)
+          - [GroupSync构造函数](SIMD-API/basic_api/sync_control/group_sync/GroupSync_conductor.md)
+          - [Init](SIMD-API/basic_api/sync_control/group_sync/Init.md)
+          - [Sync](SIMD-API/basic_api/sync_control/group_sync/Sync.md)
+          - [Arrive](SIMD-API/basic_api/sync_control/group_sync/Arrive.md)
+          - [Wait](SIMD-API/basic_api/sync_control/group_sync/Wait.md)
+          - [WaitAndClear](SIMD-API/basic_api/sync_control/group_sync/WaitAndClear.md)
+        <!-- end id15 -->
         - [核内同步](SIMD-API/basic_api/sync_control/intra_core_sync/intra_core_sync.md)
           - [核内同步能力概述](SIMD-API/basic_api/sync_control/intra_core_sync/intra_core_sync_overview.md)
           - [关键特性说明](SIMD-API/basic_api/sync_control/intra_core_sync/key_features.md)
@@ -1933,13 +1943,13 @@
         - [GetSqueezeStatus](SIMD-API/basic_api/special_register_access/GetSqueezeStatus.md)
         - [GetSpr](SIMD-API/basic_api/special_register_access/GetSpr.md)
         - [ClearSpr](SIMD-API/basic_api/special_register_access/ClearSpr.md)
-        <!-- npu="960" id15 -->
+        <!-- npu="960" id16 -->
         - [WaitSpr](SIMD-API/basic_api/special_register_access/WaitSpr.md)
         - [SetIpcReg](SIMD-API/basic_api/special_register_access/SetIpcReg.md)
         - [GetIpcReg](SIMD-API/basic_api/special_register_access/GetIpcReg.md)
         - [SetIpcShortReg](SIMD-API/basic_api/special_register_access/SetIpcShortReg.md)
         - [GetIpcShortReg](SIMD-API/basic_api/special_register_access/GetIpcShortReg.md)
-        <!-- end id15 -->
+        <!-- end id16 -->
         - [SetCtrlSpr\(ISASI\)](SIMD-API/basic_api/special_register_access/SetCtrlSpr_ISASI.md)
         - [GetCtrlSpr\(ISASI\)](SIMD-API/basic_api/special_register_access/GetCtrlSpr_ISASI.md)
         - [ResetCtrlSpr\(ISASI\)](SIMD-API/basic_api/special_register_access/ResetCtrlSpr_ISASI.md)
@@ -2655,7 +2665,7 @@
           - [\_\_hif822half2](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__hif822half2.md)
           - [\_\_e4m3x22float2](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__e4m3x22float2.md)
           - [\_\_e5m2x22float2](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__e5m2x22float2.md)
-          <!-- npu="960" id16 -->
+          <!-- npu="960" id17 -->
           - [\_\_fp8x2\_e8m02bfloat162](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__fp8x2_e8m02bfloat162.md)
           - [\_\_fp8x2\_e6m22bfloat162](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__fp8x2_e6m22bfloat162.md)
           - [\_\_rcp\_fp8x2\_e6m22bfloat162](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__rcp_fp8x2_e6m22bfloat162.md)
@@ -2664,9 +2674,9 @@
           - [\_\_bfloat1622fp8x2\_e8m0\_rz](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__bfloat1622fp8x2_e8m0_rz.md)
           - [\_\_bfloat1622fp8x2\_e8m0\_rz\_sat](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__bfloat1622fp8x2_e8m0_rz_sat.md)
           - [\_\_bfloat1622fp8x2\_e6m2\_rn](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__bfloat1622fp8x2_e6m2_rn.md)
-          <!-- end id16 -->
+          <!-- end id17 -->
 
-      <!-- npu="960" id17 -->
+      <!-- npu="960" id18 -->
       - [fp4类型](SIMT-API/math_functions/fp4_type/fp4_type.md)
         - [fp4数据类型简介](SIMT-API/math_functions/fp4_type/fp4_data_type_intro.md)
         - [fp4数据转换函数](SIMT-API/math_functions/fp4_type/fp4_conversion_functions/fp4_conversion_functions.md)
@@ -2682,7 +2692,7 @@
           - [\_\_bfloat1622fp4x2\_e2m1\_rd](SIMT-API/math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e2m1_rd.md)
           - [\_\_bfloat1622fp4x2\_e2m1\_ru](SIMT-API/math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e2m1_ru.md)
           - [\_\_bfloat1622fp4x2\_e2m1\_rz](SIMT-API/math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e2m1_rz.md)
-      <!-- end id17 -->
+      <!-- end id18 -->
 
       - [half类型](SIMT-API/math_functions/half_type/half_type.md)
         - [half类型算术函数](SIMT-API/math_functions/half_type/half_arithmetic_functions/half_arithmetic_functions.md)
@@ -3701,29 +3711,29 @@
     - [DataStoreBarrier](AI-CPU-API/DataStoreBarrier.md)
 
   - [附录](appendix/appendix.md)
-    <!-- npu="960,950,A3,910b" id18 -->
+    <!-- npu="960,950,A3,910b" id19 -->
     - [API流水类型汇总](appendix/api_pipeline_type_summary.md)
-    <!-- end id18 -->
-    <!-- npu="950,A3,910b" id19 -->
-    - [Cube指令理论性能汇总](appendix/cube_instruction_theoretical_perf_summary.md)
     <!-- end id19 -->
-    <!-- npu="960,950,A3,910b" id20 -->
-    - [Vector指令理论性能汇总](appendix/vector_instruction_theoretical_perf_summary.md)
+    <!-- npu="950,A3,910b" id20 -->
+    - [Cube指令理论性能汇总](appendix/cube_instruction_theoretical_perf_summary.md)
     <!-- end id20 -->
-    <!-- npu="A3,910b" id21 -->
-    - [Mask接口汇总](appendix/Mask_interface_summary.md)
+    <!-- npu="960,950,A3,910b" id21 -->
+    - [Vector指令理论性能汇总](appendix/vector_instruction_theoretical_perf_summary.md)
     <!-- end id21 -->
-    <!-- npu="960,950,A3,910b" id22 -->
-    - [Mmad接口边界值汇总](appendix/mmad_interface_boundary_value_summary.md)
+    <!-- npu="A3,910b" id22 -->
+    - [Mask接口汇总](appendix/Mask_interface_summary.md)
     <!-- end id22 -->
-    <!-- npu="960,950" id23 -->
+    <!-- npu="960,950,A3,910b" id23 -->
+    - [Mmad接口边界值汇总](appendix/mmad_interface_boundary_value_summary.md)
+    <!-- end id23 -->
+    <!-- npu="960,950" id24 -->
     - [MmadMx接口边界值汇总](appendix/mmad_mx_interface_boundary_value_summary.md)
     - [矩阵计算搬出相关接口边界值汇总](appendix/matrix_compute_move_out_interface_boundary_value_summary.md)
-    <!-- end id23 -->
-    <!-- npu="A3,910b" id24 -->
-    - [Memory矢量计算接口边界值汇总](appendix/memory_vector_compute_interface_boundary_value_summary.md)
     <!-- end id24 -->
-    <!-- npu="960,950" id25 -->
+    <!-- npu="A3,910b" id25 -->
+    - [Memory矢量计算接口边界值汇总](appendix/memory_vector_compute_interface_boundary_value_summary.md)
+    <!-- end id25 -->
+    <!-- npu="960,950" id26 -->
     - [Reg矢量计算接口边界值汇总](appendix/reg_vector_compute_interface_boundary_value_summary.md)
     - [Reg矢量计算接口MergeMode支持情况汇总](appendix/reg_vector_compute_interface_mergemode_support_summary.md)
     - [Reg矢量计算接口软仿情况汇总](appendix/reg_vector_compute_interface_soft_simulation_summary.md)
@@ -3731,20 +3741,20 @@
     - [Reg矢量计算接口指令发射能力汇总](appendix/reg_vector_compute_interface_instruction_single_dual_issue_summary.md)
     - [Reg矢量计算接口理论性能汇总](appendix/reg_vector_compute_interface_theoretical_perf_summary.md)
     - [C-API-Reg矢量计算接口理论性能汇总](appendix/c_api_reg_vector_compute_theoretical_perf_summary.md)
-    <!-- end id25 -->
-    <!-- npu="A3,910b" id26 -->
-    - [原子操作类接口边界值汇总](appendix/atomic_operations_interface_boundary_value_summary.md)
     <!-- end id26 -->
+    <!-- npu="A3,910b" id27 -->
+    - [原子操作类接口边界值汇总](appendix/atomic_operations_interface_boundary_value_summary.md)
+    <!-- end id27 -->
     - [SIMT接口软仿情况汇总](appendix/SIMT_interface_soft_simulation_summary.md)
     - [SIMT接口精度标准汇总](appendix/SIMT_interface_precision_standard_summary.md)
     - [SIMT指令理论性能汇总](appendix/SIMT_instruction_theoretical_perf_summary.md)
     - [废弃接口](appendix/deprecated_interface.md)
-    <!-- npu="A3,910b,950,310b,310p" id27 -->
+    <!-- npu="A3,910b,950,310b,310p" id28 -->
     - [接口变更说明](appendix/interface_change_description.md)
     - [Release Notes](appendix/Release_Notes/release_notes.md)
       - [CANN 9.2.0](appendix/Release_Notes/CANN_9_2_0.md)
       - [CANN 9.1.0](appendix/Release_Notes/CANN_9_1_0.md)
       - [CANN 9.0.0](appendix/Release_Notes/CANN_9_0_0.md)
-    <!-- end id27 -->
+    <!-- end id28 -->
 
 - [通信类API<a name="sub_menu"></a>](https://gitcode.com/cann/asc-comm/blob/master/docs/zh/api/index.md)

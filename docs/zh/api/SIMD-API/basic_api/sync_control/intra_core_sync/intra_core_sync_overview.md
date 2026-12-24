@@ -67,7 +67,7 @@ AI Core内部并行的指令流水类型和解释如下所示：
 | 单流水同步 | [PipeBarrier](PipeBarrier_ISASI.md) | 同一核内具有数据依赖的相同类型流水指令之间的同步。 | 同一流水中虽然指令是顺序执行，但后一条指令开始执行时前一条指令不一定执行结束。`PipeBarrier`保证前序指令中所有数据读写全部完成后，后序指令才开始执行。该接口不支持`PIPE_S`单流水同步；如果需要阻塞所有流水，可以使用`PipeBarrier<PIPE_ALL>()`。 |
 | 内存访问屏障 | [DataSyncBarrier](DataSyncBarrier_ISASI.md) | 需要等待此前已发出但尚未完成的内存访问指令全部执行完成。 | 用于解决Scalar的内存依赖，通过模板参数指定需要等待的内存位置，确保屏障前后的内存访问指令按预期顺序完成。 |
 
-<!-- npu="910b,A3" id4 -->
+<!-- npu="910b,A3" id3 -->
 
 以[NPU架构2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)为例，该硬件架构下所有合法的核内同步组合如[表3](#zh-cn_topic_0000002542725361_table13753342164113)和[表4](#zh-cn_topic_0000002542725361_table1555712177426)所示。其中，"不涉及"表示硬件层面不存在此种同步组合，"暂无应用场景"表示存在此种同步组合，但在实际开发场景中暂不需要使用。
 
@@ -91,7 +91,7 @@ AI Core内部并行的指令流水类型和解释如下所示：
 | PIPE_MTE2 | SetFlag&lt;MTE2_S&gt;(0)<br>WaitFlag&lt;MTE2_S&gt;(0) | SetFlag&lt;MTE2_V&gt;(0)<br>WaitFlag&lt;MTE2_V&gt;(0) | PipeBarrier&lt;PIPE_MTE2&gt;() | SetFlag&lt;MTE2_MTE3&gt;(0)<br>WaitFlag&lt;MTE2_MTE3&gt;(0) |
 | PIPE_MTE3 | SetFlag&lt;MTE3_S&gt;(0)<br>WaitFlag&lt;MTE3_S&gt;(0) | SetFlag&lt;MTE3_V&gt;(0)<br>WaitFlag&lt;MTE3_V&gt;(0) | SetFlag&lt;MTE3_MTE2&gt;(0)<br>WaitFlag&lt;MTE3_MTE2&gt;(0) | PipeBarrier&lt;PIPE_MTE3&gt;() |
 
-<!-- end id4 -->
+<!-- end id3 -->
 
 ## 什么时候需要开发者手动插入同步
 

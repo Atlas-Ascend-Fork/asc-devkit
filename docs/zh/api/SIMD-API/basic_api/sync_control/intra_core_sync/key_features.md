@@ -28,25 +28,29 @@ Ascend C提供了[三层梯度化SIMD编程接口](../../../../../../zh/guide/pr
 
 ## 硬件保证的同步
 
-<!-- npu="950" id1 -->
-- 针对Ascend 950PR&950DT系列产品，PIPE\_V与PIPE\_V间的单流水同步由硬件保证。
+<!-- npu="960" id1 -->
+- 针对Ascend 960DT系列产品，PIPE\_V与PIPE\_V间的单流水同步由硬件保证。
 <!-- end id1 -->
 
-<!-- npu="A3,910b" id2 -->
+<!-- npu="950" id2 -->
+- 针对Ascend 950PR&950DT系列产品，PIPE\_V与PIPE\_V间的单流水同步由硬件保证。
+<!-- end id2 -->
+
+<!-- npu="A3,910b" id3 -->
 - 以下接口都属于PIPE_S，这些接口与其它流水的接口之间的多流水同步由硬件保证：
 
-    <!-- npu="A3" id3 -->
+    <!-- npu="A3" id4 -->
     - Atlas A3系列产品
-    <!-- end id3 -->
-    <!-- npu="910b" id4 -->
-    - Atlas A2系列产品
     <!-- end id4 -->
+    <!-- npu="910b" id5 -->
+    - Atlas A2系列产品
+    <!-- end id5 -->
 
     具体接口如下：
     - 掩码操作接口：[SetVectorMask](../../memory_vector_compute/mask_operations/SetVectorMask.md)、[SetMaskCount](../../memory_vector_compute/mask_operations/SetMaskCount.md)、[SetMaskNorm](../../memory_vector_compute/mask_operations/SetMaskNorm.md)、[ResetMask](../../memory_vector_compute/mask_operations/ResetMask.md)。
     - 数据搬运随路原子操作接口：[SetAtomicAdd](../../atomic_operations/SetAtomicAdd.md)、[SetAtomicMax](../../atomic_operations/SetAtomicMax_ISASI.md)、[SetAtomicMin](../../atomic_operations/SetAtomicMin_ISASI.md)、[DisableDmaAtomic](../../atomic_operations/DisableDmaAtomic.md)、[SetAtomicType](../../atomic_operations/SetAtomicType.md)。
     - [调用CTRL寄存器相关的接口](../../../basic_api/special_register_access/special_register_access.md)。
-    <!-- end id2 -->
+    <!-- end id3 -->
 
 ## TPipe-TQue框架编程范式自动同步<a id="tpipe-tque-auto-sync"></a>
 
@@ -66,9 +70,9 @@ TPipe-TQue框架编程范式的自动同步功能需满足以下前提条件方�
 
     在TPipe-TQue框架编程范式下，框架能够自动插入部分多流水同步，以解决先写后读（RAW，Read-After-Write）和先读后写（WAR，Write-After-Read）两类数据依赖，具体原理参考[TPipe-TQue框架数据依赖与同步机制](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_principles.md#数据依赖与同步机制双api的协同工作)。
 
-    <!-- npu="A3,910b" id5 -->
+    <!-- npu="A3,910b" id6 -->
     以[NPU架构2201](../../../../../../zh/guide/programming_guide/language_extension/simd_builtin_keywords.md)为例，该硬件架构下AIV和AIC中不同流水线的自动同步支持情况分别如[表1](#table-aiv-tpipe-sync)和[表2](#table-aic-tpipe-sync)所示。
-    <!-- end id5 -->
+    <!-- end id6 -->
 
     **表1**  在TPipe-TQue框架编程范式下，AIV中不同流水线的同步情况 <a id="table-aiv-tpipe-sync"></a>
 
@@ -140,21 +144,21 @@ TPipe-TQue框架编程范式的自动同步功能需满足以下前提条件方�
     - 排序组合：[GetMrgSortResult](../../memory_vector_compute/sort_and_merge_ISASI/GetMrgSortResult.md)。
 
     不在以上集合中的PIPE\_S接口，毕昇编译器无法自动插入同步：
-    <!-- npu="950" id6 -->
+    <!-- npu="950" id7 -->
     例如，针对Ascend 950PR&950DT系列产品，标量原子操作接口均不在以上接口集合内（包括[AtomicAdd](../../atomic_operations/AtomicAdd.md)、[AtomicCas](../../atomic_operations/AtomicCas.md)、[AtomicExch](../../atomic_operations/AtomicExch.md)、[AtomicMax](../../atomic_operations/AtomicMax.md)、[AtomicMin](../../atomic_operations/AtomicMin.md)），因此，当这些接口与属于PIPE\_MTE2、PIPE\_MTE3的接口在读写GM时存在数据依赖，毕昇编译器无法自动插入同步，开发者需根据实际情况手动插入同步。
-    <!-- end id6 -->
+    <!-- end id7 -->
 
 ### 支持的同步类型
 
 - 单流水同步
 
-    <!-- npu="A3,910b" id7 -->
+    <!-- npu="A3,910b" id8 -->
     - 针对[NPU架构2201](../../../../../../zh/guide/programming_guide/language_extension/simd_builtin_keywords.md)，PIPE\_V之间由毕昇编译器自动完成同步插入。
-    <!-- end id7 -->
-
-    <!-- npu="950" id8 -->
-    - 针对[NPU架构3510](../../../../../../zh/guide/programming_guide/language_extension/simd_builtin_keywords.md)，PIPE\_V之间的同步由硬件保证。
     <!-- end id8 -->
+
+    <!-- npu="950,960" id9 -->
+    - 针对[NPU架构3510<!-- npu="960" id10 -->/9201<!-- end id10 -->](../../../../../../zh/guide/programming_guide/language_extension/simd_builtin_keywords.md)，PIPE\_V之间的同步由硬件保证。
+    <!-- end id9 -->
 
     - PIPE\_MTE2/PIPE\_MTE3在搬运地址有重叠的情况下需要开发者插入同步（具体示例请参考[PipeBarrier约束说明](../intra_core_sync/PipeBarrier_ISASI.md)）。
 
@@ -162,9 +166,9 @@ TPipe-TQue框架编程范式的自动同步功能需满足以下前提条件方�
     - Vector计算单元中，毕昇编译器支持自动插入PIPE\_V与PIPE\_S、PIPE\_MTE2与PIPE\_S、PIPE\_MTE3与PIPE\_S之间的多流水同步（双向）。
     - Cube计算单元中，毕昇编译器不支持自动插入任何类型的同步。
 
-<!-- npu="A3,910b" id9 -->
+<!-- npu="A3,910b" id11 -->
 以[NPU架构2201](../../../../../../zh/guide/programming_guide/language_extension/simd_builtin_keywords.md)为例，该硬件架构下AIV中不同流水线的自动同步支持情况如[表3](#table-aiv-cce-sync)所示。
-<!-- end id9 -->
+<!-- end id11 -->
 
 **表3**  开启cce-auto-sync编译选项，AIV中不同流水线的同步情况 <a id="table-aiv-cce-sync"></a>
 
@@ -215,7 +219,7 @@ TPipe-TQue框架编程范式插入的同步并没有单独的日志功能，但�
 
 基于TPipe-TQue框架编程范式的Add向量加法的样例中，开启NPU仿真模式后，在build目录下查看vector核0的指令日志（`core0.veccore0.instr_log.dump`）片段如下：
 
-<!-- npu="A3,910b" id10 -->
+<!-- npu="A3,910b" id12 -->
 > [!NOTE]说明
 > 以下日志片段及对应分析仅针对[NPU架构2201](../../../../../../zh/guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)成立。
 
@@ -236,7 +240,7 @@ TPipe-TQue框架编程范式插入的同步并没有单独的日志功能，但�
 ```
 
 以上日志片段大致与Add向量加法样例的如下代码片段对应，日志中`MOV_OUT_TO_UB`对应`DataCopy`（源地址GM、目的地址UB）、`SET_FLAG`对应`SetFlag`、`WAIT_FLAG`对应`WaitFlag`、`VADD`对应`Add`，从日志中序号为00002009、00002010和00002011的条目可以看到，TPipe-TQue框架编程范式在PIPE_MTE2和PIPE_V之间自动插入了`SetFlag`和`WaitFlag`指令。
-<!-- end id10 -->
+<!-- end id12 -->
 
 ```cpp
 AscendC::LocalTensor<float> xLocal = inQueueX.AllocTensor<float>();

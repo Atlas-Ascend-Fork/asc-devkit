@@ -15,24 +15,34 @@
 
 因此，当开发者同时调用CrossCoreSetFlag/CrossCoreWaitFlag与这些占用flagId的接口时，应**避开各接口内部已占用的flagId**，选用未被占用的flagId。
 
-核间同步分为**模式0、1、2**与**模式4**，两者的底层硬件指令不同，flagId相互独立，因此各接口flagId的占用情况按**所属模式**和**NPU架构版本**分别参见[模式0、1、2的flagId占用](#inter_core_sync_flagid_mode012)和[模式4的flagId占用](#inter_core_sync_flagid_mode4)。
+模式0、1、2共用一组flagId，占用情况参见[模式0、1、2的flagId占用](#inter_core_sync_flagid_mode012)。
+
+<!-- npu="950,960" id1 -->
+模式4使用独立的硬件指令，其flagId与模式0、1、2相互独立，占用情况参见[模式4的flagId占用](#inter_core_sync_flagid_mode4)。
+<!-- end id1 -->
 
 ### 模式0、1、2的flagId占用<a id="inter_core_sync_flagid_mode012"></a>
 
-**表1**  模式0、1、2flagId占用情况
+**表**  模式0、1、2flagId占用情况
 
 | 接口 | 限定条件 | 占用flagId | 各计算核占用情况 | NPU架构版本 |
 | :--- | :--- | :--- | :--- | :--- |
-| [SyncAll](SyncAll.md) | `isAIVOnly=true` | 14 | AIV：14 | 2201、3510 |
-| [SyncAll](SyncAll.md) | `isAIVOnly=false` | 11、12、13 | AIC：11、12、13；AIV：12、13 | 2201、3510 |
-| [SetNextTaskStart](../inter_task_sync/SetNextTaskStart.md) | [SuperKernel](../../../../../guide/programming_guide/advanced_programming/super_kernel/principles.md)子核函数（Kernel）中调用 | 11、14 | AIC：11；AIV：14 | 2201、3510 |
+| [SyncAll](SyncAll.md) | `isAIVOnly=true` | 14 | AIV：14 | 2201、3510<!-- npu="960" id2 -->、9201<!-- end id2 --> |
+| [SyncAll](SyncAll.md) | `isAIVOnly=false` | 11、12、13 | AIC：11、12、13；AIV：12、13 | 2201、3510<!-- npu="960" id3 -->、9201<!-- end id3 --> |
+| [SetNextTaskStart](../inter_task_sync/SetNextTaskStart.md) | [SuperKernel](../../../../../guide/programming_guide/advanced_programming/super_kernel/principles.md)子核函数（Kernel）中调用 | 11、14 | AIC：11；AIV：14 | 2201、3510<!-- npu="960" id4 -->、9201<!-- end id4 --> |
 | [WaitPreTaskEnd](../inter_task_sync/WaitPreTaskEnd.md) | SuperKernel子核函数（Kernel）中调用 | 11、12、13、14 | AIC：11、12、13；AIV：12、13、14 | 2201、3510 |
 | [Matmul](../../../adv_api/cube_compute/Matmul_Kernel/Matmul_Kernel.md) | 定义N个[Matmul对象](../../../adv_api/cube_compute/Matmul_Kernel/REGIST_MATMUL_OBJ.md) | `[0, 2N-1]` | AIV/AIC按对象与subBlock分配 | 2201 |
 | [Matmul](../../../adv_api/cube_compute/Matmul_Kernel/Matmul_Kernel.md) | SuperKernel融合场景（[GetTaskRatio](../../tool_interface/system_resources_and_variables/GetTaskRatio.md)返回2，即1:2配比） | 15 | AIV：15 | 2201 |
 
+<!-- npu="960" id5 -->
+> [!NOTE]说明
+> 在9201架构上，模式2已废弃，建议使用模式4实现同一个AI Core内AIC与AIV之间的同步。
+<!-- end id5 -->
+<!-- npu="950,960" id6 -->
 ### 模式4的flagId占用<a id="inter_core_sync_flagid_mode4"></a>
 
-**表2**  模式4flagId占用情况
+<!-- npu="950" id7 -->
+**表**  模式4flagId占用情况（Ascend 950PR&950DT系列产品）
 
 | 接口 | 限定条件 | 占用flagId | 各计算核占用情况 | NPU架构版本 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -42,6 +52,22 @@
 | [Matmul](../../../adv_api/cube_compute/Matmul_Kernel/Matmul_Kernel.md) | A矩阵和B矩阵同时开启[IBSHARE](../../../adv_api/cube_compute/Matmul_Kernel/Matmul_usage.md#p84551411817)的场景 | 15 | AIV：15 | 3510 |
 | [TSCM](../../resource_management/TSCM/TSCM.md) | 从UB发起的L1 Buffer（TSCM）队列 | 0~11（从11向下逐个分配） | AIV | 3510 |
 | [DataCopy（GM→L1）](../../cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_continuous.md) | 无 | 1、17 | AIC：1、17；AIV：1 | 3510 |
+<!-- end id7 -->
+
+<!-- npu="960" id8 -->
+
+**表**  模式4flagId占用情况（Ascend 960DT系列产品）
+
+| 接口 | 限定条件 | 占用flagId | 各计算核占用情况 | NPU架构版本 |
+| :--- | :--- | :--- | :--- | :--- |
+| [Matmul](../../../adv_api/cube_compute/Matmul_Kernel/Matmul_Kernel.md) | 定义N个[Matmul对象](../../../adv_api/cube_compute/Matmul_Kernel/REGIST_MATMUL_OBJ.md) | `[0, N+1]`、15 | AIC/AIV按对象、eventType分配 | 9201 |
+| [TSCM](../../resource_management/TSCM/TSCM.md) | 从UB发起的L1 Buffer（TSCM）队列 | 0~11（从11向下逐个分配） | AIV | 9201 |
+| [DataCopy（GM→L1）](../../cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_continuous.md) | 无 | 1 | AIC：1；AIV：1 | 9201 |
+
+> [!NOTE]说明
+> 在9201架构上，模式4下AIC和AIV各有16个flagId，取值范围均为0~15。两端使用相同的flagId，无需偏移。
+<!-- end id8 -->
+<!-- end id6 -->
 
 ### 各接口限定条件说明
 
@@ -53,8 +79,11 @@
     - **3510架构**：
         - 核函数（Kernel）使用`__mix__(1, 1)`修饰时，占用模式0、1、2的flagId为11、12、13。
         - 核函数（Kernel）使用`__mix__(1, 2)`修饰时，占用模式0、1、2的flagId为11，以及模式4的flagId为12、13、28、29。
+    <!-- npu="960" id9 -->
+    - **9201架构**：Mix算子仅支持`__mix__(1, 1)`，AIC与AIV的配比为1:1。SyncAll占用模式0、1、2的flagId为11、12、13，不占用模式4的flagId。
+    <!-- end id9 -->
 
-    以上`isAIVOnly`模板参数的说明参见[SyncAll](SyncAll.md)；`__mix__(1, 1)`/`__mix__(1, 2)`修饰符的说明参见[函数执行空间限定符](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#函数执行空间限定符)。
+    以上`isAIVOnly`模板参数的说明参见[SyncAll](SyncAll.md)；`__mix__`修饰符的说明参见[函数执行空间限定符](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#函数执行空间限定符)。
 
 #### SetNextTaskStart / WaitPreTaskEnd
 
@@ -63,42 +92,69 @@
 - **WaitPreTaskEnd**：参见[WaitPreTaskEnd](../inter_task_sync/WaitPreTaskEnd.md)。
     - **2201架构**：占用模式0、1、2的flagId为11、12、13、14。
     - **3510架构**：占用模式0、1、2的flagId为11、12、13、14，以及模式4的flagId为12、13、28、29。
+    <!-- npu="960" id10 -->
+    - **9201架构**：不占用flagId。
+    <!-- end id10 -->
 
 #### Matmul
 
 - 占用flagId的范围与定义的**Matmul对象数目N**相关（N最大为4），并且随NPU架构不同而不同，参见[REGIST_MATMUL_OBJ](../../../adv_api/cube_compute/Matmul_Kernel/REGIST_MATMUL_OBJ.md#约束说明)。
 - **2201架构**：占用模式0、1、2的flagId为[0, 2N-1]（N=4时占用`[0,7]`）；SuperKernel融合（1:2配比，即[GetTaskRatio](../../tool_interface/system_resources_and_variables/GetTaskRatio.md)返回2）场景下还占用flagId为15。
 - **3510架构**：占用模式4的flagId为[0, N+17]（N=4时占用`[0,21]`）；A矩阵和B矩阵同时开启[IBSHARE](../../../adv_api/cube_compute/Matmul_Kernel/Matmul_usage.md#p84551411817)的场景下还占用flagId为15。
+<!-- npu="960" id11 -->
+- **9201架构**：占用模式4的flagId为`[0, N+1]`（N=4时占用`[0,5]`），以及15；AIC与AIV使用相同的flagId直接对应，无需偏移。
+<!-- end id11 -->
 
 #### TSCM
 
 - 仅当使用从UB发起的L1 Buffer（TSCM）队列时才触发，参见[TSCM](../../resource_management/TSCM/TSCM.md)。
-- 占用模式4的flagId，范围为**0~11**：第1个TSCM队列占用11，第2个占用10，依次向下递减分配，最多可分配到0。
+- 在3510<!-- npu="960" id12 -->、9201<!-- end id12 -->架构上，TSCM队列占用模式4的flagId，范围为**0~11**：第1个TSCM队列占用11，第2个占用10，依次向下递减分配，最多可分配到0。
 
 #### DataCopy（GM→L1）
 
-- 在**3510架构**下占用模式4的flagId为1、17（AIC：1、17；AIV：1）。参见[DataCopy（GMToL1连续数据搬运）](../../cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_continuous.md)。
+[DataCopy（GMToL1连续数据搬运）](../../cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_continuous.md)在不同架构上占用的模式4 flagId如下：
+
+- **3510架构**：AIC占用1、17，AIV占用1。
+<!-- npu="960" id13 -->
+- **9201架构**：AIC和AIV均占用1。
+<!-- end id13 -->
 
 ## 各个核间同步控制实现原理<a id="sync_control_mode"></a>
 
-如图1所示，本章节将配合时序图介绍CrossCoreSetFlag和CrossCoreWaitFlag配合使用时支持的四种同步控制模式各自实现的原理。
+[CrossCoreSetFlag](CrossCoreSetFlag_ISASI.md)用于发送同步信号，[CrossCoreWaitFlag](CrossCoreWaitFlag_ISASI.md)用于等待同步信号。不同模式的同步范围如下：
 
-- 模式0：AI Core核间的同步控制。对于AIC全核场景，同步所有的AIC核，直到所有的AIC核都执行到CrossCoreSetFlag时，CrossCoreWaitFlag后续的全部流水或者由模板参数pipe指定的流水（与NPU架构有关）中的指令才会执行；对于AIV全核场景，同步所有的AIV核，直到所有的AIV核都执行到CrossCoreSetFlag时，CrossCoreWaitFlag后续的全部流水或者由模板参数pipe指定的流水（与NPU架构有关）中的指令才会执行。
-- 模式1：AI Core内部，AIV核之间的同步控制。如果两个AIV核都运行了CrossCoreSetFlag，CrossCoreWaitFlag后续的全部流水或者由模板参数pipe指定的流水（与NPU架构有关）中的指令才会执行。
-- 模式2：AI Core内部，AIC与AIV之间的同步控制。在AIC核执行CrossCoreSetFlag之后，两个AIV上CrossCoreWaitFlag后续的全部流水或者由模板参数pipe指定的流水（与NPU架构有关）中的指令才会继续执行；两个AIV都执行CrossCoreSetFlag后，AIC上CrossCoreWaitFlag后续的全部流水或者由模板参数pipe指定的流水（与NPU架构有关）中的指令才能执行。
-- 模式4：AI Core内部，AIC与单个AIV之间的同步控制。在AIC核执行CrossCoreSetFlag之后，单个AIV上CrossCoreWaitFlag后续的由模板参数pipe指定的流水中的指令才会继续执行；单个AIV执行CrossCoreSetFlag后，AIC上CrossCoreWaitFlag后续的由模板参数pipe指定的流水中的指令才能执行。该模式仅在[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)上支持。
+- **模式0**：跨AI Core同步所有AIC或所有AIV。同一类型的所有参与核都执行完CrossCoreSetFlag后，各参与核的CrossCoreWaitFlag才能解除阻塞。
+- **模式1**：同步同一个AI Core内的所有AIV。所有AIV都执行完CrossCoreSetFlag后，各AIV的CrossCoreWaitFlag才能解除阻塞。
+- **模式2**：同步同一个AI Core内的AIC与所有AIV。AIC发送信号时，所有AIV分别等待；所有AIV分别发送信号时，AIC需等到所有AIV都发送信号后才能解除阻塞。
+- **模式4**：同步同一个AI Core内的AIC与单个AIV。任一方发送信号，另一方等待对应的信号。
 
-> [!NOTE]说明
-> 模式0、1、2下`CrossCoreWaitFlag`阻塞的流水类型因NPU架构而异：
-> - 在[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)上，`CrossCoreWaitFlag`传入的`pipe`参数无效，无论取值为何都默认阻塞全部流水的后续指令，建议省略`pipe`参数并使用默认值。
-> - 在[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)上，`CrossCoreWaitFlag`传入的`pipe`参数生效，阻塞由模板参数`pipe`指定的流水的后续指令。
+**2201架构**支持模式0、1、2。CrossCoreWaitFlag的`pipe`参数不生效，默认阻塞全部流水的后续指令。下图中的模式4不适用于该架构。
 
-**图1**  同步控制模式示意图<a id="sync_control_mode_diagram"></a>    
+**3510架构**支持模式0、1、2、4。CrossCoreWaitFlag仅阻塞`pipe`指定的流水。下图以AIC与AIV配比为1:2的场景为例，模式2同步AIC与所有AIV，模式4只同步AIC与选定的一个AIV。
+
+**图** 2201、3510架构同步控制模式示意图<a id="sync_control_mode_diagram"></a>
+
 ![](../../../../figures/3510_sync_control_mode_diagram.png "同步控制模式示意图")
 
-下述同步特性均以如下场景配置为例：核函数（Kernel）使用`__mix__(1, 2)`修饰，即每个AI Core包含1个AIC和2个AIV，并设置逻辑核数`numBlocks=2`，即共启动2个AI Core，因此存在2个AIC和4个AIV。为便于描述，将2个AIC分别编号为AIC0、AIC1；AI Core0中的2个AIV分别编号为AIV0-0、AIV0-1，AI Core1中的2个AIV分别编号为AIV1-0、AIV1-1。**各核中与`flagId`对应的计数器初始值均为0。**
+> [!NOTE]说明
+> <br>[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)仅支持模式0、1、2
+> <br>[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)支持模式0、1、2、4
 
-<!-- npu="A3,910b" id1 -->
+<!-- npu="960" id14 -->
+**9201架构**（Ascend 960DT系列产品）上，每个AI Core内至多有一个AIV。各模式的同步范围如下：
+
+- **跨AI Core的全核同步**：使用模式0同步所有AIC或所有AIV。
+- **单个AI Core内的AIV同步**：模式1中的“所有AIV”仅指本AI Core内的一个AIV，不涉及其他AI Core。
+- **单个AI Core内的AIC与AIV同步**：**模式2已废弃**，建议改用[模式4](#single_ai_core_aic_single_aiv_sync_960)。发送方和等待方均显式指定`modeId=4`，使用相同的flagId。模式4的flagId与模式2相互独立，迁移时需重新检查[模式4的flagId占用](#inter_core_sync_flagid_mode4)。
+
+模式1和模式4使用`__mix__(1, 1)`核函数。模式0、1、4下，CrossCoreWaitFlag仅阻塞`pipe`指定的流水。下图以Mix算子为例，编号表示AI Core的编号。
+
+**图** 9201架构同步控制模式示意图<a id="sync_control_mode_diagram_960"></a>
+
+![9201架构同步控制模式示意图](../../../../figures/9201_sync_control_mode_diagram.png)
+<!-- end id14 -->
+
+<!-- npu="A3,910b" id15 -->
 
 > [!NOTE]说明
 > 以下针对模式0、1、2的描述，仅针对[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)有效，此时`CrossCoreWaitFlag`传入的`pipe`参数无效，因此采用默认值，默认阻塞全部流水的后续指令。
@@ -119,7 +175,7 @@
 
     对于每个AIV，CrossCoreSetFlag和CrossCoreWaitFlag都必须配对使用。
 
-以图2为例，演示2个AI Core中的2个AIC（AIC0、AIC1）进行全核同步，代码片段如下：
+以[图 模式0：多AI Core中AIC全核同步](#multi_ai_core_aic_full_sync)为例，演示2个AI Core中的2个AIC（AIC0、AIC1）进行全核同步，代码片段如下：
 
 ```cpp
 // 进行核间同步时，即使只有AIC参与同步也不能用__cube__修饰核函数（Kernel），具体原因请参考CrossCoreSetFlag的约束说明。
@@ -135,7 +191,8 @@ AIC0中在执行CrossCoreWaitFlag后，此时AIC0 flagId=0的计数器为0，后
 
 AIC1的CrossCoreSetFlag执行完后，此时调度模块感知到2个AIC均已执行完CrossCoreSetFlag，因此所有AIC各自的flagId=0的计数器值增加为1。AIC0和AIC1检测到各自对应的flagId=0的计数器变为1，都解除所有流水后续指令的阻塞，继续执行后续指令，并且将计数器值减去1。
 
-**图2**  模式0：多AI Core中AIC全核同步<a id="multi_ai_core_aic_full_sync"></a>    
+**图** 模式0：多AI Core中AIC全核同步<a id="multi_ai_core_aic_full_sync"></a>
+
 ![](../../../../figures/inter_core_aic_all_sync.png "多AI_Core中AIC全核同步")
 
 ## 单个AI Core中AIV全核同步（模式1）<a id="single_ai_core_aiv_full_sync"></a>
@@ -147,7 +204,7 @@ AIC1的CrossCoreSetFlag执行完后，此时调度模块感知到2个AIC均已�
 > [!CAUTION]注意
 > 该模式中，不同AI Core的AIV核之间不会互相影响同步。
 
-以图3为例，演示第0个AI Core中的2个AIV（AIV0-0、AIV0-1）进行全核同步，代码片段如下：
+以[图 模式1：单个AI Core中AIV全核同步](#single_ai_core_aiv_full_sync_diagram)为例，演示第0个AI Core中的2个AIV（AIV0-0、AIV0-1）进行全核同步，代码片段如下：
 
 ```cpp
 // 进行核间同步时，即使只有AIV参与同步也不能用__vector__修饰核函数（Kernel），具体原因请参考CrossCoreSetFlag的约束说明。
@@ -166,10 +223,11 @@ AIV0-0中在执行CrossCoreWaitFlag后，此时AIV0-0 flagId=0的计数器为0�
 
 AIV0-1的CrossCoreSetFlag执行完后，此时调度模块感知到2个AIV均已执行完CrossCoreSetFlag，因此将AIV0-0和AIV0-1各自的flagId=0的计数器值增加为1。AIV0-0和AIV0-1检测到各自对应的flagId=0的计数器变为1，都解除所有流水后续指令的阻塞，继续执行后续指令，并且将计数器值减去1。
 
-**图3**  模式1：单个AI Core中AIV全核同步<a id="single_ai_core_aiv_full_sync_diagram"></a>    
+**图** 模式1：单个AI Core中AIV全核同步<a id="single_ai_core_aiv_full_sync_diagram"></a>
+
 ![](../../../../figures/single_core_aiv_all_sync.png "单AI_Core中AIV全核同步")
 
-## 单个AI Core中AIC与AIV全核同步（模式2）<a id="single_ai_core_aic_aiv_full_sync"></a>
+## 2201/3510架构：单个AI Core中AIC与AIV全核同步（模式2）<a id="single_ai_core_aic_aiv_full_sync"></a>
 
 单个AI Core中AIC与AIV全核同步需要配套使用模式2的[CrossCoreSetFlag](CrossCoreSetFlag_ISASI.md)和[CrossCoreWaitFlag](CrossCoreWaitFlag_ISASI.md)接口。该场景可细分为两类：
 
@@ -185,7 +243,7 @@ AIV0-1的CrossCoreSetFlag执行完后，此时调度模块感知到2个AIV均已
 
     总计2个AIV各1次CrossCoreSetFlag，对应AIC 1次调用CrossCoreWaitFlag才算配对使用。
 
-以图4为例，演示第0个AI Core中AIC0与AIV0-0、AIV0-1进行同步（AIV发起CrossCoreSetFlag），代码片段如下：
+以[图 模式2：单个AI Core中AIC与AIV全核同步（AIV进行CrossCoreSetFlag）](#single_ai_core_aic_aiv_full_sync_diagram)为例，演示第0个AI Core中AIC0与AIV0-0、AIV0-1进行同步（AIV发起CrossCoreSetFlag），代码片段如下：
 
 ```cpp
 // AIC和AIV均参与核间同步，需分别使用对应宏包裹代码段，具体原因请参考CrossCoreSetFlag的约束说明。
@@ -213,15 +271,15 @@ AIC0中在执行CrossCoreWaitFlag后，此时AIC0 flagId=0的计数器为0，后
 
 当AIV0-0的Vector指令1、2全部执行完毕后，前置PIPE\_V的指令全部完成，CrossCoreSetFlag生效。此时调度模块感知到2个AIV均已执行完CrossCoreSetFlag，因此将AIC0 flagId=0的计数器值增加为1。AIC0检测到对应的flagId=0的计数器变为1，则AIC0核解除所有流水后续指令的阻塞，继续执行后续指令Matrix指令2，并且将计数器值减去1。
 
-**图4**  模式2：单个AI Core中AIC与AIV全核同步（AIV进行CrossCoreSetFlag）<a id="single_ai_core_aic_aiv_full_sync_diagram"></a>    
+**图** 模式2：单个AI Core中AIC与AIV全核同步（AIV进行CrossCoreSetFlag）<a id="single_ai_core_aic_aiv_full_sync_diagram"></a>
+
 ![](../../../../figures/single_core_aic_aiv_sync_aiv_setflag.png "单AI_Core中AIC与AIV全核同步（AIV进行CrossCoreSetFlag）")
-<!-- end id1 -->
+<!-- end id15 -->
 
-<!-- npu="950" id2 -->
-> [!NOTE]说明
-> 模式4仅在[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)上支持，此时`CrossCoreWaitFlag`传入的`pipe`参数生效，阻塞由**模板参数pipe配置的指定流水**的后续指令。
+<!-- npu="950" id16 -->
+## 3510架构：单个AI Core中AIC与单个AIV同步（模式4）<a id="single_ai_core_aic_single_aiv_sync"></a>
 
-## 单个AI Core中AIC与单个AIV同步（模式4）<a id="single_ai_core_aic_single_aiv_sync"></a>
+以下以3510架构的`__mix__(1, 2)`核函数为例。AIV0-0的flagId 0~15对应AIC0的0~15，AIV0-1的flagId 0~15对应AIC0的16~31。
 
 单个AI Core中AIC与单个AIV同步需要配套使用模式4的[CrossCoreSetFlag](CrossCoreSetFlag_ISASI.md)和[CrossCoreWaitFlag](CrossCoreWaitFlag_ISASI.md)接口。该场景可细分为两类：
 
@@ -237,7 +295,7 @@ AIC0中在执行CrossCoreWaitFlag后，此时AIC0 flagId=0的计数器为0，后
 
     总计单个AIV 1次CrossCoreSetFlag，对应AIC 1次调用CrossCoreWaitFlag才算配对使用。
 
-以图5为例，演示第0个AI Core中AIV0-1与AIC0进行同步（AIV0-1发起CrossCoreSetFlag），代码片段如下：
+以下代码演示第0个AI Core中AIV0-1与AIC0进行同步（AIV0-1发起CrossCoreSetFlag）：
 
 ```cpp
 // AIC和AIV均参与核间同步，需分别使用对应宏包裹代码段，具体原因请参考CrossCoreSetFlag的约束说明。
@@ -260,6 +318,37 @@ AIC0中在执行CrossCoreWaitFlag后，此时AIC0 flagId=16的计数器为0，�
 - AIV0-0不需要执行CrossCoreSetFlag，也不需要参与同步。
 - AIV0-1的PIPE_MTE3指令全部执行完毕后，CrossCoreSetFlag生效。此时调度模块感知1个AIV已执行完CrossCoreSetFlag，因此将AIC0 flagId=16的计数器值增加为1。AIC0检测到对应的flagId=16的计数器变为1，则AIC0核解除由模板参数pipe配置的指定流水后续指令的阻塞，继续执行后续PIPE_FIX的指令，并且将计数器值减去1。
 
-**图5**  模式4：单个AI Core中AIC与单个AIV同步（AIV进行CrossCoreSetFlag）<a id="single_ai_core_aic_single_aiv_sync_diagram"></a>    
+**图** 3510架构模式4：单个AI Core中AIC与单个AIV同步（AIV进行CrossCoreSetFlag）<a id="single_ai_core_aic_single_aiv_sync_diagram"></a>
+
 ![](../../../../figures/single_ai_core_aic_single_aiv_sync.png "单AI_Core中AIC与单个AIV同步（AIV进行CrossCoreSetFlag）")
-<!-- end id2 -->
+<!-- end id16 -->
+
+<!-- npu="960" id17 -->
+## 9201架构：单个AI Core中AIC与单个AIV同步（模式4）<a id="single_ai_core_aic_single_aiv_sync_960"></a>
+
+在9201架构上，模式4用于`__mix__(1, 1)`核函数。同一个AI Core内的AIC与AIV使用相同的flagId（0~15），无需偏移。每次同步由发送方调用一次[CrossCoreSetFlag](CrossCoreSetFlag_ISASI.md)，接收方调用一次[CrossCoreWaitFlag](CrossCoreWaitFlag_ISASI.md)，两端的modeId均为4。
+
+- **AIC发送，AIV等待**：AIC执行完CrossCoreSetFlag后，AIV对应flagId的计数器加1。
+- **AIV发送，AIC等待**：AIV执行完CrossCoreSetFlag后，AIC对应flagId的计数器加1。
+
+接收方执行CrossCoreWaitFlag时，若对应计数器为0，则阻塞`pipe`指定流水的后续指令，直到计数器非0。等待条件满足后，计数器减1，该流水继续执行。
+
+以下代码以AIV发送、AIC等待为例，在每个AI Core内独立完成一次同步，不同AI Core之间互不等待。
+
+```cpp
+if (ASCEND_IS_AIV) {
+    // AIV的前置PIPE_MTE3任务完成后，向本AI Core内的AIC发送信号。
+    AscendC::CrossCoreSetFlag<4, PIPE_MTE3>(0);
+}
+if (ASCEND_IS_AIC) {
+    // AIC使用相同的flagId等待信号，仅阻塞PIPE_FIX的后续指令。
+    AscendC::CrossCoreWaitFlag<4, PIPE_FIX>(0);
+}
+```
+
+如下图所示，AIC先执行CrossCoreWaitFlag，此时flagId为0的计数器值为0，PIPE_FIX的后续指令被阻塞。AIV的前置PIPE_MTE3任务完成后，CrossCoreSetFlag生效，调度模块将AIC对应的计数器值从0增加到1。AIC解除PIPE_FIX的阻塞，计数器值减回0。
+
+**图** 9201架构模式4：单个AI Core中AIV向AIC发送同步信号<a id="single_ai_core_aic_single_aiv_sync_diagram_960"></a>
+
+![9201架构模式4下AIV与AIC使用相同的flagId同步](../../../../figures/9201_single_ai_core_aic_single_aiv_sync.png)
+<!-- end id17 -->

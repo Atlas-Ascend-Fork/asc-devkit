@@ -135,7 +135,7 @@
 | [Copy（UBToUB连续数据搬运）](memory_vector_compute/data_move/Copy_UBToUB_continuous.md) | 支持UB和UB之间的连续数据搬运，数据搬运时格式和内容保持不变。 |
 | [Copy（UBToUB掩码式高维数据搬运）](memory_vector_compute/data_move/Copy_UBToUB_mask_highdim_split.md) | 支持UB和UB之间的数据搬运，数据搬运时格式和内容保持不变，支持mask操作和DataBlock间隔操作。 |
 
-<!-- npu="960" id3 -->
+<!-- npu="960" id1 -->
 针对Ascend 960DT系列产品，额外支持以下接口：
 
 | 接口名 | 功能描述 |
@@ -143,7 +143,7 @@
 | [GatherDataCopy](memory_vector_compute/data_move/GatherDataCopy.md) | 将Global Memory中的数据聚集写到Unified Buffer上。 |
 | [RemoteDataCopy](memory_vector_compute/data_move/RemoteDataCopy.md) | 将Unified Buffer中的数据远程搬运至Global Memory。可以启用RSW（Remote Sync Write）、4KB大包搬运等特殊搬运能力。 |
 | [ScatterDataCopy](memory_vector_compute/data_move/ScatterDataCopy.md) | 将Unified Buffer中的数据离散写到Global Memory。 |
-<!-- end id3 -->
+<!-- end id1 -->
 
 ### 基础算术
 
@@ -512,6 +512,21 @@
 
 ## 同步控制
 
+<!-- npu="960" id2 -->
+### GroupSync
+
+针对Ascend 960DT系列产品，新增以下接口：
+
+| 接口名 | 功能描述 |
+| --- | --- |
+| [GroupSync构造函数](sync_control/group_sync/GroupSync_conductor.md) | 创建GroupSync对象，配置同步组编号、组内成员数量和当前核用于接收同步结果的IPC短寄存器。 |
+| [Init](sync_control/group_sync/Init.md) | 初始化组同步功能依赖的硬件资源。 |
+| [Sync](sync_control/group_sync/Sync.md) | 登记当前核已到达同步点，阻塞指定流水的后续指令，直到组内所有成员到达同步点后清除本轮同步状态并解除阻塞。 |
+| [Arrive](sync_control/group_sync/Arrive.md) | 登记当前核已到达同步点，不等待组同步结果。 |
+| [Wait](sync_control/group_sync/Wait.md) | 提交等待请求，指定接收同步结果的IPC短寄存器，不清除同步组状态。 |
+| [WaitAndClear](sync_control/group_sync/WaitAndClear.md) | 提交等待及清除本轮同步状态的请求，指定接收同步结果的IPC短寄存器。 |
+<!-- end id2 -->
+
 ### 核内同步
 
 | 接口名 | 功能描述 |
@@ -522,6 +537,8 @@
 | [PipeBarrier(ISASI)](sync_control/intra_core_sync/PipeBarrier_ISASI.md) | 完成同一流水线内的同步控制，用于在同一流水线内部约束执行顺序。其作用是，保证前序指令中所有数据的读写工作全部完成，后序指令才能执行。 |
 | [ReleaseMutexID (ISASI)](sync_control/intra_core_sync/ReleaseMutexID_ISASI.md) | 从框架释放一个MutexID，与AllocMutexID配合使用。 |
 | [SetFlag/WaitFlag(ISASI)](sync_control/intra_core_sync/SetFlag_WaitFlag_ISASI.md) | SetFlag/WaitFlag接口用于核内多流水间的同步。 |
+| [Lock](sync_control/intra_core_sync/Lock.md) | 获取指定互斥锁。若锁已被占用，则阻塞指定流水的后续指令。 |
+| [Unlock](sync_control/intra_core_sync/Unlock.md) | 等待指定流水的前序指令完成后释放互斥锁。 |
 
 ### 核间同步
 
@@ -561,7 +578,7 @@
 | [PRELOAD](cache_control/PRELOAD.md) | 从当前指令所在的GM地址开始，将后续指令预加载到ICache中。 |
 | [GetICachePreloadStatus(ISASI)](cache_control/GetICachePreloadStatus_ISASI.md) | GetICachePreloadStatus为调试接口，在ICachePreLoad后调用，用于获取ICache的PreLoad的状态：当返回值为0时，说明ICache的PreLoad已完成；当返回值为1时，说明ICache的PreLoad未完成。 |
 
-<!-- npu="960" id1 -->
+<!-- npu="960" id3 -->
 针对Ascend 960DT系列产品，额外支持以下接口：
 
 | 接口名 | 功能描述 |
@@ -569,7 +586,7 @@
 | [MultiDataCachelinePreload](cache_control/MultiDataCachelinePreload.md) | 从GM向DCache预加载多个Cache Line的数据。 |
 | [Prefetch](cache_control/Prefetch.md) | 将GM中的数据预取到L2 Cache。 |
 | [PrefetchStop](cache_control/PrefetchStop.md) | 停止尚未完成的L2 Cache预取。 |
-<!-- end id1 -->
+<!-- end id3 -->
 
 ## 原子操作
 
@@ -661,7 +678,7 @@
 | [GetSaturationStrategy](special_register_access/GetSaturationStrategy.md) | 获取当前使用的饱和模式配置策略。 |
 | [SetSaturationStrategy](special_register_access/SetSaturationStrategy.md) | 设置饱和模式配置策略，选择使用具体计算接口自身的饱和配置，或使用SetSaturationFlag设置的饱和模式。 |
 
-<!-- npu="960" id2 -->
+<!-- npu="960" id4 -->
 针对Ascend 960DT系列产品，额外支持以下接口：
 
 | 接口名 | 功能描述 |
@@ -671,4 +688,4 @@
 | [GetIpcReg](special_register_access/GetIpcReg.md) | 读取指定IPC寄存器的值。 |
 | [SetIpcShortReg](special_register_access/SetIpcShortReg.md) | 向指定IPC短寄存器写入数据。 |
 | [GetIpcShortReg](special_register_access/GetIpcShortReg.md) | 读取指定IPC短寄存器的值。 |
-<!-- end id2 -->
+<!-- end id4 -->

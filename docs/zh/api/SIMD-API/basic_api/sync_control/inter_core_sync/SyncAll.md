@@ -4,95 +4,104 @@
 
 ### 软同步原型
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：支持
 <!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
+<!-- npu="9030" id10 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id10 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/SyncAll_res.md#id1 -->
 
 ### 硬同步（不支持config指定流水）原型
 
-<!-- npu="950" id10 -->
-- Ascend 950PR&950DT系列产品：支持
-<!-- end id10 -->
-<!-- npu="A3" id11 -->
-- Atlas A3系列产品：支持
+<!-- npu="960" id11 -->
+- Ascend 960DT系列产品：支持
 <!-- end id11 -->
-<!-- npu="910b" id12 -->
-- Atlas A2系列产品：支持
+<!-- npu="950" id12 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id12 -->
-<!-- npu="310b" id13 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="A3" id13 -->
+- Atlas A3系列产品：支持
 <!-- end id13 -->
-<!-- npu="310p" id14 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="910b" id14 -->
+- Atlas A2系列产品：支持
 <!-- end id14 -->
-<!-- npu="310p" id15 -->
-- Atlas推理系列产品Vector Core：不支持
+<!-- npu="310b" id15 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id15 -->
-<!-- npu="910" id16 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id16 -->
+- Atlas推理系列产品AI Core：不支持
 <!-- end id16 -->
-<!-- npu="x90" id17 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="310p" id17 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id17 -->
-<!-- npu="9030" id18 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="910" id18 -->
+- Atlas训练系列产品：不支持
 <!-- end id18 -->
+<!-- npu="x90" id19 -->
+- KirinX90处理器系列产品：支持
+<!-- end id19 -->
+<!-- npu="9030" id20 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id20 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/SyncAll_res.md#id2 -->
 
 ### 硬同步（支持config指定流水）原型
 
-<!-- npu="950" id19 -->
-- Ascend 950PR&950DT系列产品：支持
-<!-- end id19 -->
-<!-- npu="A3" id20 -->
-- Atlas A3系列产品：不支持
-<!-- end id20 -->
-<!-- npu="910b" id21 -->
-- Atlas A2系列产品：不支持
+<!-- npu="960" id21 -->
+- Ascend 960DT系列产品：支持
 <!-- end id21 -->
-<!-- npu="310b" id22 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="950" id22 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id22 -->
-<!-- npu="310p" id23 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="A3" id23 -->
+- Atlas A3系列产品：不支持
 <!-- end id23 -->
-<!-- npu="310p" id24 -->
-- Atlas推理系列产品Vector Core：不支持
+<!-- npu="910b" id24 -->
+- Atlas A2系列产品：不支持
 <!-- end id24 -->
-<!-- npu="910" id25 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310b" id25 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id25 -->
-<!-- npu="x90" id26 -->
-- KirinX90处理器系列产品：不支持
+<!-- npu="310p" id26 -->
+- Atlas推理系列产品AI Core：不支持
 <!-- end id26 -->
-<!-- npu="9030" id27 -->
-- Kirin9030处理器系列产品：不支持
+<!-- npu="310p" id27 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id27 -->
+<!-- npu="910" id28 -->
+- Atlas训练系列产品：不支持
+<!-- end id28 -->
+<!-- npu="x90" id29 -->
+- KirinX90处理器系列产品：不支持
+<!-- end id29 -->
+<!-- npu="9030" id30 -->
+- Kirin9030处理器系列产品：不支持
+<!-- end id30 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/SyncAll_res.md#id3 -->
 
 ## 功能说明<a id="section618mcpsimp"></a>
@@ -207,8 +216,8 @@ SyncAll硬件同步和软件同步接口的内部实现不同，约束条件也�
 
 - 硬件同步接口约束：
     - 使用硬同步接口时，需根据场景使用合适的核函数（Kernel）修饰符：
-        - 在纯Vector算子，需使用\_\_mix\_\_\(0, 1\)修饰核函数（Kernel），而不是使用\_\_vector\_\_，具体原因请参考[CrossCoreSetFlag约束说明](CrossCoreSetFlag_ISASI.md#约束说明)中的核函数（Kernel）类型配置说明。
-        - 对于Mix（包含Cube和Vector计算）算子，需使用\_\_mix\_\_\(1, 1\)或\_\_mix\_\_\(1, 2\)修饰核函数（Kernel）。
+        - 纯Vector算子需使用`__mix__(0, 1)`修饰核函数（Kernel），不能使用`__vector__`。
+        - Mix（包含Cube和Vector计算）算子需使用产品支持的`__mix__(1, 1)`或`__mix__(1, 2)`修饰核函数（Kernel）。<!-- npu="960" id31 -->Ascend 960DT系列产品的Mix算子仅支持`__mix__(1, 1)`。<!-- end id31 -->
     - 对于纯Vector算子，模板参数isAIVOnly必须设置为true，否则会导致程序卡死。
     - 对于Mix（包含Cube和Vector计算）算子，模板参数isAIVOnly设置为true，会导致接口实际只能完成Vector全核同步与预期同步行为不符。
     - 使用该接口时，建议开启batchmode模式，使算子独占全部所需核资源，否则可能因满足以下条件导致死锁：

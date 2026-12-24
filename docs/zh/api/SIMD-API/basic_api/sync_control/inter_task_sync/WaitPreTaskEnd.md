@@ -5,33 +5,36 @@
 
 ## 产品支持情况<a name="section17196114513104"></a>
 
-<!-- npu="950" id10 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持，该接口生效
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持，该接口生效
-<!-- end id10 -->
-<!-- npu="A3" id11 -->
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
 - Atlas A3系列产品：支持，该接口生效
-<!-- end id11 -->
-<!-- npu="910b" id12 -->
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
 - Atlas A2系列产品：支持，该接口生效
-<!-- end id12 -->
-<!-- npu="310b" id13 -->
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：支持，仅保证编译兼容，实际功能不生效。
-<!-- end id13 -->
-<!-- npu="310p" id14 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：支持，仅保证编译兼容，实际功能不生效。
-<!-- end id14 -->
-<!-- npu="310p" id15 -->
+<!-- end id6 -->
+<!-- npu="310p" id7 -->
 - Atlas推理系列产品Vector Core：支持，仅保证编译兼容，实际功能不生效。
-<!-- end id15 -->
-<!-- npu="910" id16 -->
+<!-- end id7 -->
+<!-- npu="910" id8 -->
 - Atlas训练系列产品：支持，仅保证编译兼容，实际功能不生效。
-<!-- end id16 -->
-<!-- npu="x90" id17 -->
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
 - KirinX90处理器系列产品：支持，仅保证编译兼容，实际功能不生效。
-<!-- end id17 -->
-<!-- npu="9030" id18 -->
+<!-- end id9 -->
+<!-- npu="9030" id10 -->
 - Kirin9030处理器系列产品：支持，仅保证编译兼容，实际功能不生效。
-<!-- end id18 -->
+<!-- end id10 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/sync_control/inter_task_sync/WaitPreTaskEnd_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -49,6 +52,10 @@ SuperKernel是一种算子的二进制融合技术，与源码融合不同，它
 **图1**  通过WaitPreTaskEnd实现并行示意图<a name="fig99271836191110"></a>  
 ![](../../../../figures/wait_pre_task_end_parallel_diagram.png "通过WaitPreTaskEnd实现并行示意图")
 
+<!-- npu="960" id11 -->
+对于Ascend 960DT系列产品，同一个Stream上不同算子间的Early-Start能力硬件化，在开启Early-Start特性时，上一个算子通过`get_next_task()`标记自己的指令发射完毕，下一个算子可以启动，下一个算子通过`wait_prev_task()`标记当前算子到此位置时必须等待上一个算子执行完成。其中`wait_prev_task()`语义分不同的流水，不同流水可分别控制。本接口功能为手动插入PIPE_S上的`wait_prev_task()`指令。
+<!-- end id11 -->
+
 ## 函数原型<a name="section620mcpsimp"></a>
 
 ```cpp
@@ -62,7 +69,7 @@ __aicore__ inline void WaitPreTaskEnd()
 
 | 参数名 | 描述 |
 | --- | --- |
-| FORCE | 离线编译时是否强制启用Early-Start能力，不影响在线编译。<br>false：离线编译时不强制启用Early-Start能力；<br>true：离线编译时启用Early-Start能力，适用于无在线编译流程的算子（如<<<>>>开发的算子）。 |
+| FORCE | 离线编译时是否强制启用Early-Start能力，不影响在线编译。<br>false：离线编译时不强制启用Early-Start能力；<br>true：离线编译时启用Early-Start能力，适用于无在线编译流程的算子（如<<<>>>开发的算子）。 <!-- npu="960" id12 --><br>对于Ascend 960DT系列产品，该参数不生效。<!-- end id12 --> |
 
 ## 返回值说明<a name="section640mcpsimp"></a>
 
@@ -74,6 +81,9 @@ __aicore__ inline void WaitPreTaskEnd()
 - 在算子运行过程中，需要保证此接口在每个核上都被调用，且每个核上仅被调用一次。
 - 若子核函数（Kernel）某个TilingKey分支调用了此接口，则开发者需要保证当前算子可能会运行的所有TilingKey均调用了此接口，否则会出现因同步指令数量不匹配而卡住的现象。
 - 本接口内部实现会占用核间同步flagId，若与CrossCoreSetFlag/CrossCoreWaitFlag同时使用需注意避免flagId冲突，详见[核间同步flagId占用说明](../inter_core_sync/key_features.md#inter_core_sync_flagid_usage)。
+<!-- npu="960" id13 -->
+- Ascend 960DT系列产品通过`wait_prev_task`实现等待，不占用核间同步flagId。
+<!-- end id13 -->
 - 手写SK子函数适配Early-Start特性时，调用本接口前需通过`sk::SkSystemArgs`显式初始化系统变量，详见[SkSystemArgs](../../../../Utils-API/SuperKernel/SkSystemArgs.md)。
 
 ## 调用示例<a name="section837496171220"></a>
