@@ -10,7 +10,7 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
     kind: configures
     condition: "仅当该搬出接口 enable_nz2dn 为 true 时取用本配置"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub_arch_3510.md
     kind: configures
     condition: "仅当该搬出接口 enable_nz2dn 为 true 时取用本配置"
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_nz_para.md
@@ -30,34 +30,37 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_channel_para_res.md#id1 -->
 
 ## 功能说明
 
 头文件路径为：`"c_api/cube_datamove/cube_datamove.h"`。
 
-本接口用于在L0C Buffer搬出并执行Nz2DN格式转换时，配置源Nz矩阵中相邻行的地址偏移。配置写入后，由后续开启Nz2DN功能的[asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md)、[asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md)或[asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md)接口使用；未开启Nz2DN功能时，本配置不生效。
+本接口用于在L0C Buffer搬出并执行Nz2DN格式转换时，配置源Nz矩阵中相邻行的地址偏移。配置写入后，由后续开启Nz2DN功能的[asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm.md)、[asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1.md)或[asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md)接口使用；未开启Nz2DN功能时，本配置不生效。
 
 本接口为矩阵搬出相关配置接口，仅在AIC上生效。
 
@@ -92,7 +95,7 @@ PIPE_S
 - 开启Nz2DN功能，`src_nz_fractal_stride`不能为0。
 - 开启Nz2DN功能时，如果`src_nz_fractal_stride`不等于1，则不能同时开启UnitFlag。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id12 -->
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
@@ -215,4 +218,4 @@ int main()
     return passed ? 0 : 1;
 }
 ```
-<!-- end id8 -->
+<!-- end id12 -->

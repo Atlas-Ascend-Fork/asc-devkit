@@ -1,6 +1,6 @@
 ---
 okftype: reference.concept
-description: "说明L0C搬出时目标类型为f32并开启通道拆分后，16×16分形矩阵被拆分为两个16×8小z分形矩阵；Atlas A3/A2用channel_split、Ascend 950PR&950DT用enable_channel_split开启，并要求输入输出均为float、Nz输出且关闭相关转换与unitFlag。"
+description: "说明L0C搬出时目标类型为f32并开启通道拆分后，16×16分形矩阵被拆分为两个16×8小z分形矩阵；Atlas A3/A2用channel_split、Ascend 960DT系列产品和Ascend 950PR&950DT用enable_channel_split开启，并要求输入输出均为float、Nz输出且关闭相关转换与unitFlag。"
 ---
 # F32 Channel Split
 
@@ -8,32 +8,53 @@ description: "说明L0C搬出时目标类型为f32并开启通道拆分后，16�
 
 矩阵计算的搬出过程中对于目标类型为f32，如果开启了Channel Split（通道拆分），硬件就能够将16×16的分形矩阵转换为16×8的小z分形矩阵，此时每个16×16的分形矩阵将被拆分为2个独立的16×8的小z分形矩阵。
 
-<!-- npu="A3,910b" id7 -->
+<!-- npu="A3,910b" id1 -->
 Atlas A3系列产品和Atlas A2系列产品在[asc_copy_l0c2gm（Atlas A3系列产品和Atlas A2系列产品）](../cube_compute_store/asc_copy_l0c2gm_arch_2201.md)中设置`channel_split=true`。使用时同时满足下文对输出格式和[UnitFlag](../../cube_compute/mmad_compute_key_features/UnitFlag.md)的限制；格式转换的区别见[Nz2ND](NZ2ND.md)。
-<!-- end id7 -->
-<!-- npu="950" id8 -->
-Ascend 950PR&950DT系列产品在[asc_copy_l0c2gm（Ascend 950PR&950DT系列产品）](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md)中设置`enable_channel_split=true`。使用时同时满足下文对输出格式和[UnitFlag](../../cube_compute/mmad_compute_key_features/UnitFlag.md)的限制；格式转换的区别见[Nz2ND](NZ2ND.md)和[Nz2DN](NZ2DN.md)。
-<!-- end id8 -->
+<!-- end id1 -->
+
+<!-- npu="950,960" id2 -->
+针对如下产品型号：
+
+<!-- npu="960" id3 -->
+- Ascend 960DT系列产品
+<!-- end id3 -->
+
+<!-- npu="950" id4 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id4 -->
+
+在[asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm.md)中设置`enable_channel_split=true`。使用时同时满足下文对输出格式和[UnitFlag](../../cube_compute/mmad_compute_key_features/UnitFlag.md)的限制；格式转换的区别见[NZ2ND](NZ2ND.md)和[NZ2DN](NZ2DN.md)。
+<!-- end id2 -->
 
 ## 特性约束
 
-<!-- npu="A3,910b" id3 -->
+<!-- npu="A3,910b" id5 -->
 - 针对如下产品型号：
 
-    <!-- npu="A3" id4 -->
+    <!-- npu="A3" id6 -->
     Atlas A3系列产品
-    <!-- end id4 -->
+    <!-- end id6 -->
 
-    <!-- npu="910b" id5 -->
+    <!-- npu="910b" id7 -->
     Atlas A2系列产品
-    <!-- end id5 -->
+    <!-- end id7 -->
 
     当Fixpipe指令的输入和输出数据类型都为float，Nz输出到GM，并且不开启Nz2ND与unitFlag时，才能够开启Channel Split功能。
-<!-- end id3 -->
+<!-- end id5 -->
 
-<!-- npu="950" id6 -->
-- 针对Ascend 950PR&950DT系列产品，当Fixpipe指令的输入和输出数据类型都为float，Nz输出，并且不开启Nz2ND、Nz2DN与unitFlag时，才能够开启Channel Split功能。
-<!-- end id6 -->
+<!-- npu="960,950" id8 -->
+- 针对如下产品型号：
+
+    <!-- npu="960" id9 -->
+    Ascend 960DT系列产品
+    <!-- end id9 -->
+
+    <!-- npu="950" id10 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id10 -->
+
+    当Fixpipe指令的输入和输出数据类型都为float，Nz输出，并且不开启Nz2ND、Nz2DN与unitFlag时，才能够开启Channel Split功能。
+<!-- end id8 -->
 
 ## 使用示例
 

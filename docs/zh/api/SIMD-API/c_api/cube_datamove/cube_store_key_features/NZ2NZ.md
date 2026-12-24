@@ -44,8 +44,16 @@ for (j = 0; j < m_size; j++) {
 - dst_stride表示目标Nz矩阵中不同Z分形列的间隔，单位为32字节。
 <!-- end id1 -->
 
-<!-- npu="950" id4 -->
-以Ascend 950PR&950DT系列产品为例，Nz2Nz转化过程可以参考以下伪代码（src/dst及临时地址均按字节地址计数）：
+<!-- npu="960,950" id4 -->
+以如下产品型号为例：
+<!-- npu="960" id5 -->
+Ascend 960DT系列产品
+<!-- end id5 -->
+
+<!-- npu="950" id6 -->
+Ascend 950PR&950DT系列产品
+<!-- end id6 -->
+Nz2Nz转化过程可以参考以下伪代码（src/dst及临时地址均按字节地址计数）：
 
 ```cpp
 for (j = 0; j < m_size; j++) {
@@ -100,8 +108,8 @@ for (j = 0; j < m_size; j++) {
 - dst_stride = 40，表示目的Nz矩阵中相邻Z排布的起始地址偏移，即下图中第一个Z排布的起始地址与第二个Z排布的起始地址之间的间隔为40\*32字节。
 <!-- end id7 -->
 
-<!-- npu="950" id8 -->
-**图2** Nz2Nz示意图（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
+<!-- npu="960,950" id8 -->
+**图2** Nz2Nz示意图<!-- npu="960" id9 -->（[NPU架构版本9201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<!-- end id9 --><!-- npu="950" id10 -->（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<!-- end id10 -->
 
 ![](../../../../figures/fixpipe_nz2nz_c_api_950.png)
 

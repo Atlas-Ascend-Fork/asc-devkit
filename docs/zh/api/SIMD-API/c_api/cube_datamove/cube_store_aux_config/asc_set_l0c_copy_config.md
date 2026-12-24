@@ -15,7 +15,7 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
     kind: configures
     condition: "搬出接口开启随路量化或激活时需先调用本接口"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub_arch_3510.md
     kind: configures
     condition: "搬出接口开启随路量化或激活时需先调用本接口"
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_quantization.md
@@ -34,27 +34,30 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_config_res.md#id1 -->
 
 ## 功能说明
@@ -103,25 +106,34 @@ PIPE_S
 
 - 量化参数不能为inf/nan和非规格化数。
 - 本接口仅在AIC上生效，在AIV上调用将直接返回。
-<!-- npu="950" id8 -->
-- 针对Ascend 950PR&950DT系列产品，用于存储tensor量化参数的Fixpipe Buffer大小为4KB，用于存储tensor激活参数的Fixpipe Buffer大小为2KB，两块存储空间相互独立，地址均从0开始。tensor量化参数和tensor激活参数的起始地址和占用空间不能超出对应Buffer的范围。
-<!-- end id8 -->
-<!-- npu="A3,910b" id9 -->
+<!-- npu="960,950" id9 -->
 - 针对如下产品型号：
 
-  <!-- npu="A3" id10 -->
-  Atlas A3系列产品
+  <!-- npu="960" id10 -->
+  Ascend 960DT系列产品
   <!-- end id10 -->
-  <!-- npu="910b" id11 -->
-  Atlas A2系列产品
+  <!-- npu="950" id11 -->
+  Ascend 950PR&950DT系列产品
   <!-- end id11 -->
 
-  用于存储tensor量化参数的Fixpipe Buffer大小为2KB，用于存储tensor激活参数的Fixpipe Buffer大小为1KB，两块存储空间相互独立，地址均从0开始。tensor量化参数和tensor激活参数的起始地址和占用空间不能超出对应Buffer的范围。
+  用于存储tensor量化参数的Fixpipe Buffer大小为4KB，用于存储tensor激活参数的Fixpipe Buffer大小为2KB，两块存储空间相互独立，地址均从0开始。tensor量化参数和tensor激活参数的起始地址和占用空间不能超出对应Buffer的范围。
 <!-- end id9 -->
-- 若L0C Buffer搬出接口[asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md)、[asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md)、[asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md)需要开启随路量化或随路激活功能，则本接口需在搬出接口前调用。
+<!-- npu="A3,910b" id12 -->
+- 针对如下产品型号：
+
+  <!-- npu="A3" id13 -->
+  Atlas A3系列产品
+  <!-- end id13 -->
+  <!-- npu="910b" id14 -->
+  Atlas A2系列产品
+  <!-- end id14 -->
+
+  用于存储tensor量化参数的Fixpipe Buffer大小为2KB，用于存储tensor激活参数的Fixpipe Buffer大小为1KB，两块存储空间相互独立，地址均从0开始。tensor量化参数和tensor激活参数的起始地址和占用空间不能超出对应Buffer的范围。
+<!-- end id12 -->
+- 若L0C Buffer搬出接口[asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm.md)、[asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1.md)、[asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md)需要开启随路量化或随路激活功能，则本接口需在搬出接口前调用。
 - 本接口的配置会持续生效，直至再次调用本接口覆盖。不同搬出任务使用的配置不同时，需在对应搬出接口执行前重新配置，每次调用均会同时覆盖三个参数。
 
-<!-- npu="950" id12 -->
+<!-- npu="950" id15 -->
 
 ## 调用示例
 
@@ -243,4 +255,4 @@ int main()
     return passed ? 0 : 1;
 }
 ```
-<!-- end id12 -->
+<!-- end id15 -->

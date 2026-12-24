@@ -1,6 +1,6 @@
 ---
 okftype: reference.concept
-description: "说明Nz2ND格式转换的逐块地址关系与可配置参数：Atlas A3/A2经asc_copy_l0c2gm的nz2nd_en开启并由asc_set_l0c_copy_params配置矩阵数量与间隔，Ascend 950PR&950DT经enable_nz2nd与asc_set_l0c_copy_nz_para配置，不同架构参数单位不能直接复用。"
+description: "说明Nz2ND格式转换的逐块地址关系与可配置参数：Atlas A3/A2经asc_copy_l0c2gm的nz2nd_en开启并由asc_set_l0c_copy_params配置矩阵数量与间隔，Ascend 960DT系列产品和Ascend 950PR&950DT经enable_nz2nd与asc_set_l0c_copy_nz_para配置，不同架构参数单位不能直接复用。"
 ---
 # NZ2ND
 
@@ -48,9 +48,14 @@ for (i = 0; i < matrix_num; i++) {
 <!-- npu="A3,910b" id1 -->
 Atlas A3系列产品和Atlas A2系列产品通过[asc_copy_l0c2gm（Atlas A3系列产品和Atlas A2系列产品）](../cube_compute_store/asc_copy_l0c2gm_arch_2201.md)的`nz2nd_en`启用本特性，矩阵数量及间隔由[asc_set_l0c_copy_params](../cube_store_aux_config/asc_set_l0c_copy_params.md)配置。
 <!-- end id1 -->
+
 <!-- npu="950" id2 -->
 Ascend 950PR&950DT系列产品通过[asc_copy_l0c2gm（Ascend 950PR&950DT系列产品）](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md)的`enable_nz2nd`启用本特性，并通过[asc_set_l0c_copy_nz_para](../cube_store_aux_config/asc_set_l0c_copy_nz_para.md)配置矩阵数量及间隔。
 <!-- end id2 -->
+
+<!-- npu="960" id3 -->
+Ascend 960DT系列产品通过[asc_copy_l0c2gm（Ascend 960DT系列产品）](../cube_compute_store/asc_copy_l0c2gm_arch_9201.md)的`enable_nz2nd`启用本特性，并通过[asc_set_l0c_copy_nz_para](../cube_store_aux_config/asc_set_l0c_copy_nz_para.md)配置矩阵数量及间隔。
+<!-- end id3 -->
 不同架构的参数不能直接复制，尤其需要核对源矩阵间隔的单位。
 
 ## 特性约束

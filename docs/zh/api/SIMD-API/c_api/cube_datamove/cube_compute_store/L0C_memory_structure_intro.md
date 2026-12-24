@@ -1,6 +1,6 @@
 ---
 okftype: reference.concept
-description: "说明L0C Buffer按Bank与Bank Group组织的等容量存储结构，给出2201架构128KB与3510架构256KB两种规格下的地址编码位域含义，并指出结果分形对齐、搬出步长单位与UnitFlag块在C API寻址中的区别。"
+description: "说明L0C Buffer按Bank与Bank Group组织的等容量存储结构，给出2201架构128KB与3510/9201架构256KB两种规格下的地址编码位域含义，并指出结果分形对齐、搬出步长单位与UnitFlag块在C API寻址中的区别。"
 ---
 # L0C Buffer内存结构介绍
 
@@ -30,10 +30,20 @@ L0C_ADDR[16:0] = { BANK_DEPTH[6:0], BANK[3:0], BANK_WIDTH[5:0] }    // bit位顺
 ![](../../../../figures/L0C_Memory_Structure.png)
 <!-- end id1 -->
 
-<!-- npu="950" id4 -->
-以Ascend 950PR&950DT系列产品为例，L0C Buffer总容量为256K字节，由8个Bank组成。每个Bank的容量为32K字节，由256行组成，每行的宽度为128字节。这8个Bank被进一步组织为8个Bank Group。每个Bank Group包含1个Bank。
+<!-- npu="950,960" id4 -->
+针对如下产品：
 
-L0C Buffer的内存结构如下图2所示，L0C Buffer的地址编码格式及其bit位对应的含义说明如下：
+<!-- npu="960" id5 -->
+- Ascend 960DT系列产品（NPU架构9201）
+<!-- end id5 -->
+
+<!-- npu="950" id6 -->
+- Ascend 950PR&950DT系列产品（NPU架构3510）
+<!-- end id6 -->
+
+L0C Buffer总容量为256K字节，由8个Bank组成。每个Bank的容量为32K字节，由256行组成，每行的宽度为128字节。这8个Bank被进一步组织为8个Bank Group。每个Bank Group包含1个Bank。
+
+L0C Buffer的内存结构如[图2](#l0c-memory-layout-9201-3510)所示，L0C Buffer的地址编码格式及其bit位对应的含义说明如下：
 
 ```text
 L0C_ADDR[17:0] = { BANK_DEPTH[7:0], BANK[2:0], BANK_WIDTH[6:0] }    // bit位顺序为从高位到低位，共18位
@@ -42,7 +52,9 @@ L0C_ADDR[17:0] = { BANK_DEPTH[7:0], BANK[2:0], BANK_WIDTH[6:0] }    // bit位顺
 // BANK_WIDTH表示地址在Bank一行上的偏移量，占用7位bit位，取值范围为[0, 127]
 ```
 
-**图2** L0C Buffer内存结构图（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
+<a id="l0c-memory-layout-9201-3510"></a>
+
+**图2** L0C Buffer内存结构图（<!-- npu="950" id7 -->[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)<!-- end id7 --><!-- npu="960" id8 --><!-- npu="950" id9 -->、<!-- end id9 -->[NPU架构版本9201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)<!-- end id8 -->）
 
 ![](../../../../figures/svg/l0c_memory_structure_950_normalized.svg)
 <!-- end id4 -->

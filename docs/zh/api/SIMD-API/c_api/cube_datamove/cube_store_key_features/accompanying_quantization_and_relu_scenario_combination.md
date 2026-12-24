@@ -10,7 +10,7 @@ description: "给出随路量化与随路ReLU组合时M1、M2随路系数的来�
 
 量化系数不能为inf、nan或非规格化数。下表描述非负/负输入所使用的系数来源，最终输出还包含所选模式的类型转换、舍入、饱和以及有效Offset处理，不能仅用系数表替代完整的量化算法。
 
-<!-- npu="950,A3,910b" id1 -->
+<!-- npu="960,950,A3,910b" id1 -->
 随路量化与随路ReLU的组合情况如下表所示：
 
 <!-- npu="A3,910b" id2 -->
@@ -23,8 +23,10 @@ description: "给出随路量化与随路ReLU组合时M1、M2随路系数的来�
 
 <!-- end id2 -->
 
-<!-- npu="950" id3 -->
-**表2** 随路量化与随路ReLU的组合表（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
+<!-- npu="960,950" id3 -->
+<a id="quantization-relu-combinations-9201-3510"></a>
+
+**表2** 随路量化与随路ReLU的组合表<!-- npu="960" id4 -->（[NPU架构版本9201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<!-- end id4 --><!-- npu="950" id5 -->（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<!-- end id5 -->
 
 | quant_pre_mode / relu_pre_mode | NONE | NORMAL |
 | --- | --- | --- |
@@ -45,23 +47,40 @@ description: "给出随路量化与随路ReLU组合时M1、M2随路系数的来�
 | Vector量化/激活参数 | [asc_copy_l12fb](../cube_compute_load/asc_copy_l12fb.md) → [asc_set_l0c_copy_config](../cube_store_aux_config/asc_set_l0c_copy_config.md) | 先搬入对应参数区，再设置量化或激活地址索引；两类索引单位分别为128B、64B。 |
 | 搬出模式 | [asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm.md)、[asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1.md) | 选择当前架构的量化/激活模式，并核对支持的dtype组合。 |
 
-<!-- npu="A3,910b" id5 -->
+<!-- npu="A3,910b" id6 -->
 Atlas A3系列产品和Atlas A2系列产品的Scalar量化传入打包的`uint64_t config`。
-<!-- end id5 -->
-<!-- npu="950" id6 -->
-Ascend 950PR&950DT系列产品还提供`scale`、`offset`和`is_signed`分项配置重载。
 <!-- end id6 -->
 
-<!-- npu="950" id4 -->
-对于Ascend 950PR&950DT系列产品，除表2的`NONE`与`NORMAL`外，[asc_relu_pre_mode](../../defs/enum/asc_relu_pre_mode.md)还提供以下激活参数来源：
+<!-- npu="960" id7 -->
+Ascend 960DT系列产品还提供`scale`、`offset`和`is_signed`分项配置重载。
+<!-- end id7 -->
+
+<!-- npu="950" id8 -->
+Ascend 950PR&950DT系列产品还提供`scale`、`offset`和`is_signed`分项配置重载。
+<!-- end id8 -->
+
+<!-- npu="960,950" id9 -->
+除[表2](#quantization-relu-combinations-9201-3510)中的`NONE`与`NORMAL`外，[asc_relu_pre_mode](../../defs/enum/asc_relu_pre_mode.md)还提供以下激活参数来源。
+
+**扩展激活模式**（<!-- npu="960" id10 -->Ascend 960DT系列产品<!-- end id10 --> <!-- npu="950" id11 -->Ascend 950PR&950DT系列产品<!-- end id11 -->）
 
 | 激活模式 | 参数准备 | 说明 |
 | --- | --- | --- |
 | `SCALAR` | [asc_set_l0c_copy_relu_alpha](../cube_store_aux_config/asc_set_l0c_copy_relu_alpha.md) | 全矩阵共享Scalar激活系数。 |
-| `VECTOR` | [asc_copy_l12fb（Ascend 950PR&950DT系列产品）](../cube_compute_load/asc_copy_l12fb_arch_3510.md)及[asc_set_l0c_copy_config](../cube_store_aux_config/asc_set_l0c_copy_config.md)的`relu_pre_addr` | 每个N通道读取对应的Vector激活参数。 |
+| `VECTOR` | [asc_copy_l12fb](../cube_compute_load/asc_copy_l12fb.md)及[asc_set_l0c_copy_config](../cube_store_aux_config/asc_set_l0c_copy_config.md)的`relu_pre_addr` | 每个N通道读取对应的Vector激活参数。 |
 
-这些模式描述参数来源，并不表示可以与全部量化类型、输出布局任意组合。Ascend 950PR&950DT系列产品搬出接口中的随路功能组合图、`enable_clip_relu_pre`及相关约束见[asc_copy_l0c2gm（Ascend 950PR&950DT系列产品）](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md)；搬出到UB还需遵循[双目标模式](L0C_to_UB_dual_target_mode.md)对随路功能的限制。
-<!-- end id4 -->
+这些模式描述参数来源，并不表示可以与全部量化类型、输出布局任意组合。
+
+<!-- npu="950" id12 -->
+Ascend 950PR&950DT系列产品搬出接口中的随路功能组合图、`enable_clip_relu_pre`及相关约束见[asc_copy_l0c2gm（Ascend 950PR&950DT系列产品）](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md)；搬出到UB还需遵循[双目标模式](L0C_to_UB_dual_target_mode.md)对随路功能的限制。
+<!-- end id12 -->
+
+<!-- npu="960" id13 -->
+对于Ascend 960DT系列产品，启用Vector量化或Vector ReLU前，将L1 Buffer中的参数搬至Fixpipe Buffer对应参数区，再用[asc_set_l0c_copy_config](../cube_store_aux_config/asc_set_l0c_copy_config.md)按128字节或64字节分别设置量化地址索引`quant_pre_addr`或激活地址索引`relu_pre_addr`。
+
+Ascend 960DT系列产品搬出接口中的随路功能组合图、`enable_clip_relu_pre`及相关约束见[asc_copy_l0c2gm（Ascend 960DT系列产品）](../cube_compute_store/asc_copy_l0c2gm_arch_9201.md)。
+<!-- end id13 -->
+<!-- end id9 -->
 
 **量化算法与完整样例：**
 

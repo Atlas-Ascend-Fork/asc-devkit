@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "将 L1 Buffer 数据按连续数据块个数、块长度与源/目间隔搬运到 Unified Buffer，可指定目的 Vector Core，搬运时格式与内容保持不变，仅在 AIC 上执行。"
+description: "将 L1 Buffer 数据按连续数据块个数、块长度与源/目间隔搬运到 Unified Buffer，搬运时格式与内容保持不变，仅在 AIC 上执行。3510可指定目的 Vector Core。"
 tag:
   - roles: [data_movement]
   - operations: [copy]
@@ -26,27 +26,30 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l12ub_res.md#id1 -->
 
 ## 功能说明
@@ -77,7 +80,7 @@ __aicore__ inline void asc_copy_l12ub(__ubuf__ void* dst_addr,
 |---|---|---|
 | dst_addr | 输出 | 目的操作数，存储位置为UB。目的地址需32字节对齐。 |
 | src_addr | 输入 | 源操作数，存储位置为L1 Buffer。源地址需32字节对齐。 |
-| sub_blockid | 输入 | 选择目的Vector Core。<br>&nbsp;&nbsp;&bull; `0`：AIV0；<br>&nbsp;&nbsp;&bull; `1`：AIV1。 |
+| sub_blockid | 输入 | <!-- npu="960" id9 -->Ascend 960DT系列产品忽略此参数。<!-- end id9 --><!-- npu="950" id10 -->Ascend 950PR&950DT系列产品通过此参数选择目的Vector Core。<br>&nbsp;&nbsp;&bull; `0`：AIV0；<br>&nbsp;&nbsp;&bull; `1`：AIV1。<!-- end id10 --> |
 | burst_count | 输入 | 待搬运的连续数据块个数。取值范围 [1, 4095]。 |
 | burst_len | 输入 | 每个连续数据块的长度，单位32字节。取值范围 [1, 65535]。 |
 | src_gap | 输入 | 源操作数（L1 Buffer）相邻两次搬运之间的间隔，单位32字节，从上一次搬运结束位置到下一次搬运起始位置。取值范围 [0, 65535]。 |
@@ -98,8 +101,17 @@ PIPE_MTE1
 - src_addr起始地址需32字节对齐（L1 Buffer对齐要求），否则会导致搬运异常。
 - 如果本指令与其他指令存在数据依赖，需要插入[同步指令](../../sync/overview.md#同步控制概述)，保证多个指令串行化，防止出现异常数据。
 - L1 Buffer容量上限：L1 Buffer总容量512KB，src偏移量与搬运大小之和不可超过L1 Buffer容量，否则触发读溢出异常。
-- UB容量上限：UB总容量为256KB，默认预留6KB SIMD VF栈与2KB Ascend C预留空间后可用248KB；SIMD+SIMT混编时再划分32KB~128KB作Data Cache，可用容量进一步减少。dst偏移量与搬运大小之和不可超过实际可用容量，否则触发写溢出异常。
+<!-- npu="960" id11 -->
+- UB容量上限：针对Ascend 960DT系列产品，UB总容量为384KB，默认预留6KB SIMD VF栈与2KB Ascend C预留空间后可用376KB；SIMD与SIMT混编时再划分32KB~128KB作Data Cache，可用容量进一步减少。dst偏移量与搬运大小之和不可超过实际可用容量，否则触发写溢出异常。
+<!-- end id11 -->
+
+<!-- npu="950" id12 -->
+- UB容量上限：针对Ascend 950PR&950DT系列产品，UB总容量为256KB，默认预留6KB SIMD VF栈与2KB Ascend C预留空间后可用248KB；SIMD与SIMT混编时再划分32KB~128KB作Data Cache，可用容量进一步减少。dst偏移量与搬运大小之和不可超过实际可用容量，否则触发写溢出异常。
+<!-- end id12 -->
 - `burst_count`、`burst_len`、`src_gap`、`dst_gap`取值需满足参数说明中取值范围，不满足导致搬运结果不符合预期。
+<!-- npu="960" id13 -->
+- 针对Ascend 960DT系列产品，`sub_blockid`为无效配置。
+<!-- end id13 -->
 
 ## 调用示例
 
@@ -107,13 +119,13 @@ PIPE_MTE1
 
 本示例使用`M=N=K=128`，将128×128个`uint8_t`元素从GM搬入L1 Buffer，再通过本接口搬至UB并回传GM，与Host侧输入进行比较。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id14 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng examples.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id8 -->
+<!-- end id14 -->
 
 ```cpp
 #include <cstdint>
@@ -135,6 +147,7 @@ __global__ __mix__(1, 2) void CopyL12ubKernel(__gm__ uint8_t* input, __gm__ uint
     __cbuf__ uint8_t l1[BYTES];
     __ubuf__ uint8_t* ub = reinterpret_cast<__ubuf__ uint8_t*>(0);
     if ASC_IS_AIC {
+        // 将GM输入搬入L1 Buffer，等待搬入完成后再搬至AIV0的UB。
         asc_copy_gm2l1(l1, input, 1, BYTES / 32, asc_channel_pad_mode::NONE, 0, 0);
         asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
         asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
@@ -143,6 +156,7 @@ __global__ __mix__(1, 2) void CopyL12ubKernel(__gm__ uint8_t* input, __gm__ uint
         asc_sync_block_arrive(PIPE_MTE1, READY_FLAG);
     }
     if ASC_IS_AIV {
+        // 等待AIC写入UB，再由目标Vector Core将结果回传GM。
         asc_sync_block_wait(PIPE_MTE3, READY_FLAG);
         if (asc_get_sub_block_id() == 0) {
             asc_copy_ub2gm_align(output, ub, BYTES);

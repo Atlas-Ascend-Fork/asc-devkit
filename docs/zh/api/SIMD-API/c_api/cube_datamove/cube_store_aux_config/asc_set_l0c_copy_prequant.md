@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "配置L0C Buffer搬出过程中随路Scalar量化所需的缩放系数、偏移量和量化结果符号，支持逐项传入或打包64位配置值；逐项形式仅Ascend 950PR&950DT系列产品支持，须在搬出接口执行前调用并选择对应Scalar量化模式。"
+description: "配置L0C Buffer搬出过程中随路Scalar量化所需的缩放系数、偏移量和量化结果符号，支持逐项传入或打包64位配置值；逐项形式适用于Ascend 960DT和Ascend 950PR&950DT系列产品，须在搬出接口执行前调用并选择对应Scalar量化模式。"
 tag:
   - roles: [data_movement_configuration]
   - traits: [quantization]
@@ -11,7 +11,7 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
     kind: requires
     condition: "Ascend 950PR&950DT系列产品经L1搬出时使用"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub_arch_3510.md
     kind: requires
     condition: "Ascend 950PR&950DT系列产品经UB搬出时使用"
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_quantization.md
@@ -32,27 +32,30 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_prequant_res.md#id1 -->
 
 ## 功能说明
@@ -61,14 +64,22 @@ version_changes:
 
 本接口用于在L0C Buffer搬出过程中进行随路Scalar量化时，配置量化计算所需的缩放系数、偏移量和量化结果符号。本接口仅在AIC上生效，实际量化由后续的矩阵搬出接口执行，因此还需在搬出接口中选择对应的Scalar量化模式。
 
-<!-- npu="950" id11 -->
-针对Ascend 950PR&950DT系列产品：
+<!-- npu="960,950" id9 -->
+针对如下产品型号：
 
-先调用本接口配置量化参数，再调用[asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md)、[asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md)或[asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md)搬出，并通过`quant_pre_mode`选择[asc_quant_mode](../../defs/enum/asc_quant_mode.md)中的Scalar量化模式。
+<!-- npu="960" id10 -->
+- Ascend 960DT系列产品
+<!-- end id10 -->
+
+<!-- npu="950" id11 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id11 -->
+
+先调用本接口配置量化参数，再调用[asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm.md)、[asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1.md)或[asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md)搬出，并通过`quant_pre_mode`选择[asc_quant_mode](../../defs/enum/asc_quant_mode.md)中的Scalar量化模式。
 
 `quant_pre_mode`量化模式参数支持的Scalar量化枚举值如下：
 
-- DEQF16：int32_t量化成half， scalar量化。
+- DEQF16：int32_t量化成half，scalar量化。
 - REQ4：int32_t量化成int4b_t，scalar量化。
 - REQ8：int32_t量化成int8_t/uint8_t，scalar量化。
 - QS322BF16_PRE：int32_t量化成bfloat16_t，scalar量化。
@@ -80,7 +91,7 @@ version_changes:
 - QF322HIF8_PRE：float量化成hifloat8_t(Half to Away Round)，scalar量化。
 - QF322HIF8_PRE_HYBRID：float量化成hifloat8_t(Hybrid Round)，scalar量化。
 - QF322F32_PRE：float量化成float，scalar量化，精度可以达到双千分之一，无法达到双万分之一。
-<!-- end id11 -->
+<!-- end id9 -->
 
 <!-- npu="A3,910b" id12 -->
 针对以下产品型号：
@@ -99,35 +110,54 @@ version_changes:
 
 ## 函数原型
 
-<!-- npu="950" id18 -->
-Ascend 950PR&950DT系列产品支持以下两种参数传入方式的函数原型：
+<!-- npu="960,950" id15 -->
+针对以下产品型号：
+
+<!-- npu="960" id16 -->
+- Ascend 960DT系列产品
+<!-- end id16 -->
+
+<!-- npu="950" id17 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id17 -->
+
+支持以下两种参数传入方式的函数原型：
 
 ```cpp
 __aicore__ inline void asc_set_l0c_copy_prequant(float scale, uint16_t offset, bool is_signed);
 
 __aicore__ inline void asc_set_l0c_copy_prequant(uint64_t config);
 ```
-<!-- end id18 -->
+<!-- end id15 -->
 
-<!-- npu="A3,910b" id17 -->
+<!-- npu="A3,910b" id18 -->
 以下产品仅支持传入打包后的参数：
 
-<!-- npu="A3" id9 -->
+<!-- npu="A3" id19 -->
 - Atlas A3系列产品
-<!-- end id9 -->
-<!-- npu="910b" id10 -->
+<!-- end id19 -->
+<!-- npu="910b" id20 -->
 - Atlas A2系列产品
-<!-- end id10 -->
+<!-- end id20 -->
 
 ```cpp
 __aicore__ inline void asc_set_l0c_copy_prequant(uint64_t config);
 ```
-<!-- end id17 -->
+<!-- end id18 -->
 
 ## 参数说明
 
-<!-- npu="950" id20 -->
-针对Ascend 950PR&950DT系列产品，参数说明和config比特位含义如下：
+<!-- npu="960,950" id21 -->
+针对以下产品型号：
+
+<!-- npu="960" id22 -->
+- Ascend 960DT系列产品
+<!-- end id22 -->
+
+<!-- npu="950" id23 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id23 -->
+参数说明和config比特位含义如下：
 
 **表1** 参数说明
 
@@ -148,20 +178,20 @@ __aicore__ inline void asc_set_l0c_copy_prequant(uint64_t config);
 | 37~45 | offset | 9位整型数据。源数据乘以量化系数后的结果与Offset相加。不使用偏移量时，配置为0。在REQ8/QF322B8_PRE/REQ4/QF322S4_PRE模式下生效。 |
 | 46 | is_signed | 取值为1时，量化结果为int8_t；取值为0时，量化结果为uint8_t。在REQ8/QF322B8_PRE模式下生效。 |
 | 47~63 | - | 无效比特位。 |
-<!-- end id20 -->
+<!-- end id21 -->
 
-<!-- npu="A3,910b" id19 -->
+<!-- npu="A3,910b" id24 -->
 针对以下产品型号：
 
-<!-- npu="A3" id15 -->
+<!-- npu="A3" id25 -->
 - Atlas A3系列产品
-<!-- end id15 -->
-<!-- npu="910b" id16 -->
+<!-- end id25 -->
+<!-- npu="910b" id26 -->
 - Atlas A2系列产品
-<!-- end id16 -->
+<!-- end id26 -->
 
 `config`编码见[随路量化参数编码表](../cube_store_key_features/accompanying_quantization.md#quant-pre-2201)，不能跨产品直接复用编码值。
-<!-- end id19 -->
+<!-- end id24 -->
 
 当前提供了REQ8量化算法Python示例代码，请参考[\(V\)REQ8量化算法](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/fixpipe_l0c2gm/scripts/gen_data_s322s8.py)。
 
@@ -183,7 +213,7 @@ PIPE_S
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id27 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
@@ -289,4 +319,4 @@ int main()
     return passed ? 0 : 1;
 }
 ```
-<!-- end id8 -->
+<!-- end id27 -->

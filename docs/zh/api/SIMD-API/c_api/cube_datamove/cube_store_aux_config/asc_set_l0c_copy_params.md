@@ -22,27 +22,30 @@ version_changes: []
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：不支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：不支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：不支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_params_res.md#id1 -->
 
 ## 功能说明
@@ -51,12 +54,13 @@ version_changes: []
 
 DataCopy从L0C Buffer搬运到Global Memory或L1 Buffer过程中进行随路格式转换（NZ格式转换为ND格式）时，通过调用该接口设置格式转换的相关配置。
 
-<!-- npu="A3,910b" id8 -->
+<!-- npu="A3,910b" id9 -->
 本接口用于Atlas A3系列产品和Atlas A2系列产品对应的[asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_2201.md)和[asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_2201.md)；矩阵数量和间隔的图示见[NZ2ND](../cube_store_key_features/NZ2ND.md)。
-<!-- end id8 -->
-<!-- npu="950" id9 -->
-Ascend 950PR&950DT系列产品使用[asc_set_l0c_copy_nz_para](asc_set_l0c_copy_nz_para.md)，参数单位以该接口说明为准。
 <!-- end id9 -->
+
+<!-- npu="950" id10 -->
+Ascend 950PR&950DT系列产品使用[asc_set_l0c_copy_nz_para](asc_set_l0c_copy_nz_para.md)，参数单位以该接口说明为准。
+<!-- end id10 -->
 
 ## 函数原型
 

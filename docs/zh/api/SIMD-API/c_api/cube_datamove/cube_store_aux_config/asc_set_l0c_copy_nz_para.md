@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "在 L0C Buffer 搬出并启用随路 Nz 转 ND 或 DN 格式时，配置矩阵数量、源相邻 Nz 矩阵偏移与目的相邻 ND 或 DN 矩阵偏移，仅 Ascend 950PR&950DT 支持。"
+description: "在 L0C Buffer 搬出并启用随路 Nz 转 ND 或 DN 格式时，配置矩阵数量、源相邻 Nz 矩阵偏移与目的相邻 ND 或 DN 矩阵偏移，适用于 Ascend 960DT 与 Ascend 950PR&950DT 系列产品。"
 tag:
   - roles: [data_movement_configuration]
 dependencies:
@@ -10,7 +10,7 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
     kind: configures
     condition: "搬出接口 enable_nz2nd 或 enable_nz2dn 为 true 时必须先调用本接口"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub_arch_3510.md
     kind: configures
     condition: "搬出接口 enable_nz2nd 或 enable_nz2dn 为 true 时必须先调用本接口"
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_channel_para.md
@@ -32,34 +32,37 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_nz_para_res.md#id1 -->
 
 ## 功能说明
 
 头文件路径为：`"c_api/cube_datamove/cube_datamove.h"`。
 
-本接口用于在L0C Buffer搬出接口[asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md)、[asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md)、[asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md)启用随路Nz转ND/DN格式功能时，配置格式转换所需的相关参数。
+本接口用于在L0C Buffer搬出接口[asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm.md)、[asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1.md)、[asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md)启用随路Nz转ND/DN格式功能时，配置格式转换所需的相关参数。
 
 本接口为矩阵搬出相关配置接口，仅在AIC上生效。
 
@@ -94,9 +97,21 @@ PIPE_S
 ## 约束说明
 
 - 本接口非AIC调用直接返回。
-- 调用L0C Buffer搬出接口[asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md)、[asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md)、[asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md)并且需要进行随路Nz转ND/DN格式之前，即搬出接口内参数`enable_nz2nd`与`enable_nz2dn`其一设置为`true`时，必须先调用本接口配置格式转换参数。
+<!-- npu="950,960" id12 -->
+针对如下产品型号：
 
-<!-- npu="950" id8 -->
+<!-- npu="960" id13 -->
+- Ascend 960DT系列产品
+<!-- end id13 -->
+
+<!-- npu="950" id14 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id14 -->
+
+- 调用L0C Buffer搬出接口[asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm.md)、[asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1.md)、[asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md)并且需要进行随路Nz转ND/DN格式之前，即搬出接口内参数`enable_nz2nd`与`enable_nz2dn`其一设置为`true`时，必须先调用本接口配置格式转换参数。
+<!-- end id12 -->
+
+<!-- npu="950" id15 -->
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
@@ -199,4 +214,4 @@ int main()
     return passed ? 0 : 1;
 }
 ```
-<!-- end id8 -->
+<!-- end id15 -->

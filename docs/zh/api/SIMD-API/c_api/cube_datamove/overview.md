@@ -84,8 +84,23 @@ description: "汇总矩阵计算的数据搬入、搬出及辅助配置接口，
 | [asc_copy_l0c2l1（NPU架构版本2201）](cube_compute_store/asc_copy_l0c2l1_arch_2201.md) | 将L0C Buffer中的矩阵计算结果搬运到L1 Buffer，支持随路量化、激活、格式转换、通道拆分或合并等处理。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l0c2l1（NPU架构版本3510）](cube_compute_store/asc_copy_l0c2l1_arch_3510.md) | 将矩阵计算结果从L0C Buffer搬运到L1 Buffer，支持随路量化、ReLU、Nz2ND/Nz2DN格式转换和通道拆分等能力组合。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l0c2ub](cube_compute_store/asc_copy_l0c2ub.md) | 将L0C中的数据搬运到UB中。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l0c2ub（NPU架构版本3510）](cube_compute_store/asc_copy_l0c2ub_arch_3510.md) | 将矩阵计算结果从L0C Buffer搬运至Unified Buffer（UB），搬运过程中可同步支持随路量化、随路激活、随路格式转换（Nz2ND/Nz2DN）等能力组合。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12gm](cube_compute_store/asc_copy_l12gm.md) | 将数据从L1搬运到GM。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12ub](cube_compute_store/asc_copy_l12ub.md) | 将数据从L1 Buffer搬运到UB中。 | `c_api/cube_datamove/cube_datamove.h` |
+
+<!-- npu="960" id2 -->
+
+针对Ascend 960DT系列产品，额外支持以下接口：
+
+**矩阵计算的搬出接口（Ascend 960DT系列产品）**
+
+| 接口名称 | 接口描述 | 最细粒度公共头文件 |
+| --- | --- | --- |
+| [asc_copy_l0c2gm（NPU架构版本9201）](cube_compute_store/asc_copy_l0c2gm_arch_9201.md) | 将矩阵计算结果从L0C Buffer搬运至Global Memory，搬运过程中可同步支持随路量化、随路激活、随路格式转换（Nz2ND/Nz2DN）等能力组合。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l0c2l1（NPU架构版本9201）](cube_compute_store/asc_copy_l0c2l1_arch_9201.md) | 在Ascend 960DT系列产品上将L0C Buffer矩阵结果搬运到L1 Buffer，支持随路量化、ReLU、Nz2ND/Nz2DN格式转换与通道拆分/合并。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l0c2ub（NPU架构版本9201）](cube_compute_store/asc_copy_l0c2ub_arch_9201.md) | 将矩阵计算结果从L0C Buffer搬运至Unified Buffer（UB），搬运过程中可同步支持随路量化、随路激活、随路格式转换（Nz2ND/Nz2DN）等能力组合。 | `c_api/cube_datamove/cube_datamove.h` |
+
+<!-- end id2 -->
 
 ### 矩阵搬出辅助配置接口
 

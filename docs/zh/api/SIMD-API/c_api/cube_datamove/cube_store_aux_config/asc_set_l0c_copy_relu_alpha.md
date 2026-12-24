@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "配置L0C Buffer搬出过程中随路Scalar激活所用的缩放系数，仅在AIC上生效且仅Ascend 950PR&950DT系列产品支持，需在搬出接口执行前调用并在其激活模式参数中选择Scalar模式。"
+description: "配置L0C Buffer搬出过程中随路Scalar激活所用的缩放系数，仅在AIC上生效，适用于Ascend 960DT和Ascend 950PR&950DT系列产品，需在搬出接口执行前调用并在其激活模式参数中选择Scalar模式。"
 tag:
   - roles: [data_movement_configuration]
   - operations: [relu]
@@ -11,7 +11,7 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md
     kind: requires
     condition: "以relu_pre_mode为SCALAR搬出到L1时使用"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub_arch_3510.md
     kind: requires
     condition: "以relu_pre_mode为SCALAR搬出到UB时使用"
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_key_features/accompanying_quantization_and_relu_scenario_combination.md
@@ -27,34 +27,37 @@ version_changes: []
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_relu_alpha_res.md#id1 -->
 
 ## 功能说明
 
 头文件路径为：`"c_api/cube_datamove/cube_datamove.h"`。
 
-本接口用于在L0C Buffer搬出过程中进行随路Scalar激活时，配置激活计算所需的缩放系数。配置完成后，由后续调用的[asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm_arch_3510.md)、[asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1_arch_3510.md)或[asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md)接口使用，并且需要与搬出接口的`relu_pre_mode`搭配使用。
+本接口用于在L0C Buffer搬出过程中进行随路Scalar激活时，配置激活计算所需的缩放系数。配置完成后，由后续调用的[asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm.md)、[asc_copy_l0c2l1](../cube_compute_store/asc_copy_l0c2l1.md)或[asc_copy_l0c2ub](../cube_compute_store/asc_copy_l0c2ub.md)接口使用，并且需要与搬出接口的`relu_pre_mode`搭配使用。
 
 本接口为矩阵搬出相关配置接口，仅在AIC上生效。
 
@@ -89,7 +92,7 @@ PIPE_S
 - `scalar_relu_pre_alpha`不能为inf、nan或非规格化数，若要取值为0时，则指数位和尾数位均需为0。
 - 调用后配置会持续生效，直至再次调用本接口覆盖，不同搬出任务使用的系数不同时，需在对应搬出接口执行前重新配置。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id12 -->
 
 ## 调用示例
 
@@ -204,4 +207,4 @@ int main()
     return passed ? 0 : 1;
 }
 ```
-<!-- end id8 -->
+<!-- end id12 -->
