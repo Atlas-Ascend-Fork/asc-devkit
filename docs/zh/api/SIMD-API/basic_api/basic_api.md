@@ -20,6 +20,10 @@
 
 - **[核间通信](inter_core_communication/inter_core_communication.md)**
 
+<!-- npu="960" id1 -->
+- **[通信](communication/communication.md)**
+<!-- end id1 -->
+
 - **[缓存控制](cache_control/cache_control.md)**  
 
 - **[原子操作](atomic_operations/atomic_operations.md)**  

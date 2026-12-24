@@ -18,6 +18,9 @@ NpuArch GetCurNpuArch(void) const
 
 当前硬件平台架构号的枚举类。该枚举类和AI处理器型号的对应关系请通过CANN软件安装后文件存储路径下include/platform/soc\_spec.h头文件获取。
 
+<!-- npu="960" id8 -->
+- Ascend 960DT系列产品：DAV\_9201
+<!-- end id8 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：DAV\_3510
 <!-- end id1 -->

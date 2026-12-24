@@ -8,21 +8,15 @@
 
 - CMake编译选项控制方式
     - 核函数（Kernel）直调工程
-        修改CMakeLists.txt文件中ascendc_compile_definitions命令增加ASCENDC_DUMP=0宏定义来关闭ASCENDC_DUMP开关。示例如下：
+        在`CMakeLists.txt`中使用`ascendc_compile_definitions`为指定目标定义`ASCENDC_DUMP=0`，关闭该目标的调试打印。示例中的`kernel_target_name`为保存目标名称的CMake变量。
 
-        ```plain
-        // 关闭所有算子的打印功能
-        ascendc_compile_definitions({kernel_target_name} PRIVATE
-            ASCENDC_DUMP=0
-        )
+        ```cmake
+        ascendc_compile_definitions(${kernel_target_name} PRIVATE ASCENDC_DUMP=0)
         ```
 
     - 自定义算子工程
-        修改算子工程op_kernel目录下的CMakeLists.txt文件中的add_ops_compile_options或npu_op_kernel_options，首行增加编译选项-DASCENDC_DUMP=0，关闭ASCENDC_DUMP开关，示例如下：
+        在算子工程的`op_kernel/CMakeLists.txt`中，使用`npu_op_kernel_options`在`OPTIONS`后添加编译选项`-DASCENDC_DUMP=0`。以下示例关闭`ascendc_kernels`目标下所有算子的调试打印。
 
-        ```plain
-        // 使用add_ops_compile_options关闭所有算子的打印功能
-        ascendc_compile_definitions(ALL OPTIONS -DASCENDC_DUMP=0)
-        // 使用npu_op_kernel_options关闭所有算子的打印功能
-        ascendc_compile_definitions(ascendc_kernels ALL OPTIONS -DASENDC_DUMP=0)
+        ```cmake
+        npu_op_kernel_options(ascendc_kernels ALL OPTIONS -DASCENDC_DUMP=0)
         ```

@@ -2,6 +2,9 @@
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
+<!-- npu="960" id8 -->
+- Ascend 960DT系列产品：支持
+<!-- end id8 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->

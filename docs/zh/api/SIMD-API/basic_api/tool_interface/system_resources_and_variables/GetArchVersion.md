@@ -2,6 +2,9 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id14 -->
+- Ascend 960DT系列产品：支持
+<!-- end id14 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -62,6 +65,9 @@ AscendC::printf("core version is %u", coreVersion);
 ```
 
 不同型号服务器有不同的架构版本号取值，如下所示：
+<!-- npu="960" id15 -->
+- Ascend 960DT系列产品：9201
+<!-- end id15 -->
 <!-- npu="950" id8 -->
 - Ascend 950PR&950DT系列产品：3510
 <!-- end id8 -->

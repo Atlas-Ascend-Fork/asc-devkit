@@ -2,6 +2,9 @@
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
+<!-- npu="960" id19 -->
+- Ascend 960DT系列产品：支持
+<!-- end id19 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -96,6 +99,9 @@
 ## 约束说明<a name="section633mcpsimp"></a>
 
 -   同一个TPosition上的所有Queue，连续调用AllocTensor接口申请的Tensor数量，根据AI处理器型号的不同，有数量约束。申请Buffer时，需要满足该约束。
+    <!-- npu="960" id20 -->
+    - Ascend 960DT系列产品不超过8个。
+    <!-- end id20 -->
     <!-- npu="950" id10 -->
     - Ascend 950PR&950DT系列产品不超过8个。
     <!-- end id10 -->

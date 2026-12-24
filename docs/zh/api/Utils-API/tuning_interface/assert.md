@@ -2,6 +2,9 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id17 -->
+- Ascend 960DT系列产品：支持
+<!-- end id17 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -43,6 +46,14 @@
         <th>SIMT VF</th>
         <th>SIMD VF</th>
     </tr>
+    <!-- npu="960" id18 -->
+    <tr>
+        <td>Ascend 960DT系列产品</td>
+        <td>支持</td>
+        <td>支持</td>
+        <td>支持</td>
+    </tr>
+    <!-- end id18 -->
     <!-- npu="950" id10 -->
     <tr>
         <td>Ascend 950PR&950DT系列产品</td>
@@ -158,7 +169,8 @@ ascendc_assert(expr, fmt, args...)
 
 - 不支持CPU域调试。
 - 断言失败信息通过Global Memory中的缓存空间输出，与[printf](printf.md)共享该缓存空间，缓存空间大小默认为2MB。
-- 本接口会引入一定的性能开销，开销大小受断言调用次数、线程规模和Kernel构成等因素影响。SIMT编程场景、SIMT VF编程场景下，使用单条assert的Kernel相较于不使用assert的Kernel，性能劣化小于10%。各线程规模与断言数量下的实测开销参考值见[附录](#simt编程场景assert性能)，附录数据为特定测试配置下的观测值，可在评估Kernel性能时酌情参考。
+- 本接口会引入一定的性能开销，开销大小受断言调用次数、线程规模和Kernel构成等因素影响。
+- SIMT编程场景、SIMT VF编程场景下，使用单条assert的Kernel相较于不使用assert的Kernel，性能劣化小于10%。各线程规模与断言数量下的实测开销参考值见[附录](#simt编程场景assert性能)，附录数据为特定测试配置下的观测值，可在评估Kernel性能时酌情参考。
 <!-- end id15 -->
 
 ## 调用示例

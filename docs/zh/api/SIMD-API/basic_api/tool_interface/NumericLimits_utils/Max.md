@@ -2,6 +2,9 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id9 -->
+- Ascend 960DT系列产品：支持
+<!-- end id9 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -56,9 +59,18 @@
 
 ## 数据类型
 
+<!-- npu="960,950" id11 -->
+针对以下产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float。
+
+<!-- npu="960" id10 -->
+- Ascend 960DT系列产品
+<!-- end id10 -->
+
 <!-- npu="950" id8 -->
-针对Ascend 950PR&950DT系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float。
+- Ascend 950PR&950DT系列产品
 <!-- end id8 -->
+<!-- end id11 -->
+
 
 ## 返回值说明
 

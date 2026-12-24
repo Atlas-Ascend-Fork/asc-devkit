@@ -68,6 +68,9 @@ que.FreeTensor(a2);</pre>
 
 上述ND、NZ格式转换相关参数在不同的产品型号中支持情况不同：
 
+<!-- npu="960" id16 -->
+- Ascend 960DT系列产品：不支持
+<!-- end id16 -->
 <!-- npu="950" id10 -->
 - Ascend 950PR&950DT系列产品：不支持
 <!-- end id10 -->
@@ -91,6 +94,9 @@ que.FreeTensor(a2);</pre>
 
 由于TQue分配的Buffer存储着同步事件eventID，故同一个TPosition上TQue Buffer的数量与硬件的同步事件eventID有关。
 
+<!-- npu="960" id17 -->
+针对Ascend 960DT系列产品，eventID的数量为8。
+<!-- end id17 -->
 <!-- npu="950" id1 -->
 针对Ascend 950PR&950DT系列产品，eventID的数量为8。
 <!-- end id1 -->
@@ -121,7 +127,7 @@ que.FreeTensor(a2);</pre>
 
 如果同时使用的TQue Buffer超出限制，则无法再申请TQue。如果想要继续申请，可以调用FreeAllEvent接口来释放一些暂时不用的TQue。在使用完对应TQue后，用该接口释放对应队列中的所有事件，之后便可再次申请TQue。样例如下：
 
-<!-- npu="950,A3,910b,310b,310p" id9 -->
+<!-- npu="960,950,A3,910b,310b,310p" id9 -->
 -   不开启double buffer
 
     ```cpp

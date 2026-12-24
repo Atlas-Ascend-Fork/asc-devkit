@@ -2,6 +2,9 @@
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
+<!-- npu="960" id8 -->
+- Ascend 960DT系列产品：支持
+<!-- end id8 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -79,6 +82,7 @@ extern "C" __global__ __aicore__ void add_custom(__gm__ uint8_t *x, __gm__ uint8
     if (TILING_KEY_LIST(1,2)) {
         op.Process1();
     } else if (TILING_KEY_LIST(3,4)) {
+        // 此处核配比仅供参考，请根据实际产品支持的核配比进行配置
         KERNEL_TASK_TYPE(4, KERNEL_TYPE_MIX_AIC_1_2);
         op.Process2();
     } 

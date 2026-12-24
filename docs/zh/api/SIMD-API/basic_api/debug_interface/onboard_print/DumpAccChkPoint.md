@@ -2,6 +2,9 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id117 -->
+- Ascend 960DT系列产品：支持
+<!-- end id117 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -68,15 +71,24 @@ __aicore__ inline void DumpAccChkPoint(const GlobalTensor<T> &tensor, uint32_t i
 
 | 参数名称 | 输入/输出 | 描述 |
 | ------ | ------ | ------ |
-| tensor | 输入 | 需要dump的Tensor。<br>•待dump的tensor位于UB/L1 Buffer/L0C Buffer时使用LocalTensor类型的tensor参数输入。<br>•待dump的tensor位于Global Memory时使用GlobalTensor类型的tensor参数输入。|
+| tensor | 输入 | 需要dump的Tensor。<br>•待dump的Tensor位于UB/L1 Buffer/L0C Buffer时使用LocalTensor类型的Tensor参数输入。<br>•待dump的Tensor位于Global Memory时使用GlobalTensor类型的Tensor参数输入。<!-- npu="960" id121 --><br>•针对Ascend 960DT系列产品，待dump的Tensor位于L0A Buffer/L0B Buffer时使用LocalTensor类型的Tensor参数输入。<!-- end id121 -->|
 | index | 输入 | 用户自定义附加信息（行号或其他自定义数字）。|
 | countOff | 输入 | 偏移元素个数。偏移后的Tensor地址需要满足所在物理位置的对齐约束。具体参考[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。|
 | dumpSize | 输入 | 需要dump的元素个数。|
 
 ## 数据类型
 
-<!-- npu="950" id101 -->
-- Ascend 950PR&950DT系列产品，T支持的数据类型为：bool、int8_t、uint8_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。<!-- end id101 -->
+<!-- npu="960,950" id122 -->
+- 针对以下产品，T支持的数据类型为：bool、int8_t、uint8_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。
+    <!-- npu="960" id118 -->
+    Ascend 960DT系列产品
+    <!-- end id118 -->
+
+    <!-- npu="950" id101 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id101 -->
+<!-- end id122 -->
+
 <!-- npu="A3" id102 -->
 - Atlas A3系列产品，T支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。<!-- end id102 -->
 <!-- npu="910b" id103 -->
@@ -98,9 +110,16 @@ __aicore__ inline void DumpAccChkPoint(const GlobalTensor<T> &tensor, uint32_t i
 <!-- npu="950" id100 -->
 - 针对Ascend 950PR&950DT系列产品，使用该接口打印L1 Tensor数据时，HDK版本需要至少升级到25.7.RC1.6以上。
 <!-- end id100 -->
+<!-- npu="960" id119 -->
+- 在Ascend 960DT系列产品下新增L0A Buffer、L0B Buffer、BiasTable Buffer和Fixpipe Buffer的Tensor数据打印。
+- 针对Ascend 960DT系列产品，使用该接口打印L1 Buffer、L0A Buffer、L0B Buffer、BiasTable Buffer或Fixpipe Buffer数据时，HDK版本需要至少升级到25.7.RC1.6以上。
+<!-- end id119 -->
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
-<!-- npu="950,A3,910b,310p" id109 -->
+<!-- npu="960,950,A3,910b,310p" id109 -->
 - 针对以下产品，支持超大Tensor打印：
+  <!-- npu="960" id120 -->
+  - Ascend 960DT系列产品（支持GM、UB、L1、L0C、BiasTable Buffer和Fixpipe Buffer，不支持L0A和L0B）
+  <!-- end id120 -->
   <!-- npu="950" id110 -->
   - Ascend 950PR&950DT系列产品
   <!-- end id110 -->

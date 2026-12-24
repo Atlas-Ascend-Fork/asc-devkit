@@ -46,11 +46,20 @@ AI处理器的型号请通过如下方式获取：
     -   `chip_id`：芯片id，通过`npu-smi info -m`命令查出的Chip ID即为芯片id，命令中表示为`<chip_id>`。
 <!-- end id6 -->
 
-<!-- npu="950" id7 -->
--   针对Ascend 950PR&950DT系列产品，在安装AI处理器的服务器执行`npu-smi info -t board -i <id>`命令进行查询，获取**Chip Name**和**NPU Name**信息，实际配置值为`Chip Name_NPU Name`。例如**Chip Name**取值为Ascendxxx，**NPU Name**取值为1234，实际配置值为Ascendxxx_1234。
+<!-- npu="960,950" id10 -->
+- 针对以下产品，在安装AI处理器的服务器执行`npu-smi info -t board -i <id>`命令进行查询，获取**Chip Name**和**NPU Name**信息，实际配置值为`Chip Name_NPU Name`。例如**Chip Name**取值为Ascendxxx，**NPU Name**取值为1234，实际配置值为Ascendxxx_1234。
+
+    <!-- npu="960" id9 -->
+    Ascend 960DT系列产品
+    <!-- end id9 -->
+
+    <!-- npu="950" id7 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id7 -->
 
     其中，`id`为设备id，通过`npu-smi info -l`命令查出的NPU ID即为设备id，命令中表示为`<id>`。
-<!-- end id7 -->
+<!-- end id10 -->
+
 
 <!-- npu="A3,910b" id8 -->
 ## 约束说明<a name="zh-cn_topic_0000001664705472_zh-cn_topic_0000001442758437_section19165124931511"></a>

@@ -175,6 +175,9 @@ C_FORMAT_FRACTAL_NZ_C0_8
 
 - ASCENDC_TPL_DETERMINISTIC_SEL参数在不同产品型号中的支持情况如下：
 
+<!-- npu="960" id7 -->
+- Ascend 960DT系列产品：支持
+<!-- end id7 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->

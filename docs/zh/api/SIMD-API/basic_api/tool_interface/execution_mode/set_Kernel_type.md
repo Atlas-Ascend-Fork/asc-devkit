@@ -2,6 +2,9 @@
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
+<!-- npu="960" id104 -->
+- Ascend 960DT系列产品：支持
+<!-- end id104 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -160,6 +163,9 @@
 ## 约束说明<a name="zh-cn_topic_0000001610027821_section65498832"></a>
 
 -   <a name="li693212153417"></a>核函数（Kernel）类型取值约束
+    <!-- npu="960" id105 -->
+    - Ascend 960DT系列产品，支持KERNEL\_TYPE\_AIV\_ONLY、KERNEL\_TYPE\_AIC\_ONLY、KERNEL\_TYPE\_MIX\_AIV\_1\_0、KERNEL\_TYPE\_MIX\_AIC\_1\_0、KERNEL\_TYPE\_MIX\_AIC\_1\_1。
+    <!-- end id105 -->
     <!-- npu="950" id100 -->
     -   Ascend 950PR&950DT系列产品，支持KERNEL\_TYPE\_AIV\_ONLY、 KERNEL\_TYPE\_AIC\_ONLY、KERNEL\_TYPE\_MIX\_AIV\_1\_0、KERNEL\_TYPE\_MIX\_AIC\_1\_0、KERNEL\_TYPE\_MIX\_AIC\_1\_1、KERNEL\_TYPE\_MIX\_AIC\_1\_2。
     <!-- end id100 -->

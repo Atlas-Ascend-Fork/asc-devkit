@@ -2,6 +2,9 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id9 -->
+- Ascend 960DT系列产品：支持
+<!-- end id9 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -44,6 +47,10 @@ __aicore__ inline constexpr uint32_t GetUBSizeInBytes()
 ## 返回值说明
 
 UB空间的大小。
+
+<!-- npu="960" id10 -->
+Ascend 960DT系列产品架构下，返回常量376KB，单位为Byte。
+<!-- end id10 -->
 
 <!-- npu="950" id8 -->
 Ascend 950PR&950DT系列产品架构下，返回常量248KB，单位为Byte。

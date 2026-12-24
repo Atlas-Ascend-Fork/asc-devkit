@@ -2,6 +2,9 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id10 -->
+- Ascend 960DT系列产品：支持
+<!-- end id10 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -43,9 +46,17 @@ __aicore__ inline constexpr tuple<unwrap_decay_t<Tps>...> make_tuple(Tps&& ...ar
 | Tps... | Tps...为传入tuple的模板参数包，代表传递给make_tuple的参数类型，参数个数范围为[0, 64]。不同型号支持的数据类型请参见下方说明。 |
 | args | args...是函数参数包，代表传递给make_tuple的实际参数，参数个数范围为[0, 64]。 |
 
-<!-- npu="950" id7 -->
-- Ascend 950PR&950DT系列产品，支持的数据类型为：bool、int4b_t、int8_t、uint8_t、fp8_e8m0_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、LocalTensor、GlobalTensor。
-<!-- end id7 -->
+<!-- npu="960,950" id12 -->
+- 针对以下产品，支持的数据类型为：bool、int4b_t、int8_t、uint8_t、fp8_e8m0_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、LocalTensor、GlobalTensor。
+    <!-- npu="960" id11 -->
+    Ascend 960DT系列产品
+    <!-- end id11 -->
+
+    <!-- npu="950" id7 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id7 -->
+<!-- end id12 -->
+
 <!-- npu="A3" id8 -->
 - Atlas A3系列产品，支持的数据类型为：bool、int4b_t、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、LocalTensor、GlobalTensor。
 <!-- end id8 -->

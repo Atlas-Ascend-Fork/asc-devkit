@@ -2,6 +2,9 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id14 -->
+- Ascend 960DT系列产品：支持
+<!-- end id14 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -39,8 +42,15 @@
 __aicore__ inline uint64_t clock(void)
 ```
 
-<!-- npu="950" id9 -->
-以下接口为SIMT中所使用的clock接口，仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="960,950" id9 -->
+SIMT场景下的clock接口仅支持以下产品：
+
+<!-- npu="960" id16 -->
+- Ascend 960DT系列产品
+<!-- end id16 -->
+<!-- npu="950" id17 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id17 -->
 
 ```cpp
 inline uint64_t clock(void)
@@ -57,8 +67,11 @@ inline uint64_t clock(void)
 
 ## 约束说明
 
-<!-- npu="950,A3,910b" id13 -->
+<!-- npu="960,950,A3,910b" id13 -->
 - SIMT场景的支持情况如下：
+  <!-- npu="960" id15 -->
+  - Ascend 960DT系列产品：支持。
+  <!-- end id15 -->
   <!-- npu="950" id10 -->
   - Ascend 950PR&950DT系列产品：支持。
   <!-- end id10 -->

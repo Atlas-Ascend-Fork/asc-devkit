@@ -2,6 +2,9 @@
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
+<!-- npu="960" id11 -->
+- Ascend 960DT系列产品：支持
+<!-- end id11 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -37,9 +40,18 @@
 
 完成资源的释放与eventId等变量的初始化操作，恢复到TPipe的初始化状态。
 
+<!-- npu="960,950" id13 -->
+针对以下产品，调用该接口后，CTRL\[48\]保持原值，CTRL\[60\]复位为1。CTRL寄存器比特位说明请见[SetCtrlSpr](../../special_register_access/SetCtrlSpr_ISASI.md)。
+
+<!-- npu="960" id12 -->
+- Ascend 960DT系列产品
+<!-- end id12 -->
+
 <!-- npu="950" id10 -->
-针对Ascend 950PR&950DT系列产品，调用该接口后，CTRL\[48\]保持原值，CTRL\[60\]复位为1。CTRL寄存器比特位说明请见[SetCtrlSpr](../../special_register_access/SetCtrlSpr_ISASI.md)。
+- Ascend 950PR&950DT系列产品
 <!-- end id10 -->
+<!-- end id13 -->
+
 
 ## 函数原型<a name="section620mcpsimp"></a>
 

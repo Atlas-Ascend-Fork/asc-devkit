@@ -2,6 +2,9 @@
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
+<!-- npu="960" id13 -->
+- Ascend 960DT系列产品：支持
+<!-- end id13 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -52,6 +55,9 @@
     __aicore__ inline void InitSpmBuffer(const int32_t bufferSize)
     ```
 
+    <!-- npu="960" id14 -->
+    Ascend 960DT系列产品，不支持暂存到L1 Buffer初始化接口。
+    <!-- end id14 -->
     <!-- npu="950" id10 -->
     Ascend 950PR&950DT系列产品，不支持暂存到L1 Buffer初始化接口。
     <!-- end id10 -->

@@ -2,6 +2,9 @@
 
 ## 产品支持情况<a name="section73648168211"></a>
 
+<!-- npu="960" id9 -->
+- Ascend 960DT系列产品：支持
+<!-- end id9 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -131,9 +134,17 @@
 
 - LocalTensor所占字节数须为32的整数倍，Alloc不会自动将tileSize向上补齐。该要求同时适用于tileSize为模板参数和接口入参的原型；使用TensorTrait时，由其布局确定的元素个数与元素类型换算得到的字节数也须满足此要求。
 - 分配长度不满足对齐要求时，构造LocalTensor的内部校验会在CPU调试模式下触发断言；相关构造约束请参见[LocalTensor构造函数](../../data_structures/LocalTensor/LocalTensor_constructor.md)。
-<!-- npu="950" id8 -->
-- 针对Ascend 950PR&950DT系列产品，对Unified Buffer（UB）的内存分配，会基于静态内存的基础上进行分配，即动态内存初始位置，参考[内存层级](../../../../../guide/programming_guide/advanced_programming/advanced_ai_core_programming_model/simd_simt_hybrid_programming/memory_hierarchy.md)。
-<!-- end id8 -->
+<!-- npu="960,950" id11 -->
+- 针对以下产品，Unified Buffer（UB）的动态内存分配会在静态内存的基础上进行。动态内存的初始位置请参考[内存层级](../../../../../guide/programming_guide/advanced_programming/advanced_ai_core_programming_model/simd_simt_hybrid_programming/memory_hierarchy.md)。
+    <!-- npu="960" id10 -->
+    Ascend 960DT系列产品
+    <!-- end id10 -->
+
+    <!-- npu="950" id8 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id8 -->
+<!-- end id11 -->
+
 - 当前暂不支持与L1 Buffer, L0A Buffer, L0B Buffer, L0C Buffer, BiasTable静态数组混用。
 
 ## 调用示例<a name="zh-cn_topic_0000002078486173_zh-cn_topic_0000001576727153_zh-cn_topic_0000001389787297_section320753512363"></a>

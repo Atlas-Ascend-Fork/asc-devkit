@@ -2,6 +2,9 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id9 -->
+- Ascend 960DT系列产品：支持
+<!-- end id9 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -44,6 +47,10 @@ __aicore__ inline uint32_t GetRuntimeUBSize()
 ## 返回值说明
 
 运行时UB空间的大小，单位为Byte。
+
+<!-- npu="960" id10 -->
+Ascend 960DT系列产品架构下，[SIMD与SIMT混合场景](../../../../SIMT-API/SIMD_SIMT_hybrid_programming_intro/SIMD_SIMT_hybrid_programming_intro.md)中，获取到的UB大小上限为344KB，非SIMD与SIMT混合场景返回值为固定值376KB。
+<!-- end id10 -->
 
 <!-- npu="950" id8 -->
 Ascend 950PR&950DT系列产品架构下，[SIMD与SIMT混合场景](../../../../SIMT-API/SIMD_SIMT_hybrid_programming_intro/SIMD_SIMT_hybrid_programming_intro.md)中，获取到的UB大小上限为216KB，非SIMD与SIMT混合场景返回值为固定值248KB。

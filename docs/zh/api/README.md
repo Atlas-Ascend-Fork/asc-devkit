@@ -1797,6 +1797,15 @@
           - [GetCurAddr](SIMD-API/basic_api/resource_management/LocalMemAllocator/GetCurAddr.md)
           - [Alloc](SIMD-API/basic_api/resource_management/LocalMemAllocator/Alloc.md)
 
+        <!-- npu="960" id30 -->
+        - [LocalMemPool](SIMD-API/basic_api/resource_management/LocalMemPool/LocalMemPool.md)
+          - [LocalMemPool简介](SIMD-API/basic_api/resource_management/LocalMemPool/LocalMemPool_intro.md)
+          - [Init](SIMD-API/basic_api/resource_management/LocalMemPool/Init.md)
+          - [Alloc](SIMD-API/basic_api/resource_management/LocalMemPool/Alloc.md)
+          - [AllocBulk](SIMD-API/basic_api/resource_management/LocalMemPool/AllocBulk.md)
+          - [Free](SIMD-API/basic_api/resource_management/LocalMemPool/Free.md)
+        <!-- end id30 -->
+
       - [同步控制](SIMD-API/basic_api/sync_control/sync_control.md)
         - [系统同步能力概述](SIMD-API/basic_api/sync_control/system_sync_overview.md)
         <!-- npu="960" id15 -->
@@ -1856,6 +1865,17 @@
           - [构造函数与析构函数](SIMD-API/basic_api/inter_core_communication/KfcWorkspace/constructor_and_destructor.md)
           - [UpdateKfcWorkspace](SIMD-API/basic_api/inter_core_communication/KfcWorkspace/UpdateKfcWorkspace.md)
           - [GetKfcWorkspace](SIMD-API/basic_api/inter_core_communication/KfcWorkspace/GetKfcWorkspace.md)
+
+      <!-- npu="960" id31 -->
+      - [通信](SIMD-API/basic_api/communication/communication.md)
+        - [GQM](SIMD-API/basic_api/communication/gqm/gqm.md)
+          - [GQM简介](SIMD-API/basic_api/communication/gqm/Gqm_intro.md)
+          - [Gqm构造函数](SIMD-API/basic_api/communication/gqm/Gqm_constructor.md)
+          - [Init](SIMD-API/basic_api/communication/gqm/GqmInit.md)
+          - [EnQue](SIMD-API/basic_api/communication/gqm/GqmEnQue.md)
+          - [DeQue](SIMD-API/basic_api/communication/gqm/GqmDeQue.md)
+          - [GetFreeSpace](SIMD-API/basic_api/communication/gqm/GqmGetFreeSpace.md)
+      <!-- end id31 -->
 
       - [缓存控制](SIMD-API/basic_api/cache_control/cache_control.md)
         - [系统缓存概述](SIMD-API/basic_api/cache_control/system_cache_overview.md)

@@ -28,6 +28,9 @@ Atlas A2系列产品，分离模式，返回Cube Core的核数
 <!-- npu="A3" id4 -->
 Atlas A3系列产品，分离模式，返回Cube Core的核数
 <!-- end id4 -->
+<!-- npu="960" id6 -->
+Ascend 960DT系列产品，分离模式，返回Cube Core的核数
+<!-- end id6 -->
 <!-- npu="950" id5 -->
 Ascend 950PR&950DT系列产品，分离模式，返回Cube Core的核数
 <!-- end id5 -->

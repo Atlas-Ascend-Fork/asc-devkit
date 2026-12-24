@@ -2,6 +2,9 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id11 -->
+- Ascend 960DT系列产品：支持
+<!-- end id11 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -30,6 +33,10 @@
 头文件路径为：`"basic_api/kernel_operator_sys_var_intf.h"`。
 
 获取系统计数器当前的cycle值。通过计算代码段前后cycle值的差值，可得到代码段消耗的系统cycle数，再通过换算即可获得代码段的执行时间。
+
+<!-- npu="960" id12 -->
+针对Ascend 960DT系列产品，若换算成时间需要按照1GHz的频率，时间单位为us，换算公式为：time = (cycle数/1000)us。
+<!-- end id12 -->
 
 <!-- npu="950" id8 -->
 针对Ascend 950PR&950DT系列产品，若换算成时间需要按照1GHz的频率，时间单位为us，换算公式为：time = (cycle数/1000)us。
@@ -74,7 +81,7 @@ __aicore__ inline int64_t GetSystemCycle()
         loopSize = totalSize / AscendC::GetBlockNum();
         int64_t systemCycleAfter = AscendC::GetSystemCycle(); // 调用GetBlockNum指令后的cycle数
         int64_t GetBlockNumCycle = systemCycleAfter - systemCycleBefore; // 执行GetBlockNum指令所用的cycle数
-        int64_t CycleToTimeBase = 50; // cycle数转换成时间的基准单位
+        constexpr int64_t CycleToTimeBase = 50; // 此处以50MHz为例，请根据实际产品的系统计数器频率（单位：MHz）设置该值
         int64_t GetBlockNumTime = GetBlockNumCycle / CycleToTimeBase; // 执行GetBlockNum指令所用时间，单位为us
     };
     ```
@@ -88,6 +95,6 @@ __aicore__ inline int64_t GetSystemCycle()
     PipeBarrier<PIPE_ALL>();
     int64_t systemCycleAfter = AscendC::GetSystemCycle(); // 调用Add指令后的cycle数
     int64_t GetBlockNumCycle = systemCycleAfter - systemCycleBefore; // 执行Add指令所用的cycle数
-    int64_t CycleToTimeBase = 50; // cycle数转换成时间的基准单位
+    constexpr int64_t CycleToTimeBase = 50; // 此处以50MHz为例，请根据实际产品的系统计数器频率（单位：MHz）设置该值
     int64_t GetBlockNumTime = GetBlockNumCycle / CycleToTimeBase; // 执行Add指令所用时间，单位为us
     ```

@@ -2,6 +2,9 @@
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
+<!-- npu="960" id11 -->
+- Ascend 960DT系列产品：支持
+<!-- end id11 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -229,9 +232,17 @@
 -   如果需要重新分配InitBuffer申请的内存，可以调用[Reset](Reset.md)，再调用InitBuffer接口。
 -   一个核函数（Kernel）中所有使用的Buffer数量之和不能超过64。
 -   自定义地址InitBuffer方式分配不建议与不指定地址的混用，可能会导致内存冲突。
-<!-- npu="950" id10 -->
-- 针对Ascend 950PR&950DT系列产品，对Unified Buffer（UB）的内存分配，会基于静态内存的基础上进行分配，即动态内存初始位置，参考[内存层级](../../../../../guide/programming_guide/advanced_programming/advanced_ai_core_programming_model/simd_simt_hybrid_programming/memory_hierarchy.md)。
-<!-- end id10 -->
+<!-- npu="960,950" id13 -->
+- 针对以下产品，Unified Buffer（UB）的动态内存分配会在静态内存的基础上进行。动态内存的初始位置请参考[内存层级](../../../../../guide/programming_guide/advanced_programming/advanced_ai_core_programming_model/simd_simt_hybrid_programming/memory_hierarchy.md)。
+    <!-- npu="960" id12 -->
+    Ascend 960DT系列产品
+    <!-- end id12 -->
+
+    <!-- npu="950" id10 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id10 -->
+<!-- end id13 -->
+
 - 当前暂不支持与L1 Buffer, L0A Buffer, L0B Buffer, L0C Buffer, BiasTable静态数组混用。
 
 ## 返回值说明<a name="section640mcpsimp"></a>

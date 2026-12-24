@@ -94,5 +94,5 @@
 | [asc\_prof\_start](tuning_interface/asc_prof_start.md) | 设置性能数据采集信号启动，和asc\_prof\_stop配合使用，用于指定需要调优的代码段范围。 |
 | [asc\_prof\_stop](tuning_interface/asc_prof_stop.md) | 设置性能数据采集信号停止，和asc\_prof\_start配合使用，用于指定需要调优的代码段范围。 |
 | [asc\_mark\_stamp](tuning_interface/asc_mark_stamp.md) | 在算子执行过程中标记特定位置，便于后期通过流水图分析代码执行路径与性能热点。 |
-| [TRACE\_START](tuning_interface/TRACE_START.md) | 标记指定代码段的起始位置，与TRACE\_STOP配合使用，便于在仿真时分析该代码段的运行流水。<!-- npu="950" id1 -->针对Ascend 950PR&950DT系列产品，还支持上板打点。<!-- end id1 --> |
-| [TRACE\_STOP](tuning_interface/TRACE_STOP.md) | 标记指定代码段的结束位置，与TRACE\_START配合使用，便于在仿真时分析该代码段的运行流水。<!-- npu="950" id2 -->针对Ascend 950PR&950DT系列产品，还支持上板打点。<!-- end id2 --> |
+| [TRACE\_START](tuning_interface/TRACE_START.md) | 标记指定代码段的起始位置，与TRACE\_STOP配合使用，便于在仿真时分析该代码段的运行流水。针对部分产品，还支持上板打点功能。 |
+| [TRACE\_STOP](tuning_interface/TRACE_STOP.md) | 标记指定代码段的结束位置，与TRACE\_START配合使用，便于在仿真时分析该代码段的运行流水。针对部分产品，还支持上板打点功能。 |

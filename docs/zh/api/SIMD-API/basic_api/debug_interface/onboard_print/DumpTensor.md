@@ -2,6 +2,9 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id123 -->
+- Ascend 960DT系列产品：支持
+<!-- end id123 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -93,15 +96,24 @@ DumpTensor: desc=5, addr=0, data_type=float16, position=UB, dump_size=32
 
 | 参数名称 | 输入/输出 | 描述 |
 | ------ | ------ | ------ |
-| tensor | 输入 | 需要dump的Tensor。<br>•待dump的tensor位于UB/L1 Buffer/L0C Buffer时使用LocalTensor类型的tensor参数输入。<br>•待dump的tensor位于Global Memory时使用GlobalTensor类型的tensor参数输入。|
+| tensor | 输入 | 需要dump的Tensor。<br>•待dump的Tensor位于UB/L1 Buffer/L0C Buffer时使用LocalTensor类型的Tensor参数输入。<br>•待dump的Tensor位于Global Memory时使用GlobalTensor类型的Tensor参数输入。<!-- npu="960" id127 --><br>•针对Ascend 960DT系列产品，待dump的Tensor位于L0A Buffer/L0B Buffer时使用LocalTensor类型的Tensor参数输入。<!-- end id127 -->|
 | desc | 输入 | 用户自定义附加信息（行号或其他自定义数字）。<br>在使用DumpTensor功能时，用户可通过desc参数附加自定义信息，以便在不同场景下区分Dump内容的来源。此功能有助于精准定位具体DumpTensor的输出，提升调试与分析效率。|
 | dumpSize | 输入 | 需要dump的元素个数。|
 | shapeInfo | 输入 | 传入Tensor的shape信息，可按照shape信息进行打印。<br>•当Shape尺寸大于dumpSize元素个数时，按照ShapeInfo打印元素，不足的Dump数据用"-"展示。<br>•当Shape尺寸小于等于dumpSize元素个数时，按照ShapeInfo打印元素，多出的Dump数据不展示。|
 
 ## 数据类型
 
-<!-- npu="950" id101 -->
-- Ascend 950PR&950DT系列产品，T支持的数据类型为：bool、int8_t、uint8_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。<!-- end id101 -->
+<!-- npu="960,950" id128 -->
+- 针对以下产品，T支持的数据类型为：bool、int8_t、uint8_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。
+    <!-- npu="960" id124 -->
+    Ascend 960DT系列产品
+    <!-- end id124 -->
+
+    <!-- npu="950" id101 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id101 -->
+<!-- end id128 -->
+
 <!-- npu="A3" id102 -->
 - Atlas A3系列产品，T支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。<!-- end id102 -->
 <!-- npu="910b" id103 -->
@@ -128,9 +140,18 @@ DumpTensor: desc=5, addr=0, data_type=float16, position=UB, dump_size=32
 - 针对Ascend 950PR&950DT系列产品，打印Fixpipe Buffer中的Tensor信息场景：
   - Fixpipe Buffer保存的是硬件参数位域，打印结果不一定与L1 Buffer中的原始数据按位相同。前级Quant参数每8字节保留bit[7:0]、bit[31:13]和bit[46:37]，期望值为`input & 0x00007fe0ffffe0ffULL`；前级ReLU参数每4字节保留bit[31:13]，期望值为`word & 0xffffe000U`。
 <!-- end id113 --> 
+<!-- npu="960" id125 -->
+- 在Ascend 960DT系列产品下新增L0A Buffer、L0B Buffer、BiasTable Buffer和Fixpipe Buffer的Tensor数据打印。
+- 针对Ascend 960DT系列产品，使用该接口打印L1 Buffer、L0A Buffer、L0B Buffer、BiasTable Buffer或Fixpipe Buffer数据时，HDK版本需要至少升级到25.7.RC1.6以上。
+- 针对Ascend 960DT系列产品，打印Fixpipe Buffer中的Tensor信息场景：
+  - Fixpipe Buffer保存的是硬件参数位域，打印结果不一定与L1 Buffer中的原始数据按位相同。前级Quant参数每8字节保留bit[7:0]、bit[31:13]和bit[46:37]，期望值为`input & 0x00007fe0ffffe0ffULL`；前级ReLU参数每4字节保留bit[31:13]，期望值为`word & 0xffffe000U`。
+<!-- end id125 -->
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
-<!-- npu="950,A3,910b,310p" id114 -->
+<!-- npu="960,950,A3,910b,310p" id114 -->
 - 针对以下产品，支持超大Tensor打印：
+  <!-- npu="960" id126 -->
+  - Ascend 960DT系列产品（支持GM、UB、L1、L0C、BiasTable Buffer和Fixpipe Buffer，不支持L0A和L0B）
+  <!-- end id126 -->
   <!-- npu="950" id115 -->
   - Ascend 950PR&950DT系列产品
   <!-- end id115 -->

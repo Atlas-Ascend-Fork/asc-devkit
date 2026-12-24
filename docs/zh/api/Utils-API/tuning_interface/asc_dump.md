@@ -2,6 +2,9 @@
 
 ## 产品支持情况
 
+<!-- npu="960" id23 -->
+- Ascend 960DT系列产品：支持
+<!-- end id23 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -69,8 +72,15 @@ template<typename T>
 __aicore__ __attribute__((noinline)) void asc_dump(__cc__ T* input, uint32_t desc, uint32_t dump_size)
 ```
 
-<!-- npu="950" id13 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="960,950" id13 -->
+用于打印BiasTable Buffer和Fixpipe Buffer数据的接口仅支持以下产品：
+
+<!-- npu="960" id29 -->
+- Ascend 960DT系列产品
+<!-- end id29 -->
+<!-- npu="950" id30 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id30 -->
 
 ```cpp
 // BiasTable Buffer上的数据打印
@@ -83,8 +93,33 @@ __aicore__ __attribute__((noinline)) void asc_dump(__fbuf__ T* input, uint32_t d
 ```
 <!-- end id13 -->
 
-<!-- npu="950" id7 -->
-以下接口为simd\_vf中所使用的asc\_dump接口，仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="960" id26 -->
+以下接口仅支持Ascend 960DT系列产品，用于打印L0A和L0B内存上的数据。
+
+```cpp
+template<typename T>
+__aicore__ __attribute__((noinline)) void asc_dump_abuf(__ca__ T* input, uint32_t desc, uint32_t dump_size)
+
+template<typename T>
+__aicore__ __attribute__((noinline)) void asc_dump_bbuf(__cb__ T* input, uint32_t desc, uint32_t dump_size)
+
+template<typename T>
+__aicore__ __attribute__((noinline)) void asc_dump(__ca__ T* input, uint32_t desc, uint32_t dump_size)
+
+template<typename T>
+__aicore__ __attribute__((noinline)) void asc_dump(__cb__ T* input, uint32_t desc, uint32_t dump_size)
+```
+<!-- end id26 -->
+
+<!-- npu="960,950" id7 -->
+simd\_vf中使用的asc\_dump接口仅支持以下产品：
+
+<!-- npu="960" id31 -->
+- Ascend 960DT系列产品
+<!-- end id31 -->
+<!-- npu="950" id32 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id32 -->
 
 ```cpp
 // 寄存器上的数据打印
@@ -119,9 +154,17 @@ __simd_callee__ inline void asc_dump(__ubuf__ T* input, uint32_t desc, uint32_t 
 
 ## 数据类型
 
-<!-- npu="950" id10 -->
-- 针对Ascend 950PR&950DT系列产品 ：bool、int8_t、uint8_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。
-<!-- end id10 -->
+<!-- npu="960,950" id34 -->
+- 针对以下产品，支持的数据类型为：bool、int8_t、uint8_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。
+    <!-- npu="960" id24 -->
+    Ascend 960DT系列产品
+    <!-- end id24 -->
+
+    <!-- npu="950" id10 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id10 -->
+<!-- end id34 -->
+
 <!-- npu="A3" id11 -->
 - 针对Atlas A3系列产品 ：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。
 <!-- end id11 -->
@@ -135,20 +178,35 @@ __simd_callee__ inline void asc_dump(__ubuf__ T* input, uint32_t desc, uint32_t 
 
 ## 约束说明
 
+<!-- npu="960" id27 -->
+- 针对Ascend 960DT系列产品，打印L1 Buffer、L0A Buffer、L0B Buffer、BiasTable Buffer或Fixpipe Buffer数据时，HDK版本需为25.7.RC1.6或更高版本。
+<!-- end id27 -->
 <!-- npu="950" id8 -->
 - 针对Ascend 950PR&950DT系列产品，在使用该接口打印L1 Buffer、BiasTable Buffer或Fixpipe Buffer数据时，HDK版本需要至少升级到25.7.RC1.6以上。
 <!-- end id8 -->
-<!-- npu="950" id15 -->
-- 针对Ascend 950PR&950DT系列产品，打印Fixpipe Buffer中的Tensor信息场景：
+<!-- npu="960,950" id35 -->
+- 针对以下产品，打印Fixpipe Buffer中的Tensor信息场景：
+    <!-- npu="960" id33 -->
+    Ascend 960DT系列产品
+    <!-- end id33 -->
+
+    <!-- npu="950" id15 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id15 -->
+
   - Fixpipe Buffer保存的是硬件参数位域，打印结果不一定与L1 Buffer中的原始数据按位相同。前级Quant参数每8字节保留bit[7:0]、bit[31:13]和bit[46:37]，期望值为`input & 0x00007fe0ffffe0ffULL`；前级ReLU参数每4字节保留bit[31:13]，期望值为`word & 0xffffe000U`。
-<!-- end id15 -->
+<!-- end id35 -->
+
 - 当`dump_size`的大小超过了`input`的实际元素个数时，会出现未定义问题。
 - 在计算数据量时，若dump的总长度未对齐，需要考虑padding数据的影响。当进行非对齐dump时，如果实际dump的元素长度不满足32字节对齐，系统会自动在其末尾补充一定数量的padding数据（这部分数据并不会打印），以满足对齐要求。
-<!-- npu="950,A3,910b" id22 -->
+<!-- npu="960" id25 -->
+- Ascend 960DT系列产品支持打印位于GM、UB、L1、L0C、BiasTable Buffer和Fixpipe Buffer的超大Tensor，不支持打印位于L0A和L0B的超大Tensor。
+<!-- end id25 -->
+<!-- npu="960,950,A3,910b" id22 -->
 - SIMD场景下，NPU上板调试支持打印超大Tensor，即单次调用可打印数据量超过每核打印缓冲区大小的Tensor。数据分片传输由框架自动完成。超大Tensor数据量超过32KB时，仅打印前32KB数据对应的内容，超出部分以`...`表示，并输出告警。如需查看完整数据，可启用调测信息落盘，并使用[show_kernel_debug_data工具](../../../guide/programming_guide/appendix/show_kernel_debug_data_tool.md)解析。
 <!-- end id22 -->
 
-<!-- npu="950" id16 -->
+<!-- npu="960,950" id16 -->
 - SIMD VF场景下，使用`asc_dump_reg`或寄存器入参的`asc_dump`时，若`dump_size`超过一个矢量寄存器可容纳的元素数量，系统会将其自动截断为该寄存器可容纳的元素数量。
 - SIMD VF场景下，每个AIV核在单次`asc_vf_call`执行期间使用2KB预留UB空间临时保存调测数据。同一次`asc_vf_call`中的`assert`、`ascendc_assert`、`printf`和`asc_dump`共享该空间。该空间中的数据传输完成后会被复用，因此上述接口产生的累计调测数据可以超过2KB。单条调测数据必须能完整保存在该空间中，否则该条数据不会打印。
 - 每次调用`simd_vf`的`asc_dump`时，除实际dump数据外，还会固定占用72字节的管理信息；实际dump数据需要按32字节向上对齐。
@@ -163,6 +221,18 @@ uint32_t desc = 1;
 uint32_t dump_size = 32;
 asc_dump_gm<half>(src, desc, dump_size);
 ```
+
+<!-- npu="960" id28 -->
+Ascend 960DT系列产品上，分别打印L0A和L0B中的前32个half元素。`aL0`和`bL0`分别指向已写入至少32个half元素的L0A和L0B内存区域。
+
+```cpp
+__aicore__ inline void DumpL0AB(__ca__ half* aL0, __cb__ half* bL0)
+{
+    asc_dump_abuf<half>(aL0, 1, 32);
+    asc_dump_bbuf<half>(bL0, 2, 32);
+}
+```
+<!-- end id28 -->
 
 SIMD VF调用示例：
 
