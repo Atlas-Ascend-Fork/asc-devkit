@@ -8,6 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include <gtest/gtest.h>
+#include <cstdio>
 #include "graph/tensor.h"
 #include <dlfcn.h>
 #define private public
@@ -173,11 +174,38 @@ TEST_F(TestHcclTiling, Mc2CcTilingConfig_multiTiling)
     EXPECT_NE(ccTilingConfig.GetTiling(ccTilingInner), EXIT_SUCCESS);
 }
 
+static int32_t g_ascDevkitVersion = 0;
+static int g_versionQueryRet = 0;
+
+static int MockGetVersion(char* pkgName, int32_t* version)
+{
+    EXPECT_STREQ(pkgName, "asc-devkit");
+    *version = g_ascDevkitVersion;
+    return g_versionQueryRet;
+}
+
 class TestHcclTilingCcuKfc : public TestHcclTiling {
 protected:
-    // 期望值按 SetDevType 解析出的真实 devType 分支：A5/A6 主机上新契约生效（101），
-    // 其他机型（如 910B/无 NPU 环境）保持 100，消除断言对执行机芯片的依赖。
-    // expectedVersion 语义为"新契约生效时的期望值"，devType 非法时翻转为 INIT_TILING_VERSION。
+    std::unordered_map<std::string, void*> savedSymbols;
+
+    void SetUp() override
+    {
+        auto& symbols = HcclSymbolLoader::GetInstance().symbolMap_;
+        savedSymbols = symbols;
+        g_ascDevkitVersion = 90300000;
+        g_versionQueryRet = 0;
+        symbols["libascendcl.so::aclsysGetVersionNum"] = reinterpret_cast<void*>(MockGetVersion);
+        symbols["libruntime.so::rtGetSocVersion"] = reinterpret_cast<void*>(
+            +[](char* soc, uint32_t size) -> int32_t { return std::snprintf(soc, size, "Ascend950") < 0 ? -1 : 0; });
+    }
+
+    void TearDown() override
+    {
+        g_ascDevkitVersion = 0;
+        g_versionQueryRet = 0;
+        HcclSymbolLoader::GetInstance().symbolMap_.swap(savedSymbols);
+    }
+
     void ExpectInitTilingVersion(
         uint32_t opType, const std::string& algConfig, uint8_t commEngine, uint32_t expectedVersion)
     {
@@ -186,14 +214,58 @@ protected:
 
         ASSERT_EQ(tilingConfig.GetTiling(initTiling), EXIT_SUCCESS);
         const auto* tilingInner = reinterpret_cast<const Mc2InitTilingInner*>(&initTiling);
-        const bool isA5OrA6 = (tilingInner->devType == 6U) || (tilingInner->devType == 8U);
-        const uint32_t adaptedVersion = isA5OrA6 ? expectedVersion : INIT_TILING_VERSION;
-        EXPECT_EQ(tilingInner->version, adaptedVersion);
+        EXPECT_EQ(tilingInner->version, expectedVersion);
     }
 };
 
-// 新契约：裸名（不含'['）与外部名一视同仁，A5/A6 上 CCU 新版本由 commEngine（5/6）+ devType 共同决定；
-// 裸名进入新流程后由 mc2 侧 selector 定名并回退默认算法，不再报 1042。
+TEST_F(TestHcclTilingCcuKfc, AscDevkitVersionGate)
+{
+    const auto op = static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALLGATHER);
+    for (const int32_t version : {0, 90100000, 90199999}) {
+        g_ascDevkitVersion = version;
+        ExpectInitTilingVersion(op, "CcuSchedAllGatherSoleMesh", 5U, INIT_TILING_VERSION);
+        ExpectInitTilingVersion(op, "sole[mesh]", 6U, INIT_TILING_VERSION);
+    }
+    for (const int32_t version : {90200000, 90299999}) {
+        g_ascDevkitVersion = version;
+        ExpectInitTilingVersion(op, "CcuSchedAllGatherSoleMesh", 5U, INIT_TILING_CCU_NEW_VERSION);
+        ExpectInitTilingVersion(op, "sole[mesh]", 6U, INIT_TILING_CCU_NEW_VERSION);
+        ExpectInitTilingVersion(op, "CcuUnregisteredAlgorithm", 6U, INIT_TILING_VERSION);
+        ExpectInitTilingVersion(op, "sole[mesh]", 4U, INIT_TILING_VERSION);
+    }
+    for (const int32_t version : {90300000, 90400000}) {
+        g_ascDevkitVersion = version;
+        ExpectInitTilingVersion(op, "CcuUnregisteredAlgorithm", 6U, INIT_TILING_CCU_NEW_VERSION);
+        ExpectInitTilingVersion(op, "sole[mesh]", 4U, INIT_TILING_VERSION);
+    }
+}
+
+TEST_F(TestHcclTilingCcuKfc, MissingVersionSymbolKeepsDefaultVersion)
+{
+    HcclSymbolLoader::GetInstance().symbolMap_["libascendcl.so::aclsysGetVersionNum"] = nullptr;
+    ExpectInitTilingVersion(
+        static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALLGATHER), "CcuSchedAllGatherSoleMesh", 5U, INIT_TILING_VERSION);
+}
+
+TEST_F(TestHcclTilingCcuKfc, AscDevkitVersionQueryFailureKeepsDefaultVersion)
+{
+    g_ascDevkitVersion = 90300000;
+    g_versionQueryRet = 1;
+    ExpectInitTilingVersion(
+        static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALLGATHER), "CcuSchedAllGatherSoleMesh", 5U, INIT_TILING_VERSION);
+}
+
+TEST_F(TestHcclTilingCcuKfc, AscDevkit920UsesAlgorithmRegistrationWithoutDeviceRestriction)
+{
+    HcclSymbolLoader::GetInstance().symbolMap_["libruntime.so::rtGetSocVersion"] = reinterpret_cast<void*>(
+        +[](char* soc, uint32_t size) -> int32_t { return std::snprintf(soc, size, "Ascend910B") < 0 ? -1 : 0; });
+    const auto op = static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALLGATHER);
+    g_ascDevkitVersion = 90200000;
+    ExpectInitTilingVersion(op, "CcuSchedAllGatherSoleMesh", 5U, INIT_TILING_CCU_NEW_VERSION);
+    g_ascDevkitVersion = 90300000;
+    ExpectInitTilingVersion(op, "CcuSchedAllGatherSoleMesh", 5U, INIT_TILING_VERSION);
+}
+
 TEST_F(TestHcclTilingCcuKfc, AllToAllVCcuSchedBareNameUsesCcuNewVersion)
 {
     ExpectInitTilingVersion(
@@ -335,7 +407,7 @@ TEST_F(TestHcclTilingCcuKfc, ExternalAlgNameAicpuOnlyAlsoUsesCcuNewVersion)
         static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALLGATHER), "pipeline[mesh,nhr]", 6U, INIT_TILING_CCU_NEW_VERSION);
 }
 
-// 语法错的外部名：A5/A6 上同样设 101——新契约下 version 仅由 devType 决定，
+// 语法错的外部名：满足设备、引擎和版本条件时同样设 101，
 // algConfig 内容（含语法错）不影响 version，词法错误明细由 mc2 侧 selector 报出。
 TEST_F(TestHcclTilingCcuKfc, ExternalAlgNameBadSyntaxAlsoUsesCcuNewVersion)
 {
