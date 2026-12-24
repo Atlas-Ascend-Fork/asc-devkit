@@ -44,6 +44,10 @@ enum class SocVersion {
     ASCEND960DT,   // Ascend960DT, 920R1
     ASCEND960PR,   // Ascend960PR, 920R2
     ASCEND5162,    // Ascend5162, __DAV_516R2__
+    KIRINX90,      // KirinX90
+    KIRIN9020,     // Kirin9020
+    KIRIN9030,     // Kirin9030
+    KIRIN9050,     // Kirin9050
     RESERVED_VERSION = 99999
 };
 
@@ -274,6 +278,8 @@ ContextBuilder& ContextBuilder::AddPlatformInfo(const char* customSocVersion)
         {"Ascend310B", SocVersion::ASCEND310B},   {"Ascend950", SocVersion::ASCEND950},
         {"Ascend350", SocVersion::ASCEND350},     {"Ascend960DT", SocVersion::ASCEND960DT},
         {"Ascend960PR", SocVersion::ASCEND960PR}, {"Ascend5162", SocVersion::ASCEND5162},
+        {"KirinX90", SocVersion::KIRINX90},       {"Kirin9020", SocVersion::KIRIN9020},
+        {"Kirin9030", SocVersion::KIRIN9030},     {"Kirin9050", SocVersion::KIRIN9050},
     };
     const static std::string labelVersion = "version";
     const static std::string labelShortSocVersion = "Short_SoC_version";
