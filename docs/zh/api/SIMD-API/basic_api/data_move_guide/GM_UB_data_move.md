@@ -238,52 +238,34 @@ src和dst分别为源操作数和目的操作数；dstSliceInfo和srcSliceInfo�
 - Global Memory -> UB
     - GM -> VECIN
 
-搬运的数据用于[矢量计算](../memory_vector_compute/memory_vector_compute.md)，具体的接口请参考：[DataCopy（GM -> UB随路转换ND2NZ搬运）](../memory_vector_compute/data_move/DataCopy_GMToUB_ND2NZ.md)。
+搬运的数据用于[矢量计算](../memory_vector_compute/memory_vector_compute.md)。该类接口在不同产品上的支持情况不同，具体的接口请参考：[DataCopy（GM -> UB随路转换ND2NZ搬运）](../memory_vector_compute/data_move/DataCopy_GMToUB_ND2NZ.md)。
 
 src和dst分别为源操作数和目的操作数；intriParams为Nd2NzParams类型的搬运参数，配置ND到NZ格式转换信息。
 
-- 不支持enableSmallC0模式
+- 不含`enableSmallC0`模板参数的原型
+
+    Tensor重载：
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
     ```
 
-    <!-- npu="950,960" id23 -->
-    以下接口支持如下产品：
-    <!-- npu="960" id24 -->
-    - Ascend 960DT系列产品
-    <!-- end id24 -->
+- 带`enableSmallC0`模板参数的原型，GM到UB的ND2NZ搬运不支持SmallC0模式，该参数必须保持默认值`false`，C0_SIZE固定为32字节。调用时可以省略`enableSmallC0`模板实参，此时使用默认值`false`。
 
-    <!-- npu="950" id25 -->
-    - Ascend 950PR&950DT系列产品
-    <!-- end id25 -->
-
-    ```cpp
-    template <typename T>
-    __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
-    ```
-    <!-- end id23 -->
-
-<!-- npu="960,950" id26 -->
-- 支持enableSmallC0模式
-
-    以下接口支持如下产品：
-    <!-- npu="960" id27 -->
-    - Ascend 960DT系列产品
-    <!-- end id27 -->
-
-    <!-- npu="950" id28 -->
-    - Ascend 950PR&950DT系列产品
-    <!-- end id28 -->
+    Tensor重载：
 
     ```cpp
     template <typename T, bool enableSmallC0 = false>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
+    ```
+
+    硬件指针重载：
+
+    ```cpp
     template <typename T, bool enableSmallC0 = false>
     __aicore__ inline void DataCopy(__ubuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
     ```
-<!-- end id26 -->
 
 ## DataCopy（UB -> GM随路转换NZ2ND搬运）<a name="ZH-CN_TOPIC_0000002391805265"></a>
 
