@@ -77,9 +77,9 @@ __global__ void add_custom(float* x, float* y, float* z, uint64_t total_length)
 
 ### UB内存划分排布
 
-如下图所示，UB内存空间总大小为256KB。除了用户申请的动静态内存，UB还需要预留一定的空间供内部使用，因此用户在配置动静态内存大小时，并不能用满全部UB空间：
+如下图所示，<!-- npu="960" id1 -->在Ascend 960DT系列产品上，UB内存空间总大小为384KB。<!-- end id1 --><!-- npu="950" id2 -->在Ascend 950PR&950DT系列产品上，UB内存空间总大小为256KB。<!-- end id2 -->除了用户申请的动静态内存，UB还需要预留一定的空间供内部使用，因此用户在配置动静态内存大小时，并不能用满全部UB空间：
 
-![](../../../figures/ub_alloc.png)
+![](../../../figures/ub_memory_allocation.svg)
 
 UB按功能划分为四个主要区域，从低地址到高地址依次为静态内存、动态内存、预留空间和Data Cache，具体结构如下：
 
@@ -90,7 +90,7 @@ UB按功能划分为四个主要区域，从低地址到高地址依次为静态
 3. Data Cache：SIMT专有的Data Cache空间，用于SIMT线程访问全局内存时的数据缓存，Data Cache的空间可配置范围为**最小32KB、最大128KB**，实际内存大小受用户配置的静态和动态内存大小影响，具体计算公式为：
 
     ```text
-    Data Cache空间大小 = min(UB总大小（256KB） - 静态内存 - 动态内存 - 预留空间（默认8KB）, 128KB)
+    Data Cache空间大小 = min(UB总大小 - 静态内存 - 动态内存 - 预留空间（默认8KB）, 128KB)
     ```
 
     Data Cache空间上限为**128KB**，即使静态与动态内存申请较少，Data Cache实际分配大小也不会超出该上限。

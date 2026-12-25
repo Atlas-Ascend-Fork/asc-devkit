@@ -333,7 +333,7 @@ __global__ __launch_bounds__(1024) void kernel_make_int2(int2* dst, int* x, int*
 - Ascend 960DT系列产品：短向量数据类型支持uchar2、uchar4、char2、char4、ushort2、ushort4、short2、short4、uint2、uint4、int2、int4、ulonglong2、ulonglong4、longlong2、longlong4、ulong2、ulong4、long2、long4、float8\_e4m3x2\_t、float8\_e5m2x2\_t、hifloat8x2\_t、float8\_e8m0x2\_t、float8\_e6m2x2\_t、half2、bfloat16x2\_t、float2、float4。
 <!-- end id8 -->
 <!-- npu="950" id9 -->
-- Ascend 950PR&950DT系列产品：短向量数据类型支持uchar2、uchar4、char2、char4、ushort2、ushort4、short2、short4、uint2、uint4、int2、int4、ulonglong2、ulonglong4、longlong2、longlong4、ulong2、ulong4、long2、long4、float8\_e4m3x2\_t、float8\_e5m2x2\_t、hifloat8x2\_t、half2、bfloat16x2\_t、float2、float4。
+- Ascend 950PR&950DT系列产品：短向量数据类型支持uchar2、uchar4、char2、char4、ushort2、ushort4、short2、short4、uint2、uint4、int2、int4、ulonglong2、ulonglong4、longlong2、longlong4、ulong2、ulong4、long2、long4、ulong4\_16a、long4\_16a、ulong4\_32a、long4\_32a、float8\_e4m3x2\_t、float8\_e5m2x2\_t、hifloat8x2\_t、half2、bfloat16x2\_t、float2、float4。
 <!-- end id9 -->
 <!-- npu="A3" id10 -->
 - Atlas A3系列产品：不支持
