@@ -27,7 +27,7 @@
 
 头文件路径为：`"simt_api/device_functions.h"`（除half、half2、bfloat16_t、bfloat16x2_t类型之外的接口）、`"simt_api/asc_fp16.h"`（half和half2类型接口）、`"simt_api/asc_bf16.h"`（bfloat16_t和bfloat16x2_t类型接口）。
 
-将指定数据存储到Global Memory的地址address中，并缓存到L2 Cache，但不缓存至Data Cache。
+将指定数据存储到Global Memory的地址address中。
 
 ## 函数原型
 
