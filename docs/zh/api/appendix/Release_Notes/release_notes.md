@@ -1,5 +1,7 @@
 # Release Notes
 
+- **[CANN 9.3.0](CANN_9_3_0.md)**
+
 - **[CANN 9.2.0](CANN_9_2_0.md)**
 
 - **[CANN 9.1.0](CANN_9_1_0.md)**
