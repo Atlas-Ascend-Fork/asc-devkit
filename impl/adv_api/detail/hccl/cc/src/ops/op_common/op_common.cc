@@ -9,11 +9,14 @@
  */
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <future>
 #include <map>
+#include <mutex>
 #include <numeric>
 #include <string>
 #include <memory>
+#include <unordered_map>
 #include <cstdlib> // 包含getenv函数
 #include <cstring> // 包含strcmp函数
 #include <stdexcept>
@@ -2116,10 +2119,40 @@ static HcclResult CalcMaxResReqWithDefault(
     return HCCL_SUCCESS;
 }
 
+// kernel 句柄复用缓存：复用同一 CcuIns 时按 kernel 签名复用已注册 handle，避免重复申请指令空间。
+// key 以实例地址（insEntity 指针值）定位实例，结合 dieId/kernelFunc/签名区分实例内的不同 kernel。
+struct CcuKernelReuseKey {
+    uint64_t insAddr;
+    uint32_t dieId;
+    const void* kernelFunc;
+    std::string kernelSig;
+
+    bool operator==(const CcuKernelReuseKey& other) const
+    {
+        return insAddr == other.insAddr && dieId == other.dieId && kernelFunc == other.kernelFunc &&
+               kernelSig == other.kernelSig;
+    }
+};
+
+struct CcuKernelReuseKeyHash {
+    std::size_t operator()(const CcuKernelReuseKey& key) const
+    {
+        std::size_t seed = std::hash<uint64_t>{}(key.insAddr);
+        seed ^= std::hash<uint32_t>{}(key.dieId) + 0x9e3779b9U + (seed << 6U) + (seed >> 2U);
+        seed ^= std::hash<const void*>{}(key.kernelFunc) + 0x9e3779b9U + (seed << 6U) + (seed >> 2U);
+        seed ^= std::hash<std::string>{}(key.kernelSig) + 0x9e3779b9U + (seed << 6U) + (seed >> 2U);
+        return seed;
+    }
+};
+
+std::mutex g_ccuKernelReuseCacheMutex;
+std::unordered_map<CcuKernelReuseKey, CcuKernelHandle, CcuKernelReuseKeyHash> g_ccuKernelReuseCache;
+
 // asc-comm（V1/A5）注册：insEntity 为 hcomm HcclCommQueryCcuIns 借用的实例实体（不转移所有权）；
 // 注册走 asc-comm，资源不足返回 CCU_E_UNAVAIL 并在 asc-comm 内部回滚。
 static HcclResult RegisterCcuKernels(
-    void* insEntity, AlgResourceRequest& resRequest, std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost)
+    void* insEntity, AlgResourceRequest& resRequest, std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost,
+    const char* algTag)
 {
     u32 totalKernelNum = std::accumulate(resRequest.ccuKernelNum.begin(), resRequest.ccuKernelNum.end(), 0u);
     CHK_PRT_RET(
@@ -2144,11 +2177,35 @@ static HcclResult RegisterCcuKernels(
             regStartRet != ccu_result::CCU_SUCCESS,
             HCCL_ERROR("ccu kernel register start failed: ccuRet -> %d", regStartRet),
             ConvertCcuToHccl(static_cast<CcuResult>(regStartRet)));
+        // 本轮注册成功的 handle 先暂存，待 register_end 成功后再统一提交缓存：
+        // 中途失败会触发 asc-comm abort_register 注销本轮已注册的 handle，暂存条目需随之丢弃。
+        std::vector<std::pair<CcuKernelReuseKey, CcuKernelHandle>> pendingReuseEntries;
         for (u32 i = 0; i < totalKernelNum; i++) {
             CcuKernelInfo& kernelInfo = resRequest.ccuKernelInfos[i];
             if (kernelInfo.resGroup != currentResGroup)
                 continue;
+            // 构造 kernel 签名：算法名 + 算法上下文(algTag) + 内核序号，作为复用缓存的 key。
+            // 复用同一 CcuIns 时命中直接复用已有 kernel handle，不再申请指令空间。
+            std::string kernelSigName = std::string(kernelInfo.kernelFuncName);
+            if (algTag != nullptr) {
+                kernelSigName += "#";
+                kernelSigName += algTag;
+            }
+            kernelSigName += "#" + std::to_string(i);
+            CcuKernelReuseKey reuseKey{
+                reinterpret_cast<uint64_t>(insEntity), kernelInfo.dieId, kernelInfo.kernelFunc, kernelSigName};
+
             CcuKernelHandle kernelHandle;
+            {
+                std::lock_guard<std::mutex> lock(g_ccuKernelReuseCacheMutex);
+                auto cacheIt = g_ccuKernelReuseCache.find(reuseKey);
+                if (cacheIt != g_ccuKernelReuseCache.end()) {
+                    kernelHandle = cacheIt->second;
+                    resCtxHost->ccuKernels[i] = kernelHandle;
+                    continue;
+                }
+            }
+
             const void* kernelArgs[] = {kernelInfo.kernelArg};
             const ccu_result regRet = asccomm_ccu_kernel_register(
                 insEntity, kernelInfo.dieId, kernelInfo.kernelFuncName, reinterpret_cast<void*>(kernelInfo.kernelFunc),
@@ -2167,11 +2224,19 @@ static HcclResult RegisterCcuKernels(
                 HCCL_ERROR("ccu kernel register failed: ccuRet -> %d, kernel[%s]", regRet, kernelInfo.kernelFuncName),
                 ConvertCcuToHccl(static_cast<CcuResult>(regRet)));
             resCtxHost->ccuKernels[i] = kernelHandle;
+            pendingReuseEntries.emplace_back(reuseKey, kernelHandle);
         }
         const ccu_result regEndRet = asccomm_ccu_kernel_register_end(insEntity);
         CHK_PRT_RET(
             regEndRet != ccu_result::CCU_SUCCESS, HCCL_ERROR("ccu kernel register end failed: ccuRet -> %d", regEndRet),
             ConvertCcuToHccl(static_cast<CcuResult>(regEndRet)));
+        // 本轮完整成功后才提交缓存，避免把已注销的 handle 暴露给后续复用。
+        {
+            std::lock_guard<std::mutex> lock(g_ccuKernelReuseCacheMutex);
+            for (const auto& entry : pendingReuseEntries) {
+                g_ccuKernelReuseCache[entry.first] = entry.second;
+            }
+        }
         HCCL_DEBUG("[RegisterCcuKernels] register resGroup[%u] finish.", currentResGroup);
     }
     resCtxHost->ccuKernelNum = resRequest.ccuKernelNum;
@@ -2438,7 +2503,7 @@ static HcclResult CheckInstanceCapacity(
 // 注册走 asc-comm 注册链。
 static HcclResult ReuseExistingCcuIns(
     CcuInsHandle insHandle, ResDescByDie& reqDescs, AlgResourceRequest& resRequest,
-    std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost, bool checkRes, void* insEntity)
+    std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost, bool checkRes, void* insEntity, const char* algTag)
 {
     HCCL_INFO("[ReuseExistingCcuIns] reuse existing CcuIns, insHandle[%p], dieNum[%zu].", insHandle, reqDescs.size());
     bool allSufficient = false;
@@ -2455,7 +2520,7 @@ static HcclResult ReuseExistingCcuIns(
         HCCL_INFO("[ReuseExistingCcuIns] checkRes only, resource sufficient, skip kernel register.");
         return HCCL_SUCCESS;
     }
-    return RegisterCcuKernels(insEntity, resRequest, resCtxHost);
+    return RegisterCcuKernels(insEntity, resRequest, resCtxHost, algTag);
 }
 
 // 复用已有 CcuIns（hcomm/V2 通路）：容量比对全部充足才注册 kernels；任一 die 不足返回
@@ -2622,7 +2687,7 @@ static HcclResult CreateAndAssignInstance(
 // 查的是自有槽位拿不到新实例），走 asc-comm 注册链。函数内部销毁 reqDescs。
 static HcclResult CreateAndAssignNewCcuIns(
     HcclComm comm, OpExecuteConfig opMode, ResDescByDie& reqDescs, AlgResourceRequest& resRequest,
-    std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost, bool checkRes)
+    std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost, bool checkRes, const char* algTag)
 {
     CcuInsHandle newInsHandle = 0;
     CHK_RET(CreateAndAssignInstance(comm, opMode, reqDescs, newInsHandle));
@@ -2632,7 +2697,7 @@ static HcclResult CreateAndAssignNewCcuIns(
     }
     void* insEntity = nullptr;
     CHK_RET(QueryAssignedCcuInstanceEntity(comm, insEntity));
-    return RegisterCcuKernels(insEntity, resRequest, resCtxHost);
+    return RegisterCcuKernels(insEntity, resRequest, resCtxHost, algTag);
 }
 
 // 新建 CcuIns 并注册（hcomm/V2 通路）：走 hcomm 注册链（实例句柄）。函数内部销毁 reqDescs。
@@ -2653,7 +2718,7 @@ static HcclResult CreateAndAssignNewCcuInsHcomm(
 // （与注册同数据面），聚合/建实例/绑定走 hcomm 控制面，CCU_E_UNAVAIL 触发回退。
 static HcclResult HcclGetCcuKernelDynamic(
     HcclComm comm, OpExecuteConfig opMode, AlgResourceRequest& resRequest,
-    std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost, bool checkRes)
+    std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost, bool checkRes, const char* algTag)
 {
     HCCL_INFO(
         "[HcclGetCcuKernelDynamic] start, opMode[%u], kernelNum[%zu].", static_cast<uint32_t>(opMode),
@@ -2701,10 +2766,9 @@ static HcclResult HcclGetCcuKernelDynamic(
     // 步骤3：有可复用实例走复用路径，否则新建；reqDescs 所有权转移给子函数
     // Reuse 传摸底借用的 insEntity（复用路径下与注册目标同实例，无需重查）；Create 需 Assign 后
     // 经哨兵模式重查新实例 entity，由其内部完成。
-    HcclResult finalRet = hasReusableIns ?
-                              ReuseExistingCcuIns(insHandle, reqDescs, resRequest, resCtxHost, checkRes, insEntity) :
-                              CreateAndAssignNewCcuIns(comm, opMode, reqDescs, resRequest, resCtxHost, checkRes);
-
+    HcclResult finalRet =
+        hasReusableIns ? ReuseExistingCcuIns(insHandle, reqDescs, resRequest, resCtxHost, checkRes, insEntity, algTag) :
+                         CreateAndAssignNewCcuIns(comm, opMode, reqDescs, resRequest, resCtxHost, checkRes, algTag);
     // 资源不足导致回退时记一条 run info，便于运维统计动态资源申请的回退频率
     if (finalRet == HCCL_E_UNAVAIL) {
         HCCL_RUN_INFO(
@@ -2797,7 +2861,8 @@ HcclResult HcclGetCcuKernel(
             HCCL_ERROR("[HcclGetCcuKernel] asccomm dataplane requires hcomm dynamic res api, not supported.");
             return HCCL_E_NOT_SUPPORT;
         }
-        return HcclGetCcuKernelDynamic(comm, param.opExecuteConfig, resRequest, resCtxHost, param.checkRes);
+        return HcclGetCcuKernelDynamic(
+            comm, param.opExecuteConfig, resRequest, resCtxHost, param.checkRes, param.algTag);
     }
 
     if (IsCcuDynamicResApiSupported()) {
