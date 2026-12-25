@@ -38,7 +38,7 @@
 
 反例中的srcUb、biasUb、dstUb分别预留至少1056、64、1024个float，起始地址32字节对齐。整VL加载会读入有效矩阵、bias之外的补齐区，搬入后应将补齐区初始化为0；搬出仅覆盖1024个有效元素。Cube与Vector代码分别运行在对应类型的核中，Host必须等待Cube任务完成后才能启动读取workspace的Vector任务。
 
-使用[asc_copy_l12bt](../../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510.md)搬运完整32个float（128B），再调用带bias起始地址的asc_mmad。
+使用[asc_copy_l12bt](../../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510_9201.md)搬运完整32个float（128B），再调用带bias起始地址的asc_mmad。
 
 ```cpp
 #include "c_api/asc_simd.h"

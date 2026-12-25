@@ -6,7 +6,7 @@ tag:
   - operations: [copy]
   - traits: [aligned_transfer]
 dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510_9201.md
     kind: replaced_by
     condition: "建议改用对应的非同步接口并显式调用 asc_sync"
   - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md
@@ -54,7 +54,7 @@ version_changes:
 
 头文件路径为：`"c_api/composite/cube_datamove_composite.h"`。
 
-**`asc_copy_l12bt_sync`接口已废弃，请使用[对应的非同步接口](../cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510.md)和同步接口[asc_sync](../sync/intra_core_sync/asc_sync.md)替代。**
+**`asc_copy_l12bt_sync`接口已废弃，请使用[对应的非同步接口](../cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510_9201.md)和同步接口[asc_sync](../sync/intra_core_sync/asc_sync.md)替代。**
 
 将MMAD指令的Bias数据从L1 Buffer搬运到BiasTable Buffer中。
 

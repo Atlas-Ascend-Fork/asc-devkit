@@ -572,7 +572,7 @@
 
 - [asc_copy_l12bt_sync_arch_3510（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_l12bt_sync_arch_3510_deprecated.md)接口
 
-    `asc_copy_l12bt_sync()`已废弃，请使用[对应的非同步接口](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510.md)和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
+    `asc_copy_l12bt_sync()`已废弃，请使用[对应的非同步接口](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510_9201.md)和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
 
 - [asc_copy_l12fb_sync_arch_2201（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_l12fb_sync_arch_2201_deprecated.md)接口
 
@@ -580,7 +580,7 @@
 
 - [asc_copy_l12fb_sync_arch_3510（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_l12fb_sync_arch_3510_deprecated.md)接口
 
-    `asc_copy_l12fb_sync()`已废弃，请使用[对应的非同步接口](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12fb_arch_3510.md)和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
+    `asc_copy_l12fb_sync()`已废弃，请使用[对应的非同步接口](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12fb_arch_3510_9201.md)和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
 
 - [asc_copy_l12gm_sync（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_l12gm_sync_deprecated.md)接口
 

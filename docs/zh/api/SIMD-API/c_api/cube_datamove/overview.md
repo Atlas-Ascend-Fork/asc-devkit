@@ -58,10 +58,10 @@ description: "汇总矩阵计算的数据搬入、搬出及辅助配置接口，
 | [asc_copy_l12l0c](cube_compute_load/asc_copy_l12l0c.md) | 将矩阵由L1 Buffer搬运到L0C Buffer中。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12bt](cube_compute_load/asc_copy_l12bt.md) | 将MMAD指令的Bias数据从L1 Buffer搬运到BiasTable Buffer中。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12bt（NPU架构版本2201）](cube_compute_load/asc_copy_l12bt_arch_2201.md) | 将数据从L1 Buffer搬运到BiasTable Buffer中，BiasTable Buffer用于存放矩阵计算中的Bias。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_l12bt（NPU架构版本3510）](cube_compute_load/asc_copy_l12bt_arch_3510.md) | 将L1 Buffer中的偏置数据搬运到BiasTable Buffer，支持连续和高维切分搬运，并按数据类型和配置进行转换或位宽扩展。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l12bt（NPU架构版本3510、9201）](cube_compute_load/asc_copy_l12bt_arch_3510_9201.md) | 将L1 Buffer中的偏置数据搬运到BiasTable Buffer，支持连续和高维切分搬运，并按数据类型和配置进行转换或位宽扩展。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12fb](cube_compute_load/asc_copy_l12fb.md) | 将数据从L1 Buffer搬运到Fixpipe Buffer中，Fixpipe Buffer用于存放量化参数。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12fb（NPU架构版本2201）](cube_compute_load/asc_copy_l12fb_arch_2201.md) | 将数据从L1 Buffer搬运到Fixpipe Buffer中，Fixpipe Buffer用于存放量化参数。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_l12fb（NPU架构版本3510）](cube_compute_load/asc_copy_l12fb_arch_3510.md) | 将L1 Buffer中的量化参数和ReLU参数搬运到Fixpipe Buffer，支持连续和高维切分搬运。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l12fb（NPU架构版本3510、9201）](cube_compute_load/asc_copy_l12fb_arch_3510_9201.md) | 将L1 Buffer中的量化参数和ReLU参数搬运到Fixpipe Buffer，支持连续和高维切分搬运。 | `c_api/cube_datamove/cube_datamove.h` |
 
 ### 矩阵搬入辅助配置接口
 
@@ -135,3 +135,20 @@ description: "汇总矩阵计算的数据搬入、搬出及辅助配置接口，
 | [asc_set_l0c_copy_params](cube_store_aux_config/asc_set_l0c_copy_params.md) | 将L0C Buffer数据搬运到Global Memory或L1 Buffer并进行随路格式转换（Nz格式转换为ND格式）时，通过该接口设置格式转换的相关配置。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_set_l0c_copy_prequant](cube_store_aux_config/asc_set_l0c_copy_prequant.md) | 数据搬运过程中进行随路量化时，通过调用该接口设置量化流程中的标量量化参数。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_set_l0c_copy_relu_alpha](cube_store_aux_config/asc_set_l0c_copy_relu_alpha.md) | 在L0C Buffer搬出过程中进行随路Scalar激活时，配置激活计算所需的缩放系数。 | `c_api/cube_datamove/cube_datamove.h` |
+
+<!-- npu="960" id3 -->
+
+### L2 Cache预取
+
+针对Ascend 960DT系列产品，额外支持以下接口：
+
+**表5** L2 Cache预取接口
+
+| 接口名称 | 接口描述 | 最细粒度公共头文件 |
+| --- | --- | --- |
+| [asc_prefetch_gm2l2cache](cube_compute_load/asc_prefetch_gm2l2cache.md) | 将GM中的数据预取到L2 Cache，不搬入L1 Buffer/Unified Buffer，后续对同一GM地址搬运可命中L2 Cache。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_prefetch_gm2l2cache_nd2nz](cube_compute_load/asc_prefetch_gm2l2cache_nd2nz.md) | 将GM中的矩阵数据预取到L2 Cache，在此过程中执行ND->NZ格式转换，仅Cube核支持。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_prefetch_gm2l2cache_dn2nz](cube_compute_load/asc_prefetch_gm2l2cache_dn2nz.md) | 将GM中的矩阵数据预取到L2 Cache，在此过程中执行DN->NZ格式转换，仅Cube核支持。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_prefetch_stop](cube_compute_load/asc_prefetch_stop.md) | 删除尚未执行的Prefetch指令，用于预取流程变化时清理未生效的预取。 | `c_api/cube_datamove/cube_datamove.h` |
+
+<!-- end id3 -->

@@ -82,10 +82,10 @@ AI Core采用分层存储架构。计算单元包括Cube、Vector和Scalar；存
 | L1 Buffer | L0B_MX Buffer | PIPE_MTE1 | 搬运MX矩阵计算使用的右矩阵量化系数 | [asc_copy_l12l0b_mx](../../cube_datamove/cube_compute_load/asc_copy_l12l0b_mx.md) |
 | L0C Buffer | L1 Buffer | PIPE_FIX | 搬出矩阵结果，可组合量化、激活和格式转换 | [asc_copy_l0c2l1](../../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md) |
 | L0C Buffer | UB | PIPE_FIX | 搬出矩阵结果，可组合量化、激活、格式转换和双目标搬运 | [asc_copy_l0c2ub](../../cube_datamove/cube_compute_store/asc_copy_l0c2ub.md) |
-| L1 Buffer | BiasTable Buffer | PIPE_MTE1 | 连续bias搬运，可执行`half`/`bfloat16_t`到32位数据的处理 | [asc_copy_l12bt](../../cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510.md) |
-| L1 Buffer | BiasTable Buffer | PIPE_MTE1 | 高维切分bias搬运 | [asc_copy_l12bt](../../cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510.md) |
-| L1 Buffer | Fixpipe Buffer | PIPE_FIX | 连续搬运量化或ReLU参数 | [asc_copy_l12fb](../../cube_datamove/cube_compute_load/asc_copy_l12fb_arch_3510.md) |
-| L1 Buffer | Fixpipe Buffer | PIPE_FIX | 高维切分搬运量化或ReLU参数 | [asc_copy_l12fb](../../cube_datamove/cube_compute_load/asc_copy_l12fb_arch_3510.md) |
+| L1 Buffer | BiasTable Buffer | PIPE_MTE1 | 连续bias搬运，可执行`half`/`bfloat16_t`到32位数据的处理 | [asc_copy_l12bt](../../cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510_9201.md) |
+| L1 Buffer | BiasTable Buffer | PIPE_MTE1 | 高维切分bias搬运 | [asc_copy_l12bt](../../cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510_9201.md) |
+| L1 Buffer | Fixpipe Buffer | PIPE_FIX | 连续搬运量化或ReLU参数 | [asc_copy_l12fb](../../cube_datamove/cube_compute_load/asc_copy_l12fb_arch_3510_9201.md) |
+| L1 Buffer | Fixpipe Buffer | PIPE_FIX | 高维切分搬运量化或ReLU参数 | [asc_copy_l12fb](../../cube_datamove/cube_compute_load/asc_copy_l12fb_arch_3510_9201.md) |
 | UB | UB | PIPE_V | 连续复制 | [asc_copy_ub2ub](../../vector_datamove/asc_copy_ub2ub.md) |
 | UB | UB | PIPE_V | 高维切分复制 | [asc_copy_ub2ub](../../vector_datamove/asc_copy_ub2ub.md) |
 | UB | SIMD Register File | Vector Function | 对齐、非对齐、广播或掩码加载 | [Reg数据搬入](../../reg_compute/load/overview.md) |

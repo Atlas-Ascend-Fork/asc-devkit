@@ -39,7 +39,7 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/cube_compute/overview.md
     kind: related
     condition: "数据准备、矩阵计算与结果搬出的衔接流程"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510_9201.md
     kind: requires
     condition: "使用显式传入Bias起始地址的重载时，需先将Bias数据搬运到BiasTable Buffer"
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_config.md
@@ -145,7 +145,7 @@ FP32输入的计算模式及精度说明见[HF32](../mmad_compute_key_features/H
 
 ## 函数原型
 
-<!-- npu="950" id12 -->
+<!-- npu="950" id10 -->
 ### 函数原型（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
 
 ```c
@@ -217,9 +217,9 @@ __aicore__ inline void asc_mmad(__cc__ float* c_matrix,
                                 asc_unit_flag_mode unit_flag_mode,
                                 bool disable_gemv)
 ```
-<!-- end id12 -->
+<!-- end id10 -->
 
-<!-- npu="A3,910b" id13 -->
+<!-- npu="A3,910b" id11 -->
 ### 函数原型（[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
 
 - asc_mmad接口：
@@ -280,11 +280,11 @@ __aicore__ inline void asc_mmad(__cc__ float* c_matrix,
                                 bool c_matrix_source,
                                 bool c_matrix_init_val)
 ```
-<!-- end id13 -->
+<!-- end id11 -->
 
 ## 参数说明
 
-<!-- npu="950" id14 -->
+<!-- npu="950" id12 -->
 **表** 参数说明（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="asc_mmad_param_table"></a>
 
 | 参数名 | 输入/输出 | 描述 |
@@ -292,7 +292,7 @@ __aicore__ inline void asc_mmad(__cc__ float* c_matrix,
 | c_matrix | 输出 | 目的操作数，结果矩阵C在L0C Buffer中的起始地址，需按照1024字节对齐。数据类型由接口重载决定，具体请参见[支持的数据类型组合](#asc_mmad_data_type)。 |
 | a_matrix | 输入 | 源操作数，左矩阵A在L0A Buffer中的起始地址，需按照512字节对齐。数据类型由接口重载决定，具体请参见[支持的数据类型组合](#asc_mmad_data_type)。 |
 | b_matrix | 输入 | 源操作数，右矩阵B在L0B Buffer中的起始地址，需按照512字节对齐。数据类型由接口重载决定，具体请参见[支持的数据类型组合](#asc_mmad_data_type)。 |
-| bias | 输入 | Bias矩阵在BiasTable Buffer中的起始地址，需按照64字节对齐，可以为非零地址，仅显式传入Bias起始地址的接口包含该参数。<br>Bias的数据类型需与C矩阵的数据类型保持一致，调用本接口前，需将Bias数据通过[asc_copy_l12bt](../../cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510.md)接口搬运到该地址，Bias占用长度为`n * sizeof(c_dtype)`向上补齐到64字节。 |
+| bias | 输入 | Bias矩阵在BiasTable Buffer中的起始地址，需按照64字节对齐，可以为非零地址，仅显式传入Bias起始地址的接口包含该参数。<br>Bias的数据类型需与C矩阵的数据类型保持一致，调用本接口前，需将Bias数据通过[asc_copy_l12bt](../../cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510_9201.md)接口搬运到该地址，Bias占用长度为`n * sizeof(c_dtype)`向上补齐到64字节。 |
 | m | 输入 | 左矩阵A和结果矩阵C的M维大小，单位为元素，取值范围为[0, 4095]。 |
 | k | 输入 | 左矩阵A和右矩阵B的K维大小，单位为元素，取值范围为[0, 4095]。 |
 | n | 输入 | 右矩阵B和结果矩阵C的N维大小，单位为元素，取值范围为[0, 4095]。 |
@@ -301,9 +301,9 @@ __aicore__ inline void asc_mmad(__cc__ float* c_matrix,
 | c_matrix_source | 输入 | 仅不显式传入Bias起始地址的重载包含该参数。当参数`c_matrix_init_val`为false时，配置矩阵C的初始值来源。<br>&nbsp;&nbsp;&bull; false：矩阵C的初始值来源于L0C Buffer。<br>&nbsp;&nbsp;&bull; true：矩阵C的初始值来源于BiasTable Buffer，并固定从0地址开始读取。 |
 | c_matrix_init_val | 输入 | 仅不显式传入Bias起始地址的重载包含该参数。配置是否将矩阵C的初始值设置为0。<br>&nbsp;&nbsp;&bull; true：将矩阵C的初始值设置为0，参数`c_matrix_source`不生效。<br>&nbsp;&nbsp;&bull; false：不执行清零操作，矩阵C的初始值由参数`c_matrix_source`配置。 |
 
-<!-- end id14 -->
+<!-- end id12 -->
 
-<!-- npu="A3,910b" id15 -->
+<!-- npu="A3,910b" id13 -->
 **表** 参数说明（[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
 
 | 参数名 | 输入/输出 | 描述 |
@@ -319,7 +319,7 @@ __aicore__ inline void asc_mmad(__cc__ float* c_matrix,
 | c_matrix_source | 输入 | 当参数`c_matrix_init_val`为false时，配置矩阵C的初始值来源。<br>&nbsp;&nbsp;&bull; false：矩阵C的初始值来源于L0C Buffer。<br>&nbsp;&nbsp;&bull; true：矩阵C的初始值来源于BiasTable Buffer。 |
 | c_matrix_init_val | 输入 | 配置是否将矩阵C的初始值设置为0。<br>&nbsp;&nbsp;&bull; true：将矩阵C的初始值设置为0，参数`c_matrix_source`不生效。<br>&nbsp;&nbsp;&bull; false：不执行清零操作，矩阵C的初始值由参数`c_matrix_source`配置。 |
 
-<!-- end id15 -->
+<!-- end id13 -->
 
 ## 返回值说明
 
@@ -335,16 +335,16 @@ PIPE_M
 - `m`、`k`、`n`中的任意一个值为0时，接口将被视为NOP（空操作）。
 
 - 内存使用约束说明：
-  <!-- npu="950" id10 -->
+  <!-- npu="950" id14 -->
   - 针对Ascend 950PR&950DT系列产品:
 
       - L0C Buffer大小为256KB，L0A Buffer和L0B Buffer大小均为64KB。BiasTable Buffer大小为4KB。矩阵的起始地址和占用空间不能超出对应Buffer的范围。
       - 各矩阵的起始地址需满足[参数说明](#asc_mmad_param_table)中的对齐要求。操作数的其他地址约束请参考[存储单元说明](../../general_description_and_constraints.md#存储单元说明)。
       - 申请矩阵存储空间时，需使用按照分形大小补齐后的数值进行申请：M、N分别向上补齐到16的倍数，K向上补齐到K0的倍数，K0的取值为`32B / sizeof(dtype)`，`dtype`为矩阵的数据类型。`m`、`k`和`n`仍传入矩阵的有效M、K、N值，补齐部分为无效数据，不参与结果矩阵有效区域的计算。
       - 当M为1且`disable_gemv`为false时，将开启GEMV模式。此时从L0A Buffer读取矩阵A时按照ND格式读取，矩阵A需按照ND格式排布，起始地址仍需按照512字节对齐。
-  <!-- end id10 -->
+  <!-- end id14 -->
 
-  <!-- npu="A3,910b" id11 -->
+  <!-- npu="A3,910b" id15 -->
   - 针对如下产品型号：
 
     <!-- npu="A3" id16 -->
@@ -354,21 +354,21 @@ PIPE_M
     Atlas A2系列产品
     <!-- end id17 -->
     L0C Buffer大小为128KB，L0A Buffer和L0B Buffer大小均为64KB。BiasTable Buffer大小为1KB。矩阵的起始地址和占用空间不能超出对应Buffer的范围。
- <!-- end id11 -->
+ <!-- end id15 -->
 
 - 同步约束说明：
 
-  <!-- npu="A3,910b" id60 -->
+  <!-- npu="A3,910b" id18 -->
 
   对于Atlas A3系列产品和Atlas A2系列产品，在输入矩阵沿K轴分块计算并将结果累加到同一块L0C Buffer且`(m / 16) * (n / 16) < 10`时，需在相邻两次矩阵乘加指令之间调用[asc_sync_pipe](../../sync/intra_core_sync/asc_sync_pipe.md)，并将入参`pipe`设置为`PIPE_M`。
 
-  <!-- end id60 -->
+  <!-- end id18 -->
 
-  <!-- npu="950" id61 -->
+  <!-- npu="950" id19 -->
 
   对于Ascend 950PR&950DT系列产品，硬件支持自动保序。在输入矩阵沿K轴分块计算并将结果累加到同一块L0C Buffer时，无需在相邻两次矩阵乘加指令之间插入`PIPE_M`同步。
 
-  <!-- end id61 -->
+  <!-- end id19 -->
 
 - UnitFlag约束说明：
 
@@ -385,7 +385,7 @@ PIPE_M
 
   注意，应避免nan输入，否则可能会产生执行报错；整数类型仅支持饱和模式。
 
-<!-- npu="950" id19 -->
+<!-- npu="950" id20 -->
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
@@ -504,4 +504,4 @@ int main()
 ```
 
 更多场景使用样例请参考[asc_mmad样例](../../../../../../../examples/02_simd_c_api/03_c_api/03_matrix_compute/mmad)。
-<!-- end id19 -->
+<!-- end id20 -->
