@@ -964,7 +964,7 @@ static bool ResolveExternalAlgName(
         return false;
     }
     algName = resolvedName;
-    HCCL_INFO(
+    HCCL_RUN_INFO(
         "[MC2_EXT_ALG] accepted, opType[%u], algConfig[%s] -> algName[%s].", static_cast<u32>(opParam.opType),
         algConfig, algName.c_str());
     return true;
