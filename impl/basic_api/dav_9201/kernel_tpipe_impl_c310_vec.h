@@ -123,7 +123,7 @@ __aicore__ inline TQueBind<src, dst, depth, mask>::TQueBind()
         auto bufferInitLen = ConstDefiner::Instance().bufferInitLen;
         AscendCBufAbsAddr(
             static_cast<uint8_t>(bufferType), static_cast<uint64_t>(reinterpret_cast<uintptr_t>(ptr)),
-            bufferInitLen.at(Hardware::UB));
+            bufferInitLen.at(bufferType));
         ASCENDC_ASSERT((config.bufferLen * config.bufferNumber <= bufferInitLen.at(bufferType)), {
             KERNEL_LOG(
                 KERNEL_ERROR, "Buffer size %u bytes exceeds the limit of %u bytes.",
@@ -1124,7 +1124,28 @@ template <typename T>
 __aicore__ inline __sync_noalias__ LocalTensor<T> TBuf<pos>::GetWithOffset(uint32_t size, uint32_t bufOffset)
 {
     auto ptr = this->bufStart;
-    ptr->dataLen = size * sizeof(T);
+    using PrimType = PrimT<T>;
+    uint32_t dataLen;
+    if constexpr (IsSameType<PrimType, int4b_t>::value) {
+        dataLen = size / INT4_TWO;
+    } else {
+        dataLen = size * sizeof(PrimType);
+    }
+#if defined(ASCENDC_CPU_DEBUG) && ASCENDC_CPU_DEBUG == 1
+    ASCENDC_ASSERT((size > 0), { KERNEL_LOG(KERNEL_ERROR, "size is %u elements, should be larger than 0", size); });
+    ASCENDC_ASSERT((bufOffset % ONE_BLK_SIZE == 0), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "bufOffset is %u bytes, should be aligned to %u bytes", bufOffset,
+            static_cast<uint32_t>(ONE_BLK_SIZE));
+    });
+    ASCENDC_ASSERT((dataLen <= bufLen - bufOffset), {
+        KERNEL_LOG(
+            KERNEL_ERROR,
+            "dataLen is %u bytes, bufOffset is %u bytes, bufLen is %u bytes; dataLen must be <= bufLen - bufOffset",
+            dataLen, bufOffset, bufLen);
+    });
+#endif
+    ptr->dataLen = dataLen;
     TBuffAddr addr;
     addr.logicPos = static_cast<uint8_t>(pos);
     addr.bufferHandle = reinterpret_cast<TBufHandle>(ptr);

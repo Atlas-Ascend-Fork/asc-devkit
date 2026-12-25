@@ -9,7 +9,6 @@
  */
 #include <gtest/gtest.h>
 #include "kernel_operator.h"
-#include "../normal_dma_stub.h"
 
 using namespace std;
 using namespace AscendC;
@@ -35,16 +34,8 @@ enum TestMode {
 
 class TEST_COMPARE : public testing::Test {
 protected:
-    void SetUp()
-    {
-        SetGCoreType(2);
-        AscendC::Test::InstallNormalDmaStub();
-    }
-    void TearDown()
-    {
-        AscendC::Test::ResetNormalDmaStub();
-        SetGCoreType(0);
-    }
+    void SetUp() { SetGCoreType(2); }
+    void TearDown() { SetGCoreType(0); }
 };
 
 template <typename T, TestMode TestMode, bool withDst>
@@ -427,16 +418,8 @@ VEC_CMP_TESTCASE(TTFloat, EQ, LEVEL0_BIT_MODE, false);
 
 class TEST_COMPARE_SCALAR : public testing::Test {
 protected:
-    void SetUp()
-    {
-        SetGCoreType(2);
-        AscendC::Test::InstallNormalDmaStub();
-    }
-    void TearDown()
-    {
-        AscendC::Test::ResetNormalDmaStub();
-        SetGCoreType(0);
-    }
+    void SetUp() { SetGCoreType(2); }
+    void TearDown() { SetGCoreType(0); }
 };
 
 template <typename T, TestMode TestMode, bool USE_COMPARES>

@@ -343,8 +343,7 @@ TEST_F(TQueWithBufIDTest, testGetTQueHeadAddr)
     EXPECT_EQ(GetTQueHeadAddr(que2), 2 * blockLen);
 }
 
-// Native 9201 TPipe restores shared buffer IDs; enabled by the follow-up PR.
-TEST_F(TQueWithBufIDTest, DISABLED_testTPipeSharedMode)
+TEST_F(TQueWithBufIDTest, testTPipeSharedMode)
 {
     static constexpr TQueConfig config = {
         .nd2nz = false,

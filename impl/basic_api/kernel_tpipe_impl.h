@@ -21,9 +21,13 @@
 
 #ifndef ASCENDC_MODULE_TPIPE_INTERFACE_IMPL_H
 #define ASCENDC_MODULE_TPIPE_INTERFACE_IMPL_H
-#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9202))
 #include "dav_3510/kernel_tpipe_impl_c310.h"
 #include "dav_3510/kernel_tpipe_impl_c310_vec.h"
+#include "kernel_tquesync_impl.h"
+#elif defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201)
+#include "dav_9201/kernel_tpipe_impl_c310.h"
+#include "dav_9201/kernel_tpipe_impl_c310_vec.h"
 #include "kernel_tquesync_impl.h"
 #else
 #include <type_traits>

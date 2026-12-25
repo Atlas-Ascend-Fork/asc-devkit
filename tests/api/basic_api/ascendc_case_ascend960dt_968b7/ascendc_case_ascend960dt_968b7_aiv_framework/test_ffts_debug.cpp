@@ -10,7 +10,6 @@
 #include <gtest/gtest.h>
 #include "kernel_operator.h"
 #include "stub_def.h"
-#include "../simulator_counter_layout.h"
 #include "stub_fun.h"
 #include "securec.h"
 #include <stdio.h>
@@ -19,8 +18,6 @@
 #include <sys/wait.h>
 
 using namespace std;
-
-using namespace AscendC::Test;
 
 class TestFfts : public testing::Test {
 protected:
@@ -39,29 +36,29 @@ protected:
 TEST_F(TestFfts, MIXFftsCaseMode0)
 {
     constexpr size_t fftsCounterSize =
-        simulatorMaxCoreNum * AscendC::MIX_IN_GROUP_CORE_NUM * simulatorFlagNum * AscendC::FFTS_COUNTER_NUM;
+        AscendC::GetMaxCoreNum() * AscendC::MIX_IN_GROUP_CORE_NUM * AscendC::FLAG_NUM * AscendC::FFTS_COUNTER_NUM;
     void* ffts_addr = AscendC::GmAlloc(fftsCounterSize);
     memset_s(ffts_addr, fftsCounterSize, 0, fftsCounterSize);
     set_ffts_base_addr(reinterpret_cast<uint64_t>(ffts_addr));
     AscendC::CheckNumBlocksForFfts(1);
     ffts_cross_core_sync(static_cast<pipe_t>(0), 0x301);
-    EXPECT_EQ(FftsCounters()[simulatorMaxCoreNum * AscendC::AIV_IN_GROUP_CORE_NUM][3], 0);
-    EXPECT_EQ(EachcoreCounters()[simulatorMaxCoreNum * AscendC::AIV_IN_GROUP_CORE_NUM][3], 1);
+    EXPECT_EQ(AscendC::g_syncCounterFfts[AscendC::GetMaxCoreNum() * AscendC::AIV_IN_GROUP_CORE_NUM][3], 0);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[AscendC::GetMaxCoreNum() * AscendC::AIV_IN_GROUP_CORE_NUM][3], 1);
     wait_flag_dev(PIPE_MTE3, 0x3l);
-    EXPECT_EQ(EachcoreCounters()[simulatorMaxCoreNum * AscendC::AIV_IN_GROUP_CORE_NUM][3], 0);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[AscendC::GetMaxCoreNum() * AscendC::AIV_IN_GROUP_CORE_NUM][3], 0);
     g_coreType = 2;
     ffts_cross_core_sync(static_cast<pipe_t>(0), 0x301);
     sub_block_idx = 1;
     ffts_cross_core_sync(static_cast<pipe_t>(0), 0x301);
-    EXPECT_EQ(FftsCounters()[0][3], 0);
-    EXPECT_EQ(EachcoreCounters()[0][3], 1);
+    EXPECT_EQ(AscendC::g_syncCounterFfts[0][3], 0);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[0][3], 1);
     sub_block_idx = 0;
     wait_flag_dev(PIPE_MTE3, 0x3l);
-    EXPECT_EQ(EachcoreCounters()[0][3], 0);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[0][3], 0);
     sub_block_idx = 1;
     wait_flag_dev(PIPE_MTE3, 0x3l);
-    EXPECT_EQ(EachcoreCounters()[1][3], 0);
-    AscendC::GmFree((void*)FftsCounters());
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[1][3], 0);
+    AscendC::GmFree((void*)AscendC::g_syncCounterFfts);
 }
 
 TEST_F(TestFfts, AICFftsCaseMode0)
@@ -69,17 +66,17 @@ TEST_F(TestFfts, AICFftsCaseMode0)
     AscendC::SetKernelMode(KernelMode::AIC_MODE);
     g_coreType = 1;
     constexpr size_t fftsCounterSize =
-        simulatorMaxCoreNum * AscendC::MIX_IN_GROUP_CORE_NUM * simulatorFlagNum * AscendC::FFTS_COUNTER_NUM;
+        AscendC::GetMaxCoreNum() * AscendC::MIX_IN_GROUP_CORE_NUM * AscendC::FLAG_NUM * AscendC::FFTS_COUNTER_NUM;
     void* ffts_addr = AscendC::GmAlloc(fftsCounterSize);
     memset_s(ffts_addr, fftsCounterSize, 0, fftsCounterSize);
     set_ffts_base_addr(reinterpret_cast<uint64_t>(ffts_addr));
     AscendC::CheckNumBlocksForFfts(1);
     ffts_cross_core_sync(static_cast<pipe_t>(0), 0x301);
-    EXPECT_EQ(FftsCounters()[simulatorMaxCoreNum * AscendC::AIV_IN_GROUP_CORE_NUM][3], 0);
-    EXPECT_EQ(EachcoreCounters()[simulatorMaxCoreNum * AscendC::AIV_IN_GROUP_CORE_NUM][3], 1);
+    EXPECT_EQ(AscendC::g_syncCounterFfts[AscendC::GetMaxCoreNum() * AscendC::AIV_IN_GROUP_CORE_NUM][3], 0);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[AscendC::GetMaxCoreNum() * AscendC::AIV_IN_GROUP_CORE_NUM][3], 1);
     wait_flag_dev(PIPE_MTE3, static_cast<uint16_t>(0x3));
-    EXPECT_EQ(EachcoreCounters()[simulatorMaxCoreNum * AscendC::AIV_IN_GROUP_CORE_NUM][3], 0);
-    AscendC::GmFree((void*)FftsCounters());
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[AscendC::GetMaxCoreNum() * AscendC::AIV_IN_GROUP_CORE_NUM][3], 0);
+    AscendC::GmFree((void*)AscendC::g_syncCounterFfts);
     AscendC::SetKernelMode(KernelMode::MIX_MODE);
 }
 
@@ -88,24 +85,24 @@ TEST_F(TestFfts, AIVFftsCaseMode0)
     AscendC::SetKernelMode(KernelMode::AIV_MODE);
     g_coreType = 2;
     constexpr size_t fftsCounterSize =
-        simulatorMaxCoreNum * AscendC::MIX_IN_GROUP_CORE_NUM * simulatorFlagNum * AscendC::FFTS_COUNTER_NUM;
+        AscendC::GetMaxCoreNum() * AscendC::MIX_IN_GROUP_CORE_NUM * AscendC::FLAG_NUM * AscendC::FFTS_COUNTER_NUM;
     void* ffts_addr = AscendC::GmAlloc(fftsCounterSize);
     memset_s(ffts_addr, fftsCounterSize, 0, fftsCounterSize);
     set_ffts_base_addr(reinterpret_cast<uint64_t>(ffts_addr));
     AscendC::CheckNumBlocksForFfts(1);
     ffts_cross_core_sync(static_cast<pipe_t>(0), 0x301);
-    EXPECT_EQ(FftsCounters()[0][3], 0);
-    EXPECT_EQ(EachcoreCounters()[0][3], 1);
+    EXPECT_EQ(AscendC::g_syncCounterFfts[0][3], 0);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[0][3], 1);
     wait_flag_dev(PIPE_MTE3, 0x3l);
-    EXPECT_EQ(EachcoreCounters()[0][3], 0);
-    AscendC::GmFree((void*)FftsCounters());
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[0][3], 0);
+    AscendC::GmFree((void*)AscendC::g_syncCounterFfts);
     AscendC::SetKernelMode(KernelMode::MIX_MODE);
 }
 
 TEST_F(TestFfts, FftsCaseMode1)
 {
     constexpr size_t fftsCounterSize =
-        simulatorMaxCoreNum * AscendC::MIX_IN_GROUP_CORE_NUM * simulatorFlagNum * AscendC::FFTS_COUNTER_NUM;
+        AscendC::GetMaxCoreNum() * AscendC::MIX_IN_GROUP_CORE_NUM * AscendC::FLAG_NUM * AscendC::FFTS_COUNTER_NUM;
     void* ffts_addr = AscendC::GmAlloc(fftsCounterSize);
     memset_s(ffts_addr, fftsCounterSize, 0, fftsCounterSize);
     set_ffts_base_addr(reinterpret_cast<uint64_t>(ffts_addr));
@@ -113,26 +110,26 @@ TEST_F(TestFfts, FftsCaseMode1)
     g_coreType = 2;
     sub_block_idx = 0;
     ffts_cross_core_sync(static_cast<pipe_t>(0), 0x311);
-    EXPECT_EQ(FftsCounters()[0][3], 1);
+    EXPECT_EQ(AscendC::g_syncCounterFfts[0][3], 1);
     sub_block_idx = 1;
     ffts_cross_core_sync(static_cast<pipe_t>(0), 0x311);
-    EXPECT_EQ(FftsCounters()[0][3], 0);
-    EXPECT_EQ(FftsCounters()[1][3], 0);
-    EXPECT_EQ(EachcoreCounters()[0][3], 1);
-    EXPECT_EQ(EachcoreCounters()[1][3], 1);
+    EXPECT_EQ(AscendC::g_syncCounterFfts[0][3], 0);
+    EXPECT_EQ(AscendC::g_syncCounterFfts[1][3], 0);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[0][3], 1);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[1][3], 1);
     sub_block_idx = 0;
     wait_flag_dev(PIPE_MTE3, 0x3l);
-    EXPECT_EQ(EachcoreCounters()[0][3], 0);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[0][3], 0);
     sub_block_idx = 1;
     wait_flag_dev(PIPE_MTE3, 0x3l);
-    EXPECT_EQ(EachcoreCounters()[1][3], 0);
-    AscendC::GmFree((void*)FftsCounters());
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[1][3], 0);
+    AscendC::GmFree((void*)AscendC::g_syncCounterFfts);
 }
 
 TEST_F(TestFfts, FftsCaseMode2)
 {
     constexpr size_t fftsCounterSize =
-        simulatorMaxCoreNum * AscendC::MIX_IN_GROUP_CORE_NUM * simulatorFlagNum * AscendC::FFTS_COUNTER_NUM;
+        AscendC::GetMaxCoreNum() * AscendC::MIX_IN_GROUP_CORE_NUM * AscendC::FLAG_NUM * AscendC::FFTS_COUNTER_NUM;
     void* ffts_addr = AscendC::GmAlloc(fftsCounterSize);
     memset_s(ffts_addr, fftsCounterSize, 0, fftsCounterSize);
     set_ffts_base_addr(reinterpret_cast<uint64_t>(ffts_addr));
@@ -146,35 +143,35 @@ TEST_F(TestFfts, FftsCaseMode2)
 
     AscendC::CheckNumBlocksForFfts(1);
     ffts_cross_core_sync(static_cast<pipe_t>(0), 0x321);
-    EXPECT_EQ(EachcoreCounters()[0][3], 1);
-    EXPECT_EQ(EachcoreCounters()[1][3], 1);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[0][3], 1);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[1][3], 1);
     g_coreType = 2;
     sub_block_idx = 0;
     wait_flag_dev(PIPE_MTE3, 0x3l);
-    EXPECT_EQ(EachcoreCounters()[0][3], 0);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[0][3], 0);
     sub_block_idx = 1;
     wait_flag_dev(PIPE_MTE3, 0x3l);
-    EXPECT_EQ(EachcoreCounters()[1][3], 0);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[1][3], 0);
     sub_block_idx = 0;
     ffts_cross_core_sync(static_cast<pipe_t>(0), 0x321);
-    EXPECT_EQ(FftsCounters()[0][3], 1);
-    EXPECT_EQ(FftsCounters()[simulatorMaxCoreNum * AscendC::AIV_IN_GROUP_CORE_NUM][3], 0);
+    EXPECT_EQ(AscendC::g_syncCounterFfts[0][3], 1);
+    EXPECT_EQ(AscendC::g_syncCounterFfts[AscendC::GetMaxCoreNum() * AscendC::AIV_IN_GROUP_CORE_NUM][3], 0);
     sub_block_idx = 1;
     ffts_cross_core_sync(static_cast<pipe_t>(0), 0x321);
-    EXPECT_EQ(FftsCounters()[0][3], 0);
-    EXPECT_EQ(FftsCounters()[1][3], 0);
-    EXPECT_EQ(EachcoreCounters()[simulatorMaxCoreNum * AscendC::AIV_IN_GROUP_CORE_NUM][3], 1);
+    EXPECT_EQ(AscendC::g_syncCounterFfts[0][3], 0);
+    EXPECT_EQ(AscendC::g_syncCounterFfts[1][3], 0);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[AscendC::GetMaxCoreNum() * AscendC::AIV_IN_GROUP_CORE_NUM][3], 1);
     sub_block_idx = 0;
     g_coreType = 1;
     wait_flag_dev(PIPE_MTE3, 0x3l);
-    EXPECT_EQ(EachcoreCounters()[simulatorMaxCoreNum * AscendC::AIV_IN_GROUP_CORE_NUM][3], 0);
-    AscendC::GmFree((void*)FftsCounters());
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[AscendC::GetMaxCoreNum() * AscendC::AIV_IN_GROUP_CORE_NUM][3], 0);
+    AscendC::GmFree((void*)AscendC::g_syncCounterFfts);
 }
 
 TEST_F(TestFfts, MultiProcessTest)
 {
     constexpr size_t fftsCounterSize =
-        simulatorMaxCoreNum * AscendC::MIX_IN_GROUP_CORE_NUM * simulatorFlagNum * AscendC::FFTS_COUNTER_NUM;
+        AscendC::GetMaxCoreNum() * AscendC::MIX_IN_GROUP_CORE_NUM * AscendC::FLAG_NUM * AscendC::FFTS_COUNTER_NUM;
     void* ffts_addr = AscendC::GmAlloc(fftsCounterSize);
     memset_s(ffts_addr, fftsCounterSize, 0, fftsCounterSize);
     set_ffts_base_addr(reinterpret_cast<uint64_t>(ffts_addr));
@@ -214,5 +211,5 @@ TEST_F(TestFfts, MultiProcessTest)
     wait(nullptr);
 
     printf("All child processes have exited\n");
-    AscendC::GmFree((void*)FftsCounters());
+    AscendC::GmFree((void*)AscendC::g_syncCounterFfts);
 }

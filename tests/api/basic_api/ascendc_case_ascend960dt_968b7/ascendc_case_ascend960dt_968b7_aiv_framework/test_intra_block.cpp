@@ -9,11 +9,9 @@
  */
 #include <gtest/gtest.h>
 #include "stub_def.h"
-#include "../simulator_counter_layout.h"
 #include "stub_fun.h"
 #include "securec.h"
 using namespace std;
-using namespace AscendC::Test;
 
 class TestIntraBlock : public testing::Test {
 protected:
@@ -33,28 +31,28 @@ protected:
 TEST_F(TestIntraBlock, MIXIntraBlock)
 {
     constexpr size_t fftsCounterSize =
-        simulatorMaxCoreNum * AscendC::MIX_IN_GROUP_CORE_NUM * simulatorFlagNum * AscendC::FFTS_COUNTER_NUM;
+        AscendC::GetMaxCoreNum() * AscendC::MIX_IN_GROUP_CORE_NUM * AscendC::FLAG_NUM * AscendC::FFTS_COUNTER_NUM;
     void* ffts_addr = AscendC::GmAlloc(fftsCounterSize);
     memset_s(ffts_addr, fftsCounterSize, 0, fftsCounterSize);
     set_ffts_base_addr(reinterpret_cast<uint64_t>(ffts_addr));
     AscendC::CheckNumBlocksForFfts(1);
     set_intra_block(static_cast<pipe_t>(0), 0);
-    EXPECT_EQ(EachcoreCounters()[0][0], 1);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[0][0], 1);
     set_intra_block(static_cast<pipe_t>(0), 16);
-    EXPECT_EQ(EachcoreCounters()[1][0], 1);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[1][0], 1);
     g_coreType = 2;
     wait_intra_block(static_cast<pipe_t>(0), 0);
     set_intra_block(static_cast<pipe_t>(0), 0);
-    EXPECT_EQ(EachcoreCounters()[0][0], 0);
-    EXPECT_EQ(EachcoreCounters()[simulatorMaxCoreNum * AscendC::AIV_IN_GROUP_CORE_NUM][0], 1);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[0][0], 0);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[AscendC::GetMaxCoreNum() * AscendC::AIV_IN_GROUP_CORE_NUM][0], 1);
     sub_block_idx = 1;
     wait_intra_block(static_cast<pipe_t>(0), 0);
     set_intra_block(static_cast<pipe_t>(0), 0);
-    EXPECT_EQ(EachcoreCounters()[1][0], 0);
-    EXPECT_EQ(EachcoreCounters()[simulatorMaxCoreNum * AscendC::AIV_IN_GROUP_CORE_NUM][16], 1);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[1][0], 0);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[AscendC::GetMaxCoreNum() * AscendC::AIV_IN_GROUP_CORE_NUM][16], 1);
     g_coreType = 1;
     wait_intra_block(static_cast<pipe_t>(0), 0);
     wait_intra_block(static_cast<pipe_t>(0), 16);
-    EXPECT_EQ(EachcoreCounters()[simulatorMaxCoreNum * AscendC::AIV_IN_GROUP_CORE_NUM][0], 0);
-    EXPECT_EQ(EachcoreCounters()[simulatorMaxCoreNum * AscendC::AIV_IN_GROUP_CORE_NUM][16], 0);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[AscendC::GetMaxCoreNum() * AscendC::AIV_IN_GROUP_CORE_NUM][0], 0);
+    EXPECT_EQ(AscendC::g_syncCounterEachcore[AscendC::GetMaxCoreNum() * AscendC::AIV_IN_GROUP_CORE_NUM][16], 0);
 }

@@ -233,8 +233,6 @@ VEC_MMAD_MX_BIAS_TESTCASE(TEST_MMAD_MX_BIAS, true, float, fp8_e4m3fn_t, fp4x2_e2
 VEC_MMAD_MX_BIAS_TESTCASE(TEST_MMAD_MX_BIAS, true, float, fp8_e4m3fn_t, fp4x2_e2m1_t, float, bfloat16_t);
 VEC_MMAD_MX_BIAS_TESTCASE(TEST_MMAD_MX_BIAS, true, float, fp8_e4m3fn_t, fp4x2_e2m1_t, float, half);
 
-// Generic CPU headers omit the Ascend960 13-argument HiFloat4 mad_mx overload.
-#if !defined(ASCENDC_UT_A5_SIMULATOR)
 VEC_MMAD_MX_BIAS_TESTCASE(TEST_MMAD_MX_BIAS, false, float, fp8_e4m3fn_t, hifloat4x2_t, float, float);
 VEC_MMAD_MX_BIAS_TESTCASE(TEST_MMAD_MX_BIAS, false, float, fp8_e4m3fn_t, hifloat4x2_t, float, bfloat16_t);
 VEC_MMAD_MX_BIAS_TESTCASE(TEST_MMAD_MX_BIAS, false, float, fp8_e4m3fn_t, hifloat4x2_t, float, half);
@@ -248,4 +246,3 @@ VEC_MMAD_MX_BIAS_TESTCASE(TEST_MMAD_MX_BIAS, false, float, hifloat4x2_t, hifloat
 VEC_MMAD_MX_BIAS_TESTCASE(TEST_MMAD_MX_BIAS, true, float, hifloat4x2_t, hifloat4x2_t, float, float);
 VEC_MMAD_MX_BIAS_TESTCASE(TEST_MMAD_MX_BIAS, true, float, hifloat4x2_t, hifloat4x2_t, float, bfloat16_t);
 VEC_MMAD_MX_BIAS_TESTCASE(TEST_MMAD_MX_BIAS, true, float, hifloat4x2_t, hifloat4x2_t, float, half);
-#endif

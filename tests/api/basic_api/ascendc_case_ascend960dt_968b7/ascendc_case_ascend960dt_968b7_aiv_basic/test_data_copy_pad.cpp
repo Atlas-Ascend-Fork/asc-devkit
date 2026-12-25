@@ -10,7 +10,6 @@
 #include <cstring>
 #include <gtest/gtest.h>
 #include "kernel_operator.h"
-#include "../normal_dma_stub.h"
 // #include "api_check/kernel_cpu_check.h"
 
 using namespace std;
@@ -24,16 +23,8 @@ struct TestDataCopyPadParams {
 
 class TestDataCopyPadSuite : public testing::Test, public testing::WithParamInterface<TestDataCopyPadParams> {
 protected:
-    void SetUp()
-    {
-        SetGCoreType(2);
-        AscendC::Test::InstallNormalDmaStub();
-    }
-    void TearDown()
-    {
-        AscendC::Test::ResetNormalDmaStub();
-        SetGCoreType(0);
-    }
+    void SetUp() { SetGCoreType(2); }
+    void TearDown() { SetGCoreType(0); }
 };
 
 template <typename T>

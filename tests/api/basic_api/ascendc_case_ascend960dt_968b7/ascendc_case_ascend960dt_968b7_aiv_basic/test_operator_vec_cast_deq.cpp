@@ -9,7 +9,6 @@
  */
 #include <gtest/gtest.h>
 #include "kernel_operator.h"
-#include "../normal_dma_stub.h"
 
 using namespace std;
 using namespace AscendC;
@@ -22,16 +21,8 @@ enum TestMode {
 
 class TEST_CAST_DEQ : public testing::Test {
 protected:
-    void SetUp()
-    {
-        SetGCoreType(2);
-        AscendC::Test::InstallNormalDmaStub();
-    }
-    void TearDown()
-    {
-        AscendC::Test::ResetNormalDmaStub();
-        SetGCoreType(0);
-    }
+    void SetUp() { SetGCoreType(2); }
+    void TearDown() { SetGCoreType(0); }
 };
 
 template <
