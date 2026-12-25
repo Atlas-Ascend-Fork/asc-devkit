@@ -108,7 +108,7 @@ __aicore__ inline void asc_copy_ub2l1(__cbuf__ void* dst,
 | dst | 输出 | 目的L1 Buffer的起始地址。需要32字节对齐。 |
 | src | 输入 | 源UB的起始地址。需要32字节对齐。 |
 | burst_count | 输入 | 待搬运的连续传输数据块个数。取值范围：[1, 4095]。 |
-| burst_len | 输入 | 待搬运的每个连续传输数据块的长度，单位为DataBlock（32字节）。取值范围：[1, $2^{16}−1$]。 |
+| burst_len | 输入 | 待搬运的每个连续传输数据块的长度，单位为DataBlock（32字节）。取值范围：[1, 8192]。 |
 | src_gap | 输入 | 源操作数相邻连续数据块的间隔（前面一个数据块的尾与后面一个数据块的头的间隔），单位为DataBlock（32字节）。取值范围：[0, $2^{16}−1$]。 |
 | dst_gap | 输入 | 目的操作数相邻连续数据块的间隔（前面一个数据块的尾与后面一个数据块的头的间隔），单位为DataBlock（32字节）。取值范围：[0, $2^{16}−1$]。 |
 
@@ -132,6 +132,11 @@ PIPE_MTE3
 ### 连续搬运模式约束
 
 - `size`需为32的整数倍，否则`size/32`截断后实际搬运字节数不足，多出非整32字节部分被丢弃。
+
+### 高维切分搬运模式约束
+
+- UB总容量为256KB，此时`burst_count * burst_len`最大为8192，默认预留6KB SIMD VF栈和2KB Ascend C预留空间后可用容量为248KB，此时总搬运块数`burst_count * burst_len`最大为7936；SIMD+SIMT混编时再划分32KB~128KB作为Data Cache，可用容量进一步减少。L1容量上限为512KB，对应最多16384个DataBlock；总搬运块数`burst_count * burst_len`不得超过上述可用容量，超出范围会导致访问越界。此外当总搬运块数`burst_count * burst_len`超过$2^{15}$时，会导致设备卡死。
+- 源数据在UB中的访问跨度`(burst_count - 1) * (burst_len + src_gap) + burst_len`不得超过UB可用容量对应的DataBlock数，目的数据在L1中的访问跨度`(burst_count - 1) * (burst_len + dst_gap) + burst_len`不得超过L1容量对应的DataBlock数。
 
 ## 调用示例
 
