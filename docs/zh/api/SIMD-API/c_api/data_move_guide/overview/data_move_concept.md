@@ -99,7 +99,7 @@ L1到L0A/L0B的接口以矩阵分形为主要搬运粒度，为Cube矩阵计算�
 
 - 二维分形搬运：按行列起始位置、分形步长和源/目的矩阵间距装载数据，可选择伴随转置的原型。
 - 三维img2col搬运：按Feature Map、Filter、Stride和Padding配置提取卷积窗口，并支持Repeat模式。
-- 二维分形转置：通过[asc_copy_l12l0b_trans](../../cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_3510.md)按重复次数和分形间隔完成转置。
+- 二维分形转置：通过[asc_copy_l12l0b_trans](../../cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_3510_9201.md)按重复次数和分形间隔完成转置。
 - MX量化系数搬运：通过`asc_copy_l12l0a_mx`或`asc_copy_l12l0b_mx`将量化系数搬到对应MX Buffer，并与矩阵数据地址建立映射。
 
 二维搬运的完整分形通常为512字节，L0A/L0B目的地址通常需要512字节对齐。具体分形形状随数据位宽和A/B矩阵方向变化。

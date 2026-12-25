@@ -6,7 +6,7 @@ tag:
   - operations: [load]
   - traits: [datablock_granularity, quantization]
 dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md
     kind: requires
     condition: "需与右矩阵数据搬运接口配合使用，使量化系数与数据写入相互映射的地址"
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_mx.md
@@ -64,7 +64,7 @@ $$
 L0B\_MX\ Buffer\ Address = L0B\ Buffer\ Address / 16
 $$
 
-本接口为MX矩阵计算量化系数搬运接口，需要与对应数据搬运接口[asc_copy_l12l0b](../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md)配合使用。
+本接口为MX矩阵计算量化系数搬运接口，需要与对应数据搬运接口[asc_copy_l12l0b](../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md)配合使用。
 
 本接口仅在AIC上执行有效。
 
@@ -117,7 +117,7 @@ PIPE_MTE1
 
 ### 搬运约束
 
-- 本接口需要与对应数据搬运接口[asc_copy_l12l0b](../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md)配合使用，使量化系数与右矩阵数据写入相互映射的L0B_MX Buffer和L0B Buffer地址。
+- 本接口需要与对应数据搬运接口[asc_copy_l12l0b](../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md)配合使用，使量化系数与右矩阵数据写入相互映射的L0B_MX Buffer和L0B Buffer地址。
 - `x_step`或`y_step`配置为0时，本接口被视为NOP（空操作）。0不在有效取值范围内，不应在有效任务中配置为0，以免产生无效指令并影响性能。
 - 量化系数矩阵的最小搬运粒度为1个2×16分形。矩阵边缘不足一个分形时，源矩阵需要补齐到完整分形。
 - 量化系数矩阵的分形固定为2×16，对应L0B Buffer的分形为32×16，占L0B Buffer地址的1/16。dst与dst_stride需按地址映射关系设置，否则触发搬运异常。

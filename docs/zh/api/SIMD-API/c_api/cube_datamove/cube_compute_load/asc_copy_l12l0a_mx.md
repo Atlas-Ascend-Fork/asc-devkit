@@ -8,7 +8,7 @@ tag:
 dependencies:
   - path: docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md
     kind: related
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510_9201.md
     kind: related
     condition: "需与左矩阵数据搬运配合使用"
 version: ">=9.0.0"
@@ -18,27 +18,31 @@ version_changes: []
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_mx_res.md#id1 -->
 
 ## 功能说明
@@ -53,7 +57,7 @@ $$
 L0A\_MX\ Buffer\ Address = L0A\ Buffer\ Address / 16
 $$
 
-本接口为MX矩阵计算量化系数搬运接口，需要与对应数据搬运接口[asc_copy_l12l0a](asc_copy_l12l0a_2d_arch_3510.md)配合使用。
+本接口为MX矩阵计算量化系数搬运接口，需要与对应数据搬运接口[asc_copy_l12l0a](asc_copy_l12l0a_2d_arch_3510_9201.md)配合使用。
 
 本接口仅在AIC上执行有效。
 
@@ -123,7 +127,7 @@ PIPE_MTE1
 
 ### 搬运约束
 
-- 本接口需要与对应数据搬运接口[asc_copy_l12l0a](asc_copy_l12l0a_2d_arch_3510.md)配合使用，使量化系数与左矩阵数据写入相互映射的L0A_MX Buffer和L0A Buffer地址。
+- 本接口需要与对应数据搬运接口[asc_copy_l12l0a](asc_copy_l12l0a_2d_arch_3510_9201.md)配合使用，使量化系数与左矩阵数据写入相互映射的L0A_MX Buffer和L0A Buffer地址。
 - `x_step`或`y_step`设置为0时，该接口将被视为NOP（空操作）。应避免无意传入0，否则不会产生有效数据且会增加指令调度开销。
 - 量化系数矩阵的分形固定为$(16, 2)$，对应L0A Buffer的分形为$(16, 32)$，占L0A Buffer地址空间的$1/16$。接口以32字节的完整分形为最小搬运粒度，不支持仅搬运分形内的部分元素；分形中的无效元素需要在调用前按照后续矩阵计算要求完成填充。`dst`与`dst_stride`需按地址约束设置，否则触发搬运异常。
 
@@ -133,13 +137,13 @@ PIPE_MTE1
 
 将代码保存为`examples.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id9 -->
 Ascend 950PR&950DT系列产品对应的NPU架构为`dav-3510`，编译运行命令如下：
 
 ```bash
 bisheng examples.asc -o main --npu-arch=dav-3510 -lm && ./main
 ```
-<!-- end id8 -->
+<!-- end id9 -->
 
 ```cpp
 #include <cmath>

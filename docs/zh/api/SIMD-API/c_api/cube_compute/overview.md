@@ -74,7 +74,7 @@ MX矩阵乘法（Microscaling矩阵乘加）为带有量化系数的矩阵乘法
 
 1. 将A、B和[scaleA/scaleB系数矩阵](cube_compute_fractal_intro/aux_cube_fractal_format_details.md)从GM搬到L1 Buffer。A/B数据分形与系数分形不同，分别配置各自的布局、大小和步长。
 
-2. 使用[asc_copy_l12l0a](../cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510.md)、[asc_copy_l12l0b](../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md)搬入A/B；另外调用[asc_copy_l12l0a_mx](../cube_datamove/cube_compute_load/asc_copy_l12l0a_mx.md)、[asc_copy_l12l0b_mx](../cube_datamove/cube_compute_load/asc_copy_l12l0b_mx.md)搬入scaleA/scaleB。
+2. 使用[asc_copy_l12l0a](../cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510_9201.md)、[asc_copy_l12l0b](../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md)搬入A/B；另外调用[asc_copy_l12l0a_mx](../cube_datamove/cube_compute_load/asc_copy_l12l0a_mx.md)、[asc_copy_l12l0b_mx](../cube_datamove/cube_compute_load/asc_copy_l12l0b_mx.md)搬入scaleA/scaleB。
 
 3. 数据、系数及可选Bias就绪后，通过[asc_mmad_mx](mmad_compute/asc_mmad_mx.md)计算并输出至L0C Buffer。
 

@@ -71,14 +71,14 @@ AI Core采用分层存储架构。计算单元包括Cube、Vector和Scalar；存
 | UB | L1 Buffer | PIPE_MTE3 | 高维切分搬运 | [asc_copy_ub2l1](../../vector_datamove/asc_copy_ub2l1.md) |
 | L1 Buffer | UB | PIPE_MTE1 | 连续搬运，可指定目的AIV | [asc_copy_l12ub](../../cube_datamove/cube_compute_store/asc_copy_l12ub.md) |
 | L1 Buffer | UB | PIPE_MTE1 | 高维切分搬运，可指定目的AIV | [asc_copy_l12ub](../../cube_datamove/cube_compute_store/asc_copy_l12ub.md) |
-| L1 Buffer | L0A Buffer | PIPE_MTE1 | 二维分形矩阵搬运 | [asc_copy_l12l0a](../../cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510.md) |
-| L1 Buffer | L0A Buffer | PIPE_MTE1 | 二维分形矩阵伴转置搬运 | [asc_copy_l12l0a_transpose](../../cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510.md) |
-| L1 Buffer | L0A Buffer | PIPE_MTE1 | 三维img2col搬运，支持Feature Map、Filter、Padding和Repeat配置 | [asc_copy_l12l0a](../../cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md) |
+| L1 Buffer | L0A Buffer | PIPE_MTE1 | 二维分形矩阵搬运 | [asc_copy_l12l0a](../../cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510_9201.md) |
+| L1 Buffer | L0A Buffer | PIPE_MTE1 | 二维分形矩阵伴转置搬运 | [asc_copy_l12l0a_transpose](../../cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510_9201.md) |
+| L1 Buffer | L0A Buffer | PIPE_MTE1 | 三维img2col搬运，支持Feature Map、Filter、Padding和Repeat配置 | [asc_copy_l12l0a](../../cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510_9201.md) |
 | L1 Buffer | L0A_MX Buffer | PIPE_MTE1 | 搬运MX矩阵计算使用的左矩阵量化系数 | [asc_copy_l12l0a_mx](../../cube_datamove/cube_compute_load/asc_copy_l12l0a_mx.md) |
-| L1 Buffer | L0B Buffer | PIPE_MTE1 | 二维分形矩阵搬运 | [asc_copy_l12l0b](../../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md) |
-| L1 Buffer | L0B Buffer | PIPE_MTE1 | 二维分形矩阵伴转置搬运 | [asc_copy_l12l0b_transpose](../../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md) |
-| L1 Buffer | L0B Buffer | PIPE_MTE1 | 三维img2col搬运，搬运时自动转置 | [asc_copy_l12l0b](../../cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md) |
-| L1 Buffer | L0B Buffer | PIPE_MTE1 | 按Repeat和分形间隔执行二维分形转置 | [asc_copy_l12l0b_trans](../../cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_3510.md) |
+| L1 Buffer | L0B Buffer | PIPE_MTE1 | 二维分形矩阵搬运 | [asc_copy_l12l0b](../../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md) |
+| L1 Buffer | L0B Buffer | PIPE_MTE1 | 二维分形矩阵伴转置搬运 | [asc_copy_l12l0b_transpose](../../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md) |
+| L1 Buffer | L0B Buffer | PIPE_MTE1 | 三维img2col搬运，搬运时自动转置 | [asc_copy_l12l0b](../../cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510_9201.md) |
+| L1 Buffer | L0B Buffer | PIPE_MTE1 | 按Repeat和分形间隔执行二维分形转置 | [asc_copy_l12l0b_trans](../../cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_3510_9201.md) |
 | L1 Buffer | L0B_MX Buffer | PIPE_MTE1 | 搬运MX矩阵计算使用的右矩阵量化系数 | [asc_copy_l12l0b_mx](../../cube_datamove/cube_compute_load/asc_copy_l12l0b_mx.md) |
 | L0C Buffer | L1 Buffer | PIPE_FIX | 搬出矩阵结果，可组合量化、激活和格式转换 | [asc_copy_l0c2l1](../../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md) |
 | L0C Buffer | UB | PIPE_FIX | 搬出矩阵结果，可组合量化、激活、格式转换和双目标搬运 | [asc_copy_l0c2ub](../../cube_datamove/cube_compute_store/asc_copy_l0c2ub.md) |

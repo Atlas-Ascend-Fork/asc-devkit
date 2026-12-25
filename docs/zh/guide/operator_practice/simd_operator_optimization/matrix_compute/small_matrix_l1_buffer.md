@@ -30,7 +30,7 @@
 
 调用者分别预留496 KiB和16 KiB的L1 Buffer，64 KiB的L0A Buffer、8 KiB的L0B Buffer和8 KiB的L0C Buffer；GM输出为1984×32个float。所有缓冲区满足对应接口的地址对齐要求。每个子块搬出后等待全部流水完成，保证下一子块复用L0及下一轮复用L1时，前序消费者已结束。
 
-主要接口为[asc_copy_gm2l1_nd2nz](../../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md)、[asc_copy_l12l0a](../../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510.md)、[asc_copy_l12l0b_transpose](../../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md)、[asc_mmad](../../../../api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md)和[asc_copy_l0c2gm](../../../../api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md)。
+主要接口为[asc_copy_gm2l1_nd2nz](../../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md)、[asc_copy_l12l0a](../../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510_9201.md)、[asc_copy_l12l0b_transpose](../../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md)、[asc_mmad](../../../../api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md)和[asc_copy_l0c2gm](../../../../api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md)。
 
 ```cpp
 #include "c_api/asc_simd.h"

@@ -10,20 +10,20 @@ L1到L0A/L0B用于为Cube矩阵计算装载左、右矩阵，由PIPE_MTE1执行�
 
 | 方向 | 搬运模式 | 接口 |
 | --- | --- | --- |
-| L1到L0A | 二维分形搬运 | [asc_copy_l12l0a](../cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510.md) |
-| L1到L0A | 二维分形伴转置搬运 | [asc_copy_l12l0a_transpose](../cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510.md) |
-| L1到L0A | 三维img2col搬运 | [asc_copy_l12l0a](../cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md) |
+| L1到L0A | 二维分形搬运 | [asc_copy_l12l0a](../cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510_9201.md) |
+| L1到L0A | 二维分形伴转置搬运 | [asc_copy_l12l0a_transpose](../cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510_9201.md) |
+| L1到L0A | 三维img2col搬运 | [asc_copy_l12l0a](../cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510_9201.md) |
 | L1到L0A_MX | MX左矩阵量化系数搬运 | [asc_copy_l12l0a_mx](../cube_datamove/cube_compute_load/asc_copy_l12l0a_mx.md) |
-| L1到L0B | 二维分形搬运 | [asc_copy_l12l0b](../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md) |
-| L1到L0B | 二维分形伴转置搬运 | [asc_copy_l12l0b_transpose](../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md) |
-| L1到L0B | 三维img2col搬运 | [asc_copy_l12l0b](../cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md) |
-| L1到L0B | 按Repeat和分形间隔执行二维分形转置 | [asc_copy_l12l0b_trans](../cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_3510.md) |
+| L1到L0B | 二维分形搬运 | [asc_copy_l12l0b](../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md) |
+| L1到L0B | 二维分形伴转置搬运 | [asc_copy_l12l0b_transpose](../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md) |
+| L1到L0B | 三维img2col搬运 | [asc_copy_l12l0b](../cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510_9201.md) |
+| L1到L0B | 按Repeat和分形间隔执行二维分形转置 | [asc_copy_l12l0b_trans](../cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_3510_9201.md) |
 | L1到L0B_MX | MX右矩阵量化系数搬运 | [asc_copy_l12l0b_mx](../cube_datamove/cube_compute_load/asc_copy_l12l0b_mx.md) |
 | L0C到L1 | 搬出矩阵结果，可组合量化、激活和格式转换 | [asc_copy_l0c2l1](../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md) |
 
 ## L1到L0A二维分形矩阵搬运
 
-[asc_copy_l12l0a](../cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510.md)按源矩阵行列起始位置、搬运分形数和源/目的分形步长，把L1中的二维矩阵装载到L0A。`asc_copy_l12l0a_transpose`使用相同参数形式，在搬运时对分形矩阵执行转置。
+[asc_copy_l12l0a](../cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510_9201.md)按源矩阵行列起始位置、搬运分形数和源/目的分形步长，把L1中的二维矩阵装载到L0A。`asc_copy_l12l0a_transpose`使用相同参数形式，在搬运时对分形矩阵执行转置。
 
 ```c
 __aicore__ inline void asc_copy_l12l0a(__ca__ <dtype>* dst,
@@ -44,7 +44,7 @@ __aicore__ inline void asc_copy_l12l0a(__ca__ <dtype>* dst,
 
 ## L1到L0B二维分形矩阵搬运
 
-[asc_copy_l12l0b](../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md)和`asc_copy_l12l0b_transpose`的参数语义与L0A二维搬运一致，但目的为L0B。不同数据位宽的L0B分形形状为：b4的64×16、b8的32×16、b16的16×16和b32的8×16。
+[asc_copy_l12l0b](../cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md)和`asc_copy_l12l0b_transpose`的参数语义与L0A二维搬运一致，但目的为L0B。不同数据位宽的L0B分形形状为：b4的64×16、b8的32×16、b16的16×16和b32的8×16。
 
 二维搬运最小粒度为一个512字节完整分形。矩阵边界不足一个分形时，需要在L1中准备完整分形并按矩阵计算要求填充无效元素。L0B目的范围不得超过64KB。
 
@@ -80,7 +80,7 @@ L0A和L0B三维接口也可用于普通二维矩阵装载，但地址、传输�
 
 ## L1到L0B二维分形转置搬运
 
-[asc_copy_l12l0b_trans](../cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_3510.md)按`repeat`次数处理一个或多个512字节分形，并通过`src_stride`、`dst_gap`、`src_frac_gap`和`dst_frac_gap`控制Repeat之间及同一Repeat内的分形排布。
+[asc_copy_l12l0b_trans](../cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_3510_9201.md)按`repeat`次数处理一个或多个512字节分形，并通过`src_stride`、`dst_gap`、`src_frac_gap`和`dst_frac_gap`控制Repeat之间及同一Repeat内的分形排布。
 
 ```c
 __aicore__ inline void asc_copy_l12l0b_trans(__cb__ <dtype>* dst,

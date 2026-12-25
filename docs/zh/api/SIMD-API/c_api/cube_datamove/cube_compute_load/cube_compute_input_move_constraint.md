@@ -15,9 +15,9 @@ description: "汇总矩阵计算输入搬运的对齐、搬运粒度、分形排
 
 - 2D矩阵搬运以大小为512Byte的分形为单位进行搬运。
 - 3D矩阵搬运以大小为512Byte的分形为单位进行搬运。
-<!-- npu="910b,A3" id4 -->
+<!-- npu="910b,A3" id1 -->
 - asc_copy_l12l0b_sparse搬运以512Byte为单位存放的压缩权重矩阵到L0B Buffer里，同时搬运以128Byte为单位的索引矩阵到内置的专用buffer空间。
-<!-- end id4 -->
+<!-- end id1 -->
 
 ## 分形约束
 
@@ -31,13 +31,13 @@ description: "汇总矩阵计算输入搬运的对齐、搬运粒度、分形排
 
 3D矩阵搬运主要用于对NC1HWC0格式的feature map完成image to column操作，并将展开后的二维矩阵搬入对应内存位置，因此对于3D矩阵搬运的源操作数中数据必须按照NC1HWC0格式排布，目的操作数数据必须按照目的地址L0A Buffer/L0B Buffer中支持的排布方式排布。
 
-<!-- npu="910b,A3" id6 -->
+<!-- npu="910b,A3" id2 -->
 asc_copy_l12l0b_sparse主要用于搬运以512Byte为单位存放的压缩权重矩阵到L0B Buffer里，同时搬运以128Byte为单位的索引矩阵到内置的专用buffer空间（用于后续asc_mmad_sparse接口进行读取），因此源操作数中的压缩权重矩阵和索引矩阵都需要按照Zn格式排布，其中压缩权重矩阵排布方式为32\*16\*8bit=512Byte，索引矩阵排布方式为32\*16\*2bit=128Byte。
-<!-- end id6 -->
+<!-- end id2 -->
 
 矩阵计算过程中，常用分形支持总结如下表：
 
-<!-- npu="910b,A3" id7 -->
+<!-- npu="910b,A3" id3 -->
 
 ### 针对Atlas A2系列产品和Atlas A3系列产品
 
@@ -107,7 +107,7 @@ asc_copy_l12l0b_sparse主要用于搬运以512Byte为单位存放的压缩权重
 
 针对一些不常用的分形转换的支持情况，开发者可参考下表：
 
-**表1** 扩展分形转换支持情况
+**表** 扩展分形转换支持情况
 
 | 搬运指令 | 数据通路 | 分形支持情况 |
 | --- | --- | --- |
@@ -121,9 +121,95 @@ asc_copy_l12l0b_sparse主要用于搬运以512Byte为单位存放的压缩权重
 | 块转置搬运 | L1 Buffer->L0A Buffer（b32） | Zz->Nz、Zz->Zz |
 | 块转置搬运 | L1 Buffer->L0B Buffer（b32） | Nn->Zn、Nn->Nn |
 
-<!-- end id7 -->
+<!-- end id3 -->
 
-<!-- npu="950" id8 -->
+<!-- npu="960" id4 -->
+
+### 针对Ascend 960DT系列产品
+
+数据搬运（GM-\>L1 Buffer）支持使能随路进行DN到Nz转换，一定会改变分形排布。
+
+2D矩阵搬运在不使能转置情况下，不改变分形间排布及分形内的排布，如Nz2Nz；在使能转置情况下，既改变分形内的排布，又改变分形间的排布，如Nz2Zn。
+
+MX矩阵的数据和系数分别搬运：A/B数据使用普通2D重载或`_transpose`变体；`asc_copy_l12l0a_mx`/`asc_copy_l12l0b_mx`只搬运E8M0系数，不提供矩阵数据搬运或转置开关。系数需预先按对应布局准备，系数搬运本身不改变分形内排布。
+
+常用分形支持情况如下，供开发者参考：
+
+- **数据搬运**
+    - GM->L1 Buffer
+        - ND->Nz：
+
+            ![](../../../../figures/datacopy_gm2l1_nd2nz.png)
+        - DN->Nz：
+
+            ![](../../../../figures/datacopy_gm2l1_dn2nz.png)
+        - Nz->Nz：
+
+            ![](../../../../figures/datacopy_gm2l1_nz2nz.png)
+        - Zn->Zn：
+
+            ![](../../../../figures/datacopy_gm2l1_zn2zn.png)
+- **2D矩阵搬运**
+    - L1 Buffer->L0A Buffer（Nz->Nz）
+
+        ![](../../../../figures/load2dv2_l12l0a_nz2nz.png)
+    - L1 Buffer->L0A Buffer（使能转置）（Zn->Nz）
+
+        ![](../../../../figures/load2dv2_l12l0a_zn2nz.png)
+    - L1 Buffer->L0B Buffer（Zn->Zn）
+
+        ![](../../../../figures/load2dv2_l12l0b_zn2zn.png)
+    - L1 Buffer->L0B Buffer（使能转置）（Nz->Zn）
+
+        ![](../../../../figures/load2dv2_l12l0b_nz2zn.png)
+- **MX数据与系数的独立搬运**
+    - L1 Buffer->L0A Buffer（数据，调用asc_copy_l12l0a，Nz->Nz）
+
+        ![](../../../../figures/load2dv2mx_l12l0a_nz2nz.png)
+    - L1 Buffer->L0A_MX Buffer（系数，调用asc_copy_l12l0a_mx）
+
+        ![](../../../../figures/load2dv2mx_l12l0amx.png)
+    - L1 Buffer->L0B Buffer（数据，调用asc_copy_l12l0b，Zn->Zn）
+
+        ![](../../../../figures/load2dv2mx_l12l0b_zn2zn.png)
+    - L1 Buffer->L0B_MX Buffer（系数，调用asc_copy_l12l0b_mx）
+
+        ![](../../../../figures/load2dv2mx_l12l0bmx.png)
+- **转置搬运**
+    - L1 Buffer->L0B Buffer（b4/b8）（Zn->Zn）
+
+        ![](../../../../figures/loaddatawithtranspose_l12l0b_b4b8_zn2zn.png)
+    - L1 Buffer->L0B Buffer（b16）（Zn->Zn）
+
+        ![](../../../../figures/loaddatawithtranspose_l12l0b_b16_zn2zn.png)
+    - L1 Buffer->L0B Buffer（b32）（Zn（<span>当且仅当Col==16</span>）->Zn）
+
+        ![](../../../../figures/loaddatawithtranspose_l12l0b_b32_zn2zn.png)
+- **3D矩阵搬运**
+    - L1 Buffer->L0A Buffer（NC1HWC0->Nz）
+
+        ![](../../../../figures/load3d_l12l0a_nc1hwc02nz.png)
+    - L1 Buffer->L0B Buffer（NC1HWC0->Zn）
+
+        ![](../../../../figures/load3d_l12l0b_nc1hwc02zn.png)
+
+针对一些不常用的分形转换的支持情况，开发者可参考下表：
+
+**表** 扩展分形转换支持情况
+
+| 搬运指令 | 数据通路 | 分形支持情况 |
+| --- | --- | --- |
+| 2D矩阵搬运 | GM->L1 Buffer（不支持转置） | Nz->Zz、Zn->Nn、Zz->Zz、Zz->Nz、Nn->Nn、Nn->Zn |
+| 2D矩阵搬运 | L1 Buffer->L0A Buffer（不使能转置） | Nz->Nz、Zn->Nn、Zn->Zn、Zz->Zz、Zz->Nz、Nn->Nn、Nn->Zn |
+| 2D矩阵搬运 | L1 Buffer->L0B Buffer（不使能转置） | Nz->Zz、Nz->Nz、Zn->Nn、Zz->Zz、Zz->Nz、Nn->Nn、Nn->Zn |
+| 2D矩阵搬运 | L1 Buffer->L0A Buffer（使能转置，图中以b16为例） | Nz->Nz、Zn->Nn、Zn->Zn、Zz->Zz、Zz->Nz、Nn->Nn、Nn->Zn |
+| 2D矩阵搬运 | L1 Buffer->L0B Buffer（使能转置，图中以b16为例） | Nz->Zz、Nz->Nz、Zn->Nn、Zz->Zz、Zz->Nz、Nn->Nn、Nn->Zn |
+| 转置搬运 | L1 Buffer->L0B Buffer（b4/b8）、<br>L1 Buffer->L0B Buffer（b16） | Nz->Zz、Nz->Nz、Zn->Nn、Zz->Zz、Zz->Nz、Nn->Nn、Nn->Zn |
+| 转置搬运 | L1 Buffer->L0B Buffer（b32） | Nn->Zn、Nn->Nn |
+
+<!-- end id4 -->
+
+<!-- npu="950" id5 -->
 
 ### 针对Ascend 950PR&950DT系列产品
 
@@ -195,7 +281,7 @@ MX矩阵的数据和系数分别搬运：A/B数据使用普通2D重载或`_trans
 
 针对一些不常用的分形转换的支持情况，开发者可参考下表：
 
-**表2** 扩展分形转换支持情况
+**表** 扩展分形转换支持情况
 
 | 搬运指令 | 数据通路 | 分形支持情况 |
 | --- | --- | --- |
@@ -207,14 +293,14 @@ MX矩阵的数据和系数分别搬运：A/B数据使用普通2D重载或`_trans
 | 转置搬运 | L1 Buffer->L0B Buffer（b4/b8）、<br>L1 Buffer->L0B Buffer（b16） | Nz->Zz、Nz->Nz、Zn->Nn、Zz->Zz、Zz->Nz、Nn->Nn、Nn->Zn |
 | 转置搬运 | L1 Buffer->L0B Buffer（b32） | Nn->Zn、Nn->Nn |
 
-<!-- end id8 -->
+<!-- end id5 -->
 
 ## 数据类型约束
 
-<!-- npu="910b,A3" id9 -->
-针对Atlas A2系列产品和Atlas A3系列产品，数据类型约束如表3所示：
+<!-- npu="910b,A3" id6 -->
+针对Atlas A2系列产品和Atlas A3系列产品，数据类型约束如下表所示：
 
-**表3** 数据类型约束
+**表** 数据类型约束
 
 | 接口/重载 | C API指针类型 |
 | --- | --- |
@@ -225,12 +311,12 @@ MX矩阵的数据和系数分别搬运：A/B数据使用普通2D重载或`_trans
 | `asc_copy_l12l0a`的3D重载 | half、bfloat16_t、int8_t、uint8_t、int4b_t、int32_t、uint32_t、float |
 | `asc_copy_l12l0b`的3D重载 | half、bfloat16_t、int32_t、uint32_t、float |
 
-<!-- end id9 -->
+<!-- end id6 -->
 
-<!-- npu="950" id10 -->
-针对Ascend 950PR&950DT系列产品，数据类型约束如表4所示：
+<!-- npu="950" id7 -->
+针对Ascend 950PR&950DT系列产品，数据类型约束如下表所示：
 
-**表4** 数据类型约束
+**表** 数据类型约束
 
 | 接口/重载 | C API指针类型 |
 | --- | --- |
@@ -240,16 +326,31 @@ MX矩阵的数据和系数分别搬运：A/B数据使用普通2D重载或`_trans
 | `asc_copy_l12l0a`/`asc_copy_l12l0b`的3D重载 | int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、fp8_e4m3fn_t、fp8_e5m2_t、hifloat8_t |
 | `asc_copy_l12l0a_mx`/`asc_copy_l12l0b_mx` | fp8_e8m0_t系数；32B分形，不搬A/B数据 |
 
-<!-- end id10 -->
+<!-- end id7 -->
+
+<!-- npu="960" id8 -->
+针对Ascend 960DT系列产品，数据类型约束如下：
+
+**表** 数据类型约束
+
+| 接口/重载 | C API指针类型 |
+| --- | --- |
+| `asc_copy_gm2l1`的2D重载 | int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、fp4x2_e1m2_t、fp4x2_e2m1_t、hif4x2_t、hifloat8_t、fp8_e8m0_t、fp8_e6m2_t、fp8_e5m2_t、fp8_e4m3fn_t；另有void位宽搬运重载 |
+| `asc_copy_l12l0a`/`asc_copy_l12l0b`的2D重载及`_transpose` | int4b_t、int8_t、uint8_t、hif4x2_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float |
+| `asc_copy_l12l0b_trans` | int8_t、uint8_t、half、bfloat16_t、int32_t、uint32_t、float、int4b_t、fp4x2_e1m2_t、fp4x2_e2m1_t、fp8_e4m3fn_t、fp8_e5m2_t、hifloat8_t |
+| `asc_copy_l12l0a`/`asc_copy_l12l0b`的3D重载 | int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、fp8_e4m3fn_t、fp8_e5m2_t、hifloat8_t |
+| `asc_copy_l12l0a_mx`/`asc_copy_l12l0b_mx` | fp8_e8m0_t系数；32B分形，不搬A/B数据 |
+
+<!-- end id8 -->
 
 ## 搬运指令总结
 
-<!-- npu="910b,A3" id11 -->
+<!-- npu="910b,A3" id9 -->
 结合上述数据类型与分形等约束条件，我们对数据搬入接口的使用场景进行了归纳总结，现提供如下，供开发者参考。
 
-针对Atlas A2系列产品和Atlas A3系列产品，**从L1 Buffer->L0A Buffer/L0B Buffer通路，常用的搬运指令有2D分形搬运、块转置搬运和asc_copy_l12l0a/asc_copy_l12l0b（3D），可以调用指令总结如表5所示：**
+针对Atlas A2系列产品和Atlas A3系列产品，**从L1 Buffer->L0A Buffer/L0B Buffer通路，常用的搬运指令有2D分形搬运、块转置搬运和asc_copy_l12l0a/asc_copy_l12l0b（3D），可以调用指令总结如下表所示：**
 
-**表5** L1 Buffer->L0A Buffer/L0B Buffer通路调用指令总结
+**表** L1 Buffer->L0A Buffer/L0B Buffer通路调用指令总结
 
 | 是否转置/数据类型 | b4（int4b_t） | b8 | b16 | b32 |
 | --- | --- | --- | --- | --- |
@@ -261,10 +362,19 @@ MX矩阵的数据和系数分别搬运：A/B数据使用普通2D重载或`_trans
 > [!NOTE]说明
 >
 > - 由于2D分形搬运和块转置搬运在搬运过程中只能在一个方向做repeat搬运，涉及多个方向的数据块的搬运就需要使用for循环进行搬运，而asc_copy_l12l0a/asc_copy_l12l0b（3D）可以通过配置m_extension和k_extension来完成多个方向的数据块搬运，不需要使用for循环，因此整体的scalar开销比2D分形搬运和块转置搬运要少，因此，在满足asc_copy_l12l0a/asc_copy_l12l0b（3D）使用约束条件的场景下，推荐使用asc_copy_l12l0a/asc_copy_l12l0b（3D）指令来实现L1 Buffer->L0A Buffer/L0B Buffer的数据搬运。
+<!-- end id9 -->
+
+<!-- npu="960,950" id10 -->
+针对如下产品：
+<!-- npu="960" id11 -->
+- Ascend 960DT系列产品
 <!-- end id11 -->
 
 <!-- npu="950" id12 -->
-针对Ascend 950PR&950DT系列产品，asc_copy_l12l0a/asc_copy_l12l0b（2D）可以支持b4（fp4）/b8/b16/b32数据类型以及转置场景搬运，通过配置m_step和k_step来完成多个方向的数据块搬运，并且相比asc_copy_l12l0a/asc_copy_l12l0b（3D），指令的带宽延时更小，因此不带量化系数的矩阵乘法过程中L1 Buffer->L0A Buffer/L0B Buffer通路，都推荐使用asc_copy_l12l0a/asc_copy_l12l0b（2D）指令来实现数据搬运。而带量化系数的矩阵乘法过程中，需要使用asc_copy_l12l0a_mx/asc_copy_l12l0b_mx（系数搬运）指令来实现数据搬运，其中A/B仍由2D接口搬入；MX接口只完成L1 Buffer->L0A_MX Buffer/L0B_MX Buffer系数搬运，两类接口需分别调用。
+- Ascend 950PR&950DT系列产品
 <!-- end id12 -->
+
+asc_copy_l12l0a/asc_copy_l12l0b（2D）可以支持b4（fp4）/b8/b16/b32数据类型以及转置场景搬运，通过配置m_step和k_step来完成多个方向的数据块搬运，并且相比asc_copy_l12l0a/asc_copy_l12l0b（3D），指令的带宽延时更小，因此不带量化系数的矩阵乘法过程中L1 Buffer->L0A Buffer/L0B Buffer通路，都推荐使用asc_copy_l12l0a/asc_copy_l12l0b（2D）指令来实现数据搬运。而带量化系数的矩阵乘法过程中，需要使用asc_copy_l12l0a_mx/asc_copy_l12l0b_mx（系数搬运）指令来实现数据搬运，其中A/B仍由2D接口搬入；MX接口只完成L1 Buffer->L0A_MX Buffer/L0B_MX Buffer系数搬运，两类接口需分别调用。
+<!-- end id10 -->
 
 具体搬入通路及接口选型参见[矩阵搬入总体说明](cube_compute_load_overall_description.md)；分形格式及其含义参见[关键分形格式详解](../../cube_compute/cube_compute_fractal_intro/key_fractal_format_details.md)。

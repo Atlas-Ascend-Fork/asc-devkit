@@ -23,7 +23,7 @@ Matmul算子完成形状为\[m, k\]的矩阵a和形状为\[k, n\]的矩阵b的�
 | 算子输入b | shape：(k, n) = (32, 32)；data type：half；format：[ND](../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md) |
 | 算子输出c | shape：(m, n) = (32, 32)；data type：half；format：[ND](../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md) |
 | 核函数（Kernel）名称 | mmad_custom |
-| 使用的主要接口 | [asc_copy_gm2l1_nd2nz](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md)：Global Memory到L1 Buffer数据搬运 + ND转NZ格式转换接口<br>[asc_copy_l12l0a](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510.md)、[asc_copy_l12l0b_transpose](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md)：L1 Buffer到L0 Buffer数据搬运 + NZ转NZ/ZN格式转换接口<br>[asc_mmad](../../../api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md)：矩阵乘计算接口<br>[asc_copy_l0c2gm](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md)：L0C Buffer到Global Memory数据搬出 + NZ转ND格式转换 + 精度转换接口 |
+| 使用的主要接口 | [asc_copy_gm2l1_nd2nz](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md)：Global Memory到L1 Buffer数据搬运 + ND转NZ格式转换接口<br>[asc_copy_l12l0a](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510_9201.md)、[asc_copy_l12l0b_transpose](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md)：L1 Buffer到L0 Buffer数据搬运 + NZ转NZ/ZN格式转换接口<br>[asc_mmad](../../../api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md)：矩阵乘计算接口<br>[asc_copy_l0c2gm](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md)：L0C Buffer到Global Memory数据搬出 + NZ转ND格式转换 + 精度转换接口 |
 
 GM到L1 Buffer搬入前，使用[asc_set_gm2l1_nz_para](../../../api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_nz_para.md)配置ND到NZ的目标步长；L0C Buffer到GM搬出前，使用[asc_set_l0c_copy_nz_para](../../../api/SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_nz_para.md)配置NZ转换参数。
 
@@ -56,7 +56,7 @@ __global__ __cube__ void mmad_custom(__gm__ uint8_t* a, __gm__ uint8_t* b, __gm_
     使用[asc_copy_gm2l1_nd2nz](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md)接口将Global Memory中的数据搬运到L1 Buffer，将ND格式转换为NZ格式。
 
 2. Split任务（L1 Buffer--> L0 Buffer）    
-    使用[asc_copy_l12l0a](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510.md)、[asc_copy_l12l0b_transpose](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md)接口将数据从L1 Buffer中搬运到L0A Buffer/L0B Buffer，同时完成NZ到NZ/ZN的格式转换。
+    使用[asc_copy_l12l0a](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510_9201.md)、[asc_copy_l12l0b_transpose](../../../api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md)接口将数据从L1 Buffer中搬运到L0A Buffer/L0B Buffer，同时完成NZ到NZ/ZN的格式转换。
 
 3. Compute任务（矩阵乘计算）    
     使用[asc_mmad](../../../api/SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md)接口在完成矩阵乘计算，结果存放在L0C Buffer。

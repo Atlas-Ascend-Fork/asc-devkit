@@ -4,7 +4,7 @@ description: "配置 3D img2col 搬运中左矩阵的 Feature Map 属性，包�
 tag:
   - roles: [data_movement_configuration]
 dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510_9201.md
     kind: configures
     condition: "仅当该 3D 搬运的 f_matrix_ctrl 参数为 false 时取用本配置"
   - path: docs/zh/api/SIMD-API/c_api/defs/union/asc_l13d_fmatrix_config.md
@@ -22,34 +22,38 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l13d_fmatrix_res.md#id1 -->
 
 ## 功能说明
 
 头文件路径为：`"c_api/cube_datamove/cube_datamove.h"`。
 
-本接口用于配置3D img2col搬运模式下左矩阵的Feature Map属性描述参数，该配置供参数`f_matrix_ctrl`取值为`false`的[asc_copy_l12l0a（3D矩阵搬运）](../cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md)接口使用。
+本接口用于配置3D img2col搬运模式下左矩阵的Feature Map属性描述参数，该配置供参数`f_matrix_ctrl`取值为`false`的[asc_copy_l12l0a（3D矩阵搬运）](../cube_compute_load/asc_copy_l12l0a_3d_arch_3510_9201.md)接口使用。
 
 本接口为矩阵搬入相关配置接口，仅在AIC上生效。
 
@@ -95,17 +99,19 @@ PIPE_S
 - 本接口必须在对应的3D搬运接口之前调用，3D搬运接口的参数`f_matrix_ctrl`取值为`false`时配置才会生效。
 - 调用后配置会持续生效，直至再次调用本接口覆盖，不同3D搬运任务使用的配置不同时，需在对应搬运接口执行前重新配置。
 
-<!-- npu="950" id8 -->
+<!-- npu="960,950" id9 -->
 
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
+<!-- npu="950" id10 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 -lm && ./main
 ```
+<!-- end id10 -->
 
 ```cpp
 #include <cmath>
@@ -301,4 +307,4 @@ int main()
     return mismatch_count == 0 ? 0 : 1;
 }
 ```
-<!-- end id8 -->
+<!-- end id9 -->

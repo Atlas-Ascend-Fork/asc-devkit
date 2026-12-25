@@ -7,7 +7,7 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md
     kind: configures
     condition: "高维切分搬运的 padding 模式取用本接口设置的值"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510_9201.md
     kind: related
     condition: "因共用寄存器，本接口设置的值也是该 3D 矩阵搬运使用的填充值"
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l12l0a_3d_padding.md
@@ -92,7 +92,7 @@ PIPE_S
 ## 约束说明
 
 - 本接口非AIC调用直接返回。
-- 当前接口底层使用的寄存器与[asc_set_l12l0a_3d_padding](asc_set_l12l0a_3d_padding.md)为相同的寄存器，因此本设置的值也是[asc_copy_l12l0a（NPU架构版本3510，3D矩阵搬运）](../cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md)搬运时使用的填充值。
+- 当前接口底层使用的寄存器与[asc_set_l12l0a_3d_padding](asc_set_l12l0a_3d_padding.md)为相同的寄存器，因此本设置的值也是[asc_copy_l12l0a（NPU架构版本3510、9201，3D矩阵搬运）](../cube_compute_load/asc_copy_l12l0a_3d_arch_3510_9201.md)搬运时使用的填充值。
 
 ## 调用示例
 
