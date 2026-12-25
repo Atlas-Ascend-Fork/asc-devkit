@@ -1,3 +1,27 @@
+---
+type: API
+title: LayerNormGradBeta
+description: 'LayerNormGradBeta接口用于获取反向beta/gamma的数值，和LayerNormGrad共同输出pdx, gamma和beta：
+  算法公式为: ! !'
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.normalization
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/normalization/LayerNormGradBeta.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/adv_api/normalization/layernormgradbeta.h
+---
+
 # LayerNormGradBeta
 
 ## 产品支持情况

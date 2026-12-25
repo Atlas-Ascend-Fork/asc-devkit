@@ -1,3 +1,28 @@
+---
+type: API
+title: GmAlloc
+description: CPU侧运行验证时创建共享内存，在/tmp目录下创建共享文件并返回映射指针。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.debugging
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/debug_interface/cpu_twin_debug/GmAlloc.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- '910'
+- kirin_x90
+- kirin_9030
+---
+
 # GmAlloc<a name="ZH-CN_TOPIC_0000002044684566"></a>
 
 ## 产品支持情况

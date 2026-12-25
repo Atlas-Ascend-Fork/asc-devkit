@@ -1,3 +1,25 @@
+---
+type: API
+title: GetReduceRepeatSumSpr
+description: 获取ReduceSum接口前n个数据连续计算的结果，以全局变量形式存储。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute_aux_config/GetReduceRepeatSumSpr_ISASI.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+- a2
+- a3
+source_headers:
+- include/basic_api/kernel_operator_vec_reduce_intf.h
+---
+
 # GetReduceRepeatSumSpr(ISASI)
 
 ## 产品支持情况

@@ -1,3 +1,19 @@
+---
+type: API
+title: 核内同步能力概述
+description: AI Core内部的执行单元（如MTE2搬运单元、Vector计算单元等）以异步并行的方式运行，在读写同一存储资源时可能存在数据依赖关系。为确保数据一致性及计算正确性，需通过同步控制协调操作时序。
+tags:
+- task.lookup
+- topic.implementation.synchronization
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/sync_control/intra_core_sync/intra_core_sync_overview.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # 核内同步能力概述<a name="ZH-CN_TOPIC_0000002555621170"></a>
 
 ## 为什么需要核内同步<a name="zh-cn_topic_0000002542725361_section199075142046"></a>

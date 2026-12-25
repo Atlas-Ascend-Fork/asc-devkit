@@ -1,3 +1,23 @@
+---
+type: API
+title: DeQue
+description: 将tensor从TSCM队列中取出，用于后续处理。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.memory_management
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/resource_management/TSCM/DeQue.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_tpipe.h
+---
+
 # DeQue<a name="ZH-CN_TOPIC_0000002161314645"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

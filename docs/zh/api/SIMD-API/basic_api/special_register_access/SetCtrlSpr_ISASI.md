@@ -1,3 +1,25 @@
+---
+type: API
+title: SetCtrlSpr
+description: 对CTRL寄存器的特定比特位进行设置，通过模板参数指定比特位范围并写入对应值。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.system_variable
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/special_register_access/SetCtrlSpr_ISASI.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+source_headers:
+- include/basic_api/kernel_operator_common_intf.h
+---
+
 # SetCtrlSpr(ISASI)
 
 ## 产品支持情况

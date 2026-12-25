@@ -1,3 +1,25 @@
+---
+type: API
+title: AllocMessage
+description: AIV从消息队列里申请消息空间，用于存放消息结构体，返回当前申请的消息空间的地址。消息队列的深度固定为4，申请消息空间的顺序为自上而下，然后循环。当消息队列指针指向的消息空间为FREE状态时，AllocMessage返回空间的地址，否则循环等待，直到当前空间的状态为FREE。
+  图1 AllocMessage示意图 !
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/inter_core_communication/CubeResGroupHandle/AllocMessage.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+- a2
+source_headers:
+- include/basic_api/core_mng/roc/kernel_operator_cube_group_intf.h
+---
+
 # AllocMessage<a name="ZH-CN_TOPIC_0000001960224984"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

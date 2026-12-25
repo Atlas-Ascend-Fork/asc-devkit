@@ -1,3 +1,21 @@
+---
+type: API
+title: L1与L0数据搬运
+description: L1 Buffer与L0 Buffer之间的数据搬运提供了灵活的接口支持，能够充分适配多样化的计算场景（见表1）。其中，L1 Buffer-\>L0A
+  Buffer、L1 Buffer-\>L0B Buffer的数据搬运用于矩阵计算（参考矩阵计算的搬入），L0C Buffer-\>L1 Buffer用于矩阵计算的搬出，完成矩阵计算的输出流程（参考矩阵计算的搬出）。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.data_movement.data_copy
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/data_move_guide/L1_L0_data_move.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # L1与L0数据搬运
 
 ## 总体说明<a name="ZH-CN_TOPIC_0000002543262920"></a>

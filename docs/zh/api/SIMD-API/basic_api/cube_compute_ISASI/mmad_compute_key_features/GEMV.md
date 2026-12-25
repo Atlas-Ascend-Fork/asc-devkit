@@ -1,3 +1,20 @@
+---
+type: API
+title: Cube计算(ISASI)GEMV
+description: Gemv的核心功能体现为：当矩阵A的维度M取值为1时，接口会自动启用Gemv功能，该操作退化为1×K维度的行向量与K×N维度矩阵之间的乘法运算。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute_key_features/GEMV.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # GEMV<a name="ZH-CN_TOPIC_0000002538231187"></a>
 
 **特性说明：**

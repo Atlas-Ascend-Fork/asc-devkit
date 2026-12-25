@@ -1,3 +1,19 @@
+---
+type: API
+title: Vector逻辑架构
+description: Vector计算单元专用于执行向量计算。如下图所示，高亮部分展示了Vector计算单元及其关联的存储单元。
+tags:
+- task.lookup
+- topic.programming_model.execution_unit.vector
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/Vector_logical_arch/Vector_logical_arch.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # Vector逻辑架构<a name="ZH-CN_TOPIC_0000002573902865"></a>
 
 ## Vector逻辑架构说明

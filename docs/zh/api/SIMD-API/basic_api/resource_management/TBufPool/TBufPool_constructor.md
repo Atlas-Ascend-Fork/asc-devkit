@@ -1,3 +1,29 @@
+---
+type: API
+title: TBufPool
+description: TBufPool对象构造函数，初始化数据成员，支持指定逻辑位置和可分配Buffer数量。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.memory_management
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/resource_management/TBufPool/TBufPool_constructor.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- '910'
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_tpipe.h
+---
+
 # TBufPool构造函数<a name="ZH-CN_TOPIC_0000002019602020"></a>
 
 ## 产品支持情况

@@ -1,3 +1,26 @@
+---
+type: API
+title: Mean
+description: 沿最后一轴对输入元素求平均值，最多支持二维输入。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.reduction
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/reduction_operations/Mean_interface/Mean.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/adv_api/reduce/mean.h
+---
+
 # Mean
 
 ## 产品支持情况

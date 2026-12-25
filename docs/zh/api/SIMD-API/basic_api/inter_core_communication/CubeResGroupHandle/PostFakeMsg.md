@@ -1,3 +1,24 @@
+---
+type: API
+title: PostFakeMsg
+description: 在消息合并场景中由AIV发送假消息，通知AIC跳过重复消息的读取和处理，实现消息合并机制。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/inter_core_communication/CubeResGroupHandle/PostFakeMsg.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+- a2
+source_headers:
+- include/basic_api/core_mng/roc/kernel_operator_cube_group_intf.h
+---
+
 # PostFakeMsg<a name="ZH-CN_TOPIC_0000001960384800"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

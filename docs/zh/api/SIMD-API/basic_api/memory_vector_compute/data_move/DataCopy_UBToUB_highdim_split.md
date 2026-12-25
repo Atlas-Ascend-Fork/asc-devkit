@@ -1,3 +1,27 @@
+---
+type: API
+title: DataCopy
+description: 支持UB之间的高维切分数据搬运，支持非连续和连续的数据搬运。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_UBToUB_highdim_split.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- '910'
+source_headers:
+- include/basic_api/kernel_operator_data_copy_intf.h
+---
+
 # DataCopy（UBToUB高维切分数据搬运）<a name="ZH-CN_TOPIC_0000002382908021"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

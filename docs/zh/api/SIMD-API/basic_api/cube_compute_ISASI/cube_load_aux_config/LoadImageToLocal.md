@@ -1,3 +1,27 @@
+---
+type: API
+title: LoadImageToLocal
+description: 将图像数据从Global Memory搬运到Local Memory。搬运过程中可以完成图像预处理操作：包括图像翻转，改变图像尺寸（抠图，裁边，缩放，伸展），以及色域转换，类型转换等。图像预处理的相关参数通过SetAippFunctions进行配置。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_load_aux_config/LoadImageToLocal.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+source_headers:
+- include/basic_api/kernel_operator_mm_intf.h
+---
+
 # LoadImageToLocal<a name="ZH-CN_TOPIC_0000001945534165"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

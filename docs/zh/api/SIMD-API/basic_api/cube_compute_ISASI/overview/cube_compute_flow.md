@@ -1,3 +1,20 @@
+---
+type: API
+title: 普通矩阵计算流程（概述）
+description: Ascend C针对矩阵计算编程模型提供了四类接口，分别承载Cube核中各个通路的搬运能力和计算能力，如下图所示：
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/overview/cube_compute_flow.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # 普通矩阵计算流程<a name="ZH-CN_TOPIC_0000002568950891"></a>
 
 Ascend C针对矩阵计算编程模型提供了四类接口，分别承载Cube核中各个通路的搬运能力和计算能力，如下图所示：

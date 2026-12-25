@@ -1,3 +1,26 @@
+---
+type: API
+title: DataCopy
+description: 软仿接口，支持从UB到GM搬运过程中进行NZ到ND格式的转换。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_UBToGM_NZ2ND.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/basic_api/kernel_operator_data_copy_intf.h
+---
+
 # DataCopy（UBToGM随路转换NZ2ND搬运）<a name="ZH-CN_TOPIC_0000002391805265"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

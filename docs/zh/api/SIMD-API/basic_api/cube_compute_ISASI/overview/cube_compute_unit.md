@@ -1,3 +1,21 @@
+---
+type: API
+title: 矩阵计算单元（概述）
+description: Cube计算单元专用于执行矩阵运算，直接访问的专用缓存如下：L0A Buffer用于存储左矩阵，L0B Buffer用于存储右矩阵，L0C
+  Buffer则用于存储初始化累加值和矩阵计算结果。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/overview/cube_compute_unit.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms: []
+---
+
 # 矩阵计算单元<a name="ZH-CN_TOPIC_0000002538071190"></a>
 
 Cube计算单元专用于执行矩阵运算，直接访问的专用缓存如下：L0A Buffer用于存储左矩阵，L0B Buffer用于存储右矩阵，L0C Buffer则用于存储初始化累加值和矩阵计算结果。

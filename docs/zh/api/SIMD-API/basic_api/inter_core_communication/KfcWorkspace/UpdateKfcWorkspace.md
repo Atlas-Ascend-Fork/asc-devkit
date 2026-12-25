@@ -1,3 +1,24 @@
+---
+type: API
+title: UpdateKfcWorkspace
+description: 更新用于CubeResGroupHandle消息通信区的内存地址。用户使用CubeResGroupHandle接口时，需要用此接口自主管理空间地址。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/inter_core_communication/KfcWorkspace/UpdateKfcWorkspace.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+source_headers:
+- include/basic_api/core_mng/roc/kernel_operator_cube_group_intf.h
+---
+
 # UpdateKfcWorkspace<a name="ZH-CN_TOPIC_0000001968485300"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

@@ -1,3 +1,23 @@
+---
+type: API
+title: MoveMask
+description: 从SetVectorMask设置的掩码寄存器中读取Mask值，按模板参数T对应格式转换后写入MaskReg。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/MaskReg_compute/MoveMask.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_maskreg_intf.h
+---
+
 # MoveMask<a name="ZH-CN_TOPIC_0000001985457933"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

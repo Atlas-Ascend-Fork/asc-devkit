@@ -1,3 +1,19 @@
+---
+type: API
+title: Layout简介
+description: Layout数据结构是描述多维张量内存布局的基础模板类，通过编译时的形状（Shape）和步长（Stride）信息，实现逻辑坐标空间到一维内存地址空间的映射，为复杂张量操作和硬件优化提供基础支持。借助模板元编程技术，该类在编译时完成计算和代码生成，从而降低运行时开销。
+tags:
+- task.lookup
+- topic.programming_model.development_mode.tensor_programming
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/aux_data_structures/Layout/Layout_intro.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms: []
+---
+
 # Layout简介<a name="ZH-CN_TOPIC_0000002331693889"></a>
 
 Layout<Shape, Stride\>数据结构是描述多维张量内存布局的基础模板类，通过编译时的形状（Shape）和步长（Stride）信息，实现逻辑坐标空间到一维内存地址空间的映射，为复杂张量操作和硬件优化提供基础支持。借助模板元编程技术，该类在编译时完成计算和代码生成，从而降低运行时开销。

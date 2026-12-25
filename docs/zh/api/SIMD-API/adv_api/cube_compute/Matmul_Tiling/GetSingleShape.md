@@ -1,3 +1,22 @@
+---
+type: API
+title: GetSingleShape
+description: 获取计算后的singleCoreM/singleCoreN/singleCoreK。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.programming_model.execution_unit.cube
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/GetSingleShape.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+source_headers:
+- include/adv_api/matmul/bmm_tiling.h
+---
+
 # GetSingleShape
 
 ## 功能说明

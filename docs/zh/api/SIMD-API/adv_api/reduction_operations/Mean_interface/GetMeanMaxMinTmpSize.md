@@ -1,3 +1,22 @@
+---
+type: API
+title: GetMeanMaxMinTmpSize
+description: 在host侧获取Mean接口计算所需最大和最小临时空间大小，供Tiling参数选择。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.reduction
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/reduction_operations/Mean_interface/GetMeanMaxMinTmpSize.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+source_headers:
+- include/adv_api/reduce/mean_tiling.h
+---
+
 # GetMeanMaxMinTmpSize
 
 ## 功能说明

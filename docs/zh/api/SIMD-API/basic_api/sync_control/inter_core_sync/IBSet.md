@@ -1,3 +1,27 @@
+---
+type: API
+title: IBSet
+description: 核间存在全局内存数据依赖时插入同步语句，被等待核通过写全局内存通知等待核，与IBWait成对使用实现核间同步。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.synchronization
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/IBSet.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- '910'
+source_headers:
+- include/basic_api/kernel_operator_block_sync_intf.h
+---
+
 # IBSet<a name="ZH-CN_TOPIC_0000001538096733"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

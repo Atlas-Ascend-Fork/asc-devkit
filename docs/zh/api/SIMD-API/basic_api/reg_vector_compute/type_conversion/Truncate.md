@@ -1,3 +1,23 @@
+---
+type: API
+title: Truncate
+description: 将源操作数中的浮点数元素截断为整数值并保留原数据类型，存入目的操作数。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.compute.elementwise.type_conversion
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/type_conversion/Truncate.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_vec_vconv_intf.h
+---
+
 # Truncate<a name="ZH-CN_TOPIC_0000001929827676"></a>
 
 ## 产品支持情况

@@ -1,3 +1,23 @@
+---
+type: API
+title: Copy
+description: 支持UB之间的连续数据搬运，数据搬运时格式和内容保持不变。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/Copy_UBToUB_continuous.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_data_copy_intf.h
+---
+
 # Copy（UBToUB连续数据搬运）<a name="ZH-CN_TOPIC_0000002575088175"></a>
 
 ## 产品支持情况<a name="zh-cn_topic_0000002567699435_section796754519912"></a>

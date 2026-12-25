@@ -1,3 +1,26 @@
+---
+type: API
+title: Select
+description: 根据maskTensor值在两个源操作数间按元素选取，mask为0取src0否则取src1
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.data_movement.data_copy
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/data_filter/Select.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/adv_api/select/selectwithbytesmask.h
+---
+
 # Select
 
 ## 产品支持情况

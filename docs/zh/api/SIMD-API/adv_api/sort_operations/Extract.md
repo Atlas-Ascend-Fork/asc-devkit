@@ -1,3 +1,24 @@
+---
+type: API
+title: Extract（排序操作）
+description: 处理Sort的结果数据，输出排序后的value和index。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.ordering
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/sort_operations/Extract.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+---
+
 # Extract
 
 ## 产品支持情况

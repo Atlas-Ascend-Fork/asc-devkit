@@ -1,3 +1,23 @@
+---
+type: API
+title: StoreAlignContinuous
+description: 将数据从RegTensor连续搬运至Unified Buffer，支持单搬出和双搬出模式。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_store/StoreAlign_continuous.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_datacopy_intf.h
+---
+
 # 连续对齐搬出（StoreAlign）<a name="ZH-CN_TOPIC_0000001929071462"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

@@ -1,3 +1,25 @@
+---
+type: API
+title: DataCopy
+description: 将矩阵计算用到的Bias参数从L1 Buffer搬运到BiasTable Buffer。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_L1ToBiasTable.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+source_headers:
+- include/basic_api/kernel_operator_data_copy_intf.h
+---
+
 # DataCopy（L1ToBiasTable Buffer数据搬运）<a id="ZH-CN_TOPIC_0000002538071240"></a>
 
 ## 产品支持情况<a id="zh-cn_topic_0000002566886667_section796754519912"></a>

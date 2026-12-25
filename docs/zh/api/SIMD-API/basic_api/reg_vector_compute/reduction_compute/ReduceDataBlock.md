@@ -1,3 +1,21 @@
+---
+type: API
+title: ReduceDataBlock
+description: 在每个DataBlock内根据ReduceType将数据归约为单一值，支持SUM、MAX和MIN三种模式。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.compute.reduction
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reduction_compute/ReduceDataBlock.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+---
+
 # ReduceDataBlock<a name="ZH-CN_TOPIC_0000001938755198"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

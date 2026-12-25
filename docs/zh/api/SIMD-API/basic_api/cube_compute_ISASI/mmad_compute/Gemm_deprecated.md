@@ -1,3 +1,22 @@
+---
+type: API
+title: Gemm（废弃）
+description: 该接口废弃，并将在后续版本移除，请不要使用该接口。 根据输入的切分规则，将给定的两个输入张量做矩阵乘，输出至结果张量。将A和B两个输入矩阵乘法在一起，得到一个输出矩阵C。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Gemm_deprecated.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- 310p
+- '910'
+---
+
 # Gemm（废弃）
 
 ## 产品支持情况

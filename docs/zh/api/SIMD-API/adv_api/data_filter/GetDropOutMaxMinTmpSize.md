@@ -1,3 +1,22 @@
+---
+type: API
+title: GetDropOutMaxMinTmpSize
+description: 用于获取DropOut Tiling参数。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.data_movement.data_copy
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/data_filter/GetDropOutMaxMinTmpSize.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+source_headers:
+- include/adv_api/filter/dropout_tiling.h
+---
+
 # GetDropOutMaxMinTmpSize
 
 ## 功能说明

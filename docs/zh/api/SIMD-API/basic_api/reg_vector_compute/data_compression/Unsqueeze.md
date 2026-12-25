@@ -1,3 +1,23 @@
+---
+type: API
+title: Unsqueeze
+description: 以目的寄存器为源和目标，根据mask进行解压缩，生成前缀1计数序列。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/data_compression/Unsqueeze.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_gather_mask_intf.h
+---
+
 # Unsqueeze<a name="ZH-CN_TOPIC_0000002009161778"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

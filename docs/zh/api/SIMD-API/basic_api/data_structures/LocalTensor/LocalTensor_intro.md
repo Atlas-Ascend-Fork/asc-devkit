@@ -1,3 +1,20 @@
+---
+type: API
+title: LocalTensor简介
+description: LocalTensor表达AI Core中Local Memory（内部存储）内的L1/L0A/L0B/L0C Buffer及Unified
+  Buffer中的数据。
+tags:
+- task.lookup
+- topic.programming_model.development_mode.tensor_programming
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/data_structures/LocalTensor/LocalTensor_intro.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms: []
+---
+
 # LocalTensor简介<a name="ZH-CN_TOPIC_0000002364805793"></a>
 
 LocalTensor表达AI Core中Local Memory（内部存储）内的L1/L0A/L0B/L0C Buffer及Unified Buffer（UB）中的数据。

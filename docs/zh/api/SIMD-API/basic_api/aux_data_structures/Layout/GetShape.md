@@ -1,3 +1,24 @@
+---
+type: API
+title: GetShape
+description: 返回描述张量形状的Shape对象。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.development_mode.tensor_programming
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/aux_data_structures/Layout/GetShape.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- a2
+- a3
+source_headers:
+- include/basic_api/kernel_operator_list_tensor_intf.h
+---
+
 # GetShape<a name="ZH-CN_TOPIC_0000002297494516"></a>
 
 ## 产品支持情况<a name="section73648168211"></a>

@@ -1,3 +1,23 @@
+---
+type: API
+title: SetLoopModePara
+description: 使能并设置DataCopy/DataCopyPad的loop mode参数，支持GM与UB之间的双向数据搬运循环模式。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move_aux_config/SetLoopModePara.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_data_copy_intf.h
+---
+
 # SetLoopModePara<a name="ZH-CN_TOPIC_0000002414107833"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

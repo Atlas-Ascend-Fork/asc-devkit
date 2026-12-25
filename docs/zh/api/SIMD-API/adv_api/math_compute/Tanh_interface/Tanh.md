@@ -1,3 +1,28 @@
+---
+type: API
+title: Tanh
+description: 按元素做双曲正切函数计算，支持直接计算和误差补偿两种算法。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.math_function
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/math_compute/Tanh_interface/Tanh.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/adv_api/math/tanh.h
+---
+
 # Tanh
 
 ## 产品支持情况

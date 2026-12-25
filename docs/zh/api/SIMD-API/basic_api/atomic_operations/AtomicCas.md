@@ -1,3 +1,23 @@
+---
+type: API
+title: AtomicCas
+description: 对GM地址执行原子比较交换：旧值与value1相等时写入value2，否则不变，返回旧值。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.atomic
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/atomic_operations/AtomicCas.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_atomic_intf.h
+---
+
 # AtomicCas<a name="ZH-CN_TOPIC_0000002568264812"></a>
 
 ## 产品支持情况

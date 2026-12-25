@@ -1,3 +1,23 @@
+---
+type: API
+title: Ln
+description: 根据mask逐元素对源操作数求自然对数，将结果写入目的操作数。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/Ln.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_vec_unary_intf.h
+---
+
 # Ln<a name="ZH-CN_TOPIC_0000002052905730"></a>
 
 ## 产品支持情况

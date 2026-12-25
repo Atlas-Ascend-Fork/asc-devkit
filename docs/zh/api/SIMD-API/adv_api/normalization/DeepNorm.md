@@ -1,3 +1,26 @@
+---
+type: API
+title: DeepNorm
+description: 在深层神经网络中替代LayerNorm，通过扩大残差连接提高Transformer稳定性，实现对shape为[B,S,H]输入数据的DeepNorm归一化。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.normalization
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/normalization/DeepNorm.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/adv_api/normalization/deepnorm.h
+---
+
 # DeepNorm
 
 ## 产品支持情况

@@ -1,3 +1,22 @@
+---
+type: API
+title: Cube核间管理Wait
+description: 在调用PostMessage或PostFakeMessage后，查询该消息是否已被AIC处理完。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/inter_core_communication/CubeResGroupHandle/Wait.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+---
+
 # Wait<a name="ZH-CN_TOPIC_0000001960224988"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

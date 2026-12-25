@@ -1,3 +1,23 @@
+---
+type: API
+title: DeInterleave
+description: 将两个源操作数中的元素解交织存入两个结果操作数中，支持双输入和单输入两种模式。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.data_movement.layout_transform
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_rearrange_ISASI/DeInterleave.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_vec_duplicate_intf.h
+---
+
 # DeInterleave<a name="ZH-CN_TOPIC_0000002131264492"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

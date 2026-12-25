@@ -1,3 +1,27 @@
+---
+type: API
+title: Init
+description: 对Matmul对象的Tiling数据进行初始化，根据Tiling参数进行资源划分。Tiling参数可变场景下可多次调用。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Init.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- kirin_x90
+- kirin_9030
+---
+
 # Init
 
 ## 产品支持情况

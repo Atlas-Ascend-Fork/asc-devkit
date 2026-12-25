@@ -1,3 +1,22 @@
+---
+type: API
+title: GetAntiQuantizeMaxMinTmpSize
+description: 在host侧获取AntiQuantize接口计算所需的最大和最小临时空间大小，用于选择合适的空间大小作为Tiling参数传递到kernel侧。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.quantization
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/quantization/GetAntiQuantizeMaxMinTmpSize.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+source_headers:
+- include/adv_api/quantization/antiquantize_tiling.h
+---
+
 # GetAntiQuantizeMaxMinTmpSize
 
 ## 功能说明

@@ -1,3 +1,26 @@
+---
+type: API
+title: 设置Kernel类型
+description: 用于用户自定义设置kernel类型，控制算子执行时只启动该类型的核，避免启动不需要工作的核，缩短核启动开销。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.tiling
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/tool_interface/execution_mode/set_Kernel_type.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/utils/base/sys_macros.h
+---
+
 # 设置核函数（Kernel）类型<a name="ZH-CN_TOPIC_0000001777592824"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

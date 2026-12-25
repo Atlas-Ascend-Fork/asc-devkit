@@ -1,3 +1,23 @@
+---
+type: API
+title: LoadData
+description: 完成矩阵计算所需的左右矩阵数据及对应量化系数矩阵数据的搬运，左右矩阵以512字节分形为单位，量化系数矩阵以32字节分形为单位。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D_MX.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_mm_intf.h
+---
+
 # LoadData（MX矩阵搬运）<a id="ZH-CN_TOPIC_0000002517258774"></a>
 
 ## 产品支持情况<a id="section1550532418810"></a>

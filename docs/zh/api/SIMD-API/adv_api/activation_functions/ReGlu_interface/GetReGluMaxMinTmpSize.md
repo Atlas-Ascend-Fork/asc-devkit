@@ -1,3 +1,22 @@
+---
+type: API
+title: GetReGluMaxMinTmpSize
+description: 用于在host侧获取ReGlu接口所需的最大最小临时空间大小，作为Tiling参数传递到kernel侧使用。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.activation
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/activation_functions/ReGlu_interface/GetReGluMaxMinTmpSize.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+source_headers:
+- include/adv_api/activation/reglu_tiling.h
+---
+
 # GetReGluMaxMinTmpSize
 
 ## 功能说明

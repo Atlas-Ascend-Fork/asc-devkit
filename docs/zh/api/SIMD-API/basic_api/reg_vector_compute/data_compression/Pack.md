@@ -1,3 +1,23 @@
+---
+type: API
+title: Pack
+description: 将源操作数元素的低位部分写入目的寄存器的低半部分或高半部分，实现数据位宽压缩。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/data_compression/Pack.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_pack_intf.h
+---
+
 # Pack<a name="ZH-CN_TOPIC_0000002010754854"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

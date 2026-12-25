@@ -1,3 +1,24 @@
+---
+type: API
+title: LoadDataWithSparse
+description: 从L1 Buffer搬运稠密权重矩阵到L0B Buffer，同时搬运索引矩阵到专用buffer空间，供后续MmadWithSparse接口读取。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadDataWithSparse.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- a2
+- a3
+source_headers:
+- include/basic_api/kernel_operator_mm_intf.h
+---
+
 # LoadDataWithSparse<a name="ZH-CN_TOPIC_0000002568950935"></a>
 
 ## 产品支持情况<a name="zh-cn_topic_0000002512171654_section796754519912"></a>

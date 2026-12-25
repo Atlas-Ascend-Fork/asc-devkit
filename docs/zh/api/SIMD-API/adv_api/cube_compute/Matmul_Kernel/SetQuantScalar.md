@@ -1,3 +1,26 @@
+---
+type: API
+title: SetQuantScalar
+description: 对输出矩阵所有值采用同一系数进行量化或反量化，量化参数shape为[1]，需在Iterate前调用。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetQuantScalar.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- kirin_x90
+---
+
 # SetQuantScalar
 
 ## 产品支持情况

@@ -1,3 +1,20 @@
+---
+type: API
+title: SatMode
+description: SatMode 用于设置 Cast 类型转换的饱和与不饱和模式，包括 UNKNOWN、NO_SAT 和 SAT。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/aux_data_types/SatMode.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-10T02:36:08Z'
+platforms: []
+---
+
 # SatMode<a name="ZH-CN_TOPIC_0000001956862301"></a>
 
 | 参数名 | 描述 |

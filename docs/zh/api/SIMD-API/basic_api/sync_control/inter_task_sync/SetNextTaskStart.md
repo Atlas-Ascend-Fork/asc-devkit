@@ -1,3 +1,24 @@
+---
+type: API
+title: SetNextTaskStart
+description: 在SuperKernel子Kernel中调用，使其后指令与后续子Kernel并行执行，提升整体性能。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.synchronization
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/sync_control/inter_task_sync/SetNextTaskStart.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a3
+source_headers:
+- include/basic_api/kernel_operator_common_intf.h
+---
+
 # SetNextTaskStart<a name="ZH-CN_TOPIC_0000002337763421"></a>
 
 > [!NOTE]说明

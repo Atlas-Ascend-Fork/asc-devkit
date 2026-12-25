@@ -1,3 +1,23 @@
+---
+type: API
+title: Nop
+description: 通过输入延迟个数实现延迟若干个cycle。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.scalar
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/scalar_compute/Nop.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_utils_intf.h
+---
+
 # Nop
 
 ## 产品支持情况

@@ -1,3 +1,23 @@
+---
+type: API
+title: AddC
+description: 对srcReg0、srcReg1及输入进位按元素求和，结果写入dstReg和carry。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/AddC.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_vec_binary_intf.h
+---
+
 # AddC<a name="ZH-CN_TOPIC_0000002008389964"></a>
 
 ## 产品支持情况

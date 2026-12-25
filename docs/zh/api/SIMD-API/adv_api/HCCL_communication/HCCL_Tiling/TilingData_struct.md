@@ -1,3 +1,20 @@
+---
+type: API
+title: HcclTilingData
+description: HCCL通信Tiling配置结构体，包含Mc2InitTiling和Mc2CcTiling，通过GetTiling接口返回，最多支持8个通信任务。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.data_movement.communication.collective_communication
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/HCCL_communication/HCCL_Tiling/TilingData_struct.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms: []
+---
+
 # TilingData结构体
 
 ## 功能说明

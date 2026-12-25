@@ -1,3 +1,28 @@
+---
+type: API
+title: DumpAccChkPoint
+description: 打印指定Tensor内容并支持自定义标签，区别于DumpTensor，支持指定偏移位置开始打印Tensor数据。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.debugging
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/debug_interface/onboard_print/DumpAccChkPoint.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_operator_dump_tensor_intf.h
+---
+
 # DumpAccChkPoint<a name="ZH-CN_TOPIC_0000001877958569"></a>
 
 ## 产品支持情况

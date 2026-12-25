@@ -1,3 +1,26 @@
+---
+type: API
+title: Swish
+description: 神经网络中的Swish激活函数，按元素计算，支持通过beta参数控制函数形状，支持half和float数据类型。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.activation
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/activation_functions/Swish_interface/Swish.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/adv_api/activation/swish.h
+---
+
 # Swish
 
 ## 产品支持情况

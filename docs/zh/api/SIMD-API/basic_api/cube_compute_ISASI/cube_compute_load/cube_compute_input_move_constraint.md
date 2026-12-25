@@ -1,3 +1,20 @@
+---
+type: API
+title: 矩阵计算输入搬运约束
+description: 具体可见表数据通路和存储层级。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/cube_compute_input_move_constraint.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # 矩阵计算输入搬运约束<a name="ZH-CN_TOPIC_0000002568950895"></a>
 
 ## 对齐约束

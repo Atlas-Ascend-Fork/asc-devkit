@@ -1,3 +1,23 @@
+---
+type: API
+title: IsNan
+description: 按元素判断输入浮点数是否为nan，输出浮点数或布尔值
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.math_function
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/math_compute/IsNan_interface/IsNan.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/adv_api/math/is_nan.h
+---
+
 # IsNan
 
 ## 产品支持情况

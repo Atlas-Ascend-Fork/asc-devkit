@@ -1,3 +1,28 @@
+---
+type: API
+title: InitBufHandle
+description: 为TQue、TBuf对象的内存块进行内存分配操作，包括设置内存块的大小和地址等。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.memory_management
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/resource_management/TQueBind/InitBufHandle.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- '910'
+source_headers:
+- include/basic_api/kernel_tpipe.h
+---
+
 # InitBufHandle<a name="ZH-CN_TOPIC_0000002087866029"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

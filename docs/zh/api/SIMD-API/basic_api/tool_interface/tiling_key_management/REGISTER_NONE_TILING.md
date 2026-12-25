@@ -1,3 +1,23 @@
+---
+type: API
+title: RegisterNoneTiling
+description: Kernel侧使用标准C++语法定义TilingData时，告知框架使用未注册结构体，配套GET_TILING_DATA系列接口获取TilingData。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.tiling
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/tool_interface/tiling_key_management/REGISTER_NONE_TILING.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+- a3
+---
+
 # REGISTER\_NONE\_TILING<a name="ZH-CN_TOPIC_0000002473236240"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

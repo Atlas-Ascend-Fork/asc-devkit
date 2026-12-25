@@ -1,3 +1,23 @@
+---
+type: API
+title: Interleave
+description: 将源操作数src0和src1中的元素交织存入目的操作数dst0和dst1中。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/MaskReg_compute/Interleave.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_maskreg_intf.h
+---
+
 # Interleave<a name="ZH-CN_TOPIC_0000001952378500"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

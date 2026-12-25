@@ -1,3 +1,23 @@
+---
+type: API
+title: Compare
+description: 逐元素比较两个RegTensor大小，根据比较模式将结果写入MaskReg对应比特位，支持EQ/GT/LT/GE/NE/LE模式。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.compute.elementwise.comparison_logic
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/compare_and_select/Compare.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_vec_cmpsel_intf.h
+---
+
 # Compare<a name="ZH-CN_TOPIC_0000001929827672"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

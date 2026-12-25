@@ -1,3 +1,27 @@
+---
+type: API
+title: Gather
+description: 根据基地址和地址偏移张量确定索引，将输入张量中对应元素收集到结果张量中，支持前n个数据和高维切分计算。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/scatter_gather/Gather.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+source_headers:
+- include/basic_api/kernel_operator_vec_gather_intf.h
+---
+
 # Gather<a name="ZH-CN_TOPIC_0000002541491859"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

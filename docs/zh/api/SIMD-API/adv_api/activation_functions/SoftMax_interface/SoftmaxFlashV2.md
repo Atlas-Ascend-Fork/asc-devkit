@@ -1,3 +1,29 @@
+---
+type: API
+title: SoftmaxFlashV2
+description: SoftmaxFlash增强版本，对应FlashAttention-2算法，支持通过isUpdate参数控制是否根据前一次的sum和max更新当前结果，支持ND和NZ格式。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.activation
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/activation_functions/SoftMax_interface/SoftmaxFlashV2.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/adv_api/activation/softmaxflashv2.h
+---
+
 # SoftmaxFlashV2
 
 ## 产品支持情况

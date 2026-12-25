@@ -1,3 +1,22 @@
+---
+type: API
+title: GetMeanTmpBufferFactorSize
+description: 获取maxLiveNodeCnt和extraBuf，用于推算Mean接口在固定临时空间下单次最大计算元素数量。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.reduction
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/reduction_operations/Mean_interface/GetMeanTmpBufferFactorSize.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+source_headers:
+- include/adv_api/reduce/mean_tiling.h
+---
+
 # GetMeanTmpBufferFactorSize
 
 ## 功能说明

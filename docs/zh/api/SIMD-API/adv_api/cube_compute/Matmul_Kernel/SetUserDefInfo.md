@@ -1,3 +1,24 @@
+---
+type: API
+title: SetUserDefInfo
+description: 启用模板参数MatmulCallBackFunc（自定义回调函数）时，设置算子tiling地址，用于回调函数使用，该接口仅需调用一次。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/SetUserDefInfo.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-10T02:36:08Z'
+platforms:
+- '950'
+- a2
+- a3
+- kirin_x90
+---
+
 # SetUserDefInfo
 
 ## 产品支持情况

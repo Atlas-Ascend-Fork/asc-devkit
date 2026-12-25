@@ -1,3 +1,26 @@
+---
+type: API
+title: Asinh
+description: 按元素做反双曲正弦函数计算，输入值域需在-65504到65504范围内
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.math_function
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/math_compute/Asinh_interface/Asinh.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/adv_api/math/asinh.h
+---
+
 # Asinh
 
 ## 产品支持情况

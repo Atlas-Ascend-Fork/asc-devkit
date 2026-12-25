@@ -1,3 +1,26 @@
+---
+type: API
+title: InitDetermineComputeWorkspace
+description: 基于核间顺序执行的确定性计算初始化接口，初始化GM共享内存后才能调用WaitPreBlock和NotifyNextBlock完成核间顺序执行。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.synchronization
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/InitDetermineComputeWorkspace.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/basic_api/kernel_operator_determine_compute_sync_intf.h
+---
+
 # InitDetermineComputeWorkspace<a name="ZH-CN_TOPIC_0000001723825540"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

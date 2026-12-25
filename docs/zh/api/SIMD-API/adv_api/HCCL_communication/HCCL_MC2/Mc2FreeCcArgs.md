@@ -1,3 +1,20 @@
+---
+type: API
+title: Mc2FreeCcArgs
+description: 释放Mc2GetCcArgs创建的MC2通信参数对象。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/HCCL_communication/HCCL_MC2/Mc2FreeCcArgs.md
+  role: primary
+created_at: '2026-10-20T07:46:54Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+---
+
 # Mc2FreeCcArgs
 
 ## 产品支持情况

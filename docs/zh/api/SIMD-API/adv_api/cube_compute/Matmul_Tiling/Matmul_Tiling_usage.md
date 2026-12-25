@@ -1,3 +1,20 @@
+---
+type: API
+title: Matmul Tiling类使用说明
+description: Ascend C提供一组Matmul Tiling API，方便用户获取Matmul kernel计算时所需的Tiling参数。用户只需要传入A/B/C矩阵的Position位置、Format格式和DType数据类型等信息，调用API接口，即可获取到Init中TCubeTiling结构体中的相关参数。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.programming_model.execution_unit.cube
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/Matmul_Tiling_usage.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-30T01:53:56Z'
+platforms: []
+---
+
 # Matmul Tiling类使用说明
 
 Ascend C提供一组Matmul Tiling API，方便用户获取[Matmul kernel计算](../Matmul_Kernel/Matmul_usage.md#li5878185413338)时所需的Tiling参数。用户只需要传入A/B/C矩阵的Position位置、Format格式和DType数据类型等信息，调用API接口，即可获取到[Init](../Matmul_Kernel/Init.md)中TCubeTiling结构体中的相关参数。

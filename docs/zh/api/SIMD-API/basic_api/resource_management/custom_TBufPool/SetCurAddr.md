@@ -1,3 +1,29 @@
+---
+type: API
+title: SetCurAddr
+description: 设置自定义TBufPool已分配完的地址，保证后续内存块从指定地址开始分配。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.memory_management
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/resource_management/custom_TBufPool/SetCurAddr.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- '910'
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_tpipe.h
+---
+
 # SetCurAddr<a name="ZH-CN_TOPIC_0000002087922325"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

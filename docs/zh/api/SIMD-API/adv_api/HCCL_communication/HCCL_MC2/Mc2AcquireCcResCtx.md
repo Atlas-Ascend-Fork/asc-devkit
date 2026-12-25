@@ -1,3 +1,21 @@
+---
+type: API
+title: Mc2AcquireCcResCtx
+description: 根据通信域、通信任务类型和MC2通信参数，完成算法选择和通信资源申请，并返回设备侧通信资源上下文。该上下文既用于启动通信服务端，也用于AI
+  Core侧HCCL客户端初始化。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/HCCL_communication/HCCL_MC2/Mc2AcquireCcResCtx.md
+  role: primary
+created_at: '2026-10-20T07:46:54Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+---
+
 # Mc2AcquireCcResCtx
 
 ## 产品支持情况

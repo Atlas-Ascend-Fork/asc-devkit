@@ -1,3 +1,25 @@
+---
+type: API
+title: PRELOAD
+description: 头文件路径为："utils/base/sys_macros.h"。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cache_control/PRELOAD.md
+  role: primary
+created_at: '2026-09-12T03:09:26Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/utils/base/sys_macros.h
+---
+
 # PRELOAD
 
 ## 产品支持情况

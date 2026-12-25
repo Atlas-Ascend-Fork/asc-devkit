@@ -1,3 +1,23 @@
+---
+type: API
+title: is_tensorTrait
+description: 判断输入的数据结构是否为TensorTrait数据结构，可通过检查其成员常量value的值来判断。当value为true时，表示输入的数据结构是TensorTrait类型；反之则为非TensorTrait类型。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.development_mode.tensor_programming
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/aux_data_structures/TensorTrait/is_tensorTrait.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+- a3
+---
+
 # is\_tensorTrait<a name="ZH-CN_TOPIC_0000002371314345"></a>
 
 ## 产品支持情况<a name="section73648168211"></a>

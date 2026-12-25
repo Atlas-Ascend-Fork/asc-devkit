@@ -1,3 +1,26 @@
+---
+type: API
+title: 内置数据类型（数据结构）
+description: Ascend C提供b8\~b64（8bit\~64bit）四种不同位宽的数据类型，不同位宽对应的数据类型如下表所示。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.development_mode.tensor_programming
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/data_structures/builtin_data_types.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- '910'
+---
+
 # 内置数据类型<a name="ZH-CN_TOPIC_0000002313437229"></a>
 
 ## 数据类型列表<a name="section16395539499"></a>

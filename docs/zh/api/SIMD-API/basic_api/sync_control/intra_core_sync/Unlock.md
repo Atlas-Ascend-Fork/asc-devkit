@@ -1,3 +1,23 @@
+---
+type: API
+title: Unlock
+description: 当前流水的前序指令执行完成后，根据MutexID释放对应Mutex，需与Lock接口严格成对使用。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.synchronization
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/sync_control/intra_core_sync/Unlock.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_common.h
+---
+
 # Unlock<a name="ZH-CN_TOPIC_0000002406681009"></a>
 
 ## 产品支持情况<a name="section73648168211"></a>

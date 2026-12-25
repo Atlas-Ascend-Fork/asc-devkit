@@ -1,3 +1,27 @@
+---
+type: API
+title: ReduceProd
+description: 对一个多维向量在指定的维度求积。 定义指定计算的维度（Reduce轴）为R轴，非指定维度（Normal轴）为A轴。如下图所示，对shape为\(2,
+  3\)的二维矩阵进行运算，指定在第一维求乘积，输出结果为\[4, 10, 18\]；指定在第二维求乘积，输出结果为\[6, 120\]。 图1 ReduceProd按第一个维度计算示例
+  ! 图2 ReduceProd按最后一个维度计算示例 !
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.reduction
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/reduction_operations/ReduceProd_interface/ReduceProd.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+- a2
+- a3
+source_headers:
+- include/adv_api/reduce/reduce.h
+---
+
 # ReduceProd
 
 ## 产品支持情况

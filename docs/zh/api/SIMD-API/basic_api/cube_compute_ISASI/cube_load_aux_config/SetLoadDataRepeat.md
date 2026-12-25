@@ -1,3 +1,26 @@
+---
+type: API
+title: SetLoadDataRepeat
+description: 设置LoadData（卷积数据搬运）接口的repeat参数，通过一次调用完成多个迭代的数据搬运，支持配置迭代次数、步长、方向和K轴偏移。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_load_aux_config/SetLoadDataRepeat.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310b
+source_headers:
+- include/basic_api/kernel_operator_mm_intf.h
+---
+
 # SetLoadDataRepeat<a name="ZH-CN_TOPIC_0000001788021082"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

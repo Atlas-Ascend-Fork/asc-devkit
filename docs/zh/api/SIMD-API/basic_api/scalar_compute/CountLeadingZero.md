@@ -1,3 +1,28 @@
+---
+type: API
+title: CountLeadingZero
+description: 统计uint64_t数值二进制表示中前导0的个数，输入为0时返回64。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.scalar
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/scalar_compute/CountLeadingZero.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_operator_scalar_intf.h
+---
+
 # CountLeadingZero<a name="ZH-CN_TOPIC_0000001834229569"></a>
 
 ## 产品支持情况

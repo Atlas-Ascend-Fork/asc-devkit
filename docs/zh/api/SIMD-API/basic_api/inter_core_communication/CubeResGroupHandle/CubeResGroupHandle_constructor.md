@@ -1,3 +1,22 @@
+---
+type: API
+title: CubeResGroupHandle构造函数
+description: 构造CubeResGroupHandle对象，完成组内的AIC和消息队列分配。构造CubeResGroupHandle对象时需要传入模板参数CubeMsgType，CubeMsgType是由用户定义的消息结构体，请参考表1。使用此接口需要用户自主管理地址、同步事件等，因此更推荐使用CreateCubeResGroup接口快速创建CubeResGroupHandle对象。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/inter_core_communication/CubeResGroupHandle/CubeResGroupHandle_constructor.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+- a2
+---
+
 # CubeResGroupHandle构造函数<a name="ZH-CN_TOPIC_0000001965821852"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

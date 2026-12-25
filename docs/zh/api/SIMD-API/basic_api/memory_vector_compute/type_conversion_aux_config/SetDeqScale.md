@@ -1,3 +1,26 @@
+---
+type: API
+title: SetDeqScale
+description: 设置DEQSCALE寄存器的值，用于Vector计算单元上的量化计算，支持不同场景的量化参数配置。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.compute.elementwise.type_conversion
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/type_conversion_aux_config/SetDeqScale.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/basic_api/kernel_operator_vec_vconv_intf.h
+---
+
 # SetDeqScale<a name="ZH-CN_TOPIC_0000002573904763"></a>
 
 ## 产品支持情况<a name="zh-cn_topic_0000002563051145_section815614567413"></a>

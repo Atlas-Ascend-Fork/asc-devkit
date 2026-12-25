@@ -1,3 +1,28 @@
+---
+type: API
+title: SetKernelMode
+description: CPU调测时设置内核模式为AIV、AIC或MIX模式，分别支持矢量、矩阵和混合算子调试。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.debugging
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/debug_interface/cpu_twin_debug/SetKernelMode.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- '910'
+- kirin_x90
+- kirin_9030
+---
+
 # SetKernelMode<a name="ZH-CN_TOPIC_0000002044684570"></a>
 
 ## 产品支持情况

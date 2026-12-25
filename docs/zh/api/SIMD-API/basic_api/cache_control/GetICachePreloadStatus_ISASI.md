@@ -1,3 +1,25 @@
+---
+type: API
+title: GetICachePreloadStatus
+description: 调试接口，在ICachePreLoad后调用获取ICache预加载状态，返回0表示完成，返回1表示未完成。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.data_movement.memory_access
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cache_control/GetICachePreloadStatus_ISASI.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+- a3
+source_headers:
+- include/basic_api/kernel_operator_cache_intf.h
+---
+
 # GetICachePreloadStatus\(ISASI\)<a name="ZH-CN_TOPIC_0000001788032978"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

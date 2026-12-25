@@ -1,3 +1,21 @@
+---
+type: API
+title: MaskReg
+description: MaskReg寄存器用于指示在计算过程中哪些元素参与计算，宽度为RegTensor的八分之一。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/register_data_types/MaskReg.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+---
+
 # MaskReg<a name="ZH-CN_TOPIC_0000001955873477"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

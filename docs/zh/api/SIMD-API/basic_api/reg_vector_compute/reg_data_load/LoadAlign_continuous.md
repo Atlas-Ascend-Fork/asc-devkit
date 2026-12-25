@@ -1,3 +1,23 @@
+---
+type: API
+title: LoadAlign
+description: 将数据从UB连续搬运至RegTensor，支持单搬入和双搬入模式，可通过LoadDist配置broadcast、上采样、下采样、解压缩等数据分布模式。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_load/LoadAlign_continuous.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_datacopy_intf.h
+---
+
 # 连续对齐搬入（LoadAlign）<a name="ZH-CN_TOPIC_0000001955990973"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

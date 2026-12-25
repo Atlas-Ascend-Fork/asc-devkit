@@ -1,3 +1,21 @@
+---
+type: API
+title: CheckOpResSufficient
+description: 根据输入的Tiling信息，对指定的通信算法所需资源进行预校验，返回检查结果。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/HCCL_communication/HCCL_Tiling/CheckOpResSufficient.md
+  role: primary
+created_at: '2026-09-12T03:09:26Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+source_headers:
+- include/adv_api/hccl/hccl_mc2.h
+---
+
 # CheckOpResSufficient
 
 ## 功能说明

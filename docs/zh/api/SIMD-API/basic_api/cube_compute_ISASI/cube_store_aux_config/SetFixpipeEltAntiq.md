@@ -1,3 +1,21 @@
+---
+type: API
+title: SetFixpipeEltAntiq
+description: 头文件路径为："basic_api/kernel_operator_macro_intf.h"。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_store_aux_config/SetFixpipeEltAntiq.md
+  role: primary
+created_at: '2026-12-24T12:38:36Z'
+updated_at: '2026-12-24T12:38:36Z'
+platforms: []
+source_headers:
+- include/basic_api/kernel_operator_macro_intf.h
+---
+
 # SetFixpipeEltAntiq<a name="ZH-CN_TOPIC_0000002738071290"></a>
 
 ## 产品支持情况<a name="section18204144912492"></a>

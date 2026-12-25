@@ -1,3 +1,29 @@
+---
+type: API
+title: InitBuffer
+description: 为TQue或TBuf进行内存分配，支持指定内存块个数和大小。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.memory_management
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/resource_management/TBufPool/InitBuffer.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- '910'
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_tpipe.h
+---
+
 # InitBuffer<a name="ZH-CN_TOPIC_0000001866643004"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

@@ -1,3 +1,23 @@
+---
+type: API
+title: Axpy
+description: 对标量与源操作数执行乘加操作，将标量乘积加到目的操作数上。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.compute.composite
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/composite_compute/Axpy.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_vec_ternary_scalar_intf.h
+---
+
 # Axpy<a name="ZH-CN_TOPIC_0000002159438184"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

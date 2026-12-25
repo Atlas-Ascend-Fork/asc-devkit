@@ -1,3 +1,19 @@
+---
+type: API
+title: 系统缓存概述（缓存控制）
+description: Cache（缓存）的主要作用是在搬运单元或Scalar单元与外部存储之间提供一层高速缓冲，以降低数据访问延迟并提高带宽利用率。通常情况下，被频繁访问的数据会写入Cache，搬运单元或Scalar单元在执行过程中优先从Cache中读取数据；当Cache未命中时，再从外部存储加载数据并更新到Cache中。
+tags:
+- task.lookup
+- topic.data_movement.memory_access
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cache_control/system_cache_overview.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # 系统缓存概述<a name="ZH-CN_TOPIC_0000002594407823"></a>
 
 ## Cache类型<a name="zh-cn_topic_0000002583420201_section112105011415"></a>

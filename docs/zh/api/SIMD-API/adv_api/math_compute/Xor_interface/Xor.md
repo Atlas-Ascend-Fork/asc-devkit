@@ -1,3 +1,27 @@
+---
+type: API
+title: Xor
+description: 按元素对两个输入数据执行按位异或运算。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.math_function
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/math_compute/Xor_interface/Xor.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+source_headers:
+- include/adv_api/math/xor.h
+---
+
 # Xor
 
 ## 产品支持情况

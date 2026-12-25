@@ -1,3 +1,23 @@
+---
+type: API
+title: Abs
+description: 对srcReg中有效元素逐个取绝对值并写入dstReg，复数类型取模。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/Abs.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_vec_unary_intf.h
+---
+
 # Abs<a name="ZH-CN_TOPIC_0000001956810269"></a>
 
 ## 产品支持情况

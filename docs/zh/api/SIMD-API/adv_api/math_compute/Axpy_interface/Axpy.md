@@ -1,3 +1,26 @@
+---
+type: API
+title: Axpy
+description: 源操作数各元素与标量求积后加到目的操作数对应元素，通过Muls和Add组合提升精度
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.math_function
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/math_compute/Axpy_interface/Axpy.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/adv_api/math/axpy.h
+---
+
 # Axpy
 
 ## 产品支持情况

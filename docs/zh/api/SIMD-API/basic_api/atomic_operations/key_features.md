@@ -1,3 +1,20 @@
+---
+type: API
+title: 关键特性说明（原子操作）
+description: 确定性计算是指在相同输入条件下，无论执行次数或执行环境如何变化，总能产生完全一致输出结果的计算过程。确定性计算为系统稳定性和实验可验证性提供保障。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.atomic
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/atomic_operations/key_features.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms: []
+---
+
 # 关键特性说明<a name="ZH-CN_TOPIC_0000002555621184"></a>
 
 确定性计算是指在相同输入条件下，无论执行次数或执行环境如何变化，总能产生完全一致输出结果的计算过程。确定性计算为系统稳定性和实验可验证性提供保障。

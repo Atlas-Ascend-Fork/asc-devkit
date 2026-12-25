@@ -1,3 +1,20 @@
+---
+type: API
+title: 关键特性说明
+description: 自动同步功能可减少开发者手动插入同步的工作量，自动同步特性需要了解以下要点：
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.synchronization
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/sync_control/intra_core_sync/key_features.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # 关键特性说明
 
 ## 自动同步概述

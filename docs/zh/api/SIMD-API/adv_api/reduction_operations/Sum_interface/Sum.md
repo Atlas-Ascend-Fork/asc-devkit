@@ -1,3 +1,28 @@
+---
+type: API
+title: Sum
+description: 获取最后一个维度的元素总和，向量输入对各元素相加，矩阵输入沿最后一维度对每行求和，最多支持二维数据。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.reduction
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/reduction_operations/Sum_interface/Sum.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/adv_api/reduce/sum.h
+---
+
 # Sum
 
 ## 产品支持情况

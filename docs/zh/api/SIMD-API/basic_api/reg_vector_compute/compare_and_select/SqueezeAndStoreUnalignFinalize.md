@@ -1,3 +1,22 @@
+---
+type: API
+title: SqueezeAndStoreUnalignFinalize
+description: 头文件路径为："basic_api/reg_compute/kernel_reg_compute_gather_mask_intf.h"。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/compare_and_select/SqueezeAndStoreUnalignFinalize.md
+  role: primary
+created_at: '2026-12-24T12:38:36Z'
+updated_at: '2026-12-24T12:38:36Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_gather_mask_intf.h
+---
+
 # SqueezeAndStoreUnalignFinalize
 
 ## 产品支持情况

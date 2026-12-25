@@ -1,3 +1,28 @@
+---
+type: API
+title: GetUserTag
+description: 获取指定Tensor块的Tag信息，用户可以根据Tag信息对Tensor进行不同操作。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.development_mode.tensor_programming
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/data_structures/LocalTensor/GetUserTag.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- '910'
+source_headers:
+- include/basic_api/kernel_tensor.h
+---
+
 # GetUserTag<a name="ZH-CN_TOPIC_0000002364845757"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

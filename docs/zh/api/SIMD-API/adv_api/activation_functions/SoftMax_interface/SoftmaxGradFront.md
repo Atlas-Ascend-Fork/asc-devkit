@@ -1,3 +1,27 @@
+---
+type: API
+title: SoftmaxGradFront
+description: 对输入tensor按行做softmax梯度前向计算，计算grad与src乘积的按行求和结果并按datablock广播输出，支持ND和NZ格式。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.activation
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/activation_functions/SoftMax_interface/SoftmaxGradFront.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+source_headers:
+- include/adv_api/activation/softmaxgrad.h
+---
+
 # SoftmaxGradFront
 
 ## 产品支持情况

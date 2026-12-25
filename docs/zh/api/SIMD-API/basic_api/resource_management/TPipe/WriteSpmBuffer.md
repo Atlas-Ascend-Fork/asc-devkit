@@ -1,3 +1,29 @@
+---
+type: API
+title: WriteSpmBuffer
+description: 将UB空间不足时需要溢出暂存的数据拷贝到SPM Buffer中。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.memory_management
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/resource_management/TPipe/WriteSpmBuffer.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- '910'
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_tpipe.h
+---
+
 # WriteSpmBuffer<a name="ZH-CN_TOPIC_0000001560560012"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

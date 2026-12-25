@@ -1,3 +1,20 @@
+---
+type: API
+title: IcpuSetTilingKey
+description: 指定本次CPU调测使用的tilingKey，调测时只执行核函数中该tilingKey对应的分支。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.debugging
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/debug_interface/cpu_twin_debug/ICPU_SET_TILING_KEY.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+---
+
 # ICPU\_SET\_TILING\_KEY<a name="ZH-CN_TOPIC_0000002044842850"></a>
 
 ## 功能说明<a name="zh-cn_topic_0000002000279997_zh-cn_topic_0000001610028277_section259105813316"></a>

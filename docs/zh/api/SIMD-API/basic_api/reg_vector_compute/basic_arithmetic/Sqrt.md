@@ -1,3 +1,23 @@
+---
+type: API
+title: Sqrt
+description: 根据mask对源操作数srcReg逐元素做平方根运算，将结果写入目的操作数dstReg。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/Sqrt.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_vec_unary_intf.h
+---
+
 # Sqrt<a name="ZH-CN_TOPIC_0000001929668256"></a>
 
 ## 产品支持情况

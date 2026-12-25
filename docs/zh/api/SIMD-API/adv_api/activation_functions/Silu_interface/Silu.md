@@ -1,3 +1,28 @@
+---
+type: API
+title: Silu
+description: 按元素做Silu激活运算，支持half和float数据类型，不支持源操作数与目的操作数地址重叠。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.activation
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/activation_functions/Silu_interface/Silu.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/adv_api/activation/silu.h
+---
+
 # Silu
 
 ## 产品支持情况

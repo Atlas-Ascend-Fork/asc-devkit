@@ -1,3 +1,23 @@
+---
+type: API
+title: LogicalNot
+description: 按元素进行取反操作。当输入的数据类型不是bool时，零被视为False，非零数据被视为True。 !
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.math_function
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/math_compute/LogicalNot_interface/LogicalNot.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/adv_api/math/logical_not.h
+---
+
 # LogicalNot
 
 ## 产品支持情况

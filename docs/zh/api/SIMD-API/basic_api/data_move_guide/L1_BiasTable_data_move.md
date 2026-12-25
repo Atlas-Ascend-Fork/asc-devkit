@@ -1,3 +1,20 @@
+---
+type: API
+title: L1与BiasTable Buffer数据搬运
+description: DataCopy能够实现L1 Buffer至BiasTable Buffer的连续数据搬运，数据搬运时格式和内容保持不变。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.data_movement.data_copy
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/data_move_guide/L1_BiasTable_data_move.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+---
+
 # L1与BiasTable Buffer数据搬运
 
 ## DataCopy（L1ToBiasTable Buffer连续数据搬运）<a name="ZH-CN_TOPIC_0000002574022837"></a>

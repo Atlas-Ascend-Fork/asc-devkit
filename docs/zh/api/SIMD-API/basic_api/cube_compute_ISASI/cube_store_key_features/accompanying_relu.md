@@ -1,3 +1,21 @@
+---
+type: API
+title: 随路ReLU
+description: 矩阵计算的搬出过程中支持随路ReLU能力，当前支持如下随路ReLU能力。DataCopyCO12DstParams结构体参数定义中reluPre可设置为1开启Normal
+  ReLU，结合clipReluPre可进一步开启ClipReLU能力。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_store_key_features/accompanying_relu.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+---
+
 # 随路ReLU<a name="ZH-CN_TOPIC_0000002538231206"></a>
 
 ## 特性说明

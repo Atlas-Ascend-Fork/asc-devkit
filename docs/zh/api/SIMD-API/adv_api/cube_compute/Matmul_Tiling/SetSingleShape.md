@@ -1,3 +1,20 @@
+---
+type: API
+title: SetSingleShape
+description: 设置Matmul单核计算的形状singleMIn，singleNIn，singleKIn，单位为元素。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.programming_model.execution_unit.cube
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetSingleShape.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+---
+
 # SetSingleShape
 
 ## 功能说明

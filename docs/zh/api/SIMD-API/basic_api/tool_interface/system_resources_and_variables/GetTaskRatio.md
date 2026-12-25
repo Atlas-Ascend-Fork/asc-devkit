@@ -1,3 +1,27 @@
+---
+type: API
+title: GetTaskRatio
+description: 分离模式下获取AIC或AIV数量与逻辑AI Core数量的比例，耦合模式固定返回1。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetTaskRatio.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_operator_sys_var_intf.h
+---
+
 # GetTaskRatio
 
 ## 产品支持情况

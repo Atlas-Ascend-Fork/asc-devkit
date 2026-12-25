@@ -1,3 +1,23 @@
+---
+type: API
+title: AtomicMax
+description: 对GM地址上的值执行原子取大操作，将旧值与输入标量比较后写入较大值，返回旧值。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.atomic
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/atomic_operations/AtomicMax.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_atomic_intf.h
+---
+
 # AtomicMax<a name="ZH-CN_TOPIC_0000002598704377"></a>
 
 ## 产品支持情况

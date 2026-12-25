@@ -1,3 +1,29 @@
+---
+type: API
+title: DataCopy
+description: 将矩阵从Global Memory搬运至L1 Buffer，支持通过配置数据块个数、长度和地址偏移实现高维切分的非连续搬运，搬运时格式和内容保持不变。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_highdim_split.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- '910'
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_operator_data_copy_intf.h
+---
+
 # DataCopy（GMToL1高维切分数据搬运）<a id="ZH-CN_TOPIC_0000002538231128"></a>
 
 ## 产品支持情况<a id="zh-cn_topic_0000002566658905_section796754519912"></a>

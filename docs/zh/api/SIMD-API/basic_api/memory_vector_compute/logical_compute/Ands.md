@@ -1,3 +1,23 @@
+---
+type: API
+title: Ands
+description: 矢量内每个元素和标量间做按位与操作，支持标量在前和标量在后两种场景，标量输入支持配置LocalTensor单点元素。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/Ands.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_vec_binary_scalar_intf.h
+---
+
 # Ands<a name="ZH-CN_TOPIC_0000002167909713"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

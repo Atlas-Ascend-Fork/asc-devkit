@@ -1,3 +1,23 @@
+---
+type: API
+title: Conv3D模板参数
+description: 创建Conv3D对象时需要传入： - Input、Weight、Output和Bias（可选）的参数类型信息，类型信息通过ConvType来定义，包括：内存逻辑位置、数据格式、数据类型。
+  - Conv3dParam信息（可选），用于开启不同场景的性能优化模板。当前暂不支持使用。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.neighborhood.convolution
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/convolution_compute/Conv3D_Kernel/Conv3D_template_params.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- a2
+- a3
+---
+
 # Conv3D模板参数
 
 ## 产品支持情况

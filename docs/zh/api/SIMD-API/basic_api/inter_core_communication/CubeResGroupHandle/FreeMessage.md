@@ -1,3 +1,24 @@
+---
+type: API
+title: FreeMessage
+description: 在自定义的回调函数逻辑中，完成消息处理后，调用该接口，刷新消息状态为FREE；或者待消息状态为指定状态waitState时，刷新消息状态为FREE。消息状态的介绍可以参考表2中的参数msgState。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/inter_core_communication/CubeResGroupHandle/FreeMessage.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+source_headers:
+- include/basic_api/core_mng/roc/kernel_operator_cube_group_intf.h
+---
+
 # FreeMessage<a name="ZH-CN_TOPIC_0000001996945149"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

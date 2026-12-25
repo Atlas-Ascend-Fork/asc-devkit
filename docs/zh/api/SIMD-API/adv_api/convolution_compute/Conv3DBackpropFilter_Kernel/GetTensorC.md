@@ -1,3 +1,22 @@
+---
+type: API
+title: GetTensorC
+description: 在完成Iterate操作后调用本接口，获取结果矩阵块，完成数据从L0C到GM的搬运。此接口与Iterate接口配合使用，用于在Iterate执行迭代计算后，获取结果矩阵。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.neighborhood.convolution
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/convolution_compute/Conv3DBackpropFilter_Kernel/GetTensorC.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- a2
+- a3
+---
+
 # GetTensorC
 
 ## 产品支持情况

@@ -1,3 +1,25 @@
+---
+type: API
+title: TransData
+description: 将输入数据的排布格式转换为目标排布格式，支持NCDHW与NDC1HWC0、FRACTAL_Z_3D之间的转换。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.data_movement.layout_transform
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/tensor_transform/TransData.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+source_headers:
+- include/adv_api/transpose/transdata.h
+---
+
 # TransData
 
 ## 产品支持情况

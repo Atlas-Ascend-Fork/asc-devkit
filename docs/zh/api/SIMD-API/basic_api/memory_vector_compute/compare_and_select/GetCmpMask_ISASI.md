@@ -1,3 +1,26 @@
+---
+type: API
+title: GetCmpMask
+description: 获取CompareStoreToRegister指令写入CmpMask寄存器的比较结果。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.compute.elementwise.comparison_logic
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/GetCmpMask_ISASI.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/basic_api/kernel_operator_vec_cmpsel_intf.h
+---
+
 # GetCmpMask\(ISASI\)<a name="ZH-CN_TOPIC_0000001836766209"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

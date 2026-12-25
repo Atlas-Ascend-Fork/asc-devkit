@@ -1,3 +1,19 @@
+---
+type: API
+title: GlobalTensor简介
+description: GlobalTensor用来存放Global Memory（外部存储）的全局数据。
+tags:
+- task.lookup
+- topic.programming_model.development_mode.tensor_programming
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/data_structures/GlobalTensor/GlobalTensor_intro.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms: []
+---
+
 # GlobalTensor简介<a name="ZH-CN_TOPIC_0000002132084952"></a>
 
 GlobalTensor用来存放Global Memory（外部存储）的全局数据。

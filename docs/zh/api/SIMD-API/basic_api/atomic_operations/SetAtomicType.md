@@ -1,3 +1,27 @@
+---
+type: API
+title: SetAtomicType
+description: 通过模板参数设定后续原子操作的数据类型。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.atomic
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/atomic_operations/SetAtomicType.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+source_headers:
+- include/basic_api/kernel_operator_set_atomic_intf.h
+---
+
 # SetAtomicType<a name="ZH-CN_TOPIC_0000001835083633"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

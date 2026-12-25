@@ -1,3 +1,22 @@
+---
+type: API
+title: IsBasicBlockInSoftMax
+description: 用于判断SoftMaxTiling结构是否符合基本块特征。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.activation
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/activation_functions/SoftMax_interface/IsBasicBlockInSoftMax.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+source_headers:
+- include/adv_api/activation/softmax_tiling.h
+---
+
 # IsBasicBlockInSoftMax
 
 ## 功能说明

@@ -1,3 +1,23 @@
+---
+type: API
+title: Log10
+description: 根据mask逐元素对源操作数求以10为底的对数，将结果写入目的操作数。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/Log10.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_vec_unary_intf.h
+---
+
 # Log10<a name="ZH-CN_TOPIC_0000002044509269"></a>
 
 ## 产品支持情况

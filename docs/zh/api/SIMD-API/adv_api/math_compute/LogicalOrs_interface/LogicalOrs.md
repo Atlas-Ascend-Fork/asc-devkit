@@ -1,3 +1,23 @@
+---
+type: API
+title: LogicalOrs
+description: 输入矢量每个元素与标量进行或操作，非零视为真
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.math_function
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/math_compute/LogicalOrs_interface/LogicalOrs.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/adv_api/math/logical_ors.h
+---
+
 # LogicalOrs
 
 ## 产品支持情况

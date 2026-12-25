@@ -1,3 +1,19 @@
+---
+type: API
+title: 概览
+description: 数据搬运导览，介绍AI Core分层存储架构中的数据通路、TPosition映射、搬运功能分类及通用约束等核心概念。
+tags:
+- task.lookup
+- topic.programming_model
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/data_move_guide/overview/overview.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # 概览<a name="ZH-CN_TOPIC_0000002565807407"></a>
 
 数据搬运是算子开发中最基础且最关键的操作之一。在AI Core的分层存储架构中，数据需要在不同层级的存储单元之间流转，才能完成计算任务。数据搬运类API（DataCopy、DataCopyPad、Copy、LoadData（2D矩阵搬运）、LoadData（卷积数据搬运）、FixPipe等）开放了底层硬件搬运单元（MTE1/MTE2/MTE3/FixPipe）的能力，使开发者可以高效、灵活地在[Global Memory](../../../basic_api/data_structures/GlobalTensor/GlobalTensor_intro.md)与各级[Local Memory](../../../basic_api/data_structures/LocalTensor/LocalTensor_intro.md)之间，以及Local Memory内部进行数据传输。

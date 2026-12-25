@@ -1,3 +1,20 @@
+---
+type: API
+title: GroupNorm Tiling
+description: 获取GroupNorm kernel计算时所需的Tiling参数，包括通过GetGroupNormMaxMinTmpSize获取最大最小临时空间大小和GetGroupNormNDTilingInfo获取tiling参数。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.normalization
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/normalization/GroupNorm-Tiling.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # GroupNorm Tiling
 
 ## 功能说明

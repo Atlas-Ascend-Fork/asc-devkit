@@ -1,3 +1,20 @@
+---
+type: API
+title: HCCL MC2使用说明
+description: '!NOTE]说明 本章节描述MC2内置通信算子的Host侧接口。用户通过这些接口配置通信任务、申请通信资源上下文并启动通信服务端。接口同时支持AI
+  CPU和CCU两种通信服务端，二者共用同一组参数配置和资源上下文接口。'
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/HCCL_communication/HCCL_MC2/HCCL_MC2_usage.md
+  role: primary
+created_at: '2026-10-20T07:46:54Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # HCCL MC2使用说明
 
 > [!NOTE]说明

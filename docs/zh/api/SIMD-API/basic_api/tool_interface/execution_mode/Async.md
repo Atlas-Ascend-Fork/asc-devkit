@@ -1,3 +1,24 @@
+---
+type: API
+title: Async
+description: 通过模板函数封装AIC与AIV分离模式的硬件条件分支，在指定执行单元下执行特定函数，避免代码中显式使用硬件条件分支。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/tool_interface/execution_mode/Async.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+- a3
+source_headers:
+- include/basic_api/kernel_operator_utils_intf.h
+---
+
 # Async
 
 ## 产品支持情况

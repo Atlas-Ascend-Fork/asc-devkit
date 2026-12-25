@@ -1,3 +1,20 @@
+---
+type: API
+title: Conv3DBackpropInputTiling
+description: 提供获取Conv3DBackpropInput Kernel计算所需Tiling参数的API，用户传入输入输出参数后调用GetTiling接口获取Tiling信息。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.neighborhood.convolution
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/convolution_compute/Conv3DBackpropInput_Tiling/Conv3DBackpropInput_Tiling_usage.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+---
+
 # Conv3DBackpropInput Tiling使用说明
 
 Ascend C提供一组Conv3DBackpropInput Tiling API，方便用户获取Conv3DBackpropInput核函数（Kernel）计算时所需的Tiling参数。用户只需要传入Input/GradOutput/Weight的Position位置、Format格式和DType数据类型及相关参数等信息，调用API接口，即可获取[Init](../Conv3DBackpropInput_Kernel/Init.md)中TConv3DBackpropInputTiling结构体中的相关参数。

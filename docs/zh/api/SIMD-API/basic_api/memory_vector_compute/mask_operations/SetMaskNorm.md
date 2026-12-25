@@ -1,3 +1,29 @@
+---
+type: API
+title: SetMaskNorm
+description: 设置Mask模式为Normal模式（系统默认），支持开发者配置迭代次数和掩码。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.masking
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/mask_operations/SetMaskNorm.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_common.h
+---
+
 # SetMaskNorm<a name="ZH-CN_TOPIC_0000001836766205"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

@@ -1,3 +1,19 @@
+---
+type: API
+title: TensorTrait简介
+description: TensorTrait数据结构是描述Tensor相关信息的基础模板类，包含Tensor的数据类型、逻辑位置和Layout内存布局。借助模板元编程技术，该类在编译时完成计算和代码生成，从而降低运行时开销。
+tags:
+- task.lookup
+- topic.programming_model.development_mode.tensor_programming
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/aux_data_structures/TensorTrait/TensorTrait_intro.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms: []
+---
+
 # TensorTrait简介<a name="ZH-CN_TOPIC_0000002337196216"></a>
 
 TensorTrait数据结构是描述Tensor相关信息的基础模板类，包含Tensor的数据类型、逻辑位置和[Layout](../Layout/Layout.md)内存布局。借助模板元编程技术，该类在编译时完成计算和代码生成，从而降低运行时开销。

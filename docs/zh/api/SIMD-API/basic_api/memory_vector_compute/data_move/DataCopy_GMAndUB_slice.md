@@ -1,3 +1,26 @@
+---
+type: API
+title: DataCopy
+description: 软仿接口，支持数据的切片搬运，提取多维Tensor数据的子集进行搬运。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMAndUB_slice.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/basic_api/kernel_operator_data_copy_intf.h
+---
+
 # DataCopy（GM与UB切片数据搬运）<a name="ZH-CN_TOPIC_0000002568770166"></a>
 
 ## 产品支持情况<a name="zh-cn_topic_0000002565968945_section796754519912"></a>

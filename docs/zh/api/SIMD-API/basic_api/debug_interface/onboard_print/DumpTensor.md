@@ -1,3 +1,29 @@
+---
+type: API
+title: DumpTensor
+description: 打印Tensor内容并支持自定义标签，可选传入Shape信息按指定维度排列展示数据。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.debugging
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/debug_interface/onboard_print/DumpTensor.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_operator_dump_tensor_intf.h
+---
+
 # DumpTensor<a name="ZH-CN_TOPIC_0000001584608650"></a>
 
 ## 产品支持情况

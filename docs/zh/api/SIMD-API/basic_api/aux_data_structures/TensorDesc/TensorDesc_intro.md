@@ -1,3 +1,19 @@
+---
+type: API
+title: TensorDesc简介
+description: TensorDesc用于储存ListTensorDesc.GetDesc\(\)中根据index获取对应的Tensor描述信息。
+tags:
+- task.lookup
+- topic.programming_model.development_mode.tensor_programming
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/aux_data_structures/TensorDesc/TensorDesc_intro.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+---
+
 # TensorDesc简介<a name="ZH-CN_TOPIC_0000002306498702"></a>
 
 TensorDesc用于存储[ListTensorDesc](../ListTensorDesc.md).GetDesc\(\)中根据index获取对应的Tensor描述信息。

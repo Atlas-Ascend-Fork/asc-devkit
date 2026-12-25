@@ -1,3 +1,29 @@
+---
+type: API
+title: SetLoadDataPaddingValue
+description: 调用LoadData（卷积数据搬运）接口时设置Pad填充的数值，当LoadData模板参数isSetPadding为false时通过本接口设置。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_load_aux_config/SetLoadDataPaddingValue.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_operator_mm_intf.h
+---
+
 # SetLoadDataPaddingValue<a name="ZH-CN_TOPIC_0000001834740625"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

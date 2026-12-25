@@ -1,3 +1,28 @@
+---
+type: API
+title: DestroyWithoutPipeAll
+description: 释放TPipe资源，用于重复申请释放TPipe。内部未设置PIPE_ALL同步，需开发者自行保证同步流水正确。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.memory_management
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/resource_management/TPipe/DestroyWithoutPipeAll.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- '910'
+source_headers:
+- include/basic_api/kernel_tpipe.h
+---
+
 # DestroyWithoutPipeAll<a name="ZH-CN_TOPIC_0000002532992898"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

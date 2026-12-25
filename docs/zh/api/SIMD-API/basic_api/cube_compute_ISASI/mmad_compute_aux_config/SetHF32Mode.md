@@ -1,3 +1,26 @@
+---
+type: API
+title: SetHF32Mode
+description: 用于设置Mmad计算是否开启HF32模式，开启该模式后L0A Buffer/L0B Buffer中的FP32数据将在参与Mmad计算之前被舍入为HF32。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute_aux_config/SetHF32Mode.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310b
+source_headers:
+- include/basic_api/kernel_operator_mm_intf.h
+---
+
 # SetHF32Mode
 
 ## 产品支持情况

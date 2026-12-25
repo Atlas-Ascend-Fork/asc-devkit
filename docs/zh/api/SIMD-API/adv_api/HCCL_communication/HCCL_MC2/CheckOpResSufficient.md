@@ -1,3 +1,20 @@
+---
+type: API
+title: CheckOpResSufficient
+description: 根据MC2通信参数，对指定通信算法所需的CCU通信资源进行预校验。该接口只做资源探测，不返回通信资源上下文，也不启动通信服务端。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/HCCL_communication/HCCL_MC2/CheckOpResSufficient.md
+  role: primary
+created_at: '2026-10-20T07:46:54Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+---
+
 # CheckOpResSufficient
 
 ## 产品支持情况

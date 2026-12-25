@@ -1,3 +1,23 @@
+---
+type: API
+title: Cast
+description: Reg矢量计算的精度转换接口，支持浮点转整数、浮点转浮点、整数转浮点和整数转整数四种类型转换。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.compute.elementwise.type_conversion
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/type_conversion/Cast.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_vec_vconv_intf.h
+---
+
 # Cast<a name="ZH-CN_TOPIC_0000001956827113"></a>
 
 ## 产品支持情况

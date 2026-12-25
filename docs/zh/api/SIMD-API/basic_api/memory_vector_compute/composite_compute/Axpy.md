@@ -1,3 +1,30 @@
+---
+type: API
+title: Axpy
+description: 计算向量和标量的乘积，并将乘积结果逐元素加到的输出向量上。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.compute.composite
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/Axpy.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- '910'
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_operator_vec_ternary_scalar_intf.h
+---
+
 # Axpy<a name="ZH-CN_TOPIC_0000001424952592"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

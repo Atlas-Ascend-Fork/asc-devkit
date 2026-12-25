@@ -1,3 +1,23 @@
+---
+type: API
+title: Store
+description: 从RegTensor搬出至非32字节对齐的UB地址，支持搬出VL或指定count个数据。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_store/Store.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_datacopy_intf.h
+---
+
 # Store
 
 ## 产品支持情况

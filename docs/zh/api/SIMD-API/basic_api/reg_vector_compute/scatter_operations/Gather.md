@@ -1,3 +1,23 @@
+---
+type: API
+title: Gather
+description: 根据索引值将源操作数按元素收集到目的操作数中，支持b8、b16、b32数据类型。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/scatter_operations/Gather.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_gather_mask_intf.h
+---
+
 # Gather<a name="ZH-CN_TOPIC_0000002095379710"></a>
 
 ## 产品支持情况

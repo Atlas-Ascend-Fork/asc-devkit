@@ -1,3 +1,26 @@
+---
+type: API
+title: ReduceXorSum
+description: 对元素执行按位异或并归约求和；int16 结果溢出时饱和为 -32768 或 32767。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.reduction
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/reduction_operations/ReduceXorSum_interface/ReduceXorSum.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/adv_api/reduce/reduce_xor_sum.h
+---
+
 # ReduceXorSum
 
 ## 产品支持情况

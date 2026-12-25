@@ -1,3 +1,21 @@
+---
+type: API
+title: SetFmatrixBitMode
+description: 调用LoadData（卷积数据搬运）时以位域方式设置FeatureMap的属性描述，包括l1H、l1W和padList，需在LoadData接口前调用。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_load_aux_config/SetFmatrixBitMode.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+---
+
 # SetFmatrixBitMode<a name="ZH-CN_TOPIC_0000002517448448"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

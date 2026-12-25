@@ -1,3 +1,28 @@
+---
+type: API
+title: Copy
+description: 支持UB之间的数据搬运，支持mask操作和DataBlock间隔操作。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move/Copy_UBToUB_mask_highdim_split.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310b
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_operator_data_copy_intf.h
+---
+
 # Copy（UBToUB掩码式高维数据搬运）<a name="ZH-CN_TOPIC_0000002575088175"></a>
 
 ## 产品支持情况<a name="zh-cn_topic_0000002567699435_section796754519912"></a>

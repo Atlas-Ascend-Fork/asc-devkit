@@ -1,3 +1,25 @@
+---
+type: API
+title: SetPadValue
+description: 设置DataCopyPad非对齐搬运时需要填充的数值，支持GM到UB的填充数据自定义。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move_aux_config/SetPadValue_ISASI.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+source_headers:
+- include/basic_api/kernel_operator_data_copy_intf.h
+---
+
 # SetPadValue\(ISASI\)<a name="ZH-CN_TOPIC_0000001786582454"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

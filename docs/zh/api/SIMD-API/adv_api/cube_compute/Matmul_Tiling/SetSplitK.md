@@ -1,3 +1,22 @@
+---
+type: API
+title: SetSplitK
+description: EnableMultiCoreSplitK接口功能与该接口相同，建议使用EnableMultiCoreSplitK。 多核场景，通过该接口开启切K轴。不调用该接口的情况下，默认不切K轴。在GetTiling接口调用前使用。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.programming_model.execution_unit.cube
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetSplitK.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+source_headers:
+- include/adv_api/matmul/bmm_tiling.h
+---
+
 # SetSplitK
 
 ## 功能说明

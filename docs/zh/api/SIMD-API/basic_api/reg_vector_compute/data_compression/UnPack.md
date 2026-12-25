@@ -1,3 +1,23 @@
+---
+type: API
+title: UnPack
+description: 将源操作数低半或高半部分元素以高位填0或保持符号位方式扩充位宽写入目的寄存器。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/data_compression/UnPack.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_pack_intf.h
+---
+
 # UnPack<a name="ZH-CN_TOPIC_0000002047032737"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

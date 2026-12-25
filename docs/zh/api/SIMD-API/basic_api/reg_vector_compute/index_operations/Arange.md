@@ -1,3 +1,23 @@
+---
+type: API
+title: Arange
+description: 以传入标量值为起始或终止值，生成递增或递减的索引序列并保存在目的寄存器中。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/index_operations/Arange.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_vec_arange_intf.h
+---
+
 # Arange<a name="ZH-CN_TOPIC_0000001960926493"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

@@ -1,3 +1,20 @@
+---
+type: API
+title: L1OrL0CUbDataMove
+description: 提供L1 Buffer及L0C Buffer与Unified Buffer间数据搬运接口概述，涵盖连续搬运、高维切分、格式转换及随路量化激活等场景。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.data_movement.data_copy
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/data_move_guide/L1_or_L0C_UB_data_move.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # L1或L0C与UB数据搬运
 
 ## 总体说明<a name="ZH-CN_TOPIC_0000002574022823"></a>

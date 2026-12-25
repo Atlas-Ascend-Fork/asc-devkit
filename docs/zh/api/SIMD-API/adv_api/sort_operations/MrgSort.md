@@ -1,3 +1,24 @@
+---
+type: API
+title: MrgSort
+description: 将已排好序的最多4条队列合并排列成1条队列，结果按照score域由大到小排序。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.ordering
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/sort_operations/MrgSort.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+---
+
 # MrgSort
 
 ## 产品支持情况

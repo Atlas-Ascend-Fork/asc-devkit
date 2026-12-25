@@ -1,3 +1,24 @@
+---
+type: API
+title: Arange（索引计算）
+description: 给定起始值，等差值和长度，返回一个等差数列。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.indexing
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/index_compute/Arange.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+---
+
 # Arange
 
 ## 产品支持情况

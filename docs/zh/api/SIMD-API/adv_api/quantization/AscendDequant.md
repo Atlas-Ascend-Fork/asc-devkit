@@ -1,3 +1,28 @@
+---
+type: API
+title: AscendDequant
+description: 按元素做反量化计算，将int32_t数据类型反量化为half/float等数据类型，反量化系数可为标量或向量，最多支持二维输入。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.quantization
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/quantization/AscendDequant.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/adv_api/quantization/ascend_dequant.h
+---
+
 # AscendDequant
 
 ## 产品支持情况

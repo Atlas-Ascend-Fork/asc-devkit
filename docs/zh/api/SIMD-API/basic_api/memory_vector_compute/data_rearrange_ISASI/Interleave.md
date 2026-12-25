@@ -1,3 +1,23 @@
+---
+type: API
+title: Interleave
+description: 将两个源操作数中的元素交织存入两个结果操作数中，要求元素个数为偶数。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.data_movement.layout_transform
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_rearrange_ISASI/Interleave.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_vec_duplicate_intf.h
+---
+
 # Interleave<a name="ZH-CN_TOPIC_0000002166544241"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

@@ -1,3 +1,20 @@
+---
+type: API
+title: 数据通路（概述）
+description: AI Core是昇腾处理器的核心计算单元，以NPU架构版本2201为例，其内部分层存储架构如图1所示，主要包含以下组成部分：
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/data_move_guide/overview/data_path.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # 数据通路<a name="ZH-CN_TOPIC_0000002535040662"></a>
 
 ## AI Core硬件架构与存储单元

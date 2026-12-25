@@ -1,3 +1,20 @@
+---
+type: API
+title: HCCL Tiling构造函数
+description: 用于创建一个Mc2CcTilingConfig对象。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.data_movement.communication.collective_communication
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/HCCL_communication/HCCL_Tiling/HCCL_Tiling_constructor.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms: []
+---
+
 # HCCL Tiling构造函数
 
 ## 功能说明

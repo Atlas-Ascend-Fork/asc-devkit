@@ -1,3 +1,22 @@
+---
+type: API
+title: SetDequantType
+description: 设置Matmul量化或反量化模式，支持同一系数和向量两种量化反量化模式
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.programming_model.execution_unit.cube
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetDequantType.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+source_headers:
+- include/adv_api/matmul/matmul_tiling_base.h
+---
+
 # SetDequantType
 
 ## 功能说明

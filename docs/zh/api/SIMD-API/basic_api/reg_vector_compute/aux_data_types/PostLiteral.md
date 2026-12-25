@@ -1,3 +1,20 @@
+---
+type: API
+title: PostLiteral
+description: 枚举类型，用于控制是否开启UB地址自动更新功能，含NORMAL不更新和UPDATE更新两种模式。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/aux_data_types/PostLiteral.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-10T04:14:14Z'
+platforms: []
+---
+
 # PostLiteral<a name="ZH-CN_TOPIC_0000001956862301"></a>
 
 | 参数名 | 描述 |

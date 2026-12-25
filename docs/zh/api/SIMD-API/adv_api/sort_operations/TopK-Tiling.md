@@ -1,3 +1,20 @@
+---
+type: API
+title: TopKTiling
+description: 获取TopK kernel计算时所需的Tiling参数，包括临时空间大小和tiling信息。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.ordering
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/sort_operations/TopK-Tiling.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # TopK Tiling
 
 ## 功能说明

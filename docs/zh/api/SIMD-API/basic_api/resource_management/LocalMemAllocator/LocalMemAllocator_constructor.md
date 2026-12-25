@@ -1,3 +1,26 @@
+---
+type: API
+title: LocalMemAllocatorConstructor
+description: LocalMemAllocator构造函数，用于初始化指定物理位置的内存分配器对象。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.memory_management
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/resource_management/LocalMemAllocator/LocalMemAllocator_constructor.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-10T04:14:14Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/basic_api/kernel_tensor.h
+---
+
 # LocalMemAllocator构造函数<a name="ZH-CN_TOPIC_0000002337736701"></a>
 
 ## 产品支持情况<a name="section73648168211"></a>

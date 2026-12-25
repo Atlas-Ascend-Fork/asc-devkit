@@ -1,3 +1,23 @@
+---
+type: API
+title: BitwiseAnd
+description: 逐比特对两个输入进行与操作。 !
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.math_function
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/math_compute/BitwiseAnd_interface/BitwiseAnd.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/adv_api/math/bitwise_and.h
+---
+
 # BitwiseAnd
 
 ## 产品支持情况

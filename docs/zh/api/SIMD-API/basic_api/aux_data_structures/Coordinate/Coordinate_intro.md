@@ -1,3 +1,19 @@
+---
+type: API
+title: Coordinate简介
+description: Coordinate本质上是一个元组（tuple），用于表示张量在不同维度的位置信息，即坐标值。Coordinate（坐标）和Layout（布局）、Index（内存位置索引）之间存在紧密的关联：
+tags:
+- task.lookup
+- topic.programming_model.development_mode.tensor_programming
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/aux_data_structures/Coordinate/Coordinate_intro.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms: []
+---
+
 # Coordinate简介<a name="ZH-CN_TOPIC_0000002400346593"></a>
 
 Coordinate本质上是一个元组（tuple），用于表示张量在不同维度的位置信息，即坐标值。Coordinate（坐标）和[Layout](../Layout/Layout.md)（布局）、Index（内存位置索引）之间存在紧密的关联：

@@ -1,3 +1,23 @@
+---
+type: API
+title: GroupBarrier
+description: 头文件路径为"basic_api/core_mng/roc/kernel_operator_group_barrier_intf.h"。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/GroupBarrier.md
+  role: primary
+created_at: '2026-12-24T12:38:36Z'
+updated_at: '2026-12-24T12:38:36Z'
+platforms:
+- '950'
+- a2
+source_headers:
+- include/basic_api/core_mng/roc/kernel_operator_group_barrier_intf.h
+---
+
 # GroupBarrier
 
 ## 产品支持情况

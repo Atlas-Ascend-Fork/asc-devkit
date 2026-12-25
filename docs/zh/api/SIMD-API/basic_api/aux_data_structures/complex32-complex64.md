@@ -1,3 +1,20 @@
+---
+type: API
+title: complex32/complex64
+description: 复数类型，其中complex32表示实部和虚部都是half类型的复数，位宽为32位；complex64表示实部和虚部都是float类型的复数，位宽为64位。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/aux_data_structures/complex32-complex64.md
+  role: primary
+created_at: '2026-12-24T12:38:36Z'
+updated_at: '2026-12-24T12:38:36Z'
+platforms:
+- '950'
+---
+
 # complex32/complex64<a name="ZH-CN_TOPIC_0000002187413378"></a>
 
 ## 产品支持情况<a name="section73648168211"></a>

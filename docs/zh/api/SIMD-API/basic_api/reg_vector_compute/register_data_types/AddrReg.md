@@ -1,3 +1,21 @@
+---
+type: API
+title: AddrReg
+description: 用于Reg矢量计算管理地址偏移量的专用寄存器，支持1至4层循环轴索引与步长绑定，逐层累加地址偏移。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/register_data_types/AddrReg.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+---
+
 # AddrReg<a name="ZH-CN_TOPIC_0000002081579973"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

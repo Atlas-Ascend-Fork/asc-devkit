@@ -1,3 +1,25 @@
+---
+type: API
+title: MetricsProfStop
+description: 设置性能数据采集信号停止，与MetricsProfStart配合使用，用于指定msOpProf调优的kernel侧代码段范围。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.debugging
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/debug_interface/performance_stats/MetricsProfStop.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+source_headers:
+- include/basic_api/kernel_prof_trace_intf.h
+---
+
 # MetricsProfStop<a name="ZH-CN_TOPIC_0000002044684574"></a>
 
 ## 产品支持情况

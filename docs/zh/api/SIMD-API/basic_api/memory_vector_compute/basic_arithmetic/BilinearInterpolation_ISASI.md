@@ -1,3 +1,26 @@
+---
+type: API
+title: BilinearInterpolation
+description: 双目矢量计算接口，通过水平+垂直双层循环完成乘累加，适用于非规则数据访问+权重乘加场景。软仿接口。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/BilinearInterpolation_ISASI.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/basic_api/kernel_operator_vec_bilinearinterpolation_intf.h
+---
+
 # BilinearInterpolation\(ISASI\)<a name="ZH-CN_TOPIC_0000001786742102"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

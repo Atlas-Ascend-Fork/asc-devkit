@@ -1,3 +1,23 @@
+---
+type: API
+title: VectorPadding
+description: 根据填充模式和方向对源操作数按datablock进行填充操作，支持邻近数填充和对称填充等模式。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_padding/VectorPadding_ISASI.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- 310p
+source_headers:
+- include/basic_api/kernel_operator_vec_vpadding_intf.h
+---
+
 # VectorPadding\(ISASI\)<a name="ZH-CN_TOPIC_0000001870220489"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

@@ -1,3 +1,20 @@
+---
+type: API
+title: UB与UB数据搬运
+description: Unified Buffer（UB）之间的数据搬运提供了灵活的接口支持，共有两组接口：DataCopy提供了基础的数据搬运能力，支持连续和非连续数据搬运；Copy除了支持连续和非连续数据搬运，还提供了mask操作和DataBlock间隔操作的能力，支持在接口内部和接口外部设置mask。具体接口功能如下表所示。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.data_movement.data_copy
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/data_move_guide/UB_UB_data_move.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms: []
+---
+
 # UB与UB数据搬运<a name="ZH-CN_TOPIC_0000001499154365"></a>
 
 ## 总体说明<a name="ZH-CN_TOPIC_0000002574022829"></a>

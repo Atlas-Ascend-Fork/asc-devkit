@@ -1,3 +1,22 @@
+---
+type: API
+title: SetDebugMode
+description: uint32_t SetDebugMode(uint8_t debugMode)
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.data_movement.communication.collective_communication
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/HCCL_communication/HCCL_Tiling/SetDebugMode.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+source_headers:
+- include/adv_api/hccl/hccl_tiling.h
+---
+
 # SetDebugMode
 
 ## 功能说明

@@ -1,3 +1,26 @@
+---
+type: API
+title: BatchNorm
+description: 对每一层输入做规范化处理，在batch维度上计算均值和方差进行归一化，再通过缩放和平移参数调整分布，加速训练并提升泛化能力。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.normalization
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/normalization/BatchNorm.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/adv_api/normalization/batchnorm.h
+---
+
 # BatchNorm
 
 ## 产品支持情况

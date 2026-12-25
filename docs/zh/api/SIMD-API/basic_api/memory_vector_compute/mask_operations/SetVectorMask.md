@@ -1,3 +1,30 @@
+---
+type: API
+title: SetVectorMask
+description: 矢量计算时设置mask，支持Normal模式控制单次迭代参与计算元素和Counter模式控制总计算元素个数。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.masking
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/mask_operations/SetVectorMask.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- '910'
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_common.h
+---
+
 # SetVectorMask<a name="ZH-CN_TOPIC_0000001839731333"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

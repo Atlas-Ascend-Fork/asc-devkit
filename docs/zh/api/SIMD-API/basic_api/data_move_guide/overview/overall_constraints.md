@@ -1,3 +1,20 @@
+---
+type: API
+title: 总体约束说明（概述）
+description: 所有数据搬运接口共享若干通用约束规则，在进行任何搬运操作前都应确保这些约束被满足，否则可能导致未定义行为或数据异常。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/data_move_guide/overview/overall_constraints.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms: []
+---
+
 # 总体约束说明<a name="ZH-CN_TOPIC_0000002565840545"></a>
 
 所有数据搬运接口共享若干通用约束规则，在进行任何搬运操作前都应确保这些约束被满足，否则可能导致未定义行为或数据异常。

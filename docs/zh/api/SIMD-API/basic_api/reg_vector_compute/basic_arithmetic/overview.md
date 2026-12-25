@@ -1,3 +1,19 @@
+---
+type: API
+title: Reg矢量计算概述
+description: 寄存器矢量基本算术运算接口概述，涵盖Abs、Exp、Add、Mul等单目、双目及标量双目运算。
+tags:
+- task.lookup
+- topic.programming_model.execution_unit.vector
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/overview.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+---
+
 # 概述
 
 **表 1**  单目运算

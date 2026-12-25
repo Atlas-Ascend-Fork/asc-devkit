@@ -1,3 +1,23 @@
+---
+type: API
+title: IsInf
+description: 按元素判断输入浮点数是否为正负无穷，输出浮点数或布尔值
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.math_function
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/math_compute/IsInf_interface/IsInf.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/adv_api/math/is_inf.h
+---
+
 # IsInf
 
 ## 产品支持情况

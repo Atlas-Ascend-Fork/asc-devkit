@@ -1,3 +1,23 @@
+---
+type: API
+title: SetMMLayoutTransform
+description: 控制Mmad/MmadWithSparse计算结果的优先方向（M或N）。该接口已废弃，请使用SetMMRowMajor/SetMMColumnMajor替代。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute_aux_config/SetMMLayoutTransform.md
+  role: primary
+created_at: '2026-12-24T12:38:36Z'
+updated_at: '2026-12-24T12:38:36Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310b
+---
+
 # SetMMLayoutTransform
 
 ## 产品支持情况

@@ -1,3 +1,19 @@
+---
+type: API
+title: LocalMemAllocator简介
+description: LocalMemAllocator是在使用静态Tensor编程时用于内存管理的类，用户无需构建TPipe/TQue，而是直接创建LocalTensor对象（也可以直接通过LocalTensor构造函数进行构造）并开发算子，从而减少运行时的开销，实现更优的性能。
+tags:
+- task.lookup
+- topic.implementation.memory_management
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/resource_management/LocalMemAllocator/LocalMemAllocator_intro.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+---
+
 # LocalMemAllocator简介<a name="ZH-CN_TOPIC_0000002337856509"></a>
 
 LocalMemAllocator是在使用[静态Tensor编程](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md)时用于内存管理的类，用户无需构建TPipe/TQue，而是直接创建LocalTensor对象（也可以直接通过[LocalTensor构造函数](../../data_structures/LocalTensor/LocalTensor_constructor.md)进行构造）并开发算子，从而减少运行时的开销，实现更优的性能。

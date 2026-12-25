@@ -1,3 +1,27 @@
+---
+type: API
+title: ResetMask
+description: 恢复mask值为默认值（全1），表示矢量计算中每次迭代内所有元素都参与运算。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.masking
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/mask_operations/ResetMask.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+source_headers:
+- include/basic_api/kernel_common.h
+---
+
 # ResetMask<a name="ZH-CN_TOPIC_0000001857638449"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

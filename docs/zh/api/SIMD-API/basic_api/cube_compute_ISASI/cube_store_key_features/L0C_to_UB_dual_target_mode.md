@@ -1,3 +1,21 @@
+---
+type: API
+title: L0C Buffer到UB双目标模式
+description: 同一AI Core内有一个Cube Core和两个Vector Core，当启用双目标模式控制时，L0C Buffer中的M×N矩阵将被分成两半，并同时分别写入两个Vector
+  Core各自的UB中，其中前半部分写入SUB BLOCK0，后半部分写入SUB BLOCK1。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_store_key_features/L0C_to_UB_dual_target_mode.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms: []
+---
+
 # L0C Buffer到UB双目标模式
 
 ## 特性说明

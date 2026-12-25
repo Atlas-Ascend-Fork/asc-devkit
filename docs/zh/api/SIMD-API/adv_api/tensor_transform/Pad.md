@@ -1,3 +1,26 @@
+---
+type: API
+title: Pad
+description: 对二维Tensor在width方向上pad到32B对齐，或对已对齐但含冗余数据的列填充设定值。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.data_movement.layout_transform
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/tensor_transform/Pad.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/adv_api/pad/pad.h
+---
+
 # Pad
 
 ## 产品支持情况

@@ -1,3 +1,23 @@
+---
+type: API
+title: MulDstAdd
+description: 将目的操作数与源操作数逐元素相乘再加另一个源操作数，结果写回目的操作数。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.compute.composite
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/composite_compute/MulDstAdd.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_vec_fused_intf.h
+---
+
 # MulDstAdd<a name="ZH-CN_TOPIC_0000002093730614"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

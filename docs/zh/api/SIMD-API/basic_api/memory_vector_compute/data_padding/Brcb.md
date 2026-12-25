@@ -1,3 +1,28 @@
+---
+type: API
+title: Brcb
+description: 数据填充接口，每次取输入张量8个数，将每个数填充到结果张量一个DataBlock（32字节）中。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_padding/Brcb.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_operator_vec_brcb_intf.h
+---
+
 # Brcb<a name="ZH-CN_TOPIC_0000002543424524"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

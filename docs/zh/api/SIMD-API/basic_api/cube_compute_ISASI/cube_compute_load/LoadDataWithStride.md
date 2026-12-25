@@ -1,3 +1,23 @@
+---
+type: API
+title: LoadDataWithStride
+description: 将NC1HWC0格式的Feature Map完成Image to Column展开后搬入对应内存，支持配置输出矩阵K轴方向偏移量dstStride。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadDataWithStride.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_mm_intf.h
+---
+
 # LoadDataWithStride<a id="ZH-CN_TOPIC_0000002659754907"></a>
 
 ## 产品支持情况<a id="section796754519912"></a>

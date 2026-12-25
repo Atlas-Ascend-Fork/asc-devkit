@@ -1,3 +1,23 @@
+---
+type: API
+title: SubC
+description: 根据mask对源操作数srcReg0、srcReg1及输入进位carrySrc按元素求差，将结果写入dstReg，同时将进位结果写入carry寄存器。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/SubC.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_vec_binary_intf.h
+---
+
 # SubC<a name="ZH-CN_TOPIC_0000002080143865"></a>
 
 ## 产品支持情况

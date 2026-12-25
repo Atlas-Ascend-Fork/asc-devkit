@@ -1,3 +1,28 @@
+---
+type: API
+title: CastFloatToHalfInt32
+description: 将float类型标量数据转换为half或int32_t类型标量数据，支持多种舍入模式。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.scalar
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/scalar_compute/Cast_float_to_half_int32.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_operator_scalar_intf.h
+---
+
 # Cast（float转half/int32\_t）<a name="ZH-CN_TOPIC_0000001787470378"></a>
 
 ## 产品支持情况

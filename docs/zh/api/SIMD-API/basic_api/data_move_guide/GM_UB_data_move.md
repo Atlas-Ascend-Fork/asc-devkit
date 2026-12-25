@@ -1,3 +1,20 @@
+---
+type: API
+title: GmUbDataMove
+description: 提供Global Memory与Unified Buffer间数据搬运接口概述，支持连续搬运、高维切分、切片搬运、格式转换及非对齐搬运等场景。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.data_movement.data_copy
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/data_move_guide/GM_UB_data_move.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # GM与UB数据搬运<a name="ZH-CN_TOPIC_0000002573902833"></a>
 
 ## 总体说明<a name="ZH-CN_TOPIC_0000002543422566"></a>

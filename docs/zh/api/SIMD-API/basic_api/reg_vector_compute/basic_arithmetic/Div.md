@@ -1,3 +1,23 @@
+---
+type: API
+title: Div
+description: 对srcReg0和srcReg1按元素相除，结果写入dstReg。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/basic_arithmetic/Div.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_vec_binary_intf.h
+---
+
 # Div<a name="ZH-CN_TOPIC_0000001929668264"></a>
 
 ## 产品支持情况

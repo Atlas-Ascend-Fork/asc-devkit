@@ -1,3 +1,20 @@
+---
+type: API
+title: LogSoftMaxTiling
+description: 用于在host侧获取LogSoftMax接口所需的最大最小临时空间大小，并计算Tiling参数传递到kernel侧使用。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.activation
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/activation_functions/LogSoftMax_interface/LogSoftMax-Tiling.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # LogSoftMax Tiling
 
 ## 功能说明

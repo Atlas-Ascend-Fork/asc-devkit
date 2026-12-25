@@ -1,3 +1,23 @@
+---
+type: API
+title: BitwiseXor
+description: 逐比特对两个输入进行异或操作。 !
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.math_function
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/math_compute/BitwiseXor_interface/BitwiseXor.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/adv_api/math/bitwise_xor.h
+---
+
 # BitwiseXor
 
 ## 产品支持情况

@@ -1,3 +1,28 @@
+---
+type: API
+title: GetPosition
+description: 获取LocalTensor所在的TPosition逻辑位置，支持TPosition为VECIN、VECOUT、VECCALC、A1、A2、B1、B2、CO1、CO2。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.development_mode.tensor_programming
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/data_structures/LocalTensor/GetPosition.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- '910'
+source_headers:
+- include/basic_api/kernel_tensor.h
+---
+
 # GetPosition<a name="ZH-CN_TOPIC_0000002364845741"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

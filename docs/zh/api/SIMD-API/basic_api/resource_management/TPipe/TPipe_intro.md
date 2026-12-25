@@ -1,3 +1,19 @@
+---
+type: API
+title: TPipe简介
+description: TPipe用于统一管理Device端内存等资源，一个Kernel函数必须且只能初始化一个TPipe对象。其主要功能包括：
+tags:
+- task.lookup
+- topic.implementation.memory_management
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/resource_management/TPipe/TPipe_intro.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-10T10:12:59Z'
+platforms: []
+---
+
 # TPipe简介<a name="ZH-CN_TOPIC_0000002417498765"></a>
 
 TPipe用于统一管理Device端内存等资源，一个核函数（Kernel）必须且只能初始化一个TPipe对象。其主要功能包括：

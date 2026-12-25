@@ -1,3 +1,19 @@
+---
+type: API
+title: GetBesselI0MaxMinTmpSize
+description: 本接口为试验接口，在后续版本中可能会调整或改进，不保证后续兼容性。请开发者在使用过程中关注后续版本更新。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/experimental/BesselI0_interface/GetBesselI0MaxMinTmpSize.md
+  role: primary
+created_at: '2026-09-12T03:09:26Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # GetBesselI0MaxMinTmpSize
 
 ## 功能说明

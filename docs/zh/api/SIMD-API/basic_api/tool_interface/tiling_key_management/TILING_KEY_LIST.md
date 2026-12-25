@@ -1,3 +1,24 @@
+---
+type: API
+title: TILING_KEY_LIST
+description: TILING_KEY_LIST函数用于在核函数中判断当前执行的TilingKey是否与Host侧配置的指定TilingKey匹配，从而标识满足TilingKey
+  == key1或TilingKey == key2条件的分支逻辑。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.tiling
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/tool_interface/tiling_key_management/TILING_KEY_LIST.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+---
+
 # TILING\_KEY\_LIST<a name="ZH-CN_TOPIC_0000002516636745"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

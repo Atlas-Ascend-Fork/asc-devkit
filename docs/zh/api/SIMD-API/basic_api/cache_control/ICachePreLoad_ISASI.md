@@ -1,3 +1,26 @@
+---
+type: API
+title: ICachePreLoad
+description: 从指令所在GM地址预加载指令到ICache中，支持配置预取长度，提升指令读取效率。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.data_movement.memory_access
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cache_control/ICachePreLoad_ISASI.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/basic_api/kernel_operator_cache_intf.h
+---
+
 # ICachePreLoad\(ISASI\)<a name="ZH-CN_TOPIC_0000001834752537"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

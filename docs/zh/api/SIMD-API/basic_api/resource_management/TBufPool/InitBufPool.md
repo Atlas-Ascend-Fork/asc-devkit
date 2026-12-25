@@ -1,3 +1,29 @@
+---
+type: API
+title: InitBufPool
+description: 从Tpipe或TBufPool划分资源池，支持非共享模式和共享模式（复用已有资源池地址）。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.memory_management
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/resource_management/TBufPool/InitBufPool.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- '910'
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_tpipe.h
+---
+
 # InitBufPool<a name="ZH-CN_TOPIC_0000001912802253"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

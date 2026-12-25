@@ -1,3 +1,21 @@
+---
+type: API
+title: Mc2CcKernelLaunch
+description: 使用Mc2AcquireCcResCtx返回的通信资源上下文启动通信服务端。AI CPU路径下，本接口在指定AI CPU任务流上启动AI
+  CPU Server；CCU路径下，本接口启动CCU服务端。后续AI Core侧调用HCCL高阶API时，会作为客户端向服务端下发实际通信任务。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/HCCL_communication/HCCL_MC2/Mc2CcKernelLaunch.md
+  role: primary
+created_at: '2026-10-20T07:46:54Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+---
+
 # Mc2CcKernelLaunch
 
 ## 产品支持情况

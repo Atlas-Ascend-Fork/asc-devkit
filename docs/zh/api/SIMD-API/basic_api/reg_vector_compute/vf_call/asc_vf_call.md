@@ -1,3 +1,20 @@
+---
+type: API
+title: asc_vf_call
+description: 在SIMD编程场景下使用。用于启动SIMD VF（Vector Function）子任务。
+tags:
+- task.lookup
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/vf_call/asc_vf_call.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+---
+
 # asc\_vf\_call<a name="ZH-CN_TOPIC_0000002563057755"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

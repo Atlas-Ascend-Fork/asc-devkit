@@ -1,3 +1,23 @@
+---
+type: API
+title: Select
+description: 根据mask的比特位值从src0或src1中选取元素，bit为1选src0，bit为0选src1。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/MaskReg_compute/Select.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_maskreg_intf.h
+---
+
 # Select<a name="ZH-CN_TOPIC_0000001985457929"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

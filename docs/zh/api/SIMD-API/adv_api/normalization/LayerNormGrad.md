@@ -1,3 +1,27 @@
+---
+type: API
+title: LayerNormGrad
+description: 'LayerNormGrad是一个函数，用于计算LayerNorm的反向传播梯度。该接口单独使用会输出x、resForGamma；也可以和LayerNormGradBeta配合使用，输出的resForGamma传递给LayerNormGradBeta，
+  LayerNormGradBeta接口会输出gamma和beta，配合使用时就可以同时得到x、Gamma、beta。 算法公式为:'
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.normalization
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/normalization/LayerNormGrad.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/adv_api/normalization/layernormgrad.h
+---
+
 # LayerNormGrad
 
 ## 产品支持情况

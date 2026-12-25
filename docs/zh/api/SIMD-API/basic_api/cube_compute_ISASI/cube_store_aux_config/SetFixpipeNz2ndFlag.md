@@ -1,3 +1,28 @@
+---
+type: API
+title: SetFixpipeNz2ndFlag
+description: DataCopy数据搬运（L0C Buffer->GM）过程中进行随路格式转换（NZ格式转换为ND格式）时，通过调用该接口设置格式转换的相关配置。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_store_aux_config/SetFixpipeNz2ndFlag.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310b
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_operator_fixpipe_intf.h
+---
+
 # SetFixpipeNz2ndFlag<a id="ZH-CN_TOPIC_0000002569070993"></a>
 
 ## 产品支持情况<a id="zh-cn_topic_0000002516209232_section18204144912492"></a>

@@ -1,3 +1,19 @@
+---
+type: API
+title: 寄存器数据类型
+description: Reg矢量计算API操作的基础寄存器数据类型介绍如下：
+tags:
+- task.lookup
+- topic.programming_model.execution_unit.vector
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/register_data_types/register_data_types.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+---
+
 # 寄存器数据类型<a name="ZH-CN_TOPIC_0000001952211245"></a>
 
 Reg矢量计算API操作的基础寄存器数据类型介绍如下：

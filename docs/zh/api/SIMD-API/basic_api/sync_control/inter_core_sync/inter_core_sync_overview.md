@@ -1,3 +1,19 @@
+---
+type: API
+title: 核间同步能力概述
+description: 核间同步的使用场景通常是：一个核计算所依赖的数据，需要等待其他相关核的计算全部完成后才能获取。
+tags:
+- task.lookup
+- topic.implementation.synchronization
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/sync_control/inter_core_sync/inter_core_sync_overview.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms: []
+---
+
 # 核间同步能力概述<a name="ZH-CN_TOPIC_0000002555803758"></a>
 
 核间同步的使用场景通常是：一个核计算所依赖的数据，需要等待其他相关核的计算全部完成后才能获取。  

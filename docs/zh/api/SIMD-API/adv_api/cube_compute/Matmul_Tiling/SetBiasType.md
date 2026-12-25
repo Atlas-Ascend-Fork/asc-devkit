@@ -1,3 +1,20 @@
+---
+type: API
+title: SetBiasType
+description: 设置Bias的位置，数据格式，数据类型等信息，这些信息需要和kernel侧的设置保持一致。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.programming_model.execution_unit.cube
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/SetBiasType.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # SetBiasType
 
 ## 功能说明

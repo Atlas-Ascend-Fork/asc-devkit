@@ -1,3 +1,26 @@
+---
+type: API
+title: FixpipeL0CToGM
+description: 将L0C Buffer中的矩阵计算结果搬运至Global Memory，支持随路量化、ReLU和格式转换的组合接口。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310b
+- kirin_x90
+- kirin_9030
+---
+
 # Fixpipe（L0C到GM数据搬运）<a id="ZH-CN_TOPIC_0000002569070977"></a>
 
 ## 产品支持情况<a id="zh-cn_topic_0000002542828493_section796754519912"></a>

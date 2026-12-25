@@ -1,3 +1,23 @@
+---
+type: API
+title: ResetLoopModePara
+description: 重置loop mode参数，与SetLoopModePara搭配使用，在使能loop mode的数据搬运结束后调用。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move_aux_config/ResetLoopModePara.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_data_copy_intf.h
+---
+
 # ResetLoopModePara<a name="ZH-CN_TOPIC_0000002380348618"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

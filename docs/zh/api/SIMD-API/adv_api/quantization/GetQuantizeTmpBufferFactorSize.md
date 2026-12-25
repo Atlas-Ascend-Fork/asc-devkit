@@ -1,3 +1,22 @@
+---
+type: API
+title: GetQuantizeTmpBufferFactorSize
+description: 获取Quantize接口的maxLiveNodeCount和extraBuf，在固定空间大小下推算算子单次最大计算元素数量。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.quantization
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/quantization/GetQuantizeTmpBufferFactorSize.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+source_headers:
+- include/adv_api/quantization/quantize_tiling.h
+---
+
 # GetQuantizeTmpBufferFactorSize
 
 ## 功能说明

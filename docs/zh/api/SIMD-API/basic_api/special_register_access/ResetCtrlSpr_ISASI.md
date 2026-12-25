@@ -1,3 +1,23 @@
+---
+type: API
+title: ResetCtrlSpr
+description: 对CTRL寄存器的特定比特位做重置，恢复为默认值。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.system_variable
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/special_register_access/ResetCtrlSpr_ISASI.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_common_intf.h
+---
+
 # ResetCtrlSpr(ISASI)
 
 ## 产品支持情况

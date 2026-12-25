@@ -1,3 +1,23 @@
+---
+type: API
+title: LoadDataUnzip
+description: 将GM上的数据解压并搬运到L1 Buffer（A1/B1）或L0B Buffer（B2）上。执行该API前需要执行LoadUnzipIndex加载压缩索引表。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_load_aux_config/LoadDataUnzip.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- 310p
+source_headers:
+- include/basic_api/kernel_operator_mm_intf.h
+---
+
 # LoadDataUnzip<a name="ZH-CN_TOPIC_0000001913015096"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

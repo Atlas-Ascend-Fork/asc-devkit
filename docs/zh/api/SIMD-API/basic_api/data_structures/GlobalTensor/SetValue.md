@@ -1,3 +1,28 @@
+---
+type: API
+title: SetValue
+description: 设置GlobalTensor指定偏移位置的元素值，操作先写入DCache，需配合DataCacheCleanAndInvalid确保一致性。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.development_mode.tensor_programming
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/data_structures/GlobalTensor/SetValue.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- '910'
+source_headers:
+- include/basic_api/kernel_tensor.h
+---
+
 # SetValue<a name="ZH-CN_TOPIC_0000002167530617"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

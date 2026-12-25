@@ -1,3 +1,29 @@
+---
+type: API
+title: Reset
+description: 切换TBufPool资源池时使用，结束当前资源池相关事件，资源池及Buffer仍然存在。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.memory_management
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/resource_management/TBufPool/Reset.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- '910'
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_tpipe.h
+---
+
 # Reset<a name="ZH-CN_TOPIC_0000001912722605"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

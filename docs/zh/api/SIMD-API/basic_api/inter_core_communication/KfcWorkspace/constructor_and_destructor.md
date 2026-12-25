@@ -1,3 +1,22 @@
+---
+type: API
+title: 构造函数与析构函数
+description: 用于创建KfcWorkspace对象，Kfc全称为kernel function call，表示核间通信调用。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/inter_core_communication/KfcWorkspace/constructor_and_destructor.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+---
+
 # 构造函数与析构函数<a name="ZH-CN_TOPIC_0000001968645092"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

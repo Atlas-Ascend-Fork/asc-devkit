@@ -1,3 +1,21 @@
+---
+type: API
+title: SetFixPipeAddr
+description: DataCopy数据搬运（L0C Buffer->GM）过程中进行随路量化后，通过调用该接口设置Elementwise操作时LocalTensor的地址。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_store_aux_config/SetFixPipeAddr.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- 310b
+---
+
 # SetFixPipeAddr<a name="ZH-CN_TOPIC_0000002090402209"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

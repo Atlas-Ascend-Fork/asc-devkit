@@ -1,3 +1,25 @@
+---
+type: API
+title: CastMultiTypeToFloat
+description: 将bfloat16_t、fp8、fp4等多种类型标量数据转换为float类型。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.scalar
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/scalar_compute/Cast_multi_type_to_float.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+source_headers:
+- include/basic_api/kernel_operator_scalar_intf.h
+---
+
 # Cast（多类型转float）<a name="ZH-CN_TOPIC_0000001623525812"></a>
 
 ## 产品支持情况

@@ -1,3 +1,26 @@
+---
+type: API
+title: Normalize
+description: 在已知均值和方差的情况下，计算shape为[A,R]输入数据的标准差倒数rstd和归一化结果y，其中γ为缩放系数、β为平移系数、ε为防除零系数。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.normalization
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/normalization/Normalize.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+source_headers:
+- include/adv_api/normalization/normalize.h
+---
+
 # Normalize
 
 ## 产品支持情况

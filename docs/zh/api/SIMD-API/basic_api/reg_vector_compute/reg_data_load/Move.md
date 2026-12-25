@@ -1,3 +1,23 @@
+---
+type: API
+title: Move
+description: 将srcReg中的有效元素逐个复制写入dstReg对应位置，无效位置保留dstReg原值，支持传入mask参数控制有效元素。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_load/Move.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_datacopy_intf.h
+---
+
 # Move
 
 ## 产品支持情况<a name="section1550532418810"></a>

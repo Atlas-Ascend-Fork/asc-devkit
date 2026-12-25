@@ -1,3 +1,23 @@
+---
+type: API
+title: GetSpr
+description: 获取指定特殊寄存器的值，当前支持AR寄存器。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.system_variable
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/special_register_access/GetSpr.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_sys_var_intf.h
+---
+
 # GetSpr<a name="ZH-CN_TOPIC_0000002537557502"></a>
 
 ## 产品支持情况<a name="section364964311912"></a>

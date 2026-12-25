@@ -1,3 +1,20 @@
+---
+type: API
+title: GetBaseM
+description: 获取Tiling计算得到的baseM值。baseM参数的说明请参考表1。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.programming_model.execution_unit.cube
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Tiling/GetBaseM.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+---
+
 # GetBaseM
 
 ## 功能说明

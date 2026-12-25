@@ -1,3 +1,19 @@
+---
+type: API
+title: 比较与选择概述
+description: 比较与选择支持以下接口：
+tags:
+- task.lookup
+- topic.compute.elementwise.comparison_logic
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/compare_and_select/overview.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+---
+
 # 概述
 
 比较与选择支持以下接口：

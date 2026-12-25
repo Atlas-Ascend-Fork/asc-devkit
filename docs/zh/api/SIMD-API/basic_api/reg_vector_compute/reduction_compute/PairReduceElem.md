@@ -1,3 +1,23 @@
+---
+type: API
+title: PairReduceElem
+description: 将源寄存器中相邻两个数值相加，结果保存在目的寄存器的低位位置。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.compute.reduction
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reduction_compute/PairReduceElem.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_vec_reduce_intf.h
+---
+
 # PairReduceElem<a name="ZH-CN_TOPIC_0000002045329737"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

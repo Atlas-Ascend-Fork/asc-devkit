@@ -1,3 +1,23 @@
+---
+type: API
+title: ScatterDiscrete
+description: 根据索引值index将源操作数srcReg中的元素分散到目的操作数UB中。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_store/Scatter_discrete.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_datacopy_intf.h
+---
+
 # 离散搬出（Scatter）<a name="ZH-CN_TOPIC_0000001929080422"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

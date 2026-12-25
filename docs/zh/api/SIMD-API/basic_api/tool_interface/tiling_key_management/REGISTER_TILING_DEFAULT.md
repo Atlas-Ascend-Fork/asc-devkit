@@ -1,3 +1,27 @@
+---
+type: API
+title: REGISTER_TILING_DEFAULT
+description: 用于在kernel侧注册用户使用标准C++语法自定义的默认TilingData结构体。 注册TilingData结构体用于告知框架侧用户使用标准C++语法来定义TilingData，同时告知框架TilingData结构体类型，用于框架做tiling数据解析。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.tiling
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/tool_interface/tiling_key_management/REGISTER_TILING_DEFAULT.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+source_headers:
+- include/utils/base/sys_macros.h
+---
+
 # REGISTER\_TILING\_DEFAULT<a name="ZH-CN_TOPIC_0000002123262037"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

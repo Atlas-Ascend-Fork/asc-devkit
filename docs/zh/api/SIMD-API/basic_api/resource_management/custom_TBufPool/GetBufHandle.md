@@ -1,3 +1,29 @@
+---
+type: API
+title: GetBufHandle
+description: 根据offset取出自定义TBufPool中管理的内存块，返回TBufHandle类型的内存块句柄。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.memory_management
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/resource_management/custom_TBufPool/GetBufHandle.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- '910'
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_tpipe.h
+---
+
 # GetBufHandle<a name="ZH-CN_TOPIC_0000002051883238"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

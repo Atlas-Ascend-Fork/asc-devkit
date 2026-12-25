@@ -1,3 +1,22 @@
+---
+type: API
+title: GetSqueezeStatus
+description: 头文件路径为："basic_api/kernel_operator_sys_var_intf.h"。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/special_register_access/GetSqueezeStatus.md
+  role: primary
+created_at: '2026-12-24T12:38:36Z'
+updated_at: '2026-12-24T12:38:36Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_sys_var_intf.h
+---
+
 # GetSqueezeStatus
 
 ## 产品支持情况

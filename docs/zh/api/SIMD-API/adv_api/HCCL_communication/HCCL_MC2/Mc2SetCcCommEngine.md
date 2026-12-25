@@ -1,3 +1,20 @@
+---
+type: API
+title: Mc2SetCcCommEngine
+description: 设置MC2通信任务使用的通信引擎，并自动设置与该通信引擎对应的通信服务端启动协议版本，用户无需单独配置该版本。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/HCCL_communication/HCCL_MC2/Mc2SetCcCommEngine.md
+  role: primary
+created_at: '2026-10-20T07:46:54Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+---
+
 # Mc2SetCcCommEngine
 
 ## 产品支持情况

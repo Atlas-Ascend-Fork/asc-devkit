@@ -1,3 +1,29 @@
+---
+type: API
+title: Init
+description: 完成自定义TBufPool资源与eventId等变量的初始化操作，可在自定义构造函数中调用。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.memory_management
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/resource_management/custom_TBufPool/Init.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- '910'
+- kirin_x90
+- kirin_9030
+source_headers:
+- include/basic_api/kernel_tpipe.h
+---
+
 # Init<a name="ZH-CN_TOPIC_0000002051724894"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

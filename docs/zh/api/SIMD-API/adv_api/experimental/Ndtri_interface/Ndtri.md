@@ -1,3 +1,22 @@
+---
+type: API
+title: Ndtri
+description: Ndtri当前属于实验性接口。使用前需要定义CANN_ASC_USE_EXPERIMENTAL，并显式包含头文件：
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/experimental/Ndtri_interface/Ndtri.md
+  role: primary
+created_at: '2026-09-12T03:09:26Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/adv_api/experimental/ndtri.h
+---
+
 # Ndtri
 
 ## 产品支持情况

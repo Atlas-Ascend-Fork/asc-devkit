@@ -1,3 +1,20 @@
+---
+type: API
+title: 辅助数据结构更多样例
+description: 矢量计算基础 API 使用 TensorTrait 的样例集合，演示 Adds 等接口结合 TensorTrait 的调用方式。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.development_mode.tensor_programming
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/aux_data_structures/TensorTrait/more_examples.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+---
+
 # 更多样例<a name="ZH-CN_TOPIC_0000002364273434"></a>
 
 -   矢量计算基础API使用TensorTrait样例

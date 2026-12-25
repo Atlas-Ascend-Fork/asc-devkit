@@ -1,3 +1,25 @@
+---
+type: API
+title: Scatter
+description: 根据目的地址偏移张量将连续输入张量的元素分散到结果张量的指定位置。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/scatter_gather/Scatter_ISASI.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- 310p
+- 310b
+source_headers:
+- include/basic_api/kernel_operator_vec_scatter_intf.h
+---
+
 # Scatter\(ISASI\)<a name="ZH-CN_TOPIC_0000001862055393"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

@@ -1,3 +1,26 @@
+---
+type: API
+title: ShiftRight
+description: 对源操作数中的每个元素进行右移操作，右移位数由标量scalarValue决定，无符号类型执行逻辑右移，有符号类型执行算术右移，支持舍入功能。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/ShiftRight.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310b
+source_headers:
+- include/basic_api/kernel_operator_vec_binary_scalar_intf.h
+---
+
 # ShiftRight<a name="ZH-CN_TOPIC_0000001475200925"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

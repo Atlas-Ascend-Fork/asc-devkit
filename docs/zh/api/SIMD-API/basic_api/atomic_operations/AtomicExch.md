@@ -1,3 +1,23 @@
+---
+type: API
+title: AtomicExch
+description: 对GM地址执行原子交换，将输入标量值写入并返回修改前的旧值。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.atomic
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/atomic_operations/AtomicExch.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_atomic_intf.h
+---
+
 # AtomicExch<a name="ZH-CN_TOPIC_0000002598784433"></a>
 
 ## 产品支持情况

@@ -1,3 +1,27 @@
+---
+type: API
+title: ReduceAny
+description: 对一个多维向量在指定的维度求逻辑或。 定义指定计算的维度（Reduce轴）为R轴，非指定维度（Normal轴）为A轴。如下图所示，对shape为\(2,
+  3\)的二维矩阵进行运算，指定在第一维求逻辑或，输出结果为\[1, 0, 1\]；指定在第二维求逻辑或，输出结果为\[1, 1\]。 图1 ReduceAny按第一个维度计算示例
+  ! 图2 ReduceAny按最后一个维度计算示例 !
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.reduction
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/reduction_operations/ReduceAny_interface/ReduceAny.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+- a2
+- a3
+source_headers:
+- include/adv_api/reduce/reduce.h
+---
+
 # ReduceAny
 
 ## 产品支持情况

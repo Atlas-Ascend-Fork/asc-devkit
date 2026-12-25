@@ -1,3 +1,29 @@
+---
+type: API
+title: LoadData
+description: 将NC1HWC0格式的Feature Map完成Image to Column展开后搬入L0A/L0B Buffer，也可用于2D格式数据搬运。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_3D.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+- '910'
+- kirin_x90
+source_headers:
+- include/basic_api/kernel_operator_mm_intf.h
+---
+
 # LoadData（卷积数据搬运）<a id="ZH-CN_TOPIC_0000002538071224"></a>
 
 ## 产品支持情况<a id="zh-cn_topic_0000002512171652_section796754519912"></a>

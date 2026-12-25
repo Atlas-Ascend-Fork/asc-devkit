@@ -1,3 +1,24 @@
+---
+type: API
+title: AssignQueue
+description: AssignQueue 接口，用于 AIV 绑定 CubeResGroupHandle 中某一个消息队列的序号。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/inter_core_communication/CubeResGroupHandle/AssignQueue.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+source_headers:
+- include/basic_api/core_mng/roc/kernel_operator_cube_group_intf.h
+---
+
 # AssignQueue<a name="ZH-CN_TOPIC_0000001996865753"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

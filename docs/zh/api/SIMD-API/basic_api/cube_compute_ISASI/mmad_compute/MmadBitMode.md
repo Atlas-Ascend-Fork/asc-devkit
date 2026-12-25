@@ -1,3 +1,23 @@
+---
+type: API
+title: MmadBitMode
+description: 优化的矩阵乘加接口，使用联合位域结构体MmadBitModeParams传参，适用于scalar流水成为性能瓶颈的场景。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadBitMode.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_mm_intf.h
+---
+
 # MmadBitMode<a name="ZH-CN_TOPIC_000000253823118101"></a>
 
 ## 产品支持情况

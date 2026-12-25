@@ -1,3 +1,19 @@
+---
+type: API
+title: 复合计算概述
+description: 复合计算支持以下接口：
+tags:
+- task.lookup
+- topic.compute.composite
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/composite_compute/overview.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+---
+
 # 概述
 
 复合计算支持以下接口：

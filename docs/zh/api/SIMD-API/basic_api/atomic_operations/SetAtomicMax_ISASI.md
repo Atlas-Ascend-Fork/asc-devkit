@@ -1,3 +1,25 @@
+---
+type: API
+title: SetAtomicMax
+description: 对后续搬运到GM的数据开启原子取大，将拷贝内容与GM已有值比较后写入最大值。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.atomic
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/atomic_operations/SetAtomicMax_ISASI.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+- a2
+- a3
+source_headers:
+- include/basic_api/kernel_operator_set_atomic_intf.h
+---
+
 # SetAtomicMax\(ISASI\)<a name="ZH-CN_TOPIC_0000001685721321"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

@@ -1,3 +1,20 @@
+---
+type: API
+title: 背景与核心概念
+description: 矩阵计算单元采用分块计算逻辑，例如可并行处理16×16的矩阵分片。在传统的线性存储布局（如row major（行主序）或column major（列主序））中，数据按行或列连续存放。当需要读取一个16×16的矩形数据块时，若直接从内存中获取，则需访问不连续的多个内存地址以逐行“收集”数据，这种非连续访问会导致内存效率显著下降。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_fractal_intro/background_and_core_concepts.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+---
+
 # 背景与核心概念<a name="ZH-CN_TOPIC_0000002569070895"></a>
 
 矩阵计算单元采用分块计算逻辑，例如可并行处理16×16的矩阵分片。在传统的线性存储布局（如row major（行主序）或column major（列主序））中，数据按行或列连续存放。当需要读取一个16×16的矩形数据块时，若直接从内存中获取，则需访问不连续的多个内存地址以逐行“收集”数据，这种非连续访问会导致内存效率显著下降。

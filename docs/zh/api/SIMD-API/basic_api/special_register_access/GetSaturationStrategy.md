@@ -1,3 +1,22 @@
+---
+type: API
+title: GetSaturationStrategy
+description: 头文件路径为："basic_api/kernel_operator_common_intf.h"。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/special_register_access/GetSaturationStrategy.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_operator_common_intf.h
+---
+
 # GetSaturationStrategy
 
 ## 产品支持情况

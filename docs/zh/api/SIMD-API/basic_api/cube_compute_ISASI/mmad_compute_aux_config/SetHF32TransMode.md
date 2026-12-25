@@ -1,3 +1,26 @@
+---
+type: API
+title: SetHF32TransMode
+description: 设置HF32模式取整的具体方式，需要先使用SetHF32Mode开启HF32取整模式。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute_aux_config/SetHF32TransMode.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310b
+source_headers:
+- include/basic_api/kernel_operator_mm_intf.h
+---
+
 # SetHF32TransMode
 
 ## 产品支持情况

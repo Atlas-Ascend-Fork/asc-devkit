@@ -1,3 +1,23 @@
+---
+type: API
+title: Crd2Idx
+description: 将多维坐标通过布局(Layout)转换为内存位置索引，Layout包含Shape和Stride信息。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.development_mode.tensor_programming
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/aux_data_structures/Coordinate/Crd2Idx.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+- a2
+- a3
+---
+
 # Crd2Idx
 
 ## 产品支持情况

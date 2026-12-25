@@ -1,3 +1,23 @@
+---
+type: API
+title: StoreUnAlignMaskReg
+description: 将数据从MaskReg连续搬运至非对齐Unified Buffer，利用非对齐寄存器暂存跨边界数据。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_store/StoreUnalign_MaskReg.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_datacopy_intf.h
+---
+
 # MaskReg非对齐搬出（StoreUnalign）<a name="ZH-CN_TOPIC_0000002554449396"></a>
 
 ## 产品支持情况

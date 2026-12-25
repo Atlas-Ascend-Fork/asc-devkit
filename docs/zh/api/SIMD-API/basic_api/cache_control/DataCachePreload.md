@@ -1,3 +1,27 @@
+---
+type: API
+title: DataCachePreload
+description: 从GM地址预加载数据到DCache，每次调用预加载一个Cache Line大小的数据，提升后续访问效率。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.data_movement.memory_access
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cache_control/DataCachePreload.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+source_headers:
+- include/basic_api/kernel_operator_cache_intf.h
+---
+
 # DataCachePreload<a name="ZH-CN_TOPIC_0000001788032974"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

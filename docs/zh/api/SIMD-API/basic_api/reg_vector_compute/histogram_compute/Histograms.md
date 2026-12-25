@@ -1,3 +1,23 @@
+---
+type: API
+title: Histograms
+description: 对直方图数据进行统计，在目的寄存器原始数据上累加源寄存器数据的频率统计或累计统计结果。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/histogram_compute/Histograms.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_histograms_intf.h
+---
+
 # Histograms<a name="ZH-CN_TOPIC_0000002079418145"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

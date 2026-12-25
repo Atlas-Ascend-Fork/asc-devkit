@@ -1,3 +1,22 @@
+---
+type: API
+title: GetTruncMaxMinTmpSize
+description: 在host侧获取Trunc接口计算所需最大和最小临时空间大小，供Tiling参数选择。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.math_function
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/math_compute/Trunc_interface/GetTruncMaxMinTmpSize.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+source_headers:
+- include/adv_api/math/trunc_tiling.h
+---
+
 # GetTruncMaxMinTmpSize
 
 ## 功能说明

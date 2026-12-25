@@ -1,3 +1,20 @@
+---
+type: API
+title: ShapeInfo（辅助数据结构）
+description: ShapeInfo用来存放LocalTensor或GlobalTensor的shape信息。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.development_mode.tensor_programming
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/aux_data_structures/ShapeInfo.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # ShapeInfo<a name="ZH-CN_TOPIC_0000001848102730"></a>
 
 ## 功能说明<a name="zh-cn_topic_0000001441184464_section618mcpsimp"></a>

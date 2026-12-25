@@ -1,3 +1,26 @@
+---
+type: API
+title: Sort32
+description: 一次迭代内对32个数按score域降序排列，结果以score和index的结构存储在目的张量中。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.compute.ordering
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/sort_and_merge_ISASI/Sort32.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310b
+source_headers:
+- include/basic_api/kernel_operator_proposal_intf.h
+---
+
 # Sort32<a name="ZH-CN_TOPIC_0000001487536634"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

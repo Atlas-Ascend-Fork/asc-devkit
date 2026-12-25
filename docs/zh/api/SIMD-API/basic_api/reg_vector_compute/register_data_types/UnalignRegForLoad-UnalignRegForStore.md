@@ -1,3 +1,21 @@
+---
+type: API
+title: UnalignRegForLoadAndUnalignRegForStore
+description: Reg矢量计算支持对非32字节对齐地址的访问，利用UnalignRegForLoad和UnalignRegForStore作为临时缓存区，实现高效的连续非对齐数据传输。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/register_data_types/UnalignRegForLoad-UnalignRegForStore.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+---
+
 # UnalignRegForLoad & UnalignRegForStore<a name="ZH-CN_TOPIC_0000001956862301"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

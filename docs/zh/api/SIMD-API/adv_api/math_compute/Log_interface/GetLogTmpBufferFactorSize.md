@@ -1,3 +1,22 @@
+---
+type: API
+title: GetLogTmpBufferFactorSize
+description: 获取Log/Log2/Log10接口所需的maxLiveNodeCount和extraBuf，用于在固定临时空间下推算算子单次最大计算元素数量。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.math_function
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/math_compute/Log_interface/GetLogTmpBufferFactorSize.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+source_headers:
+- include/adv_api/math/log_tiling.h
+---
+
 # GetLogTmpBufferFactorSize
 
 ## 功能说明

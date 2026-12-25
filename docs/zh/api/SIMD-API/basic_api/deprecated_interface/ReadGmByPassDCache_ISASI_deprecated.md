@@ -1,3 +1,24 @@
+---
+type: API
+title: ReadGmByPassDCache(ISASI)（废弃）
+description: 该接口已废弃，请使用ReadGmBypassDCache(ISASI)接口替代。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/deprecated_interface/ReadGmByPassDCache_ISASI_deprecated.md
+  role: primary
+created_at: '2026-09-12T03:09:26Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+- a2
+- a3
+source_headers:
+- include/basic_api/kernel_operator_scalar_intf.h
+---
+
 # ReadGmByPassDCache\(ISASI\)（废弃）
 
 ## 产品支持情况

@@ -1,3 +1,22 @@
+---
+type: API
+title: GetWhereMaxMinTmpSize
+description: 在host侧获取Where接口所需的最大和最小临时空间大小，供开发者选择合适的Tiling参数传入kernel侧。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.math_function
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/math_compute/Where_interface/GetWhereMaxMinTmpSize.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-04T01:25:11Z'
+platforms: []
+source_headers:
+- include/adv_api/math/where_tiling.h
+---
+
 # GetWhereMaxMinTmpSize
 
 ## 功能说明

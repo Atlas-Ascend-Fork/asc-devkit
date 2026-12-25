@@ -1,3 +1,22 @@
+---
+type: API
+title: RpSort16（排序与合并）
+description: 根据Region Proposals中的score域对其进行排序（score大的排前面），每次排16个Region Proposals。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.compute.ordering
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/sort_and_merge_ISASI/RpSort16.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- 310p
+- '910'
+---
+
 # RpSort16<a name="ZH-CN_TOPIC_0000001443137898"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

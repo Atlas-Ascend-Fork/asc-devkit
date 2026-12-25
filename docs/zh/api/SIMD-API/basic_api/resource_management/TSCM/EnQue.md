@@ -1,3 +1,23 @@
+---
+type: API
+title: EnQue
+description: 将tensor push到TSCM队列中，入队成功返回true，队列已满返回false。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.implementation.memory_management
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/resource_management/TSCM/EnQue.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/kernel_tpipe.h
+---
+
 # EnQue<a name="ZH-CN_TOPIC_0000002126034674"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

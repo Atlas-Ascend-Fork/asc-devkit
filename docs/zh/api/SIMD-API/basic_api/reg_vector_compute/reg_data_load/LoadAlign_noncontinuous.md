@@ -1,3 +1,23 @@
+---
+type: API
+title: LoadAlign
+description: 将数据从UB非连续搬运至RegTensor，以DataBlock为单位进行搬运，支持普通搬运和PostUpdate扩展搬运两类接口，可通过mask控制有效DataBlock。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.vector
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_load/LoadAlign_noncontinuous.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-09-08T03:31:04Z'
+platforms:
+- '950'
+source_headers:
+- include/basic_api/reg_compute/kernel_reg_compute_datacopy_intf.h
+---
+
 # 非连续对齐搬入（LoadAlign）<a name="ZH-CN_TOPIC_0000001928912110"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

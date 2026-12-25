@@ -1,3 +1,23 @@
+---
+type: API
+title: PhiloxRandom
+description: 基于Philox随机数生成算法，给定随机数种子，生成若干的随机数。 Philox随机数生成的核心算法是一个基于记数的伪随机数生成算法，输入为一个128bit的记数器C，两个32bit的key（k0和k1），输出为4个32bit的整数。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.random_sampling
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/random_functions/PhiloxRandom.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms:
+- '950'
+source_headers:
+- include/adv_api/math/philox.h
+---
+
 # PhiloxRandom
 
 ## 产品支持情况

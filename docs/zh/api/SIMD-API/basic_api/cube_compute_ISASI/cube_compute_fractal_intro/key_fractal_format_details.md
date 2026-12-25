@@ -1,3 +1,20 @@
+---
+type: API
+title: 关键分形格式详解
+description: 矩阵分形存储格式是对多维Tensor在内存中数据排布格式的描述。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.programming_model.execution_unit.cube
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_fractal_intro/key_fractal_format_details.md
+  role: primary
+created_at: '2026-09-03T08:52:46Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+---
+
 # 关键分形格式详解<a name="ZH-CN_TOPIC_0000002568950893"></a>
 
 矩阵分形存储格式是对多维Tensor在内存中数据排布格式的描述。

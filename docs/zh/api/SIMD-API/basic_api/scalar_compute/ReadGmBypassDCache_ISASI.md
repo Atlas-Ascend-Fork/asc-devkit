@@ -1,3 +1,24 @@
+---
+type: API
+title: ReadGmBypassDCache(ISASI)
+description: 头文件路径为："basic_api/kernel_operator_scalar_intf.h"。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/scalar_compute/ReadGmBypassDCache_ISASI.md
+  role: primary
+created_at: '2026-09-12T03:09:26Z'
+updated_at: '2026-09-12T03:09:26Z'
+platforms:
+- '950'
+- a2
+- a3
+source_headers:
+- include/basic_api/kernel_operator_scalar_intf.h
+---
+
 # ReadGmBypassDCache\(ISASI\)
 
 ## 产品支持情况

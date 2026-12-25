@@ -1,3 +1,27 @@
+---
+type: API
+title: MulAddRelu
+description: 按元素将src0和dst相乘并加上src1，再进行Relu计算（结果和0对比取较大值），最终结果存放进dst中。
+tags:
+- task.lookup
+- topic.implementation.api_layer.basic_api
+- topic.compute.composite
+status: stable
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/MulAddRelu.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-11-03T03:31:27Z'
+platforms:
+- '950'
+- a2
+- a3
+- 310p
+- 310b
+source_headers:
+- include/basic_api/kernel_operator_vec_binary_intf.h
+---
+
 # MulAddRelu<a name="ZH-CN_TOPIC_0000001787851724"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>

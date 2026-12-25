@@ -1,3 +1,22 @@
+---
+type: API
+title: GetSwishTmpSize
+description: 用于获取Swish Tiling参数：Swish接口能完成计算所需最大临时空间大小和最小临时空间大小。
+tags:
+- task.lookup
+- topic.implementation.api_layer.high_level_api
+- topic.compute.elementwise.activation
+status: draft
+sources:
+- resource: cann-docs-raw/asc-devkit/docs/zh/api/SIMD-API/adv_api/activation_functions/Swish_interface/GetSwishTmpSize.md
+  role: primary
+created_at: '2026-08-18T14:51:00Z'
+updated_at: '2026-10-20T07:46:54Z'
+platforms: []
+source_headers:
+- include/adv_api/activation/swish_tiling.h
+---
+
 # GetSwishTmpSize
 
 ## 功能说明
