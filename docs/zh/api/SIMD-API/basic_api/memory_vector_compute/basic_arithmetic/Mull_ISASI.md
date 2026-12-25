@@ -2,36 +2,39 @@
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id11 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
 - KirinX90处理器系列产品：不支持
-<!-- end id11 -->
-<!-- npu="9020" id9 -->
-- Kirin9020处理器系列产品：不支持
 <!-- end id9 -->
-<!-- npu="9030" id10 -->
-- Kirin9030处理器系列产品：不支持
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：不支持
 <!-- end id10 -->
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：不支持
+<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Mull_ISASI_res.md#id1 -->
 
 ## 功能说明<a name="section1769835112451"></a>
@@ -67,9 +70,13 @@ __aicore__ inline void Mull(const LocalTensor<T>& dst0, const LocalTensor<T>& ds
 
 ## 数据类型
 
-<!-- npu="950" id8 -->
+<!-- npu="960" id12 -->
+针对Ascend 960DT系列产品，支持的数据为int32_t、uint32_t。
+<!-- end id12 -->
+
+<!-- npu="950" id13 -->
 针对Ascend 950PR&950DT系列产品，支持的数据为int32_t、uint32_t。
-<!-- end id8 -->
+<!-- end id13 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Mull_ISASI_res.md#id2 -->
 
 ## 返回值说明<a name="section640mcpsimp"></a>

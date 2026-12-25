@@ -2,27 +2,30 @@
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Maxs_flexible_scalar_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -85,9 +88,13 @@ $dst_i = \operatorname{Max}(scalar, src_i)$
 
 ## 数据类型
 
-<!-- npu="950" id8 -->
+<!-- npu="960" id9 -->
+针对Ascend 960DT系列产品，支持的数据为int8_t、uint8_t、int16_t、half、bfloat16_t、int32_t、float、int64_t、uint64_t。其中int8_t、uint8_t、int64_t、uint64_t数据类型仅支持tensor前n个数据计算接口。
+<!-- end id9 -->
+
+<!-- npu="950" id10 -->
 针对Ascend 950PR&950DT系列产品，支持的数据为int8_t、uint8_t、int16_t、half、bfloat16_t、int32_t、float、int64_t、uint64_t。其中int8_t、uint8_t、int64_t、uint64_t数据类型仅支持tensor前n个数据计算接口。
-<!-- end id8 -->
+<!-- end id10 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Maxs_flexible_scalar_res.md#id2 -->
 
 ## 返回值说明<a name="section194321251175110"></a>
@@ -102,13 +109,26 @@ $dst_i = \operatorname{Max}(scalar, src_i)$
 - 左操作数及右操作数中，必须有一个为矢量；当前不支持左右操作数同时为标量。
 - 本接口传入LocalTensor单点数据作为标量时，idx参数需要传入编译期已知的常量，传入变量时需要声明为constexpr。
 
-<!-- npu="950" id9 -->
-- 针对Ascend 950PR&950DT系列产品：该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count或repeatTime取值为0时，软仿行为不保证该接口被视为NOP（空操作）。
-- 对Unified Buffer（UB）空间的占用说明。针对Ascend 950PR&950DT系列产品：
+<!-- npu="950,960" id11 -->
+- 针对如下型号，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count或repeatTime取值为0时，软仿行为不保证该接口被视为NOP（空操作）。
+  <!-- npu="960" id12 -->
+  - Ascend 960DT系列产品
+  <!-- end id12 -->
+
+  <!-- npu="950" id13 -->
+  - Ascend 950PR&950DT系列产品
+  <!-- end id13 -->
+<!-- end id11 -->
+
+<!-- npu="950,960" id14 -->
+- 对Unified Buffer（UB）空间的占用说明。针对Ascend 950PR&950DT系列产品<!-- npu="960" id15 -->、Ascend 960DT系列产品<!-- end id15 -->：
   - tensor高维切分计算占用8KB UB。
   - tensor前n个数据连续计算不涉及8KB UB的占用。
-- 针对Ascend 950PR&950DT系列产品，tensor前n个数据计算API中的isSetMask参数不生效，保持默认值即可。
-<!-- end id9 -->
+<!-- end id14 -->
+
+<!-- npu="950,960" id16 -->
+- 针对Ascend 950PR&950DT系列产品<!-- npu="960" id17 -->、Ascend 960DT系列产品<!-- end id17 -->，tensor前n个数据计算API中的isSetMask参数不生效，保持默认值即可。
+<!-- end id16 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/basic_arithmetic/Maxs_flexible_scalar_res.md#id3 -->
 
 ## 调用示例<a name="section642mcpsimp"></a>
