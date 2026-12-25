@@ -2,36 +2,39 @@
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id31 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
 - KirinX90处理器系列产品：支持
-<!-- end id31 -->
-<!-- npu="9020" id29 -->
+<!-- end id9 -->
+<!-- npu="9020" id10 -->
 - Kirin9020处理器系列产品：支持
-<!-- end id29 -->
-<!-- npu="9030" id30 -->
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id30 -->
+<!-- end id11 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/sort_and_merge_ISASI/GetMrgSortResult_res.md#id1 -->
 
@@ -39,31 +42,35 @@
 
 头文件路径为：`"basic_api/kernel_operator_proposal_intf.h"`
 
-<!-- npu="950,A3,910b,310b" id12 -->
+<!-- npu="960,950,A3,910b,310b" id12 -->
 
 - GetMrgSortResult接口需与[MrgSort](MrgSort.md)接口配合使用。当MrgSort接口中的ifExhaustedSuspension参数设置为true时，若某个输入队列中的数据耗尽，MrgSort会停止执行。此时，可调用GetMrgSortResult接口来获取4个队列里已经处理过的数据个数。
 
     以上说明适用于如下型号：
 
-    <!-- npu="950" id8 -->
+    <!-- npu="960" id13 -->
+    - Ascend 960DT系列产品
+    <!-- end id13 -->
+
+    <!-- npu="950" id14 -->
     - Ascend 950PR&950DT系列产品
-    <!-- end id8 -->
+    <!-- end id14 -->
 
-    <!-- npu="A3" id9 -->
+    <!-- npu="A3" id15 -->
     - Atlas A3系列产品
-    <!-- end id9 -->
+    <!-- end id15 -->
 
-    <!-- npu="910b" id10 -->
+    <!-- npu="910b" id16 -->
     - Atlas A2系列产品
-    <!-- end id10 -->
+    <!-- end id16 -->
 
-    <!-- npu="310b" id11 -->
+    <!-- npu="310b" id17 -->
     - Atlas 200I/500 A2推理产品
-    <!-- end id11 -->
+    <!-- end id17 -->
 
 <!-- end id12 -->
 
-<!-- npu="310p" id13 -->
+<!-- npu="310p" id18 -->
 
 - 获取MrgSort已经处理过的队列里的Region Proposal个数，并依次存储在四个出参中。
 
@@ -73,7 +80,7 @@
 
     Atlas推理系列产品AI Core
 
-<!-- end id13 -->
+<!-- end id18 -->
 
 ## 函数原型<a name="section620mcpsimp"></a>
 
@@ -94,59 +101,67 @@ __aicore__ inline void GetMrgSortResult(uint16_t &mrgSortList1, uint16_t &mrgSor
 
 ## 约束说明<a name="section837496171220"></a>
 
-<!-- npu="950,A3,910b,310b" id14 -->
+<!-- npu="960,950,A3,910b,310b" id19 -->
 针对如下产品型号：
 
-<!-- npu="950" id18 -->
-- Ascend 950PR&950DT系列产品
-<!-- end id18 -->
-<!-- npu="A3" id19 -->
-- Atlas A3系列产品
-<!-- end id19 -->
-<!-- npu="910b" id20 -->
-- Atlas A2系列产品
+<!-- npu="960" id20 -->
+- Ascend 960DT系列产品
 <!-- end id20 -->
-<!-- npu="310b" id21 -->
-- Atlas 200I/500 A2推理产品
+
+<!-- npu="950" id21 -->
+- Ascend 950PR&950DT系列产品
 <!-- end id21 -->
 
+<!-- npu="A3" id22 -->
+- Atlas A3系列产品
+<!-- end id22 -->
+
+<!-- npu="910b" id23 -->
+- Atlas A2系列产品
+<!-- end id23 -->
+
+<!-- npu="310b" id24 -->
+- Atlas 200I/500 A2推理产品
+<!-- end id24 -->
+
 需与MrgSort接口配合使用，且MrgSort接口中的ifExhaustedSuspension参数必须设置为true。
-<!-- end id14 -->
+<!-- end id19 -->
 
-<!-- npu="310p" id15 -->
+<!-- npu="310p" id25 -->
 针对Atlas推理系列产品AI Core，需与MrgSort4接口配合使用，且MrgSort4接口中的MrgSort4Info.ifExhaustedSuspension参数必须设置为true。
-<!-- end id15 -->
+<!-- end id25 -->
 
-<!-- npu="x90" id28 -->
+<!-- npu="x90" id26 -->
 - 针对KirinX90处理器系列产品，支持数据类型为：half。
-<!-- end id28 -->
-<!-- npu="9020" id26 -->
-- 针对Kirin9020处理器系列产品，支持数据类型为：half。
 <!-- end id26 -->
-<!-- npu="9030" id27 -->
-- 针对Kirin9030处理器系列产品，支持数据类型为：half。
+<!-- npu="9020" id27 -->
+- 针对Kirin9020处理器系列产品，支持数据类型为：half。
 <!-- end id27 -->
+<!-- npu="9030" id28 -->
+- 针对Kirin9030处理器系列产品，支持数据类型为：half。
+<!-- end id28 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/sort_and_merge_ISASI/GetMrgSortResult_res.md#id2 -->
 
 
 ## 调用示例<a name="section837496171220"></a>
 
-<!-- npu="950,A3,910b,310b" id16 -->
+<!-- npu="950,A3,910b,310b" id29 -->
 - 配合[MrgSort指令](MrgSort.md)使用示例，适用于如下产品型号：
 
-    <!-- npu="950" id22 -->
+    <!-- npu="950" id30 -->
     - Ascend 950PR&950DT系列产品
-    <!-- end id22 -->
-    <!-- npu="A3" id23 -->
+    <!-- end id30 -->
+
+    <!-- npu="A3" id31 -->
     - Atlas A3系列产品
-    <!-- end id23 -->
-    <!-- npu="910b" id24 -->
+    <!-- end id31 -->
+    <!-- npu="910b" id32 -->
     - Atlas A2系列产品
-    <!-- end id24 -->
-    <!-- npu="310b" id25 -->
+    <!-- end id32 -->
+    <!-- npu="310b" id33 -->
     - Atlas 200I/500 A2推理产品
-    <!-- end id25 -->
+    <!-- end id33 -->
 
     ```cpp
     
@@ -215,9 +230,9 @@ __aicore__ inline void GetMrgSortResult(uint16_t &mrgSortList1, uint16_t &mrgSor
        2.   0.   1.   0.]
     ```
 
-<!-- end id16 -->
+<!-- end id29 -->
 
-<!-- npu="310p" id17 -->
+<!-- npu="310p" id34 -->
 - 针对Atlas推理系列产品AI Core，配合[MrgSort4指令](MrgSort4.md)使用示例。
 
     ```cpp
@@ -244,4 +259,4 @@ __aicore__ inline void GetMrgSortResult(uint16_t &mrgSortList1, uint16_t &mrgSor
     uint16_t mrgRes4 = 0;
     AscendC::GetMrgSortResult(mrgRes1, mrgRes2, mrgRes3, mrgRes4);
     ```
-<!-- end id17 -->
+<!-- end id34 -->

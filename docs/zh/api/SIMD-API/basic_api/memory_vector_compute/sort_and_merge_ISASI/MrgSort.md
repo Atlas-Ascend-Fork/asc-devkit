@@ -2,36 +2,39 @@
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id15 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
 - KirinX90处理器系列产品：支持
-<!-- end id15 -->
-<!-- npu="9020" id13 -->
+<!-- end id9 -->
+<!-- npu="9020" id10 -->
 - Kirin9020处理器系列产品：支持
-<!-- end id13 -->
-<!-- npu="9030" id14 -->
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id14 -->
+<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/sort_and_merge_ISASI/MrgSort_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -85,28 +88,35 @@ __aicore__ inline void MrgSort(const LocalTensor<T>& dst, const MrgSortSrcList<T
 - dst的起始地址需要32字节对齐，src中LocalTensor的起始地址需要8字节对齐。
 - 如果存在score\[i\]==score\[j\]并且i\>j，将优先选取score\[j\]排在前面。
 - 每次迭代内的数据会进行排序，不同迭代间的数据不会进行排序。
-<!-- npu="A3,910b,950" id12 -->
+<!-- npu="A3,910b,950,960" id12 -->
 - 当参数repeatTimes取值为0时，该接口的行为如下：
-    <!-- npu="A3,910b" id10 -->
+    <!-- npu="A3,910b" id13 -->
     - 针对如下型号，当参数repeatTimes取值为0时，不会执行计算操作，不会对目的操作数进行写入，该接口将被视为NOP（空操作）。
-       <!-- npu="A3" id8 -->
+       <!-- npu="A3" id14 -->
        - Atlas A3系列产品
-       <!-- end id8 -->
-       <!-- npu="910b" id9 -->
+       <!-- end id14 -->
+       <!-- npu="910b" id15 -->
        - Atlas A2系列产品
-       <!-- end id9 -->
-    <!-- end id10 -->
-    <!-- npu="950" id11 -->
-    - 针对Ascend 950PR&950DT系列产品，当参数repeatTimes取值为0时，不保证该接口被视为NOP（空操作）。
-    <!-- end id11 -->
+       <!-- end id15 -->
+    <!-- end id13 -->
+    <!-- npu="960,950" id16 -->
+    - 针对如下型号，当参数repeatTimes取值为0时，不保证该接口被视为NOP（空操作）。
+      <!-- npu="960" id17 -->
+      - Ascend 960DT系列产品
+      <!-- end id17 -->
+
+      <!-- npu="950" id18 -->
+      - Ascend 950PR&950DT系列产品
+      <!-- end id18 -->
+    <!-- end id16 -->
 <!-- end id12 -->
 
 
-<!-- npu="x90,9020,9030" id16 -->
+<!-- npu="x90,9020,9030" id19 -->
 - 针对KirinX90处理器系列产品，支持数据类型为：half。
 - 针对Kirin9020处理器系列产品，支持数据类型为：half。
 - 针对Kirin9030处理器系列产品，支持数据类型为：half。
-<!-- end id16 -->
+<!-- end id19 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/sort_and_merge_ISASI/MrgSort_res.md#id3 -->
 
 ## 调用示例<a name="section642mcpsimp"></a>

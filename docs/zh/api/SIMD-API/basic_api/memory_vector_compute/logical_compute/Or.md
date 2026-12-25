@@ -2,36 +2,39 @@
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：支持
 <!-- end id8 -->
-<!-- npu="9020" id31 -->
-- Kirin9020处理器系列产品：支持
-<!-- end id31 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：支持
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/Or_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -94,33 +97,37 @@ $dst_i = src0_i | src1_i$
 
 ## 数据类型
 
-<!-- npu="950" id10 -->
-- 针对Ascend 950PR&950DT系列产品，T支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、int32_t、uint32_t、int64_t、uint64_t。数据类型int8_t、uint8_t、int64_t、uint64_t仅支持tensor前n个数据计算接口。
-<!-- end id10 -->
-<!-- npu="A3" id11 -->
-- 针对Atlas A3系列产品，T支持的数据类型为：int16_t、uint16_t。
-<!-- end id11 -->
-<!-- npu="910b" id12 -->
-- 针对Atlas A2系列产品，T支持的数据类型为：int16_t、uint16_t。
+<!-- npu="960" id12 -->
+- 针对Ascend 960DT系列产品，T支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、int32_t、uint32_t、int64_t、uint64_t。数据类型int8_t、uint8_t、int64_t、uint64_t仅支持tensor前n个数据计算接口。
 <!-- end id12 -->
-<!-- npu="310b" id13 -->
-- 针对Atlas 200I/500 A2推理产品，T支持的数据类型为：int16_t、uint16_t。
+
+<!-- npu="950" id13 -->
+- 针对Ascend 950PR&950DT系列产品，T支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、int32_t、uint32_t、int64_t、uint64_t。数据类型int8_t、uint8_t、int64_t、uint64_t仅支持tensor前n个数据计算接口。
 <!-- end id13 -->
-<!-- npu="310p" id14 -->
-- 针对Atlas推理系列产品AI Core，T支持的数据类型为：int16_t、uint16_t。
+<!-- npu="A3" id14 -->
+- 针对Atlas A3系列产品，T支持的数据类型为：int16_t、uint16_t。
 <!-- end id14 -->
-<!-- npu="910" id15 -->
-- 针对Atlas训练系列产品，T支持的数据类型为：int16_t、uint16_t。
+<!-- npu="910b" id15 -->
+- 针对Atlas A2系列产品，T支持的数据类型为：int16_t、uint16_t。
 <!-- end id15 -->
-<!-- npu="x90" id16 -->
-- 针对KirinX90处理器系列产品，T支持的数据类型为：int16_t、uint16_t。
+<!-- npu="310b" id16 -->
+- 针对Atlas 200I/500 A2推理产品，T支持的数据类型为：int16_t、uint16_t。
 <!-- end id16 -->
-<!-- npu="9020" id32 -->
-- 针对Kirin9020处理器系列产品，T支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、int32_t、uint32_t。
-<!-- end id32 -->
-<!-- npu="9030" id17 -->
-- 针对Kirin9030处理器系列产品，T支持的数据类型为：int16_t、uint16_t。
+<!-- npu="310p" id17 -->
+- 针对Atlas推理系列产品AI Core，T支持的数据类型为：int16_t、uint16_t。
 <!-- end id17 -->
+<!-- npu="910" id18 -->
+- 针对Atlas训练系列产品，T支持的数据类型为：int16_t、uint16_t。
+<!-- end id18 -->
+<!-- npu="x90" id19 -->
+- 针对KirinX90处理器系列产品，T支持的数据类型为：int16_t、uint16_t。
+<!-- end id19 -->
+<!-- npu="9020" id20 -->
+- 针对Kirin9020处理器系列产品，T支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、int32_t、uint32_t。
+<!-- end id20 -->
+<!-- npu="9030" id21 -->
+- 针对Kirin9030处理器系列产品，T支持的数据类型为：int16_t、uint16_t。
+<!-- end id21 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/Or_res.md#id2 -->
 
 
@@ -134,46 +141,53 @@ $dst_i = src0_i | src1_i$
 - 操作数地址重叠约束请参考[通用地址重叠约束](../../../general_description_and_constraints.md)。
 - 使用**整个tensor参与计算接口**符号重载时，运算量为目的LocalTensor的总长度。
 
-<!-- npu="A3,910b,310b,310p,910" id18 -->
+<!-- npu="A3,910b,310b,310p,910" id22 -->
 - 特别地，针对uint32_t/int32_t类型的Or操作，支持通过ReinterpretCast的方式来实现：使用Local Tensor的ReinterpretCast转换成uint16_t/int16_t后再调用Or进行计算。直接传入uint32_t/int32_t类型的数据，在不同版本型号上表现会有所差异，考虑到算子在各个版本中的兼容性，不建议使用这种直接传入的方式：
-    <!-- npu="A3,910b" id19 -->
+    <!-- npu="A3,910b" id23 -->
     - **整个tensor参与计算接口**和**tensor前n个数据计算接口**支持传入`uint32_t`、`int32_t`类型。对于**tensor前n个数据计算接口**，`count`实际按照b16数据宽度计算，与传入的数据类型无关。若需计算N个b32数据，`count`需设置为2N。**tensor高维切分计算接口**会直接编译报错，提示不支持该数据类型。上述说明适用于：
-      <!-- npu="A3" id20 -->
+      <!-- npu="A3" id24 -->
       - Atlas A3系列产品。
-      <!-- end id20 -->
-      <!-- npu="910b" id21 -->
-      - Atlas A2系列产品。
-      <!-- end id21 -->
-    <!-- end id19 -->
-    <!-- npu="310b" id22 -->
-    - CPU告警提示不支持该数据类型。上述说明适用于：
-      - Atlas 200I/500 A2推理产品。
-    <!-- end id22 -->
-    <!-- npu="310p,910" id23 -->
-    - 编译报错提示不支持该数据类型。上述说明适用于：
-      <!-- npu="310p" id24 -->
-      - Atlas推理系列产品AI Core。
       <!-- end id24 -->
-      <!-- npu="910" id25 -->
-      - Atlas训练系列产品。
+      <!-- npu="910b" id25 -->
+      - Atlas A2系列产品。
       <!-- end id25 -->
     <!-- end id23 -->
-<!-- end id18 -->
-<!-- npu="A3,910b,950" id26 -->
+    <!-- npu="310b" id26 -->
+    - CPU告警提示不支持该数据类型。上述说明适用于：
+      - Atlas 200I/500 A2推理产品。
+    <!-- end id26 -->
+    <!-- npu="310p,910" id27 -->
+    - 编译报错提示不支持该数据类型。上述说明适用于：
+      <!-- npu="310p" id28 -->
+      - Atlas推理系列产品AI Core。
+      <!-- end id28 -->
+      <!-- npu="910" id29 -->
+      - Atlas训练系列产品。
+      <!-- end id29 -->
+    <!-- end id27 -->
+<!-- end id22 -->
+<!-- npu="A3,910b,950,960" id30 -->
 - 当参数count或repeatTime取值为0时，该接口的行为如下：
-  <!-- npu="A3,910b" id27 -->
+  <!-- npu="A3,910b" id31 -->
   - 针对如下型号，该接口不会执行计算操作，不会对目的操作数进行写入，该接口将被视为NOP（空操作）。
-    <!-- npu="A3" id28 -->
+    <!-- npu="A3" id32 -->
     - Atlas A3系列产品
-    <!-- end id28 -->
-    <!-- npu="910b" id29 -->
+    <!-- end id32 -->
+    <!-- npu="910b" id33 -->
     - Atlas A2系列产品
-    <!-- end id29 -->
-  <!-- end id27 -->
-  <!-- npu="950" id30 -->
-  - 针对Ascend 950PR&950DT系列产品，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count或repeatTime取值为0时，不保证该接口将被视为NOP（空操作）。
-  <!-- end id30 -->
-<!-- end id26 -->
+    <!-- end id33 -->
+  <!-- end id31 -->
+  <!-- npu="960,950" id34 -->
+  - 针对如下型号，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count或repeatTime取值为0时，不保证该接口将被视为NOP（空操作）。
+    <!-- npu="960" id35 -->
+    - Ascend 960DT系列产品
+    <!-- end id35 -->
+
+    <!-- npu="950" id36 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id36 -->
+  <!-- end id34 -->
+<!-- end id30 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/Or_res.md#id3 -->
 
 ## 调用示例<a name="section642mcpsimp"></a>
