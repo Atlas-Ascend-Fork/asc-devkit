@@ -23,10 +23,15 @@ description: "总体说明矩阵搬入接口的分类、数据通路与存储层
 | L1 Buffer | 32字节 | BiasTable Buffer | 64字节 | 从L1 Buffer加载存储矩阵计算所需的Bias（偏置）数据到BiasTable Buffer。 |
 | L1 Buffer | 32字节 | Fixpipe Buffer | 128字节 | 从L1 Buffer加载Fixpipe搬运过程中所需的量化参数等数据到Fixpipe Buffer。 |
 
-<!-- npu="950" id1 -->
+<!-- npu="960" id1 -->
+> [!NOTE]说明
+> Ascend 960DT系列产品因硬件变更，删除GM到L0A Buffer、L0B Buffer的数据通路。产生的影响是原GM到L0A Buffer和L0B Buffer的数据搬运需要拆分为两步，即从GM到L1 Buffer的数据搬运和从L1 Buffer到L0A Buffer、L0B Buffer的数据搬运。
+<!-- end id1 -->
+
+<!-- npu="950" id2 -->
 > [!NOTE]说明
 > Ascend 950PR&950DT系列产品因硬件变更，删除GM到L0A Buffer、L0B Buffer的数据通路。产生的影响是原GM到L0A Buffer和L0B Buffer的数据搬运需要拆分为两步，即从GM到L1 Buffer的数据搬运和从L1 Buffer到L0A Buffer、L0B Buffer的数据搬运。
-<!-- end id1 -->
+<!-- end id2 -->
 
 ## GM->L1 Buffer的接口分类与使用场景
 
@@ -38,20 +43,29 @@ description: "总体说明矩阵搬入接口的分类、数据通路与存储层
 | [asc_copy_gm2l1_nd2nz](asc_copy_gm2l1_nd2nz.md) | 搬运并将ND转为Nz | GM-\>L1 Buffer | 线性矩阵输入 |
 | [asc_copy_gm2l1](asc_copy_gm2l1.md)，2D分形重载 | 按分形搬运 | GM-\>L1 Buffer | 离线分形数据 |
 
-<!-- npu="950" id2 -->
-针对Ascend 950PR&950DT系列产品，新增GM->L1 Buffer如下接口，请开发者参考表3。
+<!-- npu="960,950" id3 -->
+针对如下产品：
+<!-- npu="960" id4 -->
+- Ascend 960DT系列产品（NPU架构9201）
+<!-- end id4 -->
+
+<!-- npu="950" id5 -->
+- Ascend 950PR&950DT系列产品（NPU架构3510）
+<!-- end id5 -->
+
+新增GM->L1 Buffer如下接口，请开发者参考下表。
 
 **表3** GM->L1 Buffer接口
 
 | 接口类别 | 主要功能 | 支持通路 | 典型应用场景 |
 | --- | --- | --- | --- |
-| [asc_copy_gm2l1_dn2nz](asc_copy_gm2l1_dn2nz.md) | DN-\>Nz | GM-\>L1 Buffer | 列主序矩阵输入 |
-| [asc_copy_gm2l1_align](asc_copy_gm2l1_align.md) | 非对齐搬运及左右Padding | GM-\>L1 Buffer | 字节长度、边界不满足普通块拷贝要求 |
-| [asc_copy_gm2l1（2D）](asc_copy_gm2l1_2d_arch_3510.md) | 2DV2分形搬运，可配L2 Cache策略 | GM-\>L1 Buffer | 多方向分形块输入 |
-| [asc_copy_gm2l1（高维切分）](asc_copy_gm2l1_highdim_split_arch_3510.md) | 支持`asc_channel_pad_mode`通道填充/压缩 | GM-\>L1 Buffer | 按32B通道扩展有效区或去除高位字节 |
-<!-- end id2 -->
+| [asc_copy_gm2l1_dn2nz](asc_copy_gm2l1_dn2nz.md) | DN->Nz | GM->L1 Buffer | 列主序矩阵输入 |
+| [asc_copy_gm2l1_align](asc_copy_gm2l1_align.md) | 非对齐搬运及左右Padding | GM->L1 Buffer | 字节长度、边界不满足普通块拷贝要求 |
+| [asc_copy_gm2l1（2D）](asc_copy_gm2l1.md) | 2DV2分形搬运，可配L2 Cache策略 | GM->L1 Buffer | 多方向分形块输入 |
+| [asc_copy_gm2l1（高维切分）](asc_copy_gm2l1.md) | 支持`asc_channel_pad_mode`通道填充/压缩 | GM->L1 Buffer | 按32B通道扩展有效区或去除高位字节 |
+<!-- end id3 -->
 
-<!-- npu="950" id5 -->
+<!-- npu="960,950" id6 -->
 
 ## UB->L1 Buffer的接口分类与使用场景
 
@@ -61,7 +75,7 @@ description: "总体说明矩阵搬入接口的分类、数据通路与存储层
 | --- | --- | --- | --- |
 | [asc_copy_ub2l1](../../vector_datamove/asc_copy_ub2l1.md)连续重载 | 连续数据搬运 | UB-\>L1 Buffer | 矢量结果送入矩阵计算 |
 | 同接口高维切分重载 | 按32B块配置长度和间隔 | UB-\>L1 Buffer | 非连续矢量结果搬运 |
-<!-- end id5 -->
+<!-- end id6 -->
 
 ## L1 Buffer->L0A Buffer/L0B Buffer的接口分类与使用场景
 
@@ -75,7 +89,7 @@ description: "总体说明矩阵搬入接口的分类、数据通路与存储层
 | [asc_copy_l12bt](asc_copy_l12bt.md) | Bias搬入 | L1 Buffer-\>BiasTable | 累加初值 |
 | [asc_copy_l12fb](asc_copy_l12fb.md) | 随路系数搬入 | L1 Buffer-\>Fixpipe Buffer | 量化/激活 |
 
-<!-- npu="910b,A3" id8 -->
+<!-- npu="910b,A3" id7 -->
 针对Atlas A2系列产品和Atlas A3系列产品，支持L1 Buffer->L0B Buffer如下接口，请开发者参考表6。
 
 **表6** 稀疏矩阵搬运
@@ -83,19 +97,19 @@ description: "总体说明矩阵搬入接口的分类、数据通路与存储层
 | 接口类别 | 主要功能 | 支持通路 | 典型应用场景 |
 | --- | --- | --- | --- |
 | [asc_copy_l12l0b_sparse](asc_copy_l12l0b_sparse.md) | 搬运4选2结构化稀疏矩阵计算所需的稠密化权重矩阵和索引矩阵。 | L1 Buffer->L0B Buffer | 稀疏矩阵乘法计算数据搬入。 |
-<!-- end id8 -->
+<!-- end id7 -->
 
-<!-- npu="950" id9 -->
-针对Ascend 950PR&950DT系列产品，新增如下接口，请开发者参考表7。
+<!-- npu="960,950" id8 -->
+新增如下接口，请开发者参考[表7](#load_2d_mx_interfaces)。
 
-**表7** 3510二维和MX扩展
+**表7** 二维搬运和MX扩展接口（<!-- npu="950" id9 -->Ascend 950PR&950DT系列产品<!-- end id9 --><!-- npu="960" id10 -->Ascend 960DT系列产品<!-- end id10 -->）<a id="load_2d_mx_interfaces"></a>
 
 | 接口 | 功能 | 使用方式 |
 | --- | --- | --- |
 | `asc_copy_l12l0a` / `asc_copy_l12l0b`的2D重载 | 2D二维分形搬运，支持FP4/FP8/HiFloat8及整数位宽 | 设置`m_step`、`k_step`和源/目标步长 |
 | `asc_copy_l12l0a_transpose` / `asc_copy_l12l0b_transpose` | 同一2DV2指令的转置变体 | 与普通2D重载参数布局对应；不是`_trans`指令 |
 | [asc_copy_l12l0a_mx](asc_copy_l12l0a_mx.md) / [asc_copy_l12l0b_mx](asc_copy_l12l0b_mx.md) | 只搬运32B分形的E8M0系数 | 与A/B数据搬运分别调用，匹配映射地址 |
-<!-- end id9 -->
+<!-- end id8 -->
 
 ## 辅助配置接口说明
 

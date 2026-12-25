@@ -39,6 +39,7 @@ version_changes: []
 <!-- npu="310b" id7 -->
 - Atlas 200I/500 A2推理产品：不支持
 <!-- end id7 -->
+
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510_res.md#id1 -->
 
 ## 功能说明
@@ -107,9 +108,9 @@ PIPE_MTE2
 - 如果本指令与其他指令存在数据依赖，需要插入[同步指令](../../sync/overview.md#同步控制概述)，保证多个指令串行化，防止出现异常数据。
 - L1 Buffer容量上限：L1 Buffer总容量512KB，dst偏移量与搬运大小之和不可越界，否则触发异常。
 
-<!-- npu="950" id9 -->
+<!-- npu="950" id8 -->
 - 针对Ascend 950PR&950DT系列产品，本接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
-<!-- end id9 -->
+<!-- end id8 -->
 
 ### 高维切分数据搬运约束
 
@@ -122,13 +123,13 @@ PIPE_MTE2
 
 将代码保存为`examples.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[`__NPU_ARCH__`](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id9 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng examples.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id8 -->
+<!-- end id9 -->
 
 样例中A、B、C矩阵的shape均为[128,128]，Bias矩阵的shape为[1,128]。Bias通过高维切分搬运接口按两个256字节块从GM搬运到L1 Buffer，再调用[asc_copy_l12bt](asc_copy_l12bt_arch_3510.md)搬运到BiasTable Buffer，最后由MMAD完成`A × B + Bias`计算。样例单核占用64.5KB L1 Buffer、32KB L0A Buffer、32KB L0B Buffer、64KB L0C Buffer和512字节BiasTable Buffer。样例依次复用`EVENT_ID0`完成MTE2到MTE1、MTE1到M、M到FIX的同步。
 

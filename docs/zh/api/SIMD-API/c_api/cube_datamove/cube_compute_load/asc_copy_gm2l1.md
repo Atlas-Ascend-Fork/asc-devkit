@@ -8,3 +8,7 @@ okftype: reference.index
 - **[asc_copy_gm2l1（NPU架构版本3510，高维切分数据搬运）](asc_copy_gm2l1_highdim_split_arch_3510.md)**
 
 - **[asc_copy_gm2l1（NPU架构版本3510，2D矩阵搬运模式）](asc_copy_gm2l1_2d_arch_3510.md)**
+
+<!-- npu="960" id1 -->
+- **[asc_copy_gm2l1（NPU架构版本9201）](asc_copy_gm2l1_arch_9201.md)**
+<!-- end id1 -->

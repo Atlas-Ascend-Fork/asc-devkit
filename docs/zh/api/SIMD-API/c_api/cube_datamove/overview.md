@@ -8,6 +8,21 @@ description: "汇总矩阵计算的数据搬入、搬出及辅助配置接口，
 
 ### 矩阵计算的搬入
 
+<!-- npu="960" id1 -->
+
+针对Ascend 960DT系列产品，额外支持以下接口：
+
+**矩阵计算的搬入接口（Ascend 960DT系列产品）**
+
+| 接口名称 | 接口描述 | 最细粒度公共头文件 |
+| --- | --- | --- |
+| [asc_copy_gm2l1（NPU架构版本9201）](cube_compute_load/asc_copy_gm2l1_arch_9201.md) | 将GM中的数据搬运到L1 Buffer，支持连续数据块搬运与以512字节分形为单位的2D矩阵搬运，其中2D矩阵搬运可通过L2 Cache管理策略控制缓存行为。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_gm2l1_align（NPU架构版本9201）](cube_compute_load/asc_copy_gm2l1_align_arch_9201.md) | 将GM中的数据搬运到L1 Buffer，支持非32字节对齐数据搬运与左右Padding填充。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_gm2l1_dn2nz（NPU架构版本9201）](cube_compute_load/asc_copy_gm2l1_dn2nz_arch_9201.md) | 将GM中的数据搬运到L1 Buffer，并在搬运过程中执行DN->NZ/NCHW->NC1HWC0/NCHW->C1HWNC0格式转换。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_gm2l1_nd2nz（NPU架构版本9201）](cube_compute_load/asc_copy_gm2l1_nd2nz_arch_9201.md) | 将GM中的ND格式数据搬运到L1 Buffer，并转换为Nz分形排布。 | `c_api/cube_datamove/cube_datamove.h` |
+
+<!-- end id1 -->
+
 **表1** 矩阵计算的搬入接口
 
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
@@ -17,7 +32,9 @@ description: "汇总矩阵计算的数据搬入、搬出及辅助配置接口，
 | [asc_copy_gm2l1（NPU架构版本3510，高维切分数据搬运）](cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md) | 将GM数据按高维切分方式搬运到L1 Buffer，支持按通道插入或移除Padding。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_gm2l1（NPU架构版本3510，2D矩阵搬运模式）](cube_compute_load/asc_copy_gm2l1_2d_arch_3510.md) | 以512字节分形为单位，将GM中的2D矩阵数据切分搬运到L1 Buffer，搬运过程中不进行分形格式转换。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_gm2l1_align](cube_compute_load/asc_copy_gm2l1_align.md) | 将GM中的数据padding后搬运到L1中。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_gm2l1_align（NPU架构版本3510）](cube_compute_load/asc_copy_gm2l1_align_arch_3510.md) | 将GM中的数据padding后搬运到L1中。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_gm2l1_dn2nz](cube_compute_load/asc_copy_gm2l1_dn2nz.md) | 将GM中的数据搬运到L1中，在此过程中执行DN->Nz/NCHW->NC1HWC0/NCHW->C1HWNC0操作。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_gm2l1_dn2nz（NPU架构版本3510）](cube_compute_load/asc_copy_gm2l1_dn2nz_arch_3510.md) | 将GM中的数据搬运到L1中，在此过程中执行DN->NZ/NCHW->NC1HWC0/NCHW->C1HWNC0操作。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_gm2l1_nd2nz](cube_compute_load/asc_copy_gm2l1_nd2nz.md) | 将GM数据搬运到L1 Buffer，并将ND格式转换为Nz分形格式。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_gm2l1_nd2nz（NPU架构版本2201）](cube_compute_load/asc_copy_gm2l1_nd2nz_arch_2201.md) | 将GM数据搬运到L1 Buffer，支持ND格式到Nz格式的转换。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_gm2l1_nd2nz（NPU架构版本3510）](cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md) | 将GM中的ND格式数据搬运到L1 Buffer，并转换为Nz分形排布。 | `c_api/cube_datamove/cube_datamove.h` |

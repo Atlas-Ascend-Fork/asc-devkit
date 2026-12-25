@@ -109,13 +109,29 @@
           - [矩阵搬入总体说明](SIMD-API/c_api/cube_datamove/cube_compute_load/cube_compute_load_overall_description.md)
           - [矩阵计算输入搬运约束](SIMD-API/c_api/cube_datamove/cube_compute_load/cube_compute_input_move_constraint.md)
           - [L1 Buffer、L0A Buffer/L0B Buffer内存结构介绍](SIMD-API/c_api/cube_datamove/cube_compute_load/L1_L0A_B_memory_structure_intro.md)
-          - [asc_copy_gm2l1（NPU架构版本2201）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_arch_2201.md)
-          - [asc_copy_gm2l1（NPU架构版本3510，高维切分数据搬运）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md)
-          - [asc_copy_gm2l1（NPU架构版本3510，2D矩阵搬运模式）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_2d_arch_3510.md)
+          - [asc_copy_gm2l1](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1.md)
+            - [asc_copy_gm2l1（NPU架构版本2201）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_arch_2201.md)
+            - [asc_copy_gm2l1（NPU架构版本3510，高维切分数据搬运）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md)
+            - [asc_copy_gm2l1（NPU架构版本3510，2D矩阵搬运模式）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_2d_arch_3510.md)
+            <!-- npu="960" id3 -->
+            - [asc_copy_gm2l1（NPU架构版本9201）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_arch_9201.md)
+            <!-- end id3 -->
           - [asc_copy_gm2l1_align](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md)
+            - [asc_copy_gm2l1_align（NPU架构版本3510）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align_arch_3510.md)
+            <!-- npu="960" id4 -->
+            - [asc_copy_gm2l1_align（NPU架构版本9201）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align_arch_9201.md)
+            <!-- end id4 -->
           - [asc_copy_gm2l1_dn2nz](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md)
-          - [asc_copy_gm2l1_nd2nz（NPU架构版本2201）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_2201.md)
-          - [asc_copy_gm2l1_nd2nz（NPU架构版本3510）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md)
+            - [asc_copy_gm2l1_dn2nz（NPU架构版本3510）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz_arch_3510.md)
+            <!-- npu="960" id5 -->
+            - [asc_copy_gm2l1_dn2nz（NPU架构版本9201）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz_arch_9201.md)
+            <!-- end id5 -->
+          - [asc_copy_gm2l1_nd2nz](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz.md)
+            - [asc_copy_gm2l1_nd2nz（NPU架构版本2201）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_2201.md)
+            - [asc_copy_gm2l1_nd2nz（NPU架构版本3510）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md)
+            <!-- npu="960" id6 -->
+            - [asc_copy_gm2l1_nd2nz（NPU架构版本9201）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_9201.md)
+            <!-- end id6 -->
           - [asc_copy_gm2l0a](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l0a.md)
           - [asc_copy_gm2l0b](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l0b.md)
           - [asc_copy_l12l0a（NPU架构版本2201）](SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_arch_2201.md)
@@ -160,20 +176,20 @@
           - [asc_copy_l0c2gm](SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm.md)
             - [asc_copy_l0c2gm（NPU架构版本2201）](SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_2201.md)
             - [asc_copy_l0c2gm（NPU架构版本3510）](SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md)
-            <!-- npu="960" id3 -->
+            <!-- npu="960" id7 -->
             - [asc_copy_l0c2gm（NPU架构版本9201）](SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_9201.md)
-            <!-- end id3 -->
+            <!-- end id7 -->
           - [asc_copy_l0c2l1](SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1.md)
             - [asc_copy_l0c2l1（NPU架构版本2201）](SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_2201.md)
             - [asc_copy_l0c2l1（NPU架构版本3510）](SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md)
-            <!-- npu="960" id4 -->
+            <!-- npu="960" id8 -->
             - [asc_copy_l0c2l1（NPU架构版本9201）](SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_9201.md)
-            <!-- end id4 -->
+            <!-- end id8 -->
           - [asc_copy_l0c2ub](SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub.md)
             - [asc_copy_l0c2ub（NPU架构版本3510）](SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub_arch_3510.md)
-            <!-- npu="960" id5 -->
+            <!-- npu="960" id9 -->
             - [asc_copy_l0c2ub（NPU架构版本9201）](SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l0c2ub_arch_9201.md)
-            <!-- end id5 -->
+            <!-- end id9 -->
           - [asc_copy_l12gm](SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l12gm.md)
           - [asc_copy_l12ub](SIMD-API/c_api/cube_datamove/cube_compute_store/asc_copy_l12ub.md)
         - [矩阵搬出关键特性说明](SIMD-API/c_api/cube_datamove/cube_store_key_features/cube_store_key_features.md)
@@ -340,10 +356,10 @@
         - [asc_copy_ub2gm_align](SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align.md)
         - [asc_copy_ub2gm_align（NPU架构版本2201）](SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_2201.md)
         - [asc_copy_ub2gm_align（NPU架构版本3510）](SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md)
-        <!-- npu="960" id6 -->
+        <!-- npu="960" id10 -->
         - [asc_remote_copy_ub2gm](SIMD-API/c_api/vector_datamove/asc_remote_copy_ub2gm.md)
         - [asc_remote_copy_ub2gm_align](SIMD-API/c_api/vector_datamove/asc_remote_copy_ub2gm_align.md)
-        <!-- end id6 -->
+        <!-- end id10 -->
       - [Reg矢量计算](SIMD-API/c_api/reg_compute/reg_compute.md)
         - [概述](SIMD-API/c_api/reg_compute/overview.md)
         - [关键特性说明](SIMD-API/c_api/reg_compute/key_features.md)
@@ -449,7 +465,7 @@
           - [asc_reduce_min_datablock](SIMD-API/c_api/reg_compute/reg_reduce/asc_reduce_min_datablock.md)
           - [asc_reduce_sum](SIMD-API/c_api/reg_compute/reg_reduce/asc_reduce_sum.md)
           - [asc_reduce_sum_datablock](SIMD-API/c_api/reg_compute/reg_reduce/asc_reduce_sum_datablock.md)
-          <!-- npu="960" id19 -->
+          <!-- npu="960" id11 -->
           - [asc_datablock_reduce_max_stride](SIMD-API/c_api/reg_compute/reg_reduce/asc_datablock_reduce_max_stride.md)
           - [asc_datablock_reduce_min_stride](SIMD-API/c_api/reg_compute/reg_reduce/asc_datablock_reduce_min_stride.md)
           - [asc_datablock_reduce_sum_stride](SIMD-API/c_api/reg_compute/reg_reduce/asc_datablock_reduce_sum_stride.md)
@@ -457,7 +473,7 @@
           - [asc_reduce_max_last_elem](SIMD-API/c_api/reg_compute/reg_reduce/asc_reduce_max_last_elem.md)
           - [asc_reduce_min_last_elem](SIMD-API/c_api/reg_compute/reg_reduce/asc_reduce_min_last_elem.md)
           - [asc_reduce_sum_last_elem](SIMD-API/c_api/reg_compute/reg_reduce/asc_reduce_sum_last_elem.md)
-          <!-- end id19 -->
+          <!-- end id11 -->
         - [聚合操作](SIMD-API/c_api/reg_compute/reg_gather/reg_gather.md)
           - [asc_gather](SIMD-API/c_api/reg_compute/reg_gather/asc_gather.md)
         - [广播操作](SIMD-API/c_api/reg_compute/reg_broadcast/reg_broadcast.md)
@@ -472,11 +488,11 @@
           - [asc_abs_sub](SIMD-API/c_api/reg_compute/reg_fused/asc_abs_sub.md)
           - [asc_axpy](SIMD-API/c_api/reg_compute/reg_fused/asc_axpy.md)
           - [asc_fma](SIMD-API/c_api/reg_compute/reg_fused/asc_fma.md)
-          <!-- npu="960" id20 -->
+          <!-- npu="960" id12 -->
           - [asc_fms](SIMD-API/c_api/reg_compute/reg_fused/asc_fms.md)
           - [asc_fnma](SIMD-API/c_api/reg_compute/reg_fused/asc_fnma.md)
           - [asc_fnms](SIMD-API/c_api/reg_compute/reg_fused/asc_fnms.md)
-          <!-- end id20 -->
+          <!-- end id12 -->
           - [asc_leakyrelu](SIMD-API/c_api/reg_compute/reg_fused/asc_leakyrelu.md)
           - [asc_madd](SIMD-API/c_api/reg_compute/reg_fused/asc_madd.md)
           - [asc_mul_scalar_float2half_rna](SIMD-API/c_api/reg_compute/reg_fused/asc_mul_scalar_float2half_rna.md)
@@ -503,9 +519,9 @@
           - [asc_intlv](SIMD-API/c_api/reg_compute/reg_permute_sel/asc_intlv.md)
           - [asc_pack_to_high](SIMD-API/c_api/reg_compute/reg_permute_sel/asc_pack_to_high.md)
           - [asc_pack_to_low](SIMD-API/c_api/reg_compute/reg_permute_sel/asc_pack_to_low.md)
-          <!-- npu="960" id21 -->
+          <!-- npu="960" id13 -->
           - [asc_pack_datablock](SIMD-API/c_api/reg_compute/reg_permute_sel/asc_pack_datablock.md)
-          <!-- end id21 -->
+          <!-- end id13 -->
           - [asc_select](SIMD-API/c_api/reg_compute/reg_permute_sel/asc_select.md)
           - [asc_squeeze](SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze.md)
           - [asc_squeeze_and_storeunalign](SIMD-API/c_api/reg_compute/reg_permute_sel/asc_squeeze_and_storeunalign.md)
@@ -527,12 +543,12 @@
         - [类型转换](SIMD-API/c_api/reg_compute/reg_convert/reg_convert.md)
           - [asc_bfloat162e1m2x2](SIMD-API/c_api/reg_compute/reg_convert/asc_bfloat162e1m2x2.md)
           - [asc_bfloat162e2m1x2](SIMD-API/c_api/reg_compute/reg_convert/asc_bfloat162e2m1x2.md)
-          <!-- npu="960" id7 -->
+          <!-- npu="960" id14 -->
           - [asc_bfloat162e4m3](SIMD-API/c_api/reg_compute/reg_convert/asc_bfloat162e4m3.md)
           - [asc_bfloat162e5m2](SIMD-API/c_api/reg_compute/reg_convert/asc_bfloat162e5m2.md)
           - [asc_bfloat162e6m2](SIMD-API/c_api/reg_compute/reg_convert/asc_bfloat162e6m2.md)
           - [asc_bfloat162e8m0](SIMD-API/c_api/reg_compute/reg_convert/asc_bfloat162e8m0.md)
-          <!-- end id7 -->
+          <!-- end id14 -->
           - [asc_bfloat162float](SIMD-API/c_api/reg_compute/reg_convert/asc_bfloat162float.md)
           - [asc_bfloat162half](SIMD-API/c_api/reg_compute/reg_convert/asc_bfloat162half.md)
           - [asc_bfloat162int32](SIMD-API/c_api/reg_compute/reg_convert/asc_bfloat162int32.md)
@@ -542,10 +558,10 @@
           - [asc_e2m1x22bfloat16](SIMD-API/c_api/reg_compute/reg_convert/asc_e2m1x22bfloat16.md)
           - [asc_e4m32float](SIMD-API/c_api/reg_compute/reg_convert/asc_e4m32float.md)
           - [asc_e5m22float](SIMD-API/c_api/reg_compute/reg_convert/asc_e5m22float.md)
-          <!-- npu="960" id8 -->
+          <!-- npu="960" id15 -->
           - [asc_e6m22bfloat16](SIMD-API/c_api/reg_compute/reg_convert/asc_e6m22bfloat16.md)
           - [asc_e8m02bfloat16](SIMD-API/c_api/reg_compute/reg_convert/asc_e8m02bfloat16.md)
-          <!-- end id8 -->
+          <!-- end id15 -->
           - [asc_float2bfloat16](SIMD-API/c_api/reg_compute/reg_convert/asc_float2bfloat16.md)
           - [asc_float2e4m3](SIMD-API/c_api/reg_compute/reg_convert/asc_float2e4m3.md)
           - [asc_float2e5m2](SIMD-API/c_api/reg_compute/reg_convert/asc_float2e5m2.md)
@@ -556,10 +572,10 @@
           - [asc_float2int64](SIMD-API/c_api/reg_compute/reg_convert/asc_float2int64.md)
           - [asc_floor](SIMD-API/c_api/reg_compute/reg_convert/asc_floor.md)
           - [asc_half2bfloat16](SIMD-API/c_api/reg_compute/reg_convert/asc_half2bfloat16.md)
-          <!-- npu="960" id9 -->
+          <!-- npu="960" id16 -->
           - [asc_half2e4m3_rn](SIMD-API/c_api/reg_compute/reg_convert/asc_half2e4m3_rn.md)
           - [asc_half2e5m2_rn](SIMD-API/c_api/reg_compute/reg_convert/asc_half2e5m2_rn.md)
-          <!-- end id9 -->
+          <!-- end id16 -->
           - [asc_half2float](SIMD-API/c_api/reg_compute/reg_convert/asc_half2float.md)
           - [asc_half2hif8](SIMD-API/c_api/reg_compute/reg_convert/asc_half2hif8.md)
           - [asc_half2int16](SIMD-API/c_api/reg_compute/reg_convert/asc_half2int16.md)
@@ -588,9 +604,9 @@
           - [asc_int82half](SIMD-API/c_api/reg_compute/reg_convert/asc_int82half.md)
           - [asc_int82int16](SIMD-API/c_api/reg_compute/reg_convert/asc_int82int16.md)
           - [asc_int82int32](SIMD-API/c_api/reg_compute/reg_convert/asc_int82int32.md)
-          <!-- npu="960" id10 -->
+          <!-- npu="960" id17 -->
           - [asc_rcpe6m22bfloat16](SIMD-API/c_api/reg_compute/reg_convert/asc_rcpe6m22bfloat16.md)
-          <!-- end id10 -->
+          <!-- end id17 -->
           - [asc_rint](SIMD-API/c_api/reg_compute/reg_convert/asc_rint.md)
           - [asc_round](SIMD-API/c_api/reg_compute/reg_convert/asc_round.md)
           - [asc_trunc](SIMD-API/c_api/reg_compute/reg_convert/asc_trunc.md)
@@ -648,9 +664,9 @@
       - [缓存控制](SIMD-API/c_api/cache_ctrl/cache_ctrl.md)
         - [概述](SIMD-API/c_api/cache_ctrl/overview.md)
         - [asc_datacache_preload](SIMD-API/c_api/cache_ctrl/asc_datacache_preload.md)
-        <!-- npu="960" id11 -->
+        <!-- npu="960" id18 -->
         - [asc_multi_datacache_preload](SIMD-API/c_api/cache_ctrl/asc_multi_datacache_preload.md)
-        <!-- end id11 -->
+        <!-- end id18 -->
         - [asc_dcci](SIMD-API/c_api/cache_ctrl/asc_dcci.md)
         - [asc_dci](SIMD-API/c_api/cache_ctrl/asc_dci.md)
         - [asc_get_icache_preload_status](SIMD-API/c_api/cache_ctrl/asc_get_icache_preload_status.md)
@@ -1011,9 +1027,9 @@
           - [Int8 Channel Merge](SIMD-API/tensor_api/matrix_compute/cube_store_key_features/int8_channel_merge.md)
           - [L0C Buffer到Unified Buffer双目标模式](SIMD-API/tensor_api/matrix_compute/cube_store_key_features/l0c_to_ub_dual_dst.md)
           - [batch搬运](SIMD-API/tensor_api/matrix_compute/cube_store_key_features/batch_copy.md)
-          <!-- npu="960" id12 -->
+          <!-- npu="960" id19 -->
           - [半元素Layout](SIMD-API/tensor_api/matrix_compute/cube_store_key_features/c0_element_half.md)
-          <!-- end id12 -->
+          <!-- end id19 -->
           - [随路量化](SIMD-API/tensor_api/matrix_compute/cube_store_key_features/quant_pre.md)
           - [随路ReLU](SIMD-API/tensor_api/matrix_compute/cube_store_key_features/relu_pre.md)
       - [Reg矢量计算](SIMD-API/tensor_api/reg_vector_compute/reg_vector_compute.md)
@@ -1411,11 +1427,11 @@
           - [DataCopy（UB -> GM随路转换NZ2ND搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_UBToGM_NZ2ND.md)
           - [DataCopy（GM -> UB多维数据搬运NDDMA）](SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_GMToUB_NDDMA.md)
           - [DataCopyPad（GM -> UB非对齐数据搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_GMToUB.md)
-          <!-- npu="960" id13 -->
+          <!-- npu="960" id20 -->
           - [GatherDataCopy（GM -> UB聚合数据搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/GatherDataCopy.md)
           - [RemoteDataCopy（UB -> GM远程数据搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/RemoteDataCopy.md)
           - [ScatterDataCopy（UB -> GM离散数据搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/ScatterDataCopy.md)
-          <!-- end id13 -->
+          <!-- end id20 -->
           - [DataCopyPad（UB -> GM非对齐数据搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/DataCopyPad_UBToGM.md)
           - [DataCopy（UB -> UB连续数据搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_UBToUB_continuous.md)
           - [DataCopy（UB -> UB高维切分数据搬运）](SIMD-API/basic_api/memory_vector_compute/data_move/DataCopy_UBToUB_highdim_split.md)
@@ -1797,18 +1813,18 @@
           - [GetCurAddr](SIMD-API/basic_api/resource_management/LocalMemAllocator/GetCurAddr.md)
           - [Alloc](SIMD-API/basic_api/resource_management/LocalMemAllocator/Alloc.md)
 
-        <!-- npu="960" id30 -->
+        <!-- npu="960" id21 -->
         - [LocalMemPool](SIMD-API/basic_api/resource_management/LocalMemPool/LocalMemPool.md)
           - [LocalMemPool简介](SIMD-API/basic_api/resource_management/LocalMemPool/LocalMemPool_intro.md)
           - [Init](SIMD-API/basic_api/resource_management/LocalMemPool/Init.md)
           - [Alloc](SIMD-API/basic_api/resource_management/LocalMemPool/Alloc.md)
           - [AllocBulk](SIMD-API/basic_api/resource_management/LocalMemPool/AllocBulk.md)
           - [Free](SIMD-API/basic_api/resource_management/LocalMemPool/Free.md)
-        <!-- end id30 -->
+        <!-- end id21 -->
 
       - [同步控制](SIMD-API/basic_api/sync_control/sync_control.md)
         - [系统同步能力概述](SIMD-API/basic_api/sync_control/system_sync_overview.md)
-        <!-- npu="960" id15 -->
+        <!-- npu="960" id22 -->
         - [GroupSync](SIMD-API/basic_api/sync_control/group_sync/group_sync.md)
           - [GroupSync简介](SIMD-API/basic_api/sync_control/group_sync/GroupSync_intro.md)
           - [GroupSync构造函数](SIMD-API/basic_api/sync_control/group_sync/GroupSync_conductor.md)
@@ -1817,7 +1833,7 @@
           - [Arrive](SIMD-API/basic_api/sync_control/group_sync/Arrive.md)
           - [Wait](SIMD-API/basic_api/sync_control/group_sync/Wait.md)
           - [WaitAndClear](SIMD-API/basic_api/sync_control/group_sync/WaitAndClear.md)
-        <!-- end id15 -->
+        <!-- end id22 -->
         - [核内同步](SIMD-API/basic_api/sync_control/intra_core_sync/intra_core_sync.md)
           - [核内同步能力概述](SIMD-API/basic_api/sync_control/intra_core_sync/intra_core_sync_overview.md)
           - [关键特性说明](SIMD-API/basic_api/sync_control/intra_core_sync/key_features.md)
@@ -1866,7 +1882,7 @@
           - [UpdateKfcWorkspace](SIMD-API/basic_api/inter_core_communication/KfcWorkspace/UpdateKfcWorkspace.md)
           - [GetKfcWorkspace](SIMD-API/basic_api/inter_core_communication/KfcWorkspace/GetKfcWorkspace.md)
 
-      <!-- npu="960" id31 -->
+      <!-- npu="960" id23 -->
       - [通信](SIMD-API/basic_api/communication/communication.md)
         - [GQM](SIMD-API/basic_api/communication/gqm/gqm.md)
           - [GQM简介](SIMD-API/basic_api/communication/gqm/Gqm_intro.md)
@@ -1875,16 +1891,16 @@
           - [EnQue](SIMD-API/basic_api/communication/gqm/GqmEnQue.md)
           - [DeQue](SIMD-API/basic_api/communication/gqm/GqmDeQue.md)
           - [GetFreeSpace](SIMD-API/basic_api/communication/gqm/GqmGetFreeSpace.md)
-      <!-- end id31 -->
+      <!-- end id23 -->
 
       - [缓存控制](SIMD-API/basic_api/cache_control/cache_control.md)
         - [系统缓存概述](SIMD-API/basic_api/cache_control/system_cache_overview.md)
         - [DataCachePreload](SIMD-API/basic_api/cache_control/DataCachePreload.md)
-        <!-- npu="960" id14 -->
+        <!-- npu="960" id24 -->
         - [MultiDataCachelinePreload](SIMD-API/basic_api/cache_control/MultiDataCachelinePreload.md)
         - [Prefetch](SIMD-API/basic_api/cache_control/Prefetch.md)
         - [PrefetchStop](SIMD-API/basic_api/cache_control/PrefetchStop.md)
-        <!-- end id14 -->
+        <!-- end id24 -->
         - [DataCacheCleanAndInvalid](SIMD-API/basic_api/cache_control/DataCacheCleanAndInvalid.md)
         - [ICachePreLoad\(ISASI\)](SIMD-API/basic_api/cache_control/ICachePreLoad_ISASI.md)
         - [PRELOAD](SIMD-API/basic_api/cache_control/PRELOAD.md)
@@ -1980,13 +1996,13 @@
         - [GetSqueezeStatus](SIMD-API/basic_api/special_register_access/GetSqueezeStatus.md)
         - [GetSpr](SIMD-API/basic_api/special_register_access/GetSpr.md)
         - [ClearSpr](SIMD-API/basic_api/special_register_access/ClearSpr.md)
-        <!-- npu="960" id16 -->
+        <!-- npu="960" id25 -->
         - [WaitSpr](SIMD-API/basic_api/special_register_access/WaitSpr.md)
         - [SetIpcReg](SIMD-API/basic_api/special_register_access/SetIpcReg.md)
         - [GetIpcReg](SIMD-API/basic_api/special_register_access/GetIpcReg.md)
         - [SetIpcShortReg](SIMD-API/basic_api/special_register_access/SetIpcShortReg.md)
         - [GetIpcShortReg](SIMD-API/basic_api/special_register_access/GetIpcShortReg.md)
-        <!-- end id16 -->
+        <!-- end id25 -->
         - [SetCtrlSpr\(ISASI\)](SIMD-API/basic_api/special_register_access/SetCtrlSpr_ISASI.md)
         - [GetCtrlSpr\(ISASI\)](SIMD-API/basic_api/special_register_access/GetCtrlSpr_ISASI.md)
         - [ResetCtrlSpr\(ISASI\)](SIMD-API/basic_api/special_register_access/ResetCtrlSpr_ISASI.md)
@@ -2702,7 +2718,7 @@
           - [\_\_hif822half2](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__hif822half2.md)
           - [\_\_e4m3x22float2](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__e4m3x22float2.md)
           - [\_\_e5m2x22float2](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__e5m2x22float2.md)
-          <!-- npu="960" id17 -->
+          <!-- npu="960" id26 -->
           - [\_\_fp8x2\_e8m02bfloat162](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__fp8x2_e8m02bfloat162.md)
           - [\_\_fp8x2\_e6m22bfloat162](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__fp8x2_e6m22bfloat162.md)
           - [\_\_rcp\_fp8x2\_e6m22bfloat162](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__rcp_fp8x2_e6m22bfloat162.md)
@@ -2711,9 +2727,9 @@
           - [\_\_bfloat1622fp8x2\_e8m0\_rz](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__bfloat1622fp8x2_e8m0_rz.md)
           - [\_\_bfloat1622fp8x2\_e8m0\_rz\_sat](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__bfloat1622fp8x2_e8m0_rz_sat.md)
           - [\_\_bfloat1622fp8x2\_e6m2\_rn](SIMT-API/math_functions/fp8_type/fp8_conversion_functions/__bfloat1622fp8x2_e6m2_rn.md)
-          <!-- end id17 -->
+          <!-- end id26 -->
 
-      <!-- npu="960" id18 -->
+      <!-- npu="960" id27 -->
       - [fp4类型](SIMT-API/math_functions/fp4_type/fp4_type.md)
         - [fp4数据类型简介](SIMT-API/math_functions/fp4_type/fp4_data_type_intro.md)
         - [fp4数据转换函数](SIMT-API/math_functions/fp4_type/fp4_conversion_functions/fp4_conversion_functions.md)
@@ -2729,7 +2745,7 @@
           - [\_\_bfloat1622fp4x2\_e2m1\_rd](SIMT-API/math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e2m1_rd.md)
           - [\_\_bfloat1622fp4x2\_e2m1\_ru](SIMT-API/math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e2m1_ru.md)
           - [\_\_bfloat1622fp4x2\_e2m1\_rz](SIMT-API/math_functions/fp4_type/fp4_conversion_functions/__bfloat1622fp4x2_e2m1_rz.md)
-      <!-- end id18 -->
+      <!-- end id27 -->
 
       - [half类型](SIMT-API/math_functions/half_type/half_type.md)
         - [half类型算术函数](SIMT-API/math_functions/half_type/half_arithmetic_functions/half_arithmetic_functions.md)
@@ -3748,29 +3764,29 @@
     - [DataStoreBarrier](AI-CPU-API/DataStoreBarrier.md)
 
   - [附录](appendix/appendix.md)
-    <!-- npu="960,950,A3,910b" id19 -->
+    <!-- npu="960,950,A3,910b" id28 -->
     - [API流水类型汇总](appendix/api_pipeline_type_summary.md)
-    <!-- end id19 -->
-    <!-- npu="950,A3,910b" id20 -->
+    <!-- end id28 -->
+    <!-- npu="950,A3,910b" id29 -->
     - [Cube指令理论性能汇总](appendix/cube_instruction_theoretical_perf_summary.md)
-    <!-- end id20 -->
-    <!-- npu="960,950,A3,910b" id21 -->
+    <!-- end id29 -->
+    <!-- npu="960,950,A3,910b" id30 -->
     - [Vector指令理论性能汇总](appendix/vector_instruction_theoretical_perf_summary.md)
-    <!-- end id21 -->
-    <!-- npu="A3,910b" id22 -->
+    <!-- end id30 -->
+    <!-- npu="A3,910b" id31 -->
     - [Mask接口汇总](appendix/Mask_interface_summary.md)
-    <!-- end id22 -->
-    <!-- npu="960,950,A3,910b" id23 -->
+    <!-- end id31 -->
+    <!-- npu="960,950,A3,910b" id32 -->
     - [Mmad接口边界值汇总](appendix/mmad_interface_boundary_value_summary.md)
-    <!-- end id23 -->
-    <!-- npu="960,950" id24 -->
+    <!-- end id32 -->
+    <!-- npu="960,950" id33 -->
     - [MmadMx接口边界值汇总](appendix/mmad_mx_interface_boundary_value_summary.md)
     - [矩阵计算搬出相关接口边界值汇总](appendix/matrix_compute_move_out_interface_boundary_value_summary.md)
-    <!-- end id24 -->
-    <!-- npu="A3,910b" id25 -->
+    <!-- end id33 -->
+    <!-- npu="A3,910b" id34 -->
     - [Memory矢量计算接口边界值汇总](appendix/memory_vector_compute_interface_boundary_value_summary.md)
-    <!-- end id25 -->
-    <!-- npu="960,950" id26 -->
+    <!-- end id34 -->
+    <!-- npu="960,950" id35 -->
     - [Reg矢量计算接口边界值汇总](appendix/reg_vector_compute_interface_boundary_value_summary.md)
     - [Reg矢量计算接口MergeMode支持情况汇总](appendix/reg_vector_compute_interface_mergemode_support_summary.md)
     - [Reg矢量计算接口软仿情况汇总](appendix/reg_vector_compute_interface_soft_simulation_summary.md)
@@ -3778,20 +3794,20 @@
     - [Reg矢量计算接口指令发射能力汇总](appendix/reg_vector_compute_interface_instruction_single_dual_issue_summary.md)
     - [Reg矢量计算接口理论性能汇总](appendix/reg_vector_compute_interface_theoretical_perf_summary.md)
     - [C-API-Reg矢量计算接口理论性能汇总](appendix/c_api_reg_vector_compute_theoretical_perf_summary.md)
-    <!-- end id26 -->
-    <!-- npu="A3,910b" id27 -->
+    <!-- end id35 -->
+    <!-- npu="A3,910b" id36 -->
     - [原子操作类接口边界值汇总](appendix/atomic_operations_interface_boundary_value_summary.md)
-    <!-- end id27 -->
+    <!-- end id36 -->
     - [SIMT接口软仿情况汇总](appendix/SIMT_interface_soft_simulation_summary.md)
     - [SIMT接口精度标准汇总](appendix/SIMT_interface_precision_standard_summary.md)
     - [SIMT指令理论性能汇总](appendix/SIMT_instruction_theoretical_perf_summary.md)
     - [废弃接口](appendix/deprecated_interface.md)
-    <!-- npu="A3,910b,950,310b,310p" id28 -->
+    <!-- npu="A3,910b,950,310b,310p" id37 -->
     - [接口变更说明](appendix/interface_change_description.md)
     - [Release Notes](appendix/Release_Notes/release_notes.md)
       - [CANN 9.2.0](appendix/Release_Notes/CANN_9_2_0.md)
       - [CANN 9.1.0](appendix/Release_Notes/CANN_9_1_0.md)
       - [CANN 9.0.0](appendix/Release_Notes/CANN_9_0_0.md)
-    <!-- end id28 -->
+    <!-- end id37 -->
 
 - [通信类API<a name="sub_menu"></a>](https://gitcode.com/cann/asc-comm/blob/master/docs/zh/api/index.md)

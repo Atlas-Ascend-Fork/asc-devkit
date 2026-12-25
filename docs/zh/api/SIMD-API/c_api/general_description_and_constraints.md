@@ -16,7 +16,28 @@ AI Core内外包含多级存储单元，各存储单元的主要用途如下：
 - BiasTable Buffer：用于存放矩阵计算所需的偏置数据。
 - Fixpipe Buffer：用于存放Fixpipe搬运所需的量化参数。
 
-<!-- npu="950" id1 -->
+<!-- npu="960" id1 -->
+**针对Ascend 960DT系列产品：**
+
+| 存储单元名称 | 存储空间大小 | 对齐要求 |
+| --- | --- | --- |
+| Global Memory | - | 1Byte对齐 |
+| Unified Buffer | 384KB | 32Byte对齐 |
+| L1 Buffer | 512KB | 32Byte对齐 |
+| L0A Buffer | 64KB | 512Byte对齐 |
+| L0B Buffer | 64KB | 512Byte对齐 |
+| L0C Buffer | 256KB | 64Byte对齐 |
+| BiasTable Buffer | 4KB | 64Byte对齐 |
+| Fixpipe Buffer | 4KB | 64Byte对齐 |
+
+如果具体C API中已明确操作数起始地址的对齐要求，则以具体C API中的说明为准。
+
+> [!NOTE]说明
+>
+> UB总容量固定，但用户可使用的UB容量并非固定值。编译选项会改变系统预留空间；在SIMD与SIMT混合编程场景下，还需要从UB中划分Data Cache空间。用户应根据实际编程场景和编译选项确认可用UB容量，并确保实际使用的UB空间不超过该容量。
+<!-- end id1 -->
+
+<!-- npu="950" id2 -->
 **针对Ascend 950PR&950DT系列产品：**
 
 各存储单元的空间大小和对齐要求请参见[存储单元规格](../../../guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_3510.md#section6500173264510)。如果具体C API中已明确操作数起始地址的对齐要求，则以具体C API中的说明为准。
@@ -24,22 +45,22 @@ AI Core内外包含多级存储单元，各存储单元的主要用途如下：
 > [!NOTE]说明
 >
 > UB总容量固定，但用户可使用的UB容量并非固定值。编译选项会改变系统预留空间；在SIMD与SIMT混合编程场景下，还需要从UB中划分Data Cache空间。用户应根据实际编程场景和编译选项确认可用UB容量，并确保实际使用的UB空间不超过该容量。
-<!-- end id1 -->
+<!-- end id2 -->
 
-<!-- npu="A3,910b" id2 -->
+<!-- npu="A3,910b" id3 -->
 **针对如下型号：**
-<!-- npu="A3" id3 -->
+<!-- npu="A3" id4 -->
 - Atlas A3系列产品
-<!-- end id3 -->
-<!-- npu="910b" id4 -->
-- Atlas A2系列产品
 <!-- end id4 -->
+<!-- npu="910b" id5 -->
+- Atlas A2系列产品
+<!-- end id5 -->
 各存储单元的空间大小和对齐要求请参见[存储单元规格](../../../guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_2201.md#section6500173264510)。如果具体C API中已明确操作数起始地址的对齐要求，则以具体C API中的说明为准。
 
 > [!NOTE]说明
 >
 > UB和L1 Buffer总容量固定，但用户可使用的容量并非固定值。Ascend C框架和编译器会在Cube和Vector融合算子开发场景预留部分空间，用户实际可使用的空间需要减去这部分预留空间。用户应根据实际编程场景确认可用容量，并确保实际使用的空间不超过该容量。
-<!-- end id2 -->
+<!-- end id3 -->
 
 ## 通用地址重叠约束<a name="通用地址重叠约束"></a>
 
@@ -136,9 +157,9 @@ repeatStride是指相邻迭代间相同DataBlock的地址步长。
 mask用于控制每次迭代内参与计算的元素。可以按位控制哪些元素参与计算，bit位的值为1表示参与计算，0表示不参与。
 mask实际取值范围和操作数的数据类型有关。当操作数为16位时，mask包含2个uint64_t数据，mask0、mask1∈[0, 2^64-1]并且不同时为0；当操作数为32位时，mask包含1个uint64_t数据，mask0∈(0, 2^64-1]；当操作数为64位时，mask包含1个uint64_t数据，mask0∈(0, 2^32-1]。 <br/>
 
-<!-- npu="A3,910b" id5 -->
+<!-- npu="A3,910b" id6 -->
 针对[NPU架构版本2201](../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)，前n个数据计算（连续计算）接口会改写Mask的值。调用此类接口后，如果后续需要调用高维切分计算接口，须先调用[asc_set_vector_mask](vector_compute/vector_mask_config/asc_set_vector_mask.md)重新设置Mask值，否则计算结果可能不符合预期。
-<!-- end id5 -->
+<!-- end id6 -->
 
 具体样例如下：
 
