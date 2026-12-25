@@ -80,12 +80,12 @@ public:
             src_col_shape = get_element<attr_info::shape, attr_info::column, 1>(src_layout);
             src_col_stride = get_element<attr_info::stride, attr_info::column, 1>(src_layout);
         }
-        uint16_t dst_b_col_stride = get_element<attr_info::stride, attr_info::column, 1>(dst_layout);
+        uint64_t dst_b_col_stride = get_element<attr_info::stride, attr_info::column, 1>(dst_layout);
 
         uint16_t n_value = src_row_shape;
         uint32_t d_value = src_col_shape;
 
-        uint16_t dst_nz_c0_stride = dst_b_col_stride / c0_element<type>;
+        uint16_t dst_nz_c0_stride = static_cast<uint16_t>(dst_b_col_stride / c0_element<type>);
         uint16_t dst_nz_n_stride = 1;
 
         uint64_t loop1_src_stride = gm_stride_bytes<type>(src_col_stride);
@@ -115,8 +115,8 @@ public:
         uint16_t n_value = get_shape_rows(copy_shape);
         uint32_t d_value = get_shape_columns(copy_shape);
         uint64_t src_col_stride = get_matrix_element<attr_info::stride, attr_info::column, 1>(src.layout());
-        uint16_t loop3_dst_stride =
-            get_matrix_element<attr_info::stride, attr_info::column, 1>(dst.layout()) / c0_element<type>;
+        uint64_t dst_b_col_stride = get_matrix_element<attr_info::stride, attr_info::column, 1>(dst.layout());
+        uint16_t loop3_dst_stride = static_cast<uint16_t>(dst_b_col_stride / c0_element<type>);
         uint64_t loop1_src_stride = gm_stride_bytes<type>(src_col_stride);
         uint64_t loop4_src_stride = gm_stride_bytes<type>(src_dn_matrix_stride);
         uint16_t loop4_dst_stride = static_cast<uint16_t>(dst_nz_matrix_stride / c0_element<type>);

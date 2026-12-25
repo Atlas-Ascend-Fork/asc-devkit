@@ -98,7 +98,7 @@ public:
                             get_element<attr_info::shape, attr_info::column, 0>(src_layout);
             src_col_stride = get_element<attr_info::stride, attr_info::column, 1>(src_layout);
         }
-        uint16_t dst_b_row_stride = get_element<attr_info::stride, attr_info::row, 1>(dst_layout);
+        uint64_t dst_b_row_stride = get_element<attr_info::stride, attr_info::row, 1>(dst_layout);
 
         uint16_t n_value = (src_col_shape * sizeof(type)) >> 1;
         uint32_t d_value = src_row_shape;
@@ -110,7 +110,7 @@ public:
         // When dst uses c0_element_half, strides are in hif4_scale units (sizeof(type) bytes each);
         // otherwise they are in e8m0 units (sizeof(fp8_e8m0_t) bytes each).
         constexpr auto dst_stride_bytes = layout_stride_bytes<DstLayout, type>;
-        uint16_t dst_nz_c0_stride = dst_b_row_stride * dst_stride_bytes / c0_size<>;
+        uint16_t dst_nz_c0_stride = static_cast<uint16_t>(dst_b_row_stride * dst_stride_bytes / c0_size<>);
         uint16_t loop2_dst_stride = dst_nz_n_stride;  // loop2_dst_stride = dst_nz_n_stride
         uint16_t loop3_dst_stride = dst_nz_c0_stride; // loop3_dst_stride = dst_nz_c0_stride
         uint16_t loop4_dst_stride = dst_nz_matrix_stride * dst_stride_bytes / c0_size<>;
