@@ -811,8 +811,8 @@
 | --- | --- |
 | [asc_ldcg](../memory_access_functions/asc_ldcg.md) | 从L2 Cache加载缓存的数据，如果缓存命中，则直接返回数据。若未命中，则从Global Memory地址预加载数据缓存至L2 Cache，并返回数据。 |
 | [asc_ldca](../memory_access_functions/asc_ldca.md) | 首先从Data Cache加载缓存数据，若未命中，则尝试从L2 Cache加载。如果Data Cache和L2 Cache中均未找到所需数据，则从Global Memory中读取数据，然后将其缓存到L2 Cache和Data Cache中。 |
-| [asc_stcg](../memory_access_functions/asc_stcg.md) | 将指定数据存储到Global Memory的地址address中，并缓存到L2 Cache，但不缓存至Data Cache。 |
-| [asc_stwt](../memory_access_functions/asc_stwt.md) | 将指定数据存储到Global Memory的地址address中，并缓存至Data Cache和L2 Cache。 |
+| [asc_stcg](../memory_access_functions/asc_stcg.md) | 将指定数据存储到Global Memory的地址address中。 |
+| [asc_stwt](../memory_access_functions/asc_stwt.md) | 将指定数据存储到Global Memory的地址address中。 |
 | [asc_dcci_single](../memory_access_functions/asc_dcci_single.md) | 刷新指定地址所在的Cache Line，保证数据读取时Cache的一致性。 |
 | [asc_dcci_entire](../memory_access_functions/asc_dcci_entire.md) | 刷新核内的整个Data Cache，保证数据读取时Cache的一致性。 |
 | [asc_nop](../memory_access_functions/asc_nop.md) | 生成一条空操作指令，占用当前线程15个时钟周期，不执行任何实际计算与访存操作。 |
