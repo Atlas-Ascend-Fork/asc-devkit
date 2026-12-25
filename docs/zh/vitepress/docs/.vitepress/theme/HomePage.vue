@@ -9,49 +9,152 @@
 -->
 
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useData } from 'vitepress'
-import HomeAgent from './HomeAgent.vue'
-import HomeApiGuide from './HomeApiGuide.vue'
-import HomeHeroVisual from './HomeHeroVisual.vue'
-import HomeLearningHeader from './HomeLearningHeader.vue'
+import heroLight from './home-assets/asc-harness-rim.png'
+import heroDark from './home-assets/asc-harness-rim-dark.png'
 
-const AGENT_FEATURES_ENABLED = true
-const MAIN_CMD = '阅读 https://asc.gitcode.com/README.md，接入 Ascend C 能力，帮我开发验证算子。'
-const MOBILE_MEDIA_QUERY = '(max-width: 959px)'
+const { isDark } = useData()
 
-const { frontmatter, theme } = useData()
-const features = computed(() => frontmatter.value.features || [])
-const footer = computed(() => theme.value.footer || null)
+const AGENT_FEATURES_ENABLED = false
+const readme = 'https://asc.gitcode.com/README.md'
+const command = `阅读 ${readme}，接入 Ascend C 能力，帮我开发验证算子。`
 
-const copied = ref(false)
-const toast = ref('')
+const iconPaths = {
+  copy: '<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>',
+  book: '<path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1zm0 0v14"/>',
+  close: '<path d="M5.5 5.5 18.5 18.5M18.5 5.5l-13 13"/>',
+  diagonal: '<path d="M5.5 18.5 18 6M7.5 6H18v10.5"/>',
+  right: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
+  simd: '<path d="M3 5h18M7 9v10m5-10v10m5-10v10M5 17l2 2 2-2m1 0 2 2 2-2m1 0 2 2 2-2"/>',
+  simt: '<rect x="9.5" y="2" width="5" height="5" rx="1.2"/><path d="M12 7v9m-9 0v-4a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v4"/><circle cx="3" cy="18.5" r="2"/><circle cx="12" cy="18.5" r="2"/><circle cx="21" cy="18.5" r="2"/>',
+  chat: '<path d="M8 19H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-5l-5 3zM9.5 9a2.5 2.5 0 1 1 3.4 2.3c-.6.2-.9.6-.9 1.3M12 15.6h.01"/>',
+  skills: '<path d="M10 3c.9 6.5 2 7.3 8 8-6 1-7.1 2-8 9-.9-7-2-8-8-9 6-.7 7.1-1.5 8-8zm9 0v5m-2.5-2.5h5M19 16v5m-2.5-2.5h5"/>',
+  check: '<rect x="3" y="5.5" width="18" height="15" rx="2.5"/><path d="M6 2.5h12m-10 11 2.8 2.8L16 11"/>',
+  library: '<path d="M3 4h4v16H3zm4 0h4v16H7zm6.5 1L17 4l4 15-3.5 1zM3 15h8M3 8h4"/>',
+  code: '<rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m9 9-3 3 3 3m6-6 3 3-3 3"/>',
+  tools: '<path d="m11 14-6.3 6.3a1.9 1.9 0 1 1-2.7-2.7l6.3-6.3A6.5 6.5 0 0 1 16 3l-4 4 1 3 3 1 4-4a6.5 6.5 0 0 1-9 7Z"/>',
+}
 
-let copyTimer = null
-let toastTimer = null
-let slideLockTimer = null
-let slidesRoot = null
-let docsScroll = null
-let currentSlide = 0
-let slideLocked = false
+function iconSvg(name, size = 18) {
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name] || ''}</svg>`
+}
 
-function showToast(message) {
-  toast.value = message
-  clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => {
-    toast.value = ''
-  }, 1800)
+const capabilities = [
+  {
+    title: '知识问答',
+    icon: 'chat',
+    color: '#3679ee',
+    desc: '查询 Ascend C API 规格、硬件限制与报错排查信息。',
+    prompt: `阅读 ${readme}，仅接入 Ascend C 知识问答能力，帮我查询接口规格与参数约束。`,
+  },
+  {
+    title: '原子 Skills',
+    icon: 'skills',
+    color: '#8155df',
+    desc: '按算子设计、编码、精度比对和调优场景调用技能包。',
+    prompt: '请选用合适的 Ascend C Skills，为 Add 算子规划实现步骤，并说明精度比对需要哪些输入和预期结果。',
+  },
+  {
+    title: '事实卡',
+    icon: 'check',
+    color: '#139886',
+    desc: '核对架构、数据类型和 API 约束，减少实现偏差。',
+    prompt: '请根据事实卡核对 DataCopy 的数据类型和对齐约束，列出适用架构和对应的文档依据。',
+  },
+  {
+    title: '知识库',
+    icon: 'library',
+    color: '#ce791f',
+    desc: '检索 CANNBot 中按领域整理的 Ascend C 知识。',
+    prompt: '请在 Ascend C 知识库中查找 TPipe 和 TQue 的用法，说明它们怎样配合完成流水同步，并附上参考资料。',
+  },
+  {
+    title: '算子样例',
+    icon: 'code',
+    color: '#5064db',
+    desc: '参考 Vector、Cube 算子工程结构、Tiling 和验证脚本。',
+    prompt: '请找一个 Vector Add 算子样例，逐项说明工程目录、Tiling 计算、核函数和验证脚本的作用。',
+  },
+  {
+    title: '审计与工具',
+    icon: 'tools',
+    color: '#b35691',
+    desc: '检查编译结果、比对精度、采集性能数据并审计静态规则。',
+    prompt: '请列出当前算子的编译、精度、性能和静态规则检查项，逐项说明所需的环境、命令和通过条件。',
+  },
+]
+
+const groups = [
+  {
+    title: 'Basic API',
+    lang: 'C++',
+    desc: 'Tensor 无需指定 Layout，由 TPipe 和 TQue 统一管理内存调度与执行同步。',
+    tags: ['通用算子开发', '内存与同步托管'],
+    doc: '/api/SIMD-API/basic_api/basic_api',
+    list: '/api/SIMD-API/basic_api/basic_api_list',
+  },
+  {
+    title: 'Tensor API',
+    lang: 'C++',
+    desc: '用 Layout 描述 Tensor 布局，将 arch、atom 和 algorithm 三层解耦。',
+    tags: ['精细调优', '布局表达'],
+    doc: '/api/SIMD-API/tensor_api/tensor_api',
+    list: '/api/SIMD-API/tensor_api/tensor_api_list',
+  },
+  {
+    title: 'C API',
+    lang: 'C',
+    desc: '通过原生指针编程，自主管控内存排布与执行同步，直接控制底层指令。',
+    tags: ['性能调优', '原生 C 编程'],
+    doc: '/api/SIMD-API/c_api/README',
+    list: '/api/SIMD-API/c_api/c_api',
+  },
+  {
+    title: 'SIMT API',
+    lang: 'C',
+    desc: '以单线程为基本编程单元，原生支持离散、不规则的并行计算。',
+    tags: ['离散计算', 'SIMT / SIMD 混合编程'],
+    doc: '/api/SIMT-API/overview',
+    list: '/api/SIMT-API/SIMT_programming_intro/api_list',
+  },
+]
+
+const simdGroups = computed(() => groups.slice(0, 3))
+const simtGroups = computed(() => groups.slice(3))
+
+const resources = [
+  { title: '入门教程', desc: '从环境准备到运行 HelloWorld，完成第一个 Ascend C 算子。', path: '/guide/getting_started/ascend_c_overview_and_learning_path' },
+  { title: '编程指南', desc: '学习 SIMD 和 SIMT 编程模型、编译运行、语言扩展与调试调优。', path: '/guide/programming_guide/document_structure' },
+  { title: '算子实践参考', desc: '结合 SIMD 和 SIMT 算子案例，学习功能调试与性能分析。', path: '/guide/operator_practice/document_structure' },
+  { title: '跨代迁移兼容性指南', desc: '了解 Ascend C API 兼容策略与 2201 到 3510 的架构迁移方法。', path: '/guide/cross_gen_migration_guide/overview' },
+  { title: '技术附录', desc: '查阅 C++ 标准支持情况、基本原理与术语表。', path: '/guide/technical_appendix/concepts_and_terms/glossary' },
+  { title: 'Ascend C API', desc: '查阅 SIMD、SIMT、AI CPU、Utils 等完整接口参考。', path: '/api/README' },
+]
+
+const detailEl = ref(null)
+const detailItem = ref(null)
+const detailStatus = ref('')
+const detailExample = ref(false)
+
+function openDetail(index) {
+  if (index !== 0 || !AGENT_FEATURES_ENABLED) return
+  detailItem.value = capabilities[index]
+  detailExample.value = index > 0
+  detailStatus.value = ''
+  if (typeof window === 'undefined') return
+  nextTick(() => detailEl.value?.showModal())
+}
+
+function closeDetail() {
+  if (detailEl.value?.open) detailEl.value.close()
+  detailStatus.value = ''
 }
 
 function copyText(text) {
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).catch(() => fallbackCopy(text))
-    return
+  if (navigator.clipboard?.writeText) {
+    return navigator.clipboard.writeText(text)
   }
-  fallbackCopy(text)
-}
-
-function fallbackCopy(text) {
   const textarea = document.createElement('textarea')
   textarea.value = text
   document.body.appendChild(textarea)
@@ -62,790 +165,1008 @@ function fallbackCopy(text) {
     // Ignore clipboard errors in unsupported environments.
   }
   document.body.removeChild(textarea)
+  return Promise.resolve()
+}
+
+async function copyDetailPrompt() {
+  if (!detailItem.value) return
+  try {
+    await copyText(detailItem.value.prompt || command)
+    detailStatus.value = '已复制，可粘贴给 AI Agent。'
+  } catch {
+    const field = document.querySelector('#prompt')
+    field?.focus()
+    field?.select()
+    detailStatus.value = '浏览器未允许自动复制，请手动复制选中的文字。'
+  }
 }
 
 function copyMainCommand() {
   if (!AGENT_FEATURES_ENABLED) return
-  copyText(MAIN_CMD)
-  copied.value = true
-  showToast('已复制一键接入指令，可直接粘贴给 AI Agent')
-  clearTimeout(copyTimer)
-  copyTimer = setTimeout(() => {
-    copied.value = false
-  }, 1600)
+  copyText(command)
 }
 
-function isOverlayOpen() {
-  return !!document.querySelector('.home-agent-modal, div[command-dialog-mask]')
-}
-
-function isMobileLayout() {
-  return window.matchMedia(MOBILE_MEDIA_QUERY).matches
-}
-
-function goToSlide(index) {
-  if (index < 0 || index > 1) return
-  if (isMobileLayout()) {
-    currentSlide = index
-    if (index === 1) {
-      document.getElementById('home-docs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
-    return
-  }
-  if (!slidesRoot || slideLocked) return
-  if (index === currentSlide) return
-  currentSlide = index
-  slideLocked = true
-  if (index === 1 && docsScroll) docsScroll.scrollTop = 0
-  slidesRoot.scrollTo({ top: index * slidesRoot.clientHeight, behavior: 'smooth' })
-  clearTimeout(slideLockTimer)
-  slideLockTimer = setTimeout(() => {
-    slideLocked = false
-  }, 700)
-}
-
-function handleWheel(event) {
-  if (isMobileLayout() || isOverlayOpen() || !slidesRoot || !docsScroll) return
-  const delta = event.deltaY
-  if (Math.abs(delta) < 1) return
-  if (slideLocked) {
-    event.preventDefault()
-    return
-  }
-  if (currentSlide === 0) {
-    event.preventDefault()
-    if (delta > 0) goToSlide(1)
-    return
-  }
-  const scrollable = docsScroll.scrollHeight > docsScroll.clientHeight + 1
-  if (!scrollable) {
-    event.preventDefault()
-    if (delta < 0) goToSlide(0)
-    return
-  }
-  const atTop = docsScroll.scrollTop <= 1
-  const atBottom = docsScroll.scrollTop + docsScroll.clientHeight >= docsScroll.scrollHeight - 1
-  if (delta < 0 && atTop) {
-    event.preventDefault()
-    goToSlide(0)
-    return
-  }
-  if (delta > 0 && atBottom) {
-    event.preventDefault()
-    return
-  }
-  if (!docsScroll.contains(event.target)) {
-    event.preventDefault()
-    docsScroll.scrollBy({ top: delta, behavior: 'auto' })
-  }
-}
-
-function handleKeydown(event) {
-  if (isMobileLayout() || isOverlayOpen()) return
-  const target = event.target
-  if (target instanceof HTMLElement && target.closest('input, textarea, select')) return
-  if (event.key === 'ArrowDown' || event.key === 'PageDown') {
-    if (currentSlide === 0) {
-      event.preventDefault()
-      goToSlide(1)
-    } else if (docsScroll && docsScroll.scrollHeight <= docsScroll.clientHeight + 1) {
-      event.preventDefault()
-    }
-  } else if (event.key === 'ArrowUp' || event.key === 'PageUp') {
-    if (currentSlide === 1 && docsScroll && docsScroll.scrollTop <= 1) {
-      event.preventDefault()
-      goToSlide(0)
-    } else if (currentSlide === 0) {
-      event.preventDefault()
-    }
-  } else if (event.key === 'Home') {
-    event.preventDefault()
-    if (currentSlide !== 0) goToSlide(0)
-  } else if (event.key === 'End') {
-    event.preventDefault()
-    if (currentSlide !== 1) goToSlide(1)
-  }
-}
-
-function handleResize() {
-  if (!slidesRoot || isMobileLayout()) return
-  slidesRoot.scrollTo({ top: currentSlide * slidesRoot.clientHeight, behavior: 'auto' })
-}
-
-function handleRootScroll() {
-  if (!slidesRoot || slideLocked || isMobileLayout()) return
-  const index = Math.round(slidesRoot.scrollTop / slidesRoot.clientHeight)
-  if (index !== currentSlide) currentSlide = index
-}
-
-onMounted(() => {
-  document.documentElement.classList.add('home-ppt-mode')
-  slidesRoot = slidesEl.value
-  docsScroll = docsScrollEl.value
-  window.addEventListener('wheel', handleWheel, { passive: false })
-  window.addEventListener('keydown', handleKeydown)
-  window.addEventListener('resize', handleResize)
-  slidesRoot?.addEventListener('scroll', handleRootScroll, { passive: true })
-  if (location.hash === '#home-docs') {
-    currentSlide = 1
-    if (!isMobileLayout()) {
-      nextTick(() => {
-        if (slidesRoot) slidesRoot.scrollTop = slidesRoot.clientHeight
-      })
-    }
-  }
-})
-
-onUnmounted(() => {
-  document.documentElement.classList.remove('home-ppt-mode')
-  window.removeEventListener('wheel', handleWheel)
-  window.removeEventListener('keydown', handleKeydown)
-  window.removeEventListener('resize', handleResize)
-  slidesRoot?.removeEventListener('scroll', handleRootScroll)
-  clearTimeout(copyTimer)
-  clearTimeout(toastTimer)
-  clearTimeout(slideLockTimer)
-})
-
-const slidesEl = ref(null)
-const docsScrollEl = ref(null)
+const detailTitle = computed(() => detailItem.value?.title || '一键接入 AI')
+const detailDesc = computed(() => detailItem.value?.desc || '将下方指令粘贴给 AI Agent，按提示接入 Ascend C 能力。')
+const detailPrompt = computed(() => detailItem.value?.prompt || command)
+const detailPromptLabel = computed(() => detailExample.value ? '使用首页指令接入后，可这样提问' : '复制给 AI Agent 的接入指令')
 </script>
 
 <template>
-  <div class="home-ppt">
-    <div ref="slidesEl" class="ppt-slides">
-      <section class="wp-slide wp-slide--top" id="top" aria-label="首页">
-        <div class="wp-backdrop"></div>
-        <div class="wp-dots"></div>
-        <main class="wp-main">
-          <section class="wp-hero">
-            <div class="wp-hero-left">
-              <h1 class="wp-h1"><span>给Agent用的</span><span class="grad">AscendC知识底座</span></h1>
-              <p class="wp-tagline">让 Agent 读懂 Ascend C、调用算子开发能力，并完成编译、验证与性能调优</p>
-              <div class="wp-btns">
-                <button class="wp-btn-primary" type="button" :disabled="!AGENT_FEATURES_ENABLED" @click="copyMainCommand">
-                  <span>{{ copied ? '已复制' : '一键接入 AI' }}</span>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M5 12h14M13 5l7 7-7 7" />
-                  </svg>
-                </button>
-                <a class="wp-btn-secondary" href="#home-docs" @click.prevent="goToSlide(1)">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                  </svg>
-                  <span>阅读文档</span>
-                </a>
-              </div>
-            </div>
-            <div class="wp-hero-right">
-              <HomeHeroVisual />
-            </div>
-          </section>
-
-          <HomeAgent />
-        </main>
-      </section>
-
-      <section class="wp-slide wp-slide--docs" id="home-docs" aria-label="开发者文档">
-        <div ref="docsScrollEl" class="wp-slide__scroll">
-          <div class="wp-slide__body">
-            <section class="wp-section-transition" aria-label="开发者文档">
-              <span class="wp-bridge-eyebrow">开发者文档</span>
-            </section>
-
-            <div class="wp-legacy">
-              <HomeApiGuide />
-              <HomeLearningHeader />
-
-              <div class="wp-features">
-                <a
-                  v-for="feature in features"
-                  :key="feature.title"
-                  class="wp-feature"
-                  :href="feature.link"
-                >
-                  <div class="wp-feature__icon" aria-hidden="true">{{ feature.icon }}</div>
-                  <div class="wp-feature__title">{{ feature.title }}</div>
-                  <div class="wp-feature__details">{{ feature.details }}</div>
-                </a>
-              </div>
+  <div class="asc-home">
+    <div class="intro">
+      <div class="container">
+        <section id="home-prompt" class="hero" aria-labelledby="page-title">
+          <div class="intro-copy">
+            <h1 id="page-title">面向 AI Agent 的 Ascend C 知识底座</h1>
+            <p><span>让 Agent 读懂 Ascend C，</span><span>调用算子开发能力，</span><span>完成编译、验证与性能调优。</span></p>
+            <div class="actions">
+              <button class="btn primary" type="button" :disabled="!AGENT_FEATURES_ENABLED" aria-disabled="true" title="暂未开放" @click="copyMainCommand">
+                <span class="icon-slot" v-html="iconSvg('copy', 16)" />一键接入 AI
+              </button>
+              <a class="btn secondary" href="#home-docs">
+                <span class="icon-slot" v-html="iconSvg('book', 16)" />阅读文档
+              </a>
             </div>
           </div>
+          <figure class="diagram">
+            <img :src="isDark ? heroDark : heroLight" alt="AI Agent 通过 asc-harness 连接各项原子化能力" fetchpriority="high" width="1859" height="846">
+            <figcaption aria-hidden="true"><span>AI Agent</span><span>asc-harness</span><span>原子化能力</span></figcaption>
+          </figure>
+        </section>
 
-          <footer v-if="footer" class="wp-footer">
-            <p v-if="footer.message" v-html="footer.message"></p>
-            <p v-if="footer.copyright" v-html="footer.copyright"></p>
-          </footer>
-        </div>
-      </section>
+        <section id="modules" class="modules" aria-labelledby="module-title">
+          <div class="module-lead">
+            <div class="section-head">
+              <h2 id="module-title">原子化能力模块</h2>
+              <p>从知识查询到算子调优，按任务选择能力。</p>
+            </div>
+          </div>
+          <div id="capabilities">
+            <button
+              v-for="(item, index) in capabilities"
+              :key="item.title"
+              class="cap"
+              type="button"
+              :disabled="index !== 0 || !AGENT_FEATURES_ENABLED"
+              :aria-disabled="index !== 0 || !AGENT_FEATURES_ENABLED"
+              aria-haspopup="dialog"
+              @click="openDetail(index)"
+            >
+              <span class="cap-icon" :style="{ '--tint': item.color }" v-html="iconSvg(item.icon, 21)" />
+              <b>{{ item.title }}</b><span class="desc">{{ item.desc }}</span>
+              <span class="arrow" v-html="iconSvg('diagonal', 16)" />
+            </button>
+          </div>
+        </section>
+      </div>
     </div>
 
-    <div class="home-ppt-toast" :class="{ 'is-show': toast }" role="status">{{ toast }}</div>
+    <section id="home-docs" class="container section" aria-labelledby="doc-title">
+      <div class="section-head">
+        <h2 id="doc-title">开发者文档</h2>
+        <p><span>选择 SIMD 或 SIMT 编程体系，</span><span>查看接口文档和 API 列表。</span></p>
+      </div>
+      <div class="api-groups">
+        <section class="api-group simd" aria-labelledby="simd-title">
+          <div class="group-name">
+            <span class="group-icon" v-html="iconSvg('simd', 21)" />
+            <h3 id="simd-title">SIMD 编程体系</h3>
+            <span>规整向量化 · 数据并行</span>
+          </div>
+          <div class="api-cards">
+            <article v-for="item in simdGroups" :key="item.title" class="api-card">
+              <div class="api-heading"><h4>{{ item.title }}</h4><span>{{ item.lang }}</span></div>
+              <p>{{ item.desc }}</p>
+              <div class="tags"><span v-for="tag in item.tags" :key="tag">{{ tag }}</span></div>
+              <div class="api-foot">
+                <a class="link" :href="item.doc">接口文档<span class="icon-slot" v-html="iconSvg('right', 14)" /></a>
+                <a class="link" :href="item.list">API 列表<span class="icon-slot" v-html="iconSvg('right', 14)" /></a>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="api-group simt" aria-labelledby="simt-title">
+          <div class="group-name">
+            <span class="group-icon" v-html="iconSvg('simt', 21)" />
+            <h3 id="simt-title">SIMT 编程体系</h3>
+            <span>不规则计算 · 线程并行</span>
+          </div>
+          <div class="api-cards">
+            <article v-for="item in simtGroups" :key="item.title" class="api-card">
+              <div class="api-heading"><h4>{{ item.title }}</h4><span>{{ item.lang }}</span></div>
+              <p>{{ item.desc }}</p>
+              <div class="tags"><span v-for="tag in item.tags" :key="tag">{{ tag }}</span></div>
+              <div class="api-foot">
+                <a class="link" :href="item.doc">接口文档<span class="icon-slot" v-html="iconSvg('right', 14)" /></a>
+                <a class="link" :href="item.list">API 列表<span class="icon-slot" v-html="iconSvg('right', 14)" /></a>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="resources" class="container section" aria-labelledby="resources-title">
+      <div class="section-head">
+        <h2 id="resources-title">从入门到调优</h2>
+        <p><span>搭建环境，编写第一个算子，</span><span>再学习性能分析与跨代迁移。</span></p>
+      </div>
+      <div class="resources">
+        <a v-for="item in resources" :key="item.title" class="resource" :href="item.path">
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.desc }}</p>
+          <span class="arrow" v-html="iconSvg('diagonal', 16)" />
+        </a>
+      </div>
+    </section>
+
+    <dialog ref="detailEl" class="detail" aria-labelledby="detail-title" @cancel.prevent="closeDetail" @click.self="closeDetail">
+      <div class="detail-head">
+        <h2 id="detail-title">{{ detailTitle }}</h2>
+        <button class="icon-btn" type="button" aria-label="关闭" @click="closeDetail">
+          <span class="icon-slot" v-html="iconSvg('close', 19)" />
+        </button>
+      </div>
+      <p>{{ detailDesc }}</p>
+      <div id="prompt-block">
+        <label id="prompt-label" for="prompt">{{ detailPromptLabel }}</label>
+        <textarea id="prompt" rows="3" readonly spellcheck="false" :value="detailPrompt" />
+      </div>
+      <div class="detail-actions">
+        <a class="link" :href="readme" target="_blank" rel="noopener">查看接入说明<span class="icon-slot" v-html="iconSvg('diagonal', 14)" /></a>
+        <button class="btn primary" type="button" @click="copyDetailPrompt">
+          <span class="icon-slot" v-html="iconSvg('copy', 16)" />{{ detailExample ? '复制示例' : '复制指令' }}
+        </button>
+      </div>
+      <div class="status" role="status">{{ detailStatus }}</div>
+    </dialog>
   </div>
 </template>
 
 <style scoped>
-.home-ppt {
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --surface-soft: #f8fafc;
-  --text: #0f172a;
-  --text-2: #334155;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --brand: #006eff;
-  --brand-soft: #eff6ff;
-  --brand-border: #bfdbfe;
-  --card-shadow: 0 4px 16px rgba(15, 23, 42, 0.045);
-  --card-hover-shadow: 0 10px 26px rgba(0, 110, 255, 0.11);
-  --mesh-bg:
-    radial-gradient(64% 92% at 6% 0%, rgba(56, 139, 253, 0.22) 0%, rgba(99, 102, 241, 0.07) 44%, rgba(255, 255, 255, 0) 78%),
-    radial-gradient(56% 88% at 94% 6%, rgba(14, 165, 233, 0.19) 0%, rgba(56, 189, 248, 0.05) 46%, rgba(255, 255, 255, 0) 76%),
-    linear-gradient(180deg, #eef5ff 0%, #f7faff 48%, #ffffff 100%);
-  --dot-color: rgba(100, 116, 139, 0.22);
-  --vp-c-text-1: #0f172a;
-  --vp-c-text-2: #334155;
-  --vp-c-text-3: #64748b;
-  --vp-c-border: #cbd5e1;
-  --vp-c-divider: #e2e8f0;
-  --vp-c-bg-elv: #ffffff;
-  --vp-c-bg-soft: #ffffff;
-  position: relative;
-  height: 100%;
-  overflow: hidden;
+.asc-home {
+  --font: "HarmonyOS Sans SC", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+  --page: 18px;
+  --section: 16px;
+  --card: 14px;
+  --copy: 12px;
+  --bg: #f9f9f9;
+  --surface: #fff;
+  --ink: #191919;
+  --text: #595959;
+  --soft: #737780;
+  --brand: #c7000b;
+  --link: #0877ff;
+  --primary: #191919;
+  --on-primary: #fff;
+  --soft-bg: #f4f5f8;
+  --hover: #f1f5ff;
+  --line: rgb(25 25 25 / 8%);
+  --border: rgb(25 25 25 / 13%);
+  --shadow: 0 2px 14px rgb(39 44 79 / 3.5%);
+  --hover-shadow: 0 12px 32px rgb(35 43 79 / 8%);
+  --width: min(1492px, calc(100% - 48px));
+  --gap: 14px;
   background: var(--bg);
-  color: var(--text);
+  color: var(--ink);
+  font: 400 var(--copy) / 22px var(--font);
+  letter-spacing: 0.14px;
+  -webkit-font-smoothing: antialiased;
 }
 
-html.dark .home-ppt {
-  --bg: #0b1120;
-  --surface: #111827;
-  --surface-soft: #1e293b;
-  --text: #f8fafc;
-  --text-2: #cbd5e1;
-  --muted: #94a3b8;
-  --border: #1e293b;
-  --border-strong: #334155;
-  --brand: #38bdf8;
-  --brand-soft: rgba(56, 189, 248, 0.12);
-  --brand-border: rgba(56, 189, 248, 0.32);
-  --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
-  --card-hover-shadow: 0 10px 26px rgba(56, 189, 248, 0.18);
-  --mesh-bg:
-    radial-gradient(64% 92% at 6% 0%, rgba(56, 139, 253, 0.18) 0%, rgba(99, 102, 241, 0.06) 44%, rgba(11, 17, 32, 0) 78%),
-    radial-gradient(56% 88% at 94% 6%, rgba(14, 165, 233, 0.16) 0%, rgba(56, 189, 248, 0.04) 46%, rgba(11, 17, 32, 0) 76%),
-    linear-gradient(180deg, #0f172a 0%, #0b1120 65%, #0b1120 100%);
-  --dot-color: rgba(148, 163, 184, 0.18);
-  --vp-c-text-1: #f8fafc;
-  --vp-c-text-2: #cbd5e1;
-  --vp-c-text-3: #94a3b8;
-  --vp-c-border: #334155;
-  --vp-c-divider: #1e293b;
-  --vp-c-bg-elv: #111827;
-  --vp-c-bg-soft: #1e293b;
+html.dark .asc-home {
+  --bg: #13151b;
+  --surface: #20232b;
+  --ink: #f1f2f5;
+  --text: #b7bdca;
+  --soft: #a2abbd;
+  --brand: #ff7b83;
+  --link: #83b9ff;
+  --primary: #f6f7fb;
+  --on-primary: #1c1f26;
+  --soft-bg: #2d303c;
+  --hover: #283654;
+  --line: #ffffff19;
+  --border: #ffffff33;
+  --shadow: 0 2px 12px #0001;
+  --hover-shadow: 0 14px 34px #0003;
 }
 
-.ppt-slides {
-  height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
-  scroll-snap-type: y mandatory;
-  scrollbar-width: none;
+@media (min-width: 1920px) {
+  .asc-home {
+    --page: 24px;
+    --section: 20px;
+    --card: 16px;
+    --copy: 14px;
+  }
 }
 
-.ppt-slides::-webkit-scrollbar { display: none; }
-
-.wp-slide {
-  position: relative;
-  width: 100%;
-  height: 100vh;
-  overflow: hidden;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+.asc-home :deep(*) {
+  box-sizing: border-box;
 }
 
-.wp-slide--top {
-  display: flex;
-  flex-direction: column;
-  padding-top: 64px;
+.asc-home :deep(h1),
+.asc-home :deep(h2),
+.asc-home :deep(h3),
+.asc-home :deep(h4),
+.asc-home :deep(p),
+.asc-home :deep(figure) {
+  margin: 0;
 }
 
-.wp-slide--docs {
-  padding-top: 64px;
-  background: var(--bg);
-}
-
-.wp-slide__scroll {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  overflow-y: auto;
-  padding: 6px 0 0;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
-
-.wp-slide__scroll::-webkit-scrollbar { width: 6px; }
-.wp-slide__scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
-
-.wp-slide__body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  width: 100%;
-}
-
-.wp-backdrop {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 520px;
-  background: var(--mesh-bg);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.wp-dots {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 460px;
-  background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
-  background-size: 20px 20px;
-  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.24) 68%, rgba(0, 0, 0, 0) 100%);
-  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.24) 68%, rgba(0, 0, 0, 0) 100%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.wp-main {
-  position: relative;
-  z-index: 1;
-  width: min(1392px, calc(100% - 48px));
-  max-width: none;
-  margin: 0 auto;
+.asc-home :deep(button),
+.asc-home :deep(input),
+.asc-home :deep(textarea) {
+  color: inherit;
+  font: inherit;
+  border: 0;
   padding: 0;
+  background: none;
+}
+
+.asc-home :deep(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.asc-home :deep(a),
+.asc-home :deep(button) {
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+.asc-home :deep(button:active) {
+  transform: translateY(1px);
+}
+
+.asc-home :deep(h1) { font: 700 var(--page) / 32px var(--font); }
+.asc-home :deep(h2) { font: 700 var(--section) / 1.55 var(--font); }
+.asc-home :deep(h3),
+.asc-home :deep(h4) { font: 600 var(--card) / 24px var(--font); }
+.asc-home :deep(p) { color: var(--text); text-wrap: pretty; }
+
+.asc-home :deep(.icon-slot) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  line-height: 0;
+}
+
+.asc-home :deep(.icon-slot svg) {
+  display: block;
+}
+
+.container {
+  width: var(--width);
+  margin-inline: auto;
+}
+
+.link {
+  color: var(--link);
+  font-weight: 500;
+  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.actions, .btn, .group-name, .api-heading, .api-foot, .detail-head, .detail-actions {
   display: flex;
-  flex-direction: column;
-  gap: 32px;
-}
-
-.wp-slide--top .wp-main {
-  flex: 1;
-  justify-content: space-evenly;
-  padding: 16px 0;
-  gap: 32px;
-}
-
-.wp-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.32fr) minmax(340px, 0.78fr);
-  gap: 28px;
   align-items: center;
 }
 
-.wp-hero-left {
+.intro {
+  position: relative;
+  isolation: isolate;
+}
+
+.intro::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 610px;
+  z-index: -2;
+  background: url("./home-assets/hero-pastel.png") center -420px / max(2556px, 100%) auto no-repeat;
+  mask-image: linear-gradient(#000 31%, transparent 92%);
+}
+
+.intro::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 375px;
+  pointer-events: none;
+  background-image: radial-gradient(circle, rgb(255 255 255 / 94%) 1px, transparent 1.3px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(ellipse 49% 70% at 74% 30%, #000, transparent);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  min-height: 342px;
+  align-items: center;
+  padding: 34px clamp(22px, 4.2vw, 82px) 32px;
+  gap: 36px;
+}
+
+.intro-copy p {
+  margin-top: 12px;
+  font: 400 var(--card) / 24px var(--font);
+  text-wrap: balance;
+}
+
+.intro-copy p span,
+.section-head p span {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.actions {
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.btn {
+  display: inline-flex;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  min-height: 38px;
+  padding: 0 16px;
+  font: 500 var(--card) / 24px var(--font);
+  border-radius: 4px;
+  border: 1px solid transparent;
+  transition: background 0.18s, box-shadow 0.18s, transform 0.18s;
+}
+
+.primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.secondary {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  border-color: var(--border);
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgb(25 25 51 / 8%);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.primary:hover {
+  background: color-mix(in srgb, var(--primary) 90%, var(--on-primary));
+}
+
+.secondary:hover {
+  border-color: var(--soft);
+  background: var(--surface);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.btn:disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.diagram {
+  width: min(100%, 555px);
+  justify-self: center;
+  position: relative;
+  margin: auto;
+  pointer-events: none;
+}
+
+.diagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 14px 14px rgb(84 101 181 / 10%));
+}
+
+.diagram figcaption {
+  display: grid;
+  grid-template-columns: 18% 53% 29%;
+  font: 500 12px / 20px var(--font);
+  color: var(--text);
+  text-align: center;
+  margin: 5px 0 0;
+}
+
+.diagram figcaption span:last-child {
+  padding-left: 12%;
+}
+
+.section {
+  margin-top: 66px;
+}
+
+.section-head {
+  text-align: center;
+  margin: 0 auto 20px;
+}
+
+.section-head p {
+  margin: 6px auto 0;
+  max-width: 850px;
+}
+
+.modules {
+  margin-top: 18px;
+}
+
+#capabilities {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.cap {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  text-align: left;
+  padding: 20px 20px 19px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+
+.cap-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--tint);
+  background: color-mix(in srgb, var(--tint) 10%, var(--surface));
+  border-radius: 11px;
+  width: 38px;
+  height: 38px;
+}
+
+.cap b {
+  font: 600 var(--card) / 24px var(--font);
+  margin-top: 13px;
+}
+
+.cap .desc {
+  color: var(--text);
+  margin-top: 5px;
+  text-wrap: pretty;
+}
+
+.arrow {
+  position: absolute;
+  right: 18px;
+  top: 21px;
+  color: var(--soft);
+  opacity: 0.66;
+  transition: opacity 0.18s, transform 0.18s;
+}
+
+@media (hover: hover) {
+  .cap:hover, .resource:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--hover-shadow);
+  }
+  .cap:hover .arrow, .resource:hover .arrow {
+    opacity: 1;
+    transform: translate(2px, -2px);
+  }
+}
+
+.cap:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.cap:disabled:hover {
+  transform: none;
+  box-shadow: var(--shadow);
+}
+
+.cap:disabled .arrow,
+.cap:disabled:hover .arrow {
+  opacity: 0.25;
+  transform: none;
+}
+
+.api-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  gap: var(--gap);
+}
+
+.api-group {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  gap: 14px;
+  padding: 16px 14px 14px;
+  border-radius: 16px;
+}
+
+.simd {
+  --tint: #4667d2;
+  background: linear-gradient(118deg, #e7efff, #eef1fe);
+}
+
+.simt {
+  --tint: #8556cc;
+  background: linear-gradient(118deg, #efeafe, #f3efff);
+}
+
+.group-name {
+  gap: 10px;
+  margin-left: 6px;
+  flex-wrap: wrap;
+  align-content: center;
+}
+
+.group-name .group-icon {
+  display: inline-flex;
+  color: var(--tint);
+}
+
+.group-name span:last-child {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text);
+  margin-left: 4px;
+}
+
+.api-cards {
+  display: grid;
+  gap: var(--gap);
+}
+
+.simd .api-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.api-card {
+  background: var(--surface);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 22px;
+  padding: 21px 23px 20px;
+  border-radius: 12px;
+  min-width: 0;
 }
 
-.wp-h1 {
-  font-size: clamp(32px, 3.45vw, 45px);
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-  color: var(--text);
+.api-heading {
+  gap: 10px;
 }
 
-.wp-h1 .grad {
-  display: inline-block;
-  background: linear-gradient(95deg, #005ce6 0%, #0ea5e9 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+.api-heading span {
+  color: var(--tint);
+  background: color-mix(in srgb, var(--tint) 10%, var(--surface));
+  font: 500 12px / 18px var(--font);
+  padding: 1px 7px;
+  border-radius: 5px;
 }
 
-html.dark .wp-h1 .grad {
-  background: linear-gradient(95deg, #38bdf8 0%, #60a5fa 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+.api-card p {
+  margin: 10px 0 16px;
+  flex: 1;
+  overflow-wrap: anywhere;
 }
 
-.wp-tagline {
-  max-width: 650px;
-  color: var(--text-2);
-  font-size: 19px;
-  line-height: 1.7;
-  font-weight: 550;
-}
-
-.wp-btns {
+.tags {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 14px;
-}
-
-.wp-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 13px 26px;
-  border: none;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #0073ff 0%, #005ce6 100%);
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  box-shadow: 0 6px 18px rgba(0, 110, 255, 0.28);
-  cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.wp-btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 9px 24px rgba(0, 110, 255, 0.36);
-}
-
-.wp-btn-primary:disabled {
-  cursor: not-allowed;
-  opacity: 0.72;
-}
-
-.wp-btn-primary:disabled:hover {
-  transform: none;
-  box-shadow: 0 6px 18px rgba(0, 110, 255, 0.28);
-}
-
-.wp-btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 24px;
-  border: 1.5px solid var(--border-strong);
-  border-radius: 10px;
-  background: var(--surface);
+  gap: 6px;
+  margin-bottom: 18px;
   color: var(--text);
-  font-size: 16px;
-  font-weight: 600;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
-  cursor: pointer;
-  transition: border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
-.wp-btn-secondary:hover {
-  border-color: var(--brand);
-  color: var(--brand);
-  transform: translateY(-1px);
+.tags span {
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: var(--soft-bg);
+  font: 400 12px / 18px var(--font);
 }
 
-.wp-hero-right {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.api-foot {
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  flex-wrap: wrap;
 }
 
-.wp-section-transition {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex: none;
-  width: min(1392px, calc(100% - 48px));
-  margin: 0 auto 24px;
-}
-
-.wp-section-transition::before,
-.wp-section-transition::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  opacity: 0.75;
-}
-
-.wp-section-transition::before {
-  background: linear-gradient(90deg, transparent 0%, var(--brand-border) 70%, var(--brand) 100%);
-}
-
-.wp-section-transition::after {
-  background: linear-gradient(270deg, transparent 0%, var(--brand-border) 70%, var(--brand) 100%);
-}
-
-.wp-bridge-eyebrow {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 12px;
-  border: 1px solid var(--brand-border);
-  border-radius: 999px;
-  background: var(--brand-soft);
-  color: var(--brand);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-.wp-bridge-eyebrow::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--brand);
-}
-
-.wp-legacy {
-  position: relative;
-  z-index: 1;
-  width: min(1392px, calc(100% - 48px));
-  margin: 0 auto;
-  flex: none;
-}
-
-.wp-features {
+.resources {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
-  margin-top: 24px;
-  padding: 0 24px;
+  gap: var(--gap);
 }
 
-.wp-feature {
-  --series: #2873df;
-  --series-dark: #1e5cb5;
-  --series-bright: #5b9bff;
-  --series-light: #eaf2ff;
+.resource {
   position: relative;
-  display: block;
-  min-height: 160px;
-  padding: 22px 24px;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--series) 26%, var(--border));
+  padding: 24px 50px 24px 24px;
+  background: var(--surface);
+  isolation: isolate;
   border-radius: 12px;
-  background: linear-gradient(158deg, color-mix(in srgb, var(--series) 10%, var(--surface)) 0%, var(--surface) 66%);
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--series) 8%, transparent);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform 0.18s, box-shadow 0.18s;
+  box-shadow: var(--shadow);
 }
 
-.wp-feature:nth-child(2) { --series: #7b45db; --series-dark: #5e2fb5; --series-bright: #a97cff; --series-light: #f2ecff; }
-.wp-feature:nth-child(3) { --series: #008c94; --series-dark: #00727a; --series-bright: #2fbfc7; --series-light: #e6f7f8; }
-.wp-feature:nth-child(4) { --series: #e36b32; --series-dark: #c1501c; --series-bright: #ff9a63; --series-light: #fff0e8; }
-.wp-feature:nth-child(5) { --series: #1aafd0; --series-dark: #179d8a; --series-bright: #02ceff; --series-light: #e8f7fb; }
-.wp-feature:nth-child(6) { --series: #e0a100; --series-dark: #a86a00; --series-bright: #ffd200; --series-light: #fff8e5; }
-
-.wp-feature::after {
-  content: "\2192";
+.resource::before {
+  content: "";
   position: absolute;
-  right: 22px;
-  bottom: 20px;
-  color: var(--series);
-  font-size: 20px;
-  line-height: 1;
-  opacity: 0;
-  transform: translateX(-6px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: -1;
+  inset: 0;
+  background: var(--art) center right / cover no-repeat;
+  border-radius: inherit;
 }
 
-.wp-feature:hover {
-  transform: translateY(-3px);
-  border-color: color-mix(in srgb, var(--series) 52%, var(--border));
-  background: linear-gradient(158deg, color-mix(in srgb, var(--series) 16%, var(--surface)) 0%, var(--surface) 70%);
-  box-shadow: 0 14px 34px color-mix(in srgb, var(--series) 20%, transparent);
+.resource:nth-child(1) { --art: url("./home-assets/teaching-1.png"); }
+.resource:nth-child(2) { --art: url("./home-assets/teaching-2.png"); }
+.resource:nth-child(3) { --art: url("./home-assets/teaching-3.png"); }
+.resource:nth-child(4) { --art: url("./home-assets/teaching-4.png"); }
+.resource:nth-child(5) { --art: url("./home-assets/teaching-5.png"); }
+.resource:nth-child(6) { --art: url("./home-assets/teaching-6.png"); }
+
+.resource p {
+  margin-top: 8px;
 }
 
-.wp-feature:hover::after {
-  opacity: 1;
-  transform: translateX(0);
+.resource .arrow {
+  right: 24px;
+  top: 27px;
 }
 
-.wp-feature__icon {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  margin-bottom: 18px;
-  border-radius: 9px;
-  background: color-mix(in srgb, var(--series-light) 88%, var(--surface));
-  font-size: 20px;
+html.dark .intro::before {
+  opacity: 0.17;
+  filter: saturate(1.5);
 }
 
-.wp-feature__title {
-  color: var(--series-dark);
-  font-size: 16px;
-  line-height: 1.4;
-  font-weight: 750;
+html.dark .intro::after {
+  opacity: 0.17;
 }
 
-.wp-feature__details {
-  max-width: 36ch;
-  padding-top: 10px;
-  padding-right: 18px;
-  color: var(--text-2);
-  font-size: 13px;
-  line-height: 1.6;
-  font-weight: 500;
+html.dark .resource::before {
+  opacity: 0.09;
 }
 
-html.dark .wp-feature {
-  background: linear-gradient(158deg, color-mix(in srgb, var(--series) 20%, var(--surface)) 0%, var(--surface) 70%);
-  border-color: color-mix(in srgb, var(--series) 42%, var(--border));
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+html.dark .api-group {
+  background: #272e41;
+  border-color: var(--line);
 }
 
-html.dark .wp-feature__title { color: var(--series-bright); }
-html.dark .wp-feature__icon { background: color-mix(in srgb, var(--series) 24%, transparent); }
-
-html.dark .wp-feature:hover {
-  background: linear-gradient(158deg, color-mix(in srgb, var(--series) 26%, var(--surface)) 0%, var(--surface) 72%);
-  border-color: color-mix(in srgb, var(--series) 58%, var(--border));
+html.dark .simt {
+  background: #312a45;
+  --tint: #be9dff;
 }
 
-.wp-footer {
-  flex: none;
-  margin-top: 0;
-  padding: 12px 24px;
-  border-top: 1px solid var(--border);
-  background: var(--surface-soft);
-  color: var(--muted);
-  text-align: center;
-  font-size: 12.5px;
-  line-height: 1.6;
+html.dark .simd {
+  --tint: #8faeff;
 }
 
-.wp-footer :deep(a) { color: var(--brand); }
-
-.home-ppt-toast {
-  position: fixed;
-  left: 50%;
-  bottom: 28px;
-  z-index: 200;
-  padding: 10px 20px;
-  border-radius: 999px;
-  background: #0f172a;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 600;
-  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(-50%) translateY(16px);
-  transition: opacity 0.22s ease, transform 0.22s ease;
+html.dark .cap-icon {
+  color: color-mix(in srgb, var(--tint) 55%, white);
 }
 
-.home-ppt-toast.is-show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
+.detail {
+  width: 510px;
+  max-width: calc(100vw - 28px);
+  max-height: 86dvh;
+  padding: 24px 28px 28px;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 20px 90px rgb(32 36 58 / 20%);
+  color: var(--ink);
+  background: var(--surface);
 }
 
-@media (max-width: 960px) {
-  .wp-hero {
-    grid-template-columns: 1fr;
-    gap: 28px;
+.detail::backdrop {
+  background: rgb(19 24 41 / 27%);
+  backdrop-filter: blur(5px);
+}
+
+.detail-head {
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-right: -8px;
+  border-radius: 50%;
+}
+
+.icon-btn:hover {
+  background: var(--soft-bg);
+}
+
+#prompt-block {
+  margin-top: 20px;
+  border-radius: 12px;
+  padding: 16px 18px;
+  background: var(--soft-bg);
+}
+
+#prompt-block label {
+  color: var(--text);
+  font-size: 12px;
+}
+
+#prompt {
+  margin-top: 6px;
+  display: block;
+  font: 400 var(--card) / 24px var(--font);
+  width: 100%;
+  resize: vertical;
+  min-height: 72px;
+}
+
+.detail-actions {
+  margin-top: 22px;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.status:not(:empty) {
+  text-align: right;
+  margin-top: 12px;
+  color: var(--text);
+}
+
+@media (max-width: 1250px) {
+  .asc-home {
+    --gap: 12px;
+  }
+  .cap {
+    padding: 17px;
+  }
+  .api-card {
+    padding: 18px;
+  }
+  .api-group {
+    padding: 14px 12px 12px;
+  }
+  .group-name {
+    gap: 4px 8px;
+  }
+  .group-name span:last-child {
+    flex-basis: 100%;
+    margin-left: 29px;
   }
 }
 
-@media (max-width: 959px) {
-  .home-ppt {
-    height: auto;
-    overflow: visible;
+@media (max-width: 1150px) {
+  #capabilities {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-
-  .ppt-slides {
-    height: auto;
-    overflow: visible;
-    scroll-snap-type: none;
+  .cap {
+    padding: 18px 20px;
   }
-
-  .wp-slide {
-    height: auto;
-    min-height: 0;
-    overflow: visible;
-    scroll-snap-align: none;
-    scroll-snap-stop: normal;
+  .hero {
+    padding-inline: 2vw;
+    min-height: 306px;
   }
-
-  .wp-slide--top {
-    padding-top: calc(var(--vp-nav-height, 64px) + 16px);
-    padding-bottom: 32px;
+  .api-foot {
+    gap: 12px;
   }
-
-  .wp-slide--top .wp-main {
-    flex: none;
-    justify-content: flex-start;
-    gap: 24px;
-    padding: 8px 0 24px;
+  .api-card {
+    padding: 16px;
   }
-
-  .wp-slide--docs {
-    padding-top: 24px;
-    scroll-margin-top: var(--vp-nav-height, 64px);
+  .group-name span:last-child {
+    margin: 0;
   }
+}
 
-  .wp-slide__scroll {
-    height: auto;
-    overflow: visible;
-    padding: 0 0 16px;
+@media (max-width: 1030px) {
+  .api-groups {
+    grid-template-columns: minmax(0, 1fr);
   }
-
-  .wp-slide__body {
-    justify-content: flex-start;
+  .api-group {
+    display: block;
   }
-
-  .wp-backdrop {
-    height: 420px;
+  .group-name {
+    margin: 0 0 12px 4px;
+    gap: 10px;
   }
-
-  .wp-dots {
-    height: 380px;
+  .group-name span:last-child {
+    flex-basis: auto;
   }
-
-  .wp-main,
-  .wp-section-transition,
-  .wp-legacy {
-    width: calc(100% - 32px);
+  .simt .api-card {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 10px 18px;
   }
+  .simt .api-card p {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+  }
+  .simt .tags {
+    margin: 0;
+    justify-content: flex-end;
+  }
+  .simt .api-foot {
+    justify-content: flex-end;
+    padding: 0;
+    border: 0;
+  }
+}
 
-  .wp-features {
+@media (max-width: 900px) {
+  .asc-home {
+    --width: calc(100% - 36px);
+  }
+  .hero {
+    min-height: 276px;
+    gap: 14px;
+    padding-inline: 0;
+  }
+  .resources {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-}
-
-@media (max-height: 940px) {
-  .wp-section-transition { margin-bottom: 10px; }
-  .wp-features { gap: 12px; margin-top: 10px; }
-  .wp-feature { min-height: 150px; padding: 16px 18px; }
-  .wp-feature__icon { margin-bottom: 10px; }
-  .wp-feature__details { padding-top: 6px; }
-}
-
-@media (max-width: 639px) {
-  .wp-main,
-  .wp-section-transition,
-  .wp-legacy {
-    width: calc(100% - 24px);
+  .section {
+    margin-top: 44px;
   }
+}
 
-  .wp-section-transition { gap: 10px; }
-  .wp-features { grid-template-columns: minmax(0, 1fr); padding: 0 12px; }
-  .wp-feature { min-height: 0; padding: 22px; }
-  .wp-feature__details { max-width: none; }
+@media (max-width: 720px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding: 32px 0 12px;
+    gap: 24px;
+  }
+  .intro-copy {
+    text-align: center;
+  }
+  .intro-copy p {
+    max-width: 510px;
+    margin: 9px auto 0;
+  }
+  .actions {
+    justify-content: center;
+    margin-top: 16px;
+  }
+  .diagram {
+    width: min(85%, 350px);
+  }
+  .diagram figcaption {
+    margin-top: 3px;
+  }
+  .intro::after {
+    mask-image: radial-gradient(ellipse 70% 55% at 50% 75%, #000, transparent);
+  }
+  .intro::before {
+    background-size: 1550px auto;
+    background-position: center -195px;
+  }
+  #capabilities {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .simd .api-cards, .resources {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .simt .api-card {
+    display: flex;
+  }
+  .simt .tags, .simt .api-foot {
+    justify-content: flex-start;
+  }
+  .api-card, .simt .api-card {
+    padding: 18px;
+    gap: 10px;
+  }
+  .api-card p, .tags {
+    margin: 0;
+  }
+  .api-foot, .simt .api-foot {
+    gap: 24px;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    margin-top: 4px;
+  }
+  .section-head {
+    margin-bottom: 16px;
+  }
+  .section-head p {
+    text-wrap: balance;
+  }
+  .resource {
+    padding: 22px 44px 22px 20px;
+  }
+  .resource .arrow {
+    right: 17px;
+    top: 25px;
+  }
+}
+
+@media (max-width: 540px) {
+  .asc-home {
+    --gap: 10px;
+    --width: calc(100% - 28px);
+  }
+  .cap {
+    padding: 16px;
+  }
+  .cap b {
+    margin-top: 8px;
+  }
+  .cap .desc {
+    margin-top: 4px;
+  }
+  .cap-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+  .arrow {
+    top: 20px;
+    right: 14px;
+  }
+  .actions {
+    gap: 10px;
+  }
+  .btn {
+    padding: 0 13px;
+  }
+  .group-name {
+    gap: 7px;
+  }
+  .group-name span:last-child {
+    margin-left: auto;
+  }
+  .detail {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 360px) {
+  .diagram {
+    width: 100%;
+  }
+  .group-name span:last-child {
+    flex-basis: 100%;
+    margin-left: 28px;
+  }
+  .group-name {
+    gap: 3px 7px;
+  }
+  .cap {
+    padding: 12px;
+  }
+  .actions .btn {
+    padding: 0 10px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-ppt,
-  .home-ppt *,
-  .home-ppt *::before,
-  .home-ppt *::after {
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .asc-home :deep(*),
+  .asc-home :deep(*::before),
+  .asc-home :deep(*::after) {
+    transition: none !important;
   }
 }
 </style>
