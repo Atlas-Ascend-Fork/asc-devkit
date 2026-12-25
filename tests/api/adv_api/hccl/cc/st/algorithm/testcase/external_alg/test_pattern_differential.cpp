@@ -174,6 +174,14 @@ bool AllReduceNhrMultiLinkDefaultWindow(const TopoInfoWithNetLayerDetails& topo)
            topo.netLayerDetails.localNetInsSizeOfLayer[0] != 1;
 }
 
+// AG CCU SoleNHR 的一层 CLOS 条目同时是强制可用性元数据：单 CLOS 实例且单卡 < 2MB 时默认选路为
+// SoleMesh。差分在该窗口内不把 SoleNHR 计入命中集，其强制可用性单独断言
+bool AllGatherCcuSoleNhrForcedOnly(const TopoInfoWithNetLayerDetails& topo, u64 dataLen)
+{
+    return topo.topoLevelNums == 1U && topo.level0Topo == Level0Shape::CLOS && !topo.level0PcieMix &&
+           AutoSelectorBase::IsLevel0SingleClosInst(&topo) && dataLen < k2MB;
+}
+
 std::set<std::string> PatternMatches(
     HcclCMDType cmd, AlgEngine engine, const TopoInfoWithNetLayerDetails& topo, u64 dataLen, HcclDataType dataType,
     HcclReduceOp reduceOp)
@@ -184,6 +192,9 @@ std::set<std::string> PatternMatches(
             continue;
         }
         if (row.registeredName == "AicpuAllReduceSoleNHRMultiLink" && !AllReduceNhrMultiLinkDefaultWindow(topo)) {
+            continue;
+        }
+        if (row.registeredName == "CcuSchedAllGatherSoleNHR" && AllGatherCcuSoleNhrForcedOnly(topo, dataLen)) {
             continue;
         }
         bool anyHit = false;
@@ -432,6 +443,15 @@ TopoInfoWithNetLayerDetails MakeOneLevelClosTopo(u32 rankSize = 8U)
     topo.netLayerDetails.netLayerNum = 1U;
     topo.netLayerDetails.netLayers = {0U};
     topo.netLayerDetails.localNetInsSizeOfLayer = {rankSize};
+    return topo;
+}
+
+// 一层 CLOS、level0 恰 1 个 CLOS 实例
+TopoInfoWithNetLayerDetails MakeOneLevelClosInstTopo(u32 rankSize = 16U)
+{
+    TopoInfoWithNetLayerDetails topo = MakeOneLevelClosTopo(rankSize);
+    topo.topoInstDetailsOfLayer.resize(1U);
+    topo.topoInstDetailsOfLayer[0].rankNumForTopoType[COMM_TOPO_CLOS] = {rankSize};
     return topo;
 }
 
@@ -1069,7 +1089,7 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     EXPECT_PATTERN_COUNT(kAicpuAllGatherPipeLinePciePatterns, 1);
     EXPECT_PATTERN_COUNT(kDpuAllGatherSequenceMeshNHRPatterns, 2);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherSoleNHRPatterns, 7);
-    EXPECT_PATTERN_COUNT(kCcuSchedAllGatherSoleMeshPatterns, 7);
+    EXPECT_PATTERN_COUNT(kCcuSchedAllGatherSoleMeshPatterns, 8);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherConcurMeshNHRMultiLinkPatterns, 1);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherParallelMeshNHRMultiLinkPatterns, 1);
     EXPECT_PATTERN_COUNT(kCcuSchedAllGatherParallelMeshNHRPatterns, 2);
@@ -1357,6 +1377,34 @@ TEST(PatternDifferential, OneLevelClosAndA2AFaces)
         HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::CCU, ubxPcieConn, 400ULL, HCCL_DATA_TYPE_FP16, "a2av·pcc·CCU");
     ExpectA2ADifferential(
         HcclCMDType::HCCL_CMD_HALF_ALLTOALLV, AlgEngine::CCU, flat8, 400ULL, HCCL_DATA_TYPE_FP16, "half·flat8·CCU");
+}
+
+// 一层 CLOS、level0 恰 1 个 CLOS 实例：AG CCU 单卡 < 2MB 选 SoleMesh，>= 2MB 回退 SoleNHR；
+// 该窗口内 SoleNHR 仅保留强制可用性
+TEST(PatternDifferential, OneLevelClosSingleInstMeshNhrBoundary)
+{
+    const TopoInfoWithNetLayerDetails closInst = MakeOneLevelClosInstTopo(16U);
+    TopoInfoWithNetLayerDetails closDual = MakeOneLevelClosInstTopo(16U);
+    closDual.topoInstDetailsOfLayer[0].rankNumForTopoType[COMM_TOPO_CLOS] = {8U, 8U};
+    TopoInfoWithNetLayerDetails closPcieMix = MakeOneLevelClosInstTopo(16U);
+    closPcieMix.level0PcieMix = true;
+    constexpr u32 soleNhrCount = sizeof(kCcuSchedAllGatherSoleNHRPatterns) / sizeof(TopoPattern);
+
+    for (const u64 len : {k1MB, k2MB - 8U}) {
+        ExpectDifferential(HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::CCU, closInst, len, "closInst·AG·CCU·<2MB");
+        const std::set<std::string> picked = SelectorPicks(
+            HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::CCU, closInst, len / sizeof(float), HCCL_DATA_TYPE_FP32,
+            HCCL_REDUCE_SUM);
+        EXPECT_EQ(picked.count("CcuSchedAllGatherSoleMesh"), 1U);
+        EXPECT_EQ(picked.count("CcuSchedAllGatherSoleNHR"), 0U);
+        EXPECT_TRUE(MatchAnyPattern(
+            kCcuSchedAllGatherSoleNHRPatterns, soleNhrCount, closInst, len, len, HCCL_DATA_TYPE_FP32, HCCL_REDUCE_SUM));
+    }
+    ExpectDifferential(HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::CCU, closInst, k2MB, "closInst·AG·CCU·2MB");
+    ExpectDifferential(HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::CCU, closInst, k2MB + 8U, "closInst·AG·CCU·2MB+8");
+    ExpectDifferential(HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::CCU, closDual, k256KB, "closDual·AG·CCU·256KB");
+    ExpectDifferential(
+        HcclCMDType::HCCL_CMD_ALLGATHER, AlgEngine::CCU, closPcieMix, k256KB, "closPcieMix·AG·CCU·256KB");
 }
 
 // 多 server 纯 CLOS（多级）：level0Topo==CLOS 且 topoLevelNums>1，与单层 CLOS 同构但跨层。

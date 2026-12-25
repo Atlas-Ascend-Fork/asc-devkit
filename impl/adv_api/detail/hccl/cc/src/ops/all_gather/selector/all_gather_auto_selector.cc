@@ -21,6 +21,8 @@ constexpr u32 TOPO_LEVEL_NUM_2 = 2;
 constexpr u32 TOPO_LEVEL_NUM_3 = 3;
 constexpr u32 MAX_RANK_NUM_FOR_SEQ_ALGO = 8;
 constexpr u64 AG_CCU_CLOS_SMALL_DATA_SIZE = 1 * 1024 * 1024;
+// CLOS 单层组网下 Mesh/NHR 选路阈值
+constexpr u64 AG_CCU_CLOS_MESH_SMALL_DATA_SIZE = 2 * 1024 * 1024;
 constexpr u64 AG_FLATTEN_MAX_DATA_SIZE = 128 * 1024;
 constexpr u64 AG_CCU_SEQUENCE_MAX_DATA_SIZE = 4 * 1024 * 1024;
 constexpr u32 AG_CCU_MAX_RANK_SIZE = 64;
@@ -117,13 +119,18 @@ SelectorStatus AllGatherAutoSelector::SelectCcuScheduleLevel0Algo(
     if (topoInfo->level0Topo == Level0Shape::MESH_1D_CLOS) {
         return SelectCcuScheduleUBXAlgo(topoInfo, selectAlgName, dataSize);
     }
-    // 与 hccl 一致：单层 CLOS 选择 SoleNHR（pcie mix 不支持 ccu schedule）。
+    // 单层 CLOS 小数据量（<2MB/卡）且单 CLOS 实例（单 die 平面）时选 SoleMesh，否则回退 SoleNHR
+    // （pcie mix 不支持 ccu schedule）
     if (topoInfo->level0Topo == Level0Shape::CLOS) {
         if (topoInfo->level0PcieMix) {
             HCCL_WARNING("[AllGatherAutoSelector] pcie mixed topo is not supported yet for ccu schedule mode.");
             return SelectorStatus::NOT_MATCH;
         }
-        selectAlgName = "CcuSchedAllGatherSoleNHR";
+        if (dataSize < AG_CCU_CLOS_MESH_SMALL_DATA_SIZE && AutoSelectorBase::IsLevel0SingleClosInst(topoInfo)) {
+            selectAlgName = "CcuSchedAllGatherSoleMesh";
+        } else {
+            selectAlgName = "CcuSchedAllGatherSoleNHR";
+        }
         HCCL_INFO(
             "[KFC][AllGather][Select] algorithm[%s], dataSize[%llu] bytes, level0Topo[%u]", selectAlgName.c_str(),
             static_cast<unsigned long long>(dataSize), static_cast<uint32_t>(topoInfo->level0Topo));

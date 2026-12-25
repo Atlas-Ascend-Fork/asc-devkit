@@ -340,6 +340,11 @@ bool MatchOne(
             return false;
         }
     }
+    if (p.level0SingleClosInst != Tri::Any) {
+        if (!MatchTri(p.level0SingleClosInst, AutoSelectorBase::IsLevel0SingleClosInst(&topo))) {
+            return false;
+        }
+    }
     if (p.twoLevelNet != Tri::Any) {
         if (!MatchTri(p.twoLevelNet, kMatchSelectorBase.IsTwoLevelNetLayer(&topo))) {
             return false;

@@ -411,14 +411,14 @@ bool SameNonMaskFace(const TopoPattern& a, const TopoPattern& b)
     if (a.meshType.any != b.meshType.any || (!a.meshType.any && a.meshType.value != b.meshType.value)) {
         return false;
     }
-    const Tri aTri[] = {a.level0Nhr,          a.level1Nhr,    a.twoDieFullMesh,     a.level0PcieMix,
-                        a.level0BigClosRange, a.topLevelUboe, a.level2UbRtp,        a.level0Symmetric,
-                        a.level1Symmetric,    a.meshEqClos,   a.closMultipleOfMesh, a.meshFullConnect,
-                        a.twoLevelNet};
-    const Tri bTri[] = {b.level0Nhr,          b.level1Nhr,    b.twoDieFullMesh,     b.level0PcieMix,
-                        b.level0BigClosRange, b.topLevelUboe, b.level2UbRtp,        b.level0Symmetric,
-                        b.level1Symmetric,    b.meshEqClos,   b.closMultipleOfMesh, b.meshFullConnect,
-                        b.twoLevelNet};
+    const Tri aTri[] = {a.level0Nhr,          a.level1Nhr,           a.twoDieFullMesh,     a.level0PcieMix,
+                        a.level0BigClosRange, a.topLevelUboe,        a.level2UbRtp,        a.level0Symmetric,
+                        a.level1Symmetric,    a.meshEqClos,          a.closMultipleOfMesh, a.meshFullConnect,
+                        a.twoLevelNet,        a.level0SingleClosInst};
+    const Tri bTri[] = {b.level0Nhr,          b.level1Nhr,           b.twoDieFullMesh,     b.level0PcieMix,
+                        b.level0BigClosRange, b.topLevelUboe,        b.level2UbRtp,        b.level0Symmetric,
+                        b.level1Symmetric,    b.meshEqClos,          b.closMultipleOfMesh, b.meshFullConnect,
+                        b.twoLevelNet,        b.level0SingleClosInst};
     for (size_t k = 0; k < sizeof(aTri) / sizeof(aTri[0]); ++k) {
         if (aTri[k] != bTri[k]) {
             return false;

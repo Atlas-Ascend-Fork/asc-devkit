@@ -41,6 +41,7 @@ static constexpr uint32_t kMaxU32 = 0xFFFFFFFFu;
 static constexpr uint64_t k256KB = 256ULL * 1024; // 首用 RS：T_rs = r²·k256KB 的 RANK_SQ bound
 static constexpr uint64_t k512KB = 512ULL * 1024;
 static constexpr uint64_t k1MB = 1024ULL * 1024;
+static constexpr uint64_t k2MB = 2ULL * k1MB;     // CLOS 单层 Mesh/NHR 小数据选路阈值
 static constexpr uint64_t k4MB = 4ULL * k1MB;     // 首用 AR：T_ar = r²·k4MB 的 RANK_SQ bound；复用 RS：
                                                   // ZAxisDetour 2P 绕行门
 static constexpr uint64_t k8MB = 8ULL * k1MB;     // 首用 AR：OneShot/TwoShot 分界
@@ -132,6 +133,8 @@ struct TopoPattern {
     Tri closMultipleOfMesh = Tri::Any;
     Tri meshFullConnect = Tri::Any;
     Tri twoLevelNet = Tri::Any;
+    // level0 是否恰为 1 个 CLOS 实例
+    Tri level0SingleClosInst = Tri::Any;
 
     U32Range deviceNumPerModule;
     U32Range rankSize;
@@ -227,6 +230,11 @@ struct TopoPattern {
     TopoPattern& SetTwoLevelNet(Tri v)
     {
         twoLevelNet = v;
+        return *this;
+    }
+    TopoPattern& SetLevel0SingleClosInst(Tri v)
+    {
+        level0SingleClosInst = v;
         return *this;
     }
     TopoPattern& SetDeviceNumPerModule(const U32Range& v)

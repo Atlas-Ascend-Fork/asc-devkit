@@ -104,6 +104,17 @@ public:
     // 与 hccl AutoSelectorBase::CalcFrameNum 逐行一致（static）：按 level0 实例数 GCD 推导框数，
     // 用于 Parallel/Sequence 类 CCU 算法的 frameNum 上限判断与 SoleNHR fallback。
     static u32 CalcFrameNum(const TopoInfoWithNetLayerDetails* topoInfo);
+    // level0 是否恰为 1 个 CLOS 实例，实例列表缺失或为空时返回 false
+    static bool IsLevel0SingleClosInst(const TopoInfoWithNetLayerDetails* topoInfo)
+    {
+        constexpr u32 level0 = 0;
+        if (topoInfo == nullptr || topoInfo->topoInstDetailsOfLayer.size() <= level0) {
+            return false;
+        }
+        const auto& rankNumMap = topoInfo->topoInstDetailsOfLayer[level0].rankNumForTopoType;
+        auto closItr = rankNumMap.find(CommTopo::COMM_TOPO_CLOS);
+        return closItr != rankNumMap.end() && closItr->second.size() == 1;
+    }
 
 private:
     bool ProcessAivConfig(
