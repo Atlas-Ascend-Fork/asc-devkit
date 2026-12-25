@@ -137,6 +137,9 @@ enum class AlgorithmType {
     // 与设备侧 hccl_ccu_v0_def.h 的 AlgorithmType 同值（164，Sequence Mesh+NHR AG 双 mission 接力；
     // 162 已被 AllToAllVSoleMeshMultiJetty 占用，163 已被 AllReduce NHR 1D MultiJetty MultiLink 占用）
     CcuSchedAllGatherSequenceMeshNHR = 164,
+    // 与设备侧 hccl_ccu_v0_def.h 的 AlgorithmType 同值（165，两级 Mesh+NHR 串行 RS；164 已被 AllGatherSequenceMeshNHR
+    // 占用）
+    CcuSchedReduceScatterSequenceMeshNHR = 165
 };
 
 static const std::unordered_map<std::string, AlgorithmType> algorithmMap = {
@@ -163,6 +166,7 @@ static const std::unordered_map<std::string, AlgorithmType> algorithmMap = {
     {"CcuSchedReduceScatterConcurMeshNHRMultiLink", AlgorithmType::CcuSchedReduceScatterConcurMeshNHRMultiLink},
     {"CcuSchedReduceScatterSoleNHRMultiLink", AlgorithmType::CcuSchedReduceScatterSoleNHRMultiLink},
     {"CcuSchedReduceScatterSoleNHR", AlgorithmType::CcuSchedReduceScatterSoleNHR},
+    {"CcuSchedReduceScatterSequenceMeshNHR", AlgorithmType::CcuSchedReduceScatterSequenceMeshNHR},
     {"CcuHalfAll2AllVMesh1D", AlgorithmType::CcuHalfAll2AllVMesh1D}};
 
 typedef HcclResult (*OpParamPrepareFunc)(

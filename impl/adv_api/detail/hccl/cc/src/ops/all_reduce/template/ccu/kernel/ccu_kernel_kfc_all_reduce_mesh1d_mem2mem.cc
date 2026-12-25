@@ -8,6 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include "ccu_kernel_alg_base.h"
+#include "ccu_kernel_utils.h"
 #include "ccu_kernel_kfc_all_reduce_mesh1d_mem2mem.h"
 
 namespace mc2_ops_hccl {
@@ -798,6 +799,7 @@ CcuResult CcuKfcAllReduceMesh1DMem2MemKernel(
         normalSliceSize, lastSliceSize, mySliceSize, sliceOffset, isInputOutputEqual, goSize0, goSize1, goSize2,
         goSize3, chunkSize, tailSize, chunkLoopNum, fullGoSize0, fullGoSize1, fullGoSize2, fullGoSize3, tailGoSize0,
         tailGoSize1, tailGoSize2, tailGoSize3));
+    CCU_CHK_RET(CheckCcuReduceDataType(ctx.dataType, ctx.reduceOp));
     CCU_CHK_RET(PreSync(ctx));
 
     CCU_IF(ctx.mySliceSize != 0) { CCU_CHK_RET(DoRepeatAllReduceChunking(ctx)); }

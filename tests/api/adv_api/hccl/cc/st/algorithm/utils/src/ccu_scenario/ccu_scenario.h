@@ -43,6 +43,12 @@ struct CcuStScenario {
     // dataSize = count * DataTypeSizeGet(dataType)
     uint64_t count = 0;
 
+    // 强制 chunk 大小（字节，128 对齐）：0 = 单趟（chunk=slice）；非 0 强制多 chunk 路径
+    uint64_t chunkBytes = 0;
+
+    // 输入 rank 分片步长（元素数，sequence 用）：0 = 紧凑布局（块 q 偏移 q×count）；非 0 时块 q 偏移 q×strideCount
+    uint64_t strideCount = 0;
+
     // Reduce operation type (ReduceScatter/AllReduce)
     HcclReduceOp reduceType = HCCL_REDUCE_SUM;
 

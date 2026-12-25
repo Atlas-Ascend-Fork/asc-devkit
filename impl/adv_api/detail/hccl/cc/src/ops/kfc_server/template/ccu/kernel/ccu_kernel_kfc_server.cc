@@ -22,6 +22,10 @@
 #include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_nhr1d_2die_mem2mem.h"
 #include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_mesh1d_mem2mem_peer_only.h"
 #include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_nhr1d_multi_jetty_mem2mem.h"
+#include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_sequence_nhr1d_mem2mem.h"
+#include "../../../../reduce_scatter/template/ccu/ccu_temp_kfc_reduce_scatter_nhr_1D_multi_jetty_mem2mem.h"
+#include "../../../../reduce_scatter/template/ccu/ccu_temp_kfc_reduce_scatter_sequence_intra.h"
+#include "../../../../reduce_scatter/template/ccu/ccu_temp_kfc_reduce_scatter_sequence_inter.h"
 #include "../../../../all_to_all_v/template/ccu/kernel/ccu_kernel_all_to_all_mesh1d.h"
 #include "../../../../all_to_all_v/template/ccu/kernel/ccu_kernel_all_to_all_v_mesh1d.h"
 #include "../../../../all_to_all_v/template/ccu/kernel/ccu_kernel_all_to_all_v_mesh1d_multi_jetty.h"
@@ -168,6 +172,9 @@ static_assert(
 static_assert(
     KFC_CONCURRENT_RS_PARAM_NUM <= CCU_PARAM_NUM_PER_DIE,
     "Concurrent ReduceScatter parameters exceed the KFC server load width");
+static_assert(
+    KFC_RS_SEQ_PARAM_NUM <= CCU_PARAM_NUM_PER_DIE,
+    "Sequence MeshNHR ReduceScatter parameters exceed the KFC server load width");
 static_assert(KFC_MAX_MISSION_NUM == 2U, "KFC server CKE partitioning expects two missions");
 static_assert(KFC_SIGNAL_REGIONS_PER_MISSION == 2U, "Each KFC mission requires commit and done regions");
 
@@ -560,6 +567,63 @@ static void DispatchKfcSubKernel(
                 ctx.arg->axisId, ctx.arg->axisSize, ctx.arg->opParam.DataDes.dataType,
                 ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType, ctx.arg->nhrStepInfoVector,
                 ctx.arg->nhrRank2ChannelIdx);
+        } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SEQ_MESH) {
+            // Sequence 框内 mission：复用共享 mesh kernel，窗口参数按 kernelArg 维度（L0/idx0/L1）
+            // 发射期派生（窗口数=L1、input 步进=L0*slice、transit 槽步进=slice、landing 槽步进=L0*chunk）
+            const auto* seqArg = static_cast<const CcuKernelArgKfcRsSequenceMesh1DMem2Mem*>(ctx.arg->algArg.get());
+            if (seqArg == nullptr) {
+                HCCL_ERROR("[KFC][SeqMesh] algArg is null, skip dispatch.");
+                return;
+            }
+            ccu::variable zeroOffset;
+            zeroOffset = 0;
+            ccu::variable sliceInputOffset;
+            sliceInputOffset = 0;
+            for (uint32_t i = 0; i < seqArg->rankIdxLevel0; ++i) {
+                sliceInputOffset += param[KFC_RS_SEQ_INPUT_STRIDE];
+            }
+            ccu::variable inputWindowStride;
+            inputWindowStride = 0;
+            for (uint32_t i = 0; i < seqArg->rankSizeLevel0; ++i) {
+                inputWindowStride += param[KFC_RS_SEQ_INPUT_STRIDE];
+            }
+            ccu::variable repeatNumInv;
+            repeatNumInv = UINT64_MAX - static_cast<uint64_t>(seqArg->rankSizeLevel1);
+            ccu::variable scratchWindowStride;
+            scratchWindowStride = 0;
+            for (uint32_t i = 0; i < seqArg->rankSizeLevel0; ++i) {
+                scratchWindowStride += param[KFC_RS_SEQ_INTRA_CHUNK_SIZE];
+            }
+            CcuKfcReduceScatterSequenceMesh1DMem2MemKernel(
+                param[KFC_RS_SEQ_INTRA_INPUT], param[KFC_RS_SEQ_INTRA_TRANSIT], ctx.token,
+                param[KFC_RS_SEQ_INTRA_SCRATCH], sliceInputOffset, zeroOffset, repeatNumInv, inputWindowStride,
+                param[KFC_RS_SEQ_INTRA_SLICE_SIZE], scratchWindowStride, param[KFC_RS_SEQ_INTRA_CHUNK_SIZE],
+                param[KFC_RS_SEQ_INTRA_CHUNK_LOOP_NUM], param[KFC_RS_SEQ_INTRA_TAIL_SIZE],
+                param[KFC_RS_SEQ_INTRA_FULL_GO_ADDR_OFFSET], param[KFC_RS_SEQ_INTRA_FULL_GO_LOOP_PARAM],
+                param[KFC_RS_SEQ_INTRA_FULL_GO_PARALLEL_PARAM], param[KFC_RS_SEQ_INTRA_FULL_GO_RESIDUAL],
+                param[KFC_RS_SEQ_INTRA_TAIL_GO_ADDR_OFFSET], param[KFC_RS_SEQ_INTRA_TAIL_GO_LOOP_PARAM],
+                param[KFC_RS_SEQ_INTRA_TAIL_GO_PARALLEL_PARAM], param[KFC_RS_SEQ_INTRA_TAIL_GO_RESIDUAL],
+                param[KFC_RS_SEQ_INTER_DONE_FLAG], ctx.arg->channels, ctx.arg->channelCount, seqArg->rankSizeLevel0,
+                seqArg->rankIdxLevel0, ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType,
+                ctx.arg->opParam.reduceType);
+        } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SEQ_NHR) {
+            // Sequence 框间 mission：薄包装 kernel 轮询 done flag 后复用 NHR kernel；stepInfo/通道经 algArg 转发
+            const auto* nhrArg =
+                static_cast<const CcuKernelArgKfcReduceScatterNHR1DMultiJettyMem2Mem*>(ctx.arg->algArg.get());
+            if (nhrArg == nullptr) {
+                HCCL_ERROR("[KFC][SeqNHR] algArg is null, skip dispatch.");
+                return;
+            }
+            CcuKfcReduceScatterSequenceNHR1DMem2MemKernel(
+                param[KFC_RS_SEQ_INTER_INPUT], param[KFC_RS_SEQ_INTER_OUTPUT], ctx.token,
+                param[KFC_RS_SEQ_INTRA_SLICE_SIZE], param[KFC_RS_SEQ_INTRA_CHUNK_SIZE],
+                param[KFC_RS_SEQ_INTER_FULL_CHUNK_LOOP_NUM], param[KFC_RS_SEQ_INTER_TAIL_INPUT],
+                param[KFC_RS_SEQ_INTER_TAIL_SIZE], param[KFC_RS_SEQ_INTER_DONE_FLAG], param[KFC_RS_SEQ_INTER_FULL_GO_0],
+                param[KFC_RS_SEQ_INTER_FULL_GO_1], param[KFC_RS_SEQ_INTER_FULL_GO_2], param[KFC_RS_SEQ_INTER_FULL_GO_3],
+                param[KFC_RS_SEQ_INTER_TAIL_GO_0], param[KFC_RS_SEQ_INTER_TAIL_GO_1], param[KFC_RS_SEQ_INTER_TAIL_GO_2],
+                param[KFC_RS_SEQ_INTER_TAIL_GO_3], ctx.arg->channels, ctx.arg->channelCount, nhrArg->rankSize,
+                nhrArg->rankId, ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType,
+                ctx.arg->opParam.reduceType, nhrArg->stepInfoVector, nhrArg->rank2ChannelIdx);
         } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_NHR) {
             // 并发 RS 的 NHR mission 读 [16..28] 区间（见 KfcConcurrentReduceScatterParamIndex）。
             CcuKfcReduceScatterNHR1DMultiJettyMem2MemKernel(
@@ -574,23 +638,34 @@ static void DispatchKfcSubKernel(
                 ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType,
                 ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx);
         } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_MESH) {
-            // 并发 RS 的 Mesh mission 读 [1..15] 紧凑区间，形参顺序与 kernel 定义一致。
+            // 并发 RS 的 Mesh mission 读 [1..15] 紧凑区间，形参顺序与 kernel 定义一致；
+            // 窗口 repeat 死值（sole 语义：单窗口、零步进），发射期常量不占 xnData 槽。
+            ccu::variable zeroStride;
+            zeroStride = 0;
+            ccu::variable oneShotRepeat;
+            oneShotRepeat = UINT64_MAX - 1U;
             CcuReduceScatterMesh1DMem2MemKernel(
                 param[KFC_CONCURRENT_RS_MESH_INPUT], param[KFC_CONCURRENT_RS_MESH_OUTPUT], ctx.token,
-                param[KFC_CONCURRENT_RS_MESH_SCRATCH], param[KFC_CONCURRENT_RS_MESH_RANK_SLICE_OFFSET],
-                param[KFC_CONCURRENT_RS_MESH_CHUNK_SIZE], param[KFC_CONCURRENT_RS_MESH_CHUNK_LOOP_NUM],
-                param[KFC_CONCURRENT_RS_MESH_TAIL_SIZE], param[KFC_CONCURRENT_RS_MESH_FULL_GO_ADDR_OFFSET],
-                param[KFC_CONCURRENT_RS_MESH_FULL_GO_LOOP_PARAM], param[KFC_CONCURRENT_RS_MESH_FULL_GO_PARALLEL_PARAM],
-                param[KFC_CONCURRENT_RS_MESH_FULL_GO_RESIDUAL], param[KFC_CONCURRENT_RS_MESH_TAIL_GO_ADDR_OFFSET],
-                param[KFC_CONCURRENT_RS_MESH_TAIL_GO_LOOP_PARAM], param[KFC_CONCURRENT_RS_MESH_TAIL_GO_PARALLEL_PARAM],
-                param[KFC_CONCURRENT_RS_MESH_TAIL_GO_RESIDUAL], ctx.arg->channels, ctx.arg->channelCount,
-                static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->opParam.DataDes.dataType,
-                ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType);
+                param[KFC_CONCURRENT_RS_MESH_SCRATCH], param[KFC_CONCURRENT_RS_MESH_RANK_SLICE_OFFSET], zeroStride,
+                oneShotRepeat, zeroStride, zeroStride, zeroStride, param[KFC_CONCURRENT_RS_MESH_CHUNK_SIZE],
+                param[KFC_CONCURRENT_RS_MESH_CHUNK_LOOP_NUM], param[KFC_CONCURRENT_RS_MESH_TAIL_SIZE],
+                param[KFC_CONCURRENT_RS_MESH_FULL_GO_ADDR_OFFSET], param[KFC_CONCURRENT_RS_MESH_FULL_GO_LOOP_PARAM],
+                param[KFC_CONCURRENT_RS_MESH_FULL_GO_PARALLEL_PARAM], param[KFC_CONCURRENT_RS_MESH_FULL_GO_RESIDUAL],
+                param[KFC_CONCURRENT_RS_MESH_TAIL_GO_ADDR_OFFSET], param[KFC_CONCURRENT_RS_MESH_TAIL_GO_LOOP_PARAM],
+                param[KFC_CONCURRENT_RS_MESH_TAIL_GO_PARALLEL_PARAM], param[KFC_CONCURRENT_RS_MESH_TAIL_GO_RESIDUAL],
+                ctx.arg->channels, ctx.arg->channelCount, static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId,
+                ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType);
         } else {
-            // SoleMesh 路径保持 homm 兼容布局：[0..12] homm 专用 + [13..23] KFC chunk 参数。
+            // SoleMesh 路径保持 homm 兼容布局：[0..12] homm 专用 + [13..23] KFC chunk 参数；
+            // 窗口 repeat 死值同并发分支（发射期常量，行为与历史 kernel 内写死一致）。
+            ccu::variable zeroStride;
+            zeroStride = 0;
+            ccu::variable oneShotRepeat;
+            oneShotRepeat = UINT64_MAX - 1U;
             CcuReduceScatterMesh1DMem2MemKernel(
                 param[HBM_PARAM_IDX_1], param[HBM_PARAM_IDX_2], ctx.token, param[HBM_PARAM_IDX_3],
-                param[HBM_PARAM_IDX_4], param[HBM_PARAM_IDX_KFC_CHUNK_SIZE], param[HBM_PARAM_IDX_KFC_CHUNK_LOOP_NUM],
+                param[HBM_PARAM_IDX_4], zeroStride, oneShotRepeat, zeroStride, zeroStride, zeroStride,
+                param[HBM_PARAM_IDX_KFC_CHUNK_SIZE], param[HBM_PARAM_IDX_KFC_CHUNK_LOOP_NUM],
                 param[HBM_PARAM_IDX_KFC_TAIL_SIZE], param[HBM_PARAM_IDX_KFC_FULL_GO_ADDR_OFFSET],
                 param[HBM_PARAM_IDX_KFC_FULL_GO_LOOP_PARAM], param[HBM_PARAM_IDX_KFC_FULL_GO_PARALLEL_PARAM],
                 param[HBM_PARAM_IDX_KFC_FULL_GO_RESIDUAL], param[HBM_PARAM_IDX_KFC_TAIL_GO_ADDR_OFFSET],

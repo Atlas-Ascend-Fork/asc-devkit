@@ -61,7 +61,10 @@ enum class AlgorithmType : uint8_t {
     CcuSchedAllReduceSoleNHRMultiLink = 163,
     // 与宿主侧 hccl_alloc_ctx_res.h 的 AlgorithmType 同值（164，Sequence Mesh+NHR AG 双 mission 接力；
     // 162 已被 AllToAllVSoleMeshMultiJetty 占用，163 已被 AllReduce NHR 1D MultiJetty MultiLink 占用）
-    CcuSchedAllGatherSequenceMeshNHR = 164
+    CcuSchedAllGatherSequenceMeshNHR = 164,
+    // 与宿主侧 hccl_alloc_ctx_res.h 的 AlgorithmType 同值（165，两级 Mesh+NHR 串行 RS；164 已被
+    // AllGatherSequenceMeshNHR 占用）
+    CcuSchedReduceScatterSequenceMeshNHR = 165
 };
 
 template <const auto& config>
@@ -167,6 +170,7 @@ private:
     __aicore__ inline void CcuPrepareForConcurrentAllToAll(__gm__ CommonPrepareParamCcu* commParam);
     __aicore__ inline void CcuPrepareForParallelAllGatherM2M(__gm__ CommonPrepareParamCcu* commParam);
     __aicore__ inline void CcuPrepareForReduceScatterM2M(__gm__ CommonPrepareParamCcu* commParam);
+    __aicore__ inline void CcuPrepareForReduceScatterSequenceM2M(__gm__ CommonPrepareParamCcu* commParam);
     __aicore__ inline void CcuPrepareForConcurrentReduceScatterM2M(__gm__ CommonPrepareParamCcu* commParam);
     __aicore__ inline void CcuPrepareForReduceScatterPeerOnlyM2M(__gm__ CommonPrepareParamCcu* commParam);
     __aicore__ inline void CcuPrepareForReduceScatterSoleNhrM2M(__gm__ CommonPrepareParamCcu* commParam);

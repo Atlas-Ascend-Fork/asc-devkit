@@ -1256,9 +1256,11 @@ CcuResult GroupLocalReduceV1(
     CcuKernelCtxBase& ctx, ccu::local_addr outDstOrg, std::vector<ccu::local_addr>& scratchOrg, GroupOpSizeVars goSize,
     HcclDataType dataType, HcclDataType outputDataType, HcclReduceOp opType)
 {
+    CCU_CHK_RET(CheckCcuReduceDataType(dataType, opType));
     const uint32_t size = scratchOrg.size();
 
-    GroupLocalReduceVar var;
+    // var 由 ctx 持有：loop body lambda 捕获 &var，函数局部 var 析构后图内 handle 悬垂
+    GroupLocalReduceVar& var = ctx.GetGlrVar();
     ccu::variable tmp;
     ccu::variable loopParam;
     ccu::variable sliceSize;
@@ -1272,7 +1274,19 @@ CcuResult GroupLocalReduceV1(
     const uint32_t expansionNum = GetReduceExpansionNum(opType, dataType, outputDataType);
     ccu::variable sliceSizeExpansion;
 
-    ccu::local_addr dst = outDstOrg;
+    // 对齐 hccl ReduceLoopGroupV1：LocalAddr 拷贝构造即句柄别名，dst/scratch 须用新寄存器隔离
+    // （每窗口 MOV 重灌），段内推进只打隔离寄存器——直推调用方寄存器会逐窗口累进致多窗口漂移
+    ccu::local_addr dst;
+    dst.addr = outDstOrg.addr;
+    dst.token = outDstOrg.token;
+
+    std::vector<ccu::local_addr> scratch;
+    for (uint32_t idx = 0; idx < size; idx++) {
+        ccu::local_addr scratchAddr;
+        scratchAddr.addr = scratchOrg[idx].addr;
+        scratchAddr.token = scratchOrg[idx].token;
+        scratch.push_back(scratchAddr);
+    }
     if (expansionNum != 1) {
         tmp = GetExpansionParam(expansionNum);
         dst.token = dst.token + tmp;
@@ -1286,8 +1300,8 @@ CcuResult GroupLocalReduceV1(
         sliceSizeExpansion = ctx.moConfig.memSlice * expansionNum;
 
         for (uint32_t i = 0; i < size; ++i) {
-            var.loopScratch[0][i].addr = scratchOrg[i].addr;
-            var.loopScratch[0][i].token = scratchOrg[i].token;
+            var.loopScratch[0][i].addr = scratch[i].addr;
+            var.loopScratch[0][i].token = scratch[i].token;
         }
         var.loopDst[0].addr = dst.addr;
         var.loopDst[0].token = dst.token;
@@ -1304,7 +1318,7 @@ CcuResult GroupLocalReduceV1(
     CCU_IF(goSize.parallel_param != 0)
     {
         for (uint32_t i = 0; i < size; i++) {
-            scratchOrg[i].addr += goSize.addr_offset;
+            scratch[i].addr += goSize.addr_offset;
         }
         for (uint32_t i = 0; i < expansionNum; i++) {
             dst.addr += goSize.addr_offset;
@@ -1316,8 +1330,8 @@ CcuResult GroupLocalReduceV1(
         }
 
         for (uint32_t i = 0; i < size; ++i) {
-            var.loopScratch[0][i].addr = scratchOrg[i].addr;
-            var.loopScratch[0][i].token = scratchOrg[i].token;
+            var.loopScratch[0][i].addr = scratch[i].addr;
+            var.loopScratch[0][i].token = scratch[i].token;
         }
         var.loopDst[0].addr = dst.addr;
         var.loopDst[0].token = dst.token;
@@ -1325,7 +1339,7 @@ CcuResult GroupLocalReduceV1(
         var.loopLenExp[0] = sliceSizeExpansion;
 
         for (uint32_t i = 0; i < size; i++) {
-            scratchOrg[i].addr += goSize.residual;
+            scratch[i].addr += goSize.residual;
         }
         for (uint32_t i = 0; i < expansionNum; i++) {
             dst.addr += goSize.residual;
@@ -1334,8 +1348,8 @@ CcuResult GroupLocalReduceV1(
         sliceSizeExpansion = ctx.moConfig.memSlice * expansionNum;
 
         for (uint32_t i = 0; i < size; ++i) {
-            var.loopScratch[1][i].addr = scratchOrg[i].addr;
-            var.loopScratch[1][i].token = scratchOrg[i].token;
+            var.loopScratch[1][i].addr = scratch[i].addr;
+            var.loopScratch[1][i].token = scratch[i].token;
         }
         var.loopDst[1].addr = dst.addr;
         var.loopDst[1].token = dst.token;

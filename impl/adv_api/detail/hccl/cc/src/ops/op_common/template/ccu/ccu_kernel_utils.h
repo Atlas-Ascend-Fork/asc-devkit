@@ -61,6 +61,7 @@ uint64_t GetOffsetParam(uint64_t gsaOffset, uint64_t msOffset, uint64_t ckeOffse
 uint64_t GetExpansionParam(uint64_t expansionNum);
 uint32_t GetReduceExpansionNum(HcclReduceOp reduceOp, HcclDataType dataType, HcclDataType outputDataType);
 std::string GetReduceTypeStr(HcclDataType dataType, HcclReduceOp opType);
+CcuResult CheckCcuReduceDataType(HcclDataType dataType, HcclReduceOp opType);
 
 uint64_t DataTypeSizeGet(HcclDataType type);
 

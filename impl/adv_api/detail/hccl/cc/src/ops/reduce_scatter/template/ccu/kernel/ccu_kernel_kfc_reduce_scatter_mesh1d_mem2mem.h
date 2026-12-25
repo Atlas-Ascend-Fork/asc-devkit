@@ -19,12 +19,25 @@ namespace mc2_ops_hccl {
 
 CcuResult CcuReduceScatterMesh1DMem2MemKernel(
     ccu::variable inputAddr, ccu::variable outputAddr, ccu::variable tokenInfo, ccu::variable scratch,
-    ccu::variable currentRankSliceInputOffset, ccu::variable chunkSize, ccu::variable chunkLoopNum,
-    ccu::variable tailSize, ccu::variable fullGoAddrOffset, ccu::variable fullGoLoopParam,
-    ccu::variable fullGoParallelParam, ccu::variable fullGoResidual, ccu::variable tailGoAddrOffset,
-    ccu::variable tailGoLoopParam, ccu::variable tailGoParallelParam, ccu::variable tailGoResidual,
-    const ChannelHandle channels[], uint32_t channelCount, uint32_t rankSize, uint32_t rankId,
-    const HcclDataType& dataType, const HcclDataType& outputType, const HcclReduceOp& reduceType);
+    ccu::variable currentRankSliceInputOffset, ccu::variable currentRankSliceOutputOffset, ccu::variable repeatNumInv,
+    ccu::variable inputRepeatStride, ccu::variable outputRepeatStride, ccu::variable scratchRepeatStride,
+    ccu::variable chunkSize, ccu::variable chunkLoopNum, ccu::variable tailSize, ccu::variable fullGoAddrOffset,
+    ccu::variable fullGoLoopParam, ccu::variable fullGoParallelParam, ccu::variable fullGoResidual,
+    ccu::variable tailGoAddrOffset, ccu::variable tailGoLoopParam, ccu::variable tailGoParallelParam,
+    ccu::variable tailGoResidual, const ChannelHandle channels[], uint32_t channelCount, uint32_t rankSize,
+    uint32_t rankId, const HcclDataType& dataType, const HcclDataType& outputType, const HcclReduceOp& reduceType);
+
+// sequence[mesh,nhr] 框内 mission 薄包装：复用共享 mesh kernel，末尾置 done flag（框间 mission 轮询）
+CcuResult CcuKfcReduceScatterSequenceMesh1DMem2MemKernel(
+    ccu::variable inputAddr, ccu::variable outputAddr, ccu::variable tokenInfo, ccu::variable scratch,
+    ccu::variable currentRankSliceInputOffset, ccu::variable currentRankSliceOutputOffset, ccu::variable repeatNumInv,
+    ccu::variable inputRepeatStride, ccu::variable outputRepeatStride, ccu::variable scratchRepeatStride,
+    ccu::variable chunkSize, ccu::variable chunkLoopNum, ccu::variable tailSize, ccu::variable fullGoAddrOffset,
+    ccu::variable fullGoLoopParam, ccu::variable fullGoParallelParam, ccu::variable fullGoResidual,
+    ccu::variable tailGoAddrOffset, ccu::variable tailGoLoopParam, ccu::variable tailGoParallelParam,
+    ccu::variable tailGoResidual, ccu::variable doneFlagAddr, const ChannelHandle channels[], uint32_t channelCount,
+    uint32_t rankSize, uint32_t rankId, const HcclDataType& dataType, const HcclDataType& outputType,
+    const HcclReduceOp& reduceType);
 
 } // namespace mc2_ops_hccl
 #endif // HCCL_CCU_KERNEL_KFC_REDUCE_SCATTER_MESH_1D_MEM2MEM_H

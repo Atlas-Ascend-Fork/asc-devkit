@@ -93,8 +93,9 @@ Result CaptureCcuKfcReduceScatterMesh1DKernel(void* kernelArg)
     const CcuResult result = mc2_ops_hccl::CcuReduceScatterMesh1DMem2MemKernel(
         arguments[0], arguments[1], arguments[2], arguments[3], arguments[4], arguments[5], arguments[6], arguments[7],
         arguments[8], arguments[9], arguments[10], arguments[11], arguments[12], arguments[13], arguments[14],
-        arguments[15], config.channels.data(), static_cast<uint32_t>(config.channels.size()), config.rankSize,
-        config.rankId, config.dataType, config.outputType, config.reduceType);
+        arguments[15], arguments[16], arguments[17], arguments[18], arguments[19], arguments[20],
+        config.channels.data(), static_cast<uint32_t>(config.channels.size()), config.rankSize, config.rankId,
+        config.dataType, config.outputType, config.reduceType);
     return result == CCU_SUCCESS ? Result::SUCCESS : Result::CONTRACT_ERROR;
 }
 
@@ -119,10 +120,13 @@ std::array<uint64_t, 4> CalculateReduceScatterMeshGoSize(uint64_t size)
     return result;
 }
 
-// 16个taskArgs按kernel形参顺序排列，模拟AIV侧CcuPrepareForReduceScatterM2M写入HBM、
-// KFC dispatch（ccu_kernel_kfc_server.cc 的 RS 分支）逐槽转发的参数：
+// 21个taskArgs按kernel形参顺序排列，模拟AIV侧CcuPrepareForReduceScatterM2M写入HBM、
+// KFC dispatch（ccu_kernel_kfc_server.cc 的 RS 分支）逐槽/派生转发的参数：
 // [0]=input [1]=output [2]=token [3]=scratch [4]=currentRankSliceInputOffset
-// [5]=chunkSize [6]=chunkLoopNum [7]=tailSize [8..11]=fullGoSize [12..15]=tailGoSize
+// [5]=currentRankSliceOutputOffset [6]=repeatNumInv [7]=inputRepeatStride
+// [8]=outputRepeatStride [9]=scratchRepeatStride（SoleMesh 场景 dispatch 死值：
+// 窗口1、三步进0，kernel 内原写死口径）
+// [10]=chunkSize [11]=chunkLoopNum [12]=tailSize [13..16]=fullGoSize [17..20]=tailGoSize
 std::vector<uint64_t> PrepareReduceScatterMeshTaskArgs(const ReduceScatterMeshLaunchConfig& config)
 {
     return {
@@ -131,6 +135,11 @@ std::vector<uint64_t> PrepareReduceScatterMeshTaskArgs(const ReduceScatterMeshLa
         config.token,
         config.scratchAddress,
         config.currentRankSliceInputOffset,
+        0,
+        UINT64_MAX - 1,
+        0,
+        0,
+        0,
         config.chunkSize,
         config.chunkLoopNum,
         config.tailSize,

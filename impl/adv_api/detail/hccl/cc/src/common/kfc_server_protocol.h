@@ -43,6 +43,9 @@ constexpr char KFC_REDUCE_SCATTER_PEER_ONLY_ALG_NAME[] = "CcuSchedReduceScatterS
 constexpr char KFC_REDUCE_SCATTER_PEER_ONLY_KERNEL_NAME[] = "CcuKernelKfcReduceScatterMesh1DMem2MemPeerOnly";
 constexpr char KFC_RS_SOLE_NHR_ALG_NAME[] = "CcuSchedReduceScatterSoleNHRMultiLink";
 constexpr char KFC_RS_SOLE_NHR_2DIE_ALG_NAME[] = "CcuSchedReduceScatterSoleNHR";
+constexpr char KFC_RS_SEQUENCE_ALG_NAME[] = "CcuSchedReduceScatterSequenceMeshNHR";
+constexpr char KFC_RS_SEQUENCE_INTRA_KERNEL_NAME[] = "CcuKernelKfcReduceScatterSequenceMesh1DMem2Mem";
+constexpr char KFC_RS_SEQUENCE_INTER_KERNEL_NAME[] = "CcuKernelKfcReduceScatterSequenceNHR1DMem2Mem";
 constexpr char KFC_AG_SOLE_NHR_ALG_NAME[] = "CcuSchedAllGatherSoleNHR";
 constexpr char KFC_HALF_ALLTOALLV_ALG_NAME[] = "CcuHalfAll2AllVMesh1D";
 constexpr char KFC_AR_SOLE_NHR_ALG_NAME[] = "CcuSchedAllReduceSoleNHR";
@@ -71,7 +74,7 @@ inline uint32_t GetKfcServerMissionNum(const char* algName)
         std::strcmp(algName, KFC_CONCURRENT_ALL_TO_ALL_ALG_NAME) == 0 ||
         std::strcmp(algName, KFC_CONCURRENT_ALL_TO_ALL_V_ALG_NAME) == 0 ||
         std::strcmp(algName, KFC_CONCURRENT_REDUCE_SCATTER_ALG_NAME) == 0 ||
-        std::strcmp(algName, KFC_HALF_ALLTOALLV_ALG_NAME) == 0) {
+        std::strcmp(algName, KFC_RS_SEQUENCE_ALG_NAME) == 0 || std::strcmp(algName, KFC_HALF_ALLTOALLV_ALG_NAME) == 0) {
         return KFC_MAX_MISSION_NUM;
     }
     return 1U;
@@ -97,7 +100,10 @@ enum class KfcServerRole : uint32_t {
     // 聚合，先跑，置段序旗标）、mission 1 = intra（框内 Mesh 散布，轮询旗标后跑）。
     // 12/13 已被并发 A2AV（V_MESH/V_CLOS）占用，14 已被 AllReduce NHR MultiLink 占用，顺延 15/16。
     ALL_GATHER_SEQUENCE_NHR = 15,
-    ALL_GATHER_SEQUENCE_MESH = 16
+    ALL_GATHER_SEQUENCE_MESH = 16,
+    // 两级串行 RS（CcuSchedReduceScatterSequenceMeshNHR）：mission 0 = 框内 Mesh、mission 1 = 框间 NHR
+    REDUCE_SCATTER_SEQ_MESH = 17,
+    REDUCE_SCATTER_SEQ_NHR = 18
 };
 
 inline KfcServerRole GetKfcServerRole(const char* algName, uint32_t missionIndex)
@@ -122,6 +128,11 @@ inline KfcServerRole GetKfcServerRole(const char* algName, uint32_t missionIndex
         }
         if (std::strcmp(algName, KFC_CONCURRENT_REDUCE_SCATTER_ALG_NAME) == 0) {
             return (missionIndex == 0U) ? KfcServerRole::REDUCE_SCATTER_MESH : KfcServerRole::REDUCE_SCATTER_NHR;
+        }
+        if (std::strcmp(algName, KFC_RS_SEQUENCE_ALG_NAME) == 0) {
+            // Sequence Mesh+NHR：双 mission 串行（框内 Mesh → 框间 NHR），role 区分 dispatch 槽位段
+            return (missionIndex == 0U) ? KfcServerRole::REDUCE_SCATTER_SEQ_MESH :
+                                          KfcServerRole::REDUCE_SCATTER_SEQ_NHR;
         }
         if (missionIndex == 0U) {
             return KfcServerRole::ALL_GATHER_MESH;

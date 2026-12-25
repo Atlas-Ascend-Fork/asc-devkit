@@ -10,6 +10,11 @@
 #include "ins_v2_reduce_scatter_sequence_executor.h"
 #include "ins_temp_reduce_scatter_mesh_1D.h"
 #include "ins_temp_reduce_scatter_mesh_1d_dpu.h"
+#if !defined(AICPU_COMPILE) && MC2_CLIENT_ENABLE_CCU
+#include "ccu_temp_kfc_reduce_scatter_sequence_intra.h"
+#include "ccu_temp_kfc_reduce_scatter_sequence_inter.h"
+#include "topo_match_two_level.h"
+#endif
 #include "alg_meta_registry.h"
 #include "reduce_scatter_alg_patterns.h"
 #include "external_alg_rules.h"
@@ -74,15 +79,32 @@ HcclResult InsV2ReduceScatterSequenceExecutor<AlgTopoMatch, InsAlgTemplate0, Ins
             "algHierarchyInfo size[%zu] should be %u", algHierarchyInfo.infos.size(), SEQUENCE_EXECUTOR_LEVEL_NUM);
         return HCCL_E_INTERNAL;
     }
-    std::shared_ptr<InsAlgTemplate0> interTempAlg =
+    // 模板0=框内（infos[0]）mission 在前、模板1=框间 NHR（infos[1]）在后，与 CcuTempKfcServer 顺序一致
+    std::shared_ptr<InsAlgTemplate0> intraTempAlg =
         std::make_shared<InsAlgTemplate0>(param, myRank_, algHierarchyInfo.infos[0]);
-    std::shared_ptr<InsAlgTemplate1> intraTempAlg =
+    std::shared_ptr<InsAlgTemplate1> interTempAlg =
         std::make_shared<InsAlgTemplate1>(param, myRank_, algHierarchyInfo.infos[1]);
 
-    AlgResourceRequest resReqInter;
     AlgResourceRequest resReqIntra;
-    CHK_RET(interTempAlg->CalcRes(comm, param, topoInfo, resReqInter));
+    AlgResourceRequest resReqInter;
     CHK_RET(intraTempAlg->CalcRes(comm, param, topoInfo, resReqIntra));
+    CHK_RET(interTempAlg->CalcRes(comm, param, topoInfo, resReqInter));
+
+    if (param.engine == CommEngine::COMM_ENGINE_CCU) {
+        resourceRequest.slaveThreadNum = 1; // 双 mission = 主流 + 1 从流
+        resourceRequest.notifyNumPerThread.clear();
+        resourceRequest.notifyNumPerThread.emplace_back(1);
+        resourceRequest.notifyNumOnMainThread = 0;
+        resourceRequest.ccuKernelNum.insert(
+            resourceRequest.ccuKernelNum.end(), resReqIntra.ccuKernelNum.begin(), resReqIntra.ccuKernelNum.end());
+        resourceRequest.ccuKernelNum.insert(
+            resourceRequest.ccuKernelNum.end(), resReqInter.ccuKernelNum.begin(), resReqInter.ccuKernelNum.end());
+        resourceRequest.ccuKernelInfos.insert(
+            resourceRequest.ccuKernelInfos.end(), resReqIntra.ccuKernelInfos.begin(), resReqIntra.ccuKernelInfos.end());
+        resourceRequest.ccuKernelInfos.insert(
+            resourceRequest.ccuKernelInfos.end(), resReqInter.ccuKernelInfos.begin(), resReqInter.ccuKernelInfos.end());
+        return HCCL_SUCCESS;
+    }
 
     // step1在完成后，完成后同步后展开step2，因此slaveThread和对应notify可以复用
     resourceRequest.slaveThreadNum = std::max(resReqInter.slaveThreadNum, resReqIntra.slaveThreadNum);
@@ -102,8 +124,8 @@ HcclResult InsV2ReduceScatterSequenceExecutor<AlgTopoMatch, InsAlgTemplate0, Ins
         std::max(resReqInter.notifyNumOnMainThread, resReqIntra.notifyNumOnMainThread);
     HCCL_INFO("notifyNumOnMainThread is %u", resourceRequest.notifyNumOnMainThread);
     resourceRequest.channels.resize(SEQUENCE_EXECUTOR_LEVEL_NUM);
-    resourceRequest.channels[0] = resReqInter.channels[0];
-    resourceRequest.channels[1] = resReqIntra.channels[0];
+    resourceRequest.channels[0] = resReqIntra.channels[0];
+    resourceRequest.channels[1] = resReqInter.channels[0];
     HCCL_INFO(
         "slaveThreadNum is [%u], notifyNumOnMainThread is [%u], level 1 channel size [%zu], level 2 channel size [%zu]",
         resourceRequest.slaveThreadNum, resourceRequest.notifyNumPerThread, resourceRequest.channels[0].size(),
@@ -297,4 +319,12 @@ REGISTER_EXECUTOR_BY_TWO_TEMPS(
 REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_REDUCE_SCATTER, DpuReduceScatterSequenceMeshMesh, AlgEngine::DPU, "sequence[mesh,mesh]",
     COND_NONE, kDpuReduceScatterSequenceMeshMeshPatterns, 0);
+#if !defined(AICPU_COMPILE) && MC2_CLIENT_ENABLE_CCU
+REGISTER_EXECUTOR_BY_TWO_TEMPS(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CcuSchedReduceScatterSequenceMeshNHR, InsV2ReduceScatterSequenceExecutor,
+    TopoMatchTwoLevel, CcuTempKfcReduceScatterSequenceIntra, CcuTempKfcReduceScatterSequenceInter);
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_REDUCE_SCATTER, CcuSchedReduceScatterSequenceMeshNHR, AlgEngine::CCU, "sequence[mesh,nhr]",
+    COND_NONE, kCcuSchedReduceScatterSequenceMeshNHRPatterns, 0);
+#endif
 } // namespace mc2_ops_hccl

@@ -735,6 +735,31 @@ TEST_F(CcuMc2TestSuite, CcuSelectAlg_ReduceScatterKfcSoleNhrMultiLink)
     EXPECT_EQ(resCtx.algorithmType[0], static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSoleNHRMultiLink));
 }
 
+TEST_F(CcuMc2TestSuite, CcuSelectAlg_ReduceScatterKfcSequenceMeshNHR)
+{
+    SetCommEngineEnv(static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED));
+
+    OpResCtx resCtx{};
+    ASSERT_EQ(AllocCcuOpResCtx(comm_, "reduce_scatter_seq_mm_ctx", g_stubRankSize, g_stubRankId, resCtx), HCCL_SUCCESS);
+
+    Mc2CcTilingInner ccTiling{};
+    ccTiling.opType = static_cast<uint32_t>(HcclCMDType::HCCL_CMD_REDUCE_SCATTER);
+    ccTiling.commEngine = static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED);
+    ccTiling.srcDataType = HCCL_DATA_TYPE_FP16;
+    ccTiling.dstDataType = HCCL_DATA_TYPE_FP16;
+    ccTiling.reduceType = HCCL_REDUCE_SUM;
+    // 新契约：裸名不再是强制算法（归为 NONE），算法由默认 selector 决定；
+    // 本用例聚焦 algName→algorithmType 映射，用 selector 输出桩固定选名结果
+    strcpy(ccTiling.algConfig, KFC_RS_SEQUENCE_ALG_NAME);
+    mc2_ops_hccl::g_stubSelectorAlgName = KFC_RS_SEQUENCE_ALG_NAME;
+    const void* ccTilingList[] = {&ccTiling};
+    std::string topoTag[] = {"tag0"};
+
+    EXPECT_EQ(RunCcuSelectAlg(comm_, stream_, topoTag, ccTilingList, 1, resCtx), HCCL_SUCCESS);
+    EXPECT_EQ(resCtx.opType[0], static_cast<uint32_t>(HcclCMDType::HCCL_CMD_REDUCE_SCATTER));
+    EXPECT_EQ(resCtx.algorithmType[0], static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSequenceMeshNHR));
+}
+
 TEST_F(CcuMc2TestSuite, CcuSelectAlg_ReduceScatterRejectsInt8)
 {
     SetCommEngineEnv(static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED));
@@ -925,13 +950,15 @@ TEST_F(CcuMc2TestSuite, algorithmMap_AllEntries)
         algorithmMap.at("CcuSchedReduceScatterConcurMeshNHRMultiLink"),
         AlgorithmType::CcuSchedReduceScatterConcurMeshNHRMultiLink);
     EXPECT_EQ(algorithmMap.at("CcuSchedReduceScatterSoleNHR"), AlgorithmType::CcuSchedReduceScatterSoleNHR);
+    EXPECT_EQ(
+        algorithmMap.at("CcuSchedReduceScatterSequenceMeshNHR"), AlgorithmType::CcuSchedReduceScatterSequenceMeshNHR);
     EXPECT_EQ(algorithmMap.at("CcuSchedAllGatherSoleNHR"), AlgorithmType::CcuSchedAllGatherSoleNHR);
     EXPECT_EQ(algorithmMap.at("CcuSchedAllReduceSoleNHR"), AlgorithmType::CcuSchedAllReduceSoleNHR);
     EXPECT_EQ(algorithmMap.at("CcuSchedAllReduceSoleNHRMultiLink"), AlgorithmType::CcuSchedAllReduceSoleNHRMultiLink);
     EXPECT_EQ(algorithmMap.at("CcuHalfAll2AllVMesh1D"), AlgorithmType::CcuHalfAll2AllVMesh1D);
     // CCU·AG·sequence[mesh,nhr]（两级序列，PC16 缺口①承接件）
     EXPECT_EQ(algorithmMap.at("CcuSchedAllGatherSequenceMeshNHR"), AlgorithmType::CcuSchedAllGatherSequenceMeshNHR);
-    EXPECT_EQ(algorithmMap.size(), 24U);
+    EXPECT_EQ(algorithmMap.size(), 25U);
 }
 
 TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
@@ -971,6 +998,8 @@ TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
     // AllReduce NHR 1D MultiJetty MultiLink（本仓迁移），163；sequence[mesh,nhr] 再顺延 164
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSoleNHRMultiLink), 163U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherSequenceMeshNHR), 164U);
+    // 两级 Mesh+NHR 串行 RS（本仓迁移），165（164 已被 AllGatherSequenceMeshNHR 占用）
+    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSequenceMeshNHR), 165U);
 }
 
 TEST_F(CcuMc2TestSuite, HcclAllocComResourceByTiling_CcuPath)

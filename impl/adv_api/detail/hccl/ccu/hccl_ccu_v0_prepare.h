@@ -30,6 +30,7 @@ static_assert(KFC_AG_SOLE_NHR_PARAM_NUM <= CCU_USED_XN_NUM, "SoleNHR AllGather p
 static_assert(KFC_AR_SOLE_NHR_PARAM_NUM <= CCU_USED_XN_NUM, "SoleNHR AllReduce parameters exceed XN capacity");
 static_assert(
     KFC_AR_SOLE_NHR_ML_PARAM_NUM <= CCU_USED_XN_NUM, "SoleNHRMultiLink AllReduce parameters exceed XN capacity");
+static_assert(KFC_RS_SEQ_PARAM_NUM <= CCU_USED_XN_NUM, "Sequence MeshMesh ReduceScatter parameters exceed XN capacity");
 static_assert(KFC_CONCURRENT_A2A_PARAM_NUM <= CCU_USED_XN_NUM, "Concurrent AllToAll parameters exceed XN capacity");
 static_assert(KFC_CONCURRENT_A2AV_PARAM_NUM <= CCU_USED_XN_NUM, "Concurrent AllToAllV parameters exceed XN capacity");
 static_assert(KFC_CONCURRENT_RS_PARAM_NUM <= CCU_USED_XN_NUM, "Concurrent ReduceScatter parameters exceed XN capacity");
@@ -832,6 +833,80 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     KERNEL_LOG(
         KERNEL_INFO, "RS chunk debug: slice=0x%llx, chunk=0x%llx, full=0x%llx, tail=0x%llx, loop=0x%llx\n", sliceSize,
         chunkSize, fullChunkCount, xnData_[15], xnData_[14]);
+}
+
+// Sequence Mesh+NHR 的 AIV prepare：母本 host 侧切分搬到设备侧，槽位布局见 KfcReduceScatterSequenceParamIndex
+// scratch 256MB 双端契约（alloc_ctx_res.cc）：[transit L1*slice][landing L0*L1*chunk]，chunk=256MB/(2*rankNum)
+template <const auto& config>
+__aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::CcuPrepareForReduceScatterSequenceM2M(
+    __gm__ CommonPrepareParamCcu* commParam)
+{
+    xnData_[KFC_RS_SEQ_OP_ID] = GetOpId(commParam); // ccu xn0
+    const uint64_t dataSize = GetHcclDataTypeSize(commParam->dataType);
+    const uint64_t offset = commParam->count * ccuParam_.repeatIndex * dataSize;
+    const uint64_t sliceSize = commParam->count * dataSize; // 每 rank 输出份全量
+    constexpr uint64_t scratchSize = 256 * 1024 * 1024;     // 与 host 侧 alloc_ctx_res.cc 对齐（双端契约）
+    constexpr uint64_t minSliceAlign = 128;
+    // landing 固定在 chunk*N（后半区）——transit（L1*slice）须在 landing 基址前收口；半分制下缩 chunk 会把
+    // landing 基址前移进 transit（无解），L1 于 AIV 不可知只能按 L0>=2 最坏 L1=N/2 保守校验，超域报错
+    const uint64_t chunkSize = scratchSize / (2U * ccuParam_.rankNum) / minSliceAlign * minSliceAlign;
+    const uint64_t transitMax = (ccuParam_.rankNum / 2U) * sliceSize;
+    if (ccuParam_.rankNum * chunkSize < transitMax) {
+        KERNEL_LOG(
+            KERNEL_ERROR, "RS sequence: transit %llu may overlap landing, total size over design domain", transitMax);
+    }
+    const uint64_t fullChunkCount = sliceSize == 0 ? 0 : (sliceSize - 1) / chunkSize;
+    const uint64_t chunkCount = sliceSize == 0 ? 0 : fullChunkCount + 1;
+    const uint64_t tailSize = sliceSize - fullChunkCount * chunkSize;
+    const uint64_t transitAddr = ccuParam_.scratchAddr;                                 // transit 从 scratch 基址起
+    const uint64_t landingAddr = ccuParam_.scratchAddr + chunkSize * ccuParam_.rankNum; // 与 transit 不重叠
+    // done flag 走消息参数区存储槽（逐消息独立：槽号 24，prepare 置 0 随参数下发清零，kernel 末尾写 1）
+    GM_ADDR queueBase = newCcuFlag_ ? reinterpret_cast<GM_ADDR>(hcclNewContext_->xnAddr) : hcclContext_->xnOffset;
+    queueBase += static_cast<uint64_t>(ccuParam_.alltoallvCnt) * CCU_MSG_XN_NUM * CCU_XN_DATA_SIZE;
+
+    // mission0（框内 Mesh）段
+    xnData_[KFC_RS_SEQ_INTRA_INPUT] = (uint64_t)commParam->sendBuf + offset;
+    xnData_[KFC_RS_SEQ_INTRA_TRANSIT] = transitAddr;
+    xnData_[KFC_RS_SEQ_INTRA_SCRATCH] = landingAddr;
+    xnData_[KFC_RS_SEQ_INTRA_SLICE_SIZE] = sliceSize;
+    xnData_[KFC_RS_SEQ_INTRA_CHUNK_SIZE] = chunkSize;
+    xnData_[KFC_RS_SEQ_INTRA_CHUNK_LOOP_NUM] = UINT64_MAX - chunkCount;
+    xnData_[KFC_RS_SEQ_INTRA_TAIL_SIZE] = tailSize;
+    CalcGoSize(
+        chunkSize, CCU_LOOP_COUNT_M2M_RE, CCU_MEMSLICE_SIZE, &xnData_[KFC_RS_SEQ_INTRA_FULL_GO_ADDR_OFFSET],
+        ccuProtocolVersion_);
+    CalcGoSize(
+        tailSize, CCU_LOOP_COUNT_M2M_RE, CCU_MEMSLICE_SIZE, &xnData_[KFC_RS_SEQ_INTRA_TAIL_GO_ADDR_OFFSET],
+        ccuProtocolVersion_);
+
+    // mission1（框间 NHR）段：transit 传裸基址（idx0 份偏移由 kernel 内计算）；
+    // 尾段基址 = full 段基址 + fullChunkCount*chunkSize（kernel 内同偏移推进）
+    xnData_[KFC_RS_SEQ_INTER_INPUT] = transitAddr;
+    xnData_[KFC_RS_SEQ_INTER_OUTPUT] = (uint64_t)commParam->recvBuf + offset;
+    xnData_[KFC_RS_SEQ_INTER_DONE_FLAG] =
+        reinterpret_cast<uint64_t>(queueBase + KFC_RS_SEQ_DONE_FLAG_STORAGE * CCU_XN_DATA_SIZE);
+    xnData_[KFC_RS_SEQ_INTER_FULL_CHUNK_LOOP_NUM] = UINT64_MAX - fullChunkCount;
+    xnData_[KFC_RS_SEQ_INTER_TAIL_INPUT] = fullChunkCount * chunkSize; // transit 与 output 的尾段偏移同值
+    xnData_[KFC_RS_SEQ_INTER_TAIL_SIZE] = tailSize;
+    // 输入 rank 分片步长（块 q 在 sendBuf 的偏移 q×本值；strideCount=0 为紧凑布局）——框内读取定位与窗口步进使用，
+    // 输出/transit/分块仍按 count 口径
+    xnData_[KFC_RS_SEQ_INPUT_STRIDE] = commParam->strideCount == 0U ? sliceSize : commParam->strideCount * dataSize;
+    // 框间 NHR 收尾拷贝的 goSize：与 SoleNHR 同口径（见 CcuPrepareForReduceScatterSoleNhrM2M），按各段尺寸分别计算
+    constexpr uint64_t nhrLocalCopyLoopCount = 8U;
+    CalcGoSize(
+        chunkSize, nhrLocalCopyLoopCount, CCU_MEMSLICE_SIZE * 8U, &xnData_[KFC_RS_SEQ_INTER_FULL_GO_0],
+        ccuProtocolVersion_);
+    CalcGoSize(
+        tailSize, nhrLocalCopyLoopCount, CCU_MEMSLICE_SIZE * 8U, &xnData_[KFC_RS_SEQ_INTER_TAIL_GO_0],
+        ccuProtocolVersion_);
+    xnData_[KFC_RS_SEQ_DONE_FLAG_STORAGE] = 0U; // 存储槽随参数下发清零（commit 拷贝生效）
+
+    KERNEL_LOG(
+        KERNEL_INFO,
+        "RS sequence chunk debug: slice=0x%llx, chunk=0x%llx, intraLoop=0x%llx, fullLoop=0x%llx, "
+        "tail=0x%llx\n",
+        sliceSize, chunkSize, xnData_[KFC_RS_SEQ_INTRA_CHUNK_LOOP_NUM], xnData_[KFC_RS_SEQ_INTER_FULL_CHUNK_LOOP_NUM],
+        tailSize);
 }
 
 template <const auto& config>

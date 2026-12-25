@@ -2339,5 +2339,92 @@ static_assert(
         PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_SOLE_MESH_PEER_ONLY,
     "RS PeerOnly count drift");
 
+// Sequence Mesh+NHR（承接 hccl meshmesh 的两个 selector 槽位，框间以 NHR 变体实现）：
+// 槽位一（非满配 <64P）总量 [512KB,16M)；槽位二（满配 64P）总量 <=16M；
+// frameNum∈[2,16] 对齐 selector 条件与模板 L1 域（L1=1 或 >16 由 selector 拒绝）。
+// 槽位一按 2Die 占位支截走的格子（rank16/frame2/总量[4M,16M]）拆 4 路精确表达：
+// rank!=16 全域、rank16 且 frame!=2、rank16 且 frame==2 但总量<4M
+static const TopoPattern kCcuSchedReduceScatterSequenceMeshNHRPatterns[] = {
+    // rank ∈ [4,15]：2Die 支（rank==16）不截
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetLevel1Nhr(Tri::No)
+        .SetTwoDieFullMesh(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetLevel0Inst({0, InstCmp::GT, 1})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd)
+        .SetRankSize({4, 15})
+        .SetFrameNum({2, 16})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k32MB})
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k512KB})
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LT, LenScale::NONE, k16MB}),
+    // rank ∈ [17,63]：同上
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetLevel1Nhr(Tri::No)
+        .SetTwoDieFullMesh(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetLevel0Inst({0, InstCmp::GT, 1})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd)
+        .SetRankSize({17, 63})
+        .SetFrameNum({2, 16})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k32MB})
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k512KB})
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LT, LenScale::NONE, k16MB}),
+    // rank == 16 且 frame != 2：2Die 支要求 frame==2
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetLevel1Nhr(Tri::No)
+        .SetTwoDieFullMesh(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetLevel0Inst({0, InstCmp::GT, 1})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd)
+        .SetRankSize({16, 16})
+        .SetFrameNum({3, 16})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k32MB})
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k512KB})
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LT, LenScale::NONE, k16MB}),
+    // rank == 16 且 frame == 2 且总量 < 4M：2Die 支取走 [4M,16M]
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetLevel1Nhr(Tri::No)
+        .SetTwoDieFullMesh(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetLevel0Inst({0, InstCmp::GT, 1})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd)
+        .SetRankSize({16, 16})
+        .SetFrameNum({2, 2})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k32MB})
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k512KB})
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LT, LenScale::NONE, k4MB}),
+    // 槽位二：满配 64P（SoleMesh 支的 rank<64 不拦截，小包亦由此位承接）
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetLevel1Nhr(Tri::No)
+        .SetTwoDieFullMesh(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetLevel0Inst({0, InstCmp::GT, 1})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd)
+        .SetRankSize({64, 64})
+        .SetFrameNum({2, 16})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LT, LenScale::NONE, k32MB})
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k16MB}),
+};
+constexpr size_t PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_SEQUENCE_MESH_NHR = 5;
+static_assert(
+    sizeof(kCcuSchedReduceScatterSequenceMeshNHRPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_SEQUENCE_MESH_NHR,
+    "RS SequenceMeshNHR count drift");
+
 } // namespace mc2_ops_hccl
 #endif // REDUCE_SCATTER_ALG_PATTERNS_H

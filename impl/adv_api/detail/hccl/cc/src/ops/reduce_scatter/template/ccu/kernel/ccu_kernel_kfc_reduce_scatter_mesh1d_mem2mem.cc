@@ -8,6 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include "ccu_kernel_alg_base.h"
+#include "ccu_kernel_utils.h"
 #include "ccu_kernel_kfc_reduce_scatter_mesh1d_mem2mem.h"
 #include "mc2_type.h"
 
@@ -59,6 +60,7 @@ struct KfcReduceScatterMesh1DMem2MemContext : CcuKernelCtxBase {
     ccu::variable outputRepeatStride;
     ccu::variable scratchRepeatStride;
     ccu::variable repeatNum;
+    ccu::variable repeatNumInit; // 每 chunk 复位基线（repeatNum 是 Phase1 推进游标）
     ccu::variable flag;
     ccu::variable constVar1;
     ccu::variable sliceSize;
@@ -104,7 +106,9 @@ static CcuResult InitResource(KfcReduceScatterMesh1DMem2MemContext& ctx)
 
 static CcuResult LoadArgs(
     KfcReduceScatterMesh1DMem2MemContext& ctx, ccu::variable inputAddr, ccu::variable outputAddr,
-    ccu::variable tokenInfo, ccu::variable scratch, ccu::variable currentRankSliceInputOffset, ccu::variable chunkSize,
+    ccu::variable tokenInfo, ccu::variable scratch, ccu::variable currentRankSliceInputOffset,
+    ccu::variable currentRankSliceOutputOffset, ccu::variable repeatNumInv, ccu::variable inputRepeatStride,
+    ccu::variable outputRepeatStride, ccu::variable scratchRepeatStride, ccu::variable chunkSize,
     ccu::variable chunkLoopNum, ccu::variable tailSize, ccu::variable fullGoAddrOffset, ccu::variable fullGoLoopParam,
     ccu::variable fullGoParallelParam, ccu::variable fullGoResidual, ccu::variable tailGoAddrOffset,
     ccu::variable tailGoLoopParam, ccu::variable tailGoParallelParam, ccu::variable tailGoResidual)
@@ -114,7 +118,12 @@ static CcuResult LoadArgs(
     ctx.token[ctx.rankId] = tokenInfo;
     ctx.scratch[ctx.rankId] = scratch;
     ctx.currentRankSliceInputOffset = currentRankSliceInputOffset;
-    ctx.currentRankSliceOutputOffset = 0;
+    ctx.currentRankSliceOutputOffset = currentRankSliceOutputOffset;
+    ctx.repeatNumInit = repeatNumInv;
+    ctx.repeatNum = repeatNumInv;
+    ctx.inputRepeatStride = inputRepeatStride;
+    ctx.outputRepeatStride = outputRepeatStride;
+    ctx.scratchRepeatStride = scratchRepeatStride;
     ctx.chunkSize = chunkSize;
     ctx.chunkLoopNum = chunkLoopNum;
     ctx.tailSize = tailSize;
@@ -241,8 +250,7 @@ static CcuResult DoReduceScatter(KfcReduceScatterMesh1DMem2MemContext& ctx)
     {
         if (ctx.rankSize <= REDUCE_SCATTER_GROUP_REDUCE_MAX_PIECE_CNT) {
             std::vector<ccu::local_addr> scratch = ctx.scratchMem;
-            // 本rank槽位直读 input(对齐 hccl ReduceLoopGroup 的 src 分支):规约循环 input->ccuBuf 单跳,
-            // 省 Phase1 的 LocalCopy;n/p 段的 scratchOrg 地址推进对替换项同样适用
+            // 本 rank 槽位直读 input（对齐 hccl ReduceLoopGroup 的 src 分支），省 Phase1 的 LocalCopy
             scratch[ctx.rankId] = ctx.myInput;
             CCU_CHK_RET(GroupLocalReduce(
                 ctx, myOutput, scratch, ctx.goSize, ctx.dataType, ctx.outputDataType, ctx.reduceOp, GetCcuVersion()));
@@ -388,14 +396,10 @@ static CcuResult DoRepeatReduceScatter(KfcReduceScatterMesh1DMem2MemContext& ctx
         }
         ctx.chunkLoopNum += repeatNumAdd;
 
-        // 单 die 三阶段参数:repeatNum=1(哨兵 UINT64_MAX-1),strides=0,RS_UNROLL_NUM 休眠。
-        // 多 die 时 repeatNum=rankSizeLevel1_、strides 由宿主下发,此处可扩展。
-        ctx.repeatNum = static_cast<uint64_t>(UINT64_MAX - 1);
-        ctx.readRepeatNum = ctx.repeatNum;
-        ctx.waitRepeatNum = ctx.repeatNum;
-        ctx.inputRepeatStride = 0;
-        ctx.outputRepeatStride = 0;
-        ctx.scratchRepeatStride = 0;
+        // repeatNum 是 Phase1 推进游标（对齐 hccl taskArgs），母本靠逐趟 launch 重发复位，此处每 chunk 从基线复位
+        ctx.repeatNum = ctx.repeatNumInit;
+        ctx.readRepeatNum = ctx.repeatNumInit;
+        ctx.waitRepeatNum = ctx.repeatNumInit;
         ctx.constVar1 = 1;
 
         CCU_CHK_RET(DoReduceScatterThreePhase(ctx));
@@ -411,12 +415,13 @@ static CcuResult DoRepeatReduceScatter(KfcReduceScatterMesh1DMem2MemContext& ctx
 
 CcuResult CcuReduceScatterMesh1DMem2MemKernel(
     ccu::variable inputAddr, ccu::variable outputAddr, ccu::variable tokenInfo, ccu::variable scratch,
-    ccu::variable currentRankSliceInputOffset, ccu::variable chunkSize, ccu::variable chunkLoopNum,
-    ccu::variable tailSize, ccu::variable fullGoAddrOffset, ccu::variable fullGoLoopParam,
-    ccu::variable fullGoParallelParam, ccu::variable fullGoResidual, ccu::variable tailGoAddrOffset,
-    ccu::variable tailGoLoopParam, ccu::variable tailGoParallelParam, ccu::variable tailGoResidual,
-    const ChannelHandle channels[], uint32_t channelCount, uint32_t rankSize, uint32_t rankId,
-    const HcclDataType& dataType, const HcclDataType& outputType, const HcclReduceOp& reduceType)
+    ccu::variable currentRankSliceInputOffset, ccu::variable currentRankSliceOutputOffset, ccu::variable repeatNumInv,
+    ccu::variable inputRepeatStride, ccu::variable outputRepeatStride, ccu::variable scratchRepeatStride,
+    ccu::variable chunkSize, ccu::variable chunkLoopNum, ccu::variable tailSize, ccu::variable fullGoAddrOffset,
+    ccu::variable fullGoLoopParam, ccu::variable fullGoParallelParam, ccu::variable fullGoResidual,
+    ccu::variable tailGoAddrOffset, ccu::variable tailGoLoopParam, ccu::variable tailGoParallelParam,
+    ccu::variable tailGoResidual, const ChannelHandle channels[], uint32_t channelCount, uint32_t rankSize,
+    uint32_t rankId, const HcclDataType& dataType, const HcclDataType& outputType, const HcclReduceOp& reduceType)
 {
     KfcReduceScatterMesh1DMem2MemContext ctx;
     ctx.channels = channels;
@@ -447,14 +452,104 @@ CcuResult CcuReduceScatterMesh1DMem2MemKernel(
     HCCL_INFO("[CcuKernelReduceScatterMesh1DMem2Mem] ReduceScatterMesh1DMem2Mem run");
     CCU_CHK_RET(InitResource(ctx));
     CCU_CHK_RET(LoadArgs(
-        ctx, inputAddr, outputAddr, tokenInfo, scratch, currentRankSliceInputOffset, chunkSize, chunkLoopNum, tailSize,
+        ctx, inputAddr, outputAddr, tokenInfo, scratch, currentRankSliceInputOffset, currentRankSliceOutputOffset,
+        repeatNumInv, inputRepeatStride, outputRepeatStride, scratchRepeatStride, chunkSize, chunkLoopNum, tailSize,
         fullGoAddrOffset, fullGoLoopParam, fullGoParallelParam, fullGoResidual, tailGoAddrOffset, tailGoLoopParam,
         tailGoParallelParam, tailGoResidual));
+    CCU_CHK_RET(CheckCcuReduceDataType(ctx.dataType, ctx.reduceOp));
     CCU_CHK_RET(PreSync(ctx));
     CCU_CHK_RET(DoRepeatReduceScatter(ctx));
     CCU_CHK_RET(PostSync(ctx));
     HCCL_INFO("[CcuKernelReduceScatterMesh1DMem2Mem] ReduceScatterMesh1DMem2Mem end");
 
+    return CCU_SUCCESS;
+}
+
+// sequence[mesh,nhr] 框内 mission 编排 kernel：与共享 mesh kernel 共用三阶段 helper，自带 chunk 循环——
+// 多窗口（L1 圈）的 Phase3 步进会累计 output 寄存器，每 chunk 须从基线重绑（共享 kernel 单窗口场景无此问题）
+CcuResult CcuKfcReduceScatterSequenceMesh1DMem2MemKernel(
+    ccu::variable inputAddr, ccu::variable outputAddr, ccu::variable tokenInfo, ccu::variable scratch,
+    ccu::variable currentRankSliceInputOffset, ccu::variable currentRankSliceOutputOffset, ccu::variable repeatNumInv,
+    ccu::variable inputRepeatStride, ccu::variable outputRepeatStride, ccu::variable scratchRepeatStride,
+    ccu::variable chunkSize, ccu::variable chunkLoopNum, ccu::variable tailSize, ccu::variable fullGoAddrOffset,
+    ccu::variable fullGoLoopParam, ccu::variable fullGoParallelParam, ccu::variable fullGoResidual,
+    ccu::variable tailGoAddrOffset, ccu::variable tailGoLoopParam, ccu::variable tailGoParallelParam,
+    ccu::variable tailGoResidual, ccu::variable doneFlagAddr, const ChannelHandle channels[], uint32_t channelCount,
+    uint32_t rankSize, uint32_t rankId, const HcclDataType& dataType, const HcclDataType& outputType,
+    const HcclReduceOp& reduceType)
+{
+    KfcReduceScatterMesh1DMem2MemContext ctx;
+    ctx.channels = channels;
+    ctx.channelCount = channelCount;
+    ctx.rankSize = rankSize;
+    ctx.rankId = rankId;
+    ctx.dataType = dataType;
+    ctx.outputDataType = outputType;
+    if (ctx.outputDataType == HcclDataType::HCCL_DATA_TYPE_RESERVED) {
+        ctx.outputDataType = dataType;
+    }
+    ctx.reduceOp = reduceType;
+    ctx.resourceAllocated = false;
+    ctx.moConfig.msInterleave = 0;
+    ctx.moConfig.loopCount = 0;
+    ctx.moConfig.memSlice = 0;
+    ctx.moRes.eventCount = 0;
+    ctx.moRes.bufCount = 0;
+    ctx.moConfig.msInterleave = CCU_MS_INTERLEAVE;
+    ctx.moConfig.loopCount = CCU_LOOP_COUNT_M2M_RE;
+    ctx.moConfig.memSlice = CCU_MS_SIZE;
+
+    CCU_CHK_RET(InitResource(ctx));
+    CCU_CHK_RET(LoadArgs(
+        ctx, inputAddr, outputAddr, tokenInfo, scratch, currentRankSliceInputOffset, currentRankSliceOutputOffset,
+        repeatNumInv, inputRepeatStride, outputRepeatStride, scratchRepeatStride, chunkSize, chunkLoopNum, tailSize,
+        fullGoAddrOffset, fullGoLoopParam, fullGoParallelParam, fullGoResidual, tailGoAddrOffset, tailGoLoopParam,
+        tailGoParallelParam, tailGoResidual));
+    CCU_CHK_RET(CheckCcuReduceDataType(ctx.dataType, ctx.reduceOp));
+    CCU_CHK_RET(PreSync(ctx));
+
+    // chunk 循环（sequence 编排）：output 每 chunk 从基线重绑——Phase3 的 L1 圈窗口步进累计在寄存器上
+    ccu::variable outputBase;
+    outputBase = outputAddr;
+    ccu::variable outputChunkOffset;
+    outputChunkOffset = 0;
+    ccu::variable repeatNumAdd;
+    repeatNumAdd = 1;
+    CCU_WHILE(ctx.chunkLoopNum != static_cast<uint64_t>(UINT64_MAX))
+    {
+        // 本 chunk 的参数:满 chunk 用 chunkSize/fullGoSize,尾 chunk 用 tailSize/tailGoSize
+        ctx.currentSliceSize = ctx.chunkSize;
+        ctx.normalSliceSize = ctx.chunkSize;
+        ctx.lastSliceSize = ctx.tailSize;
+        ctx.sliceSize = ctx.chunkSize;
+        ctx.goSize = ctx.fullGoSize;
+        CCU_IF(ctx.chunkLoopNum == static_cast<uint64_t>(UINT64_MAX - 1))
+        {
+            ctx.currentSliceSize = ctx.tailSize;
+            ctx.sliceSize = ctx.tailSize;
+            ctx.goSize = ctx.tailGoSize;
+        }
+        ctx.chunkLoopNum += repeatNumAdd;
+
+        ctx.repeatNum = ctx.repeatNumInit;
+        ctx.readRepeatNum = ctx.repeatNumInit;
+        ctx.waitRepeatNum = ctx.repeatNumInit;
+        ctx.constVar1 = 1;
+        ctx.output = outputBase;
+        ctx.output += outputChunkOffset;
+
+        CCU_CHK_RET(DoReduceScatterThreePhase(ctx));
+
+        for (uint64_t rankIdx = 0; rankIdx < ctx.rankSize; rankIdx++) {
+            ctx.input[rankIdx] += ctx.currentSliceSize;
+        }
+        outputChunkOffset += ctx.currentSliceSize;
+    }
+    CCU_CHK_RET(PostSync(ctx));
+
+    ccu::variable doneVal;
+    doneVal = 1;
+    CCU_IF(doneFlagAddr != static_cast<uint64_t>(UINT64_MAX)) { ccu::store(doneFlagAddr, doneVal); }
     return CCU_SUCCESS;
 }
 } // namespace mc2_ops_hccl

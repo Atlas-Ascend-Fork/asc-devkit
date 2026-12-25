@@ -295,6 +295,23 @@ TEST_F(TestHcclTilingCcuKfc, ConcurrentAllToAllVExternalAlgNameCcuSchedUsesCcuNe
         static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALLTOALLV), "concur[mesh,mesh]", 6U, INIT_TILING_CCU_NEW_VERSION);
 }
 
+// RS Sequence 外部名 sequence[mesh,nhr] + CCU 引擎 → CCU 新版本
+TEST_F(TestHcclTilingCcuKfc, ReduceScatterSequenceExternalAlgNameCcuSchedUsesCcuNewVersion)
+{
+    ExpectInitTilingVersion(
+        static_cast<uint32_t>(HcclCMDType::HCCL_CMD_REDUCE_SCATTER), "sequence[mesh,nhr]", 6U,
+        INIT_TILING_CCU_NEW_VERSION);
+}
+
+// 与 AllGatherCcuMsBareNameUsesCcuNewVersion 同契约：版本选择只看 commEngine 与 devType（9.3+ 的
+// IsCcuNewFrameworkEnabled / 9.2 的 IsCcuAlgorithmRegistered），与算法名的形态（外部名/裸名）无关
+TEST_F(TestHcclTilingCcuKfc, ReduceScatterSequenceBareNameUsesCcuNewVersion)
+{
+    ExpectInitTilingVersion(
+        static_cast<uint32_t>(HcclCMDType::HCCL_CMD_REDUCE_SCATTER), "CcuSchedReduceScatterSequenceMeshNHR", 6U,
+        INIT_TILING_CCU_NEW_VERSION);
+}
+
 TEST_F(TestHcclTilingCcuKfc, UnsupportedCommEngineUsesDefaultVersion)
 {
     ExpectInitTilingVersion(

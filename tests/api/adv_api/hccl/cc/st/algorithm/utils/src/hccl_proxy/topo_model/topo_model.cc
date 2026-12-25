@@ -501,16 +501,34 @@ void TopoModel::GetEndpointDesc(
         return;
     }
 
-    // 仅支持hostdpu使用，暂时仅支持layer1的出框的通信对端查询
-    if (layer != NetLayerL1) {
-        printf("[ERROR][GetEndpointDesc] not support for layer[%u]\n", layer);
+    // L1 层 endpoint 查询：非 DPU 返回 L1 实例（pod 全员）endpoint，供 GetTopoTypeByLink 判跨 server 链路型；
+    // DPU 沿用 dpuDesc_（出框对端为 Host 描述）
+    if (layer == NetLayerL1) {
+        if (isDpuEnable) {
+            *descNum = dpuDesc_.size();
+            for (auto i = 0; i < dpuDesc_.size(); i++) {
+                endpointDesc[i] = dpuDesc_[i];
+            }
+            return;
+        }
+        const uint32_t podId = rankId2PodId_[curRank];
+        const auto& podRanks = podId2RankList_[podId];
+        const uint32_t capacity = *descNum;
+        const uint32_t count = std::min(capacity, static_cast<uint32_t>(podRanks.size()));
+        for (uint32_t i = 0; i < count; i++) {
+            auto endpointIt = rankId2Endpoint_.find(podRanks[i]);
+            if (endpointIt == rankId2Endpoint_.end()) {
+                *descNum = 0;
+                return;
+            }
+            endpointDesc[i] = endpointIt->second;
+        }
+        *descNum = count;
         return;
     }
 
-    *descNum = dpuDesc_.size();
-    for (auto i = 0; i < dpuDesc_.size(); i++) {
-        endpointDesc[i] = dpuDesc_[i];
-    }
+    printf("[ERROR][GetEndpointDesc] not support for layer[%u]\n", layer);
+    return;
 }
 
 void TopoModel::Init910BLinkMap()

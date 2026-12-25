@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <cstdio>
 #include <limits>
 #include <sstream>
 

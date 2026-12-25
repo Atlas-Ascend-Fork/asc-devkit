@@ -52,6 +52,8 @@ namespace {
 // AicpuAllGatherConcurMeshNHR（AG concur[mesh,nhr]，Mesh+NHR 并发的性能优化前实现）同属此类：
 // 仅外部名强制可达，devkit selector 同形态（UBX mesh == clos，rank <= 4，单卡 > 512KB）仍选
 // AicpuAllGatherConcurMeshMesh——无 selector oracle，模式侧跳过。
+// sequence[mesh,nhr] 不在名单：selector 自动选中（承接 hccl meshmesh 槽位）且模式为
+// 全量真表达，devkit 侧 selector↔pattern 等价性由本差分全量覆盖（hccl 无同名 meta）
 const std::set<std::string> kHandwrittenVariants = {
     "InsReduceScatterMesh1DZAxisDetour",     "AicpuReduceScatterSoleMeshZAxisDetour",
     "CcuSchedReduceScatterSoleMeshPeerOnly", "AicpuAllToAllSoleMeshSingleChannel",
@@ -809,7 +811,8 @@ TEST(PatternDifferential, RankSizeBoundaryScanTwoLevelMesh)
             HcclCMDType::HCCL_CMD_ALLREDUCE, AlgEngine::DPU, topo, k256KB, (tag + "AR·DPU·256KB").c_str());
     }
     // RS CCU SoleMesh 两层正向档（总量 < 512KB）：2/8 档命中 SoleMesh；16 档总量恰 512KB
-    // 严格排他（2*8p 与 SoleMesh 支均不进）；32/64 档落 Sequence 未迁移支双空
+    // 严格排他（2*8p 与 SoleMesh 支均不进）；32/64 档落 Sequence 满配/非满配双支（rank=32 非满
+    // 配、rank=64 满配位，selector 与 pattern 双侧命中 sequence[mesh,nhr]）
     constexpr u64 kLen32KB = 32ULL * 1024;
     for (const u32 rank : {2U, 8U, 16U, 32U, 64U}) {
         const TopoInfoWithNetLayerDetails topo = MakeTwoLevelMeshTopo(rank, false, 8U);
@@ -826,6 +829,35 @@ TEST(PatternDifferential, RankSizeBoundaryScanTwoLevelMesh)
 // 例外（NE 忠实）：[0]==0 与 [0]>1 命中集完全一致（AICPU 的 NE 1 条目、CCU 的 NE 1 条目、
 // DPU 的不读实例数条目三面齐证）。RS+CCU 的 [0]==0 不测：SoleNHR 的 else 支（:263-266）
 // 在 [0]==0 仍选名而模式 EQ 1 条目不收，spec D12 已裁决为接受语义（名单不因此多报）
+
+// sequence[mesh,nhr] 承接 hccl meshmesh 槽位的自动选算正反向（真 selector + 真 pattern）：
+// 正向：两层 MESH_1D 多帧非满配（rank4/[0]=2，总量 560KB ∈ [512KB,16M)）→ sequence 选中且
+// pattern 同命中（ExpectDifferential 双侧等价）；反向 1：Level1Nhr 拓扑 SoleNHR 先行不选；
+// 反向 2：单帧 frameNum=1（rank8/[0]=8）模板 L1 域拒绝，selector 兜住不选
+TEST(PatternDifferential, SequenceMeshNhrSlotSelection)
+{
+    constexpr u64 k140KB = 140ULL * 1024;
+    const TopoInfoWithNetLayerDetails seqTopo = MakeTwoLevelMeshTopo(4U, false, 2U);
+    const std::set<std::string> picks = SelectorPicks(
+        HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::CCU, seqTopo,
+        k140KB / DATATYPE_SIZE_TABLE[HCCL_DATA_TYPE_FP32], HCCL_DATA_TYPE_FP32, HcclReduceOp::HCCL_REDUCE_SUM);
+    EXPECT_NE(picks.count("CcuSchedReduceScatterSequenceMeshNHR"), 0U) << "meshmesh 槽位未选中";
+    ExpectDifferential(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::CCU, seqTopo, k140KB, "RS·CCU·seq槽位·正向");
+
+    const TopoInfoWithNetLayerDetails nhrTopo = MakeTwoLevelMeshTopo(4U, true, 2U);
+    const std::set<std::string> nhrPicks = SelectorPicks(
+        HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::CCU, nhrTopo,
+        k140KB / DATATYPE_SIZE_TABLE[HCCL_DATA_TYPE_FP32], HCCL_DATA_TYPE_FP32, HcclReduceOp::HCCL_REDUCE_SUM);
+    EXPECT_EQ(nhrPicks.count("CcuSchedReduceScatterSequenceMeshNHR"), 0U) << "Level1Nhr 支先行后不应选 sequence";
+
+    const TopoInfoWithNetLayerDetails singleFrame = MakeTwoLevelMeshTopo(8U, false, 8U);
+    const std::set<std::string> frame1Picks = SelectorPicks(
+        HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::CCU, singleFrame,
+        k140KB / DATATYPE_SIZE_TABLE[HCCL_DATA_TYPE_FP32], HCCL_DATA_TYPE_FP32, HcclReduceOp::HCCL_REDUCE_SUM);
+    EXPECT_EQ(frame1Picks.count("CcuSchedReduceScatterSequenceMeshNHR"), 0U) << "frameNum=1 不应选 sequence";
+    EXPECT_TRUE(frame1Picks.empty()) << "单帧多卡两层的既有口径应为 NOT_MATCH 空集";
+}
+
 TEST(PatternDifferential, ZeroInstNumDegenerateShapes)
 {
     const TopoInfoWithNetLayerDetails mesh00 = MakeTwoLevelMeshTopo(32U, false, 0U);
@@ -1602,9 +1634,11 @@ TEST(PatternDifferential, RegisteredLenConjunctionsSatisfiableSomewhere)
 //     CcuSchedAllToAllSoleMeshMultiLink/2Die/Concur、A2AV 的 CcuSchedAllToAllV* 未注册四名
 //     ——selector 设名后 NOT_MATCH，ExecutorPicks 过滤后无模式义务（部分行被路过向量
 //     覆盖属顺带，非义务）；
-//   ② AlgoNotMigrated 未迁移名：RS 的 SoleMesh2Die/SequenceMeshMesh/ParallelMeshNHR/
+//   ② AlgoNotMigrated 未迁移名：RS 的 SoleMesh2Die/ParallelMeshNHR/
 //     ParallelMeshNHRMultiLink/PipeLineMeshNHR×3/StrictOrderedMesh/SequenceMeshConcurNHRNHR/
 //     SoleMeshConcur/SequenceMeshNHRAicpuReduce（hccl 有分支、devkit 无注册面）；
+//     SequenceMeshNHR 已由 selector 自动选中（承接 hccl meshmesh 槽位），
+//     豁免仅因 hccl 侧无同名 meta（kHandwrittenVariants，无差分 oracle）；
 //   ③ AIV 引擎行（RS:529 AivReduceScatterMesh1D / AG:347 AivAllGatherMesh1D）：名未注册
 //     且差分 harness 的 EngineFunctions 无 AIV 面（AICPU/CCU/DPU 三引擎）；
 //   ④ AG:66 CcuSchedAllGatherSoleMesh——SelectMeshAlgo 全仓无调用方（死方法，引擎分派
@@ -1633,8 +1667,8 @@ TEST(PatternDifferential, RegisteredLenConjunctionsSatisfiableSomewhere)
 // 义务|L212 | CcuSchedReduceScatterSoleNHR                               | NhrFaces
 // 豁免|L231 | CcuSchedReduceScatterSoleMesh2Die(未迁移)                     | RankScan
 // 义务|L235 | CcuSchedReduceScatterSoleMesh                              | RankScan
-// 豁免|L240 | CcuSchedReduceScatterSequenceMeshMesh(未迁移)                 | RankScan
-// 豁免|L244 | CcuSchedReduceScatterSequenceMeshMesh(未迁移)                 | RankScan
+// 义务|L262 | CcuSchedReduceScatterSequenceMeshNHR（承接 hccl meshmesh 槽位）| RankScan
+// 义务|L268 | CcuSchedReduceScatterSequenceMeshNHR（满配 64P 槽位）        | RankScan
 // 豁免|L248 | CcuSchedReduceScatterParallelMeshNHR(未迁移)                  | -
 // 义务|L254 | CcuSchedReduceScatterSoleNHR                               | RankScan
 // 义务|L264 | CcuSchedReduceScatterSoleNHR                               | NhrFaces

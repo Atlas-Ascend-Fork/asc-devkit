@@ -60,7 +60,8 @@ public:
         return HCCL_SUCCESS;
     }
 
-private:
+protected:
+    // sequence 框间子模板（CcuTempKfcReduceScatterSequenceInter）复用步表构建与组内定位
     HcclResult CalcNhrInfo(std::vector<KfcNhrStepInfo>& stepInfoVector) const;
     HcclResult GetStepInfo(u32 step, KfcNhrStepInfo& stepInfo) const;
     uint32_t RemoteRankIdToSubRank(uint32_t remoteRankId) const;

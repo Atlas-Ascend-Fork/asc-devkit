@@ -256,12 +256,17 @@ SelectorStatus ReduceScatterAutoSelector::SelectCcuScheduleAlgo(
                     return SelectorStatus::MATCH;
                 } else if (
                     dataSize * topoInfo->userRankSize < RS_CCU_64P_SEQ_DATA_SIZE && topoInfo->userRankSize < ccuSize &&
-                    frameNum <= MAX_FRAME_NUM_FOR_CCU_ALGO) {
-                    return AlgoNotMigrated("CcuSchedReduceScatterSequenceMeshMesh", "multi-frame <64P <16M");
+                    frameNum > 1 && frameNum <= MAX_FRAME_NUM_FOR_CCU_ALGO) {
+                    // hccl 此位选 SequenceMeshMesh；devkit 以框间 NHR 变体（sequence[mesh,nhr]）承接同槽位。
+                    // frameNum>1 为变体偏差：NHR 框间组 L1=1 无意义（模板 CalcRes 拒），mesh 容忍
+                    selectAlgName = "CcuSchedReduceScatterSequenceMeshNHR";
+                    return SelectorStatus::MATCH;
                 } else if (
                     dataSize * topoInfo->userRankSize <= RS_CCU_64P_SEQ_DATA_SIZE &&
-                    topoInfo->userRankSize == ccuSize && frameNum <= MAX_FRAME_NUM_FOR_CCU_ALGO) {
-                    return AlgoNotMigrated("CcuSchedReduceScatterSequenceMeshMesh", "multi-frame 64P <=16M");
+                    topoInfo->userRankSize == ccuSize && frameNum > 1 && frameNum <= MAX_FRAME_NUM_FOR_CCU_ALGO) {
+                    // 同上：满配位的 meshmesh 槽位由 sequence[mesh,nhr] 承接
+                    selectAlgName = "CcuSchedReduceScatterSequenceMeshNHR";
+                    return SelectorStatus::MATCH;
                 } else if (
                     dataSize * topoInfo->userRankSize <= RS_CCU_64P_MIN_DATA_SIZE &&
                     topoInfo->userRankSize == ccuSize && frameNum <= MAX_FRAME_NUM_FOR_CCU_ALGO) {

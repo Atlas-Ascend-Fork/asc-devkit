@@ -515,4 +515,116 @@ TEST_F(CcuMultiTilingTest, MergedFinalizePublishesToAllServers)
     }
 }
 
+// Regression for sequence[mesh,nhr] prepare routing: its missionNum is KFC_MAX_MISSION_NUM, so the
+// algorithmType check must precede the concurrent-RS catch-all (ST direct-call bypasses CcuPrepareForOp).
+class SequencePrepareRoutingTest : public ::testing::Test {
+protected:
+    using Impl = HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, DEFAULT_CFG>;
+    struct TilingBlock {
+        Mc2InitTilingInner init{};
+        Mc2CcTilingInner cc[1]{};
+    } block;
+    Impl impl;
+    HcclApi::OpResCtx context{};
+    CommonPrepareParamCcu handles[HCCL_MAX_HANDLE_ID]{};
+    std::vector<uint64_t> scratch;
+    std::vector<uint64_t> signals;
+    std::vector<uint64_t> params;
+    uint64_t finished = 0;
+
+    static void StoreSignal(uint64_t* address, uint64_t value) { *address = value; }
+    static uint8_t LoadSignal(uint8_t* address) { return *address; }
+
+    void SetUp() override
+    {
+        MOCKER(AscendC::WriteGmBypassDCache<uint64_t>).stubs().will(invoke(StoreSignal));
+        MOCKER(AscendC::ReadGmBypassDCache<uint8_t>).stubs().will(invoke(LoadSignal));
+        scratch.resize(16U * 1024 * 1024);
+        signals.resize(HcclKfcProtocol::KFC_SIGNAL_REGION_NUM * CCU_MAX_MSG_NUM);
+        params.resize(CCU_MSG_XN_NUM * CCU_MAX_MSG_NUM);
+        context.ckeAddr = reinterpret_cast<uint64_t>(signals.data());
+        context.xnAddr = reinterpret_cast<uint64_t>(params.data());
+        context.rankSize = 4;
+        context.res[0] = reinterpret_cast<uint64_t>(scratch.data()); // scratchAddr (128MB workspace proxy)
+        context.res[1] = 1000;
+        context.res[2] = 2;
+        block.cc[0].opType = static_cast<uint32_t>(HcclCMDType::HCCL_CMD_REDUCE_SCATTER);
+        context.opType[0] = block.cc[0].opType;
+        block.cc[0].srcDataType = HCCL_DATA_TYPE_FP16;
+        block.cc[0].dstDataType = HCCL_DATA_TYPE_FP16;
+        block.cc[0].reduceType = HCCL_REDUCE_SUM;
+        context.algInfo[0].offset = offsetof(TilingBlock, cc);
+        context.algorithmType[0] = static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSequenceMeshNHR);
+        handles[0].commType.prepareType = HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
+        handles[0].dataType = HCCL_DATA_TYPE_FP16;
+        handles[0].dstDataType = HCCL_DATA_TYPE_FP16;
+        handles[0].count = 1024;
+        impl.handleMissionNum_[0] = context.res[2];
+        impl.handleReqId_[0] = 0;
+        for (auto& available : impl.msgQueueIsAvailable_) {
+            available = true;
+        }
+        impl.newCcuFlag_ = true;
+        impl.isInited_ = true;
+        impl.workingFlag_ = true;
+        impl.hcclNewContext_ = &context;
+        impl.handleParamGM_ = handles;
+        impl.finishCntGM_ = &finished;
+        impl.curVersion_ = HcclTilingVersion::ONLINE_COMPILATION_TILING_VERSION;
+        impl.tilingBaseAddr_ = reinterpret_cast<uint64_t>(&block);
+    }
+    void TearDown() override { GlobalMockObject::verify(); }
+};
+
+TEST_F(SequencePrepareRoutingTest, RoutesToSequencePrepareNotConcurrentCatchAll)
+{
+    impl.curHandleId_ = 0;
+    CommonPrepareParam param{};
+    param.commType.prepareType = HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
+    param.dataType = HCCL_DATA_TYPE_FP16;
+    param.dstDataType = HCCL_DATA_TYPE_FP16;
+    param.count = 1024;
+    ASSERT_EQ(impl.SetCcTilingV2(context.algInfo[0].offset), HCCL_SUCCESS);
+    ASSERT_EQ(impl.CommonPrepareImpl<false>(param), 0);
+    EXPECT_EQ(impl.GetAlgorithmType(0), static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSequenceMeshNHR));
+    impl.CcuPrepareForOp(0);
+    const uint64_t scratchAddr = reinterpret_cast<uint64_t>(scratch.data());
+    const uint64_t paramsBase = reinterpret_cast<uint64_t>(params.data());
+    const uint64_t sliceSize = 1024U * 2U;
+    const uint64_t chunkSize = (256U * 1024 * 1024) / (2U * context.rankSize);
+    // Routed to the sequence prepare (25 slots), not the concurrent-RS catch-all (25-slot different layout)
+    EXPECT_EQ(impl.ccuUsedXnNum_, 32U);
+    EXPECT_EQ(impl.xnData_[4], sliceSize);                    // KFC_RS_SEQ_INTRA_SLICE_SIZE
+    EXPECT_EQ(impl.xnData_[5], chunkSize);                    // KFC_RS_SEQ_INTRA_CHUNK_SIZE
+    EXPECT_EQ(impl.xnData_[3], scratchAddr + chunkSize * 4U); // landing base = scratch + 128MB
+    EXPECT_EQ(impl.xnData_[16], scratchAddr);                 // transit starts at the scratch base
+    // done flag lives in the per-message param storage slot (queueBase + slot 24), cleared to 0 on commit
+    EXPECT_EQ(
+        impl.xnData_[19],
+        paramsBase + impl.ccuParam_.alltoallvCnt * CCU_MSG_XN_NUM * CCU_XN_DATA_SIZE + 23U * CCU_XN_DATA_SIZE);
+    EXPECT_EQ(impl.xnData_[23], 0U);
+    // Half-split invariant: landing base (chunk*N) clears the conservative transit bound ((N/2)*slice),
+    // and landing (N*chunk from its base) must not exceed the scratch end
+    EXPECT_GE(impl.xnData_[3] - impl.xnData_[16], 2U * sliceSize);
+    EXPECT_LE(2U * chunkSize * context.rankSize, 256U * 1024 * 1024);
+    // 输入 rank 分片步长：strideCount 未传（0）时取紧凑布局的 slice
+    EXPECT_EQ(impl.xnData_[18], sliceSize);
+}
+
+TEST_F(SequencePrepareRoutingTest, StridedInputCarriesStrideNotCount)
+{
+    impl.curHandleId_ = 0;
+    CommonPrepareParam param{};
+    param.commType.prepareType = HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
+    param.dataType = HCCL_DATA_TYPE_FP16;
+    param.dstDataType = HCCL_DATA_TYPE_FP16;
+    param.count = 50U;
+    param.strideCount = 64U; // 128B 步长大于 100B 紧凑 slice，块 q 偏移 q×128B
+    ASSERT_EQ(impl.SetCcTilingV2(context.algInfo[0].offset), HCCL_SUCCESS);
+    ASSERT_EQ(impl.CommonPrepareImpl<false>(param), 0);
+    impl.CcuPrepareForOp(0);
+    EXPECT_EQ(impl.xnData_[4], 50U * 2U);  // slice 仍按 count（输出/transit/分块口径）
+    EXPECT_EQ(impl.xnData_[18], 64U * 2U); // 输入步长按 strideCount
+}
+
 } // namespace

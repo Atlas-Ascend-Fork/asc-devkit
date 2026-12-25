@@ -200,6 +200,16 @@ struct CcuKernelCtxBase {
         return *gcVarPtr;
     }
 
+    // var 由 ctx 持有：loop body lambda 捕获 &var 发射 IR，局部 var 析构后图内 handle 悬垂
+    std::unique_ptr<GroupLocalReduceVar> glrVarPtr;
+    GroupLocalReduceVar& GetGlrVar()
+    {
+        if (!glrVarPtr) {
+            glrVarPtr.reset(new GroupLocalReduceVar());
+        }
+        return *glrVarPtr;
+    }
+
     void CreateLoopEntity(std::string loopStr) { loopMap.emplace(loopStr, CcuLoopEntity()); }
 
     bool IsLoopEntityRegistered(std::string loopStr) { return loopMap.count(loopStr) != 0; }

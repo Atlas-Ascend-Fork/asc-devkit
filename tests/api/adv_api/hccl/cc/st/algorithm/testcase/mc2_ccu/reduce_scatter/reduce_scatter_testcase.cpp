@@ -104,6 +104,78 @@ TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSoleMesh_2Rank_Fp16_MultiChunk)
 }
 
 // ============================================================================
+// CcuSchedReduceScatterSequenceMeshNHR（两级 Mesh+NHR 双 mission，forced-only）
+// ============================================================================
+
+namespace {
+
+CcuStScenario MakeSequenceScenario(
+    const TopoMeta& topoMeta, HcclDataType dataType, uint64_t count, HcclReduceOp reduceType = HCCL_REDUCE_SUM)
+{
+    const uint32_t rankSize = CcuStFixture::CountRanks(topoMeta);
+    const uint64_t typeSize = DATATYPE_SIZE_TABLE[dataType];
+    const uint64_t sliceSize = count * typeSize;
+    CcuStScenario scenario;
+    scenario.topoMeta = topoMeta;
+    scenario.dataType = dataType;
+    scenario.opType = HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
+    scenario.expectedAlgName = "CcuSchedReduceScatterSequenceMeshNHR";
+    scenario.algConfig = scenario.expectedAlgName; // ST 裸名走 PrepareCaseSpecifiedAlg 旧路径（含'['会被拒）
+    scenario.count = count;
+    scenario.reduceType = reduceType;
+    scenario.sizes.assign(rankSize, std::vector<uint64_t>(rankSize, sliceSize));
+    // 框间同位组跨 server，NHR 通道计算需要 CLOS 型链路（ubxTopo 建模，MultiLink ST 同款）
+    scenario.ubxTopo = true;
+    return scenario;
+}
+
+// 多 chunk：强制小 chunk（64B）切 100B slice 为 full+tail 两段，覆盖 chunk 循环与 transit 逐段写出
+CcuStScenario MakeSequenceMultiChunkScenario(
+    const TopoMeta& topoMeta, HcclDataType dataType, uint64_t count, HcclReduceOp reduceType = HCCL_REDUCE_SUM)
+{
+    CcuStScenario scenario = MakeSequenceScenario(topoMeta, dataType, count, reduceType);
+    scenario.chunkBytes = 64U;
+    return scenario;
+}
+
+} // namespace
+
+// 两级 2server×2P：L0=2、L1=2，框内 mesh 直连 + 框间同位 NHR
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSequenceMeshNHR_2Server2RankPer_Fp16_50Elem)
+{
+    VerifyScenario(MakeSequenceScenario(TopoMeta{{{{0, 1}}, {{2, 3}}}}, HCCL_DATA_TYPE_FP16, 50));
+}
+
+// 两级 2server×4P：L0=4、L1=2
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSequenceMeshNHR_2Server4RankPer_Fp16_32Elem)
+{
+    VerifyScenario(MakeSequenceScenario(TopoMeta{{{{0, 1, 2, 3}}, {{4, 5, 6, 7}}}}, HCCL_DATA_TYPE_FP16, 32));
+}
+
+// 多 chunk：128B 强制 chunk 切 400B slice（3 full + 16B tail），锁定 chunk 循环与 transit 逐段写出
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSequenceMeshNHR_2Server2RankPer_Fp16_200Elem_MultiChunk)
+{
+    VerifyScenario(MakeSequenceMultiChunkScenario(TopoMeta{{{{0, 1}}, {{2, 3}}}}, HCCL_DATA_TYPE_FP16, 200));
+}
+
+// 输入带步长：strideCount=64 元素（128B）大于 count=50 元素（100B），块 q 偏移 q×128B、块间 28B 间隔
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSequenceMeshNHR_2Server2RankPer_Fp16_50Elem_StridedInput)
+{
+    CcuStScenario scenario = MakeSequenceScenario(TopoMeta{{{{0, 1}}, {{2, 3}}}}, HCCL_DATA_TYPE_FP16, 50);
+    scenario.strideCount = 64U;
+    VerifyScenario(scenario);
+}
+// selector 自动选算用例不在 ST 层：sequence 场景依赖 ubxTopo 建模（level0=CLOS），而 selector
+// 的 meshmesh 槽位在 MESH_1D 分支——sim 建模与分支条件错位；真板 level0=MESH_1D 无此问题。
+// 自动选算覆盖落在差分层（test_pattern_differential 的 SequenceMeshNhrSlotSelection）。
+
+// FP32 + Max
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSequenceMeshNHR_2Server2RankPer_Fp32_25Elem_Max)
+{
+    VerifyScenario(MakeSequenceScenario(TopoMeta{{{{0, 1}}, {{2, 3}}}}, HCCL_DATA_TYPE_FP32, 25, HCCL_REDUCE_MAX));
+}
+
+// ============================================================================
 // CcuSchedReduceScatterSoleNHRMultiLink（KFC NHR MultiJetty，portNum=1）
 // ============================================================================
 

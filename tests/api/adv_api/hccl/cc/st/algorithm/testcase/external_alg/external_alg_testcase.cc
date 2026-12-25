@@ -217,9 +217,10 @@ const HcclCMDType COLL_CMDS[] = {
 
 // 不变量：V2 注册表 ↔ AlgMetaRegistry 双向满射。本目标全量编译所有注册现场
 // （18 个 executor 文件，-DMC2_CLIENT_ENABLE_CCU=1 且无 AICPU_COMPILE 守卫裁剪），可见全部
-// 65 行 sidecar（COLL_CMDS 域内 64 行 + HALF_ALLTOALLV 域外 1 行）——COLL_CMDS 按 cmd 分布：
-// AG 19 / RS 19 / AR 12 / A2A 7 / A2AV 7（含 AG/RS 各一条 ZAxisDetour 行、AG concur[mesh,nhr] 行与
-// upstream 新迁 CcuSchedAllToAllVSoleMeshMultiJetty）。 Mc2GetSupportAlgList
+// 66 行 sidecar（COLL_CMDS 域内 65 行 + HALF_ALLTOALLV 域外 1 行）——COLL_CMDS 按 cmd 分布：
+// AG 19 / RS 20 / AR 12 / A2A 7 / A2AV 7（含 AG/RS 各一条 ZAxisDetour 行、AG concur[mesh,nhr] 行、
+// upstream 新迁 CcuSchedAllToAllVSoleMeshMultiJetty、AG parallel[mesh,nhr] 与 AG/RS 的 sequence[mesh,nhr]）。
+// Mc2GetSupportAlgList
 // TopoPattern 化
 TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
 {
@@ -235,13 +236,14 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
         std::sort(metaNames.begin(), metaNames.end());
         EXPECT_EQ(v2Tags, metaNames) << "cmd=" << static_cast<u32>(cmd);
     }
-    // 精确分布锚：AG 19 / RS 19 / AR 12 / A2A 7 / A2AV 7。
+    // 精确分布锚：AG 19 / RS 20 / AR 12 / A2A 7 / A2AV 7（AG 含 parallel/sequence[mesh,nhr]，RS 含
+    // sequence[mesh,nhr]，AR 含 MultiLink）。
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLGATHER).size(), 19U);
-    EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_REDUCE_SCATTER).size(), 19U);
+    EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_REDUCE_SCATTER).size(), 20U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLREDUCE).size(), 12U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLTOALL).size(), 7U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLTOALLV).size(), 7U);
-    // 本目标全量编译（MC2_CLIENT_ENABLE_CCU=1，无 AICPU_COMPILE）：65 行精确锚（COLL_CMDS 64 + HALF 1）
+    // 本目标全量编译（MC2_CLIENT_ENABLE_CCU=1，无 AICPU_COMPILE）：COLL_CMDS 域内 65 行精确锚
     size_t total = 0;
     for (HcclCMDType cmd : COLL_CMDS) {
         for (const AlgMetaRow& row : AlgMetaRegistry::Instance().GetAll()) {
@@ -250,7 +252,7 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
             }
         }
     }
-    EXPECT_EQ(total, 64U);
+    EXPECT_EQ(total, 65U);
     // 域外行（HALF_ALLTOALLV）双射锚：该 cmd 是 AllToAllvWrite 的辅助 cmd（Mc2AllToAllvWrite
     // 内部派生下发），非用户外部名域——COLL_CMDS 循环与 64 锚有意不含；其单注册行的
     // V2 tags ↔ meta registeredName 双射同样钉住（sidecar 与主注册脱离同生共死时先于计数漂移暴露）
@@ -1122,10 +1124,10 @@ TEST(ExtAlgResolver, CandidateTableIsDeterministic)
     // 覆盖数锚（限 5 个集合通信 CMD）：37 个 (op,外部名) 键（64 行归并，含 AG/RS 各一条 ZAxisDetour 行；
     // AG AicpuAllGatherConcurMeshMesh 对外名改为 concur[mesh,mesh] 后与 AicpuAllGatherSoleMeshZAxisDetour 同键，
     // AG concur[mesh,nhr] 键为 AicpuAllGatherConcurMeshNHR；AR CCU 版 MultiLink 并入既有 sole[nhr] 键——
-    // CCU 引擎该键已存在，不增组合，multi_channel 键退为 AICPU 单引擎；
-    // AG parallel[mesh,nhr] 键由 AICPU 版与 CCU 版（本迁移缺口② CcuSchedAllGatherParallelMeshNHR）双引擎共享；
-    // AG sequence[mesh,nhr] 键含 AICPU/DPU/CCU 三引擎——CCU 行为 CcuSchedAllGatherSequenceMeshNHR）；
-    // 52 个 (引擎,op,外部名) 组合（键内引擎去重求和）。 限定 COLL_CMDS 范围使锚不受测试内注册行（如
+    // CCU 引擎该键已存在，不增组合，multi_channel 键退为 AICPU 单引擎；AG parallel[mesh,nhr] 键由
+    // AICPU 版与 CCU 版双引擎共享（只增组合不增键）；AG sequence[mesh,nhr] 键含 AICPU/DPU/CCU
+    // 三引擎；RS sequence[mesh,nhr] 键由 AICPU 版与 CCU 版双引擎共享，只增组合不增键）；
+    // 53 个 (引擎,op,外部名) 组合（键内引擎去重求和）。 限定 COLL_CMDS 范围使锚不受测试内注册行（如
     // KFC cmd 的宏验证行）影响。
     const std::set<HcclCMDType> collCmds(std::begin(COLL_CMDS), std::end(COLL_CMDS));
     size_t keyCount = 0;
@@ -1144,7 +1146,7 @@ TEST(ExtAlgResolver, CandidateTableIsDeterministic)
         comboCount += engines.size();
     }
     EXPECT_EQ(keyCount, 37U);
-    EXPECT_EQ(comboCount, 52U);
+    EXPECT_EQ(comboCount, 53U);
 }
 
 TEST(ExtAlgResolver, SpecificityOrdering)

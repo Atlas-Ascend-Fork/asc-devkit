@@ -360,6 +360,46 @@ enum KfcConcurrentReduceScatterParamIndex : uint32_t {
     KFC_CONCURRENT_RS_PARAM_NUM = 29,
 };
 
+// Sequence Mesh+NHR 单帧 xnData 布局：[0]=opId 哨兵，框内 Mesh 读 [1..15]、框间 NHR 读 [16..23]；
+// 两级维度（L0/idx0/L1/idx1）经 kernelArg algArg 传递，doneFlag 由 AIV prepare 每轮清零（scratch 头 8 字节）
+enum KfcReduceScatterSequenceParamIndex : uint32_t {
+    KFC_RS_SEQ_OP_ID = 0,
+    // mission0（框内）：窗口 repeat 与 stride 为 dispatch 派生，不占槽位
+    KFC_RS_SEQ_INTRA_INPUT = 1,      // 用户 input 基址（AIV 已加 repeatIndex 偏移）
+    KFC_RS_SEQ_INTRA_TRANSIT = 2,    // transit 基址（全量 slice 布局）
+    KFC_RS_SEQ_INTRA_SCRATCH = 3,    // landing 区基址
+    KFC_RS_SEQ_INTRA_SLICE_SIZE = 4, // 每 rank 输出份全量
+    KFC_RS_SEQ_INTRA_CHUNK_SIZE = 5,
+    KFC_RS_SEQ_INTRA_CHUNK_LOOP_NUM = 6,
+    KFC_RS_SEQ_INTRA_TAIL_SIZE = 7,
+    KFC_RS_SEQ_INTRA_FULL_GO_ADDR_OFFSET = 8,
+    KFC_RS_SEQ_INTRA_FULL_GO_LOOP_PARAM = 9,
+    KFC_RS_SEQ_INTRA_FULL_GO_PARALLEL_PARAM = 10,
+    KFC_RS_SEQ_INTRA_FULL_GO_RESIDUAL = 11,
+    KFC_RS_SEQ_INTRA_TAIL_GO_ADDR_OFFSET = 12,
+    KFC_RS_SEQ_INTRA_TAIL_GO_LOOP_PARAM = 13,
+    KFC_RS_SEQ_INTRA_TAIL_GO_PARALLEL_PARAM = 14,
+    KFC_RS_SEQ_INTRA_TAIL_GO_RESIDUAL = 15,
+    // mission1（框间 NHR）
+    KFC_RS_SEQ_INTER_INPUT = 16,  // transit 基址（紧凑布局：槽 w = 窗口 w，间距 sliceSize）
+    KFC_RS_SEQ_INTER_OUTPUT = 17, // 用户 output 基址
+    KFC_RS_SEQ_INPUT_STRIDE = 18, // 输入 rank 分片步长（strideCount 为 0 时取 count；块 q 在 sendBuf 偏移 q×本值）
+    KFC_RS_SEQ_INTER_DONE_FLAG = 19, // done flag 存储槽地址（消息参数区，mission0 kernel 末尾置 1）
+    KFC_RS_SEQ_INTER_FULL_CHUNK_LOOP_NUM = 20, // full 段 repeat（= UINT64_MAX - fullChunkCount，不含尾）
+    KFC_RS_SEQ_INTER_TAIL_INPUT = 21,  // 尾 chunk 段偏移（transit 与 output 同值，相对各自基址）
+    KFC_RS_SEQ_INTER_TAIL_SIZE = 22,   // 尾 chunk 尺寸（0 = 无尾段）
+    KFC_RS_SEQ_DONE_FLAG_STORAGE = 23, // done flag 存储槽（prepare 置 0 随参数下发清零，kernel 写 1）
+    KFC_RS_SEQ_INTER_FULL_GO_0 = 24, // 满块段 NHR 收尾 GroupCopy 的 goSize（CalcGoSize(chunkSize, 8, 32K) 四元组）
+    KFC_RS_SEQ_INTER_FULL_GO_1 = 25,
+    KFC_RS_SEQ_INTER_FULL_GO_2 = 26,
+    KFC_RS_SEQ_INTER_FULL_GO_3 = 27,
+    KFC_RS_SEQ_INTER_TAIL_GO_0 = 28, // 尾段同上（CalcGoSize(tailSize, 8, 32K)）
+    KFC_RS_SEQ_INTER_TAIL_GO_1 = 29,
+    KFC_RS_SEQ_INTER_TAIL_GO_2 = 30,
+    KFC_RS_SEQ_INTER_TAIL_GO_3 = 31,
+    KFC_RS_SEQ_PARAM_NUM = 32,
+};
+
 } // namespace HcclKfcProtocol
 
 #endif

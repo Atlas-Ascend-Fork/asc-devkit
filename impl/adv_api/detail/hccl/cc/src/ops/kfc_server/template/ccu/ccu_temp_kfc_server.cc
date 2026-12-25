@@ -22,6 +22,8 @@
 #include "ccu_temp_kfc_reduce_scatter_nhr_1D_2die_mem2mem.h"
 #include "ccu_temp_kfc_all_reduce_nhr_1d_mem2mem.h"
 #include "ccu_temp_kfc_all_reduce_nhr_1d_multi_jetty_mem2mem.h"
+#include "ccu_temp_kfc_reduce_scatter_sequence_intra.h"
+#include "ccu_temp_kfc_reduce_scatter_sequence_inter.h"
 #include "kernel/ccu_kernel_kfc_server.h"
 #include "ccu_temp_kfc_server.h"
 #include "ccu_temp_all_to_all_v_mesh_1D.h"
@@ -102,6 +104,11 @@ HcclResult InheritKfcServerKernelArg(
         srcName, param.opType, {"CcuKernelReduceScatterNHR1DMultiJettyMem2Mem", HcclCMDType::HCCL_CMD_REDUCE_SCATTER});
     const bool isReduceScatterNhr2Die = MatchSrcKernel(
         srcName, param.opType, {"CcuKernelKfcReduceScatterNHR1D2DieMem2Mem", HcclCMDType::HCCL_CMD_REDUCE_SCATTER});
+    const bool isReduceScatterSeqIntra = MatchSrcKernel(
+        srcName, param.opType, {KFC_RS_SEQUENCE_INTRA_KERNEL_NAME, HcclCMDType::HCCL_CMD_REDUCE_SCATTER});
+    // 框间 mission 用专用模板（kernelFuncName 为 sequence 专用名），按名匹配，不依赖 algName/顺序
+    const bool isReduceScatterSeqInter = MatchSrcKernel(
+        srcName, param.opType, {KFC_RS_SEQUENCE_INTER_KERNEL_NAME, HcclCMDType::HCCL_CMD_REDUCE_SCATTER});
     const bool isAllToAllV =
         MatchSrcKernel(srcName, param.opType, {"CcuKernelAlltoAllVMesh1D", HcclCMDType::HCCL_CMD_ALLTOALLV});
     const bool isAllToAllVMultiJetty =
@@ -127,17 +134,6 @@ HcclResult InheritKfcServerKernelArg(
         kfcArg->subCommRanks = srcArg->subCommRanks;
         kfcArg->nhrStepInfoVector = srcArg->stepInfoVector;
         kfcArg->nhrRank2ChannelIdx = srcArg->rank2ChannelIdx;
-    } else if (isReduceScatterNhr) {
-        const auto* srcArg =
-            static_cast<const CcuKernelArgKfcReduceScatterNHR1DMultiJettyMem2Mem*>(srcKernel.kernelArg);
-        CHK_PTR_NULL(srcArg);
-        kfcArg->rankSize = srcArg->rankSize;
-        kfcArg->rankId = srcArg->rankId;
-        kfcArg->jettyNum = srcArg->portNum;
-        kfcArg->opParam = srcArg->opParam;
-        kfcArg->subCommRanks = srcArg->subCommRanks;
-        kfcArg->nhrStepInfoVector = srcArg->stepInfoVector;
-        kfcArg->nhrRank2ChannelIdx = srcArg->rank2ChannelIdx;
     } else if (isReduceScatterNhr2Die) {
         const auto* srcArg = static_cast<const CcuKernelArgKfcReduceScatterNHR1D2Die*>(srcKernel.kernelArg);
         CHK_PTR_NULL(srcArg);
@@ -145,6 +141,35 @@ HcclResult InheritKfcServerKernelArg(
         kfcArg->rankId = srcArg->rankId;
         kfcArg->axisId = srcArg->axisId;
         kfcArg->axisSize = srcArg->axisSize;
+        kfcArg->opParam = srcArg->opParam;
+        kfcArg->subCommRanks = srcArg->subCommRanks;
+        kfcArg->nhrStepInfoVector = srcArg->stepInfoVector;
+        kfcArg->nhrRank2ChannelIdx = srcArg->rank2ChannelIdx;
+    } else if (isReduceScatterSeqIntra) {
+        const auto* srcArg = static_cast<const CcuKernelArgKfcRsSequenceMesh1DMem2Mem*>(srcKernel.kernelArg);
+        CHK_PTR_NULL(srcArg);
+        // 组内口径对（与兄弟分支一致，rankSize/rankId 仅日志；实际维度经 algArg 透传给 dispatch）
+        kfcArg->rankSize = srcArg->rankSizeLevel0;
+        kfcArg->rankId = srcArg->rankIdxLevel0;
+        kfcArg->opParam = srcArg->opParam;
+        kfcArg->subCommRanks = srcArg->subCommRanks;
+        kfcArg->algArg = std::make_shared<CcuKernelArgKfcRsSequenceMesh1DMem2Mem>(*srcArg);
+    } else if (isReduceScatterSeqInter) {
+        const auto* srcArg = static_cast<const CcuKernelArgKfcRsSequenceInter*>(srcKernel.kernelArg);
+        CHK_PTR_NULL(srcArg);
+        // 框间 NHR 注册期数据（stepInfo/通道映射/组内维度）经 algArg 转发（dispatch 消费）
+        kfcArg->rankSize = srcArg->rankSize;
+        kfcArg->rankId = srcArg->rankId;
+        kfcArg->opParam = srcArg->opParam;
+        kfcArg->subCommRanks = srcArg->subCommRanks;
+        kfcArg->algArg = std::make_shared<CcuKernelArgKfcRsSequenceInter>(*srcArg);
+    } else if (isReduceScatterNhr) {
+        const auto* srcArg =
+            static_cast<const CcuKernelArgKfcReduceScatterNHR1DMultiJettyMem2Mem*>(srcKernel.kernelArg);
+        CHK_PTR_NULL(srcArg);
+        kfcArg->rankSize = srcArg->rankSize;
+        kfcArg->rankId = srcArg->rankId;
+        kfcArg->jettyNum = srcArg->portNum;
         kfcArg->opParam = srcArg->opParam;
         kfcArg->subCommRanks = srcArg->subCommRanks;
         kfcArg->nhrStepInfoVector = srcArg->stepInfoVector;
@@ -324,6 +349,10 @@ HcclResult CcuTempKfcServer::CalcRes(
                                         param.opType == HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
         const bool isReduceScatterNhr2Die = sourceName == "CcuKernelKfcReduceScatterNHR1D2DieMem2Mem" &&
                                             param.opType == HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
+        const bool isReduceScatterSeqIntra =
+            sourceName == KFC_RS_SEQUENCE_INTRA_KERNEL_NAME && param.opType == HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
+        const bool isReduceScatterSeqInter =
+            sourceName == KFC_RS_SEQUENCE_INTER_KERNEL_NAME && param.opType == HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
         const bool isAlltoAll =
             sourceName == "CcuKernelAlltoAllMesh1D" && param.opType == HcclCMDType::HCCL_CMD_ALLTOALL;
         const bool isAllToAllV =
@@ -354,11 +383,13 @@ HcclResult CcuTempKfcServer::CalcRes(
             isAllToAllVMultiJetty || (isSoleNhr2Die && isReduceScatterNhr2Die) ||
             (missionNum == KFC_MAX_MISSION_NUM && isHalfAlltoAllV) || (isSoleNhrDynDie && isAllReduceNhr) ||
             isAllReduceNhrMultiLink || (isSequenceAg && missionIndex == 0U && isAllGatherSoleNhr) ||
-            (isSequenceAg && missionIndex == 1U && isAllGather);
+            (isSequenceAg && missionIndex == 1U && isAllGather) || (missionIndex == 0U && isReduceScatterSeqIntra) ||
+            (missionIndex == 1U && isReduceScatterSeqInter);
         if ((!isAllGather && !isAllGatherKfc && !isAllGatherNhr && !isReduceScatter && !isReduceScatterPeerOnly &&
              !isReduceScatterNhr && !isReduceScatterNhr2Die && !isAlltoAll && !isAlltoAllKfcMultiJetty &&
              !isAllReduce && !isAllToAllV && !isAlltoAllMultiJetty && !isAllGatherSoleNhr && !isAllToAllVMultiJetty &&
-             !isHalfAlltoAllV && !isAllReduceNhr && !isAllReduceNhrMultiLink) ||
+             !isHalfAlltoAllV && !isAllReduceNhr && !isAllReduceNhrMultiLink && !isReduceScatterSeqIntra &&
+             !isReduceScatterSeqInter) ||
             !roleMatches) {
             HCCL_ERROR(
                 "[CcuTempKfcServer::CalcRes] unsupported or misordered source kernel[%s] at mission[%u]",
