@@ -31,7 +31,7 @@
  * @brief Converts a float scalar to half with a fixed round-to-nearest-odd rounding mode.
  *
  * @override_id asc_float2half_ro__f32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] value Source scalar of type float to be converted.
  *
  * @return Returns the converted half scalar rounded via round-to-nearest-odd (RO).
@@ -50,7 +50,7 @@ __aicore__ inline half asc_float2half_ro(float value);
  * int32_t result.
  *
  * @override_id asc_float2int32_rd__f32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] value Source scalar of type float that is converted; passed by value and never written.
  *
  * @return Returns int32_t scalar converted from float using hardware rounding.
@@ -68,7 +68,7 @@ __aicore__ inline int32_t asc_float2int32_rd(float value);
  * int32_t result.
  *
  * @override_id asc_float2int32_ru__f32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] value Source scalar of type float that is converted; passed by value and never written.
  *
  * @return Returns int32_t scalar converted from float using hardware rounding.
@@ -86,7 +86,7 @@ __aicore__ inline int32_t asc_float2int32_ru(float value);
  * (bankers rounding)) and returns the int32_t result.
  *
  * @override_id asc_float2int32_rn__f32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] value Source scalar of type float that is converted; passed by value and never written.
  *
  * @return Returns int32_t scalar converted from float using hardware rounding.
@@ -104,7 +104,7 @@ __aicore__ inline int32_t asc_float2int32_rn(float value);
  * away from zero) and returns the int32_t result.
  *
  * @override_id asc_float2int32_rna__f32
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] value Source scalar of type float that is converted; passed by value and never written.
  *
  * @return Returns int32_t scalar converted from float using hardware rounding.

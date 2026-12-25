@@ -1,38 +1,46 @@
 ---
 okftype: reference.api
-description: "把 64 位无符号整数的第 idx 位清零并返回修改后的整数，其余位保持不变，idx 超出 0 到 63 时按 idx 对 64 取模再取绝对值计算，运行在标量流水上且 AIC 与 AIV 行为一致。"
+description: "把 64 位无符号整数的第 idx 位清零并返回修改后的整数，其余位保持不变，idx 超出 0至63 时按 (idx % 64 + 64) % 64 折算到位索引，运行在标量流水上且 AIC 与 AIV 行为一致。"
 tag:
   - roles: [compute]
   - operations: [bit_manipulation]
 dependencies: []
 version: ">=9.0.0"
-version_changes: []
+version_changes:
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增对 Ascend 960DT 系列产品（NPU 架构版本 9201）的支持。"
 ---
 # asc_clear_nthbit
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/scalar_compute/scalar_bit/asc_clear_nthbit_res.md#id1 -->
 
 ## 功能说明
@@ -75,13 +83,13 @@ PIPE_S
 
 将以下代码保存为`example.asc`后，执行对应的编译运行命令。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id9 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id8 -->
+<!-- end id9 -->
 
 ```cpp
 #include <cstdint>

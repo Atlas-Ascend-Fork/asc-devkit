@@ -34,7 +34,7 @@
  * integer.
  *
  * @override_id asc_sflbits__i64
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] value 64-bit signed integer to inspect; range [-2^63, 2^63 - 1].
  *
  * @return Returns int64_t count of consecutive leading bits equal to the sign bit (excluding the sign bit).
@@ -46,7 +46,7 @@ __aicore__ inline int64_t asc_sflbits(int64_t value);
  * @brief Finds the index of the first zero bit (from the least significant bit) in a 64-bit unsigned integer.
  *
  * @override_id asc_ffz__u64
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] value Input 64-bit unsigned integer to scan; range [0, 2^64 - 1].
  *
  * @return Returns 0-based int64_t index in [0, 63] of the lowest 0-bit, or -1 if all 64 bits are 1.
@@ -58,7 +58,7 @@ __aicore__ inline int64_t asc_ffz(uint64_t value);
  * @brief Finds the index of the first set bit (from the least significant bit) in a 64-bit unsigned integer.
  *
  * @override_id asc_ffs__u64
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] value Input 64-bit unsigned integer to scan; range [0, 2^64 - 1].
  *
  * @return Returns 0-based index [0, 63] of the lowest set bit in value, or -1 if value == 0.
@@ -70,7 +70,7 @@ __aicore__ inline int64_t asc_ffs(uint64_t value);
  * @brief Counts the number of set bits in a 64-bit unsigned integer.
  *
  * @override_id asc_popc__u64
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] value 64-bit unsigned integer whose set bits are counted; range [0, 2^64 - 1].
  *
  * @return Returns int64_t count of 1-bits in [0, 64].
@@ -82,7 +82,7 @@ __aicore__ inline int64_t asc_popc(uint64_t value);
  * @brief Counts the leading zero bits of a 64-bit unsigned integer.
  *
  * @override_id asc_clz__u64
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] value_in 64-bit unsigned integer whose leading zeros are counted; range [0, 2^64 - 1].
  *
  * @return Returns int64_t count of leading zero bits in [0, 64] (returns 64 when input == 0).
@@ -94,7 +94,7 @@ __aicore__ inline int64_t asc_clz(uint64_t value_in);
  * @brief Counts the number of zero bits in a 64-bit unsigned integer.
  *
  * @override_id asc_zero_bits_cnt__u64
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] value 64-bit unsigned integer whose zero bits are counted; range [0, 2^64 - 1].
  *
  * @return Returns int64_t count of 0-bits in [0, 64].
@@ -106,7 +106,7 @@ __aicore__ inline int64_t asc_zero_bits_cnt(uint64_t value);
  * @brief Sets bit idx of a 64-bit unsigned integer to 1 and returns the modified value.
  *
  * @override_id asc_set_nthbit__u64_i64
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] bits 64-bit unsigned integer to modify; range [0, 2^64 - 1], and the page states the input value itself
  * stays unchanged after the computation.
  * @param [in] idx Bit index to set; the effective index is computed as (idx % 64 + 64) % 64, giving an index range of
@@ -121,7 +121,7 @@ __aicore__ inline uint64_t asc_set_nthbit(uint64_t bits, int64_t idx);
  * @brief Clears bit idx of a 64-bit unsigned integer and returns the modified value.
  *
  * @override_id asc_clear_nthbit__u64_i64
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] bits 64-bit unsigned integer whose bits are modified; range [0, 2^64 - 1].
  * @param [in] idx Bit index to clear; the effective index is computed as (idx % 64 + 64) % 64, giving a range of [0,
  * 63].
