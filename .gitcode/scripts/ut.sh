@@ -40,13 +40,18 @@ export PATH=/opt/buildtools/python-3.10.2/bin:$PATH
 gcc --version
 source /home/jenkins/Ascend/cann/bin/setenv.bash
 set +e
-if [ "$TARGET_BRANCH" = "master" ] || [ "$TARGET_BRANCH" == "9.1.0-beta.2" ]; then
-    bash build.sh --${ut_type} --cov --cann_3rd_lib_path="/home/jenkins/opensource" -f "pr_filelist.txt"
-    ret=$?
-    coverage_save="true"
-elif [ "$TARGET_BRANCH" = "exp/kadc" ]; then
+if [ "$TARGET_BRANCH" = "exp/kadc" ]; then
     echo "not need run ut"
     exit 0
+elif [[ "$TARGET_BRANCH" == 8.5.0* ]] || [[ "$TARGET_BRANCH" == 9.0.0* ]] || [[ "$TARGET_BRANCH" == 9.1.0* ]] || [[ "$TARGET_BRANCH" == 9.2.0* ]] || [[ "$TARGET_BRANCH" == 9.3.0* ]]; then
+  if [ "${ut_type}" = "basic_test_three" ] || [ "${ut_type}" == "basic_test_two" ] || [ "${ut_type}" == "basic_test_one" ] || [[ "${ut_type}" == adv_test* ]]; then
+    bash build.sh --${ut_type} --cann_3rd_lib_path="/home/jenkins/opensource"
+    ret=$?
+    coverage_save="true"
+  else
+    echo "not need run ut"
+    exit 0
+  fi
 elif [ "$TARGET_BRANCH" = "feature/tensor_api_from_9.0.0" ]; then
   if [ "${ut_type}" = "basic_test_three" ] || [ "${ut_type}" == "basic_test_two" ] || [ "${ut_type}" == "basic_test_one" ]; then
     bash build.sh --${ut_type} --cann_3rd_lib_path="/home/jenkins/opensource"
@@ -57,14 +62,9 @@ elif [ "$TARGET_BRANCH" = "feature/tensor_api_from_9.0.0" ]; then
     exit 0
   fi
 else
-  if [ "${ut_type}" = "basic_test_three" ] || [ "${ut_type}" == "basic_test_two" ] || [ "${ut_type}" == "basic_test_one" ] || [[ "${ut_type}" == adv_test* ]]; then
-    bash build.sh --${ut_type} --cov --cann_3rd_lib_path="/home/jenkins/opensource"
-    ret=$?
-    coverage_save="true"
-  else
-    echo "not need run ut"
-    exit 0
-  fi
+  bash build.sh --${ut_type} --cov --cann_3rd_lib_path="/home/jenkins/opensource" -f "pr_filelist.txt"
+  ret=$?
+  coverage_save="true"
 fi
 
 if [ $ret -ne 200 ] && [ $ret -ne 0 ]; then
