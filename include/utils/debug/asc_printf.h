@@ -50,6 +50,11 @@ template <class... Args>
 __ASC_USE_RESERVED_UBUF__(
     3510, 9201, "printf is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
 __simd_callee__ inline void printf(__ubuf__ const char* fmt, Args&&... args);
+#if (__NPU_ARCH__ == 3510) && !defined(ASCENDC_CPU_DEBUG)
+template <class... Args>
+__ASC_USE_RESERVED_UBUF__(3510, "printf requires reserved UB")
+__simd_callee__ inline void printf(__gm__ const char* fmt, Args&&... args);
+#endif
 } // namespace __asc_simd_vf
 #endif
 #endif

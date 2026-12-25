@@ -268,6 +268,10 @@ __simd_callee__ inline void printf(__ubuf__ const char* fmt, Args&&... args)
 }
 } // namespace __asc_simd_vf
 
+#if __NPU_ARCH__ == 3510
+#include "impl/utils/debug/asc_simd_gm_printf_impl.h"
+#endif
+
 #else
 
 #include <cstdio>

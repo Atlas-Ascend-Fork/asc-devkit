@@ -99,6 +99,24 @@ TEST_F(TestPrintfSuite, SimdVfPrintfMatchesAicoreCpuFallback)
     EXPECT_EQ(simdVfOutput, aicoreOutput);
     EXPECT_EQ(simdVfOutput, "SIMD_VF_PRINTF value -3 6 1.25 0x2a");
 }
+
+TEST_F(TestPrintfSuite, SimdVfPrintfAcceptsStringArrays)
+{
+    const char fmt[] = "GM %s %d";
+    testing::internal::CaptureStdout();
+    __asc_simd_vf::printf(fmt, "hello", 42);
+    EXPECT_EQ(testing::internal::GetCapturedStdout(), "GM hello 42");
+}
+
+TEST_F(TestPrintfSuite, SimdVfPrintfAcceptsStringPointers)
+{
+    const char* fmt = "CSTRING %s %d %.2f";
+    const char* text = "hello";
+    testing::internal::CaptureStdout();
+    __asc_simd_vf::printf(fmt, text, -3, 1.25);
+    EXPECT_EQ(testing::internal::GetCapturedStdout(), "CSTRING hello -3 1.25");
+}
+
 #endif
 
 TEST_F(TestPrintfSuite, DumpBlockIdxAndSysVarCase)

@@ -18,6 +18,7 @@ TEST(SimdVfDebugDumpDisabledTest, PrintfIsSilentAndDumpFallbacksRemainAvailable)
 {
     testing::internal::CaptureStdout();
     __asc_simd_vf::printf("disabled %llu", 1ULL);
+    __asc_simd_vf::printf("disabled %s", "cstring");
     EXPECT_TRUE(testing::internal::GetCapturedStdout().empty());
 
     int16_t ubInput[1] = {0};

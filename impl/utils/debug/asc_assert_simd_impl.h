@@ -34,11 +34,33 @@ __simd_callee__ inline void __trap()
     __asm__ volatile("send");
 }
 
+#if __NPU_ARCH__ == 3510
+__ASC_USE_RESERVED_UBUF__(3510, "assert requires reserved UB")
+static __attribute__((noinline)) __simd_callee__ void __assert_fail(
+    __gm__ const char* assertion, __gm__ const char* file, unsigned int line, __gm__ const char* function) noexcept
+{
+    printf_impl_assert(assertion, file, line, function);
+    wait_vf_assert_handshake();
+    __trap();
+}
+
+template <typename... Args>
+__ASC_USE_RESERVED_UBUF__(3510, "assert requires reserved UB")
+static __attribute__((noinline)) __simd_callee__ void __assert_fail_msg(
+    __gm__ const char* assertion, __gm__ const char* file, unsigned int line, __gm__ const char* function,
+    __gm__ const char* fmt, Args&&... args) noexcept
+{
+    printf_impl_assert_msg(assertion, file, line, function, fmt, args...);
+    wait_vf_assert_handshake();
+    __trap();
+}
+#endif
+
+template <typename T>
 __ASC_USE_RESERVED_UBUF__(
     3510, 9201, "assert is forbidden when compile option --cce-disable-asc-reserved-ubuf is enabled")
 static __attribute__((noinline)) __simd_callee__ void __assert_fail(
-    __ubuf__ const char* assertion, __ubuf__ const char* file, unsigned int line,
-    __ubuf__ const char* function) noexcept
+    T assertion, __ubuf__ const char* file, unsigned int line, __ubuf__ const char* function) noexcept
 {
     printf_impl_assert("[ASSERT] %s:%u: %s: Assertion '%s' failed.\n", file, line, function, assertion);
     wait_vf_assert_handshake();
