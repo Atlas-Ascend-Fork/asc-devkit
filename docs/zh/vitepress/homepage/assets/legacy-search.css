@@ -1,0 +1,117 @@
+/**
+ * Copyright (c) 2026 Huawei Technologies Co., Ltd.
+ * This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+ * CANN Open Software License Agreement Version 2.0 (the "License").
+ * Please refer to the License for details. You may not use this file except in compliance with the License.
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+ * See LICENSE in the root of the software repository for the full text of the License.
+ */
+
+dialog.ls-dialog {
+  width: min(100vw - 60px, 750px);
+  max-width: min(100vw - 60px, 750px);
+  max-height: 80vh;
+  margin: 12vh auto 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 8px 40px rgb(0 0 0 / 15%), 0 1px 4px rgb(0 0 0 / 8%);
+}
+[data-theme="dark"] dialog.ls-dialog { box-shadow: 0 8px 40px rgb(0 0 0 / 50%), 0 1px 4px rgb(0 0 0 / 20%); }
+dialog.ls-dialog::backdrop { background: rgb(0 0 0 / 50%); backdrop-filter: blur(4px); }
+[data-theme="dark"] dialog.ls-dialog::backdrop { background: rgb(0 0 0 / 70%); }
+dialog.ls-dialog[open] { display: flex; flex-direction: column; }
+
+.ls-header {
+  display: flex; align-items: center; gap: 8px; flex: none;
+  padding: 12px 16px; border-bottom: 1px solid var(--line);
+}
+.ls-input {
+  flex: 1; min-width: 0; height: 38px; padding: 8px 0;
+  border: 0; background: transparent;
+  color: var(--ink); font: 400 16px/24px var(--font);
+  caret-color: var(--link);
+}
+.ls-input::placeholder { color: var(--soft); }
+.ls-input:focus-visible { outline: 2px solid #1f69ff; outline-offset: 2px; border-radius: 4px; }
+.ls-input::-webkit-search-cancel-button { display: none; }
+.ls-actions { display: flex; align-items: center; gap: 4px; }
+.ls-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border-radius: 6px; color: var(--soft);
+  cursor: pointer; transition: background .15s ease, color .15s ease;
+}
+.ls-icon-btn:hover { background: var(--soft-bg); color: var(--ink); }
+.ls-icon-btn:disabled { opacity: .35; cursor: default; }
+.ls-icon-btn:disabled:hover { background: transparent; color: var(--soft); }
+.ls-layout[aria-pressed="true"] { background: var(--soft-bg); color: var(--brand); }
+
+.ls-body { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.ls-list { max-height: 460px; overflow-y: auto; padding: 8px; overscroll-behavior: contain; }
+.ls-heading { padding: 4px 8px 6px; color: var(--brand); font: 600 12px/20px var(--font); }
+.ls-item {
+  display: flex; width: 100%; padding: 0; margin: 0 0 2px;
+  border: 0; border-radius: 6px; background: transparent; color: inherit;
+  text-align: left; cursor: pointer; transition: background .15s ease;
+}
+.ls-item:hover { background: var(--soft-bg); }
+.ls-item[aria-selected="true"] { background: var(--soft-bg); box-shadow: inset 0 0 0 2px var(--link); }
+.ls-link { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 10px 14px; }
+.ls-breadcrumb { color: var(--text); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.ls-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px; min-width: 0; }
+.ls-headings { color: var(--ink); font-size: 14px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.ls-section-title {
+  display: inline-block; max-width: 100%; min-width: 0; overflow: hidden;
+  color: var(--text); font-size: 12px; font-weight: 400; line-height: 1.45;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+.ls-section-title::before { content: '›'; margin: 0 6px; color: var(--soft); }
+.ls-des {
+  max-height: 1.4em; margin-top: 3px; overflow: hidden; color: var(--text);
+  font-size: 12px; line-height: 1.4; white-space: nowrap;
+}
+.ls-headings mark, .ls-section-title mark, .ls-des mark {
+  padding: 0 2px; border-radius: 2px; background: color-mix(in srgb, var(--brand) 16%, transparent); color: var(--brand);
+}
+dialog.ls-detail .ls-des { max-height: none; white-space: normal; }
+dialog.ls-detail .ls-item { align-items: flex-start; }
+
+.ls-loading, .ls-empty {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 32px 16px; color: var(--text); font-size: 14px;
+}
+.ls-spinner {
+  width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--brand);
+  border-radius: 50%; animation: ls-spin .8s linear infinite;
+}
+@keyframes ls-spin { to { transform: rotate(360deg); } }
+
+.ls-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex: none;
+  padding: 10px 16px; border-top: 1px solid var(--line);
+  color: var(--soft); font-size: 12px; line-height: 18px;
+}
+.ls-brand { color: var(--soft); }
+.ls-brand:hover { color: var(--ink); text-decoration: underline; }
+.ls-keys { display: flex; align-items: center; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.ls-keys li { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.ls-keys kbd {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--soft-bg);
+  color: var(--text); font: 400 11px/1 var(--font);
+}
+
+@media (max-width: 767px) {
+  dialog.ls-dialog {
+    width: 100vw; max-width: none; height: 100dvh; max-height: none;
+    margin: 0; border-radius: 0;
+  }
+  .ls-list { max-height: none; flex: 1; }
+  .ls-body { flex: 1; }
+  .ls-footer { justify-content: center; }
+  .ls-keys { display: none; }
+}

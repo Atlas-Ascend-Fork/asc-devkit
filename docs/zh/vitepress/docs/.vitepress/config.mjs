@@ -9,9 +9,9 @@
  */
 
 import { defineConfig } from 'vitepress'
-import { existsSync, readFileSync, copyFileSync, cpSync, readdirSync, mkdirSync } from 'node:fs'
+import { existsSync, readFileSync, copyFileSync, cpSync, readdirSync, mkdirSync, statSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { relative, resolve } from 'node:path'
+import { extname, relative, resolve, sep } from 'node:path'
 import { load as cheerioLoad } from 'cheerio'
 import { pagefindPlugin } from 'vitepress-plugin-pagefind'
 import {
@@ -75,6 +75,7 @@ function getOriginalSourceFile(relativePath) {
 }
 
 const distDir = resolve(docsRoot, '.vitepress', 'dist')
+const homepageDir = resolve(docsRoot, '..', 'homepage')
 const pagefindTitleScript = resolve(import.meta.dirname, 'build-pagefind-title-index.mjs')
 const pagefindIndexingCommand = `npx pagefind --site ${shellQuote(distDir)} --exclude-selectors ${shellQuote('div.aside, a.header-anchor')} --force-language zh --include-characters ${shellQuote('_:')} && node ${shellQuote(pagefindTitleScript)} ${shellQuote(distDir)}`
 
@@ -795,10 +796,23 @@ function balanceDivTags(html) {
   buildConcurrency: 1,
   metaChunk: true,
 
-  transformHtml(code) {
+  transformHtml(code, id, ctx) {
+    if (ctx?.page === 'index.md') {
+      return readFileSync(resolve(homepageDir, 'index.html'), 'utf-8')
+    }
     code = code.replace(/href="\/\/pagefind/g, 'href="/pagefind')
     code = code.replace('<article class="markdown-body">', '<article class="markdown-body" data-pagefind-body>')
     return code
+  },
+
+  buildEnd(siteConfig) {
+    for (const entry of readdirSync(homepageDir)) {
+      cpSync(
+        resolve(homepageDir, entry),
+        resolve(siteConfig.outDir, entry),
+        { recursive: true, force: true }
+      )
+    }
   },
 
   vite: {
@@ -871,6 +885,45 @@ function balanceDivTags(html) {
           },
         },
       }),
+    }, {
+      name: 'homepage-replica',
+      configureServer(server) {
+        const mimeTypes = {
+          '.html': 'text/html; charset=utf-8',
+          '.css': 'text/css; charset=utf-8',
+          '.js': 'application/javascript; charset=utf-8',
+          '.mjs': 'application/javascript; charset=utf-8',
+          '.png': 'image/png',
+          '.webp': 'image/webp',
+          '.svg': 'image/svg+xml',
+          '.ico': 'image/x-icon',
+          '.md': 'text/markdown; charset=utf-8',
+        }
+        server.middlewares.use((req, res, next) => {
+          if (req.method !== 'GET' && req.method !== 'HEAD') return next()
+          const pathname = decodeURIComponent((req.url || '/').split('?')[0])
+          let relativePath
+          if (pathname === '/' || pathname === '/index.html') {
+            relativePath = 'index.html'
+          } else if (pathname === '/home.css' || pathname === '/home.js') {
+            relativePath = pathname.slice(1)
+          } else if (pathname.startsWith('/assets/') || pathname.startsWith('/cann-learning-hub/')) {
+            relativePath = pathname.slice(1)
+          } else {
+            return next()
+          }
+          const filePath = resolve(homepageDir, relativePath)
+          if (!filePath.startsWith(homepageDir + sep) || !existsSync(filePath) || !statSync(filePath).isFile()) {
+            return next()
+          }
+          res.setHeader('Content-Type', mimeTypes[extname(filePath)] || 'application/octet-stream')
+          if (req.method === 'HEAD') {
+            res.end()
+            return
+          }
+          res.end(readFileSync(filePath))
+        })
+      },
     }, {
       name: 'patch-vitepress-api-navigation',
       enforce: 'pre',

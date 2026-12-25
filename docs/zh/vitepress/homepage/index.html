@@ -1,0 +1,122 @@
+<!--
+  Copyright (c) 2026 Huawei Technologies Co., Ltd.
+  This program is free software, you can redistribute it and/or modify it under the terms and conditions of
+  CANN Open Software License Agreement Version 2.0 (the "License").
+  Please refer to the License for details. You may not use this file except in compliance with the License.
+  THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
+  INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
+  See LICENSE in the root of the software repository for the full text of the License.
+-->
+
+<!doctype html>
+<html lang="zh-CN" data-layout="a">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ascend C 算子开发文档 · CANN</title>
+  <meta name="description" content="接入 Ascend C 算子开发能力，查找 SIMD 与 SIMT 接口、算子开发教程和调优参考。">
+  <link rel="icon" href="../cann-learning-hub/assets/hub/favicon.png">
+  <script>
+    const root = document.documentElement;
+    try { if (localStorage.getItem('asc-color') === 'dark') root.dataset.theme = 'dark'; } catch {}
+    const themePreview = new URLSearchParams(location.search).get('theme');
+    if (themePreview === 'dark' || themePreview === 'light') root.dataset.theme = themePreview;
+  </script>
+  <link rel="stylesheet" href="home.css?v=nav3">
+  <link rel="stylesheet" href="../cann-learning-hub/assets/navigation/nav.css?v=3">
+  <link rel="stylesheet" href="assets/legacy-search.css">
+  <script src="home.js?v=nav5" defer></script>
+  <script src="assets/legacy-search.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="cann-nav">
+    <div class="nav-shell">
+      <a class="brand" href="#top"><img src="../cann-learning-hub/assets/hub/cann-logo.png" width="58" height="21" alt="CANN"><span class="brand-name">Ascend C</span></a>
+      <nav class="primary-nav" id="nav" aria-label="主导航">
+        <a data-nav="home" href="#top" aria-current="page">首页</a>
+        <a data-nav="guide" href="https://asc.gitcode.com/guide/getting_started/ascend_c_overview_and_learning_path.html">Ascend C 算子开发指南</a>
+        <a data-nav="api" href="https://asc.gitcode.com/api/README.html">Ascend C API</a>
+        <a class="mobile-source" href="https://gitcode.com/cann/asc-devkit/" target="_blank" rel="noopener">GitCode · asc-devkit</a>
+      </nav>
+      <div class="nav-tools">
+        <button class="search-trigger legacy-search" id="open-search" aria-label="搜索文档" aria-keyshortcuts="Control+k Meta+k" aria-haspopup="dialog"><i data-icon="search"></i><span>搜索</span><kbd>Ctrl K</kbd></button>
+        <button class="icon-btn theme" id="theme" aria-label="切换深色模式"></button>
+        <button class="icon-btn mobile-menu-trigger" aria-controls="nav" aria-expanded="false" aria-label="展开导航" id="menu"><i data-icon="menu"></i></button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <div class="intro">
+      <div class="container">
+        <section class="hero" id="home-prompt" aria-labelledby="page-title">
+          <div class="intro-copy">
+            <h1 id="page-title">面向 AI Agent 的 Ascend C 知识底座</h1>
+            <p><span>让 Agent 读懂 Ascend C，</span><span>调用算子开发能力，</span><span>完成编译、验证与性能调优。</span></p>
+            <div class="actions">
+              <button class="btn primary" id="connect" title="暂未开放" disabled aria-disabled="true"><i data-icon="copy"></i>一键接入 AI</button>
+              <a class="btn secondary" href="#home-docs"><i data-icon="book"></i>阅读文档</a>
+            </div>
+          </div>
+          <figure class="diagram">
+            <img src="assets/asc-harness-rim.png" data-light-src="assets/asc-harness-rim.png" data-dark-src="assets/asc-harness-rim-dark.png" alt="AI Agent 通过 asc-harness 连接各项原子化能力" fetchpriority="high" width="1859" height="846">
+            <figcaption aria-hidden="true"><span>AI Agent</span><span>asc-harness</span><span>原子化能力</span></figcaption>
+          </figure>
+        </section>
+        <section class="modules" id="modules" aria-labelledby="module-title">
+          <div class="module-lead">
+            <div class="section-head">
+              <h2 id="module-title">原子化能力模块</h2>
+              <p>从知识查询到算子调优，按任务选择能力。</p>
+            </div>
+          </div>
+          <div id="capabilities"></div>
+        </section>
+      </div>
+    </div>
+    <section class="container section" id="home-docs" aria-labelledby="doc-title">
+      <div class="section-head">
+        <h2 id="doc-title">开发者文档</h2>
+        <p><span>选择 SIMD 或 SIMT 编程体系，</span><span>查看接口文档和 API 列表。</span></p>
+      </div>
+      <div class="api-groups">
+        <section class="api-group simd" aria-labelledby="simd-title">
+          <div class="group-name"><i data-icon="simd"></i><h3 id="simd-title">SIMD 编程体系</h3><span>规整向量化 · 数据并行</span></div>
+          <div class="api-cards" id="simd"></div>
+        </section>
+        <section class="api-group simt" aria-labelledby="simt-title">
+          <div class="group-name"><i data-icon="simt"></i><h3 id="simt-title">SIMT 编程体系</h3><span>不规则计算 · 线程并行</span></div>
+          <div class="api-cards" id="simt"></div>
+        </section>
+      </div>
+    </section>
+    <section class="container section" id="resources" aria-labelledby="resources-title">
+      <div class="section-head">
+        <h2 id="resources-title">从入门到调优</h2>
+        <p><span>搭建环境，编写第一个算子，</span><span>再学习性能分析与跨代迁移。</span></p>
+      </div>
+      <div class="resources" id="guide-links"></div>
+    </section>
+  </main>
+  <footer>
+    <div class="container footer-wrap">
+      <p>文档源自 <a href="https://gitcode.com/cann/asc-devkit/" target="_blank" rel="noopener">asc-devkit</a> 的 master 分支，持续更新，仅供预览和参考。稳定及商用资料请查阅 <a href="https://www.hiascend.com/zh/document" target="_blank" rel="noopener">昇腾社区</a>。</p>
+    </div>
+  </footer>
+  <button class="icon-btn to-top" id="to-top" title="返回顶部" aria-label="返回顶部" hidden><i data-icon="up"></i></button>
+  <dialog class="detail" id="detail" aria-labelledby="detail-title">
+    <div class="detail-head"><h2 id="detail-title"></h2><button class="icon-btn" data-close aria-label="关闭"><i data-icon="close"></i></button></div>
+    <p id="detail-desc"></p>
+    <div id="prompt-block">
+      <label id="prompt-label" for="prompt"></label>
+      <textarea id="prompt" rows="3" readonly spellcheck="false"></textarea>
+    </div>
+    <div class="detail-actions">
+      <a class="link" id="reference" target="_blank" rel="noopener"></a>
+      <button class="btn primary" id="copy-prompt"></button>
+    </div>
+    <div class="status" id="copy-status" role="status"></div>
+  </dialog>
+  <div class="toast" id="toast" hidden><span role="status" id="message"></span><button id="inspect">查看指令</button></div>
+  <noscript>此预览需要启用 JavaScript。</noscript>
+</body></html>
