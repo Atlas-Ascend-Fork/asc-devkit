@@ -193,16 +193,22 @@ __aicore__ inline void SyncAllImpl()
 }
 
 template <pipe_t AIV_PIPE, pipe_t AIC_PIPE>
-__aicore__ inline void SetNextTaskStartV3Impl(uint32_t earlyStartConfig)
+__aicore__ inline void SetNextTaskStartV3Impl(uint32_t& earlyStartConfig)
 {
     if ASCEND_IS_AIC {
         if (earlyStartConfig & Internal::ASCENDC_SUPER_KERNEL_EARLY_START_MASK_AIC_TO_AIC_SET) {
             ffts_cross_core_sync(AIC_PIPE, AscendC::GetffstMsg(0x0, AscendC::SYNC_AIC_FLAG)); // SET:C--->C
+#if defined(__ASCENDC_SUPERKERNEL_EARLY_START_V3)
+            earlyStartConfig &= ~Internal::ASCENDC_SUPER_KERNEL_EARLY_START_MASK_AIC_TO_AIC_SET;
+#endif
         }
     }
     if ASCEND_IS_AIV {
         if (earlyStartConfig & Internal::ASCENDC_SUPER_KERNEL_EARLY_START_MASK_AIV_TO_AIV_SET) {
             ffts_cross_core_sync(AIV_PIPE, AscendC::GetffstMsg(0x0, AscendC::SYNC_AIV_ONLY_ALL)); // SET:V--->V
+#if defined(__ASCENDC_SUPERKERNEL_EARLY_START_V3)
+            earlyStartConfig &= ~Internal::ASCENDC_SUPER_KERNEL_EARLY_START_MASK_AIV_TO_AIV_SET;
+#endif
         }
     }
 }
@@ -662,13 +668,16 @@ __aicore__ inline void WaitPreTaskEndLooseV3Impl(uint32_t earlyStartConfig)
     }
 }
 
-__aicore__ inline void WaitPreTaskEndV3Impl(uint32_t earlyStartConfig)
+__aicore__ inline void WaitPreTaskEndV3Impl(uint32_t& earlyStartConfig)
 {
     if (earlyStartConfig & Internal::ASCENDC_SUPER_KERNEL_EARLY_START_CTRL_SPLIT_CORE) {
         WaitPreTaskEndLooseV3Impl(earlyStartConfig);
     } else {
         WaitPreTaskEndTightV3Impl(earlyStartConfig);
     }
+#if defined(__ASCENDC_SUPERKERNEL_EARLY_START_V3)
+    earlyStartConfig &= ~Internal::ASCENDC_SUPER_KERNEL_EARLY_START_WAIT_MASK;
+#endif
 }
 
 // optimize if-else scalar cost, will be called only in superkernel.cpp

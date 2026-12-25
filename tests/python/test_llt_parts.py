@@ -172,6 +172,25 @@ file(WRITE "${CMAKE_BINARY_DIR}/enabled" "${PRODUCT_TYPE_LIST}")
             + ["collect_coverage_data"],
         )
 
+    def test_early_start_shared_source_selection(self):
+        build, changes = self.ci_files()
+        source = Path("tests/api/basic_api/early_start/test_early_start.cpp")
+        (self.root / source).parent.mkdir(parents=True)
+        shutil.copyfile(ROOT / source, self.root / source)
+        targets = [
+            "ascendc_ut_early_start_2201_v3",
+            "ascendc_ut_early_start_2201_force",
+            "ascendc_ut_early_start_3510_v3",
+            "ascendc_ut_early_start_3510_force",
+        ]
+        (build / "llt_sources.tsv").write_text("".join(f"{target}\t{self.root}\t{source}\n" for target in targets))
+        changes.write_text(f"{source}\n")
+        args = self.arguments("--basic_test_five", "--cov", "-f", str(changes))
+        self.assertCountEqual(
+            [args[i + 1] for i, arg in enumerate(args) if arg == "--target"],
+            ["run_" + target for target in targets] + ["collect_coverage_data"],
+        )
+
     def test_9201_compat_sync_selection(self):
         self.check_compat_selection(
             "--basic_test_five",

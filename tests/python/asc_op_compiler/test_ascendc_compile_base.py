@@ -410,7 +410,7 @@ class TestAscendCCompileBase(unittest.TestCase):
                     self.assertTrue(global_var_storage.get_variable("ascendc_sub_super_kernel_early_start_wait_flag"))
         global_var_storage.global_storage_reset()
 
-        # aclgraph sub combine path emits only set-side macro when only set flag is detected.
+        # Keep native Set and let the wrapper supply only Wait.
         global_var_storage.global_storage_reset()
         with asc_op_compile_base.common.context.op_context.OpContext() as ctx:
             with buildcfg.build_config():
@@ -423,15 +423,21 @@ class TestAscendCCompileBase(unittest.TestCase):
                     compile_info.super_kernel_early_start_set_flag = True
                     compile_info.super_kernel_early_start_wait_flag = False
                     gen_sub_super_kernel_early_start_compile_options(compile_option_tuple, compile_info)
+                    self.assertTrue(compile_info.super_kernel_early_start_wait_flag)
                     self.assertEqual(
                         compile_option_tuple.compile_options,
-                        ["-D__ASCENDC_SUPERKERNEL_EARLY_START_V3", "-D__ASCENDC_ENABLE_SET_NEXT_TASK_START"],
+                        [
+                            "-D__ASCENDC_AUTO_INSERT_WAIT_PRE_TASK_END",
+                            "-D__ASCENDC_SUPERKERNEL_EARLY_START_V3",
+                            "-D__ASCENDC_ENABLE_SET_NEXT_TASK_START",
+                            "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END",
+                        ],
                     )
                     self.assertTrue(global_var_storage.get_variable("ascendc_sub_super_kernel_early_start_set_flag"))
-                    self.assertFalse(global_var_storage.get_variable("ascendc_sub_super_kernel_early_start_wait_flag"))
+                    self.assertTrue(global_var_storage.get_variable("ascendc_sub_super_kernel_early_start_wait_flag"))
         global_var_storage.global_storage_reset()
 
-        # aclgraph sub combine path emits only wait-side macro when only wait flag is detected.
+        # Keep native Wait and let the wrapper supply only Set.
         global_var_storage.global_storage_reset()
         with asc_op_compile_base.common.context.op_context.OpContext() as ctx:
             with buildcfg.build_config():
@@ -444,11 +450,17 @@ class TestAscendCCompileBase(unittest.TestCase):
                     compile_info.super_kernel_early_start_set_flag = False
                     compile_info.super_kernel_early_start_wait_flag = True
                     gen_sub_super_kernel_early_start_compile_options(compile_option_tuple, compile_info)
+                    self.assertTrue(compile_info.super_kernel_early_start_set_flag)
                     self.assertEqual(
                         compile_option_tuple.compile_options,
-                        ["-D__ASCENDC_SUPERKERNEL_EARLY_START_V3", "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END"],
+                        [
+                            "-D__ASCENDC_AUTO_INSERT_SET_NEXT_TASK_START",
+                            "-D__ASCENDC_SUPERKERNEL_EARLY_START_V3",
+                            "-D__ASCENDC_ENABLE_SET_NEXT_TASK_START",
+                            "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END",
+                        ],
                     )
-                    self.assertFalse(global_var_storage.get_variable("ascendc_sub_super_kernel_early_start_set_flag"))
+                    self.assertTrue(global_var_storage.get_variable("ascendc_sub_super_kernel_early_start_set_flag"))
                     self.assertTrue(global_var_storage.get_variable("ascendc_sub_super_kernel_early_start_wait_flag"))
         global_var_storage.global_storage_reset()
 

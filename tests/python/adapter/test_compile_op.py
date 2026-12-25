@@ -9,11 +9,13 @@
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
+import itertools
 import os
 import sys
 import shutil
 import subprocess
 import unittest
+import re
 from unittest import mock
 import tbe
 import json
@@ -21,6 +23,7 @@ from collections import namedtuple
 from tbe.common.repository_manager import interface
 from tbe.common.platform import set_current_compile_soc_info, get_soc_spec
 from tbe.common import register
+from tbe.common.context.op_context import OpContext
 from tbe.common import buildcfg
 
 THIS_FILE_NAME = __file__
@@ -120,6 +123,213 @@ class TestCompileOp(unittest.TestCase):
             tensor_list_source,
         )
         self.assertIn("OOMCheckTensorListRange(xs, 2)", tensor_list_source)
+
+    def _check_wrapper_options(self, options, wait, set_next):
+        expected = []
+        if wait:
+            expected.append("-D__ASCENDC_AUTO_INSERT_WAIT_PRE_TASK_END")
+        if set_next:
+            expected.append("-D__ASCENDC_AUTO_INSERT_SET_NEXT_TASK_START")
+        self.assertCountEqual([opt for opt in options if opt.startswith("-D__ASCENDC_AUTO_INSERT_")], expected)
+
+    def test_early_start_wrapper_capabilities(self):
+        for sk_enabled, sub_combine, options, supported in (
+            (True, True, "early-start=1", True),
+            (True, True, "early-start=0", False),
+            (True, True, "", False),
+            (True, True, "early-start=1:debug-sync-all=1", False),
+            (False, True, "early-start=1", False),
+            (True, False, "early-start=1", False),
+        ):
+            with (
+                self.subTest(sk=sk_enabled, combine=sub_combine, options=options),
+                OpContext("static") as context,
+                mock.patch.object(global_var_storage, "ascendc_enable_super_kernel", sk_enabled),
+            ):
+                context.add_addition("super_kernel_sub_combine", sub_combine)
+                context.add_addition("super_kernel_sub_info", {"super_kernel_options": options})
+                compile_info = CompileInfo()
+                inferred = mock.Mock(super_kernel_early_start_set_flag=False, super_kernel_early_start_wait_flag=False)
+                options_tuple = CompileOptionTuple([], [])
+                handle_sk_codegen_options(compile_info, inferred)
+                self.assertFalse(compile_info.super_kernel_early_start_wait_flag)
+                self.assertFalse(compile_info.super_kernel_early_start_set_flag)
+                if sk_enabled and sub_combine:
+                    tiling_info = TilingInfo()
+                    tiling_info.static_shape_flag = True
+                    gen_sub_super_kernel_compile_options(options_tuple, tiling_info, compile_info)
+                self._check_wrapper_options(options_tuple.compile_options, supported, supported)
+                self.assertEqual(compile_info.super_kernel_early_start_set_flag, supported)
+                self.assertEqual(compile_info.super_kernel_early_start_wait_flag, supported)
+
+    def test_early_start_static_enablement(self):
+        for options, enabled in (
+            ("early-start=0", False),
+            ("early-start=1", True),
+            ("early-start=1:debug-sync-all=1", False),
+        ):
+            with (
+                self.subTest(options=options),
+                OpContext("static") as context,
+                mock.patch.object(global_var_storage, "ascendc_enable_super_kernel", True),
+            ):
+                context.add_addition("super_kernel_sub_combine", True)
+                context.add_addition("super_kernel_sub_info", {"super_kernel_options": options})
+                compile_info = CompileInfo()
+                inferred = mock.Mock(super_kernel_early_start_set_flag=False, super_kernel_early_start_wait_flag=True)
+                options_tuple = CompileOptionTuple([], [])
+                handle_sk_codegen_options(compile_info, inferred)
+                self.assertTrue(compile_info.super_kernel_early_start_wait_flag)
+                self.assertFalse(compile_info.super_kernel_early_start_set_flag)
+                tiling_info = TilingInfo()
+                tiling_info.static_shape_flag = True
+                gen_sub_super_kernel_compile_options(options_tuple, tiling_info, compile_info)
+                self._check_wrapper_options(options_tuple.compile_options, False, enabled)
+                self.assertEqual(compile_info.super_kernel_early_start_set_flag, enabled)
+                for macro in (
+                    "-D__ASCENDC_SUPERKERNEL_EARLY_START_V3",
+                    "-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END",
+                    "-D__ASCENDC_ENABLE_SET_NEXT_TASK_START",
+                ):
+                    self.assertEqual(macro in options_tuple.compile_options, enabled)
+
+    def test_early_start_codegen_when_recorded_off(self):
+        self._check_early_start_codegen(False, False, False)
+        self._check_early_start_codegen(True, True, False, debug_sync=True)
+        for native_wait, native_set in itertools.product((False, True), repeat=2):
+            with self.subTest(native_wait=native_wait, native_set=native_set):
+                self._check_early_start_codegen(True, native_wait, native_set)
+
+    def _check_early_start_codegen(self, sub_combine, native_wait, native_set, debug_sync=False):
+        op_info = OpInfo(kernel_name="es_test", op_type="EsTest", inputs=[], outputs=[], origin_inputs=[])
+        tiling_info = TilingInfo()
+        tiling_info.static_shape_flag = True
+        tiling_info.raw_run_info = {"workspaces": [0]}
+        with (
+            TemporaryDirectory() as output,
+            OpContext("static") as context,
+            mock.patch.object(global_var_storage, "ascendc_enable_super_kernel", True),
+            mock.patch.object(compile_op_module, "get_v220_kernel_type_mix_flag", return_value=(False, False)),
+            mock.patch.object(compile_op_module, "get_current_build_config", return_value=False),
+        ):
+            context.add_addition("super_kernel_sub_combine", sub_combine)
+            options = "early-start=0:debug-sync-all=1" if debug_sync else "early-start=0"
+            context.add_addition("super_kernel_sub_info", {"super_kernel_options": options})
+            compile_info = CompileInfo()
+            compile_info.src_file = "es_test.cpp"
+            compile_info.tiling_key_list = ["0", "1"]
+            compile_info.gen_kernel_func_file = os.path.join(output, "wrapper.cpp")
+            inferred = mock.Mock(
+                super_kernel_early_start_set_flag=native_set, super_kernel_early_start_wait_flag=native_wait
+            )
+            options_tuple = CompileOptionTuple([], [])
+            spec = mock.Mock(sk_compile_info=compile_info, sk_compile_option_tuple=options_tuple)
+            spec.begin_sk_recording.return_value = sub_combine
+            spec.compile_info.dst_file = os.path.join(output, "es_test.o")
+            with (
+                mock.patch.object(compile_op_module, "gen_op_stub_kernel_func"),
+                mock.patch.object(compile_op_module, "handle_compile_options"),
+                mock.patch.object(compile_op_module, "compile_kernel_and_meta"),
+                mock.patch.object(compile_op_module, "compile_sk_bind"),
+            ):
+                compile_op_module._record_kernel_spec_sk_commands(spec, op_info, inferred, tiling_info, "es_test")
+            if not sub_combine:
+                self.assertFalse(options_tuple.compile_options)
+                return
+            supported = not debug_sync
+            auto_wait = supported and not native_wait
+            auto_set = supported and not native_set
+            self._check_wrapper_options(options_tuple.compile_options, auto_wait, auto_set)
+            self.assertEqual(compile_info.super_kernel_early_start_set_flag, supported or native_set)
+            self.assertEqual(compile_info.super_kernel_early_start_wait_flag, supported or native_wait)
+            DFXSectionGenerator().dfx_info_reset(op_info)
+            gen_kernel_fun(compile_info, "es_test", op_info, tiling_info, options_tuple)
+            with open(compile_info.gen_kernel_func_file) as generated:
+                source = generated.read()
+            self.assertNotIn("__ASCENDC_SUPERKERNEL_EARLY_START_V3", source)
+            self.assertEqual(source.count("AscendC::WaitPreTaskEnd();"), 1)
+            self.assertEqual(source.count("AscendC::SetNextTaskStart();"), 1)
+            if shutil.which("g++"):
+                self._check_early_start_specialization(source, options_tuple.compile_options, auto_wait, auto_set)
+
+    def _check_early_start_specialization(self, source, options, auto_wait, auto_set):
+        wrapper = "\n".join(line for line in source.splitlines() if not line.startswith("#include"))
+        for v3, wait, set_next in itertools.product((False, True), repeat=3):
+            with self.subTest(v3=v3, wait=wait, set_next=set_next):
+                command = ["g++", "-E", "-P", "-x", "c++", "-", *options]
+                if v3:
+                    command.append("-D__ASCENDC_SUPERKERNEL_EARLY_START_V3")
+                if wait:
+                    command.append("-D__ASCENDC_ENABLE_WAIT_PRE_TASK_END")
+                if set_next:
+                    command.append("-D__ASCENDC_ENABLE_SET_NEXT_TASK_START")
+                code = subprocess.run(command, input=wrapper, capture_output=True, text=True, check=True).stdout
+                self.assertIn("es_test(", code)
+                self.assertEqual("AscendC::WaitPreTaskEnd();" in code, wait and auto_wait)
+                self.assertEqual("AscendC::SetNextTaskStart();" in code, set_next and auto_set)
+
+    def _generate_early_start_restart_source(self, soc, core_type, native_set, native_wait):
+        SetCurrentSocInfo(soc)
+        op_info = OpInfo(kernel_name="es_restart", op_type="EsTest", inputs=[], outputs=[], origin_inputs=[])
+        tiling_info = TilingInfo()
+        tiling_info.static_shape_flag = True
+        tiling_info.raw_run_info = {"workspaces": [0]}
+        tiling_info.tiling_key_list = ["0", "1"]
+        with (
+            TemporaryDirectory() as output,
+            mock.patch.object(CommonUtility, "get_kernel_meta_parent_dir", return_value=output),
+            OpContext("static") as context,
+            mock.patch.object(global_var_storage, "ascendc_enable_super_kernel", True),
+            mock.patch.object(global_var_storage, "ascendc_enable_aicore_exception_restart", True),
+            mock.patch.object(compile_op_module, "get_v220_kernel_type_mix_flag", return_value=(False, False)),
+            mock.patch.object(compile_op_module, "get_actual_kernel_type", return_value=core_type),
+            mock.patch.object(compile_op_module, "get_current_build_config", return_value=False),
+        ):
+            context.add_addition("super_kernel_sub_combine", True)
+            context.add_addition("super_kernel_sub_info", {"super_kernel_options": "early-start=1"})
+            compile_info = CompileInfo()
+            compile_info.src_file = "es_restart.cpp"
+            compile_info.tiling_key_list = ["0", "1"]
+            compile_info.gen_kernel_func_file = os.path.join(output, "wrapper.cpp")
+            inferred = mock.Mock(
+                super_kernel_early_start_set_flag=native_set, super_kernel_early_start_wait_flag=native_wait
+            )
+            options_tuple = CompileOptionTuple([], [])
+            handle_sk_codegen_options(compile_info, inferred)
+            gen_sub_super_kernel_compile_options(options_tuple, tiling_info, compile_info)
+            self._check_wrapper_options(options_tuple.compile_options, not native_wait, not native_set)
+            self.assertTrue(compile_info.super_kernel_early_start_set_flag)
+            self.assertTrue(compile_info.super_kernel_early_start_wait_flag)
+            DFXSectionGenerator().dfx_info_reset(op_info)
+            gen_kernel_fun(compile_info, "es_restart", op_info, tiling_info, options_tuple)
+            with open(compile_info.gen_kernel_func_file) as generated:
+                return generated.read()
+
+    def test_early_start_codegen_with_restart(self):
+        previous_soc = get_soc_spec("SOC_VERSION")
+        self.addCleanup(SetCurrentSocInfo, previous_soc)
+        for soc, core_type, native_set, native_wait in itertools.product(
+            ("Ascend910_9392", "Ascend950PR_9599"),
+            (CORE_TYPE_CUBE, CORE_TYPE_VEC, CORE_TYPE_MIX),
+            (False, True),
+            (False, True),
+        ):
+            with self.subTest(soc=soc, core=core_type, native_set=native_set, native_wait=native_wait):
+                source = self._generate_early_start_restart_source(soc, core_type, native_set, native_wait)
+                self.assertEqual(source.count("AscendC::WaitPreTaskEnd();"), 1)
+                self.assertEqual(source.count("AscendC::SetNextTaskStart();"), 1)
+                ordered = (
+                    "do {",
+                    "AscendC::WaitPreTaskEnd();",
+                    "    es_restart(",
+                    "AscendC::GetRestart(0)",
+                    "AscendC::SetRestart(0)",
+                    "break;",
+                    "} while(1);",
+                    "AscendC::SetNextTaskStart();",
+                )
+                positions = [source.index(statement) for statement in ordered]
+                self.assertEqual(positions, sorted(positions))
 
     def setUp(self):
         # operator before each testcase

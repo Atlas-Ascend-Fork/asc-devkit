@@ -111,7 +111,11 @@ from .ascendc_compile_base import (
     link_relocatable_meta_file,
     link_sk_norm_combine,
 )
-from .super_kernel_sub_op_compile import split_sub_kernel_objs, gen_sub_super_kernel_compile_options
+from .super_kernel_sub_op_compile import (
+    add_auto_early_start_options,
+    gen_sub_super_kernel_compile_options,
+    split_sub_kernel_objs,
+)
 from .static_compile_resource_generator import KernelSpecCompilation, gen_sk_bind_source
 from .super_kernel_option_parse import parse_super_kernel_options
 from .kernel_info_infer import KernelInfoInfer
@@ -449,6 +453,10 @@ def gen_kernel_fun(
     source += "    AscendC::g_superKernelSetWaitFlagCountDifference = "
     source += "AscendC::SUPER_KERNEL_SET_WAIT_FLAG_COUNT_INITIAL_VALUE;\n"
     source += "#endif\n"
+    source += "#if defined(__ASCENDC_AUTO_INSERT_WAIT_PRE_TASK_END) && "
+    source += "defined(__ASCENDC_ENABLE_WAIT_PRE_TASK_END)\n"
+    source += "    AscendC::WaitPreTaskEnd();\n"
+    source += "#endif\n"
     source += "#if defined(TEMPLATE_PARAMS_LEN) && TEMPLATE_PARAMS_LEN != 0\n"
     source += gen_usr_origin_kernel_function_call(func_name, opinfo, tiling_info, has_template=True)
     source += "#else\n"
@@ -523,6 +531,11 @@ def gen_kernel_fun(
         source += "        break;\n"
         source += "    }\n"
         source += "} while(1);\n"
+
+    source += "#if defined(__ASCENDC_AUTO_INSERT_SET_NEXT_TASK_START) && "
+    source += "defined(__ASCENDC_ENABLE_SET_NEXT_TASK_START)\n"
+    source += "    AscendC::SetNextTaskStart();\n"
+    source += "#endif\n"
 
     from asc_op_compile_base.common.buildcfg.buildcfg_mapping import status_check
 
@@ -1089,6 +1102,9 @@ def _record_kernel_spec_sk_commands(kernel_spec, op_info, infered_info, tiling_i
     DFXSectionGenerator().update_is_support(op_info)
     compile_info.raw_tiling_key_kernel_type = copy.deepcopy(compile_info.tiling_key_kernel_type)
     handle_sk_codegen_options(compile_info, infered_info)
+    # Specialization can enable ES later, even when it is disabled during SK recording.
+    if compile_info.super_kernel_info.get("sp_options", {}).get("debug-sync-all", "0") != "1":
+        add_auto_early_start_options(compile_options, compile_info)
     workspace_idx = gen_op_stub_kernel_func(
         compile_info, op_info, compile_options, tiling_info, distinct_tag, kernel_meta_dir
     )

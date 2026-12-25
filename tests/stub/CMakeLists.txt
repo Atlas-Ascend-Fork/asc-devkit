@@ -323,6 +323,21 @@ add_adv_llt(ascend310p 2002 __DAV_M200__)
 add_adv_llt(ascend610 2002 __DAV_M200__)
 add_adv_llt(ascend310B1 3002 __DAV_M300__)
 
+# V3 and FORCE instantiate different inline implementations; keep their definitions isolated.
+foreach(arch IN ITEMS 2201 3510)
+    foreach(mode IN ITEMS v3 force)
+        set(early_start ascendc_ut_early_start_${arch}_${mode})
+        add_local_llt(${early_start} ${arch} reg/early_start_trace.h
+            ../api/basic_api/early_start/test_early_start.cpp)
+        configure_kernel_runtime(${early_start} $<$<EQUAL:${arch},2201>:__DAV_C220__>
+            $<$<EQUAL:${arch},3510>:__DAV_C310__>)
+        if(mode STREQUAL "v3")
+            target_compile_definitions(${early_start} PRIVATE __ASCENDC_SUPERKERNEL_EARLY_START_V3
+                __ASCENDC_ENABLE_WAIT_PRE_TASK_END __ASCENDC_ENABLE_SET_NEXT_TASK_START)
+        endif()
+    endforeach()
+endforeach()
+
 include(../api/basic_api/stub_cases.cmake)
 function(add_basic_llt product arch)
     if(NOT TARGET mockcpp_static OR (DEFINED BASIC_UT_PRODUCT_TYPE_LIST AND NOT product IN_LIST BASIC_UT_PRODUCT_TYPE_LIST))

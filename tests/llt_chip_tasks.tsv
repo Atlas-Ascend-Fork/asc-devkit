@@ -27,6 +27,8 @@
 2201	ascendc_ut_cache_api_2201	basic_test_five	basic_test_five	-
 2201	ascendc_ut_cache_ctrl_2201	basic_test_five	basic_test_five	-
 2201	ascendc_ut_ceil_div_2201	basic_test_four	basic_test_four	-
+2201	ascendc_ut_early_start_2201_force	basic_test_five	basic_test_five	-
+2201	ascendc_ut_early_start_2201_v3	basic_test_five	basic_test_five	-
 2201	ascendc_ut_scalar_compute_2201	basic_test_five	basic_test_five	-
 2201	ascendc_ut_std_api_ascend910B1	basic_test_four	basic_test_four	-
 2201	ascendc_ut_sync_2201	basic_test_five	basic_test_five	-
@@ -49,6 +51,8 @@
 3510	ascendc_ut_cache_api_3510	basic_test_five	basic_test_five	-
 3510	ascendc_ut_cache_ctrl_3510	basic_test_five	basic_test_five	-
 3510	ascendc_ut_ceil_div_3510	basic_test_four	basic_test_four	-
+3510	ascendc_ut_early_start_3510_force	basic_test_five	basic_test_five	-
+3510	ascendc_ut_early_start_3510_v3	basic_test_five	basic_test_five	-
 3510	ascendc_ut_reg_compute_ascend950pr_9599	basic_test_five	basic_test_five	-
 3510	ascendc_ut_simt_api_ascend950pr_9599	basic_test_five	basic_test_five	arm_test
 3510	ascendc_ut_simt_atomic_3510	basic_test_five	basic_test_five	arm_test
