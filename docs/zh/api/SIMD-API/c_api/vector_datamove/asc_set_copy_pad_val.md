@@ -50,6 +50,10 @@ __aicore__ inline void asc_set_copy_pad_val(<dtype> pad_value)
 
 `dtype`取值为：`int8_t`、`uint8_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`。
 
+<!-- npu="950" id11 -->
+Ascend 950PR&950DT系列产品还支持`int64_t`和`uint64_t`。
+<!-- end id11 -->
+
 ### 函数原型典型示例
 
 ```c
