@@ -1,4 +1,7 @@
 #include <string.h>
+#include <string>
+#include <vector>
+#include "base/err_msg.h"
 #include "graph/types.h"
 #include "aclnn_non_contiguous_behavior_test2.h"
 
@@ -122,6 +125,12 @@ extern aclnnStatus NnopbaseSetRef(void *executor, const size_t inputIrIdx, const
 extern void NnopbaseSetMatchArgsFlag(void *executor);
 extern bool NnopbaseMatchArgs(void *executor, uint64_t *workspaceLen);
 extern void __attribute__((weak)) NnopbaseSetParamCheckMode(void *executor, const uint32_t mode);
+extern aclnnStatus NnopbaseGetUnContiguousTensors(void *executor, const aclTensorList **inTensors);
+extern aclnnStatus NnopbaseSetUnContExecutor(void *executor, aclOpExecutor *inExe, const size_t inWsSize);
+extern aclnnStatus NnopbaseGetUnContExecutor(void *executor, aclOpExecutor **inExe, size_t *inWsSize);
+extern void *NnopbaseGetApiFunc(const char *funcName);
+using AclnnContiguousGetWorkspaceSizeFunc = aclnnStatus (*)(const aclTensorList *, uint64_t *, aclOpExecutor **);
+using AclnnFunc = aclnnStatus (*)(void *, uint64_t, aclOpExecutor *, aclrtStream);
 #define NNOPBASE_NON_CONTIGUOUS_REJECT          0U
 #define NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS 1U
 #define NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH     2U
@@ -130,6 +139,7 @@ extern aclnnStatus __attribute__((weak)) NnopbaseSetNonContiguousBehavior(void *
 #define ACLNN_SUCCESS  0
 #define ACLNN_ERR_PARAM_NULLPTR 161001
 #define ACLNN_ERR_PARAM_INVALID 161002
+#define NNOPBASE_INVALID_ARGUMENT "EZ1010"
 
 #define NNOPBASE_ASSERT_OK_RETVAL(v)                                    \
     do {                                                                \
@@ -208,7 +218,20 @@ aclnnStatus aclnnNonContiguousBehaviorTest2GetWorkspaceSize(
     } else {
         NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddSupportList(*executor, &supportList, socSupportList, socSupportListLen));
     }
+
+    uint64_t inContWorkspaceSize = 0U;
+    const aclTensorList *inUnContTensors = nullptr;
+    aclOpExecutor *aclInExecutor = nullptr;
+    NnopbaseGetUnContiguousTensors(*executor, &inUnContTensors);
+    if (inUnContTensors != nullptr) {
+        static AclnnContiguousGetWorkspaceSizeFunc aclnnContiguousGetWorkspaceSize = (AclnnContiguousGetWorkspaceSizeFunc)NnopbaseGetApiFunc("aclnnContiguousGetWorkspaceSize");
+        NNOPBASE_ASSERT_NOTNULL_RETVAL(aclnnContiguousGetWorkspaceSize);
+        NNOPBASE_ASSERT_OK_RETVAL(aclnnContiguousGetWorkspaceSize(inUnContTensors, &inContWorkspaceSize, &aclInExecutor));
+        NnopbaseSetUnContExecutor(*executor, aclInExecutor, inContWorkspaceSize);
+    }
+
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseRunForWorkspace(*executor, workspaceSize));
+    *workspaceSize += inContWorkspaceSize;
     NnopbaseReportApiInfo(timeStamp, dfxId);
     return ACLNN_SUCCESS;
 }
@@ -221,6 +244,28 @@ aclnnStatus aclnnNonContiguousBehaviorTest2(
 {
     uint64_t timeStamp = NnopbaseMsprofSysTime();
     static NnopbaseDfxId dfxId = {0x60000, __func__, false};
+    uint64_t inContWorkspaceSize = 0U;
+    aclOpExecutor *aclInExecutor = nullptr;
+    void *inWorkspace = nullptr;
+    NnopbaseGetUnContExecutor(executor, &aclInExecutor, &inContWorkspaceSize);
+    if (workspaceSize < inContWorkspaceSize) {
+        const std::string value = std::to_string(workspaceSize);
+        const std::string requiredSize = std::to_string(inContWorkspaceSize);
+        const std::string reason = std::string("The passed workspace size ") + value +
+            " does not meet the minimum workspace size " + requiredSize +
+            " actually required by the AutoContiguous API";
+        const std::vector<const char*> msgKey = {"value", "paraName", "reason"};
+        const std::vector<const char*> msgValue = {value.c_str(), "workspaceSize", reason.c_str()};
+        REPORT_PREDEFINED_ERR_MSG(NNOPBASE_INVALID_ARGUMENT, msgKey, msgValue);
+        return ACLNN_ERR_PARAM_INVALID;
+    }
+    workspaceSize -= inContWorkspaceSize;
+    inWorkspace = (char *)workspace + workspaceSize;
+    if (aclInExecutor != nullptr) {
+        static AclnnFunc aclnnContiguous = (AclnnFunc)NnopbaseGetApiFunc("aclnnContiguous");
+        NNOPBASE_ASSERT_NOTNULL_RETVAL(aclnnContiguous);
+        NNOPBASE_ASSERT_OK_RETVAL(aclnnContiguous(inWorkspace, inContWorkspaceSize, aclInExecutor, stream));
+    }
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseRunWithWorkspace(executor, stream, workspace, workspaceSize));
     NnopbaseReportApiInfo(timeStamp, dfxId);
     return ACLNN_SUCCESS;

@@ -63,10 +63,10 @@ enum NnopbaseAttrDtype {
     kNnopbaseString,
     kNnopbaseAttrEnd
 };
-uint32_t socSupportList[] = {SOC_VERSION_ASCEND910_93,SOC_VERSION_ASCEND910B,SOC_VERSION_ASCEND950,SOC_VERSION_INVALID};
+uint32_t socSupportList[] = {SOC_VERSION_ASCEND910B,SOC_VERSION_ASCEND950,SOC_VERSION_INVALID,SOC_VERSION_INVALID};
 uint32_t socSupportListLen = 4;
 
-static const char *socNameList[] = {"ascend910_93", "ascend910b", "ascend950", "ascend960"};
+static const char *socNameList[] = {"ascend910b", "ascend950", "ascend960", "ascendunknown1"};
 static const size_t socNameListLen = 4;
 TensorDesc inputDesc0_0[3] =
     {{ge::DT_INT64, ge::FORMAT_ND},
@@ -121,8 +121,10 @@ static bool NnopbaseMatchSocName(const char *socName, const char * const *nameLi
 }
 static const char *socMatch0Names[] = {"ascend950", "ascend960"};
 static const char *socMatch1Names[] = {"ascend950"};
-static const char *socMatch2Names[] = {"ascend910_93", "ascend910b"};
-static const char *socMatch3Names[] = {"ascend960"};
+static const char *socMatch2Names[] = {"ascend910b"};
+static const char *socMatch3Names[] = {"ascendunknown1"};
+static const char *socMatch4Names[] = {"ascend960"};
+static const char *socMatch5Names[] = {"ascend950", "ascendunknown1"};
 } // namespace
 
 extern void NnopbaseOpLogE(const aclnnStatus code, const char *const expr);
@@ -169,13 +171,8 @@ extern void __attribute__((weak)) NnopbaseSetParamCheckMode(void *executor, cons
 extern aclnnStatus NnopbaseGetUnContiguousTensors(void *executor, const aclTensorList **inTensors);
 extern aclnnStatus NnopbaseSetUnContExecutor(void *executor, aclOpExecutor *inExe, const size_t inWsSize);
 extern aclnnStatus NnopbaseGetUnContExecutor(void *executor, aclOpExecutor **inExe, size_t *inWsSize);
-extern aclnnStatus NnopbaseGetRefUnContiguousTensors(void *executor, const aclTensorList **unContTensors, const aclTensorList **contTensors);
-extern aclnnStatus NnopbaseSetViewCopyExecutor(void *executor, aclOpExecutor *exe);
-extern aclnnStatus NnopbaseGetViewCopyExecutor(void *executor, aclOpExecutor **exe);
-extern aclnnStatus NnopbaseReleaseRefContiguousTensors(void *executor, const aclTensorList **tensors);
 extern void *NnopbaseGetApiFunc(const char *funcName);
 using AclnnContiguousGetWorkspaceSizeFunc = aclnnStatus (*)(const aclTensorList *, uint64_t *, aclOpExecutor **);
-using AclnnViewCopyGetWorkspaceSizeFunc = aclnnStatus (*)(const aclTensorList *, const aclTensorList *, uint64_t *, aclOpExecutor **);
 using AclnnFunc = aclnnStatus (*)(void *, uint64_t, aclOpExecutor *, aclrtStream);
 #define NNOPBASE_NON_CONTIGUOUS_REJECT          0U
 #define NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS 1U
@@ -255,13 +252,19 @@ aclnnStatus aclnnNonContiguousBehaviorTest2GetWorkspaceSize(
     }
     NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddOutput(*executor, out, 0));
     if (NnopbaseSetNonContiguousBehavior != NULL) {
-        if ((currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch2Names, 2))) {
+        if ((currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch2Names, 1))) {
             NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "x", true, NNOPBASE_NON_CONTIGUOUS_REJECT));
             NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "y", true, NNOPBASE_NON_CONTIGUOUS_REJECT));
             NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 2, "xs", true, NNOPBASE_NON_CONTIGUOUS_REJECT));
             NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "out", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
         }
         else if ((currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch3Names, 1))) {
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "x", true, NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "y", true, NNOPBASE_NON_CONTIGUOUS_REJECT));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 2, "xs", true, NNOPBASE_NON_CONTIGUOUS_REJECT));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "out", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
+        }
+        else if ((currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch4Names, 1))) {
             NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "x", true, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
             NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "y", true, NNOPBASE_NON_CONTIGUOUS_REJECT));
             NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 2, "xs", true, NNOPBASE_NON_CONTIGUOUS_REJECT));
@@ -290,7 +293,7 @@ aclnnStatus aclnnNonContiguousBehaviorTest2GetWorkspaceSize(
 
     uint64_t inContWorkspaceSize = 0U;
     const aclTensorList *inUnContTensors = nullptr;
-    if (NnopbaseGetSocName == NULL || (currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch1Names, 1))) {
+    if (NnopbaseGetSocName == NULL || (currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch5Names, 2))) {
         aclOpExecutor *aclInExecutor = nullptr;
         NnopbaseGetUnContiguousTensors(*executor, &inUnContTensors);
         if (inUnContTensors != nullptr) {
@@ -319,7 +322,7 @@ aclnnStatus aclnnNonContiguousBehaviorTest2(
     uint64_t inContWorkspaceSize = 0U;
     aclOpExecutor *aclInExecutor = nullptr;
     void *inWorkspace = nullptr;
-    if (NnopbaseGetSocName == NULL || (currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch1Names, 1))) {
+    if (NnopbaseGetSocName == NULL || (currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch5Names, 2))) {
         NnopbaseGetUnContExecutor(executor, &aclInExecutor, &inContWorkspaceSize);
         if (workspaceSize < inContWorkspaceSize) {
             const std::string value = std::to_string(workspaceSize);

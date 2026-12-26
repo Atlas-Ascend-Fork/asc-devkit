@@ -684,22 +684,26 @@ TEST_F(TEST_OPBUILD, AclnnSocVersionTest1RunSuccess) { CheckAclnnOp("SocVersionT
 
 TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorRunSuccess) { CheckAclnnOp("NonContiguousBehaviorTest"); }
 
-void CheckNonContiguousBehaviorTest2SingleSoc(bool useBaseConfig)
+void CheckNonContiguousBehaviorTest2SingleSoc(const std::string& computeUnit, const std::string& goldenSuffix)
 {
     // A single supported SOC exercises the common AddInput path without SOC dispatch.
     OpDef opDef = OpDefFactory::OpDefCreate("NonContiguousBehaviorTest2");
     auto& configs = opDef.AICore().GetAICoreConfigs();
+    const bool eraseAllConfigs = (goldenSuffix == "_base");
+    const bool keep950Only = (goldenSuffix == "_ascend950");
     for (auto it = configs.begin(); it != configs.end();) {
-        if (useBaseConfig || std::string(it->first.GetString()) != "ascend950") {
+        const std::string soc(it->first.GetString());
+        if (eraseAllConfigs || (keep950Only && soc != "ascend950")) {
             it = configs.erase(it);
         } else {
             ++it;
         }
     }
-    if (useBaseConfig) {
+    if (eraseAllConfigs) {
         opDef.Input("xs").IgnoreContiguous();
-        char* argv[] = {"opbuild", "--compute_unit=ascend950"};
-        opbuild::Params::GetInstance().Parse(2, argv);
+    }
+    if (!computeUnit.empty()) {
+        opbuild::Params::GetInstance().optionParams_["compute_unit"] = computeUnit;
     }
     opDef.FollowImpl();
     std::vector<std::string> opsvec({"NonContiguousBehaviorTest2"});
@@ -712,12 +716,12 @@ void CheckNonContiguousBehaviorTest2SingleSoc(bool useBaseConfig)
     opdefName.decName = "aclnn_non_contiguous_behavior_test2";
     opdefName.fileName = opdefName.decName;
     opGen.AclopGenOpCode(opDef, opdefName, "aclnn", {}, 0U);
+    opbuild::Params::GetInstance().optionParams_.erase("compute_unit");
 
     const char* srcPath = getenv("OPS_SRC_FILE_PATH");
     ASSERT_NE(srcPath, nullptr);
     CompareAndRemoveFile(
-        std::string(srcPath) + "/" + opdefName.decName + (useBaseConfig ? "_base" : "_ascend950") + ".cpp.txt",
-        opdefName.fileName + ".cpp");
+        std::string(srcPath) + "/" + opdefName.decName + goldenSuffix + ".cpp.txt", opdefName.fileName + ".cpp");
     for (const std::string extension : {".h"}) {
         const std::string genFile = opdefName.fileName + extension;
         const std::string srcFile = std::string(srcPath) + "/" + opdefName.decName + extension + ".txt";
@@ -736,9 +740,14 @@ void CheckNonContiguousBehaviorTest2SingleSoc(bool useBaseConfig)
 
 TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorTest2RunSuccess)
 {
+    // With compute_unit, SOCs present in AddConfig keep their own policy, a SOC absent from
+    // AddConfig falls back to the base policy, and a SOC unknown to SOC_SUPPORT_MAP is generated
+    // with the SOC_VERSION_INVALID placeholder.
+    opbuild::Params::GetInstance().optionParams_["compute_unit"] = "ascend910b;ascend950;ascend960;ascendunknown1";
     CheckAclnnOp("NonContiguousBehaviorTest2");
-    CheckNonContiguousBehaviorTest2SingleSoc(false);
-    CheckNonContiguousBehaviorTest2SingleSoc(true);
+    opbuild::Params::GetInstance().optionParams_.erase("compute_unit");
+    CheckNonContiguousBehaviorTest2SingleSoc("", "_ascend950");
+    CheckNonContiguousBehaviorTest2SingleSoc("ascend950", "_base");
 }
 
 TEST_F(TEST_OPBUILD, AclnnMC2RunSuccess) { CheckAclnnOp("MC2Test", {".cpp"}); }
@@ -1939,7 +1948,7 @@ TEST_F(TEST_OPBUILD, AclnnAddTik2WithComputeUnitRunSuccess)
     EXPECT_TRUE(nullptr != src_path);
     setenv("OPS_PROJECT_NAME", "aclnn_compute_unit", 1);
     setenv("OPS_DIRECT_ACCESS_PREFIX", "aclnn", 1);
-    opbuild::Params::GetInstance().optionParams_["compute_unit"] = "ascend910b";
+    opbuild::Params::GetInstance().optionParams_["compute_unit"] = "ascend910b;ascend950";
     (void)opbuild_main(3, {"opbuild", so_path, "."});
     opbuild::Params::GetInstance().optionParams_.erase("compute_unit");
     std::string src_file, gen_file;

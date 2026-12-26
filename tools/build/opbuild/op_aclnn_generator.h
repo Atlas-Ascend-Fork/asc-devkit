@@ -250,12 +250,17 @@ public:
     ContiguousParamConfig* FindParamConfig(
         std::vector<ContiguousParamConfig>& contConfigs, const std::string& name) const;
     ContiguousPolicyConfig NormalizeParamPolicy(OpParamDef& param, bool isInput, bool useBehavior) const;
+    // 获取指定SOC的最终策略：未显式配置该SOC时回退到base策略
+    const ContiguousPolicyConfig& GetEffectiveSocPolicy(
+        const ContiguousParamConfig& config, const std::string& soc) const;
     void InitPolicyConfigs(const std::vector<OpParamDef>& params, bool isInput, ContiguousConfigSet& configs) const;
     void CollectBasePolicies(OpDef& opDef, ContiguousConfigSet& configs) const;
     void CollectSocParamPolicies(SocPolicyContext& context, ContiguousConfigSet& configs) const;
     void InheritSocLegacyAutoPolicy(const std::string& soc, ContiguousConfigSet& configs) const;
     void CollectSocPolicies(
         OpDef& opDef, const std::string& soc, OpAICoreConfig& config, ContiguousConfigSet& configs) const;
+    void CollectTargetSocPolicies(
+        OpDef& opDef, const std::vector<std::string>& socs, ContiguousConfigSet& configs) const;
     // 按全部输入/输出的最终policy对SOC分组，用于生成完整的policy配置
     std::vector<std::vector<std::string>> GetContiguousPolicySocGroups(const ContiguousConfigSet& contConfigs) const;
     void AppendPolicyGroupKey(
@@ -314,18 +319,18 @@ public:
     void GenerateCurrentSocDeclaration(std::ofstream& outfile, const std::string& indent = "    ") const;
     void GenerateViewDeclaration(std::ofstream& outfile, const std::string& indent = "    ") const;
     void GetPassThroughSocsForParam(
-        const std::vector<ContiguousParamConfig>& contConfigs, size_t idx, bool& hasPassThrough,
-        std::vector<std::string>& passThroughSocs) const;
+        const std::vector<ContiguousParamConfig>& contConfigs, const std::set<std::string>& socs, size_t idx,
+        bool& hasPassThrough, std::vector<std::string>& passThroughSocs) const;
     void GenSingleInputCode(
         OpDefIoDesc& opDefIoDesc, OpDefName& opdefName, std::ofstream& outfile, const OpCodeGenConfig& genConfig,
-        const std::vector<ContiguousParamConfig>& contConfigs) const;
+        const ContiguousConfigSet& contConfigSet) const;
     void GenDynamicInputIgnoreContCode(
-        OpDefIoDesc& opDefIoDesc, const std::vector<ContiguousParamConfig>& contConfigs, std::ofstream& outfile,
+        OpDefIoDesc& opDefIoDesc, const ContiguousConfigSet& contConfigSet, std::ofstream& outfile,
         const OpCodeGenConfig& genConfig) const;
     void GenDynamicInputWeakSymbolCode(
         OpDefIoDesc& opDefIoDesc, std::ofstream& outfile, const std::string& indent) const;
     void GenInputIgnoreContCode(
-        OpDefIoDesc& opDefIoDesc, const std::vector<ContiguousParamConfig>& contConfigs, std::ofstream& outfile,
+        OpDefIoDesc& opDefIoDesc, const ContiguousConfigSet& contConfigSet, std::ofstream& outfile,
         const OpCodeGenConfig& genConfig) const;
     void AclnnOpGenCodeSetUnContInfo(OpDef& opDef, std::ofstream& outfile, bool needSocCheck) const;
     void AclnnOpGenSetNonContiguousBehavior(
@@ -378,6 +383,7 @@ public:
     void AclnnOpGenCodeAttrParamDesc(
         std::vector<OpAttrDef>& attrs, const std::string& desc, std::ofstream& outfile, uint32_t version) const;
     std::string ToLower(std::string str) const;
+    std::vector<std::string> GetComputeUnitSocs() const;
     bool IsSupportProduct(OpDef& opDef) const;
     std::vector<std::string> Spilt(const std::string& str, const char delim) const;
     void AclnnGenMc2Declaration(OpDef& opDef, std::ofstream& outfile) const;

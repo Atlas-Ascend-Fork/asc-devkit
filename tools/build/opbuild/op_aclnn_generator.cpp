@@ -759,7 +759,7 @@ void AclnnOpGenerator::AclnnOpGenCodeAddInputTensors(
     if (!ValidateInputContiguousConflict(opDef)) {
         return;
     }
-    std::vector<ContiguousParamConfig> contConfigs = GetContiguousPolicyConfigs(opDef).inputs;
+    const ContiguousConfigSet contConfigSet = GetContiguousPolicyConfigs(opDef);
     if (needSocCheck) {
         for (size_t i = 0U; i < inputs.size(); i++) {
             OpDefIoDesc opDefIoDesc{inputs[i], opdefName.inputsName[i], i, opType};
@@ -769,7 +769,7 @@ void AclnnOpGenerator::AclnnOpGenCodeAddInputTensors(
                     " does not support OutputShapeDependOnCompute.");
                 return;
             }
-            GenSingleInputCode(opDefIoDesc, opdefName, outfile, {valueDependApi, true, false, "    "}, contConfigs);
+            GenSingleInputCode(opDefIoDesc, opdefName, outfile, {valueDependApi, true, false, "    "}, contConfigSet);
         }
     } else {
         for (size_t i = 0U; i < inputs.size(); i++) {
@@ -780,7 +780,7 @@ void AclnnOpGenerator::AclnnOpGenCodeAddInputTensors(
                 return;
             }
             OpDefIoDesc opDefIoDesc{inputs[i], opdefName.inputsName[i], i, opType};
-            GenSingleInputCode(opDefIoDesc, opdefName, outfile, {valueDependApi, false, false, "    "}, contConfigs);
+            GenSingleInputCode(opDefIoDesc, opdefName, outfile, {valueDependApi, false, false, "    "}, contConfigSet);
         }
     }
 }
@@ -1272,6 +1272,17 @@ std::string AclnnOpGenerator::ToLower(std::string str) const
     return str;
 }
 
+std::vector<std::string> AclnnOpGenerator::GetComputeUnitSocs() const
+{
+    std::vector<std::string> socs;
+    const std::string computeUnitCfg = opbuild::Params::GetInstance().Optional("compute_unit");
+    Split(computeUnitCfg, ';', socs);
+    for (auto& soc : socs) {
+        soc = ToLower(soc);
+    }
+    return socs;
+}
+
 bool AclnnOpGenerator::IsSupportProduct(OpDef& opDef) const
 {
     const char* productEnv = nullptr;
@@ -1320,20 +1331,44 @@ void AclnnOpGenerator::AclnnOpGenCodeExecutor(OpDef& opDef, ofstream& outfile) c
 std::vector<AclnnOpGenerator::SocEntry> AclnnOpGenerator::BuildUnifiedSocList(OpDef& opDef) const
 {
     std::vector<SocEntry> entries;
-    std::unordered_set<std::string> seenEnums;
-    const std::string opType = opDef.GetOpType().GetString();
     std::map<ge::AscendString, OpAICoreConfig> map = opDef.AICore().GetAICoreConfigs();
+    const std::vector<std::string> computeUnitSocs = GetComputeUnitSocs();
+    if (!computeUnitSocs.empty()) {
+        // Generate SOC scenarios only from compute_unit, in compute_unit order. opbuild does not
+        // validate the SOC name given by compute_unit: an unknown SOC is generated with
+        // SOC_VERSION_INVALID, same as an AICore config named "ascendxxxx".
+        for (const auto& soc : computeUnitSocs) {
+            SocEntry entry;
+            entry.socName = soc;
+            const auto enumIt = SOC_SUPPORT_MAP.find(soc);
+            entry.enumConstant = enumIt != SOC_SUPPORT_MAP.end() ? enumIt->second : "SOC_VERSION_INVALID";
+            auto aicoreIt = map.begin();
+            for (; aicoreIt != map.end(); ++aicoreIt) {
+                if (ToLower(aicoreIt->first.GetString()) == soc) {
+                    break;
+                }
+            }
+            if (aicoreIt != map.end()) {
+                entry.hasAicoreConfig = true;
+                entry.originalKey = aicoreIt->first;
+            }
+            entries.push_back(std::move(entry));
+        }
+        return entries;
+    }
 
+    // compute_unit is empty: keep the legacy behavior based on AICore configs.
+    const std::string opType = opDef.GetOpType().GetString();
     for (auto iter = map.begin(); iter != map.end(); ++iter) {
         std::string socVer = ToLower(iter->first.GetString());
         if (socVer.find("kirin") == 0) {
             continue;
         }
+        auto it = SOC_SUPPORT_MAP.find(socVer);
         SocEntry entry;
         entry.socName = socVer;
         entry.hasAicoreConfig = true;
         entry.originalKey = iter->first;
-        auto it = SOC_SUPPORT_MAP.find(socVer);
         if (it == SOC_SUPPORT_MAP.end()) {
             ASCENDLOGW(
                 "Opbuild: op %s soc version %s is not in SOC_SUPPORT_MAP, "
@@ -1342,30 +1377,8 @@ std::vector<AclnnOpGenerator::SocEntry> AclnnOpGenerator::BuildUnifiedSocList(Op
             entry.enumConstant = "SOC_VERSION_INVALID";
         } else {
             entry.enumConstant = it->second;
-            seenEnums.insert(it->second);
         }
         entries.push_back(std::move(entry));
-    }
-
-    auto computeUnitCfg = opbuild::Params::GetInstance().Optional("compute_unit");
-    if (computeUnitCfg.size() != 0) {
-        std::vector<std::string> computeUnits;
-        Split(computeUnitCfg, ';', computeUnits);
-        for (uint32_t i = 0; i < computeUnits.size(); ++i) {
-            std::string socVer = computeUnits[i];
-            auto it = SOC_SUPPORT_MAP.find(socVer);
-            if (it == SOC_SUPPORT_MAP.end()) {
-                continue;
-            }
-            if (seenEnums.find(it->second) == seenEnums.end()) {
-                SocEntry entry;
-                entry.socName = socVer;
-                entry.enumConstant = it->second;
-                entry.hasAicoreConfig = false;
-                seenEnums.insert(it->second);
-                entries.push_back(std::move(entry));
-            }
-        }
     }
     return entries;
 }
@@ -1558,23 +1571,32 @@ void AclnnOpGenerator::AclnnOpGenOpSupportListAll(
         return;
     }
     auto aicoreMap = opDef.AICore().GetAICoreConfigs();
-    OpAICoreConfig firstConfig = aicoreMap.empty() ? OpAICoreConfig() : aicoreMap.begin()->second;
     size_t reuseIdx = socEntries.size();
+    std::vector<OpParamDef> baseMergedInputs;
+    std::vector<OpParamDef> baseMergedOutputs;
+    bool hasBaseMerged = false;
     for (size_t i = 0U; i < socEntries.size(); i++) {
         std::vector<OpParamDef> inputs;
         std::vector<OpParamDef> outputs;
         if (socEntries[i].hasAicoreConfig) {
             auto it = aicoreMap.find(socEntries[i].originalKey);
-            inputs = opDef.GetMergeInputs(it->second);
-            outputs = opDef.GetMergeOutputs(it->second);
+            const auto merged = opDef.GetMergeInputsOutputs(it->second);
+            inputs = merged[0];
+            outputs = merged[1];
             AclnnOpGenOpSupportList(i, inputs, outputs, outfile, opType);
             if (!AclnnIsValueDependDataTypeSupport(inputs, opType)) {
                 return;
             }
         } else if (reuseIdx == socEntries.size()) {
             reuseIdx = i;
-            inputs = opDef.GetMergeInputs(firstConfig);
-            outputs = opDef.GetMergeOutputs(firstConfig);
+            if (!hasBaseMerged) {
+                const auto merged = opDef.GetMergeInputsOutputs(OpAICoreConfig());
+                baseMergedInputs = merged[0];
+                baseMergedOutputs = merged[1];
+                hasBaseMerged = true;
+            }
+            inputs = baseMergedInputs;
+            outputs = baseMergedOutputs;
             AclnnOpGenOpSupportList(i, inputs, outputs, outfile, opType);
             if (!AclnnIsValueDependDataTypeSupport(inputs, opType)) {
                 return;
@@ -1746,8 +1768,8 @@ void AclnnOpGenerator::CollectSocMatchArrays(OpDef& opDef) const
     for (size_t i = 0; i < inputs.size(); i++) {
         bool hasPassThrough = false;
         std::vector<std::string> passThroughSocs;
-        GetPassThroughSocsForParam(contConfigs, i, hasPassThrough, passThroughSocs);
-        if (hasPassThrough && passThroughSocs.size() < contConfigs[i].socPolicy.size()) {
+        GetPassThroughSocsForParam(contConfigs, contConfigSet.socNames, i, hasPassThrough, passThroughSocs);
+        if (hasPassThrough && passThroughSocs.size() < contConfigSet.socNames.size()) {
             GetOrCreateSocMatchArray(passThroughSocs);
         }
     }
@@ -1781,33 +1803,31 @@ void AclnnOpGenerator::EmitSocMatchArrays(std::ofstream& outfile) const
 }
 
 void AclnnOpGenerator::GetPassThroughSocsForParam(
-    const std::vector<ContiguousParamConfig>& contConfigs, size_t idx, bool& hasPassThrough,
-    std::vector<std::string>& passThroughSocs) const
+    const std::vector<ContiguousParamConfig>& contConfigs, const std::set<std::string>& socs, size_t idx,
+    bool& hasPassThrough, std::vector<std::string>& passThroughSocs) const
 {
     hasPassThrough = false;
     passThroughSocs.clear();
     if (idx < contConfigs.size()) {
-        if (contConfigs[idx].socPolicy.empty()) {
-            hasPassThrough = contConfigs[idx].basePolicy.policy == ContiguousPolicy::PASSTHROUGH;
-            return;
-        }
-        for (auto& pair : contConfigs[idx].socPolicy) {
-            if (pair.second.policy == ContiguousPolicy::PASSTHROUGH) {
+        for (const auto& soc : socs) {
+            const ContiguousPolicy policy = GetEffectiveSocPolicy(contConfigs[idx], soc).policy;
+            if (policy == ContiguousPolicy::PASSTHROUGH) {
                 hasPassThrough = true;
-                passThroughSocs.push_back(pair.first);
+                passThroughSocs.push_back(soc);
             }
         }
     }
 }
 
 void AclnnOpGenerator::GenDynamicInputIgnoreContCode(
-    OpDefIoDesc& opDefIoDesc, const std::vector<ContiguousParamConfig>& contConfigs, std::ofstream& outfile,
+    OpDefIoDesc& opDefIoDesc, const ContiguousConfigSet& contConfigSet, std::ofstream& outfile,
     const OpCodeGenConfig& genConfig) const
 {
+    const std::vector<ContiguousParamConfig>& contConfigs = contConfigSet.inputs;
     bool hasPassThrough = false;
     std::vector<std::string> passThroughSocs;
-    GetPassThroughSocsForParam(contConfigs, opDefIoDesc.index, hasPassThrough, passThroughSocs);
-    if (hasPassThrough && passThroughSocs.size() < contConfigs[opDefIoDesc.index].socPolicy.size()) {
+    GetPassThroughSocsForParam(contConfigs, contConfigSet.socNames, opDefIoDesc.index, hasPassThrough, passThroughSocs);
+    if (hasPassThrough && passThroughSocs.size() < contConfigSet.socNames.size()) {
         GenerateSocConditionCode(passThroughSocs, outfile, false, genConfig.indent);
         outfile << genConfig.indent << "    ";
         GenDynamicInputWeakSymbolCode(opDefIoDesc, outfile, genConfig.indent + "    ");
@@ -1837,18 +1857,19 @@ void AclnnOpGenerator::GenDynamicInputWeakSymbolCode(
 }
 
 void AclnnOpGenerator::GenInputIgnoreContCode(
-    OpDefIoDesc& opDefIoDesc, const std::vector<ContiguousParamConfig>& contConfigs, std::ofstream& outfile,
+    OpDefIoDesc& opDefIoDesc, const ContiguousConfigSet& contConfigSet, std::ofstream& outfile,
     const OpCodeGenConfig& genConfig) const
 {
+    const std::vector<ContiguousParamConfig>& contConfigs = contConfigSet.inputs;
     std::vector<std::string> passSocs;
     if (opDefIoDesc.index < contConfigs.size()) {
-        for (const auto& pair : contConfigs[opDefIoDesc.index].socPolicy) {
-            if (pair.second.policy == ContiguousPolicy::PASSTHROUGH) {
-                passSocs.push_back(pair.first);
+        for (const auto& soc : contConfigSet.socNames) {
+            if (GetEffectiveSocPolicy(contConfigs[opDefIoDesc.index], soc).policy == ContiguousPolicy::PASSTHROUGH) {
+                passSocs.push_back(soc);
             }
         }
     }
-    if (!passSocs.empty() && passSocs.size() < contConfigs[opDefIoDesc.index].socPolicy.size()) {
+    if (!passSocs.empty() && passSocs.size() < contConfigSet.socNames.size()) {
         GenerateSocConditionCode(passSocs, outfile, false, genConfig.indent);
         outfile << genConfig.indent << "    NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddIgnoreContinuesInput(*executor, "
                 << opDefIoDesc.inputName << ", " << opDefIoDesc.index << "));\n";
@@ -1867,7 +1888,7 @@ void AclnnOpGenerator::GenInputIgnoreContCode(
 
 void AclnnOpGenerator::GenSingleInputCode(
     OpDefIoDesc& opDefIoDesc, OpDefName& opdefName, std::ofstream& outfile, const OpCodeGenConfig& genConfig,
-    const std::vector<ContiguousParamConfig>& contConfigs) const
+    const ContiguousConfigSet& contConfigSet) const
 {
     const char* const valueDepend = opDefIoDesc.input.GetValueDepend().GetString();
     if (!genConfig.valueDependApi && !std::string(valueDepend).empty()) {
@@ -1886,9 +1907,9 @@ void AclnnOpGenerator::GenSingleInputCode(
             AclnnSetErrorMessage(str, opDefIoDesc.opType);
         }
     } else if (opDefIoDesc.input.GetParamType() == DYNAMIC) {
-        GenDynamicInputIgnoreContCode(opDefIoDesc, contConfigs, outfile, genConfig);
+        GenDynamicInputIgnoreContCode(opDefIoDesc, contConfigSet, outfile, genConfig);
     } else if (genConfig.needSocCheck) {
-        GenInputIgnoreContCode(opDefIoDesc, contConfigs, outfile, genConfig);
+        GenInputIgnoreContCode(opDefIoDesc, contConfigSet, outfile, genConfig);
     } else if (genConfig.useBaseConfig) {
         if (opDefIoDesc.input.GetIgnoreContiguous()) {
             outfile << genConfig.indent << "NNOPBASE_ASSERT_OK_RETVAL(NnopbaseAddIgnoreContinuesInput(*executor, "
@@ -1898,7 +1919,7 @@ void AclnnOpGenerator::GenSingleInputCode(
                     << opDefIoDesc.inputName << ", " << opDefIoDesc.index << "));\n";
         }
     } else {
-        GenInputIgnoreContCode(opDefIoDesc, contConfigs, outfile, genConfig);
+        GenInputIgnoreContCode(opDefIoDesc, contConfigSet, outfile, genConfig);
     }
 }
 
@@ -2112,6 +2133,17 @@ ContiguousParamConfig* AclnnOpGenerator::FindParamConfig(
     return nullptr;
 }
 
+const ContiguousPolicyConfig& AclnnOpGenerator::GetEffectiveSocPolicy(
+    const ContiguousParamConfig& config, const std::string& soc) const
+{
+    if (soc.empty()) {
+        return config.basePolicy;
+    }
+    const auto policyIt = config.socPolicy.find(soc);
+    // A SOC that only appears in compute_unit has no AICore config, so it inherits the base policy.
+    return policyIt != config.socPolicy.end() ? policyIt->second : config.basePolicy;
+}
+
 ContiguousPolicyConfig AclnnOpGenerator::NormalizeParamPolicy(
     OpParamDef& param, const bool isInput, const bool useBehavior) const
 {
@@ -2210,10 +2242,35 @@ void AclnnOpGenerator::CollectSocPolicies(
     InheritSocLegacyAutoPolicy(soc, configs);
 }
 
+void AclnnOpGenerator::CollectTargetSocPolicies(
+    OpDef& opDef, const std::vector<std::string>& socs, ContiguousConfigSet& configs) const
+{
+    std::map<ge::AscendString, OpAICoreConfig> aicoreConfigs = opDef.AICore().GetAICoreConfigs();
+    for (const auto& soc : socs) {
+        configs.socNames.insert(soc);
+        for (auto& item : aicoreConfigs) {
+            if (ToLower(item.first.GetString()) == soc) {
+                CollectSocPolicies(opDef, soc, item.second, configs);
+                break;
+            }
+        }
+    }
+}
+
 ContiguousConfigSet AclnnOpGenerator::GetContiguousPolicyConfigs(OpDef& opDef) const
 {
     ContiguousConfigSet configs;
     CollectBasePolicies(opDef, configs);
+
+    // With compute_unit, the SOC scenarios to generate come from compute_unit only, so the
+    // non-contiguous policies are scoped to the same SOC set. A SOC that has no AICore config
+    // keeps the base policy.
+    const std::vector<std::string> computeUnitSocs = GetComputeUnitSocs();
+    if (!computeUnitSocs.empty()) {
+        CollectTargetSocPolicies(opDef, computeUnitSocs, configs);
+        return configs;
+    }
+
     for (auto& item : opDef.AICore().GetAICoreConfigs()) {
         const std::string soc = ToLower(item.first.GetString());
         if (soc.find("kirin") == 0U) {
@@ -2247,12 +2304,8 @@ void AclnnOpGenerator::AppendPolicyGroupKey(
     std::string& key, const std::vector<ContiguousParamConfig>& contConfigs, const std::string& soc) const
 {
     for (const auto& config : contConfigs) {
-        const auto policyIt = config.socPolicy.find(soc);
-        if (policyIt == config.socPolicy.end()) {
-            continue;
-        }
         key += config.paramName;
-        key += ":" + std::to_string(static_cast<uint32_t>(policyIt->second.policy));
+        key += ":" + std::to_string(static_cast<uint32_t>(GetEffectiveSocPolicy(config, soc).policy));
         key += ";";
     }
 }
@@ -2279,7 +2332,7 @@ bool AclnnOpGenerator::IsOutputAutoPolicyAllowed(
         if (input.paramName != output.paramName) {
             continue;
         }
-        const auto inputPolicy = soc.empty() ? input.basePolicy : input.socPolicy.at(soc);
+        const ContiguousPolicyConfig& inputPolicy = GetEffectiveSocPolicy(input, soc);
         if (inputPolicy.policy == ContiguousPolicy::AUTO_CONTIGUOUS) {
             return true;
         }
@@ -2307,12 +2360,12 @@ bool AclnnOpGenerator::ValidateOutputAutoPoliciesForSoc(
     const ContiguousConfigSet& contConfigs, const std::string& opType, const std::string& soc) const
 {
     for (const auto& output : contConfigs.outputs) {
-        const ContiguousPolicyConfig& policyConfig = soc.empty() ? output.basePolicy : output.socPolicy.at(soc);
+        const ContiguousPolicyConfig& policyConfig = GetEffectiveSocPolicy(output, soc);
         if (!IsOutputAutoPolicyAllowed(output, policyConfig, contConfigs, soc)) {
             const ContiguousPolicyConfig* inputPolicy = nullptr;
             for (const auto& input : contConfigs.inputs) {
                 if (input.paramName == output.paramName) {
-                    inputPolicy = soc.empty() ? &input.basePolicy : &input.socPolicy.at(soc);
+                    inputPolicy = &GetEffectiveSocPolicy(input, soc);
                     break;
                 }
             }
@@ -2342,8 +2395,9 @@ bool AclnnOpGenerator::IsSamePolicyForSoc(
     const std::vector<ContiguousParamConfig>& contConfigs, const std::string& soc) const
 {
     for (const auto& config : contConfigs) {
-        const auto policyIt = config.socPolicy.find(soc);
-        if (policyIt == config.socPolicy.end() || policyIt->second.policy != config.basePolicy.policy) {
+        // A SOC without an explicit override inherits the base policy, so it is by definition the
+        // same policy as the base one.
+        if (GetEffectiveSocPolicy(config, soc).policy != config.basePolicy.policy) {
             return false;
         }
     }
@@ -2358,8 +2412,7 @@ std::map<std::string, bool> AclnnOpGenerator::GetSocAutoContiguousMap(OpDef& opD
     for (const auto& socVer : contConfigs.socNames) {
         bool hasAutoCont = false;
         for (const auto& config : contConfigs.inputs) {
-            auto it = config.socPolicy.find(socVer);
-            if (it != config.socPolicy.end() && it->second.policy == ContiguousPolicy::AUTO_CONTIGUOUS) {
+            if (GetEffectiveSocPolicy(config, socVer).policy == ContiguousPolicy::AUTO_CONTIGUOUS) {
                 hasAutoCont = true;
                 break;
             }
@@ -2381,8 +2434,9 @@ bool AclnnOpGenerator::NeedSocCheckForContiguous(OpDef& opDef) const
     }
 
     const ContiguousConfigSet contConfigSet = GetContiguousPolicyConfigs(opDef);
-    if (HasSocPassThroughDifference(contConfigSet.inputs, contConfigSet.socNames) ||
-        HasSocOutputPolicyDifference(contConfigSet.outputs, contConfigSet.socNames)) {
+    const bool passDiff = HasSocPassThroughDifference(contConfigSet.inputs, contConfigSet.socNames);
+    const bool outDiff = HasSocOutputPolicyDifference(contConfigSet.outputs, contConfigSet.socNames);
+    if (passDiff || outDiff) {
         return true;
     }
     return HasSocAutoContiguousDifference(opDef);
@@ -2395,12 +2449,9 @@ bool AclnnOpGenerator::HasSocPassThroughDifference(
         bool hasPassThrough = false;
         bool hasNotPassThrough = false;
         for (const auto& soc : socs) {
-            const auto policyIt = config.socPolicy.find(soc);
-            if (policyIt == config.socPolicy.end()) {
-                continue;
-            }
-            hasPassThrough = hasPassThrough || policyIt->second.policy == ContiguousPolicy::PASSTHROUGH;
-            hasNotPassThrough = hasNotPassThrough || policyIt->second.policy != ContiguousPolicy::PASSTHROUGH;
+            const ContiguousPolicy policy = GetEffectiveSocPolicy(config, soc).policy;
+            hasPassThrough = hasPassThrough || policy == ContiguousPolicy::PASSTHROUGH;
+            hasNotPassThrough = hasNotPassThrough || policy != ContiguousPolicy::PASSTHROUGH;
         }
         if (hasPassThrough && hasNotPassThrough) {
             return true;
@@ -2416,14 +2467,11 @@ bool AclnnOpGenerator::HasSocOutputPolicyDifference(
         ContiguousPolicy firstPolicy = ContiguousPolicy::REJECT;
         bool hasPolicy = false;
         for (const auto& soc : socs) {
-            const auto policyIt = config.socPolicy.find(soc);
-            if (policyIt == config.socPolicy.end()) {
-                continue;
-            }
+            const ContiguousPolicy policy = GetEffectiveSocPolicy(config, soc).policy;
             if (!hasPolicy) {
-                firstPolicy = policyIt->second.policy;
+                firstPolicy = policy;
                 hasPolicy = true;
-            } else if (policyIt->second.policy != firstPolicy) {
+            } else if (policy != firstPolicy) {
                 return true;
             }
         }
@@ -2447,10 +2495,21 @@ void AclnnOpGenerator::AclnnGenUncontDeclaration(OpDef& opDef, ofstream& outfile
 {
     ContiguousConfigSet contConfigs = GetContiguousPolicyConfigs(opDef);
     bool hasAutoCont = false;
+    bool hasRef = false;
+    for (const auto& input : opDef.GetInputs()) {
+        for (const auto& output : opDef.GetOutputs()) {
+            if (input.GetParamName() == output.GetParamName()) {
+                hasRef = true;
+                break;
+            }
+        }
+        if (hasRef) {
+            break;
+        }
+    }
     for (const auto& socVer : contConfigs.socNames) {
         for (const auto& config : contConfigs.inputs) {
-            auto policyIt = config.socPolicy.find(socVer);
-            if (policyIt != config.socPolicy.end() && policyIt->second.policy == ContiguousPolicy::AUTO_CONTIGUOUS) {
+            if (GetEffectiveSocPolicy(config, socVer).policy == ContiguousPolicy::AUTO_CONTIGUOUS) {
                 hasAutoCont = true;
             }
         }
@@ -2462,17 +2521,21 @@ void AclnnOpGenerator::AclnnGenUncontDeclaration(OpDef& opDef, ofstream& outfile
                    "const size_t inWsSize);\n";
         outfile << "extern aclnnStatus NnopbaseGetUnContExecutor(void *executor, aclOpExecutor **inExe, "
                    "size_t *inWsSize);\n";
-        outfile << "extern aclnnStatus NnopbaseGetRefUnContiguousTensors(void *executor, "
-                   "const aclTensorList **unContTensors, const aclTensorList **contTensors);\n";
-        outfile << "extern aclnnStatus NnopbaseSetViewCopyExecutor(void *executor, aclOpExecutor *exe);\n";
-        outfile << "extern aclnnStatus NnopbaseGetViewCopyExecutor(void *executor, aclOpExecutor **exe);\n";
-        outfile << "extern aclnnStatus NnopbaseReleaseRefContiguousTensors(void *executor, "
-                   "const aclTensorList **tensors);\n";
+        if (hasRef) {
+            outfile << "extern aclnnStatus NnopbaseGetRefUnContiguousTensors(void *executor, "
+                       "const aclTensorList **unContTensors, const aclTensorList **contTensors);\n";
+            outfile << "extern aclnnStatus NnopbaseSetViewCopyExecutor(void *executor, aclOpExecutor *exe);\n";
+            outfile << "extern aclnnStatus NnopbaseGetViewCopyExecutor(void *executor, aclOpExecutor **exe);\n";
+            outfile << "extern aclnnStatus NnopbaseReleaseRefContiguousTensors(void *executor, "
+                       "const aclTensorList **tensors);\n";
+        }
         outfile << "extern void *NnopbaseGetApiFunc(const char *funcName);\n";
         outfile << "using AclnnContiguousGetWorkspaceSizeFunc = "
                    "aclnnStatus (*)(const aclTensorList *, uint64_t *, aclOpExecutor **);\n";
-        outfile << "using AclnnViewCopyGetWorkspaceSizeFunc = "
-                   "aclnnStatus (*)(const aclTensorList *, const aclTensorList *, uint64_t *, aclOpExecutor **);\n";
+        if (hasRef) {
+            outfile << "using AclnnViewCopyGetWorkspaceSizeFunc = "
+                       "aclnnStatus (*)(const aclTensorList *, const aclTensorList *, uint64_t *, aclOpExecutor **);\n";
+        }
         outfile << "using AclnnFunc = aclnnStatus (*)(void *, uint64_t, aclOpExecutor *, aclrtStream);\n";
     }
     if (!contConfigs.inputs.empty() || !contConfigs.outputs.empty()) {
@@ -2799,7 +2862,7 @@ void AclnnOpGenerator::EmitSocContiguousPolicies(
         if (!IsTensorParamForApi(config, valueDependApi)) {
             continue;
         }
-        context.policy = config.socPolicy.at(soc).policy;
+        context.policy = GetEffectiveSocPolicy(config, soc).policy;
         EmitContiguousPolicy(config, context);
     }
     context.isInput = false;
@@ -2807,7 +2870,7 @@ void AclnnOpGenerator::EmitSocContiguousPolicies(
         if (!IsTensorParamForApi(config, valueDependApi)) {
             continue;
         }
-        context.policy = config.socPolicy.at(soc).policy;
+        context.policy = GetEffectiveSocPolicy(config, soc).policy;
         EmitContiguousPolicy(config, context);
     }
 }

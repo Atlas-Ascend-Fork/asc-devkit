@@ -60,67 +60,40 @@ enum NnopbaseAttrDtype {
     kNnopbaseString,
     kNnopbaseAttrEnd
 };
-uint32_t socSupportList[] = {SOC_VERSION_ASCEND310P,SOC_VERSION_ASCEND910A,SOC_VERSION_INVALID,SOC_VERSION_ASCEND910B};
-uint32_t socSupportListLen = 4;
+uint32_t socSupportList[] = {SOC_VERSION_ASCEND910B,SOC_VERSION_ASCEND950};
+uint32_t socSupportListLen = 2;
 
-static const char *socNameList[] = {"ascend310p", "ascend910", "ascendxxx", "ascend910b"};
-static const size_t socNameListLen = 4;
+static const char *socNameList[] = {"ascend910b", "ascend950"};
+static const size_t socNameListLen = 2;
 TensorDesc inputDesc0_0[2] =
     {{ge::DT_FLOAT16, ge::FORMAT_ND},
      {ge::DT_FLOAT16, ge::FORMAT_ND}};
+TensorDesc inputDesc0_1[2] =
+    {{ge::DT_FLOAT, ge::FORMAT_ND},
+     {ge::DT_FLOAT, ge::FORMAT_NCHW}};
 TensorDesc outputDesc0_0[2] =
     {{ge::DT_FLOAT16, ge::FORMAT_ND},
      {ge::DT_FLOAT16, ge::FORMAT_ND}};
+TensorDesc outputDesc0_1[2] =
+    {{ge::DT_FLOAT, ge::FORMAT_NCL},
+     {ge::DT_FLOAT, ge::FORMAT_ND}};
 SupportInfo list0_0 = {inputDesc0_0, 2, outputDesc0_0, 2};
-SupportInfo supportInfo0[1] = {list0_0};
-OpSocSupportInfo socSupportInfo0= {supportInfo0, 1};
+SupportInfo list0_1 = {inputDesc0_1, 2, outputDesc0_1, 2};
+SupportInfo supportInfo0[2] = {list0_0, list0_1};
+OpSocSupportInfo socSupportInfo0= {supportInfo0, 2};
 
 TensorDesc inputDesc1_0[2] =
     {{ge::DT_FLOAT16, ge::FORMAT_ND},
      {ge::DT_FLOAT16, ge::FORMAT_ND}};
-TensorDesc inputDesc1_1[2] =
-    {{ge::DT_FLOAT, ge::FORMAT_ND},
-     {ge::DT_FLOAT, ge::FORMAT_NCHW}};
 TensorDesc outputDesc1_0[2] =
     {{ge::DT_FLOAT16, ge::FORMAT_ND},
      {ge::DT_FLOAT16, ge::FORMAT_ND}};
-TensorDesc outputDesc1_1[2] =
-    {{ge::DT_FLOAT, ge::FORMAT_NCL},
-     {ge::DT_FLOAT, ge::FORMAT_ND}};
 SupportInfo list1_0 = {inputDesc1_0, 2, outputDesc1_0, 2};
-SupportInfo list1_1 = {inputDesc1_1, 2, outputDesc1_1, 2};
-SupportInfo supportInfo1[2] = {list1_0, list1_1};
-OpSocSupportInfo socSupportInfo1= {supportInfo1, 2};
+SupportInfo supportInfo1[1] = {list1_0};
+OpSocSupportInfo socSupportInfo1= {supportInfo1, 1};
 
-TensorDesc inputDesc2_0[2] =
-    {{ge::DT_FLOAT16, ge::FORMAT_ND},
-     {ge::DT_FLOAT16, ge::FORMAT_ND}};
-TensorDesc inputDesc2_1[2] =
-    {{ge::DT_FLOAT, ge::FORMAT_ND},
-     {ge::DT_FLOAT, ge::FORMAT_NCHW}};
-TensorDesc outputDesc2_0[2] =
-    {{ge::DT_FLOAT16, ge::FORMAT_ND},
-     {ge::DT_FLOAT16, ge::FORMAT_ND}};
-TensorDesc outputDesc2_1[2] =
-    {{ge::DT_FLOAT, ge::FORMAT_NCL},
-     {ge::DT_FLOAT, ge::FORMAT_ND}};
-SupportInfo list2_0 = {inputDesc2_0, 2, outputDesc2_0, 2};
-SupportInfo list2_1 = {inputDesc2_1, 2, outputDesc2_1, 2};
-SupportInfo supportInfo2[2] = {list2_0, list2_1};
-OpSocSupportInfo socSupportInfo2= {supportInfo2, 2};
-
-TensorDesc inputDesc3_0[2] =
-    {{ge::DT_FLOAT16, ge::FORMAT_ND},
-     {ge::DT_FLOAT16, ge::FORMAT_ND}};
-TensorDesc outputDesc3_0[2] =
-    {{ge::DT_FLOAT16, ge::FORMAT_ND},
-     {ge::DT_FLOAT16, ge::FORMAT_ND}};
-SupportInfo list3_0 = {inputDesc3_0, 2, outputDesc3_0, 2};
-SupportInfo supportInfo3[1] = {list3_0};
-OpSocSupportInfo socSupportInfo3= {supportInfo3, 1};
-
-OpSocSupportInfo opSocSupportList[4] = {socSupportInfo0, socSupportInfo1, socSupportInfo2, socSupportInfo3};
-OpSupportList supportList = {opSocSupportList, 4};
+OpSocSupportInfo opSocSupportList[2] = {socSupportInfo0, socSupportInfo1};
+OpSupportList supportList = {opSocSupportList, 2};
 
 [[maybe_unused]] uint32_t NNOPBASE_AddTik2 = 0U;
 } // namespace
