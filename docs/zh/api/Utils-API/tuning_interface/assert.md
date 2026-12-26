@@ -21,7 +21,7 @@
 - Atlas推理系列产品AI Core：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：支持
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id6 -->
 <!-- npu="910" id7 -->
 - Atlas训练系列产品：不支持
@@ -94,7 +94,7 @@
     <!-- npu="310p" id14 -->
     <tr>
         <td>Atlas推理系列产品Vector Core</td>
-        <td>支持</td>
+        <td>不支持</td>
         <td>不支持</td>
         <td>不支持</td>
         <td>不支持</td>
