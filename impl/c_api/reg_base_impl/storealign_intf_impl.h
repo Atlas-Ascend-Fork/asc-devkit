@@ -1624,6 +1624,158 @@ __simd_callee__ inline void asc_storealign_1st_postupdate(
 }
 #endif
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ int8_t*& dst, vector_int8_t src0, vector_int8_t src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(src0, src1, dst, offset, INTLV_B8, mask, POST_UPDATE);
+    }
+}
+
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ uint8_t*& dst, vector_uint8_t src0, vector_uint8_t src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(src0, src1, dst, offset, INTLV_B8, mask, POST_UPDATE);
+    }
+}
+
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ int16_t*& dst, vector_int16_t src0, vector_int16_t src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(src0, src1, dst, offset, INTLV_B16, mask, POST_UPDATE);
+    }
+}
+
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ uint16_t*& dst, vector_uint16_t src0, vector_uint16_t src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(src0, src1, dst, offset, INTLV_B16, mask, POST_UPDATE);
+    }
+}
+
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ int32_t*& dst, vector_int32_t src0, vector_int32_t src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(src0, src1, dst, offset, INTLV_B32, mask, POST_UPDATE);
+    }
+}
+
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ uint32_t*& dst, vector_uint32_t src0, vector_uint32_t src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(src0, src1, dst, offset, INTLV_B32, mask, POST_UPDATE);
+    }
+}
+
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ half*& dst, vector_half src0, vector_half src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(src0, src1, dst, offset, INTLV_B16, mask, POST_UPDATE);
+    }
+}
+
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ float*& dst, vector_float src0, vector_float src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(
+            reinterpret_cast<vector_uint32_t&>(src0), reinterpret_cast<vector_uint32_t&>(src1),
+            reinterpret_cast<__ubuf__ uint32_t*&>(dst), offset, INTLV_B32, mask, POST_UPDATE);
+    }
+}
+
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ bfloat16_t*& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(src0, src1, dst, offset, INTLV_B16, mask, POST_UPDATE);
+    }
+}
+
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ fp8_e4m3fn_t*& dst, vector_fp8_e4m3fn_t src0, vector_fp8_e4m3fn_t src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(src0, src1, dst, offset, INTLV_B8, mask, POST_UPDATE);
+    }
+}
+
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ hifloat8_t*& dst, vector_hifloat8_t src0, vector_hifloat8_t src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(
+            *reinterpret_cast<vector_uint8_t*>(&src0), *reinterpret_cast<vector_uint8_t*>(&src1),
+            reinterpret_cast<__ubuf__ uint8_t*&>(dst), offset, INTLV_B8, mask, POST_UPDATE);
+    }
+}
+
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ fp8_e5m2_t*& dst, vector_fp8_e5m2_t src0, vector_fp8_e5m2_t src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(src0, src1, dst, offset, INTLV_B8, mask, POST_UPDATE);
+    }
+}
+
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ fp8_e8m0_t*& dst, vector_fp8_e8m0_t src0, vector_fp8_e8m0_t src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(src0, src1, dst, offset, INTLV_B8, mask, POST_UPDATE);
+    }
+}
+
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ fp4x2_e2m1_t*& dst, vector_fp4x2_e2m1_t src0, vector_fp4x2_e2m1_t src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(src0, src1, dst, offset, INTLV_B8, mask, POST_UPDATE);
+    }
+}
+
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ fp4x2_e1m2_t*& dst, vector_fp4x2_e1m2_t src0, vector_fp4x2_e1m2_t src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(src0, src1, dst, offset, INTLV_B8, mask, POST_UPDATE);
+    }
+}
+
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ int4b_t*& dst, vector_int4x2_t src0, vector_int4x2_t src1, int32_t offset)
+{
+    if ASC_IS_AIV {
+        vector_bool mask;
+        vsts(
+            *reinterpret_cast<vector_fp4x2_e1m2_t*>(&src0), *reinterpret_cast<vector_fp4x2_e1m2_t*>(&src1),
+            reinterpret_cast<__ubuf__ float4_e1m2x2_t*&>(dst), offset, INTLV_B8, mask, POST_UPDATE);
+    }
+}
+#endif
+
 __simd_callee__ inline void asc_storealign_pack_postupdate(
     __ubuf__ int16_t*& dst, vector_int16_t src, int32_t offset, vector_bool mask)
 {

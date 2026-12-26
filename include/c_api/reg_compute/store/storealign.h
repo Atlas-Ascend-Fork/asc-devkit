@@ -2946,6 +2946,256 @@ __simd_callee__ inline void asc_storealign_1st_postupdate(
     __ubuf__ bfloat16_t*& dst, vector_bfloat16_t src, int32_t offset);
 #endif
 
+#if (ASC_DEVKIT_VERSION_NUM >= 90300000)
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUi8_vi8_vi8_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed int8_t elements with their bit patterns unchanged.
+ * @param [in] src1 Second source register; supplies odd-indexed int8_t elements with their bit patterns unchanged.
+ * @param [in] offset Signed step in int8_t elements, applied to dst only after the store; not an access offset.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ int8_t*& dst, vector_int8_t src0, vector_int8_t src1, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUu8_vu8_vu8_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed uint8_t elements with their bit patterns unchanged.
+ * @param [in] src1 Second source register; supplies odd-indexed uint8_t elements with their bit patterns unchanged.
+ * @param [in] offset Signed step in uint8_t elements, applied to dst only after the store; not an access offset.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ uint8_t*& dst, vector_uint8_t src0, vector_uint8_t src1, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUi16_vi16_vi16_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed int16_t elements with their bit patterns unchanged.
+ * @param [in] src1 Second source register; supplies odd-indexed int16_t elements with their bit patterns unchanged.
+ * @param [in] offset Signed step in int16_t elements, applied to dst only after the store; not an access offset.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ int16_t*& dst, vector_int16_t src0, vector_int16_t src1, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUu16_vu16_vu16_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed uint16_t elements with their bit patterns unchanged.
+ * @param [in] src1 Second source register; supplies odd-indexed uint16_t elements with their bit patterns unchanged.
+ * @param [in] offset Signed step in uint16_t elements, applied to dst only after the store; not an access offset.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ uint16_t*& dst, vector_uint16_t src0, vector_uint16_t src1, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUi32_vi32_vi32_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed int32_t elements with their bit patterns unchanged.
+ * @param [in] src1 Second source register; supplies odd-indexed int32_t elements with their bit patterns unchanged.
+ * @param [in] offset Signed step in int32_t elements, applied to dst only after the store; not an access offset.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ int32_t*& dst, vector_int32_t src0, vector_int32_t src1, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUf32_vf32_vf32_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed float elements with their bit patterns unchanged.
+ * @param [in] src1 Second source register; supplies odd-indexed float elements with their bit patterns unchanged.
+ * @param [in] offset Signed step in float elements, applied to dst only after the store; not an access offset.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ float*& dst, vector_float src0, vector_float src1, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUu32_vu32_vu32_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed uint32_t elements with their bit patterns unchanged.
+ * @param [in] src1 Second source register; supplies odd-indexed uint32_t elements with their bit patterns unchanged.
+ * @param [in] offset Signed step in uint32_t elements, applied to dst only after the store; not an access offset.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ uint32_t*& dst, vector_uint32_t src0, vector_uint32_t src1, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUf16_vf16_vf16_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed half elements with their bit patterns unchanged.
+ * @param [in] src1 Second source register; supplies odd-indexed half elements with their bit patterns unchanged.
+ * @param [in] offset Signed step in half elements, applied to dst only after the store; not an access offset.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ half*& dst, vector_half src0, vector_half src1, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUbf16_vbf16_vbf16_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed bfloat16_t elements with their bit patterns unchanged.
+ * @param [in] src1 Second source register; supplies odd-indexed bfloat16_t elements with their bit patterns unchanged.
+ * @param [in] offset Signed step in bfloat16_t elements, applied to dst only after the store; not an access offset.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ bfloat16_t*& dst, vector_bfloat16_t src0, vector_bfloat16_t src1, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUf8e4m3_vf8e4m3_vf8e4m3_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed fp8_e4m3fn_t elements with their bit patterns
+ * unchanged.
+ * @param [in] src1 Second source register; supplies odd-indexed fp8_e4m3fn_t elements with their bit patterns
+ * unchanged.
+ * @param [in] offset Signed step in fp8_e4m3fn_t elements, applied to dst only after the store; not an access offset.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ fp8_e4m3fn_t*& dst, vector_fp8_e4m3fn_t src0, vector_fp8_e4m3fn_t src1, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUhf8_vhf8_vhf8_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed hifloat8_t elements with their bit patterns unchanged.
+ * @param [in] src1 Second source register; supplies odd-indexed hifloat8_t elements with their bit patterns unchanged.
+ * @param [in] offset Signed step in hifloat8_t elements, applied to dst only after the store; not an access offset.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ hifloat8_t*& dst, vector_hifloat8_t src0, vector_hifloat8_t src1, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUf8e5m2_vf8e5m2_vf8e5m2_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed fp8_e5m2_t elements with their bit patterns unchanged.
+ * @param [in] src1 Second source register; supplies odd-indexed fp8_e5m2_t elements with their bit patterns unchanged.
+ * @param [in] offset Signed step in fp8_e5m2_t elements, applied to dst only after the store; not an access offset.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ fp8_e5m2_t*& dst, vector_fp8_e5m2_t src0, vector_fp8_e5m2_t src1, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUf8e8m0_vf8e8m0_vf8e8m0_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed fp8_e8m0_t elements with their bit patterns unchanged.
+ * @param [in] src1 Second source register; supplies odd-indexed fp8_e8m0_t elements with their bit patterns unchanged.
+ * @param [in] offset Signed step in fp8_e8m0_t elements, applied to dst only after the store; not an access offset.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ fp8_e8m0_t*& dst, vector_fp8_e8m0_t src0, vector_fp8_e8m0_t src1, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUf4e2m1x2_vf4e2m1x2_vf4e2m1x2_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed packed bytes, preserving both 4-bit values in each
+ * byte.
+ * @param [in] src1 Second source register; supplies odd-indexed packed bytes, preserving both 4-bit values in each
+ * byte.
+ * @param [in] offset Signed step in packed bytes (two 4-bit values per byte), applied to dst only after the store.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ fp4x2_e2m1_t*& dst, vector_fp4x2_e2m1_t src0, vector_fp4x2_e2m1_t src1, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUf4e1m2x2_vf4e1m2x2_vf4e1m2x2_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed packed bytes, preserving both 4-bit values in each
+ * byte.
+ * @param [in] src1 Second source register; supplies odd-indexed packed bytes, preserving both 4-bit values in each
+ * byte.
+ * @param [in] offset Signed step in packed bytes (two 4-bit values per byte), applied to dst only after the store.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ fp4x2_e1m2_t*& dst, vector_fp4x2_e1m2_t src0, vector_fp4x2_e1m2_t src1, int32_t offset);
+
+/**
+ * @ingroup simd_c_api.reg_compute.store
+ * @brief Interleaves two registers into 512 bytes at dst, then post-updates dst without masking.
+ *
+ * @override_id asc_storealign_intlv_postupdate__RPUi4x2_vi4x2_vi4x2_i32
+ * @archs 3510
+ * @param [in,out] dst Reference to the UB pointer; each 512-byte store must be 32-byte aligned and stay within usable
+ * UB.
+ * @param [in] src0 First source register; supplies even-indexed packed bytes, preserving both 4-bit values in each
+ * byte.
+ * @param [in] src1 Second source register; supplies odd-indexed packed bytes, preserving both 4-bit values in each
+ * byte.
+ * @param [in] offset Signed step in packed bytes (two 4-bit values per byte), applied to dst only after the store.
+ */
+__simd_callee__ inline void asc_storealign_intlv_postupdate(
+    __ubuf__ int4b_t*& dst, vector_int4x2_t src0, vector_int4x2_t src1, int32_t offset);
+#endif
+
 /**
  * @ingroup simd_c_api.reg_compute.store
  * @brief Packs the mask-selected int16_t elements of a vector register into consecutive UB locations keeping only their
