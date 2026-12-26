@@ -32,8 +32,8 @@ platforms: []
 ![](../../../../figures/fixpipe_execution_flow_a2a3.png)
 <!-- end id2 -->
 
-<!-- npu="950" id3 -->
-**图2** 矩阵计算的搬出整体流程图（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
+<!-- npu="950,960" id3 -->
+**图2** 矩阵计算的搬出整体流程图（[NPU架构版本3510/9201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
 
 ![](../../../../figures/fixpipe_execution_flow_950.png)
 <!-- end id3 -->

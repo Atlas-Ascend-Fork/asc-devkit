@@ -23,8 +23,14 @@ platforms: []
 
 ![](../../../../figures/Fixpipe_NC1HWC0_NHWC.png)
 
-<!-- npu="950" id1 -->
+<!-- npu="950,960" id1 -->
+<!-- npu="960" id2 -->
+特别地，针对Ascend 960DT系列产品，还支持Fixpipe指令通过[NZ2DN](NZ2DN.md)能力，将L0C Buffer上数据转为NCHW格式输出。转换示意图如下所示：
+<!-- end id2 -->
+
+<!-- npu="950" id3 -->
 特别地，针对Ascend 950PR&950DT系列产品，还支持Fixpipe指令通过[NZ2DN](NZ2DN.md)能力，将L0C Buffer上数据转为NCHW格式输出。转换示意图如下所示：
+<!-- end id3 -->
 
 **图2**  NC1HWC0转换为NCHW格式<a name="fig188671630134414"></a>  
 

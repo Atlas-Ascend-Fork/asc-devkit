@@ -57,8 +57,14 @@ for (j = 0; j < mSize; j++) {
 - dstStride表示目标NZ矩阵中不同Z分形列的间隔，单位为32字节。
 <!-- end id1 -->
 
-<!-- npu="950" id4 -->
+<!-- npu="950,960" id4 -->
+<!-- npu="960" id5 -->
+以Ascend 960DT系列产品为例，NZ2NZ转化过程可以参考以下伪代码：
+<!-- end id5 -->
+
+<!-- npu="950" id6 -->
 以Ascend 950PR&950DT系列产品为例，NZ2NZ转化过程可以参考以下伪代码：
+<!-- end id6 -->
 
 ```cpp
 for (j = 0; j < mSize; j++) {
@@ -97,7 +103,7 @@ for (j = 0; j < mSize; j++) {
 
 如下图所示，在L0C Buffer中有一个NZ格式的矩阵，该矩阵N方向上维度为48，M方向上维度为24，经过NZ2NZ转换，将数据格式变为右部分所示排布。
 
-<!-- npu="A3,910b" id6 -->
+<!-- npu="A3,910b" id7 -->
 **图1** NZ2NZ示意图（[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a name="zh-cn_topic_0000002515820868_fig199191646174210"></a>  
 
 ![](../../../../figures/Fixpipe_NZ2NZ.png)
@@ -109,10 +115,10 @@ for (j = 0; j < mSize; j++) {
 - mSize=24，表示源NZ矩阵中待搬运矩阵在M方向上的大小为24个元素。
 - srcStride=64，表示源NZ矩阵中待搬运矩阵相邻Z排布的起始地址偏移，即下图中第一个Z排布的起始地址与第二个Z排布的起始地址之间的间隔为64 \* C0\_Size。
 - dstStride = 40，表示目的NZ矩阵中相邻Z排布的起始地址偏移，即下图中第一个Z排布的起始地址与第二个Z排布的起始地址之间的间隔为40\*32字节。
-<!-- end id6 -->
+<!-- end id7 -->
 
-<!-- npu="950" id5 -->
-**图2** NZ2NZ示意图（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a name="zh-cn_topic_0000002515820868_fig199191646174233"></a>  
+<!-- npu="950,960" id8 -->
+**图2** NZ2NZ示意图（[NPU架构版本3510/9201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a name="zh-cn_topic_0000002515820868_fig199191646174233"></a>
 
 ![](../../../../figures/Fixpipe_NZ2NZ_950.png)
 
@@ -123,4 +129,4 @@ for (j = 0; j < mSize; j++) {
 - mSize=24，表示源NZ矩阵中待搬运矩阵在M方向上的大小为24个元素。
 - srcStride=64，表示源NZ矩阵中待搬运矩阵相邻Z排布的起始地址偏移，即下图中第一个Z排布的起始地址与第二个Z排布的起始地址之间的间隔为64 \* C0\_Size。
 - dstStride = 40 * 16，表示目的NZ矩阵中相邻Z排布的起始地址偏移，即下图中第一个Z排布的起始地址与第二个Z排布的起始地址之间的间隔为40\*16个元素。
-<!-- end id5 -->
+<!-- end id8 -->

@@ -31,77 +31,83 @@ source_headers:
 
 ### 不传入bias的原型
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：支持
 <!-- end id8 -->
-<!-- npu="9020" id39 -->
-- Kirin9020处理器系列产品：支持
-<!-- end id39 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
-<!-- npu="9050" id40 -->
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：支持
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id11 -->
+<!-- npu="9050" id12 -->
 - Kirin9050处理器系列产品：不支持
-<!-- end id40 -->
+<!-- end id12 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad_res.md#id1 -->
 
 ### 传入bias的原型
 
-<!-- npu="950" id10 -->
-- Ascend 950PR&950DT系列产品：支持
-<!-- end id10 -->
-<!-- npu="A3" id11 -->
-- Atlas A3系列产品：支持
-<!-- end id11 -->
-<!-- npu="910b" id12 -->
-- Atlas A2系列产品：支持
-<!-- end id12 -->
-<!-- npu="310b" id13 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="960" id13 -->
+- Ascend 960DT系列产品：支持
 <!-- end id13 -->
-<!-- npu="310p" id14 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="950" id14 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id14 -->
-<!-- npu="310p" id15 -->
-- Atlas推理系列产品Vector Core：不支持
+<!-- npu="A3" id15 -->
+- Atlas A3系列产品：支持
 <!-- end id15 -->
-<!-- npu="910" id16 -->
-- Atlas训练系列产品：不支持
+<!-- npu="910b" id16 -->
+- Atlas A2系列产品：支持
 <!-- end id16 -->
-<!-- npu="x90" id17 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="310b" id17 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id17 -->
-<!-- npu="9020" id50 -->
-- Kirin9020处理器系列产品：支持
-<!-- end id50 -->
-<!-- npu="9030" id18 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="310p" id18 -->
+- Atlas推理系列产品AI Core：不支持
 <!-- end id18 -->
-<!-- npu="9050" id59 -->
+<!-- npu="310p" id19 -->
+- Atlas推理系列产品Vector Core：不支持
+<!-- end id19 -->
+<!-- npu="910" id20 -->
+- Atlas训练系列产品：不支持
+<!-- end id20 -->
+<!-- npu="x90" id21 -->
+- KirinX90处理器系列产品：支持
+<!-- end id21 -->
+<!-- npu="9020" id22 -->
+- Kirin9020处理器系列产品：支持
+<!-- end id22 -->
+<!-- npu="9030" id23 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id23 -->
+<!-- npu="9050" id24 -->
 - Kirin9050处理器系列产品：不支持
-<!-- end id59 -->
+<!-- end id24 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad_res.md#id2 -->
 
@@ -117,9 +123,15 @@ $$
 C = A \times B + C
 $$
 
-<!-- npu="950" id19 -->
-针对Ascend 950PR&950DT系列产品：
+<!-- npu="950,960" id25 -->
+针对如下产品型号，矩阵说明见下表：
+<!-- npu="960" id26 -->
+Ascend 960DT系列产品
+<!-- end id26 -->
 
+<!-- npu="950" id27 -->
+Ascend 950PR&950DT系列产品
+<!-- end id27 -->
 **表1** 矩阵计算矩阵A、B、C解释说明
 
 | 矩阵计算逻辑 | 矩阵计算物理位置 | 维度 | 输入/输出数据格式 | 数据类型 |
@@ -128,19 +140,25 @@ $$
 | B | L0B Buffer | K x N | Zn | <a href="#zh_cn_topic_mmad_section5">数据类型</a> |
 | C | L0C Buffer | M x N，可支持使用偏置矩阵Bias进行初始化，维度为1 x N | Nz | <a href="#zh_cn_topic_mmad_section5">数据类型</a> |
 
-**图1** Mmad接口矩阵乘分形示意图（Ascend 950PR&950DT系列产品）<a id="zh_cn_topic_mmad_section2_figure1"></a>
+<!-- npu="960" id28 -->
+**图1** Mmad接口矩阵乘分形示意图（Ascend 960DT系列产品）<a id="zh_cn_topic_mmad_section2_figure1"></a>
+<!-- end id28 -->
+
+<!-- npu="950" id29 -->
+**图1** Mmad接口矩阵乘分形示意图（Ascend 950PR&950DT系列产品）
+<!-- end id29 -->
 
 ![Mmad接口计算分形示意图](../../../../figures/mmad_demo_950.png)
-<!-- end id19 -->
+<!-- end id25 -->
 
-<!-- npu="A3,910b" id20 -->
+<!-- npu="A3,910b" id30 -->
 针对如下产品型号，矩阵说明见下表：
-<!-- npu="A3" id21 -->
+<!-- npu="A3" id31 -->
 Atlas A3系列产品
-<!-- end id21 -->
-<!-- npu="910b" id22 -->
+<!-- end id31 -->
+<!-- npu="910b" id32 -->
 Atlas A2系列产品
-<!-- end id22 -->
+<!-- end id32 -->
 **表2** 矩阵计算矩阵A、B、C解释说明
 
   <table>
@@ -175,7 +193,7 @@ Atlas A2系列产品
       </tr>
     </tbody>
   </table>
-<!-- end id20 -->
+<!-- end id30 -->
 
 ## 函数原型
 
@@ -213,11 +231,11 @@ Atlas A2系列产品
 | n | 右矩阵Width，取值范围：n∈[0, 4095]。默认值为0。 |
 | k | 左矩阵Width、右矩阵Height，取值范围：k∈[0, 4095]。默认值为0。 |
 | cmatrixInitVal | 是否开启C矩阵默认初始化清零操作。默认值为 true。<br>&nbsp;&nbsp;&bull; true：C矩阵默认初始化为0；<br>&nbsp;&nbsp;&bull; false：C矩阵不进行默认操作，通过设置cmatrixSource参数进行初始化。 |
-| cmatrixSource | 配置C矩阵初始值是否来源于BT Buffer。默认值为false。<br>&nbsp;&nbsp;&bull; false：不对L0C Buffer进行初始化操作；<br>&nbsp;&nbsp;&bull; true：使用BT Buffer(TPosition:C2)的数据对L0C Buffer进行初始化操作。<br><br><!-- npu="910" id30 -->Atlas训练系列产品，仅支持配置为false。<br><!-- end id30 --><!-- npu="310p" id31 -->Atlas推理系列产品AI Core，仅支持配置为false。<br><!-- end id31 --><!-- npu="910b" id32 -->Atlas A2系列产品，支持配置为true/false。<br><!-- end id32 --><!-- npu="A3" id33 -->Atlas A3系列产品，支持配置为true/false。<br><!-- end id33 --><!-- npu="310b" id34 -->Atlas 200I/500 A2推理产品，支持配置为true/false。<br><!-- end id34 --><!-- npu="950" id35 -->Ascend 950PR&950DT系列产品，支持配置为true/false。<br><!-- end id35 --><!-- npu="x90" id36 -->KirinX90处理器系列产品仅支持配置为false。<br><!-- end id36 --><!-- npu="9030" id37 -->Kirin9030处理器系列产品仅支持配置为false。<br><!-- end id37 --><br>注意：带Bias输入的接口配置该参数无效，会根据bias输入的位置来判断C矩阵初始值是否来源于BT Buffer。 |
+| cmatrixSource | 配置C矩阵初始值是否来源于BT Buffer。默认值为false。<br>&nbsp;&nbsp;&bull; false：不对L0C Buffer进行初始化操作；<br>&nbsp;&nbsp;&bull; true：使用BT Buffer(TPosition:C2)的数据对L0C Buffer进行初始化操作。<br><br><!-- npu="910" id33 -->Atlas训练系列产品，仅支持配置为false。<br><!-- end id33 --><!-- npu="310p" id34 -->Atlas推理系列产品AI Core，仅支持配置为false。<br><!-- end id34 --><!-- npu="910b" id35 -->Atlas A2系列产品，支持配置为true/false。<br><!-- end id35 --><!-- npu="A3" id36 -->Atlas A3系列产品，支持配置为true/false。<br><!-- end id36 --><!-- npu="310b" id37 -->Atlas 200I/500 A2推理产品，支持配置为true/false。<br><!-- end id37 --><!-- npu="960" id38 -->Ascend 960DT系列产品，支持配置为true/false。<br><!-- end id38 --><!-- npu="950" id39 -->Ascend 950PR&950DT系列产品，支持配置为true/false。<br><!-- end id39 --><!-- npu="x90" id40 -->KirinX90处理器系列产品仅支持配置为false。<br><!-- end id40 --><!-- npu="9030" id41 -->Kirin9030处理器系列产品仅支持配置为false。<br><!-- end id41 --><br>注意：带Bias输入的接口配置该参数无效，会根据bias输入的位置来判断C矩阵初始值是否来源于BT Buffer。 |
 | isBias | 该参数废弃，新开发内容不要使用该参数。如果需要累加初始矩阵，请使用带Bias的接口来实现；也可以通过cmatrixInitVal和cmatrixSource参数配置C矩阵的初始值来源来实现。推荐使用带Bias的接口，相比于配置cmatrixInitVal和cmatrixSource参数更加简单方便。<br><br>配置是否需要累加初始矩阵，默认值为false，取值说明如下：<br>&nbsp;&nbsp;&bull; false：矩阵乘，无需累加初始矩阵，C = A \* B。<br>&nbsp;&nbsp;&bull; true：矩阵乘加，需要累加初始矩阵，C += A \* B。 |
-| disableGemv | M=1时，该参数用来配置Mmad计算是否开启[GEMV](../mmad_compute_key_features/GEMV.md#ZH-CN_TOPIC_0000002538231187)模式。<br>&nbsp;&nbsp;&bull; false：开启GEMV模式。<br>&nbsp;&nbsp;&bull; true：关闭GEMV模式。<br><br>该参数的产品支持情况如下：<!-- npu="950" id38 --><br>Ascend 950PR&950DT系列产品：支持<!-- end id38 --><!-- npu="A3" id51 --><br>Atlas A3系列产品：不支持<!-- end id51 --><!-- npu="910b" id52 --><br>Atlas A2系列产品：不支持<!-- end id52 --><!-- npu="310b" id53 --><br>Atlas 200I/500 A2推理产品：不支持<!-- end id53 --><!-- npu="310p" id54 --><br>Atlas推理系列产品AI Core：不支持<!-- end id54 --><!-- npu="310p" id55 --><br>Atlas推理系列产品Vector Core：不支持<!-- end id55 --><!-- npu="910" id56 --><br>Atlas训练系列产品：不支持<!-- end id56 --><!-- npu="x90" id57 --><br>KirinX90处理器系列产品：不支持<!-- end id57 --><!-- npu="9030" id58 --><br>Kirin9030处理器系列产品：不支持<!-- end id58 --> |
-| unitFlag | unitFlag可以控制Mmad指令和Fixpipe指令细粒度的并行，开启该功能后，硬件每计算完一个分形，计算结果就会被搬出。取值说明如下：<br>&nbsp;&nbsp;&bull; 0（2'b00）：不开启unitFlag；<br>&nbsp;&nbsp;&bull; 2（2'b10）：开启unitFlag，硬件执行完指令之后，不复位单元标记位；<br>&nbsp;&nbsp;&bull; 3（2'b11）：开启unitFlag，硬件执行完指令之后，复位单元标记位。<br>开启该功能时，须将Mmad指令和Fixpipe指令的unitFlag值设置为2或3。<br><br>该参数的产品支持情况如下：<br><!-- npu="950" id69 -->Ascend 950PR&950DT系列产品：支持<br><!-- end id69 --><!-- npu="A3" id61 -->Atlas A3系列产品：支持<br><!-- end id61 --><!-- npu="910b" id62 -->Atlas A2系列产品：支持<br><!-- end id62 --><!-- npu="310b" id63 -->Atlas 200I/500 A2推理产品：不支持<br><!-- end id63 --><!-- npu="310p" id64 -->Atlas推理系列产品AI Core：不支持<br><!-- end id64 --><!-- npu="310p" id65 -->Atlas推理系列产品Vector Core：不支持<br><!-- end id65 --><!-- npu="910" id66 -->Atlas训练系列产品：不支持<br><!-- end id66 --><!-- npu="x90" id67 -->KirinX90处理器系列产品：不支持<br><!-- end id67 --><!-- npu="9030" id68 -->Kirin9030处理器系列产品：不支持<br><!-- end id68 --><br>参数设置方案和特性细节可参考：[UnitFlag特性说明](../mmad_compute_key_features/UnitFlag.md#ZH-CN_TOPIC_00000025690709788) |
-| kDirectionAlign | K方向对齐的核心功能是通过`kDirectionAlign`参数控制在使用float数据类型时，L0A Buffer和L0B Buffer矩阵在K方向上的对齐方式。<br><br>取值说明如下：<br>&nbsp;&nbsp;&bull; false：默认值，K方向对齐到`ceil(K / 8) * 8`。<br>&nbsp;&nbsp;&bull; true：K方向对齐到`ceil(K/16)*16`。<br><br><!-- npu="910" id42 -->Atlas训练系列产品，仅支持配置为false。<br><!-- end id42 --><!-- npu="310p" id43 -->Atlas推理系列产品AI Core，仅支持配置为false。<br><!-- end id43 --><!-- npu="910b" id44 -->Atlas A2系列产品，仅支持配置为true/false。<br><!-- end id44 --><!-- npu="A3" id45 -->Atlas A3系列产品，仅支持配置为true/false。<br><!-- end id45 --><!-- npu="310b" id46 -->Atlas 200I/500 A2推理产品，仅支持配置为false。<br><!-- end id46 --><!-- npu="950" id47 -->Ascend 950PR&950DT系列产品，仅支持配置为false。<br><!-- end id47 --><!-- npu="x90" id48 -->KirinX90处理器系列产品支持配置为true/false。<br><!-- end id48 --><!-- npu="9030" id49 -->Kirin9030处理器系列产品支持配置为true/false。<br><!-- end id49 --><br>特性细节可参考：[kDirectionAlign特性说明](../mmad_compute_key_features/k_direction_alignment_constraint.md#ZH-CN_TOPIC_0000002569070973)。 |
+| disableGemv | M=1时，该参数用来配置Mmad计算是否开启[GEMV](../mmad_compute_key_features/GEMV.md#ZH-CN_TOPIC_0000002538231187)模式。<br>&nbsp;&nbsp;&bull; false：开启GEMV模式。<br>&nbsp;&nbsp;&bull; true：关闭GEMV模式。<br><br>该参数的产品支持情况如下：<!-- npu="960" id42 --><br>Ascend 960DT系列产品：支持<!-- end id42 --><!-- npu="950" id43 --><br>Ascend 950PR&950DT系列产品：支持<!-- end id43 --><!-- npu="A3" id44 --><br>Atlas A3系列产品：不支持<!-- end id44 --><!-- npu="910b" id45 --><br>Atlas A2系列产品：不支持<!-- end id45 --><!-- npu="310b" id46 --><br>Atlas 200I/500 A2推理产品：不支持<!-- end id46 --><!-- npu="310p" id47 --><br>Atlas推理系列产品AI Core：不支持<!-- end id47 --><!-- npu="310p" id48 --><br>Atlas推理系列产品Vector Core：不支持<!-- end id48 --><!-- npu="910" id49 --><br>Atlas训练系列产品：不支持<!-- end id49 --><!-- npu="x90" id50 --><br>KirinX90处理器系列产品：不支持<!-- end id50 --><!-- npu="9030" id51 --><br>Kirin9030处理器系列产品：不支持<!-- end id51 --> |
+| unitFlag | unitFlag可以控制Mmad指令和Fixpipe指令细粒度的并行，开启该功能后，硬件每计算完一个分形，计算结果就会被搬出。取值说明如下：<br>&nbsp;&nbsp;&bull; 0（2'b00）：不开启unitFlag；<br>&nbsp;&nbsp;&bull; 2（2'b10）：开启unitFlag，硬件执行完指令之后，不复位单元标记位；<br>&nbsp;&nbsp;&bull; 3（2'b11）：开启unitFlag，硬件执行完指令之后，复位单元标记位。<br>开启该功能时，须将Mmad指令和Fixpipe指令的unitFlag值设置为2或3。<br><br>该参数的产品支持情况如下：<br><!-- npu="960" id52 -->Ascend 960DT系列产品：支持<br><!-- end id52 --><!-- npu="950" id53 -->Ascend 950PR&950DT系列产品：支持<br><!-- end id53 --><!-- npu="A3" id54 -->Atlas A3系列产品：支持<br><!-- end id54 --><!-- npu="910b" id55 -->Atlas A2系列产品：支持<br><!-- end id55 --><!-- npu="310b" id56 -->Atlas 200I/500 A2推理产品：不支持<br><!-- end id56 --><!-- npu="310p" id57 -->Atlas推理系列产品AI Core：不支持<br><!-- end id57 --><!-- npu="310p" id58 -->Atlas推理系列产品Vector Core：不支持<br><!-- end id58 --><!-- npu="910" id59 -->Atlas训练系列产品：不支持<br><!-- end id59 --><!-- npu="x90" id60 -->KirinX90处理器系列产品：不支持<br><!-- end id60 --><!-- npu="9030" id61 -->Kirin9030处理器系列产品：不支持<br><!-- end id61 --><br>参数设置方案和特性细节可参考：[UnitFlag特性说明](../mmad_compute_key_features/UnitFlag.md#ZH-CN_TOPIC_00000025690709788) |
+| kDirectionAlign | K方向对齐的核心功能是通过`kDirectionAlign`参数控制在使用float数据类型时，L0A Buffer和L0B Buffer矩阵在K方向上的对齐方式。<br><br>取值说明如下：<br>&nbsp;&nbsp;&bull; false：默认值，K方向对齐到`ceil(K / 8) * 8`。<br>&nbsp;&nbsp;&bull; true：K方向对齐到`ceil(K/16)*16`。<br><br><!-- npu="910" id62 -->Atlas训练系列产品，仅支持配置为false。<br><!-- end id62 --><!-- npu="310p" id63 -->Atlas推理系列产品AI Core，仅支持配置为false。<br><!-- end id63 --><!-- npu="910b" id64 -->Atlas A2系列产品，仅支持配置为true/false。<br><!-- end id64 --><!-- npu="A3" id65 -->Atlas A3系列产品，仅支持配置为true/false。<br><!-- end id65 --><!-- npu="310b" id66 -->Atlas 200I/500 A2推理产品，仅支持配置为false。<br><!-- end id66 --><!-- npu="960" id67 -->Ascend 960DT系列产品，仅支持配置为false。<br><!-- end id67 --><!-- npu="950" id68 -->Ascend 950PR&950DT系列产品，仅支持配置为false。<br><!-- end id68 --><!-- npu="x90" id69 -->KirinX90处理器系列产品支持配置为true/false。<br><!-- end id69 --><!-- npu="9030" id70 -->Kirin9030处理器系列产品支持配置为true/false。<br><!-- end id70 --><br>特性细节可参考：[kDirectionAlign特性说明](../mmad_compute_key_features/k_direction_alignment_constraint.md#ZH-CN_TOPIC_0000002569070973)。 |
 | fmOffset | 注意，该参数为预留的扩展参数，当前因后续架构升级，该参数已废弃，不对其进行业务处理。<br>左矩阵offset（整个左矩阵对应一个值），支持Scalar（应与src_fm.dtype一致）/立即数，默认0。 |
 | enSsparse | 注意，该参数为预留的扩展参数，当前因后续架构升级，该参数已废弃，不对其进行业务处理。<br>开启结构化稀疏特性，默认false。 |
 | enWinogradA | 注意，该参数为预留的扩展参数，当前因后续架构升级，该参数已废弃，不对其进行业务处理。<br>指示矩阵a是否通过winograd_feature_map_transform()生成，用于支持winograd特性，bool类型，默认false。 |
@@ -225,9 +243,53 @@ Atlas A2系列产品
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad_res.md#id3 -->
 
 ## 数据类型<a id="zh_cn_topic_mmad_section5"></a>
+<!-- npu="960" id71 -->
+**表5** dst、fm、filter支持的精度类型组合（Ascend 960DT系列产品）
 
-<!-- npu="950" id23 -->
-**表5** dst、fm、filter支持的精度类型组合（Ascend 950PR&950DT系列产品）
+| 左矩阵fm type | 右矩阵filter type | 结果矩阵dst type |
+| --- | --- | --- |
+| int8_t | int8_t | int32_t |
+| int8_t | int4b_t | int32_t |
+| fp8_e4m3fn_t | fp8_e4m3fn_t | float |
+| fp8_e4m3fn_t | fp8_e5m2_t | float |
+| fp8_e5m2_t | fp8_e4m3fn_t | float |
+| fp8_e5m2_t | fp8_e5m2_t | float |
+| hifloat8_t | hifloat8_t | float |
+| half | half | float |
+| half | int8_t | float |
+| half | fp8_e4m3fn_t | float |
+| half | int4b_t | float |
+| bfloat16_t | bfloat16_t | float |
+| bfloat16_t | int8_t | float |
+| bfloat16_t | fp8_e4m3fn_t | float |
+| bfloat16_t | int4b_t | float |
+| float | float | float |
+
+**表6** dst、fm、filter、bias支持的精度类型组合（Ascend 960DT系列产品）
+
+| 左矩阵fm type | 右矩阵filter type | bias type | 结果矩阵dst type |
+| --- | --- | --- | --- |
+| int8_t | int8_t | int32_t | int32_t |
+| int8_t | int4b_t | int32_t | int32_t |
+| fp8_e4m3fn_t | fp8_e4m3fn_t | float | float |
+| fp8_e4m3fn_t | fp8_e5m2_t | float | float |
+| fp8_e5m2_t | fp8_e4m3fn_t | float | float |
+| fp8_e5m2_t | fp8_e5m2_t | float | float |
+| hifloat8_t | hifloat8_t | float | float |
+| half | half | float | float |
+| half | int8_t | float | float |
+| half | fp8_e4m3fn_t | float | float |
+| half | int4b_t | float | float |
+| bfloat16_t | bfloat16_t | float | float |
+| bfloat16_t | int8_t | float | float |
+| bfloat16_t | fp8_e4m3fn_t | float | float |
+| bfloat16_t | int4b_t | float | float |
+| float | float | float | float |
+
+<!-- end id71 -->
+
+<!-- npu="950" id72 -->
+**表7** dst、fm、filter支持的精度类型组合（Ascend 950PR&950DT系列产品）
 
 | 左矩阵fm type | 右矩阵filter type | 结果矩阵dst type |
 | --- | --- | --- |
@@ -241,7 +303,7 @@ Atlas A2系列产品
 | fp8_e5m2_t | fp8_e5m2_t | float |
 | hifloat8_t | hifloat8_t | float |
 
-**表6** dst、fm、filter、bias支持的精度类型组合（Ascend 950PR&950DT系列产品）
+**表8** dst、fm、filter、bias支持的精度类型组合（Ascend 950PR&950DT系列产品）
 
 | 左矩阵fm type | 右矩阵filter type | bias type | 结果矩阵dst type |
 | --- | --- | --- | --- |
@@ -255,10 +317,10 @@ Atlas A2系列产品
 | fp8_e5m2_t | fp8_e5m2_t | float | float |
 | hifloat8_t | hifloat8_t | float | float |
 
-<!-- end id23 -->
+<!-- end id72 -->
 
-<!-- npu="A3,910b,310b" id24 -->
-**表7** dst、fm、filter支持的精度类型组合（Atlas A2系列产品）（Atlas A3系列产品）（Atlas 200I/500 A2推理产品）
+<!-- npu="A3,910b,310b" id73 -->
+**表9** dst、fm、filter支持的精度类型组合（Atlas A2系列产品）（Atlas A3系列产品）（Atlas 200I/500 A2推理产品）
 
 | 左矩阵fm type | 右矩阵filter type | 结果矩阵dst type |
 | --- | --- | --- |
@@ -268,7 +330,7 @@ Atlas A2系列产品
 | bfloat16_t | bfloat16_t | float |
 | int4b_t | int4b_t | int32_t |
 
-**表8** dst、fm、filter、bias支持的精度类型组合（Atlas A2系列产品）（Atlas A3系列产品）（Atlas 200I/500 A2推理产品）
+**表10** dst、fm、filter、bias支持的精度类型组合（Atlas A2系列产品）（Atlas A3系列产品）（Atlas 200I/500 A2推理产品）
 
 | 左矩阵fm type | 右矩阵filter type | bias type | 结果矩阵dst type |
 | --- | --- | --- | --- |
@@ -277,10 +339,10 @@ Atlas A2系列产品
 | float | float | float | float |
 | bfloat16_t | bfloat16_t | float | float |
 
-<!-- end id24 -->
+<!-- end id73 -->
 
-<!-- npu="310p" id25 -->
-**表9** dst、fm、filter支持的精度类型组合（Atlas推理系列产品AI Core）
+<!-- npu="310p" id74 -->
+**表11** dst、fm、filter支持的精度类型组合（Atlas推理系列产品AI Core）
 
 | 左矩阵fm type | 右矩阵filter type | 结果矩阵dst type |
 | --- | --- | --- |
@@ -291,10 +353,10 @@ Atlas A2系列产品
 | half | half | float |
 | int4b_t | int4b_t | int32_t |
 
-<!-- end id25 -->
+<!-- end id74 -->
 
-<!-- npu="910" id26 -->
-**表10** dst、fm、filter支持的精度类型组合（Atlas训练系列产品）
+<!-- npu="910" id75 -->
+**表12** dst、fm、filter支持的精度类型组合（Atlas训练系列产品）
 
 | 左矩阵fm type | 右矩阵filter type | 结果矩阵dst type |
 | --- | --- | --- |
@@ -304,25 +366,10 @@ Atlas A2系列产品
 | half | half | half<br> 说明： <br>该精度类型组合，精度无法达到双千分之一，且后续处理器版本不支持该类型转换，建议直接使用half输入float输出。<br><br>双千分之一是指每个实际数据和真值数据之间的误差不超过千分之一，误差超过千分之一的数据总和不超过总数据数的千分之一。 |
 | half | half | float |
 
-<!-- end id26 -->
+<!-- end id75 -->
 
-<!-- npu="x90" id27 -->
-**表11** dst、fm、filter、bias支持的精度类型组合（KirinX90处理器系列产品）
-
-| 左矩阵fm type | 右矩阵filter type | bias type | 结果矩阵dst type |
-| --- | --- | --- | --- |
-| uint8_t | uint8_t | int32_t | int32_t |
-| int8_t | int8_t | int32_t | int32_t |
-| half | half | half | half |
-| uint8_t | int8_t | int32_t | int32_t |
-| int16_t | int8_t | int32_t | int32_t |
-| int8_t | int4b_t | int32_t | int32_t |
-
-<!-- end id27 -->
-
-<!-- npu="9020" id41 -->
-
-**表12** dst、fm、filter、bias支持的精度类型组合（Kirin9020处理器系列产品）
+<!-- npu="x90" id76 -->
+**表13** dst、fm、filter、bias支持的精度类型组合（KirinX90处理器系列产品）
 
 | 左矩阵fm type | 右矩阵filter type | bias type | 结果矩阵dst type |
 | --- | --- | --- | --- |
@@ -332,12 +379,27 @@ Atlas A2系列产品
 | uint8_t | int8_t | int32_t | int32_t |
 | int16_t | int8_t | int32_t | int32_t |
 | int8_t | int4b_t | int32_t | int32_t |
-<!-- end id41 -->
+
+<!-- end id76 -->
+
+<!-- npu="9020" id77 -->
+
+**表14** dst、fm、filter、bias支持的精度类型组合（Kirin9020处理器系列产品）
+
+| 左矩阵fm type | 右矩阵filter type | bias type | 结果矩阵dst type |
+| --- | --- | --- | --- |
+| uint8_t | uint8_t | int32_t | int32_t |
+| int8_t | int8_t | int32_t | int32_t |
+| half | half | half | half |
+| uint8_t | int8_t | int32_t | int32_t |
+| int16_t | int8_t | int32_t | int32_t |
+| int8_t | int4b_t | int32_t | int32_t |
+<!-- end id77 -->
 
 
 
-<!-- npu="9030" id28 -->
-**表13** dst、fm、filter、bias支持的精度类型组合（Kirin9030处理器系列产品）
+<!-- npu="9030" id78 -->
+**表15** dst、fm、filter、bias支持的精度类型组合（Kirin9030处理器系列产品）
 
 | 左矩阵fm type | 右矩阵filter type | bias type | 结果矩阵dst type |
 | --- | --- | --- | --- |
@@ -347,7 +409,7 @@ Atlas A2系列产品
 | uint8_t | int8_t | int32_t | int32_t |
 | int16_t | int8_t | int32_t | int32_t |
 
-<!-- end id28 -->
+<!-- end id78 -->
 
 ## 返回值说明
 
@@ -357,7 +419,13 @@ Atlas A2系列产品
 
 - 结果矩阵C只支持位于L0C Buffer（CO1），左矩阵A只支持位于L0A Buffer（A2），右矩阵B只支持位于L0B Buffer（B2）。
 - 当M、K、N中的任意一个值为0时，表示指令不会执行，该接口将被视为NOP（空操作）。
-- 当M = 1时，会默认开启GEMV（General Matrix-Vector Multiplication）功能。在这种情况下，Mmad API从L0A Buffer读取数据时，会以ND格式进行读取，而不会将其视为ZZ或NZ格式。所以此时左矩阵需要直接按照ND格式进行排布（[GEMV特性说明](../mmad_compute_key_features/GEMV.md#ZH-CN_TOPIC_0000002538231187)）。要注意的是，开启GEMV的情况下，A矩阵的起始地址仍要求512字节对齐。<!-- npu="950" id29 -->针对Ascend 950PR&950DT系列产品，可以通过设置MmadParams的disableGemv参数为true，将该功能关闭。<!-- end id29 -->
+- 当M = 1时，会默认开启GEMV（General Matrix-Vector Multiplication）功能。在这种情况下，Mmad API从L0A Buffer读取数据时，会以ND格式进行读取，而不会将其视为ZZ或NZ格式。所以此时左矩阵需要直接按照ND格式进行排布（[GEMV特性说明](../mmad_compute_key_features/GEMV.md#ZH-CN_TOPIC_0000002538231187)）。要注意的是，开启GEMV的情况下，A矩阵的起始地址仍要求512字节对齐。
+    <!-- npu="960" id79 -->
+    针对Ascend 960DT系列产品，可以通过设置MmadParams的disableGemv参数为true，将该功能关闭。
+    <!-- end id79 -->
+    <!-- npu="950" id80 -->
+    针对Ascend 950PR&950DT系列产品，可以通过设置MmadParams的disableGemv参数为true，将该功能关闭。
+    <!-- end id80 -->
 - 一般来说，一次Mmad计算至少完成一次A(16\*16\*half) \* B(16\*16\*half)数据块计算。但实际计算时M、K、N有效值可能不是16的倍数，从而有部分数据为无效数据。以M=30，K=70，N=40为例来介绍无效数据与有效数据的排布方式。
 
     数据为half类型，当M=30，K=70，N=40的时候，L0A Buffer（A2）中有2x5个16x16矩阵，L0B Buffer（B2）中有5x3个16x16矩阵，L0C Buffer（CO1）中有2x3个16x16矩阵。在这种场景下M、K和N都不是16的倍数，A2中右下角的矩阵实际有效的数据只有14x6个，但是也需要占一个16x16矩阵的空间，其他无效数据在计算中会被忽略。一个16x16分形的数据块中，无效数据与有效数据排布的方式示意如下：
@@ -365,27 +433,28 @@ Atlas A2系列产品
     ![有效数据相乘示意图](../../../../figures/mmad_validshape_demo.png)
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad_res.md#id4 -->
 
+<!-- npu="950,A3,910b,310b,310p,910" id81 -->
 - **同步优化说明**
 
-    <!-- npu="A3,910b,310b,310p,910" id70 -->
+    <!-- npu="A3,910b,310b,310p,910" id82 -->
 
     当矩阵计算沿K轴累加时，中间结果通常需要写入同一块L0C Buffer。对于以下产品，通常需要在连续两次Mmad接口调用之间插入`PipeBarrier<PIPE_M>()`，确保前一次Mmad完成写操作后，下一次Mmad再读取中间结果，从而保证数据一致性：
 
-    <!-- npu="A3" id71 -->
+    <!-- npu="A3" id83 -->
     - Atlas A3系列产品
-    <!-- end id71 -->
-    <!-- npu="910b" id72 -->
+    <!-- end id83 -->
+    <!-- npu="910b" id84 -->
     - Atlas A2系列产品
-    <!-- end id72 -->
-    <!-- npu="310b" id73 -->
+    <!-- end id84 -->
+    <!-- npu="310b" id85 -->
     - Atlas 200I/500 A2推理产品
-    <!-- end id73 -->
-    <!-- npu="310p" id74 -->
+    <!-- end id85 -->
+    <!-- npu="310p" id86 -->
     - Atlas推理系列产品AI Core
-    <!-- end id74 -->
-    <!-- npu="910" id75 -->
+    <!-- end id86 -->
+    <!-- npu="910" id87 -->
     - Atlas训练系列产品
-    <!-- end id75 -->
+    <!-- end id87 -->
 
     然而，当矩阵维度m和n超过一定阈值时，由于计算量足够大，数据访问模式具备良好的局部性和流水线并行潜力，硬件调度器能够自动处理写-读依赖问题。此时无需插入`PipeBarrier<PIPE_M>()`，Mmad指令可并行执行，从而显著提升计算性能。
 
@@ -404,13 +473,14 @@ Atlas A2系列产品
     ```
 
     当计算量大于阈值时，不需要插入`PipeBarrier<PIPE_M>()`。
-    <!-- end id70 -->
+    <!-- end id82 -->
 
-    <!-- npu="950" id76 -->
+    <!-- npu="950" id88 -->
 
     对于Ascend 950PR&950DT系列产品，硬件支持自动保序。当矩阵计算沿K轴累加，且中间结果写入同一块L0C Buffer时，无需在连续两次Mmad接口调用之间插入`PipeBarrier<PIPE_M>()`。
 
-    <!-- end id76 -->
+    <!-- end id88 -->
+<!-- end id81 -->
 
 - **UnitFlag特性约束说明**
 

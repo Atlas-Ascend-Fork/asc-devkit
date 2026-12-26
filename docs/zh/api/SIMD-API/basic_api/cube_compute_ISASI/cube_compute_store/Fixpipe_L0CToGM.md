@@ -25,36 +25,39 @@ platforms:
 
 ## 产品支持情况<a id="zh-cn_topic_0000002542828493_section796754519912"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持包含FixpipeParamsV220/FixpipeParamsArch3510参数的接口。
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持包含FixpipeParamsV220/FixpipeParamsArch3510参数的接口。
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：仅支持包含FixpipeParamsV220参数的接口。
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持包含FixpipeParamsV220/FixpipeParamsArch3510参数的接口。
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：仅支持包含FixpipeParamsV220参数的接口。
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：仅支持包含FixpipeParamsV220参数的接口。
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：仅支持包含FixpipeParamsM300参数的接口。
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：仅支持包含FixpipeParamsV220参数的接口。
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：仅支持包含FixpipeParamsM300参数的接口。
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：仅支持包含FixpipeParamsV220参数的接口。
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="9020" id12 -->
-- Kirin9020处理器系列产品：仅支持包含FixpipeParamsV220参数的接口。
-<!-- end id12 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：仅支持包含FixpipeParamsV220参数的接口。
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：仅支持包含FixpipeParamsV220参数的接口。
 <!-- end id9 -->
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：仅支持包含FixpipeParamsV220参数的接口。
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：仅支持包含FixpipeParamsV220参数的接口。
+<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM_res.md#id1 -->
 
 ## 功能说明<a id="zh-cn_topic_0000002542828493_section106841136114319"></a>
@@ -63,26 +66,30 @@ platforms:
 
 矩阵计算的结果存放在L0C Buffer，Fixpipe接口用于将结果搬运至Global Memory（GM）中，并且在搬运过程中支持随路格式转换等操作。
 
-<!-- npu="950" id31 -->
-针对Ascend 950PR&950DT系列产品，L0C Buffer -> GM通路不支持PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
-<!-- end id31 -->
+<!-- npu="960" id12 -->
+针对Ascend 960DT系列产品，L0C Buffer -> GM通路不支持PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
+<!-- end id12 -->
 
-<!-- npu="950,A3,910b" id10 -->
+<!-- npu="950" id13 -->
+针对Ascend 950PR&950DT系列产品，L0C Buffer -> GM通路不支持PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
+<!-- end id13 -->
+
+<!-- npu="950,A3,910b" id14 -->
 
 下图展示了[随路量化](../cube_store_key_features/accompanying_quantization.md)、[随路ReLU](../cube_store_key_features/accompanying_relu.md)、随路格式转换、随路通道拆分以及随路通道合并的有效组合、中间数据类型和数据路径。下图中的F32-\>F16与F32-\>BF16为非量化模式，仅为Cast，其余为随路scalar/tensor量化模式。
 
-<!-- npu="A3,910b" id11 -->
+<!-- npu="A3,910b" id15 -->
 **图1** L0C2GM流程图（[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="zh-cn_topic_0000002542828493_fig542810249417"></a>
 
 ![](../../../../figures/L0C2GM_Function_Combination.png)
-<!-- end id11 -->
+<!-- end id15 -->
 
-<!-- npu="950" id13 -->
+<!-- npu="950" id16 -->
 **图 2** L0C2GM流程图（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="zh-cn_topic_0000002542828493_fig542810249613"></a>
 
 ![](../../../../figures/L0C2GM_Function_Combination_950.png)
-<!-- end id13 -->
-<!-- end id10 -->
+<!-- end id16 -->
+<!-- end id14 -->
 
 ## 函数原型<a id="zh-cn_topic_0000002542828493_section82039854412"></a>
 
@@ -143,17 +150,17 @@ platforms:
 | 参数名 | 描述 |
 | ---------- | ---------- |
 | T/U | 目的操作数/源操作数的数据类型。支持的数据类型请参考[数据类型](#zh-cn_topic_0000002542828493_section4219135304818)。 |
-| config | Fixpipe相关配置参数，类型为FixpipeConfig。取值如下：<br>&nbsp;&nbsp;&bull; **CFG_ROW_MAJOR（默认取值）**：开启[NZ2ND](../cube_store_key_features/NZ2ND.md)，输出数据格式为ND格式。<br>&nbsp;&nbsp;&bull; CFG_NZ：[NZ2NZ](../cube_store_key_features/NZ2NZ.md)，输出数据格式为NZ格式。<br><!-- npu="950" id14 -->&nbsp;&nbsp;&bull; CFG_COLUMN_MAJOR：针对Ascend 950PR&950DT系列产品，开启[NZ2DN](../cube_store_key_features/NZ2DN.md)，输出数据格式为DN格式。<br><!-- end id14 --><br>struct FixpipeConfig {<br>    CO2Layout format;<br>    bool isToUB; // 用于用户指定目的地址的位置是否是Unified Buffer（UB） <br>};<br>enum class CO2Layout : uint8_t {<br>    NZ = 0, // 输出数据格式仍为NZ格式。<br>    ROW_MAJOR, // 开启NZ2ND，输出数据格式为ND格式。<br><!-- npu="950" id15 -->    COLUMN_MAJOR, // 仅Ascend 950PR&950DT系列产品支持，开启NZ2DN，输出数据格式为DN格式。<br><!-- end id15 -->};<br>constexpr FixpipeConfig CFG_NZ = {CO2Layout::NZ};<br>constexpr FixpipeConfig CFG_ROW_MAJOR = {CO2Layout::ROW_MAJOR};<!-- npu="950" id16 --><br>constexpr FixpipeConfig CFG_COLUMN_MAJOR = {CO2Layout::COLUMN_MAJOR}; // 仅Ascend 950PR&950DT系列产品支持<!-- end id16 --> |
+| config | Fixpipe相关配置参数，类型为FixpipeConfig。取值如下：<br>&nbsp;&nbsp;&bull; **CFG_ROW_MAJOR（默认取值）**：开启[NZ2ND](../cube_store_key_features/NZ2ND.md)，输出数据格式为ND格式。<br>&nbsp;&nbsp;&bull; CFG_NZ：[NZ2NZ](../cube_store_key_features/NZ2NZ.md)，输出数据格式为NZ格式。<br><!-- npu="960" id17 -->&nbsp;&nbsp;&bull; CFG_COLUMN_MAJOR：针对Ascend 960DT系列产品，开启[NZ2DN](../cube_store_key_features/NZ2DN.md)，输出数据格式为DN格式。<br><!-- end id17 --><!-- npu="950" id18 -->&nbsp;&nbsp;&bull; CFG_COLUMN_MAJOR：针对Ascend 950PR&950DT系列产品，开启[NZ2DN](../cube_store_key_features/NZ2DN.md)，输出数据格式为DN格式。<br><!-- end id18 --><br>struct FixpipeConfig {<br>    CO2Layout format;<br>    bool isToUB; // 用于用户指定目的地址的位置是否是Unified Buffer（UB） <br>};<br>enum class CO2Layout : uint8_t {<br>    NZ = 0, // 输出数据格式仍为NZ格式。<br>    ROW_MAJOR, // 开启NZ2ND，输出数据格式为ND格式。<br><!-- npu="960" id19 -->    COLUMN_MAJOR, // 仅Ascend 960DT系列产品支持，开启NZ2DN，输出数据格式为DN格式。<br><!-- end id19 --><!-- npu="950" id20 -->    COLUMN_MAJOR, // 仅Ascend 950PR&950DT系列产品支持，开启NZ2DN，输出数据格式为DN格式。<br><!-- end id20 -->};<br>constexpr FixpipeConfig CFG_NZ = {CO2Layout::NZ};<br>constexpr FixpipeConfig CFG_ROW_MAJOR = {CO2Layout::ROW_MAJOR};<!-- npu="960" id21 --><br>constexpr FixpipeConfig CFG_COLUMN_MAJOR = {CO2Layout::COLUMN_MAJOR}; // 仅Ascend 960DT系列产品支持<!-- end id21 --><!-- npu="950" id22 --><br>constexpr FixpipeConfig CFG_COLUMN_MAJOR = {CO2Layout::COLUMN_MAJOR}; // 仅Ascend 950PR&950DT系列产品支持<!-- end id22 --> |
 | S | 参数cbufWorkspace的数据类型，即随路量化参数的数据类型。<br>&nbsp;&nbsp;&bull; 当目的操作数、源操作数、cbufWorkspace使用基础数据类型时，模板参数S必须为uint64_t类型，否则编译失败。<br>&nbsp;&nbsp;&bull; 当目的操作数、源操作数、cbufWorkspace使用TensorTrait类型时，模板参数S的LiteType必须为uint64_t类型，否则编译失败。<br>模板参数S后一个模板参数仅用于上述数据类型检查，用户无需关注。 |
 
 **表2** Fixpipe参数说明
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为GlobalTensor。数据格式为NZ、ND格式。ND地址需要满足1字节对齐，NZ地址需满足32字节对齐。<!-- npu="950" id17 --><br>针对Ascend 950PR&950DT系列产品，还支持数据格式为DN，地址需满足32字节对齐。<!-- end id17 --> |
+| dst | 输出 | 目的操作数，类型为GlobalTensor。数据格式为NZ、ND格式。ND地址需要满足1字节对齐，NZ地址需满足32字节对齐。<!-- npu="960" id23 --><br>针对Ascend 960DT系列产品，还支持数据格式为DN，地址需满足32字节对齐。<!-- end id23 --><!-- npu="950" id24 --><br>针对Ascend 950PR&950DT系列产品，还支持数据格式为DN，地址需满足32字节对齐。<!-- end id24 --> |
 | src | 输入 | 源操作数，类型为LocalTensor，支持的物理地址为L0C Buffer（TPosition为CO1），为Mmad接口计算的结果。数据格式为NZ格式，地址需要满足64字节对齐。 |
 | intriParams | 输入 | Fixpipe搬运参数，具体定义请参考 "basic_api/kernel_struct_fixpipe.h"。<br>参数说明请参考Fixpipe搬运参数（FixpipeParamsArch3510、FixpipeParamsV220、FixpipeParamsM300）结构体说明。 |
-| cbufWorkspace | 输入 | 量化参数，类型为`LocalTensor<uint64_t>`，支持的物理地址为L1 Buffer（TPosition为C1），地址需满足32字节对齐。<br>&nbsp;&nbsp;&bull; 当quantPre为VDEQF16、VQF322B8_PRE、VREQ8时支持。<br><!-- npu="950" id18 -->&nbsp;&nbsp;&bull; 针对Ascend 950PR&950DT系列产品，除上述外还有VQF322FP8_PRE、VQF322HIF8_PRE、VQF322HIF8_PRE_HYBRID、VQS322BF16_PRE、VQF322F16_PRE、VQF322BF16_PRE、VQF322F32_PRE支持。<br><!-- end id18 -->quantPre介绍请参考Fixpipe搬运参数结构体中quantPre部分。 |
+| cbufWorkspace | 输入 | 量化参数，类型为`LocalTensor<uint64_t>`，支持的物理地址为L1 Buffer（TPosition为C1），地址需满足32字节对齐。<br>&nbsp;&nbsp;&bull; 当quantPre为VDEQF16、VQF322B8_PRE、VREQ8时支持。<br><!-- npu="960" id25 -->&nbsp;&nbsp;&bull; 针对Ascend 960DT系列产品，除上述外还有VQF322FP8_PRE、VQF322HIF8_PRE、VQF322HIF8_PRE_HYBRID、VQS322BF16_PRE、VQF322F16_PRE、VQF322BF16_PRE、VQF322F32_PRE支持。<br><!-- end id25 --><!-- npu="950" id26 -->&nbsp;&nbsp;&bull; 针对Ascend 950PR&950DT系列产品，除上述外还有VQF322FP8_PRE、VQF322HIF8_PRE、VQF322HIF8_PRE_HYBRID、VQS322BF16_PRE、VQF322F16_PRE、VQF322BF16_PRE、VQF322F32_PRE支持。<br><!-- end id26 -->quantPre介绍请参考Fixpipe搬运参数结构体中quantPre部分。 |
 
 **表3** Fixpipe搬运参数（FixpipeParamsArch3510）结构体说明
 
@@ -211,17 +218,23 @@ platforms:
 
 **源矩阵与目的矩阵支持的数据类型组合**
 
-<!-- npu="950" id19 -->
+<!-- npu="950,960" id27 -->
+<!-- npu="960" id28 -->
+针对Ascend 960DT系列产品，Fixpipe接口支持的数据类型组合如下：
+<!-- end id28 -->
+
+<!-- npu="950" id29 -->
 针对Ascend 950PR&950DT系列产品，Fixpipe接口支持的数据类型组合如下：
+<!-- end id29 -->
 
 | 源矩阵（L0C Buffer） | 目的矩阵（GM） |
 | ---------- | ---------- |
 | float | int8_t、uint8_t、hifloat8_t、fp8_e4m3fn_t、half、bfloat16_t、float。 |
 | int32_t | int8_t、uint8_t、half、bfloat16_t、int32_t。 |
 
-<!-- end id19 -->
+<!-- end id27 -->
 
-<!-- npu="A3" id20 -->
+<!-- npu="A3" id30 -->
 针对Atlas A3系列产品，Fixpipe接口支持的数据类型组合如下：
 
 | 源矩阵（L0C Buffer） | 目的矩阵（GM） |
@@ -229,9 +242,9 @@ platforms:
 | float | int8_t、uint8_t、half、bfloat16_t、float。 |
 | int32_t | int8_t、uint8_t、half、int32_t。 |
 
-<!-- end id20 -->
+<!-- end id30 -->
 
-<!-- npu="910b" id21 -->
+<!-- npu="910b" id31 -->
 针对Atlas A2系列产品，Fixpipe接口支持的数据类型组合如下：
 
 | 源矩阵（L0C Buffer） | 目的矩阵（GM） |
@@ -239,9 +252,9 @@ platforms:
 | float | int8_t、uint8_t、half、bfloat16_t、float。 |
 | int32_t | int8_t、uint8_t、half、int32_t。 |
 
-<!-- end id21 -->
+<!-- end id31 -->
 
-<!-- npu="310b" id22 -->
+<!-- npu="310b" id32 -->
 针对Atlas 200I/500 A2推理产品，Fixpipe接口支持的数据类型组合如下：
 
 | 源矩阵（L0C Buffer） | 目的矩阵（GM） |
@@ -249,9 +262,9 @@ platforms:
 | float | int8_t、uint8_t、half、bfloat16_t、float。 |
 | int32_t | int8_t、uint8_t、half、int32_t。 |
 
-<!-- end id22 -->
+<!-- end id32 -->
 
-<!-- npu="x90" id23 -->
+<!-- npu="x90" id33 -->
 针对KirinX90处理器系列产品，Fixpipe接口支持的数据类型组合如下：
 
 | 源矩阵（L0C Buffer） | 目的矩阵（GM） |
@@ -259,9 +272,9 @@ platforms:
 | float | int8_t、half。 |
 | int32_t | int8_t、half、int32_t。 |
 
-<!-- end id23 -->
+<!-- end id33 -->
 
-<!-- npu="9030" id24 -->
+<!-- npu="9030" id34 -->
 针对Kirin9030处理器系列产品，Fixpipe接口支持的数据类型组合如下：
 
 | 源矩阵（L0C Buffer） | 目的矩阵（GM） |
@@ -269,7 +282,7 @@ platforms:
 | float | half |
 | int32_t | half |
 
-<!-- end id24 -->
+<!-- end id34 -->
 
 ## 返回值说明
 
@@ -286,17 +299,17 @@ platforms:
 - 量化和ReLU参数不能为inf/nan和非规格化数。
 - 目标数据不能有重叠。如果对目的地址有重叠写入，硬件不会报告任何警告和错误，也不保证重叠数据的写入顺序。
 - unitFlag特性开启需要配合Mmad同时开启。
-<!-- npu="950" id28 -->
+<!-- npu="950" id35 -->
 - 当启用NZ2DN且srcNzC0Stride不等于1时，不能同时开启unitFlag。
-<!-- end id28 -->
-<!-- npu="A3,910b" id27 -->
+<!-- end id35 -->
+<!-- npu="A3,910b" id36 -->
 - 针对如下产品型号，特殊值/边界值约束说明如下：
-    <!-- npu="A3" id25 -->
+    <!-- npu="A3" id37 -->
     Atlas A3系列产品
-    <!-- end id25 -->
-    <!-- npu="910b" id26 -->
+    <!-- end id37 -->
+    <!-- npu="910b" id38 -->
     Atlas A2系列产品
-    <!-- end id26 -->
+    <!-- end id38 -->
     对于浮点类型inf/nan输入输出，可以通过CTRL寄存器（控制寄存器）的CTRL\[48\]比特位进行设置，控制浮点数量化搬出时的饱和模式：
 
     - 非饱和模式：CTRL\[48\]设置成1'b1，inf/nan保持原输出。
@@ -308,16 +321,21 @@ platforms:
         ```
 
     对于整数类型只有饱和模式。
-<!-- end id27 -->
-<!-- npu="950" id29 -->
-- Ascend 950PR&950DT系列产品特殊值/边界值约束说明：
-
+<!-- end id36 -->
+<!-- npu="950,960" id39 -->
+- 针对如下产品型号，特殊值/边界值约束说明如下：
+    <!-- npu="960" id40 -->
+    Ascend 960DT系列产品
+    <!-- end id40 -->
+    <!-- npu="950" id41 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id41 -->
     对于浮点类型inf/nan输入输出，可以通过CTRL寄存器（控制寄存器）的CTRL\[48\]比特位进行设置，控制浮点数量化搬出时的饱和模式，该模式由CTRL\[48\]直接决定，不受CTRL\[60\]限制；
 
     对于fp8\_e4m3fn\_t类型，可以通过CTRL寄存器（控制寄存器）的CTRL\[48\]比特位进行更精细的设置；
 
     - 非饱和模式：CTRL\[48\]设置成1'b1，inf/nan保持原输出。对于fp8\_e4m3fn\_t类型，若结果的绝对值为inf或大于fp8\_e4m3fn\_t的最大规格化值，则输出结果为nan。
-    - 饱和模式：CTRL\[48\]设置成1'b0，inf输出会被饱和为±MAX， nan输出会被饱和为0。对于fp8\_e4m3fn\_t类型，当CTRL\[50\]设置成1'b0时，nan被转换为零，当CTRL\[50\]设置成1'b1时，nan保持不变，若结果的绝对值为inf或大于fp8\_e4m3fn\_t的最大规格化值，则结果为最大规格化值。
+    - 饱和模式：CTRL\[48\]设置成1'b0，inf输出会被饱和为±MAX，nan输出会被饱和为0。对于fp8\_e4m3fn\_t类型，当CTRL\[50\]设置成1'b0时，nan被转换为零，当CTRL\[50\]设置成1'b1时，nan保持不变，若结果的绝对值为inf或大于fp8\_e4m3fn\_t的最大规格化值，则结果为最大规格化值。
 
         ```cpp
         // 该模式由CTRL[48]直接决定，不受CTRL[60]限制。
@@ -326,12 +344,12 @@ platforms:
 
     对于整数类型只有饱和模式。
     L0C Buffer到GM搬运接口的边界值汇总请见[矩阵计算搬出相关接口边界值汇总](../../../../appendix/matrix_compute_move_out_interface_boundary_value_summary.md)。
-<!-- end id29 -->
+<!-- end id39 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM_res.md#id3 -->
 
 ## 调用示例<a id="zh-cn_topic_0000002542828493_section088124295117"></a>
 
-<!-- npu="950,A3,910b" id30 -->
+<!-- npu="950,A3,910b" id42 -->
 Fixpipe完整样例请参考[fixpipe\_l0c2gm样例](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/fixpipe_l0c2gm)。
 
 - 示例：通路L0C Buffer-\>GM。输入A矩阵和B矩阵的数据类型为half，输出C矩阵为float，配置开启NZ2ND的格式转换。
@@ -354,6 +372,6 @@ Fixpipe完整样例请参考[fixpipe\_l0c2gm样例](../../../../../../../example
         fixpipeParams.dstStride = baseN;
         AscendC::Fixpipe<outputType, l0cType, AscendC::CFG_ROW_MAJOR>(cGM, c, fixpipeParams);
     ```
-<!-- end id30 -->
+<!-- end id42 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM_res.md#id4 -->

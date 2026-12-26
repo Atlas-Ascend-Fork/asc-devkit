@@ -21,7 +21,7 @@ platforms: []
 
 量化参数不能为inf/nan和非规格化数。
 
-<!-- npu="950,A3,910b" id1 -->
+<!-- npu="950,960,A3,910b" id1 -->
 随路量化与随路ReLU的组合情况如下表所示：
 
 <!-- npu="A3,910b" id2 -->
@@ -34,8 +34,8 @@ platforms: []
 
 <!-- end id2 -->
 
-<!-- npu="950" id3 -->
-**表2** 随路量化与随路ReLU的组合表（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
+<!-- npu="950,960" id3 -->
+**表2** 随路量化与随路ReLU的组合表（[NPU架构版本3510/9201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
 
 | quantPre\reluPre | no ReLU | Normal ReLU |
 | --- | --- | --- |

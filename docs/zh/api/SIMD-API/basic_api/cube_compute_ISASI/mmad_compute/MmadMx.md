@@ -23,77 +23,81 @@ source_headers:
 ## 产品支持情况
 
 ### 不传入bias的原型
-
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：不支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="9020" id19 -->
-- Kirin9020处理器系列产品：不支持
-<!-- end id19 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：不支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：不支持
 <!-- end id9 -->
-<!-- npu="9050" id20 -->
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：不支持
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：不支持
+<!-- end id11 -->
+<!-- npu="9050" id12 -->
 - Kirin9050处理器系列产品：不支持
-<!-- end id20 -->
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadMx_res.md#id1 -->
 
 ### 传入bias的原型
-
-<!-- npu="950" id10 -->
-- Ascend 950PR&950DT系列产品：支持
-<!-- end id10 -->
-<!-- npu="A3" id11 -->
-- Atlas A3系列产品：不支持
-<!-- end id11 -->
-<!-- npu="910b" id12 -->
-- Atlas A2系列产品：不支持
-<!-- end id12 -->
-<!-- npu="310b" id13 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="960" id13 -->
+- Ascend 960DT系列产品：支持
 <!-- end id13 -->
-<!-- npu="310p" id14 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="950" id14 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id14 -->
-<!-- npu="310p" id15 -->
-- Atlas推理系列产品Vector Core：不支持
+<!-- npu="A3" id15 -->
+- Atlas A3系列产品：不支持
 <!-- end id15 -->
-<!-- npu="910" id16 -->
-- Atlas训练系列产品：不支持
+<!-- npu="910b" id16 -->
+- Atlas A2系列产品：不支持
 <!-- end id16 -->
-<!-- npu="x90" id17 -->
-- KirinX90处理器系列产品：不支持
+<!-- npu="310b" id17 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id17 -->
-<!-- npu="9020" id21 -->
-- Kirin9020处理器系列产品：不支持
-<!-- end id21 -->
-<!-- npu="9030" id18 -->
-- Kirin9030处理器系列产品：不支持
+<!-- npu="310p" id18 -->
+- Atlas推理系列产品AI Core：不支持
 <!-- end id18 -->
-<!-- npu="9050" id22 -->
-- Kirin9050处理器系列产品：不支持
+<!-- npu="310p" id19 -->
+- Atlas推理系列产品Vector Core：不支持
+<!-- end id19 -->
+<!-- npu="910" id20 -->
+- Atlas训练系列产品：不支持
+<!-- end id20 -->
+<!-- npu="x90" id21 -->
+- KirinX90处理器系列产品：不支持
+<!-- end id21 -->
+<!-- npu="9020" id22 -->
+- Kirin9020处理器系列产品：不支持
 <!-- end id22 -->
+<!-- npu="9030" id23 -->
+- Kirin9030处理器系列产品：不支持
+<!-- end id23 -->
+<!-- npu="9050" id24 -->
+- Kirin9050处理器系列产品：不支持
+<!-- end id24 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadMx_res.md#id2 -->
 
 ## 功能说明
@@ -186,10 +190,37 @@ MmadMx的计算公式为：C=(scaleA⊗A)*(scaleB⊗B)+Bias，“⊗”表示广
 | bias | 输入 | 源操作数，Bias矩阵，类型为LocalTensor，支持的物理存储位置为BT Buffer（TPosition:C2）。<br>LocalTensor的起始地址需要按照64字节对齐。 |
 | mmadParams | 输入 | 矩阵乘相关参数。<br>该参数类型的具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_mm.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。<br>MmadParams参数说明请参考[MmadParams结构体内参数说明](Mmad.md#zh_cn_topic_mmad_section4_table4)。 |
 
-<!-- npu="950" id23 -->
 ## 数据类型<a id="zh_cn_topic_mmadmx_section_datatype"></a>
 
-**表3** MmadMx接口左矩阵、右矩阵、Scale矩阵、Bias矩阵、结果矩阵支持的精度类型组合（Ascend 950PR&950DT系列产品）
+<!-- npu="960" id25 -->
+**表3** MmadMx接口左矩阵、右矩阵、Scale矩阵、Bias矩阵、结果矩阵支持的精度类型组合（Ascend 960DT系列产品）<a id="mmadmx-precision-9201"></a>
+
+| 左矩阵fm | 右矩阵filter | Scale矩阵 | 偏置Bias | 结果矩阵dst |
+| ------------ | ------------ | ---------- | -------- | ----------- |
+| hifloat4x2_t   | hifloat4x2_t   | fp8_e8m0_t | float | float |
+| fp4x2_e1m2_t | fp4x2_e1m2_t | fp8_e8m0_t | float | float |
+| fp4x2_e2m1_t | fp4x2_e1m2_t | fp8_e8m0_t | float | float |
+| fp4x2_e1m2_t | fp4x2_e2m1_t | fp8_e8m0_t | float | float |
+| fp4x2_e2m1_t | fp4x2_e2m1_t | fp8_e8m0_t | float | float |
+| fp8_e4m3fn_t | hifloat4x2_t   | fp8_e8m0_t | float | float |
+| fp8_e4m3fn_t | fp4x2_e2m1_t | fp8_e8m0_t | float | float |
+| fp8_e4m3fn_t | fp4x2_e1m2_t | fp8_e8m0_t | float | float |
+| fp8_e4m3fn_t | fp8_e4m3fn_t | fp8_e8m0_t | float | float |
+| fp8_e4m3fn_t | fp8_e5m2_t | fp8_e8m0_t | float | float |
+| fp8_e5m2_t | fp8_e4m3fn_t | fp8_e8m0_t | float | float |
+| fp8_e5m2_t | fp8_e5m2_t | fp8_e8m0_t | float | float |
+| fp8_e5m2_t | fp4x2_e2m1_t | fp8_e8m0_t | float | float |
+| fp8_e5m2_t | fp4x2_e1m2_t | fp8_e8m0_t | float | float |
+| half         | fp4x2_e2m1_t | fp8_e8m0_t | float | float |
+| half         | fp4x2_e1m2_t | fp8_e8m0_t | float | float |
+| half         | hifloat4x2_t   | fp8_e8m0_t | float | float |
+| bfloat16_t   | fp4x2_e2m1_t | fp8_e8m0_t | float | float |
+| bfloat16_t   | fp4x2_e1m2_t | fp8_e8m0_t | float | float |
+| bfloat16_t   | hifloat4x2_t   | fp8_e8m0_t | float | float |
+<!-- end id25 -->
+
+<!-- npu="950" id26 -->
+**表4** MmadMx接口左矩阵、右矩阵、Scale矩阵、Bias矩阵、结果矩阵支持的精度类型组合（Ascend 950PR&950DT系列产品）<a id="mmadmx-precision-3510"></a>
 
 | 左矩阵fm | 右矩阵filter | Scale矩阵 | 偏置Bias | 结果矩阵dst |
 | ------------ | ------------ | ---------- | -------- | ----------- |
@@ -201,7 +232,7 @@ MmadMx的计算公式为：C=(scaleA⊗A)*(scaleB⊗B)+Bias，“⊗”表示广
 | fp8_e4m3fn_t | fp8_e5m2_t | fp8_e8m0_t | float | float |
 | fp8_e5m2_t | fp8_e4m3fn_t | fp8_e8m0_t | float | float |
 | fp8_e5m2_t | fp8_e5m2_t | fp8_e8m0_t | float | float |
-<!-- end id23 -->
+<!-- end id26 -->
 
 ## 返回值说明
 
@@ -223,7 +254,13 @@ MmadMx的计算公式为：C=(scaleA⊗A)*(scaleB⊗B)+Bias，“⊗”表示广
 
 - **特殊值/边界值约束说明**
 
-  对于浮点类型inf/nan输入输出，可以通过CTRL寄存器（控制寄存器）的CTRL[48]比特位进行设置，控制MmadMx计算时的饱和模式。该配置适用于表3中的全部浮点输入组合，由CTRL[48]直接决定，不受CTRL[60]限制。
+  <!-- npu="960" id27 -->
+  对于浮点类型inf/nan输入输出，可以通过CTRL寄存器（控制寄存器）的CTRL[48]比特位进行设置，控制MmadMx计算时的饱和模式。该配置适用于[表3](#mmadmx-precision-9201)中的全部浮点输入组合，由CTRL[48]直接决定，不受CTRL[60]限制。
+  <!-- end id27 -->
+
+  <!-- npu="950" id28 -->
+  对于浮点类型inf/nan输入输出，可以通过CTRL寄存器（控制寄存器）的CTRL[48]比特位进行设置，控制MmadMx计算时的饱和模式。该配置适用于[表4](#mmadmx-precision-3510)中的全部浮点输入组合，由CTRL[48]直接决定，不受CTRL[60]限制。
+  <!-- end id28 -->
 
   - 非饱和模式：CTRL[48]设置成1'b1，inf/nan保持原输出。
   - 饱和模式：CTRL[48]设置成1'b0，inf输出会被饱和为±MAX，nan输出会被饱和为0。

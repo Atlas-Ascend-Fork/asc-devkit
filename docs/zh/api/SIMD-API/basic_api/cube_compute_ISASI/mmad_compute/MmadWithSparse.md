@@ -22,28 +22,30 @@ source_headers:
 # MmadWithSparse<a name="ZH-CN_TOPIC_000000253823118110"></a>
 
 ## 产品支持情况
-
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：不支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：不支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：不支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadWithSparse_res.md#id1 -->
 
 ## 功能说明
@@ -148,7 +150,7 @@ __aicore__ inline void MmadWithSparse(const LocalTensor<T>& dst, const LocalTens
 | enWinogradA | 注意，该参数为预留的扩展参数，当前因后续架构升级，该参数已废弃，不对其进行业务处理。<br>指示矩阵a是否通过winograd_feature_map_transform()生成，用于支持winograd特性，bool类型，默认false。 |
 | enWinogradB | 注意，该参数为预留的扩展参数，当前因后续架构升级，该参数已废弃，不对其进行业务处理。<br>指示矩阵b是否通过winograd_weight_transform()生成，用于支持winograd特性，bool类型，默认false。 |
 
-<!-- npu="A3,910b" id8 -->
+<!-- npu="A3,910b" id9 -->
 ## 数据类型<a id="zh_cn_topic_mmadsparse_section_datatype"></a>
 
 **表6** A、B、C支持的精度类型组合（Atlas A2系列产品）（Atlas A3系列产品）
@@ -156,7 +158,7 @@ __aicore__ inline void MmadWithSparse(const LocalTensor<T>& dst, const LocalTens
 | 左矩阵A | 右矩阵B | 结果矩阵C |
 | ------- | ------- | --------- |
 | int8_t | int8_t | int32_t |
-<!-- end id8 -->
+<!-- end id9 -->
 
 ## 返回值说明
 
@@ -201,5 +203,5 @@ AscendC::WaitFlag<AscendC::HardEvent::MTE1_M>(EVENT_ID0);
 uint32_t m = 128;
 uint32_t k = 64;
 uint32_t n = 128;
-AscendC::MmadWithSparse(c1Local, a2Local, b2Local, { m, n, k, false, 0, false, false, false });
+AscendC::MmadWithSparse(cLocal, a2Local, b2Local, { m, n, k, false, 0, false, false, false });
 ```

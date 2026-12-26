@@ -76,6 +76,7 @@
 | [MmadMx](cube_compute_ISASI/mmad_compute/MmadMx.md) | MmadMx（全称Microscaling Mmad）为带有量化系数的矩阵乘法，即左矩阵和右矩阵均有对应的量化系数矩阵，左量化系数矩阵scaleA和右量化系数矩阵scaleB。MmadMx场景中，左量化系数矩阵与左矩阵乘积，右量化系数矩阵与右矩阵乘积，对两个乘积的结果做矩阵乘法。 |
 | [MmadBitMode](cube_compute_ISASI/mmad_compute/MmadBitMode.md) | MmadBitMode对于MmadParams结构体构造进行了优化，本接口适用于scalar流水成为性能优化瓶颈的场景，支持基础Mmad/MmadMx计算功能。本接口与Mmad/MmadMx接口的差异在于参数传入的方式不同，本接口传入的是联合结构体MmadBitModeParams。 |
 | [MmadWithSparse](cube_compute_ISASI/mmad_compute/MmadWithSparse.md) | MmadWithSparse接口负责完成特殊稀疏矩阵乘加操作。稀疏矩阵是一种特殊类型的矩阵，即矩阵中包含较多的零元素。4：2结构化稀疏要求一个连续的4个权重或激活值的组（通常是张量中的一行或一列）中，最多只有2个值为非零，其余2个强制为零。 |
+| [MmadFix](cube_compute_ISASI/mmad_compute/MmadFix.md) | 执行矩阵乘并对计算结果进行后处理。 |
 
 ### Mmad寄存器配置说明
 
@@ -84,6 +85,8 @@
 | [SetHF32Mode](cube_compute_ISASI/mmad_compute_aux_config/SetHF32Mode.md) | 用于设置Mmad计算是否开启[HF32](cube_compute_ISASI/mmad_compute_key_features/HF32.md)模式，开启该模式后L0A Buffer/L0B Buffer中的FP32数据将在参与Mmad计算之前被舍入为HF32。 |
 | [SetHF32TransMode](cube_compute_ISASI/mmad_compute_aux_config/SetHF32TransMode.md) | 设置HF32模式取整的具体方式，需要先使用SetHF32Mode开启HF32取整模式。 |
 | [SetMMColumnMajor/SetMMRowMajor](cube_compute_ISASI/mmad_compute_aux_config/SetMMColumnMajor-SetMMRowMajor.md) | 控制Mmad/MmadWithSparse优先通过M/N的哪个方向。 |
+| [SetMatrixPara](cube_compute_ISASI/mmad_compute_aux_config/SetMatrixPara.md) | 设置MmadFix的M、K维度和K分组数。 |
+| [SetMmadStridePara](cube_compute_ISASI/mmad_compute_aux_config/SetMmadStridePara.md) | 设置MmadFix的loop4源步长和目的步长。 |
 
 ### 矩阵计算的搬出
 
@@ -95,6 +98,7 @@
 | [Fixpipe（L0C到L1数据搬运）](cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToL1.md) | 矩阵计算的结果存放在L0C Buffer，Fixpipe接口用于将结果搬运至L1 Buffer中，并且在搬运过程中支持随路格式转换等操作。 |
 | [Fixpipe（L0C Buffer到UB数据搬运）](cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToUB.md) | 矩阵计算的结果存放在L0C Buffer，Fixpipe接口用于将结果搬运至UB中，并且在搬运过程中支持随路格式转换等操作。 |
 | [DataCopy（L0C到UB数据搬运）](cube_compute_ISASI/cube_compute_store/DataCopy_L0CToUB.md) | 矩阵计算的结果存放在L0C Buffer，DataCopy接口用于将结果搬运至Unified Buffer（UB）中，并且在搬运过程中支持随路量化等操作。 |
+| [DataCopyL1ToUB](cube_compute_ISASI/cube_compute_store/DataCopyL1ToUB.md) | 将数据从L1 Buffer搬运到UB，保持数据格式不变。 |
 
 ### L1到GM数据搬运
 
@@ -113,6 +117,9 @@
 | [SetFixpipeNz2dnFlag](cube_compute_ISASI/cube_store_aux_config/SetFixpipeNz2dnFlag.md) | DataCopy数据搬运（L0C Buffer->UB）过程中进行随路格式转换（Nz格式转换为DN格式）时，通过调用该接口设置格式转换的相关配置。 |
 | [SetFixPipeClipRelu](cube_compute_ISASI/cube_store_aux_config/SetFixPipeClipRelu.md) | DataCopy数据搬运（L0C-\>GM）过程中进行随路量化后，通过调用该接口设置ClipReLU操作的最大值。 |
 | [SetFixPipeAddr](cube_compute_ISASI/cube_store_aux_config/SetFixPipeAddr.md) | DataCopy数据搬运（L0C-\>GM）过程中进行随路量化后，通过调用该接口设置Elementwise操作时LocalTensor的地址。 |
+| [SetFixPipeReluAlpha](cube_compute_ISASI/cube_store_aux_config/SetFixPipeReluAlpha.md) | 设置MacroCube激活后处理的LUT模式和preValue参数。 |
+| [SetFixpipeEltAntiq](cube_compute_ISASI/cube_store_aux_config/SetFixpipeEltAntiq.md) | 设置MacroCube逐元素反量化参数。 |
+| [SetFixpipePostQuantFlag](cube_compute_ISASI/cube_store_aux_config/SetFixpipePostQuantFlag.md) | 设置MacroCube后量化的标量参数。 |
 
 ## Memory矢量计算
 

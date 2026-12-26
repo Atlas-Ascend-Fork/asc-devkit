@@ -25,36 +25,39 @@ source_headers:
 
 ## 产品支持情况<a id="zh-cn_topic_0000002511188540_section796754519912"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id37 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
 - KirinX90处理器系列产品：支持
-<!-- end id37 -->
-<!-- npu="9020" id38 -->
+<!-- end id9 -->
+<!-- npu="9020" id10 -->
 - Kirin9020处理器系列产品：支持
-<!-- end id38 -->
-<!-- npu="9030" id39 -->
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id39 -->
+<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopy_L0CToL1_res.md#id1 -->
 
 ## 功能说明<a id="zh-cn_topic_0000002511188540_section106841136114319"></a>
@@ -63,21 +66,21 @@ source_headers:
 
 矩阵计算的结果存放在L0C Buffer，DataCopy接口用于将结果搬运至L1 Buffer中，并且在搬运过程中支持随路格式转换等操作。
 
-<!-- npu="950,A3,910b" id8 -->
+<!-- npu="950,A3,910b" id12 -->
 下图展示了[随路量化](../cube_store_key_features/accompanying_quantization.md)、[随路ReLU](../cube_store_key_features/accompanying_relu.md)、随路通道合并的有效组合、中间数据类型和数据路径。下图中的F32-\>F16与F32-\>BF16为非量化模式，仅为Cast，其余为随路scalar/tensor量化模式。
 
-<!-- npu="A3,910b" id9 -->
+<!-- npu="A3,910b" id13 -->
 **图1** L0C2L1流程图（[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="zh-cn_topic_0000002511188540_fig8956371257"></a>  
 
 ![](../../../../figures/L0C2L1_Function_Combination.png)
-<!-- end id9 -->
+<!-- end id13 -->
 
-<!-- npu="950" id11 -->
+<!-- npu="950" id14 -->
 **图2** L0C2L1流程图（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="zh-cn_topic_0000002542828493_fig1828513492475"></a>  
 
 ![](../../../../figures/L0C2L1_Function_Combination_DataCopy_950.png)
-<!-- end id11 -->
-<!-- end id8 -->
+<!-- end id14 -->
+<!-- end id12 -->
 
 ## 函数原型<a id="zh-cn_topic_0000002511188540_section82039854412"></a>
 
@@ -90,14 +93,20 @@ DataCopy矩阵搬出接口支持多种随路能力的组合，需要设置不同
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyCO12DstParams& intriParams)
     ```
 
-<!-- npu="950" id43 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="960,950" id15 -->
+<!-- npu="960" id16 -->
+以下接口支持Ascend 960DT系列产品。
+<!-- end id16 -->
+
+<!-- npu="950" id17 -->
+以下接口支持Ascend 950PR&950DT系列产品。
+<!-- end id17 -->
 
 ```cpp
 template <typename T, typename U>
 __aicore__ inline void DataCopy(__cbuf__ T* dst, __cc__ U* src, const DataCopyCO12DstParams& intriParams)
 ```
-<!-- end id43 -->
+<!-- end id15 -->
 
 - [SetFixPipeConfig](../cube_store_aux_config/SetFixPipeConfig.md)：寄存器设置接口，通过调用该接口设置随路量化，其中tensor的每个元素都代表一个量化参数，使用tensor量化时需要设置。
 
@@ -105,13 +114,13 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __cc__ U* src, const DataCopyCO
 
 - [SetFixpipeNz2ndFlag](../cube_store_aux_config/SetFixpipeNz2ndFlag.md)：寄存器设置接口，通过调用该接口设置随路[NZ2ND](../cube_store_key_features/NZ2ND.md)格式转换配置，使用随路NZ2ND需要设置。
 
-<!-- npu="310b" id12 -->
+<!-- npu="310b" id18 -->
 针对Atlas 200I/500 A2推理产品，还支持如下两个接口：
 
 - [SetFixPipeClipRelu](../cube_store_aux_config/SetFixPipeClipRelu.md)：寄存器设置接口，通过调用该接口设置ClipReLU操作的最大值。
 
 - [SetFixPipeAddr](../cube_store_aux_config/SetFixPipeAddr.md)：寄存器设置接口，通过调用该接口设置Elementwise操作时LocalTensor的地址。
-<!-- end id12 -->
+<!-- end id18 -->
 
 ## 参数说明<a id="zh-cn_topic_0000002511188540_section16128134420472"></a>
 
@@ -126,8 +135,8 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __cc__ U* src, const DataCopyCO
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为LocalTensor，数据格式为NZ<!-- npu="950" id10 -->、ND（仅Ascend 950PR&950DT系列产品支持）<!-- end id10 -->格式，地址需要满足32字节对齐。<!-- npu="950" id41 -->硬件指针入参时，dst为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id41 --> |
-| src | 输入 | 源操作数，类型为LocalTensor，支持的物理地址为L0C Buffer（TPosition为CO1），为Mmad接口计算的结果。数据格式为NZ格式，地址需要满足64字节对齐。<!-- npu="950" id42 -->硬件指针入参时，src为__cc__ U*，对齐要求与LocalTensor相同。<!-- end id42 --> |
+| dst | 输出 | 目的操作数，类型为LocalTensor，数据格式为NZ<!-- npu="960" id19 -->、ND（仅Ascend 960DT系列产品支持）<!-- end id19 --><!-- npu="950" id20 -->、ND（仅Ascend 950PR&950DT系列产品支持）<!-- end id20 -->格式，地址需要满足32字节对齐。<!-- npu="950,960" id21 -->硬件指针入参时，dst为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id21 --> |
+| src | 输入 | 源操作数，类型为LocalTensor，支持的物理地址为L0C Buffer（TPosition为CO1），为Mmad接口计算的结果。数据格式为NZ格式，地址需要满足64字节对齐。<!-- npu="950,960" id22 -->硬件指针入参时，src为__cc__ U*，对齐要求与LocalTensor相同。<!-- end id22 --> |
 | intriParams | 输入 | 搬运参数，类型为[DataCopyCO12DstParams](#zh-cn_topic_0000002511188540_table35908519282)。<br>具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。 |
 
 **表3** DataCopyCO12DstParams结构体参数定义<a id="zh-cn_topic_0000002511188540_table35908519282"></a>
@@ -136,32 +145,38 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __cc__ U* src, const DataCopyCO
 | ---------- | ---------- |
 | sid | 此参数用户无需关注，设置为0即可。 |
 | nSize | 源NZ矩阵在N方向上的大小。取值范围nSize∈[0, 4095]，nSize必须为16的倍数。<br>**注：nSize=0表示不执行搬运，该接口将被视为NOP（空操作）。** |
-| mSize | 源NZ矩阵在M方向上的大小。<br>&nbsp;&nbsp;&bull;不开启随路NZ2ND功能（[NZ2NZ搬运](../cube_store_key_features/NZ2NZ.md)）：取值范围为mSize∈[0, 65535]。<br><!-- npu="950" id25 -->&nbsp;&nbsp;&bull;开启随路NZ2ND功能（仅Ascend 950PR&950DT系列产品支持）：取值范围为mSize∈[0, 8192]。<br><!-- end id25 -->**注：mSize=0表示不执行搬运，该接口将被视为NOP（空操作）。** |
-| dstStride | &bull;不开启NZ2ND功能：目的NZ矩阵中相邻Z排布的起始地址偏移，取值不为0，单位为datablock（32字节）。<br><!-- npu="950" id26 -->&bull;开启随路[NZ2ND](../cube_store_key_features/NZ2ND.md)功能（仅Ascend 950PR&950DT系列产品支持）：目的ND矩阵每一行中的元素个数，取值不为0 ，单位为element。<!-- end id26 --> |
+| mSize | 源NZ矩阵在M方向上的大小。<br>&nbsp;&nbsp;&bull;不开启随路NZ2ND功能（[NZ2NZ搬运](../cube_store_key_features/NZ2NZ.md)）：取值范围为mSize∈[0, 65535]。<br><!-- npu="960" id23 -->&nbsp;&nbsp;&bull;开启随路NZ2ND功能（仅Ascend 960DT系列产品支持）：取值范围为mSize∈[0, 8192]。<br><!-- end id23 --><!-- npu="950" id24 -->&nbsp;&nbsp;&bull;开启随路NZ2ND功能（仅Ascend 950PR&950DT系列产品支持）：取值范围为mSize∈[0, 8192]。<br><!-- end id24 -->**注：mSize=0表示不执行搬运，该接口将被视为NOP（空操作）。** |
+| dstStride | &bull;不开启NZ2ND功能：目的NZ矩阵中相邻Z排布的起始地址偏移，取值不为0，单位为datablock（32字节）。<br><!-- npu="960" id25 -->&bull;开启随路[NZ2ND](../cube_store_key_features/NZ2ND.md)功能（仅Ascend 960DT系列产品支持）：目的ND矩阵每一行中的元素个数，取值不为0，单位为element。<!-- end id25 --><!-- npu="950" id26 -->&bull;开启随路[NZ2ND](../cube_store_key_features/NZ2ND.md)功能（仅Ascend 950PR&950DT系列产品支持）：目的ND矩阵每一行中的元素个数，取值不为0，单位为element。<!-- end id26 --> |
 | srcStride | 源NZ矩阵中相邻Z排布的起始地址偏移，取值范围为srcStride∈[0, 65535]，单位为C0_Size（16*sizeof(T)），T为src的数据类型，其值应填成mSize对16向上取整。 |
 | unitFlag | unitFlag是一种Mmad指令和Fixpipe指令细粒度的并行，开启该功能后，硬件每计算完一个分形，计算结果就会被搬出。取值说明如下：<br>&nbsp;&nbsp;&bull; 0（2'b00）：不开启unitFlag。<br>&nbsp;&nbsp;&bull; 2（2'b10）：开启unitFlag，硬件执行完指令之后，不复位单元标记位。<br>&nbsp;&nbsp;&bull; 3（2'b11）：开启unitFlag，硬件执行完指令之后，复位单元标记位。<br>开启该功能时，须将Mmad指令和Fixpipe指令的unitFlag值设置为2或3。<br>参数设置方案和特性细节可参考：Mmad计算中关键特性说明的[UnitFlag](../mmad_compute_key_features/UnitFlag.md)章节。 |
-| clipReluPre | <!-- npu="950,A3,910b" id13 -->该参数仅在Atlas 200I/500 A2推理产品支持。<br><!-- end id13 --><!-- npu="310b" id14 -->用于配置是否开启ClipReLU操作，参数类型为uint8_t，取值如下：0，不开启ClipReLU；1，开启ClipReLU，此时需要调用[SetFixPipeClipRelu](../cube_store_aux_config/SetFixPipeClipRelu.md)来设置ClipReLU的最大值。<br>&nbsp;&nbsp;&bull;该操作在随路量化后进行，quantPre配置后才能使用，当前支持的量化模式有F322F16/DEQF16/VDEQF16/QF322B8_PRE/VQF322B8_PRE/REQ8/VREQ8。<br><!-- end id14 --> |
-| eltWiseOp | <!-- npu="950,A3,910b" id15 -->该参数仅在Atlas 200I/500 A2推理产品支持。<br><!-- end id15 --><!-- npu="310b" id16 -->用于配置是否开启Elementwise操作及操作模式。Elementwise操作是指进行随路量化后，可以逐个元素加/减一个LocalTensor，大小为mSize * nSize，具体LocalTensor地址相关参数需要调用[SetFixPipeAddr](../cube_store_aux_config/SetFixPipeAddr.md)来设置。<br>eltWiseOp参数类型为uint8_t，取值如下：<br>&nbsp;&nbsp;&bull; 0：不开启Elementwise；<br>&nbsp;&nbsp;&bull; 1：Elementwise Addition；<br>&nbsp;&nbsp;&bull; 2：Elementwise Subtraction。<br><!-- end id16 --> |
+| clipReluPre | <!-- npu="950,A3,910b" id27 -->该参数仅在Atlas 200I/500 A2推理产品支持。<br><!-- end id27 --><!-- npu="310b" id28 -->用于配置是否开启ClipReLU操作，参数类型为uint8_t，取值如下：0，不开启ClipReLU；1，开启ClipReLU，此时需要调用[SetFixPipeClipRelu](../cube_store_aux_config/SetFixPipeClipRelu.md)来设置ClipReLU的最大值。<br>&nbsp;&nbsp;&bull;该操作在随路量化后进行，quantPre配置后才能使用，当前支持的量化模式有F322F16/DEQF16/VDEQF16/QF322B8_PRE/VQF322B8_PRE/REQ8/VREQ8。<br><!-- end id28 --> |
+| eltWiseOp | <!-- npu="950,A3,910b" id29 -->该参数仅在Atlas 200I/500 A2推理产品支持。<br><!-- end id29 --><!-- npu="310b" id30 -->用于配置是否开启Elementwise操作及操作模式。Elementwise操作是指进行随路量化后，可以逐个元素加/减一个LocalTensor，大小为mSize * nSize，具体LocalTensor地址相关参数需要调用[SetFixPipeAddr](../cube_store_aux_config/SetFixPipeAddr.md)来设置。<br>eltWiseOp参数类型为uint8_t，取值如下：<br>&nbsp;&nbsp;&bull; 0：不开启Elementwise；<br>&nbsp;&nbsp;&bull; 1：Elementwise Addition；<br>&nbsp;&nbsp;&bull; 2：Elementwise Subtraction。<br><!-- end id30 --> |
 | quantPre | 用于控制量化模式，QuantMode_t类型，具体定义如下：<br>&nbsp;&nbsp;&bull; half/bfloat16_t输出，此参数需配置为QuantMode_t::F322F16/QuantMode_t::F322BF16。<br>&nbsp;&nbsp;&bull;配置为scalar量化时，需要调用[SetFixpipePreQuantFlag](../cube_store_aux_config/SetFixpipePreQuantFlag.md)接口来设置scalar量化参数。<br>&nbsp;&nbsp;&bull;配置为tensor量化时，需要调用[SetFixPipeConfig](../cube_store_aux_config/SetFixPipeConfig.md)来设置tensor量化参数，其中tensor量化参数需要通过DataCopy从L1 Buffer搬运至Fixpipe Buffer。<br>注：此参数需要用户手动配置，不会自动推导配置对应量化模式。此通路不支持NoQuant模式。<br>enum QuantMode_t<br>{<br>    NoQuant,      // 不开启量化功能，此通路不支持<br>    F322F16,      // Float32_2_Float16：float cast成half，cast mode为CAST_RINT模式<br>    F322BF16,     // Float32_2_BFloat16：float cast成bfloat16_t，cast mode为CAST_RINT模式<br>    DEQF16,       // DeQuant_Float16：int32_t量化成half，scalar量化<br>    VDEQF16,      // Vector_DeQuant_Float16：int32_t量化成half，tensor量化<br>    QF322B8_PRE,  // Quant_Float32_2_B8：float量化成int8_t/uint8_t，scalar量化<br>    VQF322B8_PRE, // Vector_Quant_Float32_2_B8：float量化成int8_t/uint8_t，tensor量化<br>    REQ8,         // ReQuant_int8：int32_t量化成int8_t/uint8_t，scalar量化<br>    VREQ8,        // Vector_ReQuant_int8：int32_t量化成int8_t/uint8_t，tensor量化<br>}; |
 | reluPre | 用于配置ReLU操作的模式，类型为uint8_t，取值如下：<br>&nbsp;&nbsp;&bull; 0：不开启ReLU<br>&nbsp;&nbsp;&bull; 1：Normal ReLU |
-| channelSplit | <!-- npu="950" id27 -->**该参数仅在Ascend 950PR&950DT系列产品上生效**，仅在NZ格式float类型输出时生效，类型为bool，配置是否开启通道切分功能。<br>&nbsp;&nbsp;&bull; false：不开启；<br>&nbsp;&nbsp;&bull; true：开启。<br><!-- end id27 --><!-- npu="A3,910b,310b" id29 -->针对如下产品型号，此通路上该参数不生效，设置为false即可。<br><!-- npu="A3" id30 -->Atlas A3系列产品<br><!-- end id30 --><!-- npu="910b" id31 -->Atlas A2系列产品<br><!-- end id31 --><!-- npu="310b" id32 -->Atlas 200I/500 A2推理产品<!-- end id32 --><!-- end id29 --> |
-| nz2ndEn | <!-- npu="950" id28 -->**该参数仅在Ascend 950PR&950DT系列产品上生效**，类型为bool，配置是否开启NZ2ND的格式转换。<br>如果要开启NZ2ND的功能需要同步调用[SetFixpipeNz2ndFlag](../cube_store_aux_config/SetFixpipeNz2ndFlag.md)来设置格式转换的相关配置信息。<br>&nbsp;&nbsp;&bull; false：不开启；<br>&nbsp;&nbsp;&bull; true：开启。<br><!-- end id28 --><!-- npu="A3,910b,310b" id33 -->针对如下产品型号，此通路上该参数不生效，设置为false即可。<br><!-- npu="A3" id34 -->Atlas A3系列产品<br><!-- end id34 --><!-- npu="910b" id35 -->Atlas A2系列产品<br><!-- end id35 --><!-- npu="310b" id36 -->Atlas 200I/500 A2推理产品<!-- end id36 --><!-- end id33 --> |
+| channelSplit | <!-- npu="960" id31 -->**该参数仅在Ascend 960DT系列产品上生效**，仅在NZ格式float类型输出时生效，类型为bool，配置是否开启通道切分功能。<br>&nbsp;&nbsp;&bull; false：不开启；<br>&nbsp;&nbsp;&bull; true：开启。<br><!-- end id31 --><!-- npu="950" id32 -->**该参数仅在Ascend 950PR&950DT系列产品上生效**，仅在NZ格式float类型输出时生效，类型为bool，配置是否开启通道切分功能。<br>&nbsp;&nbsp;&bull; false：不开启；<br>&nbsp;&nbsp;&bull; true：开启。<br><!-- end id32 --><!-- npu="A3,910b,310b" id33 -->针对如下产品型号，此通路上该参数不生效，设置为false即可。<br><!-- npu="A3" id34 -->Atlas A3系列产品<br><!-- end id34 --><!-- npu="910b" id35 -->Atlas A2系列产品<br><!-- end id35 --><!-- npu="310b" id36 -->Atlas 200I/500 A2推理产品<!-- end id36 --><!-- end id33 --> |
+| nz2ndEn | <!-- npu="960" id37 -->**该参数仅在Ascend 960DT系列产品上生效**，类型为bool，配置是否开启NZ2ND的格式转换。<br>如果要开启NZ2ND的功能需要同步调用[SetFixpipeNz2ndFlag](../cube_store_aux_config/SetFixpipeNz2ndFlag.md)来设置格式转换的相关配置信息。<br>&nbsp;&nbsp;&bull; false：不开启；<br>&nbsp;&nbsp;&bull; true：开启。<br><!-- end id37 --><!-- npu="950" id38 -->**该参数仅在Ascend 950PR&950DT系列产品上生效**，类型为bool，配置是否开启NZ2ND的格式转换。<br>如果要开启NZ2ND的功能需要同步调用[SetFixpipeNz2ndFlag](../cube_store_aux_config/SetFixpipeNz2ndFlag.md)来设置格式转换的相关配置信息。<br>&nbsp;&nbsp;&bull; false：不开启；<br>&nbsp;&nbsp;&bull; true：开启。<br><!-- end id38 --><!-- npu="A3,910b,310b" id39 -->针对如下产品型号，此通路上该参数不生效，设置为false即可。<br><!-- npu="A3" id40 -->Atlas A3系列产品<br><!-- end id40 --><!-- npu="910b" id41 -->Atlas A2系列产品<br><!-- end id41 --><!-- npu="310b" id42 -->Atlas 200I/500 A2推理产品<!-- end id42 --><!-- end id39 --> |
 
 ## 数据类型<a id="zh-cn_topic_0000002511188540_section4219135304818"></a>
 
 **源矩阵与目的矩阵支持的数据类型组合**
 
-<!-- npu="950" id17 -->
+<!-- npu="950,960" id43 -->
+<!-- npu="960" id44 -->
+针对Ascend 960DT系列产品，DataCopy接口支持的数据类型组合如下：
+<!-- end id44 -->
+
+<!-- npu="950" id45 -->
 针对Ascend 950PR&950DT系列产品，DataCopy接口支持的数据类型组合如下：
+<!-- end id45 -->
 
 | 源矩阵（L0C Buffer） | 目的矩阵（L1 Buffer） |
 | ---------- | ---------- |
 | float | int8_t、uint8_t、half、bfloat16_t、float。 |
 | int32_t | int8_t、uint8_t、half、int32_t。 |
 
-<!-- end id17 -->
+<!-- end id43 -->
 
-<!-- npu="A3" id18 -->
+<!-- npu="A3" id46 -->
 针对Atlas A3系列产品，DataCopy接口支持的数据类型组合如下：
 
 | 源矩阵（L0C Buffer） | 目的矩阵（L1 Buffer） |
@@ -169,9 +184,9 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __cc__ U* src, const DataCopyCO
 | float | int8_t、uint8_t、half、bfloat16_t。 |
 | int32_t | int8_t、uint8_t、half。 |
 
-<!-- end id18 -->
+<!-- end id46 -->
 
-<!-- npu="910b" id19 -->
+<!-- npu="910b" id47 -->
 针对Atlas A2系列产品，DataCopy接口支持的数据类型组合如下：
 
 | 源矩阵（L0C Buffer） | 目的矩阵（L1 Buffer） |
@@ -179,9 +194,9 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __cc__ U* src, const DataCopyCO
 | float | int8_t、uint8_t、half、bfloat16_t。 |
 | int32_t | int8_t、uint8_t、half。 |
 
-<!-- end id19 -->
+<!-- end id47 -->
 
-<!-- npu="310b" id20 -->
+<!-- npu="310b" id48 -->
 针对Atlas 200I/500 A2推理产品，DataCopy接口支持的数据类型组合如下：
 
 | 源矩阵（L0C Buffer） | 目的矩阵（L1 Buffer） |
@@ -189,7 +204,7 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __cc__ U* src, const DataCopyCO
 | float | int8_t、uint8_t、half、bfloat16_t。 |
 | int32_t | int8_t、uint8_t、half。 |
 
-<!-- end id20 -->
+<!-- end id48 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopy_L0CToL1_res.md#id2 -->
 
@@ -207,14 +222,14 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __cc__ U* src, const DataCopyCO
 - 量化和ReLU参数不能为inf/nan和非规格化数。
 - 目标数据不能有重叠。如果对目的地址有重叠写入，硬件不会报告任何警告和错误，也不保证重叠数据的写入顺序。
 - unitFlag特性开启需要配合Mmad同时开启。
-<!-- npu="A3,910b" id21 -->
+<!-- npu="A3,910b" id49 -->
 - 针对如下产品型号，特殊值/边界值约束说明如下：
-    <!-- npu="A3" id22 -->
+    <!-- npu="A3" id50 -->
     Atlas A3系列产品
-    <!-- end id22 -->
-    <!-- npu="910b" id23 -->
+    <!-- end id50 -->
+    <!-- npu="910b" id51 -->
     Atlas A2系列产品
-    <!-- end id23 -->
+    <!-- end id51 -->
     对于浮点类型inf/nan输入输出，可以通过CTRL寄存器（控制寄存器）的CTRL\[48\]比特位进行设置，控制浮点数量化搬出时的饱和模式：
 
     - 非饱和模式：CTRL\[48\]设置成1'b1，inf/nan保持原输出。
@@ -226,16 +241,21 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __cc__ U* src, const DataCopyCO
         ```
 
     对于整数类型只有饱和模式。
-<!-- end id21 -->
-<!-- npu="950" id24 -->
-- Ascend 950PR&950DT系列产品特殊值/边界值约束说明：
-
+<!-- end id49 -->
+<!-- npu="950,960" id52 -->
+- 针对如下产品型号，特殊值/边界值约束说明如下：
+    <!-- npu="960" id53 -->
+    Ascend 960DT系列产品
+    <!-- end id53 -->
+    <!-- npu="950" id54 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id54 -->
     对于浮点类型inf/nan输入输出，可以通过CTRL寄存器（控制寄存器）的CTRL\[48\]比特位进行设置，控制浮点数量化搬出时的饱和模式，该模式由CTRL[48]直接决定；
 
     对于fp8\_e4m3fn\_t类型，可以通过CTRL寄存器（控制寄存器）的CTRL\[48\]比特位进行更精细的设置；
 
     - 非饱和模式：CTRL\[48\]设置成1'b1，inf/nan保持原输出。对于fp8\_e4m3fn\_t类型，若结果的绝对值为inf或大于fp8\_e4m3fn\_t的最大规格化值，则输出结果为nan。
-    - 饱和模式：CTRL\[48\]设置成1'b0，Inf输出会被饱和为±MAX， NaN输出会被饱和为0。对于fp8\_e4m3fn\_t类型，当CTRL\[50\]设置成1'b0时，NaN被转换为零，当CTRL\[50\]设置成1'b1时，NaN保持不变，若结果的绝对值为Inf或大于fp8\_e4m3fn\_t的最大规格化值，则结果为最大规格化值。
+    - 饱和模式：CTRL\[48\]设置成1'b0，Inf输出会被饱和为±MAX，NaN输出会被饱和为0。对于fp8\_e4m3fn\_t类型，当CTRL\[50\]设置成1'b0时，NaN被转换为零，当CTRL\[50\]设置成1'b1时，NaN保持不变，若结果的绝对值为Inf或大于fp8\_e4m3fn\_t的最大规格化值，则结果为最大规格化值。
 
         ```cpp
         // 该模式由CTRL[48]直接决定，不受CTRL[60]限制。
@@ -243,11 +263,11 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __cc__ U* src, const DataCopyCO
         ```
 
     对于整数类型只有饱和模式。
-<!-- end id24 -->
+<!-- end id52 -->
 
 
 
-<!-- npu="950,A3,910b" id40 -->
+<!-- npu="950,A3,910b" id55 -->
 ## 调用示例<a id="zh-cn_topic_0000002511188540_section088124295117"></a>
 
 示例：通路L0C Buffer->L1 Buffer。输入A矩阵和B矩阵的数据类型为half，输出C矩阵为int8_t，不开启NZ2ND的格式转换，开启scalar量化。
@@ -268,4 +288,4 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __cc__ U* src, const DataCopyCO
     AscendC::SetFixpipePreQuantFlag(deqScalar);
     AscendC::DataCopy(c1Local, c, dataCopyParams);
     ```
-<!-- end id40 -->
+<!-- end id55 -->

@@ -25,33 +25,36 @@ source_headers:
 
 ## 产品支持情况<a name="zh-cn_topic_0000002540558032_section796754519912"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：不支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：不支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：不支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
+<!-- npu="9030" id10 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id10 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopy_L1ToGM_highdim_split_res.md#id1 -->
 
 ## 功能说明<a name="zh-cn_topic_0000002540558032_section106841136114319"></a>
@@ -71,14 +74,14 @@ template <typename T>
 __aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
 ```
 
-<!-- npu="950" id17 -->
+<!-- npu="950" id11 -->
 以下接口仅支持Ascend 950PR&950DT系列产品。
 
 ```cpp
 template <typename T>
 __aicore__ inline void DataCopy(__gm__ T* dst, __cbuf__ T* src, const DataCopyParams& repeatParams)
 ```
-<!-- end id17 -->
+<!-- end id11 -->
 对于连续搬运场景，推荐使用[DataCopy（L1ToGM连续数据搬运）](DataCopy_L1ToGM_continuous.md)。
 
 ## 参数说明<a name="zh-cn_topic_0000002540558032_section16128134420472"></a>
@@ -93,8 +96,8 @@ __aicore__ inline void DataCopy(__gm__ T* dst, __cbuf__ T* src, const DataCopyPa
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为GlobalTensor，存储位置为Global Memory，地址需要1字节对齐。<!-- npu="950" id18 -->硬件指针入参时，dst为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id18 --> |
-| src | 输入 | 源操作数，类型为LocalTensor，存储位置为L1 Buffer，地址需要32字节对齐。<!-- npu="950" id19 -->硬件指针入参时，src为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id19 --> |
+| dst | 输出 | 目的操作数，类型为GlobalTensor，存储位置为Global Memory，地址需要1字节对齐。<!-- npu="950" id12 -->硬件指针入参时，dst为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id12 --> |
+| src | 输入 | 源操作数，类型为LocalTensor，存储位置为L1 Buffer，地址需要32字节对齐。<!-- npu="950" id13 -->硬件指针入参时，src为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id13 --> |
 | repeatParams | 输入 | 搬运参数，类型为DataCopyParams。通过该参数可以配置搬运的数据块个数、长度、地址间隔等信息，同时支持非连续和连续搬运。<br>DataCopyParams参数说明请参考[表3](#zh-cn_topic_0000002540558032_table144203616291)。 |
 
 **表3** DataCopyParams结构体参数定义<a id="zh-cn_topic_0000002540558032_table144203616291"></a>
@@ -114,21 +117,21 @@ __aicore__ inline void DataCopy(__gm__ T* dst, __cbuf__ T* src, const DataCopyPa
 
 源矩阵和目的矩阵支持的数据类型保持一致。
 
-<!-- npu="A3" id10 -->
+<!-- npu="A3" id14 -->
 针对Atlas A3系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id10 -->
+<!-- end id14 -->
 
-<!-- npu="910b" id11 -->
+<!-- npu="910b" id15 -->
 Atlas A2系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id11 -->
+<!-- end id15 -->
 
-<!-- npu="x90" id12 -->
+<!-- npu="x90" id16 -->
 针对KirinX90处理器系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id12 -->
+<!-- end id16 -->
 
-<!-- npu="9030" id13 -->
+<!-- npu="9030" id17 -->
 Kirin9030处理器系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id13 -->
+<!-- end id17 -->
 
 ## 返回值说明
 
@@ -138,16 +141,16 @@ Kirin9030处理器系列产品，支持数据类型为：int8_t、uint8_t、int1
 
 - 位于L1 Buffer的源地址必须32字节对齐，位于Global Memory的目的地址必须1字节对齐。
 - 当DataCopyParams结构体参数blockCount、blockLen任意一个值为0时，该指令不会执行。
-<!-- npu="A3,910b" id14 -->
+<!-- npu="A3,910b" id18 -->
 - 针对如下产品型号：
-    <!-- npu="A3" id15 -->
+    <!-- npu="A3" id19 -->
     Atlas A3系列产品
-    <!-- end id15 -->
-    <!-- npu="910b" id16 -->
+    <!-- end id19 -->
+    <!-- npu="910b" id20 -->
     Atlas A2系列产品
-    <!-- end id16 -->
+    <!-- end id20 -->
     在跨卡通信算子开发场景，DataCopy类接口支持跨卡数据搬运，仅支持HCCS物理链路，不支持其他通路；开发者开发过程中，需要关注涉及卡间通信的物理通路，可通过npu-smi info -t topo命令查询HCCS物理链路。
-<!-- end id14 -->
+<!-- end id18 -->
 - DataCopyParams结构体参数的值需在取值范围内：
 
     **表4** DataCopyParams结构体参数取值范围

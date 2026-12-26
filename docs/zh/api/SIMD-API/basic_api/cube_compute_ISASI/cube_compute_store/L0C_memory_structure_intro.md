@@ -19,14 +19,14 @@ platforms: []
 
 为提升数据访问效率和吞吐量，L0C Buffer采用了等容量的内存模块（Bank）结构设计。内存空间被划分为多个Bank，并以Bank为单位进一步分组形成多个Bank Group（BG）；每个Bank Group包含若干Bank，每个Bank都是一个可独立操作的存储单元子模块。
 
-<!-- npu="A3,910b" id2 -->
+<!-- npu="A3,910b" id1 -->
 以如下产品型号为例：
-<!-- npu="A3" id3 -->
+<!-- npu="A3" id2 -->
 Atlas A3系列产品
-<!-- end id3 -->
-<!-- npu="910b" id4 -->
+<!-- end id2 -->
+<!-- npu="910b" id3 -->
 Atlas A2系列产品
-<!-- end id4 -->
+<!-- end id3 -->
 L0C Buffer的总容量为128K字节，由16个Bank组成。每个Bank的容量为8K字节，由128行组成，每行的宽度为64字节。这16个Bank被进一步组织为16个Bank Group。每个Bank Group包含1个Bank。
 
 L0C Buffer的内存结构如[图1](#zh-cn_topic_0000002555148561_fig1715315610160)所示，L0C Buffer的地址编码格式及其bit位对应的含义说明如下：
@@ -41,10 +41,16 @@ L0C_ADDR[16:0] = { BANK_DEPTH[6:0], BANK[3:0], BANK_WIDTH[5:0] }    // bit位顺
 **图1** L0C Buffer内存结构图（[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="zh-cn_topic_0000002555148561_fig1715315610160"></a>  
 
 ![](../../../../figures/L0C_Memory_Structure.png)
-<!-- end id2 -->
+<!-- end id1 -->
 
-<!-- npu="950" id1 -->
+<!-- npu="950,960" id4 -->
+<!-- npu="960" id5 -->
+以Ascend 960DT系列产品为例，L0C Buffer总容量为256K字节，由8个Bank组成。每个Bank的容量为32K字节，由256行组成，每行的宽度为128字节。这8个Bank被进一步组织为8个Bank Group。每个Bank Group包含1个Bank。
+<!-- end id5 -->
+
+<!-- npu="950" id6 -->
 以Ascend 950PR&950DT系列产品为例，L0C Buffer总容量为256K字节，由8个Bank组成。每个Bank的容量为32K字节，由256行组成，每行的宽度为128字节。这8个Bank被进一步组织为8个Bank Group。每个Bank Group包含1个Bank。
+<!-- end id6 -->
 
 L0C Buffer的内存结构如[图2](#fig179810301543)所示，L0C Buffer的地址编码格式及其bit位对应的含义说明如下：
 
@@ -55,7 +61,7 @@ L0C_ADDR[17:0] = { BANK_DEPTH[7:0], BANK[2:0], BANK_WIDTH[6:0] }    // bit位顺
 // BANK_WIDTH表示地址在Bank一行上的偏移量，占用7位bit位，取值范围为[0, 127]
 ```
 
-**图2** L0C Buffer内存结构图（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="fig179810301543"></a>  
+**图2** L0C Buffer内存结构图（[NPU架构版本3510/9201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="fig179810301543"></a>
 
-![](../../../../figures/svg/l0c_memory_structure_950_normalized.svg)
-<!-- end id1 -->
+![](../../../../figures/L0C_Memory_Structure_950.png)
+<!-- end id4 -->

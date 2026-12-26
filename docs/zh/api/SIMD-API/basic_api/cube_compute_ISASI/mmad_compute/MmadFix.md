@@ -22,76 +22,82 @@ source_headers:
 
 ### 不传入bias的原型
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：不支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：不支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：不支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：不支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="9020" id9 -->
-- Kirin9020处理器系列产品：不支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：不支持
 <!-- end id9 -->
-<!-- npu="9030" id10 -->
-- Kirin9030处理器系列产品：不支持
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：不支持
 <!-- end id10 -->
-<!-- npu="9050" id11 -->
-- Kirin9050处理器系列产品：支持
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：不支持
 <!-- end id11 -->
+<!-- npu="9050" id12 -->
+- Kirin9050处理器系列产品：支持
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadFix_res.md#id1 -->
 
 ### 传入bias的原型
 
-<!-- npu="950" id12 -->
-- Ascend 950PR&950DT系列产品：不支持
-<!-- end id12 -->
-<!-- npu="A3" id13 -->
-- Atlas A3系列产品：不支持
+<!-- npu="960" id13 -->
+- Ascend 960DT系列产品：不支持
 <!-- end id13 -->
-<!-- npu="910b" id14 -->
-- Atlas A2系列产品：不支持
+<!-- npu="950" id14 -->
+- Ascend 950PR&950DT系列产品：不支持
 <!-- end id14 -->
-<!-- npu="310b" id15 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="A3" id15 -->
+- Atlas A3系列产品：不支持
 <!-- end id15 -->
-<!-- npu="310p" id16 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="910b" id16 -->
+- Atlas A2系列产品：不支持
 <!-- end id16 -->
-<!-- npu="310p" id17 -->
-- Atlas推理系列产品Vector Core：不支持
+<!-- npu="310b" id17 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id17 -->
-<!-- npu="910" id18 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id18 -->
+- Atlas推理系列产品AI Core：不支持
 <!-- end id18 -->
-<!-- npu="x90" id19 -->
-- KirinX90处理器系列产品：不支持
+<!-- npu="310p" id19 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id19 -->
-<!-- npu="9020" id20 -->
-- Kirin9020处理器系列产品：不支持
+<!-- npu="910" id20 -->
+- Atlas训练系列产品：不支持
 <!-- end id20 -->
-<!-- npu="9030" id21 -->
-- Kirin9030处理器系列产品：不支持
+<!-- npu="x90" id21 -->
+- KirinX90处理器系列产品：不支持
 <!-- end id21 -->
-<!-- npu="9050" id22 -->
-- Kirin9050处理器系列产品：支持
+<!-- npu="9020" id22 -->
+- Kirin9020处理器系列产品：不支持
 <!-- end id22 -->
+<!-- npu="9030" id23 -->
+- Kirin9030处理器系列产品：不支持
+<!-- end id23 -->
+<!-- npu="9050" id24 -->
+- Kirin9050处理器系列产品：支持
+<!-- end id24 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/MmadFix_res.md#id2 -->
 
 ## 功能说明
@@ -106,7 +112,7 @@ $$
 C = A \times B + Bias
 $$
 
-<!-- npu="9050" id23 -->
+<!-- npu="9050" id25 -->
 针对Kirin9050处理器系列产品：
 
 **表1** 矩阵计算矩阵A、B、C解释说明
@@ -118,7 +124,7 @@ $$
 | C | L1 Buffer | M x N，可支持使用偏置矩阵Bias进行初始化 | Nz | <a href="#zh_cn_topic_mmadfix_section5">数据类型</a> |
 
 矩阵乘的M、K维度通过SetMatrixPara接口（MatrixParaParams参数）配置，N维度通过mmadFixParams参数的n字段传入。MmadFix接口的计算结果直接写入L1 Buffer，省去了传统矩阵乘从L0C Buffer搬出结果的过程。
-<!-- end id23 -->
+<!-- end id25 -->
 
 
 ## 函数原型

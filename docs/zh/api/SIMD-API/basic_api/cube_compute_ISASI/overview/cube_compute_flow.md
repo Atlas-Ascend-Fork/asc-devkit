@@ -30,10 +30,16 @@ Ascend C针对矩阵计算编程模型提供了四类接口，分别承载Cube�
 
 4. 通过[Fixpipe](../cube_compute_store/Fixpipe_L0CToGM.md)接口将L0C Buffer的数据进行处理并搬出到GM，Fixpipe接口可以利用Fixpipe Buffer数据进行如随路量化、Relu等操作。
 
-<!-- npu="950" id1 -->
+<!-- npu="950,960" id1 -->
 # Mx矩阵计算流程<a name="ZH-CN_TOPIC_0000002568950892"></a>
 
-Mx矩阵计算仅在Ascend 950PR&950DT系列产品型号支持。
+<!-- npu="960" id2 -->
+Mx矩阵计算仅在Ascend 960DT系列产品支持。
+<!-- end id2 -->
+
+<!-- npu="950" id3 -->
+Mx矩阵计算仅在Ascend 950PR&950DT系列产品支持。
+<!-- end id3 -->
 
 MxMmad（全称Microscaling Mmad）为带有量化系数的矩阵乘法，即左矩阵和右矩阵均有对应的量化系数矩阵，左量化系数矩阵scaleA和右量化系数矩阵scaleB。MxMmad场景中，左量化系数矩阵与左矩阵乘积，右量化系数矩阵与右矩阵乘积，对两个乘积的结果做矩阵乘法。Ascend C针对Mx矩阵计算编程模型提供了对应Mx类接口，如下图所示：
 
@@ -49,7 +55,7 @@ MxMmad（全称Microscaling Mmad）为带有量化系数的矩阵乘法，即左
 4. 通过Fixpipe接口将L0C Buffer的数据进行处理并搬出到GM，Fixpipe接口可以利用Fixpipe Buffer数据进行如随路量化、Relu等操作。详细内容请参考[Fixpipe（L0C到GM数据搬运）](../cube_compute_store/Fixpipe_L0CToGM.md)。
 <!-- end id1 -->
 
-<!-- npu="910b,A3" id2 -->
+<!-- npu="910b,A3" id4 -->
 # 4选2稀疏矩阵计算流程<a name="ZH-CN_TOPIC_0000002538231116"></a>
 
 稀疏矩阵是一种特殊类型的矩阵，即矩阵中包含较多的零元素。4选2结构化稀疏矩阵计算，要求一个连续的4个权重或激活值的组（通常是张量中的一行或一列）中，最多只有2个值为非零，其余2个强制为零。针对Atlas A2系列产品和Atlas A3系列产品，Ascend C针对4选2稀疏矩阵计算编程模型提供了对应sparse类接口，如下图所示：
@@ -66,7 +72,7 @@ MxMmad（全称Microscaling Mmad）为带有量化系数的矩阵乘法，即左
 4. 通过[MmadWithSparse](../mmad_compute/MmadWithSparse.md)接口对L0A Buffer、L0B Buffer、内置IDX Buffer上面的数据进行4选2稀疏矩阵计算，并输出结果到L0C Buffer上。
 
 5. 通过Fixpipe接口将L0C Buffer的数据进行处理并搬出到GM，Fixpipe接口可以利用Fixpipe Buffer数据进行如随路量化、Relu等操作。详细内容请参考[Fixpipe（L0C到GM数据搬运）](../cube_compute_store/Fixpipe_L0CToGM.md)。
-<!-- end id2 -->
+<!-- end id4 -->
 
 # Conv2D前向计算流程<a name="ZH-CN_TOPIC_0000002568950893"></a>
 
@@ -81,4 +87,11 @@ Conv2D前向计算的本质是将卷积运算转换为矩阵乘：先通过img2c
 
 3. 通过Mmad接口对L0A Buffer、L0B Buffer上的数据进行矩阵计算，并输出结果到L0C Buffer上。详细内容请参考[Mmad计算](../mmad_compute/Mmad.md)。
 
-4. 通过Fixpipe接口将L0C Buffer的数据进行处理并按指定格式搬出到GM，Fixpipe接口可以利用Fixpipe Buffer数据进行如随路量化、Relu等操作。L0C Buffer上存放的卷积结果为NC1HWC0格式，Fixpipe通过[NZ2ND](../cube_store_key_features/NZ2ND.md)能力将其转为NHWC格式输出。<!-- npu="950" id3 -->特别地，针对Ascend 950PR&950DT系列产品，Fixpipe还支持通过[NZ2DN](../cube_store_key_features/NZ2DN.md)能力将L0C Buffer上的卷积结果转为NCHW格式输出。<!-- end id3 -->详细内容请参考[卷积格式转换](../cube_store_key_features/convolution_format_conversion.md)。更多搬出相关内容请参考[矩阵计算的搬出](../cube_compute_store/cube_compute_store.md)。
+4. 通过Fixpipe接口将L0C Buffer的数据进行处理并按指定格式搬出到GM，Fixpipe接口可以利用Fixpipe Buffer数据进行如随路量化、Relu等操作。L0C Buffer上存放的卷积结果为NC1HWC0格式，Fixpipe通过[NZ2ND](../cube_store_key_features/NZ2ND.md)能力将其转为NHWC格式输出。
+    <!-- npu="960" id5 -->
+    特别地，针对Ascend 960DT系列产品，Fixpipe还支持通过[NZ2DN](../cube_store_key_features/NZ2DN.md)能力将L0C Buffer上的卷积结果转为NCHW格式输出。
+    <!-- end id5 -->
+    <!-- npu="950" id6 -->
+    特别地，针对Ascend 950PR&950DT系列产品，Fixpipe还支持通过[NZ2DN](../cube_store_key_features/NZ2DN.md)能力将L0C Buffer上的卷积结果转为NCHW格式输出。
+    <!-- end id6 -->
+    详细内容请参考[卷积格式转换](../cube_store_key_features/convolution_format_conversion.md)。更多搬出相关内容请参考[矩阵计算的搬出](../cube_compute_store/cube_compute_store.md)。

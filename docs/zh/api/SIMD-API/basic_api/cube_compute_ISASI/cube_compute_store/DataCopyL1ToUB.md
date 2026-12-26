@@ -20,39 +20,42 @@ platforms:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
+<!-- end id9 -->
 <!-- npu="9020" id10 -->
 - Kirin9020处理器系列产品：支持
 <!-- end id10 -->
-<!-- npu="9030" id9 -->
+<!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id9 -->
-<!-- npu="9050" id11 -->
-- Kirin9050处理器系列产品：支持
 <!-- end id11 -->
+<!-- npu="9050" id12 -->
+- Kirin9050处理器系列产品：支持
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopyL1ToUB_res.md#id1 -->
 
 ## 功能说明
@@ -71,7 +74,7 @@ template <typename T, uint8_t subBlockId = 0>
 __aicore__ inline void DataCopyL1ToUB(const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
 ```
 
-<!-- npu="950" id14 -->
+<!-- npu="950" id13 -->
 以下接口仅支持Ascend 950PR&950DT系列产品。
 
 ```cpp
@@ -83,7 +86,7 @@ __aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const ui
 template <typename T, uint8_t subBlockId = 0>
 __aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const DataCopyParams& repeatParams)
 ```
-<!-- end id14 -->
+<!-- end id13 -->
 
 ## 参数说明
 
@@ -92,14 +95,14 @@ __aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const Da
 | 参数名 | 描述 |
 | :--- | :--- |
 | T | 操作数的数据类型。 |
-| subBlockId | AI Core上的Vector核ID。根据输入的Vector核ID，将数据搬运至对应核上的UB地址。 |
+| subBlockId | AI Core上的Vector核ID。<!-- npu="960" id14 --><br>针对Ascend 960DT系列产品，Tensor入参时该参数不用于选择目标Vector核。<!-- end id14 --><!-- npu="950" id15 --><br>针对Ascend 950PR&950DT系列产品，按该ID选择目标UB。<!-- end id15 --> |
 
 **表2** 参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :--- | :--- |
-| dst | 输出 | 目的操作数，类型为LocalTensor。起始地址要求32字节对齐。<!-- npu="950" id15 -->硬件指针入参时，dst为__ubuf__ T*，对齐要求与LocalTensor相同。<!-- end id15 --> |
-| src | 输入 | 源操作数，类型为LocalTensor。起始地址要求32字节对齐。<!-- npu="950" id16 -->硬件指针入参时，src为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id16 --> |
+| dst | 输出 | 目的操作数，类型为LocalTensor。起始地址要求32字节对齐。<!-- npu="950" id16 -->硬件指针入参时，dst为__ubuf__ T*，对齐要求与LocalTensor相同。<!-- end id16 --> |
+| src | 输入 | 源操作数，类型为LocalTensor。起始地址要求32字节对齐。<!-- npu="950" id17 -->硬件指针入参时，src为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id17 --> |
 | repeatParams | 输入 | 搬运参数，[DataCopyParams](#参数说明)类型。通过该参数可配置搬运的数据块大小、个数、间隔等信息，同时支持非连续和连续搬运。具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。 |
 | count | 输入 | 参与搬运的元素个数。<br>**注：count * sizeof(T)需要32字节对齐，若未对齐，搬运量会向下取整到32字节对齐。** |
 
@@ -114,9 +117,9 @@ __aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const Da
 
 ## 数据类型
 
-<!-- npu="9050" id13 -->
+<!-- npu="9050" id18 -->
 Kirin9050处理器系列产品，支持数据类型为：b8、b16。
-<!-- end id13 -->
+<!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopyL1ToUB_res.md#id2 -->
 ## 返回值说明
 

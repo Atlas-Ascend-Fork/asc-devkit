@@ -22,37 +22,39 @@ source_headers:
 # Fixpipe（L0C Buffer到UB数据搬运）<a name="ZH-CN_TOPIC_0000002563847576"></a>
 
 ## 产品支持情况<a name="zh-cn_topic_0000002549846732_section796754519912"></a>
-
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持包含FixpipeParamsArch3510参数的接口。
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持包含FixpipeParamsArch3510参数的接口。
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持包含FixpipeParamsArch3510参数的接口。
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持包含FixpipeParamsM300参数的接口。
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持包含FixpipeParamsM300参数的接口。
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：仅支持包含FixpipeParamsM300参数的接口。
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="9020" id21 -->
-- Kirin9020处理器系列产品：仅支持包含FixpipeParamsM300参数的接口。
-<!-- end id21 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：仅支持包含FixpipeParamsM300参数的接口。
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：仅支持包含FixpipeParamsM300参数的接口。
 <!-- end id9 -->
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：仅支持包含FixpipeParamsM300参数的接口。
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：仅支持包含FixpipeParamsM300参数的接口。
+<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToUB_res.md#id1 -->
 
 ## 功能说明<a name="zh-cn_topic_0000002549846732_section106841136114319"></a>
@@ -61,20 +63,26 @@ source_headers:
 
 矩阵计算的结果存放在L0C Buffer，Fixpipe接口用于将结果搬运至Unified Buffer（UB）中，并且在搬运过程中支持随路格式转换等操作。
 
-<!-- npu="950" id10 -->
+<!-- npu="950" id12 -->
 以Ascend 950PR&950DT系列产品为例，下图展示了[随路量化](../cube_store_key_features/accompanying_quantization.md)、[随路ReLU](../cube_store_key_features/accompanying_relu.md)、随路通道合并的有效组合、中间数据类型和数据路径。下图中的F32-\>F16与F32-\>BF16为非量化模式，仅为Cast，其余为随路scalar/tensor量化模式。
 
-**图2** L0C2UB流程图<a id="zh-cn_topic_0000002542828493_fig1828513492547"></a>
+**图1** L0C2UB流程图<a id="zh-cn_topic_0000002542828493_fig1828513492547"></a>
 
 ![](../../../../figures/L0C2UB_Function_Combination_950.png)
-<!-- end id10 -->
+<!-- end id12 -->
 
 ## 函数原型<a name="zh-cn_topic_0000002549846732_section82039854412"></a>
 
 L0C Buffer到UB数据搬运提供矩阵搬出的组合接口Fixpipe，接口内包含了设置寄存器与数据搬运能力，对应的接口如下：
 
-<!-- npu="950" id11 -->
+<!-- npu="950,960" id13 -->
+<!-- npu="960" id14 -->
+针对Ascend 960DT系列产品：
+<!-- end id14 -->
+
+<!-- npu="950" id15 -->
 针对Ascend 950PR&950DT系列产品：
+<!-- end id15 -->
 
 - 通路L0C Buffer-\>UB，不开启[tensor量化](../cube_store_key_features/accompanying_quantization.md)功能：
 
@@ -89,9 +97,9 @@ L0C Buffer到UB数据搬运提供矩阵搬出的组合接口Fixpipe，接口内�
     template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
     __aicore__ inline void Fixpipe(const LocalTensor<T>& dst, const LocalTensor<U>& src, const LocalTensor<uint64_t>& cbufWorkspace, const FixpipeParamsArch3510<config.format>& intriParams)
     ```
-<!-- end id11 -->
+<!-- end id13 -->
 
-<!-- npu="310b" id12 -->
+<!-- npu="310b" id16 -->
 针对Atlas 200I/500 A2推理产品：
 
 - 通路L0C Buffer-\>UB，不开启tensor量化功能：
@@ -107,7 +115,7 @@ L0C Buffer到UB数据搬运提供矩阵搬出的组合接口Fixpipe，接口内�
     template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR, typename S = uint64_t, typename Std::enable_if<Std::is_same<PrimT<S>, uint64_t>::value, bool>::type = true>
     __aicore__ inline void Fixpipe(const LocalTensor<T>& dst, const LocalTensor<U>& src, const LocalTensor<S>& cbufWorkspace, const FixpipeParamsM300& intriParams)
     ```
-<!-- end id12 -->
+<!-- end id16 -->
 
 **注意：**
 
@@ -120,7 +128,7 @@ L0C Buffer到UB数据搬运提供矩阵搬出的组合接口Fixpipe，接口内�
 | 参数名 | 描述 |
 | ---------- | ---------- |
 | T/U | 目的操作数/源操作数的数据类型。支持的数据类型请参考[数据类型](#zh-cn_topic_0000002549846732_section4219135304818)。 |
-| config | Fixpipe相关配置参数，类型为FixpipeConfig，需要显式构造`isToUB = true`的配置，表示目的物理地址为UB，构造示例如下：<br>开启[NZ2ND](../cube_store_key_features/NZ2ND.md)，输出数据格式为ND格式：<br>constexpr AscendC::FixpipeConfig CFG_ROW_MAJOR_UB = {AscendC::CO2Layout::ROW_MAJOR, true};<br>[NZ2NZ](../cube_store_key_features/NZ2NZ.md)，输出数据格式为NZ格式：<br>constexpr AscendC::FixpipeConfig CFG_NZ_UB = {AscendC::CO2Layout::NZ, true};<br>开启[NZ2DN](../cube_store_key_features/NZ2DN.md)，输出数据格式为DN格式：<br>constexpr AscendC::FixpipeConfig CFG_COLUMN_MAJOR_UB = {AscendC::CO2Layout::COLUMN_MAJOR, true};<br>FixpipeConfig结构体定义如下：<br>struct FixpipeConfig {<br>    CO2Layout format;<br>    bool isToUB; // 用于用户指定目的地址的位置是否是UB <br>};<br>enum class CO2Layout : uint8_t {<br>    NZ = 0, // 输出数据格式仍为NZ格式。<br>    ROW_MAJOR, // 开启NZ2ND，输出数据格式为ND格式。<br><!-- npu="950" id15 -->    COLUMN_MAJOR, // 仅Ascend 950PR&950DT系列产品支持，开启NZ2DN，输出数据格式为DN格式。<br><!-- end id15 -->};<br>constexpr FixpipeConfig CFG_NZ = {CO2Layout::NZ};<br>constexpr FixpipeConfig CFG_ROW_MAJOR = {CO2Layout::ROW_MAJOR};<!-- npu="950" id16 --><br>constexpr FixpipeConfig CFG_COLUMN_MAJOR = {CO2Layout::COLUMN_MAJOR}; // 仅Ascend 950PR&950DT系列产品支持<!-- end id16 --> |
+| config | Fixpipe相关配置参数，类型为FixpipeConfig，需要显式构造`isToUB = true`的配置，表示目的物理地址为UB，构造示例如下：<br>开启[NZ2ND](../cube_store_key_features/NZ2ND.md)，输出数据格式为ND格式：<br>constexpr AscendC::FixpipeConfig CFG_ROW_MAJOR_UB = {AscendC::CO2Layout::ROW_MAJOR, true};<br>[NZ2NZ](../cube_store_key_features/NZ2NZ.md)，输出数据格式为NZ格式：<br>constexpr AscendC::FixpipeConfig CFG_NZ_UB = {AscendC::CO2Layout::NZ, true};<br>开启[NZ2DN](../cube_store_key_features/NZ2DN.md)，输出数据格式为DN格式：<br>constexpr AscendC::FixpipeConfig CFG_COLUMN_MAJOR_UB = {AscendC::CO2Layout::COLUMN_MAJOR, true};<br>FixpipeConfig结构体定义如下：<br>struct FixpipeConfig {<br>    CO2Layout format;<br>    bool isToUB; // 用于用户指定目的地址的位置是否是UB <br>};<br>enum class CO2Layout : uint8_t {<br>    NZ = 0, // 输出数据格式仍为NZ格式。<br>    ROW_MAJOR, // 开启NZ2ND，输出数据格式为ND格式。<br><!-- npu="960" id17 -->    COLUMN_MAJOR, // 仅Ascend 960DT系列产品支持，开启NZ2DN，输出数据格式为DN格式。<br><!-- end id17 --><!-- npu="950" id18 -->    COLUMN_MAJOR, // 仅Ascend 950PR&950DT系列产品支持，开启NZ2DN，输出数据格式为DN格式。<br><!-- end id18 -->};<br>constexpr FixpipeConfig CFG_NZ = {CO2Layout::NZ};<br>constexpr FixpipeConfig CFG_ROW_MAJOR = {CO2Layout::ROW_MAJOR};<!-- npu="960" id19 --><br>constexpr FixpipeConfig CFG_COLUMN_MAJOR = {CO2Layout::COLUMN_MAJOR}; // 仅Ascend 960DT系列产品支持<!-- end id19 --><!-- npu="950" id20 --><br>constexpr FixpipeConfig CFG_COLUMN_MAJOR = {CO2Layout::COLUMN_MAJOR}; // 仅Ascend 950PR&950DT系列产品支持<!-- end id20 --> |
 | S | 参数cbufWorkspace的数据类型，即随路量化参数的数据类型。<br>&nbsp;&nbsp;&bull;当目的操作数、源操作数、cbufWorkspace使用基础数据类型时，模板参数S必须为uint64_t类型，否则编译失败。<br>&nbsp;&nbsp;&bull;当目的操作数、源操作数、cbufWorkspace使用TensorTrait类型时，模板参数S的LiteType必须为uint64_t类型，否则编译失败。<br>模板参数S后一个模板参数仅用于上述数据类型检查，用户无需关注。 |
 
 **表2** Fixpipe参数说明
@@ -130,7 +138,7 @@ L0C Buffer到UB数据搬运提供矩阵搬出的组合接口Fixpipe，接口内�
 | dst | 输出 | 目的操作数，类型为LocalTensor，地址需满足32字节对齐。 |
 | src | 输入 | 源操作数，类型为LocalTensor，支持的物理地址为L0C Buffer（TPosition为CO1），为Mmad接口计算的结果。数据格式为NZ格式，地址需要满足64B对齐。 |
 | intriParams | 输入 | Fixpipe搬运参数，具体定义请参考"basic_api/kernel_struct_fixpipe.h"。<br>参数说明请参考Fixpipe搬运参数（FixpipeParamsArch3510、FixpipeParamsM300）结构体说明。 |
-| cbufWorkspace | 输入 | 量化参数，类型为`LocalTensor<uint64_t>`，支持的物理地址为L1 Buffer（TPosition为C1），地址需满足32字节对齐。<br>&nbsp;&nbsp;&bull;当quantPre为VDEQF16、VQF322B8_PRE、VREQ8时支持。<br><!-- npu="950" id13 -->&nbsp;&nbsp;&bull;针对Ascend 950PR&950DT系列产品，除上述外还有VQF322FP8_PRE、VQF322HIF8_PRE、VQF322HIF8_PRE_HYBRID、VQS322BF16_PRE、VQF322F16_PRE、VQF322BF16_PRE、VQF322F32_PRE支持。<br><!-- end id13 -->quantPre介绍请参考Fixpipe搬运参数结构体中quantPre部分。 |
+| cbufWorkspace | 输入 | 量化参数，类型为`LocalTensor<uint64_t>`，支持的物理地址为L1 Buffer（TPosition为C1），地址需满足32字节对齐。<br>&nbsp;&nbsp;&bull;当quantPre为VDEQF16、VQF322B8_PRE、VREQ8时支持。<br><!-- npu="960" id21 -->&nbsp;&nbsp;&bull;针对Ascend 960DT系列产品，除上述外还有VQF322FP8_PRE、VQF322HIF8_PRE、VQF322HIF8_PRE_HYBRID、VQS322BF16_PRE、VQF322F16_PRE、VQF322BF16_PRE、VQF322F32_PRE支持。<br><!-- end id21 --><!-- npu="950" id22 -->&nbsp;&nbsp;&bull;针对Ascend 950PR&950DT系列产品，除上述外还有VQF322FP8_PRE、VQF322HIF8_PRE、VQF322HIF8_PRE_HYBRID、VQS322BF16_PRE、VQF322F16_PRE、VQF322BF16_PRE、VQF322F32_PRE支持。<br><!-- end id22 -->quantPre介绍请参考Fixpipe搬运参数结构体中quantPre部分。 |
 
 **表3** Fixpipe搬运参数（FixpipeParamsArch3510）结构体说明
 
@@ -145,7 +153,7 @@ L0C Buffer到UB数据搬运提供矩阵搬出的组合接口Fixpipe，接口内�
 | [reluEn](../cube_store_key_features/accompanying_relu.md) | 可选输入 | 是否开启NormReLU的开关：<br>&nbsp;&nbsp;&bull; `false`：不开启NormReLU功能， 默认为`false`；<br>&nbsp;&nbsp;&bull; `true`：开启NormReLU功能。 |
 | unitFlag | 可选输入 | unitFlag是一种Mmad指令和Fixpipe指令细粒度的并行，开启该功能后，硬件每计算完一个分形，计算结果就会被搬出。取值说明如下：<br>&nbsp;&nbsp;&bull; 0（2'b00）：不开启unitFlag；<br>&nbsp;&nbsp;&bull; 2（2'b10）：开启unitFlag，硬件执行完指令之后，不复位单元标记位；<br>&nbsp;&nbsp;&bull; 3（2'b11）：开启unitFlag，硬件执行完指令之后，复位单元标记位。<br>开启该功能时，须将Mmad指令和Fixpipe指令的unitFlag值设置为2或3。<br>参数设置方案和特性细节可参考：Mmad计算中关键特性说明的[UnitFlag](../mmad_compute_key_features/UnitFlag.md)章节。 |
 | params | 可选输入 | 用于选择和配置不同的随路格式转换（NZ2NZ/NZ2ND/NZ2DN），该参数为TransformParams类型的结构体。TransformParams结构体是一个基于模板参数的类型选择器，用于在编译时根据定义FixpipeParamsArch3510搬运参数时使用的模板参数，自动选择对应的参数类型。<br>template \<CO2Layout format\><br>struct TransformParams {};<br>template \<\><br>struct TransformParams\<CO2Layout::NZ\> {<br>    \_\_aicore\_\_ inline TransformParams(){};<br>    using PARAMS = uint8_t;<br>};<br>template \<\><br>struct TransformParams\<CO2Layout::ROW_MAJOR\> {<br>    \_\_aicore\_\_ inline TransformParams(){};<br>    using PARAMS = Nz2NdParams;<br>};<br>template \<\><br>struct TransformParams\<CO2Layout::COLUMN_MAJOR\> {<br>    \_\_aicore\_\_ inline TransformParams(){};<br>    using PARAMS = Nz2DnParams;<br>};<br>CO2Layout布局类型为ROW_MAJOR时， 该指令被定义为从L0C Buffer到目标位置的数据移动，并附带NZ2ND转换，结构体参数如下：<br>struct Nz2NdParams {<br>    uint16_t ndNum = 1;<br>    uint16_t srcNdStride = 0;<br>    uint32_t dstNdStride = 0; <br>};<br>&nbsp;&nbsp;&bull; ndNum：源NZ矩阵的数目，也就是传输ND矩阵的数目，取值范围为ndNum∈[0, 65535]。**注：ndNum=0表示不执行搬运，该接口将被视为NOP（空操作）。**<br>&nbsp;&nbsp;&bull; srcNdStride：不同NZ矩阵起始地址之间的间隔，取值范围为srcNdStride∈[0, 65535]，单位为C0_SIZE。当ndNum配置为1时，srcNdStride配置为0即可，不生效。<br>&nbsp;&nbsp;&bull; dstNdStride：目的相邻ND矩阵起始地址之间的偏移，取值范围为dstNdStride∈[1, 2^32 -1]，单位为element。当ndNum配置为1时，dstNdStride配置为0即可，不生效。<br><br>CO2Layout布局类型为COLUMN_MAJOR时， 该指令被定义为从L0C Buffer到目标位置的数据移动，并附带NZ2DN转换，结构体参数如下：<br>struct Nz2DnParams {<br>    uint16_t dnNum = 1;<br>    uint16_t srcNzMatrixStride = 0;<br>    uint32_t dstDnMatrixStride = 0;<br>    uint16_t srcNzC0Stride = 0; <br>};<br>&nbsp;&nbsp;&bull; dnNum：传输DN矩阵的数目，取值范围为dnNum∈[0, 65535]。**注：dnNum=0表示不执行搬运，该接口将被视为NOP（空操作）。**<br>&nbsp;&nbsp;&bull; srcNzMatrixStride：不同源NZ矩阵的偏移（头与头），取值范围srcNzMatrixStride∈[0, 65535]，单位C0_SIZE。当dnNum配置为1时，srcNzMatrixStride配置为0即可，不生效。<br>&nbsp;&nbsp;&bull; dstDnMatrixStride：目的相邻ND矩阵起始地址之间的偏移，取值范围dstDnMatrixStride∈[0, 2^32 -1]，单位element。当dnNum配置为1时，dstDnMatrixStride配置为0即可，不生效。<br>&nbsp;&nbsp;&bull; srcNzC0Stride：源矩阵NZ分形中相邻行的地址偏移（头与头），取值范围srcNzC0Stride∈[0, 65535]，单位C0_SIZE。当启用NZ2DN时，srcNzC0Stride不能为0。<br><br>CO2Layout布局类型为NZ时，为普通搬运DMA模式，表示从L0C Buffer到目标位置的正常数据移动。 |
-| dualDstCtl | 可选输入 | 双目标模式控制参数。<!-- npu="950" id22 -->对于Ascend 950PR&950DT系列产品，同一AI Core内有一个Cube Core和两个Vector Core。<!-- end id22 -->当启用双目标模式控制时，L0C Buffer中的M×N矩阵将被分成两半，并同时分别写入两个Vector Core各自的UB中，其中前半部分写入SUB BLOCK0，后半部分写入SUB BLOCK1。<br>&nbsp;&nbsp;&bull; 2'b00：单目标模式，将整个矩阵写入通过subBlockId参数配置的目标UB。<br>&nbsp;&nbsp;&bull; 2'b01：双目标模式，按M维度拆分成形状为M / 2 \* N的两个矩阵，分别写入两个UB, M必须为2的倍数。<br>&nbsp;&nbsp;&bull; 2'b10：双目标模式，按N维度拆分成形状为M \* N / 2的两个矩阵，分别写入两个UB, N须为32的倍数。<br>&nbsp;&nbsp;&bull; 2'b11：保留值。<br>dualDstCtl仅支持在普通搬运模式（NZ2NZ）或NZ2ND搬运场景下使用，不支持随路功能场景。<br>参数设置方案和特性细节可参考：[L0C到UB双目标模式](../cube_store_key_features/L0C_to_UB_dual_target_mode.md) |
+| dualDstCtl | 可选输入 | <!-- npu="950" id23 -->双目标模式控制参数。对于Ascend 950PR&950DT系列产品，同一AI Core内有一个Cube Core和两个Vector Core，当启用双目标模式控制时，L0C Buffer中的M×N矩阵将被分成两半，并同时分别写入两个Vector Core各自的UB中，其中前半部分写入SUB BLOCK0，后半部分写入SUB BLOCK1。<br>&nbsp;&nbsp;&bull; 2'b00：单目标模式，将整个矩阵写入通过subBlockId参数配置的目标UB。<br>&nbsp;&nbsp;&bull; 2'b01：双目标模式，按M维度拆分成形状为M / 2 \* N的两个矩阵，分别写入两个UB, M必须为2的倍数。<br>&nbsp;&nbsp;&bull; 2'b10：双目标模式，按N维度拆分成形状为M \* N / 2的两个矩阵，分别写入两个UB, N须为32的倍数。<br>&nbsp;&nbsp;&bull; 2'b11：保留值。<br>dualDstCtl仅支持在普通搬运模式（NZ2NZ）或NZ2ND搬运场景下使用，不支持随路功能场景。<br>参数设置方案和特性细节可参考：[L0C到UB双目标模式](../cube_store_key_features/L0C_to_UB_dual_target_mode.md) <!-- end id23 --> <br><br><!-- npu="960" id24 -->对于Ascend 960DT系列产品，该参数不生效<!-- end id24 -->|
 | subBlockId | 可选输入 | 启用单目标模式时用于指示目标UB的SUB BLOCK ID。取值为0或1，取值为0时写入SUB BLOCK0，为1时写入SUB BLOCK1，默认为0。 |
 | [isChannelSplit](../cube_store_key_features/F32-Channel-Split.md) | 可选输入 | 此参数仅在L0C Buffer到Global Memory通路下有效。 |
 
@@ -171,25 +179,29 @@ L0C Buffer到UB数据搬运提供矩阵搬出的组合接口Fixpipe，接口内�
 
 **源矩阵与目的矩阵支持的数据类型组合**
 
-<!-- npu="950" id14 -->
+<!-- npu="950,960" id25 -->
+<!-- npu="960" id26 -->
+针对Ascend 960DT系列产品，支持的数据类型组合如下：
+<!-- end id26 -->
+
+<!-- npu="950" id27 -->
 针对Ascend 950PR&950DT系列产品，支持的数据类型组合如下：
+<!-- end id27 -->
 
 | 源矩阵（L0C Buffer） | 目的矩阵（UB） |
 | ---------- | ---------- |
 | float | int8_t、uint8_t、hifloat8_t、fp8_e4m3fn_t、half、bfloat16_t、float。 |
 | int32_t | int8_t、uint8_t、half、bfloat16_t、int32_t。 |
+<!-- end id25 -->
 
-<!-- end id14 -->
-
-<!-- npu="310b" id17 -->
+<!-- npu="310b" id28 -->
 针对Atlas 200I/500 A2推理产品，支持的数据类型组合如下：
 
 | 源矩阵（L0C Buffer） | 目的矩阵（UB） |
 | ---------- | ---------- |
 | float | int8_t、uint8_t、half、bfloat16_t、float。 |
 | int32_t | int8_t、uint8_t、half、int32_t。 |
-
-<!-- end id17 -->
+<!-- end id28 -->
 
 ## 返回值说明
 
@@ -206,18 +218,25 @@ L0C Buffer到UB数据搬运提供矩阵搬出的组合接口Fixpipe，接口内�
 - 目标数据不能有重叠。如果对目的地址有重叠写入，硬件不会报告任何警告和错误，也不保证重叠数据的写入顺序。
 - unitFlag特性开启需要配合Mmad同时开启。
 
-<!-- npu="950" id18 -->
+<!-- npu="950" id29 -->
 - dualDstCtl仅支持在普通搬运模式（NZ2NZ）或NZ2ND搬运场景下使用，不支持随路功能场景。
 - 当启用NZ2DN且srcNzC0Stride不等于1时，不能同时开启unitFlag。
 - 该接口仅适用于Mix算子场景，且仅支持Cube核数与Vector核数比例为1:2的配置。在该场景下，subBlockId仅支持取值0或1。
-- Ascend 950PR&950DT系列产品特殊值/边界值约束说明：
-
+<!-- end id29 -->
+<!-- npu="950,960" id30 -->
+- 针对如下产品型号，特殊值/边界值约束说明如下：
+    <!-- npu="960" id31 -->
+    Ascend 960DT系列产品
+    <!-- end id31 -->
+    <!-- npu="950" id32 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id32 -->
     对于浮点类型inf/nan输入输出，可以通过CTRL寄存器（控制寄存器）的CTRL\[48\]比特位进行设置，控制浮点数量化搬出时的饱和模式，该模式由CTRL\[48\]直接决定；
 
     对于fp8\_e4m3fn\_t类型，可以通过CTRL寄存器（控制寄存器）的CTRL\[48\]比特位进行更精细的设置；
 
     - 非饱和模式：CTRL\[48\]设置成1'b1，inf/nan保持原输出。对于fp8\_e4m3fn\_t类型，若结果的绝对值为inf或大于fp8\_e4m3fn\_t的最大规格化值，则输出结果为nan。
-    - 饱和模式：CTRL\[48\]设置成1'b0，inf输出会被饱和为±MAX， nan输出会被饱和为0。对于fp8\_e4m3fn\_t类型，当CTRL\[50\]设置成1'b0时，nan被转换为零，当CTRL\[50\]设置成1'b1时，nan保持不变，若结果的绝对值为inf或大于fp8\_e4m3fn\_t的最大规格化值，则结果为最大规格化值。
+    - 饱和模式：CTRL\[48\]设置成1'b0，inf输出会被饱和为±MAX，nan输出会被饱和为0。对于fp8\_e4m3fn\_t类型，当CTRL\[50\]设置成1'b0时，nan被转换为零，当CTRL\[50\]设置成1'b1时，nan保持不变，若结果的绝对值为inf或大于fp8\_e4m3fn\_t的最大规格化值，则结果为最大规格化值。
 
         ```cpp
         // 该模式由CTRL[48]直接决定，不受CTRL[60]限制。
@@ -226,13 +245,19 @@ L0C Buffer到UB数据搬运提供矩阵搬出的组合接口Fixpipe，接口内�
 
     对于整数类型只有饱和模式。
     L0C Buffer到UB搬运接口的边界值汇总请见[矩阵计算搬出相关接口边界值汇总](../../../../appendix/matrix_compute_move_out_interface_boundary_value_summary.md)。
-<!-- end id18 -->
+<!-- end id30 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToUB_res.md#id3 -->
-<!-- npu="950" id20 -->
+<!-- npu="950,960" id33 -->
 
 ## 关键特性说明
 
+<!-- npu="960" id34 -->
+以下图片和说明仅适用于Ascend 960DT系列产品：
+<!-- end id34 -->
+
+<!-- npu="950" id35 -->
 以下图片和说明仅适用于Ascend 950PR&950DT系列产品：
+<!-- end id35 -->
 
 ### 不开启NZ2ND随路格式转换
 
@@ -247,10 +272,11 @@ L0C Buffer到UB数据搬运提供矩阵搬出的组合接口Fixpipe，接口内�
 - srcStride = 64，表示源NZ矩阵中待搬运矩阵相邻Z排布的起始地址偏移，即下图中第一个蓝色Z排布的起始地址与第二个蓝色Z排布的起始地址之间的间隔为64 \* C0\_Size。
 - dstStride = 40 \* C0，表示目的NZ矩阵中相邻Z排布的起始地址偏移，即下图中第一个蓝色Z排布的起始地址与第二个蓝色Z排布的起始地址之间的间隔为40 \* 16个元素。
 
-**图1** 不开启NZ2ND参数的单搬运模式设置示意图<a name="fig128961542184620"></a>
+**图2** 不开启NZ2ND参数的单搬运模式设置示意图<a name="fig128961542184620"></a>
 
 ![](../../../../figures/no_nz2nd_single_mode.png "不开启NZ2ND参数的单搬运模式设置示意图")
 
+<!-- npu="950" id36 -->
 **双目标控制模式：**
 
 在普通搬运模式下启用双目标模式如下图所示，分为按M维度拆分和按N维度拆分，按M维度拆分M必须为2的倍数，按N维度拆分N必须为32的倍数：
@@ -269,9 +295,10 @@ M方向切分：
 - srcStride = 64，表示源NZ矩阵中待搬运矩阵相邻Z排布的起始地址偏移，即下图中第一个块Z排布矩阵的起始地址与第二个Z排布矩阵的起始地址之间的间隔为64 \* C0\_Size。
 - dstStride = 40 \* C0，表示目的NZ矩阵中相邻Z排布的起始地址偏移，即下图中UB0（或UB1）中第一个Z排布的起始地址与第二个Z排布的起始地址之间的间隔为40 \*  16个元素。
 
-**图2** 不开启NZ2ND参数和NZ2DN参数的双目标搬运模式设置示意图<a name="fig6561154491913"></a>
+**图3** 不开启NZ2ND参数和NZ2DN参数的双目标搬运模式设置示意图<a name="fig6561154491913"></a>
 
 ![](../../../../figures/no_nz2nd_dual_target_mode.png "不开启NZ2ND参数和NZ2DN参数的双目标搬运模式设置示意图")
+<!-- end id36 -->
 
 ### 开启NZ2ND随路格式转换
 
@@ -285,7 +312,7 @@ M方向切分：
 - srcNdStride = 16，表示不同NZ矩阵起始地址之间的间隔为16 \*  16 \* C0\_Size。
 - dstNdStride  = 4096，表示目的相邻ND矩阵起始地址之间的偏移为4096个元素。
 
-**图3** 开启NZ2ND参数设置示意图<a name="fig79783143556"></a>
+**图4** 开启NZ2ND参数设置示意图<a name="fig79783143556"></a>
 
 ![](../../../../figures/enable_nz2nd_config.png "开启NZ2ND参数设置示意图")
 
@@ -299,10 +326,11 @@ M方向切分：
 - srcNdStride = 256，表示不同NZ矩阵起始地址之间的间隔为256，单位为C0\_Size。
 - dstNdStride  = 4096，表示目的相邻ND矩阵起始地址之间的偏移为4096个元素。
 
-**图4** 开启NZ2ND参数的单搬入模式设置示意图<a name="fig11991024112516"></a>
+**图5** 开启NZ2ND参数的单搬入模式设置示意图<a name="fig11991024112516"></a>
 
 ![](../../../../figures/enable_nz2nd_single_load.png "开启NZ2ND参数的单搬入模式设置示意图")
 
+<!-- npu="950" id37 -->
 **双目标控制模式：**
 
 - ndNum = 2，表示源NZ矩阵的数目为2。图中红框区域为矩阵1，蓝框区域为矩阵2。
@@ -314,9 +342,10 @@ M方向切分：
 - srcNdStride = 240，表示不同NZ矩阵起始地址之间的间隔为240 \* C0\_Size。
 - dstNdStride  = 4096，表示目的相邻ND矩阵起始地址之间的偏移为4096个元素。
 
-    **图5** 开启NZ2ND参数双搬入模式设置示意图<a name="fig8810182815117"></a>
+    **图6** 开启NZ2ND参数双搬入模式设置示意图<a name="fig8810182815117"></a>
 
     ![](../../../../figures/enable_nz2nd_dual_load.png "开启NZ2ND参数双搬入模式设置示意图")
+<!-- end id37 -->
 
 ### 开启NZ2DN随路格式转换
 
@@ -336,7 +365,7 @@ M方向切分：
 - srcNzC0Stride = 1：表示源矩阵NZ分形相邻行的地址偏移。
 - dstDnMatrixStride：表示相邻DN矩阵起始地址间的偏移为48 \* 80 =3840个元素。
 
-**图6** 开启NZ2DN单搬运模式示意图1<a name="fig19772110476"></a>
+**图7** 开启NZ2DN单搬运模式示意图1<a name="fig19772110476"></a>
 
 ![](../../../../figures/enable_nz2dn_single_mode1.png "开启NZ2DN单搬运模式示意图1")
 
@@ -352,14 +381,14 @@ M方向切分：
 - srcNzC0Stride = 2：表示源矩阵NZ分形相邻行的地址偏移。
 - dstDnMatrixStride：表示相邻DN矩阵起始地址间的偏移为48 \* 60 = 2880个元素。
 
-**图7** 开启NZ2DN单搬运模式示意图2<a name="fig769114585716"></a>
+**图8** 开启NZ2DN单搬运模式示意图2<a name="fig769114585716"></a>
 
 ![](../../../../figures/enable_nz2dn_single_mode2.png "开启NZ2DN单搬运模式示意图2")
-<!-- end id20 -->
+<!-- end id33 -->
 
 ## 调用示例<a name="zh-cn_topic_0000002549846732_section088124295117"></a>
 
-<!-- npu="950" id19 -->
+<!-- npu="950" id38 -->
 完整样例请参考[fixpipe\_l0c2ub样例](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/fixpipe_l0c2ub)。
 
 - 示例：通路L0C Buffer-\>UB。输入A矩阵和B矩阵的数据类型为half，输出C矩阵为float，默认配置开启Nz2Nd的格式转换。
@@ -378,6 +407,6 @@ M方向切分：
     fixpipeParams.dstStride = baseN;
     AscendC::Fixpipe<outputType, l0cType, CFG_ROW_MAJOR_UB>(cUB, c, fixpipeParams);
     ```
-<!-- end id19 -->
+<!-- end id38 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToUB_res.md#id4 -->

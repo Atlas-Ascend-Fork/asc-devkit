@@ -23,8 +23,8 @@ platforms: []
 
 同时矩阵计算的搬出过程中支持随路quant能力，当前支持两种模式的随路带参数的量化能力：
 
-- 同一系数（Scalar）的量化模式：整个C矩阵对应一个量化参数，量化参数的shape为\[1\]。可以通过设置quantPre参数，配置为对应的量化类型，若使用DataCopy实现矩阵搬出需要调用[SetFixpipePreQuantFlag](../cube_store_aux_config/SetFixpipePreQuantFlag.md)接口来设置scalar量化参数，其中scalar量化参数QUANT\_PRE为uint64\_t类型，低32位表示的是float类型的量化系数（硬件以\(1, 8, 10\)的格式进行计算，即1个符号位、8个指数位和10个尾数位，4B），量化参数QUANT\_PRE具体含义参见[表1](#zh-cn_topic_0000002547300781_table1273124313613)。
-- 向量（Tensor/Vector）的量化模式：C矩阵的shape为\[m, n\]，每个channel维度即C矩阵的每一列，对应一个量化参数，量化参数的shape为\[n\]。可以通过设置quantPre参数，配置为对应的量化类型，若使用DataCopy实现矩阵搬出需要调用[SetFixPipeConfig](../cube_store_aux_config/SetFixPipeConfig.md)来设置tensor量化参数地址Quant\_PRE\_ADDR，其中tensor量化参数需要通过DataCopy从L1 Buffer搬运至Fixpipe Buffer。其中每个量化参数Quant\_PRE\_ADDR\[i\]为uint64\_t类型（i为列索引），低32位表示的是float类型的量化系数（硬件以\(1, 8, 10\)的格式进行计算，即1个符号位、8个指数位和10个尾数位，4B）。量化参数Quant\_PRE\_ADDR\[i\]具体含义参见[表1](#zh-cn_topic_0000002547300781_table1273124313613)。
+- 同一系数（Scalar）的量化模式：整个C矩阵对应一个量化参数，量化参数的shape为\[1\]。可以通过设置quantPre参数，配置为对应的量化类型，若使用DataCopy实现矩阵搬出需要调用[SetFixpipePreQuantFlag](../cube_store_aux_config/SetFixpipePreQuantFlag.md)接口来设置scalar量化参数，其中scalar量化参数QUANT\_PRE为uint64\_t类型，低32位表示的是float类型的量化系数（硬件以\(1, 8, 10\)的格式进行计算，即1个符号位、8个指数位和10个尾数位，4B），量化参数QUANT\_PRE具体含义参见[量化参数比特位含义](#quant-pre-bit-layout)。
+- 向量（Tensor/Vector）的量化模式：C矩阵的shape为\[m, n\]，每个channel维度即C矩阵的每一列，对应一个量化参数，量化参数的shape为\[n\]。可以通过设置quantPre参数，配置为对应的量化类型，若使用DataCopy实现矩阵搬出需要调用[SetFixPipeConfig](../cube_store_aux_config/SetFixPipeConfig.md)来设置tensor量化参数地址Quant\_PRE\_ADDR，其中tensor量化参数需要通过DataCopy从L1 Buffer搬运至Fixpipe Buffer。其中每个量化参数Quant\_PRE\_ADDR\[i\]为uint64\_t类型（i为列索引），低32位表示的是float类型的量化系数（硬件以\(1, 8, 10\)的格式进行计算，即1个符号位、8个指数位和10个尾数位，4B）。量化参数Quant\_PRE\_ADDR\[i\]具体含义参见[量化参数比特位含义](#quant-pre-bit-layout)。
 
 当前支持的量化模式及其功能描述如下：
 
@@ -37,8 +37,14 @@ REQ8,                  // ReQuant_int8：int32_t重量化成int8_t/uint8_t，sca
 VREQ8,                 // Vector_ReQuant_int8：int32_t重量化成int8_t/uint8_t，tensor量化
 ```
 
-<!-- npu="950" id1 -->
+<!-- npu="950,960" id1 -->
+<!-- npu="960" id2 -->
+除上述量化模式外，Ascend 960DT系列产品还额外支持以下量化模式：
+<!-- end id2 -->
+
+<!-- npu="950" id3 -->
 除上述量化模式外，Ascend 950PR&950DT系列产品还额外支持以下量化模式：
+<!-- end id3 -->
 
 ```text
 QF322FP8_PRE,          // Quant_Float32_2_FP8: float量化成fp8_e4m3fn_t，scalar量化
@@ -60,10 +66,10 @@ VQF322F32_PRE,         // Vector_Quant_Float32_2_Float32: float量化成float，
 
 不同量化模式的量化算法详细介绍参见[随路量化与随路ReLU场景组合](accompanying_quantization_and_relu_scenario_combination.md)。
 
-<!-- npu="950,A3,910b" id2 -->
-量化参数比特位含义见下表：
+<!-- npu="950,960,A3,910b" id4 -->
+量化参数比特位含义见下表：<a id="quant-pre-bit-layout"></a>
 
-<!-- npu="A3,910b" id3 -->
+<!-- npu="A3,910b" id5 -->
 **表1** 量化参数QUANT\_PRE比特位含义映射表（[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="zh-cn_topic_0000002547300781_table1273124313613"></a>
 
 | 模式 | 比特位数 | 变量名 | 作用介绍 |
@@ -75,10 +81,10 @@ VQF322F32_PRE,         // Vector_Quant_Float32_2_Float32: float量化成float，
 | &bull;(V)REQ8<br>&bull;(V)QF322B8_PRE<br>&bull;(V)DEQF16 | 46 | Sign标志位 | 如果置为1，表明量化结果是signed(int8)；如果置为0，表明量化结果是unsigned(uint8)。仅在(V)REQ8、(V)QF322B8_PRE中会用到。 |
 | &bull;(V)REQ8<br>&bull;(V)QF322B8_PRE<br>&bull;(V)DEQF16 | 47~63 | - | 无效比特位，用户无需关注。 |
 
-<!-- end id3 -->
+<!-- end id5 -->
 
-<!-- npu="950" id4 -->
-**表2** 量化参数QUANT\_PRE比特位含义映射表（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="zh-cn_topic_0000002547300781_table1273124313714"></a>
+<!-- npu="950,960" id6 -->
+**表2** 量化参数QUANT\_PRE比特位含义映射表（[NPU架构版本3510/9201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="zh-cn_topic_0000002547300781_table1273124313714"></a>
 
 | 模式 | 比特位数 | 变量名 | 作用介绍 |
 | --- | --- | --- | --- |
@@ -89,8 +95,8 @@ VQF322F32_PRE,         // Vector_Quant_Float32_2_Float32: float量化成float，
 | 同第一行 | 46 | Sign标志位 | 如果置为1，表明量化结果是signed(int8)；如果为置为0，表明量化结果是unsigned(uint8)。仅在(V)REQ8、(V)QF322B8_PRE中会用到。 |
 | 同第一行 | 47~63 | - | 无效比特位，用户无需关注。 |
 
+<!-- end id6 -->
 <!-- end id4 -->
-<!-- end id2 -->
 
 ## 约束说明
 

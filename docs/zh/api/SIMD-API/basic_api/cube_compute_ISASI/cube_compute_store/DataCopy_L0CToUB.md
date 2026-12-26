@@ -20,27 +20,30 @@ platforms:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：不支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopy_L0CToUB_res.md#id1 -->
 
 ## 功能说明<a name="section474617392321"></a>
@@ -49,17 +52,17 @@ platforms:
 
 矩阵计算的结果存放在L0C Buffer，DataCopy接口用于将结果搬运至Unified Buffer（UB）中，并且在搬运过程中支持随路量化等操作。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id9 -->
 以Ascend 950PR&950DT系列产品为例，下图展示了随路量化、随路ReLU、随路通道合并的有效组合、中间数据类型和数据路径。下图中的F32-\>F16与F32-\>BF16为非量化模式，仅为Cast，其余为随路scalar/tensor量化模式。
 
 **图1** DataCopy L0C Buffer到UB数据搬运随路功能支持情况
 
 ![](../../../../figures/L0C2UB_Function_Combination_950.png)
-<!-- end id8 -->
+<!-- end id9 -->
 
 ## 函数原型<a name="section1954364615315"></a>
 
-<!-- npu="950" id9 -->
+<!-- npu="950" id10 -->
 针对Ascend 950PR&950DT系列产品，DataCopy矩阵搬出接口支持多种随路能力的组合，需要设置不同的寄存器，配合数据搬运指令开启不同的数据搬运能力，对应的接口如下：
 
 - 数据搬运接口，通路L0C Buffer-\>UB，配合设置寄存器实现量化和ReLU激活，矩阵分型格式的转换，函数原型为：
@@ -76,9 +79,9 @@ platforms:
 - [SetFixpipeNz2ndFlag](../cube_store_aux_config/SetFixpipeNz2ndFlag.md)：寄存器设置接口，通过调用该接口设置随路[Nz2ND](../cube_store_key_features/NZ2ND.md)格式转换配置，使用随路Nz2ND需要设置。
 
 - [SetFixpipeNz2dnFlag](../cube_store_aux_config/SetFixpipeNz2dnFlag.md)：寄存器设置接口，通过调用该接口设置随路[Nz2DN](../cube_store_key_features/NZ2DN.md)格式转换配置，使用随路Nz2DN需要设置。
-<!-- end id9 -->
+<!-- end id10 -->
 
-<!-- npu="310p" id10 -->
+<!-- npu="310p" id11 -->
 针对Atlas推理系列产品AI Core，支持的函数原型如下：
 
 - Local Memory -\> Local Memory
@@ -94,16 +97,16 @@ platforms:
     template <typename T, typename U>
     __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<U>& src, const DataCopyParams& intriParams, const DataCopyEnhancedParams& enhancedParams)
     ```
-<!-- end id10 -->
+<!-- end id11 -->
 
-<!-- npu="950" id19 -->
+<!-- npu="950" id12 -->
 以下接口仅支持Ascend 950PR&950DT系列产品。
 
 ```cpp
 template <typename T, typename U>
 __aicore__ inline void DataCopy(__ubuf__ T* dst, __cc__ U* src, const DataCopyParams& intriParams, const DataCopyEnhancedParams& enhancedParams)
 ```
-<!-- end id19 -->
+<!-- end id12 -->
 
 ## 参数说明<a name="section1592117358563"></a>
 
@@ -114,7 +117,7 @@ __aicore__ inline void DataCopy(__ubuf__ T* dst, __cc__ U* src, const DataCopyPa
 | T | 目的操作数的数据类型。支持的数据类型请参考[数据类型](#section8664371012)。 |
 | U | 源操作数的数据类型。支持的数据类型请参考[数据类型](#section8664371012)。 |
 
-<!-- npu="950" id11 -->
+<!-- npu="950" id13 -->
 **表2** 参数说明（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
 
 | 参数名称 | 输入/输出 | 含义 |
@@ -140,9 +143,9 @@ __aicore__ inline void DataCopy(__ubuf__ T* dst, __cc__ U* src, const DataCopyPa
 | dualDstCtl | 双目标模式控制参数。对于Ascend 950PR&950DT系列产品，同一AI Core内有一个Cube Core和两个Vector Core，当启用双目标模式控制时，L0C Buffer中的M×N矩阵将被分成两半，并同时分别写入两个Vector Core各自的UB中，其中前半部分写入SUB BLOCK0，后半部分写入SUB BLOCK1。<br>&nbsp;&nbsp;&bull; 2'b00：单目标模式，将整个矩阵写入通过subBlockId参数配置的目标UB。<br>&nbsp;&nbsp;&bull; 2'b01：双目标模式，按M维度拆分成形状为M / 2 \* N的两个矩阵，分别写入两个UB, M必须为2的倍数。<br>&nbsp;&nbsp;&bull; 2'b10：双目标模式，按N维度拆分成形状为M \* N / 2的两个矩阵，分别写入两个UB, N须为32的倍数。<br>&nbsp;&nbsp;&bull; 2'b11：保留值。<br>dualDstCtl仅支持在普通搬运模式（Nz2Nz）或Nz2ND搬运场景下使用，不支持随路功能场景。<br>参数设置方案和特性细节可参考：[L0C到UB双目标模式](../cube_store_key_features/L0C_to_UB_dual_target_mode.md) |
 | subBlockId | 启用单目标模式时用于指示目标UB的SUB BLOCK ID。取值为0或1，取值为0时写入SUB BLOCK0，为1时写入SUB BLOCK1，默认为0。 |
 | nz2dnEn | 类型为bool，配置是否开启Nz2DN的格式转换。<br>如果要开启Nz2DN的功能需要同步调用[SetFixpipeNz2dnFlag](../cube_store_aux_config/SetFixpipeNz2dnFlag.md)来设置格式转换的相关配置信息。<br>&nbsp;&nbsp;&bull; false：不开启；<br>&nbsp;&nbsp;&bull; true：开启。 |
-<!-- end id11 -->
+<!-- end id13 -->
 
-<!-- npu="310p" id12 -->
+<!-- npu="310p" id14 -->
 **表4** 参数说明（[NPU架构版本2002](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
 
 | 参数名称 | 输入/输出 | 含义 |
@@ -205,20 +208,20 @@ __aicore__ inline void DataCopy(__ubuf__ T* dst, __cc__ U* src, const DataCopyPa
 **图2** sidStoreMode配置示意图（[NPU架构版本2002](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="fig5416115192414"></a>  
 
 ![](../../../../figures/sidstoremode_config.png "sidStoreMode配置示意图")
-<!-- end id12 -->
+<!-- end id14 -->
 
 ## 数据类型<a id="section8664371012"></a>
 
-<!-- npu="950" id13 -->
+<!-- npu="950" id15 -->
 针对Ascend 950PR&950DT系列产品，支持的数据类型组合如下：
 
 | 源矩阵（L0C Buffer） | 目的矩阵（UB） |
 | ---------- | ---------- |
 | float | int8_t、uint8_t、hifloat8_t、fp8_e4m3fn_t、half、bfloat16_t、float。 |
 | int32_t | int8_t、uint8_t、half、bfloat16_t、int32_t。 |
-<!-- end id13 -->
+<!-- end id15 -->
 
-<!-- npu="310p" id14 -->
+<!-- npu="310p" id16 -->
 针对Atlas推理系列产品AI Core：
 
 - 源操作数和目的操作数的数据类型保持一致时，支持的数据类型为：half、float、int32_t、uint32_t。
@@ -229,7 +232,7 @@ __aicore__ inline void DataCopy(__ubuf__ T* dst, __cc__ U* src, const DataCopyPa
   | ---------- | ---------- |
   | float | half |
   | int32_t | int8_t、uint8_t、int16_t、half。 |
-<!-- end id14 -->
+<!-- end id16 -->
 
 ## 返回值说明<a name="section16867144513189"></a>
 
@@ -237,7 +240,7 @@ __aicore__ inline void DataCopy(__ubuf__ T* dst, __cc__ U* src, const DataCopyPa
 
 ## 约束说明<a name="section633mcpsimp"></a>
 
-<!-- npu="950" id15 -->
+<!-- npu="950" id17 -->
 针对Ascend 950PR&950DT系列产品，约束说明如下：
 
 - 源矩阵Nz格式地址要求64字节对齐，目的矩阵Nz格式地址需要满足32字节对齐。
@@ -264,19 +267,19 @@ __aicore__ inline void DataCopy(__ubuf__ T* dst, __cc__ U* src, const DataCopyPa
 
     对于整数类型只有饱和模式。
     L0C Buffer到UB搬运接口的边界值汇总请见[矩阵计算搬出相关接口边界值汇总](../../../../appendix/matrix_compute_move_out_interface_boundary_value_summary.md)。
-<!-- end id15 -->
+<!-- end id17 -->
 
-<!-- npu="310p" id16 -->
+<!-- npu="310p" id18 -->
 针对Atlas推理系列产品AI Core，约束说明如下：
 
 - 量化参数不能为inf/nan和非规格化数。
 - 开发者需要保证DataCopyEnhancedParams中的isRelu参数配置和量化系数deqValue/量化参数向量deqTensorAddr的ReLU标志位配置一致：都开启或都不开启。
 - 如果有随路精度转换，操作数的blockLen单位需要减半。
-<!-- end id16 -->
+<!-- end id18 -->
 
 ## 调用示例<a name="section1491211256313"></a>
 
-<!-- npu="950" id17 -->
+<!-- npu="950" id19 -->
 针对Ascend 950PR&950DT系列产品，调用示例如下：
 
 - 输入A矩阵和B矩阵的数据类型为half，输出C矩阵为int8_t，不开启Nz2ND和Nz2DN的格式转换，不开启双目标模式，搬入默认的SUB BLOCK0，开启scalar量化：
@@ -297,9 +300,9 @@ __aicore__ inline void DataCopy(__ubuf__ T* dst, __cc__ U* src, const DataCopyPa
     AscendC::SetFixpipePreQuantFlag(deqScalar);
     AscendC::DataCopy(ubLocal, c, dataCopyParams);
     ```
-<!-- end id17 -->
+<!-- end id19 -->
 
-<!-- npu="310p" id18 -->
+<!-- npu="310p" id20 -->
 针对Atlas推理系列产品AI Core，调用示例如下：
 
 - Local Memory -\> Local Memory
@@ -345,4 +348,4 @@ __aicore__ inline void DataCopy(__ubuf__ T* dst, __cc__ U* src, const DataCopyPa
     // 此时dstLocal = srcLocal
     AscendC::DataCopy(dstLocal, srcLocal, intriParams, enhancedParams);
     ```
-<!-- end id18 -->
+<!-- end id20 -->

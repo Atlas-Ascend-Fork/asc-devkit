@@ -25,27 +25,32 @@ platforms: []
 
 对于[Fixpipe](../cube_compute_store/Fixpipe_L0CToGM.md)接口，可以通过配置Fixpipe搬运参数结构体说明中channelSplit为true开启。
 
-<!-- npu="950,A3,910b" id5 -->
+<!-- npu="950,960,A3,910b" id1 -->
 ## 特性约束
 
-<!-- npu="A3,910b" id1 -->
+<!-- npu="A3,910b" id2 -->
 - 针对如下产品型号：
 
-    <!-- npu="A3" id2 -->
+    <!-- npu="A3" id3 -->
     Atlas A3系列产品
-    <!-- end id2 -->
-    
-    <!-- npu="910b" id3 -->
-    Atlas A2系列产品
     <!-- end id3 -->
     
+    <!-- npu="910b" id4 -->
+    Atlas A2系列产品
+    <!-- end id4 -->
+    
     当Fixpipe指令的输入和输出数据类型都为float，NZ输出到GM，并且不开启NZ2ND与unitFlag时，才能够开启Channel Split功能。
-<!-- end id1 -->
+<!-- end id2 -->
 
-<!-- npu="950" id4 -->
-- 针对Ascend 950PR&950DT系列产品，当Fixpipe指令的输入和输出数据类型都为float,NZ输出到GM或L1 Buffer，并且不开启NZ2ND、NZ2DN与unitFlag时，才能够开启Channel Split功能。当前搬出到Unified Buffer（UB）不支持该功能。
-<!-- end id4 -->
+<!-- npu="960" id5 -->
+- 针对Ascend 960DT系列产品，当Fixpipe指令的输入和输出数据类型都为float，NZ输出到GM或L1 Buffer，并且不开启NZ2ND、NZ2DN与unitFlag时，才能够开启Channel Split功能。当前搬出到Unified Buffer（UB）不支持该功能。
 <!-- end id5 -->
+
+<!-- npu="950" id6 -->
+- 针对Ascend 950PR&950DT系列产品，当Fixpipe指令的输入和输出数据类型都为float，NZ输出到GM或L1 Buffer，并且不开启NZ2ND、NZ2DN与unitFlag时，才能够开启Channel Split功能。当前搬出到Unified Buffer（UB）不支持该功能。
+<!-- end id6 -->
+
+<!-- end id1 -->
 
 ## 使用示例
 
