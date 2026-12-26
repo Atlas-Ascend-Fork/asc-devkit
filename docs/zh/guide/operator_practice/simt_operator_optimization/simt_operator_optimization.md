@@ -13,7 +13,6 @@
     <!-- npu="960" id3 -->
     - [避免Bank冲突（NPU架构版本9201）](./memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_9201.md)
     <!-- end id3 -->
-  - [DCache访问优化](./memory_access/dcache_access.md)
   - [通过类型对齐提升搬运效率](./memory_access/type_alignment_transfer.md)
   - [使用短向量类型提升效率](./memory_access/short_vector_efficiency.md)
   - [使用SoA布局提升哈希表查找效率](./memory_access/soa_layout_efficiency.md)

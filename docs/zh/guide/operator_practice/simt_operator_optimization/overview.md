@@ -42,15 +42,11 @@ SIMT编程模式以线程（Thread）为基本编程单位，由开发者编写�
 
   SIMT编程模式下，支持1B、2B、4B、8B、16B五种位宽的访存指令。结构体的对齐属性（`alignof`）决定了编译器能选用的访存指令位宽。在数据总量不变时，通过`alignas`将结构体对齐到更大的位宽，编译器可以用更宽位宽的访存指令完成搬运，降低搬运耗时。
 
-- **DCache访问优化，提高热点数据缓存命中**
-
-  SIMT经由DCache访问GM数据。当算子中同时存在仅遍历一次的输入数据与需反复访问的热点数据（如查找表）时，若不加区分，热点数据会被其他数据挤出DCache，后续访问需重新从GM加载。可通过访存函数为不同数据指定缓存策略：`asc_ldcg`用于仅遍历一次的数据以降低其Cache占用，`asc_ldca`用于热点数据使其常驻DCache，`asc_stcg`用于写后无需驻留的输出数据。
-
 - **UB上的访存合并与Bank冲突**
 
   UB作为片上缓存，访存效率远高于GM，通常会被用作数据中转。当算子使用UB中转做转置、重排时，即使GM读写已经连续，仍需关注UB内部的访问模式，既要考虑UB的访存合并，也要尽量减少UB Bank冲突概率。UB划分为多个bank并组织为bank group，若同一个Warp内的并发线程集中访问少数bank或bank group，会产生bank冲突（读写、写写、读读冲突），导致访问请求排队、吞吐下降。常用手段是为UB二维数组增加padding，打散列方向访问的bank分布，降低冲突规模。
 
-存储吞吐量优化的一般分析顺序是：先考虑是否能用访存合并保证Warp维度的GM访问连续，部分场景可引入UB中转达到减少GM访存次数或优化GM访存顺序；再分析能否通过短向量类型和类型对齐提升单次访存的有效数据量。引入UB中转的场景下需要考虑UB的访存合并和UB的bank冲突。少数有热点数据场景，可考虑优化DCache访存方式提升片上缓存的命中率。
+存储吞吐量优化的一般分析顺序是：先考虑是否能用访存合并保证Warp维度的GM访问连续，部分场景可引入UB中转达到减少GM访存次数或优化GM访存顺序；再分析能否通过短向量类型和类型对齐提升单次访存的有效数据量。引入UB中转的场景下需要考虑UB的访存合并和UB的bank冲突。
 
 ## 最大化指令吞吐量
 
@@ -84,7 +80,6 @@ SIMT编程模式以线程（Thread）为基本编程单位，由开发者编写�
 | [避免UB的Bank冲突](./memory_access/avoid_ub_bank_conflict/avoid_ub_bank_conflict.md) | 高 | [matrix_transpose_practice](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/matrix_transpose_practice) |
 | [使用短向量类型提升效率](./memory_access/short_vector_efficiency.md) | 中 | [short_vector_add](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/short_vector_add) |
 | [通过类型对齐提升搬运效率](./memory_access/type_alignment_transfer.md) | 中 | [aligned_types](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/aligned_types) |
-| [DCache访问优化](./memory_access/dcache_access.md) | 中 | [cache_hint](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/cache_hint) |
 | [使用SoA布局提升哈希表查找效率](./memory_access/soa_layout_efficiency.md) | 中 | [hashtable_lookup](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/hashtable_lookup) |
 
 表3 最大化指令吞吐量（控制流）
