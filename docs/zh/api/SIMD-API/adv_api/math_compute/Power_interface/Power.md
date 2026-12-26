@@ -232,6 +232,8 @@ struct PowerConfig {
   - 配置为`false`时，计算过程中保留Subnormal，并按照其实际数值参与后续计算。
   - 配置为`true`时，启用FTZ（Flush-To-Zero）模式，计算过程中产生或参与运算的Subnormal将按0处理，可能导致计算结果与保留Subnormal时存在精度差异。
 <!-- end id14 -->
+- 由于不同平台和框架可能采用不同的幂运算算法、数据类型转换规则、计算精度、舍入策略及特殊值处理方式，Power接口的计算结果与TensorFlow或PyTorch对应算子的结果可能存在数值差异。进行结果对比时，请结合输入输出数据类型、PowerAlgo配置、Subnormal处理模式及允许误差进行判断。
+- 对于浮点类型，Power主要按照`exp(y * ln(x))`进行计算，不同算法配置可能采用不同的中间精度和计算流程。
 
 ## 调用示例
 
