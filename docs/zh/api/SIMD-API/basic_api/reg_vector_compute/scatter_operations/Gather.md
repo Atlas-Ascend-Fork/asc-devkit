@@ -22,27 +22,30 @@ source_headers:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- npu="x90" id9 -->
 - KirinX90处理器系列产品：支持
 <!-- end id9 -->
@@ -52,9 +55,9 @@ source_headers:
 <!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：支持
 <!-- end id11 -->
-<!-- npu="9050" id14 -->
+<!-- npu="9050" id12 -->
 - Kirin9050处理器系列产品：支持
-<!-- end id14 -->
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/scatter_operations/Gather_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -90,18 +93,24 @@ __simd_callee__ inline void Gather(S& dstReg, S& srcReg, V& indexReg)
 | --- | --- | --- |
 | dstReg | 输出 | 目的操作数。<br>类型为[RegTensor](../register_data_types/RegTensor.md)。 |
 | srcReg | 输入 | 源操作数。<br>类型为[RegTensor](../register_data_types/RegTensor.md)。 |
-| indexReg | 输入 | 索引值，单位：元素。<br>类型为[RegTensor](../register_data_types/RegTensor.md)。<br>数据类型的位宽需要与目的操作数的位宽保持一致。indexReg中的值可以重复。<br>如果indexReg中索引值超出当前RegTensor中能存储的最大数据元素个数时，按照如下方式处理：<br>RegTensor所能存储的最大数据元素个数为[VL](../register_data_types/RegTensor.md)/sizeof(T)，indexReg中索引值为i，索引值更新为i % (VL/sizeof(T))。<br>例：元素为half数据类型的srcReg，有128个元素，当indexReg中索引值为168时，索引值更新为168 % 128 = 40。 |
+| indexReg | 输入 | 索引值，单位：元素。<br>类型为[RegTensor](../register_data_types/RegTensor.md)。<br>数据类型的位宽需要与目的操作数的位宽保持一致<!-- npu="960" id13 -->（索引值数据类型为int4x2_t时不受该限制，此时源操作数和目的操作数仅支持b8、b16数据类型）<!-- end id13 -->。indexReg中的值可以重复。<br>如果indexReg中索引值超出当前RegTensor中能存储的最大数据元素个数时，按照如下方式处理：<br>RegTensor所能存储的最大数据元素个数为[VL](../register_data_types/RegTensor.md)/sizeof(T)，indexReg中索引值为i，索引值更新为i % (VL/sizeof(T))。<br>例：元素为half数据类型的srcReg，有128个元素，当indexReg中索引值为168时，索引值更新为168 % 128 = 40。 |
 
 ## 数据类型
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id14 -->
 - Ascend 950PR&950DT系列产品，源操作数和目的操作数支持的数据类型为：b8、b16、b32。
 - Ascend 950PR&950DT系列产品，索引值支持的数据类型为：uint8_t、uint16_t、uint32_t。
-<!-- end id8 -->
-<!-- npu="9050" id13 -->
+<!-- end id14 -->
+
+<!-- npu="960" id15 -->
+- Ascend 960DT系列产品，源操作数和目的操作数支持的数据类型为：b8、b16、b32。
+- Ascend 960DT系列产品，索引值支持的数据类型为：uint8_t、uint16_t、uint32_t、int4x2_t，其中索引值为int4x2_t时，源操作数和目的操作数仅支持b8、b16。
+<!-- end id15 -->
+
+<!-- npu="9050" id16 -->
 - 针对Kirin9050处理器系列产品，源操作数和目的操作数支持的数据类型为：b8、b16、b32。
 - 针对Kirin9050处理器系列产品，索引值支持的数据类型为：uint8_t、uint16_t、uint32_t。
-<!-- end id13 -->
+<!-- end id16 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/scatter_operations/Gather_res.md#id2 -->
 
 ## 返回值说明
@@ -112,9 +121,13 @@ __simd_callee__ inline void Gather(S& dstReg, S& srcReg, V& indexReg)
 
 - 源操作数和目的操作数的数据类型需保持一致。
 - 索引值和目的操作数的数据类型位宽需保持一致。
-<!-- npu="x90,9020,9030" id12 -->
+<!-- npu="960" id17 -->
+- 当索引值数据类型为int4x2_t时，不受上述位宽一致约束的限制，此时源操作数和目的操作数仅支持b8、b16数据类型。
+<!-- end id17 -->
+
+<!-- npu="x90,9020,9030" id18 -->
 - 针对KirinX90处理器系列产品、Kirin9020处理器系列产品和Kirin9030处理器系列产品,不支持uint32_t。
-<!-- end id12 -->
+<!-- end id18 -->
 
 ## 调用示例<a name="section642mcpsimp"></a>
 

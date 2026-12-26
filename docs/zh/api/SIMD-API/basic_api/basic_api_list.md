@@ -300,6 +300,12 @@
 
 ## Reg矢量计算
 
+### VF调用
+
+| 接口名 | 功能描述 |
+| --- | --- |
+| [asc_vf_call](reg_vector_compute/vf_call/asc_vf_call.md) | 启动SIMD VF（Vector Function）子任务。 |
+
 ### 寄存器数据类型
 
 | 接口名 | 功能描述 |
@@ -323,6 +329,13 @@
 | [MaskReg搬入](reg_vector_compute/reg_data_load/LoadAlign_MaskReg.md) | Reg矢量计算数据搬运接口，适用于从UB或RegTensor搬入MaskReg。 |
 | [MaskReg搬出](reg_vector_compute/reg_data_store/StoreAlign_MaskReg.md) | Reg矢量计算数据搬运接口，适用于从MaskReg搬出到UB。 |
 | [Move](reg_vector_compute/reg_data_load/Move.md) | 对srcReg中的有效元素逐个复制写入dstReg中对应位置处。 |
+| [Load](reg_vector_compute/reg_data_load/Load.md) | 从UB非对齐地址搬入数据。 |
+| [Store](reg_vector_compute/reg_data_store/Store.md) | 将RegTensor中的数据搬出到UB。 |
+| [Gather](reg_vector_compute/reg_data_load/Gather_discrete.md) | 根据索引逐元素收集数据到目的寄存器。 |
+| [GatherB](reg_vector_compute/reg_data_load/GatherB_discrete.md) | 根据索引按DataBlock收集数据到目的寄存器。 |
+| [Scatter](reg_vector_compute/reg_data_store/Scatter_discrete.md) | 根据索引将源寄存器中的元素分散写入UB。 |
+| [MaskGenWithRegTensor](reg_vector_compute/reg_data_load/MaskGenWithRegTensor_MaskReg.md) | 使用RegTensor生成MaskReg。 |
+| [StoreUnalign](reg_vector_compute/reg_data_store/StoreUnalign_MaskReg.md) | 将MaskReg中的数据非对齐搬出到UB。 |
 
 ### MaskReg计算
 

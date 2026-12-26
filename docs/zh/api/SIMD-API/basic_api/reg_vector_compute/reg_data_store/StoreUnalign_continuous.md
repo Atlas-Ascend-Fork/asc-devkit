@@ -21,49 +21,51 @@ source_headers:
 # 连续非对齐搬出（StoreUnalign）<a name="ZH-CN_TOPIC_0000001929071470"></a>
 
 ## 产品支持情况<a name="section1550532418810"></a>
-
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id12 -->
-- KirinX90处理器系列产品：支持
-<!-- end id12 -->
-<!-- npu="9020" id13 -->
-- Kirin9020处理器系列产品：支持
-<!-- end id13 -->
-<!-- npu="9030" id14 -->
-- Kirin9030处理器系列产品：支持
-<!-- end id14 -->
-<!-- npu="9050" id8 -->
-- Kirin9050处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002处理器系列产品：支持
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：支持
 <!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003处理器系列产品：支持
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：支持
 <!-- end id11 -->
+<!-- npu="9050" id12 -->
+- Kirin9050处理器系列产品：支持
+<!-- end id12 -->
+<!-- npu="kirin1" id13 -->
+- KirinDev0001处理器系列产品：支持
+<!-- end id13 -->
+<!-- npu="kirin2" id14 -->
+- KirinDev0002处理器系列产品：支持
+<!-- end id14 -->
+<!-- npu="kirin3" id15 -->
+- KirinDev0003处理器系列产品：支持
+<!-- end id15 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/reg_data_store/StoreUnAlign_continuous_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -77,10 +79,19 @@ source_headers:
 
 非对齐搬运接口有：PostUpdate扩展搬运接口、使用[AddrReg](../register_data_types/AddrReg.md)寄存器存储偏移量接口、使用[AR寄存器](../compare_and_select/Squeeze.md)存储偏移量接口。
 
-<!-- npu="950" id18 -->
+<!-- npu="960,950" id16 -->
 >[!NOTE]说明
->在Ascend 950PR&950DT系列产品上，按掩码筛选元素并使用AR偏移量连续搬出时，推荐使用[SqueezeAndStoreUnalign](../compare_and_select/SqueezeAndStoreUnalign.md)完成筛选和搬出。每组搬出开始前调用一次[SqueezeAndStoreUnalignInit](../compare_and_select/SqueezeAndStoreUnalignInit.md)清零AR寄存器，最后一次搬出结束后调用一次[SqueezeAndStoreUnalignFinalize](../compare_and_select/SqueezeAndStoreUnalignFinalize.md)将剩余尾块写入UB。
-<!-- end id18 -->
+>针对如下型号：
+><!-- npu="960" id17 -->
+>- Ascend 960DT系列产品
+><!-- end id17 -->
+>
+><!-- npu="950" id18 -->
+>- Ascend 950PR&950DT系列产品
+><!-- end id18 -->
+>
+>按掩码筛选元素并使用AR偏移量连续搬出时，推荐使用[SqueezeAndStoreUnalign](../compare_and_select/SqueezeAndStoreUnalign.md)完成筛选和搬出。每组搬出开始前调用一次[SqueezeAndStoreUnalignInit](../compare_and_select/SqueezeAndStoreUnalignInit.md)清零AR寄存器，最后一次搬出结束后调用一次[SqueezeAndStoreUnalignFinalize](../compare_and_select/SqueezeAndStoreUnalignFinalize.md)将剩余尾块写入UB。
+<!-- end id16 -->
 
 RegTensor的模板参数regTrait支持RegTraitNumOne及RegTraitNumTwo，具体支持情况如下：
 
@@ -187,15 +198,15 @@ RegTensor的模板参数regTrait支持RegTraitNumOne及RegTraitNumTwo，具体�
 
 - 当RegTensor模板参数regTrait为RegTraitNumOne时，支持的数据类型为：b8、b16、b32、b64。
 - 当RegTensor模板参数regTrait为RegTraitNumTwo时，支持的数据类型为：complex32、b64。
-<!-- npu="9020" id15 -->
+<!-- npu="9020" id19 -->
 - 针对Kirin9020处理器系列产品：仅支持RegTraitNumOne，不支持RegTraitNumTwo。
   - PostUpdate扩展搬运接口：支持b8、b16、b32。
   - 使用AddrReg寄存器存储偏移量接口：支持b8、b16、b32。
   - 使用AR寄存器存储偏移量接口：b8、b16、b32。
-<!-- end id15 -->
-<!-- npu="9050" id17 -->
+<!-- end id19 -->
+<!-- npu="9050" id20 -->
 - 针对Kirin9050处理器系列产品：仅支持RegTraitNumOne，不支持RegTraitNumTwo,b64。
-<!-- end id17 -->
+<!-- end id20 -->
 
 ## 返回值说明
 

@@ -21,27 +21,30 @@ source_headers:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/compare_and_select/SqueezeAndStoreUnalign_res.md#id1 -->
 
 ## 功能说明
@@ -102,7 +105,13 @@ __simd_callee__ inline void SqueezeAndStoreUnalign(__ubuf__ T* dstAddr, U& dstRe
 - `RegTensor`的模板参数`regTrait`仅支持`RegTraitNumOne`，不支持`RegTraitNumTwo`。
 - 每组连续搬出开始前，调用一次`SqueezeAndStoreUnalignInit`将AR寄存器清零。同组每次调用传入相同的`dstAddr`和同一个`ureg`。最后一次调用后，调用一次`SqueezeAndStoreUnalignFinalize`写回尾块。
 - 如果本指令与其他指令存在数据依赖，需要插入同步指令[LocalMemBar](../sync_control/LocalMemBar.md)，保证多个指令串行化，防止出现异常数据。
-- UB容量上限为256KB，用户可用容量随[编译选项与编程场景](../../../../../guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_3510.md#compile-options-description)变化，`dstAddr`加AR寄存器记录的累计字节数不可超过实际可用容量，否则会触发写越界异常。
+<!-- npu="960" id9 -->
+- 针对Ascend 960DT系列产品，UB容量上限为384KB，用户可用容量随编译选项与编程场景变化，`dstAddr`加AR寄存器记录的累计字节数不可超过实际可用容量，否则会触发写越界异常。
+<!-- end id9 -->
+
+<!-- npu="950" id10 -->
+- 针对Ascend 950PR&950DT系列产品，UB容量上限为256KB，用户可用容量随[编译选项与编程场景](../../../../../guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_3510.md#compile-options-description)变化，`dstAddr`加AR寄存器记录的累计字节数不可超过实际可用容量，否则会触发写越界异常。
+<!-- end id10 -->
 
 ## 调用示例
 

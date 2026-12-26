@@ -22,39 +22,42 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin9050处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001处理器系列产品：支持
+<!-- npu="9050" id9 -->
+- Kirin9050处理器系列产品：支持
 <!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002处理器系列产品：支持
+<!-- npu="kirin1" id10 -->
+- KirinDev0001处理器系列产品：支持
 <!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003处理器系列产品：支持
+<!-- npu="kirin2" id11 -->
+- KirinDev0002处理器系列产品：支持
 <!-- end id11 -->
+<!-- npu="kirin3" id12 -->
+- KirinDev0003处理器系列产品：支持
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/register_data_types/RegTensor_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -80,9 +83,9 @@ template <typename T, const RegTrait& regTrait = RegTraitNumOne> struct RegTenso
 
 -   RegTensor寄存器数量上限为32。超出限制上限的寄存器数据会写入预留的8KUB内存中，可能会引起性能劣化。编译器会自动复用生命周期结束的寄存器和预留内存，若寄存器与预留内存均存在可用空间，将优先复用寄存器。
 -   寄存器的生命周期限定于单个VF内部。
-<!-- npu="9050,kirin1,kirin2,kirin3" id12 -->
--   Kirin9050/KirinDev0001/KirinDev0002/KirinDev0003处理器系列产品不支持complex32、complex64、b64类型。
-<!-- end id12 -->
+<!-- npu="9050,kirin1,kirin2,kirin3" id13 -->
+- Kirin9050处理器系列产品、KirinDev0001处理器系列产品、KirinDev0002处理器系列产品和KirinDev0003处理器系列产品不支持complex32、complex64、b64类型。
+<!-- end id13 -->
 
 ## 关键特性
 
@@ -143,8 +146,18 @@ template <typename T, const RegTrait& regTrait = RegTraitNumOne> struct RegTenso
     }
     ```
 
-<!-- npu="950" id13 -->
--   示例二（仅适用于Ascend 950PR&950DT系列产品）：使用RegTraitNumTwo完成uint64_t加法。每次处理64个元素；输入缓冲区容量须向上补齐到64个元素的整数倍，因为LoadAlign会读取完整寄存器的数据。dst须至少容纳count个元素，尾块通过mask控制写入。
+<!-- npu="960,950" id14 -->
+- 示例二：使用RegTraitNumTwo完成uint64_t加法。适用于如下型号：
+
+  <!-- npu="960" id15 -->
+  - Ascend 960DT系列产品
+  <!-- end id15 -->
+
+  <!-- npu="950" id16 -->
+  - Ascend 950PR&950DT系列产品
+  <!-- end id16 -->
+
+  每次处理64个元素；输入缓冲区容量须向上补齐到64个元素的整数倍，因为LoadAlign会读取完整寄存器的数据。dst须至少容纳count个元素，尾块通过mask控制写入。
 
     ```cpp
     __simd_vf__ inline void AddVF(__ubuf__ uint64_t* dstAddr, __ubuf__ uint64_t* src0Addr,
@@ -164,4 +177,4 @@ template <typename T, const RegTrait& regTrait = RegTraitNumOne> struct RegTenso
         }
     }
     ```
-<!-- end id13 -->
+<!-- end id14 -->

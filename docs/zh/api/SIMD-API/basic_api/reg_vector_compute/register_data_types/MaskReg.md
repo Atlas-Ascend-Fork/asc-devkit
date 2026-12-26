@@ -20,39 +20,42 @@ platforms:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="9050" id8 -->
-- Kirin9050处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001处理器系列产品：支持
+<!-- npu="9050" id9 -->
+- Kirin9050处理器系列产品：支持
 <!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002处理器系列产品：支持
+<!-- npu="kirin1" id10 -->
+- KirinDev0001处理器系列产品：支持
 <!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003处理器系列产品：支持
+<!-- npu="kirin2" id11 -->
+- KirinDev0002处理器系列产品：支持
 <!-- end id11 -->
+<!-- npu="kirin3" id12 -->
+- KirinDev0003处理器系列产品：支持
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/register_data_types/MaskReg_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -302,40 +305,50 @@ __simd_callee__ inline void Add(U& dstReg, U& srcReg0, U& srcReg1, MaskReg& mask
   }
   ```
 
-<!-- npu="910b,A3,950" id12 -->
+<!-- npu="960,950,A3,910b" id13 -->
 
-### NPU架构版本2201与NPU架构版本3510之间Mask机制对比
+### Memory矢量计算与Reg矢量计算的Mask机制对比
 
-本节对比[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)在Normal模式的逐bit计算中Mask机制，与[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)基于Reg矢量计算中Mask机制的差异。
+本节对比NPU架构版本2201在Normal模式下逐bit计算时使用的Mask机制与Reg矢量计算中使用的MaskReg机制。有关架构版本的说明，请参见[NPU架构版本说明](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)。
 
-<!-- npu="910b" id13 -->
-- 针对Atlas A2系列产品
-
-  - Mask寄存器长度为256bit。
-
-  - 每一个element对应1bit的Mask，数据类型不同，每次循环内能够处理的元素个数最大值不同。当操作数类型为b16时，一次循环中最多有128个元素参与计算；当操作数类型为b32时，一次循环中最多有64个元素参与计算；当操作数类型为b64时，一次循环中最多有32个元素参与计算。详细见[掩码相关参数](../../memory_vector_compute/SIMD_compute/mask.md#sheet2)。
-<!-- end id13 -->
-
-<!-- npu="A3" id14 -->
-- 针对Atlas A3系列产品
-
-  - Mask寄存器长度为256bit。
-
-  - 每一个element对应1bit的Mask，数据类型不同，每次循环内能够处理的元素个数最大值不同。当操作数类型为b16时，一次循环中最多有128个元素参与计算；当操作数类型为b32时，一次循环中最多有64个元素参与计算；当操作数类型为b64时，一次循环中最多有32个元素参与计算。详细见[掩码相关参数](../../memory_vector_compute/SIMD_compute/mask.md#sheet2)。
-<!-- end id14 -->
-
-<!-- npu="950" id15 -->
-- 针对Ascend 950PR&950DT系列产品
-
-  - MaskReg寄存器长度为VL/8，即256bit。
-
-  - 当操作数类型为b8时，每一个element对应1bit MaskReg；当操作数类型为b16时，每一个element对应2bit MaskReg，且仅2bit中的最低位是有效的；当操作数类型为b32时，每一个element对应4bit MaskReg，且仅4bit中的最低位是有效的。
+<!-- npu="960,950" id14 -->
+针对如下型号：
+<!-- npu="960" id15 -->
+- Ascend 960DT系列产品（NPU架构版本9201）
 <!-- end id15 -->
 
-**图8** NPU架构版本2201的Memory矢量计算与NPU架构版本3510的Reg矢量计算Mask机制对比<a id="fig8"></a>
+<!-- npu="950" id16 -->
+- Ascend 950PR&950DT系列产品（NPU架构版本3510）
+<!-- end id16 -->
 
-![](../../../../figures/memory_vs_reg_mask_comparison.png "NPU架构版本2201的Memory矢量计算与NPU架构版本3510的Reg矢量计算Mask机制对比")
-<!-- end id12 -->
+Reg矢量计算的Mask机制如下：
+
+- MaskReg寄存器长度为VL/8，即256bit。
+
+- 当操作数类型为b8时，每一个element对应1bit MaskReg；当操作数类型为b16时，每一个element对应2bit MaskReg，且仅2bit中的最低位是有效的；当操作数类型为b32时，每一个element对应4bit MaskReg，且仅4bit中的最低位是有效的。
+<!-- end id14 -->
+
+<!-- npu="A3,910b" id17 -->
+针对如下型号：
+<!-- npu="A3" id18 -->
+- Atlas A3系列产品
+<!-- end id18 -->
+
+<!-- npu="910b" id19 -->
+- Atlas A2系列产品
+<!-- end id19 -->
+
+Memory矢量计算的Mask机制如下：
+
+- Mask寄存器长度为256bit。
+
+- 每一个element对应1bit的Mask，数据类型不同，每次循环内能够处理的元素个数最大值不同。当操作数类型为b16时，一次循环中最多有128个元素参与计算；当操作数类型为b32时，一次循环中最多有64个元素参与计算；当操作数类型为b64时，一次循环中最多有32个元素参与计算。详细见[掩码相关参数](../../memory_vector_compute/SIMD_compute/mask.md#sheet2)。
+<!-- end id17 -->
+
+**图8** Memory矢量计算与Reg矢量计算的Mask机制对比<a id="fig8"></a>
+
+![Memory矢量计算与Reg矢量计算的Mask机制对比](../../../../figures/memory_vs_reg_mask_comparison.png "Memory矢量计算与Reg矢量计算的Mask机制对比")
+<!-- end id13 -->
 
 ## 调用示例<a name="section642mcpsimp"></a>
 

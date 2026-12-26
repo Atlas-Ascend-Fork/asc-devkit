@@ -21,27 +21,30 @@ source_headers:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/compare_and_select/SqueezeAndStoreUnalignFinalize_res.md#id1 -->
 
 ## 功能说明
@@ -85,7 +88,13 @@ __simd_callee__ inline void SqueezeAndStoreUnalignFinalize(__ubuf__ T* dstAddr, 
 ## 约束说明
 
 - 每组连续搬出操作中，在一次或多次`SqueezeAndStoreUnalign`调用结束后调用一次本接口。
-- 尾块的写入范围须落在实际可用的[UB容量](../../../../../guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_3510.md#compile-options-description)内。
+<!-- npu="960" id9 -->
+- 针对Ascend 960DT系列产品，尾块的写入范围须落在实际可用的UB容量内。
+<!-- end id9 -->
+
+<!-- npu="950" id10 -->
+- 针对Ascend 950PR&950DT系列产品，尾块的写入范围须落在实际可用的[UB容量](../../../../../guide/programming_guide/advanced_programming/hardware_implementation/architecture_spec/npu_arch_3510.md#compile-options-description)内。
+<!-- end id10 -->
 - 本指令与其他指令存在数据依赖时，需按依赖关系插入同步指令[LocalMemBar](../sync_control/LocalMemBar.md)。
 
 ## 调用示例
