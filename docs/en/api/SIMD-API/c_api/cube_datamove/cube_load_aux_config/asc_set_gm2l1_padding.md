@@ -7,7 +7,7 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md
     kind: configures
     condition: "The padding mode of high-dimensional tiling movement uses the value set by this API"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510_9201.md
     kind: related
     condition: "Because the register is shared, the value set by this API is also the padding value used by this 3D cube movement"
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l12l0a_3d_padding.md

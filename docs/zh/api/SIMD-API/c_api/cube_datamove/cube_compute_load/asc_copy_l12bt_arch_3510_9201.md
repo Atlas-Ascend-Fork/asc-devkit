@@ -32,7 +32,7 @@ version_changes:
     scope_basis: resolved
     note: "连续数据搬运模式（uint64_t dst, __cbuf__ <dtype>* src, uint32_t size）重载随9.2.0头文件统一与参数化改造新增；9.1.0仅有七参数高维切分原型。"
 ---
-# asc_copy_l12bt（NPU架构版本3510、9201）
+# asc_copy_l12bt（NPU架构版本3510<!-- npu="960" id300 -->、9201<!-- end id300 -->）
 
 ## 产品支持情况
 

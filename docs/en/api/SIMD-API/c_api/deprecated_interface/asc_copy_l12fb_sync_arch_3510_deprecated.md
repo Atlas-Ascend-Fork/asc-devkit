@@ -5,7 +5,7 @@ tag:
   - roles: [data_movement]
   - operations: [copy]
 dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12fb_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12fb_arch_3510_9201.md
     kind: replaced_by
     condition: "It is recommended to use the corresponding non-synchronous API and explicitly call asc_sync"
   - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md

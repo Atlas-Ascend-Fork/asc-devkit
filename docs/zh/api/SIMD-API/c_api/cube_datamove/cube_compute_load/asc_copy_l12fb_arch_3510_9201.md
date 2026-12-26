@@ -16,7 +16,7 @@ dependencies:
 version: ">=9.1.0"
 version_changes: []
 ---
-# asc_copy_l12fb（NPU架构版本3510、9201）
+# asc_copy_l12fb（NPU架构版本3510<!-- npu="960" id300 -->、9201<!-- end id300 -->）
 
 ## 产品支持情况
 
@@ -50,7 +50,7 @@ version_changes: []
 
 头文件路径为：`"c_api/cube_datamove/cube_datamove.h"`。
 
-将L1 Buffer中的数据搬运到Fixpipe Buffer，供后续Fixpipe流水的随路Vector量化与随路ReLU使用。搬运的数据为随路Vector量化和随路ReLU参数，两类参数各自独立存储，并拥有独立的地址空间。量化参数和ReLU参数通过dst地址的高4位（`dst[19:16]`）进行区分，具体如下：
+将L1 Buffer中的数据搬运到Fixpipe Buffer，供后续Fixpipe流水的随路Vector量化与随路ReLU使用。搬运的数据为随路Vector量化和随路ReLU参数，两类参数各自独立存储，并拥有独立的地址空间。量化参数和ReLU参数通过`dst[16]`区分，`dst[15:0]`为对应地址空间内的偏移，具体如下：
 
 **图1** Fixpipe Buffer图示
 
@@ -149,10 +149,10 @@ __global__ __cube__ void CopyL12fbKernel(__gm__ half* input)
     __cbuf__ half l1[N];
     __fbuf__ half fbuf[N];
     asc_copy_gm2l1(l1, input, 1, BYTES / 32, asc_channel_pad_mode::NONE, 0, 0);
-    asc_sync_notify(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
-    asc_sync_wait(PIPE_MTE2, PIPE_MTE1, EVENT_ID0);
+    asc_sync_notify(PIPE_MTE2, PIPE_FIX, EVENT_ID0);
+    asc_sync_wait(PIPE_MTE2, PIPE_FIX, EVENT_ID0);
     asc_copy_l12fb(fbuf, l1, BYTES);
-    asc_sync_pipe(PIPE_MTE1);
+    asc_sync_pipe(PIPE_FIX);
 }
 
 int main()

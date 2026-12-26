@@ -6,7 +6,7 @@ tag:
   - operations: [load, transpose]
   - traits: [aligned_transfer]
 dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md
     kind: replaced_by
     condition: "It is recommended to use the corresponding asynchronous 2D interface and explicitly call asc_sync"
   - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_notify.md

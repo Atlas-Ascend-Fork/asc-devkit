@@ -6,7 +6,7 @@ tag:
   - operations: [copy]
   - traits: [aligned_transfer]
 dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510_9201.md
     kind: replaced_by
     condition: "It is recommended to use the corresponding non-synchronous API and explicitly call asc_sync"
   - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md

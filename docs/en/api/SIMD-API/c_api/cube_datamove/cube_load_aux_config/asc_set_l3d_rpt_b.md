@@ -4,7 +4,7 @@ description: "Sets the stride, count, direction, and destination position of the
 tag:
   - roles: [data_movement_configuration]
 dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510_9201.md
     kind: configures
     condition: "This configuration is used only when the f_matrix_ctrl parameter of the 3D transfer is true"
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l13d_rpt_b.md

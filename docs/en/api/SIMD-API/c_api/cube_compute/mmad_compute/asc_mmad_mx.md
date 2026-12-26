@@ -27,7 +27,7 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/cube_compute/overview/cube_compute_flow.md
     kind: related
     condition: "Handoff flow among data preparation, cube computation, and result move-out"
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12bt_arch_3510_9201.md
     kind: requires
     condition: "When using the overload that explicitly passes in the Bias start address, the Bias data must first be moved to the BiasTable Buffer"
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_mx.md

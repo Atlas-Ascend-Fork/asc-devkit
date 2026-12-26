@@ -11,7 +11,7 @@ dependencies:
 version: ">=9.1.0"
 version_changes: []
 ---
-# asc_copy_l12l0b_trans（NPU架构版本3510、9201）
+# asc_copy_l12l0b_trans（NPU架构版本3510<!-- npu="960" id300 -->、9201<!-- end id300 -->）
 
 ## 产品支持情况
 

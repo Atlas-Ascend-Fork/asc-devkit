@@ -4,7 +4,7 @@ description: "Configures the Feature Map attributes of the left cube in 3D img2c
 tag:
   - roles: [data_movement_configuration]
 dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510_9201.md
     kind: configures
     condition: "This configuration is used only when the f_matrix_ctrl parameter of the 3D transfer is false"
   - path: docs/zh/api/SIMD-API/c_api/defs/union/asc_l13d_fmatrix_config.md

@@ -721,7 +721,7 @@ __aicore__ inline void asc_set_l0c_copy_lrelu_alpha(float scalar_relu_pre_alpha)
  * quantization parameter data, applying per-block source and destination gaps.
  *
  * @override_id asc_copy_l12fb__PFBv_PL1v_u16_u16_u16_u16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination Fixpipe Buffer start address (__fbuf__ void*) receiving the quantization parameter data
  * data.
  * @param [in] src Start address of the source L1 buffer (__cbuf__ (L1)).
@@ -751,7 +751,7 @@ __aicore__ inline void asc_copy_l12fb(
  * data without per-burst configuration.
  *
  * @override_id asc_copy_l12fb__PFBv_PL1v_u32
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination Fixpipe Buffer start address (__fbuf__ void*) that receives the copied data; the sample
  * passes the destination pointer divided by 16.
  * @param [in] src Start address of the source L1 buffer (__cbuf__ (L1)) whose data is copied.
@@ -2474,7 +2474,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * first.
  *
  * @override_id asc_copy_l12l0b__PCBf16_PL1f16_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination L0B Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in half elements;
@@ -2528,7 +2528,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * be set up first.
  *
  * @override_id asc_copy_l12l0b__PCBbf16_PL1bf16_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination L0B Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in bfloat16_t
@@ -2583,7 +2583,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * first.
  *
  * @override_id asc_copy_l12l0b__PCBu32_PL1u32_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination L0B Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in uint32_t
@@ -2638,7 +2638,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * first.
  *
  * @override_id asc_copy_l12l0b__PCBi32_PL1i32_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination L0B Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in int32_t elements;
@@ -2692,7 +2692,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * first.
  *
  * @override_id asc_copy_l12l0b__PCBf32_PL1f32_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination L0B Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in float elements;
@@ -2958,7 +2958,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * block into L0A Buffer as b8 fractals; the left-matrix descriptor registers must be set up first.
  *
  * @override_id asc_copy_l12l0a__PCAu8_PL1u8_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination L0A Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in uint8_t elements;
@@ -3010,7 +3010,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * block into L0A Buffer as b8 fractals; the left-matrix descriptor registers must be set up first.
  *
  * @override_id asc_copy_l12l0a__PCAi8_PL1i8_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination L0A Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in int8_t elements;
@@ -3062,7 +3062,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * block into L0A Buffer as b16 fractals; the left-matrix descriptor registers must be set up first.
  *
  * @override_id asc_copy_l12l0a__PCAf16_PL1f16_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination L0A Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in half elements;
@@ -3114,7 +3114,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * selected block into L0A Buffer as b16 fractals; the left-matrix descriptor registers must be set up first.
  *
  * @override_id asc_copy_l12l0a__PCAbf16_PL1bf16_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination L0A Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in bfloat16_t
@@ -3167,7 +3167,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * block into L0A Buffer as b32 fractals; the left-matrix descriptor registers must be set up first.
  *
  * @override_id asc_copy_l12l0a__PCAu32_PL1u32_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination L0A Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in uint32_t
@@ -3220,7 +3220,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * block into L0A Buffer as b32 fractals; the left-matrix descriptor registers must be set up first.
  *
  * @override_id asc_copy_l12l0a__PCAi32_PL1i32_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination L0A Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in int32_t elements;
@@ -3272,7 +3272,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * block into L0A Buffer as b32 fractals; the left-matrix descriptor registers must be set up first.
  *
  * @override_id asc_copy_l12l0a__PCAf32_PL1f32_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination L0A Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in float elements;
@@ -4907,7 +4907,7 @@ __aicore__ inline void asc_copy_l12l0b_mx(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0a__PCAbf16_PL1bf16_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination bfloat16_t matrix in L0A Buffer; the start address must be 512-byte aligned, and the
  * moved b16 fractals are laid out as 16x16 matrices there.
  * @param [in] src Source bfloat16_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals
@@ -4946,7 +4946,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * non-transposed mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0a__PCAf8e4m3_PL1f8e4m3_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination fp8_e4m3fn_t matrix in L0A Buffer; the start address must be 512-byte aligned, and the
  * moved b8 fractals are laid out as 16x32 matrices there.
  * @param [in] src Source fp8_e4m3fn_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals
@@ -4985,7 +4985,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0a__PCAf8e5m2_PL1f8e5m2_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination fp8_e5m2_t matrix in L0A Buffer; the start address must be 512-byte aligned, and the
  * moved b8 fractals are laid out as 16x32 matrices there.
  * @param [in] src Source fp8_e5m2_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals
@@ -5024,7 +5024,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0a__PCAf16_PL1f16_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination half matrix in L0A Buffer; the start address must be 512-byte aligned, and the moved b16
  * fractals are laid out as 16x16 matrices there.
  * @param [in] src Source half matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin at
@@ -5063,7 +5063,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0a__PCAf32_PL1f32_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination float matrix in L0A Buffer; the start address must be 512-byte aligned, and the moved
  * b32 fractals are laid out as 16x8 matrices there.
  * @param [in] src Source float matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin at
@@ -5102,7 +5102,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0a__PCAhf8_PL1hf8_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination hifloat8_t matrix in L0A Buffer; the start address must be 512-byte aligned, and the
  * moved b8 fractals are laid out as 16x32 matrices there.
  * @param [in] src Source hifloat8_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals
@@ -5141,7 +5141,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0a__PCAi16_PL1i16_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination int16_t matrix in L0A Buffer; the start address must be 512-byte aligned, and the moved
  * b16 fractals are laid out as 16x16 matrices there.
  * @param [in] src Source int16_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin
@@ -5180,7 +5180,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0a__PCAi32_PL1i32_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination int32_t matrix in L0A Buffer; the start address must be 512-byte aligned, and the moved
  * b32 fractals are laid out as 16x8 matrices there.
  * @param [in] src Source int32_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin
@@ -5219,7 +5219,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0a__PCAi8_PL1i8_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination int8_t matrix in L0A Buffer; the start address must be 512-byte aligned, and the moved
  * b8 fractals are laid out as 16x32 matrices there.
  * @param [in] src Source int8_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin
@@ -5258,7 +5258,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0a__PCAu16_PL1u16_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination uint16_t matrix in L0A Buffer; the start address must be 512-byte aligned, and the moved
  * b16 fractals are laid out as 16x16 matrices there.
  * @param [in] src Source uint16_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin
@@ -5297,7 +5297,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0a__PCAu32_PL1u32_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination uint32_t matrix in L0A Buffer; the start address must be 512-byte aligned, and the moved
  * b32 fractals are laid out as 16x8 matrices there.
  * @param [in] src Source uint32_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin
@@ -5336,7 +5336,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0a__PCAu8_PL1u8_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination uint8_t matrix in L0A Buffer; the start address must be 512-byte aligned, and the moved
  * b8 fractals are laid out as 16x32 matrices there.
  * @param [in] src Source uint8_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin
@@ -5375,7 +5375,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0a__PCAi4x2_PL1i4x2_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination int4b_t matrix in L0A Buffer; the start address must be 512-byte aligned, and the moved
  * b4 fractals are laid out as 16x64 matrices there.
  * @param [in] src Source int4b_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin
@@ -5414,7 +5414,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * non-transposed mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0a__PCAf4e2m1x2_PL1f4e2m1x2_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination fp4x2_e2m1_t matrix in L0A Buffer; the start address must be 512-byte aligned, and the
  * moved b4 fractals are laid out as 16x64 matrices there.
  * @param [in] src Source fp4x2_e2m1_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals
@@ -5453,7 +5453,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * non-transposed mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0a__PCAf4e1m2x2_PL1f4e1m2x2_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination fp4x2_e1m2_t matrix in L0A Buffer; the start address must be 512-byte aligned, and the
  * moved b4 fractals are laid out as 16x64 matrices there.
  * @param [in] src Source fp4x2_e1m2_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals
@@ -6064,7 +6064,7 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0b__PCBbf16_PL1bf16_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination bfloat16_t matrix in L0B Buffer; the start address must be 512-byte aligned, and the
  * moved b16 fractals are laid out as 16x16 matrices there.
  * @param [in] src Source bfloat16_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals
@@ -6103,7 +6103,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * non-transposed mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0b__PCBf8e4m3_PL1f8e4m3_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination fp8_e4m3fn_t matrix in L0B Buffer; the start address must be 512-byte aligned, and the
  * moved b8 fractals are laid out as 32x16 matrices there.
  * @param [in] src Source fp8_e4m3fn_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals
@@ -6142,7 +6142,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0b__PCBf8e5m2_PL1f8e5m2_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination fp8_e5m2_t matrix in L0B Buffer; the start address must be 512-byte aligned, and the
  * moved b8 fractals are laid out as 32x16 matrices there.
  * @param [in] src Source fp8_e5m2_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals
@@ -6181,7 +6181,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0b__PCBf16_PL1f16_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination half matrix in L0B Buffer; the start address must be 512-byte aligned, and the moved b16
  * fractals are laid out as 16x16 matrices there.
  * @param [in] src Source half matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin at
@@ -6220,7 +6220,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0b__PCBf32_PL1f32_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination float matrix in L0B Buffer; the start address must be 512-byte aligned, and the moved
  * b32 fractals are laid out as 8x16 matrices there.
  * @param [in] src Source float matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin at
@@ -6259,7 +6259,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0b__PCBhf8_PL1hf8_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination hifloat8_t matrix in L0B Buffer; the start address must be 512-byte aligned, and the
  * moved b8 fractals are laid out as 32x16 matrices there.
  * @param [in] src Source hifloat8_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals
@@ -6298,7 +6298,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0b__PCBi16_PL1i16_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination int16_t matrix in L0B Buffer; the start address must be 512-byte aligned, and the moved
  * b16 fractals are laid out as 16x16 matrices there.
  * @param [in] src Source int16_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin
@@ -6337,7 +6337,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0b__PCBi32_PL1i32_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination int32_t matrix in L0B Buffer; the start address must be 512-byte aligned, and the moved
  * b32 fractals are laid out as 8x16 matrices there.
  * @param [in] src Source int32_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin
@@ -6376,7 +6376,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0b__PCBi8_PL1i8_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination int8_t matrix in L0B Buffer; the start address must be 512-byte aligned, and the moved
  * b8 fractals are laid out as 32x16 matrices there.
  * @param [in] src Source int8_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin
@@ -6415,7 +6415,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0b__PCBu16_PL1u16_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination uint16_t matrix in L0B Buffer; the start address must be 512-byte aligned, and the moved
  * b16 fractals are laid out as 16x16 matrices there.
  * @param [in] src Source uint16_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin
@@ -6454,7 +6454,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0b__PCBu32_PL1u32_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination uint32_t matrix in L0B Buffer; the start address must be 512-byte aligned, and the moved
  * b32 fractals are laid out as 8x16 matrices there.
  * @param [in] src Source uint32_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin
@@ -6493,7 +6493,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0b__PCBu8_PL1u8_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination uint8_t matrix in L0B Buffer; the start address must be 512-byte aligned, and the moved
  * b8 fractals are laid out as 32x16 matrices there.
  * @param [in] src Source uint8_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin
@@ -6532,7 +6532,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0b__PCBi4x2_PL1i4x2_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination int4b_t matrix in L0B Buffer; the start address must be 512-byte aligned, and the moved
  * b4 fractals are laid out as 64x16 matrices there.
  * @param [in] src Source int4b_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals begin
@@ -6571,7 +6571,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * non-transposed mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0b__PCBf4e2m1x2_PL1f4e2m1x2_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination fp4x2_e2m1_t matrix in L0B Buffer; the start address must be 512-byte aligned, and the
  * moved b4 fractals are laid out as 64x16 matrices there.
  * @param [in] src Source fp4x2_e2m1_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals
@@ -6610,7 +6610,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * non-transposed mode, with src_stride and dst_stride giving the 512-byte fractal gaps.
  *
  * @override_id asc_copy_l12l0b__PCBf4e1m2x2_PL1f4e1m2x2_u16_u16_u8_u8_i16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination fp4x2_e1m2_t matrix in L0B Buffer; the start address must be 512-byte aligned, and the
  * moved b4 fractals are laid out as 64x16 matrices there.
  * @param [in] src Source fp4x2_e1m2_t matrix in L1 Buffer; the start address must be 32-byte aligned and the fractals
@@ -7203,7 +7203,7 @@ __aicore__ inline void asc_copy_l12l0b_transpose(
  * index, repeat count and the source and destination gap parameters.
  *
  * @override_id asc_copy_l12l0b_trans__PCBbf16_PL1bf16_u16_u8_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination bfloat16_t region in L0B Buffer; requires 512-byte alignment and receives the transposed
  * fractals.
  * @param [in] src Source bfloat16_t region in L1 Buffer; requires 32-byte alignment and is only read.
@@ -7243,7 +7243,7 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * fractal index, repeat count and the source and destination gap parameters.
  *
  * @override_id asc_copy_l12l0b_trans__PCBf8e4m3_PL1f8e4m3_u16_u8_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination fp8_e4m3fn_t region in L0B Buffer; requires 512-byte alignment and receives the
  * transposed fractals.
  * @param [in] src Source fp8_e4m3fn_t region in L1 Buffer; requires 32-byte alignment and is only read.
@@ -7283,7 +7283,7 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * index, repeat count and the source and destination gap parameters.
  *
  * @override_id asc_copy_l12l0b_trans__PCBf8e5m2_PL1f8e5m2_u16_u8_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination fp8_e5m2_t region in L0B Buffer; requires 512-byte alignment and receives the transposed
  * fractals.
  * @param [in] src Source fp8_e5m2_t region in L1 Buffer; requires 32-byte alignment and is only read.
@@ -7323,7 +7323,7 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * repeat count and the source and destination gap parameters.
  *
  * @override_id asc_copy_l12l0b_trans__PCBf16_PL1f16_u16_u8_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination half region in L0B Buffer; requires 512-byte alignment and receives the transposed
  * fractals.
  * @param [in] src Source half region in L1 Buffer; requires 32-byte alignment and is only read.
@@ -7363,7 +7363,7 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * index, repeat count and the source and destination gap parameters.
  *
  * @override_id asc_copy_l12l0b_trans__PCBf32_PL1f32_u16_u8_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination float region in L0B Buffer; requires 512-byte alignment and receives the transposed
  * fractals.
  * @param [in] src Source float region in L1 Buffer; requires 32-byte alignment and is only read.
@@ -7403,7 +7403,7 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * index, repeat count and the source and destination gap parameters.
  *
  * @override_id asc_copy_l12l0b_trans__PCBhf8_PL1hf8_u16_u8_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination hifloat8_t region in L0B Buffer; requires 512-byte alignment and receives the transposed
  * fractals.
  * @param [in] src Source hifloat8_t region in L1 Buffer; requires 32-byte alignment and is only read.
@@ -7443,7 +7443,7 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * index, repeat count and the source and destination gap parameters.
  *
  * @override_id asc_copy_l12l0b_trans__PCBi32_PL1i32_u16_u8_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination int32_t region in L0B Buffer; requires 512-byte alignment and receives the transposed
  * fractals.
  * @param [in] src Source int32_t region in L1 Buffer; requires 32-byte alignment and is only read.
@@ -7483,7 +7483,7 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * index, repeat count and the source and destination gap parameters.
  *
  * @override_id asc_copy_l12l0b_trans__PCBi8_PL1i8_u16_u8_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination int8_t region in L0B Buffer; requires 512-byte alignment and receives the transposed
  * fractals.
  * @param [in] src Source int8_t region in L1 Buffer; requires 32-byte alignment and is only read.
@@ -7523,7 +7523,7 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * index, repeat count and the source and destination gap parameters.
  *
  * @override_id asc_copy_l12l0b_trans__PCBu32_PL1u32_u16_u8_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination uint32_t region in L0B Buffer; requires 512-byte alignment and receives the transposed
  * fractals.
  * @param [in] src Source uint32_t region in L1 Buffer; requires 32-byte alignment and is only read.
@@ -7563,7 +7563,7 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * index, repeat count and the source and destination gap parameters.
  *
  * @override_id asc_copy_l12l0b_trans__PCBu8_PL1u8_u16_u8_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination uint8_t region in L0B Buffer; requires 512-byte alignment and receives the transposed
  * fractals.
  * @param [in] src Source uint8_t region in L1 Buffer; requires 32-byte alignment and is only read.
@@ -7603,7 +7603,7 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * fractal index, repeat count and the source and destination gap parameters.
  *
  * @override_id asc_copy_l12l0b_trans__PCBf4e1m2x2_PL1f4e1m2x2_u16_u8_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination fp4x2_e1m2_t region in L0B Buffer; requires 512-byte alignment and receives the
  * transposed fractals.
  * @param [in] src Source fp4x2_e1m2_t region in L1 Buffer; requires 32-byte alignment and is only read.
@@ -7643,7 +7643,7 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * fractal index, repeat count and the source and destination gap parameters.
  *
  * @override_id asc_copy_l12l0b_trans__PCBf4e2m1x2_PL1f4e2m1x2_u16_u8_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination fp4x2_e2m1_t region in L0B Buffer; requires 512-byte alignment and receives the
  * transposed fractals.
  * @param [in] src Source fp4x2_e2m1_t region in L1 Buffer; requires 32-byte alignment and is only read.
@@ -7683,7 +7683,7 @@ __aicore__ inline void asc_copy_l12l0b_trans(
  * index, repeat count and the source and destination gap parameters.
  *
  * @override_id asc_copy_l12l0b_trans__PCBi4x2_PL1i4x2_u16_u8_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination int4b_t region in L0B Buffer; requires 512-byte alignment and receives the transposed
  * fractals.
  * @param [in] src Source int4b_t region in L1 Buffer; requires 32-byte alignment and is only read.
@@ -7881,7 +7881,7 @@ __aicore__ inline void asc_copy_l12l0c(
  * selected block into L0A Buffer as b8 fractals; the left-matrix descriptor registers must be set up first.
  *
  * @override_id asc_copy_l12l0a__PCAf8e4m3_PL1f8e4m3_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination L0A Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in fp8_e4m3fn_t
@@ -7934,7 +7934,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * selected block into L0A Buffer as b8 fractals; the left-matrix descriptor registers must be set up first.
  *
  * @override_id asc_copy_l12l0a__PCAf8e5m2_PL1f8e5m2_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination L0A Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in fp8_e5m2_t
@@ -7987,7 +7987,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * selected block into L0A Buffer as b8 fractals; the left-matrix descriptor registers must be set up first.
  *
  * @override_id asc_copy_l12l0a__PCAhf8_PL1hf8_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination L0A Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in hifloat8_t
@@ -8040,7 +8040,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * block into L0A Buffer as b16 fractals; the left-matrix descriptor registers must be set up first.
  *
  * @override_id asc_copy_l12l0a__PCAi16_PL1i16_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination L0A Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in int16_t elements;
@@ -8092,7 +8092,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * block into L0A Buffer as b16 fractals; the left-matrix descriptor registers must be set up first.
  *
  * @override_id asc_copy_l12l0a__PCAu16_PL1u16_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination L0A Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in uint16_t
@@ -8146,7 +8146,7 @@ __aicore__ inline void asc_copy_l12l0a(
  * be set up first.
  *
  * @override_id asc_copy_l12l0b__PCBf8e4m3_PL1f8e4m3_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination L0B Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in fp8_e4m3fn_t
@@ -8201,7 +8201,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * be set up first.
  *
  * @override_id asc_copy_l12l0b__PCBf8e5m2_PL1f8e5m2_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination L0B Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in fp8_e5m2_t
@@ -8256,7 +8256,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * be set up first.
  *
  * @override_id asc_copy_l12l0b__PCBhf8_PL1hf8_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination L0B Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in hifloat8_t
@@ -8311,7 +8311,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * first.
  *
  * @override_id asc_copy_l12l0b__PCBi8_PL1i8_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination L0B Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in int8_t elements;
@@ -8365,7 +8365,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * first.
  *
  * @override_id asc_copy_l12l0b__PCBu8_PL1u8_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination L0B Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in uint8_t elements;
@@ -8419,7 +8419,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * first.
  *
  * @override_id asc_copy_l12l0b__PCBi16_PL1i16_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination L0B Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in int16_t elements;
@@ -8473,7 +8473,7 @@ __aicore__ inline void asc_copy_l12l0b(
  * first.
  *
  * @override_id asc_copy_l12l0b__PCBu16_PL1u16_u16_u16_u16_u16_u8_u8_u8_u8_u8_u8_b_b_b_b_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination L0B Buffer address of the img2col result; must be 512-byte aligned.
  * @param [in] src Source L1 Buffer address of the NC1HWC0 feature map; must be 32-byte aligned.
  * @param [in] k_extension Transmission length along the width dimension of the destination counted in uint16_t
@@ -9941,7 +9941,7 @@ __aicore__ inline void asc_copy_gm2l1(
  * n_burst/len_burst tiling and conv_control set to 0.
  *
  * @override_id asc_copy_l12bt__u64_PL1bf16_u16_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination address in BiasTable Buffer that receives the bias data; it must be 64-byte aligned.
  * @param [in] src Source address of the bfloat16_t bias data in L1 Buffer; it must be 32-byte aligned.
  * @param [in] conv_control On-the-fly conversion selector for half source data: 0 expands each half to 32 bit with a
@@ -9972,7 +9972,7 @@ __aicore__ inline void asc_copy_l12bt(
  * rounding an unaligned size down to 32 bytes.
  *
  * @override_id asc_copy_l12bt__u64_PL1bf16_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination address in BiasTable Buffer that receives the bias data; it must be 64-byte aligned.
  * @param [in] src Source address of the bfloat16_t bias data in L1 Buffer; it must be 32-byte aligned.
  * @param [in] size Total number of bytes to move; the value must be 32-byte aligned, otherwise the transferred amount
@@ -9994,7 +9994,7 @@ __aicore__ inline void asc_copy_l12bt(uint64_t dst, __cbuf__ bfloat16_t* src, ui
  * tiling, optionally converting each half element to float when conv_control is 1.
  *
  * @override_id asc_copy_l12bt__u64_PL1f16_u16_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination address in BiasTable Buffer that receives the bias data; it must be 64-byte aligned.
  * @param [in] src Source address of the half bias data in L1 Buffer; it must be 32-byte aligned.
  * @param [in] conv_control On-the-fly conversion selector for half source data: 0 expands each half to 32 bit with a
@@ -10025,7 +10025,7 @@ __aicore__ inline void asc_copy_l12bt(
  * rounding an unaligned size down to 32 bytes.
  *
  * @override_id asc_copy_l12bt__u64_PL1f16_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination address in BiasTable Buffer that receives the bias data; it must be 64-byte aligned.
  * @param [in] src Source address of the half bias data in L1 Buffer; it must be 32-byte aligned.
  * @param [in] size Total number of bytes to move; the value must be 32-byte aligned, otherwise the transferred amount
@@ -10047,7 +10047,7 @@ __aicore__ inline void asc_copy_l12bt(uint64_t dst, __cbuf__ half* src, uint32_t
  * tiling and conv_control set to 0.
  *
  * @override_id asc_copy_l12bt__u64_PL1f32_u16_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination address in BiasTable Buffer that receives the bias data; it must be 64-byte aligned.
  * @param [in] src Source address of the float bias data in L1 Buffer; it must be 32-byte aligned.
  * @param [in] conv_control On-the-fly conversion selector for half source data: 0 expands each half to 32 bit with a
@@ -10078,7 +10078,7 @@ __aicore__ inline void asc_copy_l12bt(
  * rounding an unaligned size down to 32 bytes.
  *
  * @override_id asc_copy_l12bt__u64_PL1f32_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination address in BiasTable Buffer that receives the bias data; it must be 64-byte aligned.
  * @param [in] src Source address of the float bias data in L1 Buffer; it must be 32-byte aligned.
  * @param [in] size Total number of bytes to move; the value must be 32-byte aligned, otherwise the transferred amount
@@ -10100,7 +10100,7 @@ __aicore__ inline void asc_copy_l12bt(uint64_t dst, __cbuf__ float* src, uint32_
  * tiling and conv_control set to 0.
  *
  * @override_id asc_copy_l12bt__u64_PL1i32_u16_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination address in BiasTable Buffer that receives the bias data; it must be 64-byte aligned.
  * @param [in] src Source address of the int32_t bias data in L1 Buffer; it must be 32-byte aligned.
  * @param [in] conv_control On-the-fly conversion selector for half source data: 0 expands each half to 32 bit with a
@@ -10131,7 +10131,7 @@ __aicore__ inline void asc_copy_l12bt(
  * rounding an unaligned size down to 32 bytes.
  *
  * @override_id asc_copy_l12bt__u64_PL1i32_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination address in BiasTable Buffer that receives the bias data; it must be 64-byte aligned.
  * @param [in] src Source address of the int32_t bias data in L1 Buffer; it must be 32-byte aligned.
  * @param [in] size Total number of bytes to move; the value must be 32-byte aligned, otherwise the transferred amount
@@ -13300,6 +13300,21 @@ __aicore__ inline void asc_copy_l0c2ub(
     asc_relu_pre_mode relu_pre_mode, bool enable_channel_split, bool enable_nz2nd, bool enable_nz2dn,
     bool enable_clip_relu_pre);
 
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies a two-dimensional block of packed HiF4 fractals from L1 to L0A without transposition.
+ *
+ * @override_id asc_copy_l12l0a__PCAhif4x2_PL1hif4x2_u16_u16_u8_u8_i16_u16
+ * @archs 9201
+ * @param [out] dst 512-byte aligned L0A destination address.
+ * @param [in] src 32-byte aligned L1 source address.
+ * @param [in] m_start_position Starting row in units of 16 elements.
+ * @param [in] k_start_position Starting column in units of 32 bytes.
+ * @param [in] m_step Number of 16-element fractal rows. Zero skips the copy.
+ * @param [in] k_step Number of 32-byte fractal columns. Zero skips the copy.
+ * @param [in] src_stride Source fractal stride in units of 512 bytes.
+ * @param [in] dst_stride Destination fractal stride in units of 512 bytes, from 1 to 65535.
+ */
 __aicore__ inline void asc_copy_l12l0a(
     __ca__ hif4x2_t* dst, __cbuf__ hif4x2_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
     uint8_t k_step, int16_t src_stride, uint16_t dst_stride);
@@ -13308,6 +13323,21 @@ __aicore__ inline void asc_copy_l12l0a_transpose(
     __ca__ hif4x2_t* dst, __cbuf__ hif4x2_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
     uint8_t k_step, int16_t src_stride, uint16_t dst_stride);
 
+/**
+ * @ingroup simd_c_api.cube_datamove.cube_compute_load
+ * @brief Copies a two-dimensional block of packed HiF4 fractals from L1 to L0B without transposition.
+ *
+ * @override_id asc_copy_l12l0b__PCBhif4x2_PL1hif4x2_u16_u16_u8_u8_i16_u16
+ * @archs 9201
+ * @param [out] dst 512-byte aligned L0B destination address.
+ * @param [in] src 32-byte aligned L1 source address.
+ * @param [in] m_start_position Starting row in units of 16 elements.
+ * @param [in] k_start_position Starting column in units of 32 bytes.
+ * @param [in] m_step Number of 16-element fractal rows. Zero skips the copy.
+ * @param [in] k_step Number of 32-byte fractal columns. Zero skips the copy.
+ * @param [in] src_stride Source fractal stride in units of 512 bytes.
+ * @param [in] dst_stride Destination fractal stride in units of 512 bytes, from 1 to 65535.
+ */
 __aicore__ inline void asc_copy_l12l0b(
     __cb__ hif4x2_t* dst, __cbuf__ hif4x2_t* src, uint16_t m_start_position, uint16_t k_start_position, uint8_t m_step,
     uint8_t k_step, int16_t src_stride, uint16_t dst_stride);

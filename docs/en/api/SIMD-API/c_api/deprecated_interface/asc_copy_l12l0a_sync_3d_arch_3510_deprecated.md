@@ -6,7 +6,7 @@ tag:
   - operations: [img2col, load, transpose]
   - traits: [aligned_transfer, high_dimensional]
 dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510_9201.md
     kind: replaced_by
     condition: "It is recommended to use the corresponding asynchronous 3D interface and explicitly call asc_sync instead"
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l12l0a_3d_padding.md

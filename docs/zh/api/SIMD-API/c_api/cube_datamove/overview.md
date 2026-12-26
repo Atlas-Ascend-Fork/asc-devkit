@@ -42,26 +42,26 @@ description: "汇总矩阵计算的数据搬入、搬出及辅助配置接口，
 | [asc_copy_gm2l0b](cube_compute_load/asc_copy_gm2l0b.md) | 将GM中的数据搬运到L0B中。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0a](cube_compute_load/asc_copy_l12l0a.md) | 用于搬运存放在L1 Buffer里的512B大小的矩阵到L0A Buffer里。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0a（NPU架构版本2201）](cube_compute_load/asc_copy_l12l0a_arch_2201.md) | 用于搬运存放在L1 Buffer里的512B大小的矩阵到L0A Buffer里。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_l12l0a（NPU架构版本3510、9201，2D矩阵搬运）](cube_compute_load/asc_copy_l12l0a_2d_arch_3510_9201.md) | 以512字节分形为单位，将L1 Buffer中的2D矩阵搬运到L0A Buffer，支持非转置和转置搬运。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_l12l0a（NPU架构版本3510、9201，3D矩阵搬运）](cube_compute_load/asc_copy_l12l0a_3d_arch_3510_9201.md) | 将L1 Buffer中的Feature Map执行img2col展开后搬运到L0A Buffer，也支持2D矩阵数据搬运。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l12l0a（NPU架构版本3510<!-- npu="960" id300 -->、9201<!-- end id300 -->，2D矩阵搬运）](cube_compute_load/asc_copy_l12l0a_2d_arch_3510_9201.md) | 以512字节分形为单位，将L1 Buffer中的2D矩阵搬运到L0A Buffer，支持非转置和转置搬运。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l12l0a（NPU架构版本3510<!-- npu="960" id301 -->、9201<!-- end id301 -->，3D矩阵搬运）](cube_compute_load/asc_copy_l12l0a_3d_arch_3510_9201.md) | 将L1 Buffer中的Feature Map执行img2col展开后搬运到L0A Buffer，也支持2D矩阵数据搬运。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0b](cube_compute_load/asc_copy_l12l0b.md) | 用于搬运存放在L1 Buffer里的512B大小的矩阵到L0B Buffer里。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0b（NPU架构版本2201）](cube_compute_load/asc_copy_l12l0b_arch_2201.md) | 用于搬运存放在L1 Buffer里的512B大小的矩阵到L0B Buffer里。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_l12l0b（NPU架构版本3510、9201，2D矩阵搬运）](cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md) | 以512字节分形为单位，将L1 Buffer中的2D矩阵搬运到L0B Buffer，支持非转置和转置搬运。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_l12l0b（NPU架构版本3510、9201，3D矩阵搬运）](cube_compute_load/asc_copy_l12l0b_3d_arch_3510_9201.md) | 将L1 Buffer中的Feature Map执行img2col展开后搬运到L0B Buffer，也支持2D矩阵数据搬运。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l12l0b（NPU架构版本3510<!-- npu="960" id302 -->、9201<!-- end id302 -->，2D矩阵搬运）](cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md) | 以512字节分形为单位，将L1 Buffer中的2D矩阵搬运到L0B Buffer，支持非转置和转置搬运。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l12l0b（NPU架构版本3510<!-- npu="960" id303 -->、9201<!-- end id303 -->，3D矩阵搬运）](cube_compute_load/asc_copy_l12l0b_3d_arch_3510_9201.md) | 将L1 Buffer中的Feature Map执行img2col展开后搬运到L0B Buffer，也支持2D矩阵数据搬运。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0a_mx](cube_compute_load/asc_copy_l12l0a_mx.md) | 将Mx scale矩阵从L1 Buffer搬运到L0A_MX Buffer。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0b_mx](cube_compute_load/asc_copy_l12l0b_mx.md) | 将Mx scale矩阵从L1 Buffer搬运到L0B_MX Buffer。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0a_trans](cube_compute_load/asc_copy_l12l0a_trans.md) | 该接口实现带转置的2D格式数据从L1 Buffer到L0A Buffer的加载。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0b_trans](cube_compute_load/asc_copy_l12l0b_trans.md) | 该接口实现带转置的2D格式数据从L1 Buffer到L0B Buffer的加载。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0b_trans（NPU架构版本2201）](cube_compute_load/asc_copy_l12l0b_trans_arch_2201.md) | 该接口实现带转置的2D格式数据从L1 Buffer到L0B Buffer的加载。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_l12l0b_trans（NPU架构版本3510、9201）](cube_compute_load/asc_copy_l12l0b_trans_arch_3510_9201.md) | 将数据从L1 Buffer搬运到L0B Buffer，搬运过程中以大小为512字节的数据分形为单位进行二维分形矩阵转置。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l12l0b_trans（NPU架构版本3510<!-- npu="960" id304 -->、9201<!-- end id304 -->）](cube_compute_load/asc_copy_l12l0b_trans_arch_3510_9201.md) | 将数据从L1 Buffer搬运到L0B Buffer，搬运过程中以大小为512字节的数据分形为单位进行二维分形矩阵转置。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0b_sparse](cube_compute_load/asc_copy_l12l0b_sparse.md) | 用于搬运存放在L1 Buffer里的512B大小的稠密权重矩阵到L0B Buffer里，同时读取128B大小的索引矩阵用于稠密矩阵的稀疏化。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12l0c](cube_compute_load/asc_copy_l12l0c.md) | 将矩阵由L1 Buffer搬运到L0C Buffer中。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12bt](cube_compute_load/asc_copy_l12bt.md) | 将MMAD指令的Bias数据从L1 Buffer搬运到BiasTable Buffer中。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12bt（NPU架构版本2201）](cube_compute_load/asc_copy_l12bt_arch_2201.md) | 将数据从L1 Buffer搬运到BiasTable Buffer中，BiasTable Buffer用于存放矩阵计算中的Bias。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_l12bt（NPU架构版本3510、9201）](cube_compute_load/asc_copy_l12bt_arch_3510_9201.md) | 将L1 Buffer中的偏置数据搬运到BiasTable Buffer，支持连续和高维切分搬运，并按数据类型和配置进行转换或位宽扩展。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l12bt（NPU架构版本3510<!-- npu="960" id305 -->、9201<!-- end id305 -->）](cube_compute_load/asc_copy_l12bt_arch_3510_9201.md) | 将L1 Buffer中的偏置数据搬运到BiasTable Buffer，支持连续和高维切分搬运，并按数据类型和配置进行转换或位宽扩展。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12fb](cube_compute_load/asc_copy_l12fb.md) | 将数据从L1 Buffer搬运到Fixpipe Buffer中，Fixpipe Buffer用于存放量化参数。 | `c_api/cube_datamove/cube_datamove.h` |
 | [asc_copy_l12fb（NPU架构版本2201）](cube_compute_load/asc_copy_l12fb_arch_2201.md) | 将数据从L1 Buffer搬运到Fixpipe Buffer中，Fixpipe Buffer用于存放量化参数。 | `c_api/cube_datamove/cube_datamove.h` |
-| [asc_copy_l12fb（NPU架构版本3510、9201）](cube_compute_load/asc_copy_l12fb_arch_3510_9201.md) | 将L1 Buffer中的量化参数和ReLU参数搬运到Fixpipe Buffer，支持连续和高维切分搬运。 | `c_api/cube_datamove/cube_datamove.h` |
+| [asc_copy_l12fb（NPU架构版本3510<!-- npu="960" id306 -->、9201<!-- end id306 -->）](cube_compute_load/asc_copy_l12fb_arch_3510_9201.md) | 将L1 Buffer中的量化参数和ReLU参数搬运到Fixpipe Buffer，支持连续和高维切分搬运。 | `c_api/cube_datamove/cube_datamove.h` |
 
 ### 矩阵搬入辅助配置接口
 

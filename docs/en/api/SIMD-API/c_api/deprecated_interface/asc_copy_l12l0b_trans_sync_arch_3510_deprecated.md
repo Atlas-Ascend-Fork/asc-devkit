@@ -5,7 +5,7 @@ tag:
   - roles: [data_movement]
   - operations: [load, transpose]
 dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_3510_9201.md
     kind: replaced_by
     condition: "The replacement non-synchronous interface declared in the body"
   - path: docs/zh/api/SIMD-API/c_api/general_description_and_constraints.md

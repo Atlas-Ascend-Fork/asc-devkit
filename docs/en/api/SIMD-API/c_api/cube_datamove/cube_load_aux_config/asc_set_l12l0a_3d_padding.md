@@ -4,7 +4,7 @@ description: "Sets the padding value used for im2col expansion when transferring
 tag:
   - roles: [data_movement_configuration]
 dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_3d_arch_3510_9201.md
     kind: configures
     condition: "This value is used only when the f_matrix_ctrl parameter of the 3D transfer is false"
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_gm2l1_padding.md

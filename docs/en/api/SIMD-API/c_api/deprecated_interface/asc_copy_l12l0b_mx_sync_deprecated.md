@@ -6,7 +6,7 @@ tag:
   - operations: [load]
   - traits: [datablock_granularity, quantization]
 dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md
     kind: requires
     condition: "Must be used together with the right matrix data movement interface so that the quantization coefficient and data are written to mutually mapped addresses"
   - path: docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_mx.md

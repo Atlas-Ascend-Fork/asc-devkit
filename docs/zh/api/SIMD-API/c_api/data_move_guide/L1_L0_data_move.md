@@ -1,10 +1,14 @@
 ---
 okftype: reference.concept
-description: "说明3510上L1与L0的定向搬运：L1到L0A/L0B的二维分形与伴转置、三维img2col、Repeat转置及MX量化系数装载，以及L0C到L1的随路处理搬出，并给出分形形状、对齐与容量约束。"
+description: "说明L1与L0的数据搬运：L1到L0A/L0B的二维分形与伴转置、三维img2col、Repeat转置及MX量化系数装载，以及L0C到L1的随路处理搬出，并给出分形形状、对齐与容量约束。"
 ---
 # L1与L0数据搬运
 
-L1到L0A/L0B用于为Cube矩阵计算装载左、右矩阵，由PIPE_MTE1执行；矩阵计算结果位于L0C，可由PIPE_FIX搬到L1。NPU架构版本3510的通路具有方向性，不提供L0A/L0B到L1或L1到L0C的通用复制。
+NPU架构版本3510<!-- npu="960" id1 -->和9201<!-- end id1 -->均支持由`PIPE_MTE1`将左、右矩阵从L1装载到L0A、L0B，由`PIPE_FIX`将L0C中的矩阵计算结果搬到L1。
+
+<!-- npu="950" id2 -->
+NPU架构版本3510的通路具有方向性，不提供L0A/L0B到L1或L1到L0C的通用复制。
+<!-- end id2 -->
 
 ## 总体说明
 
@@ -19,7 +23,7 @@ L1到L0A/L0B用于为Cube矩阵计算装载左、右矩阵，由PIPE_MTE1执行�
 | L1到L0B | 三维img2col搬运 | [asc_copy_l12l0b](../cube_datamove/cube_compute_load/asc_copy_l12l0b_3d_arch_3510_9201.md) |
 | L1到L0B | 按Repeat和分形间隔执行二维分形转置 | [asc_copy_l12l0b_trans](../cube_datamove/cube_compute_load/asc_copy_l12l0b_trans_arch_3510_9201.md) |
 | L1到L0B_MX | MX右矩阵量化系数搬运 | [asc_copy_l12l0b_mx](../cube_datamove/cube_compute_load/asc_copy_l12l0b_mx.md) |
-| L0C到L1 | 搬出矩阵结果，可组合量化、激活和格式转换 | [asc_copy_l0c2l1](../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md) |
+| L0C到L1 | 搬出矩阵结果，可组合量化、激活和格式转换 | [asc_copy_l0c2l1](../cube_datamove/cube_compute_store/asc_copy_l0c2l1.md) |
 
 ## L1到L0A二维分形矩阵搬运
 
@@ -110,6 +114,10 @@ MX矩阵计算需要把主矩阵和对应量化系数分别装载到L0A/L0A_MX�
 ## asc_copy_l0c2l1（L0C到L1随路处理搬运）
 
 该接口从L0C搬出`int32_t`或`float`矩阵结果，在写入L1时可组合类型转换、scalar/tensor量化、ReLU或Leaky ReLU、Nz2ND/Nz2DN、通道拆分和UnitFlag。
+
+<!-- npu="960" id3 -->
+NPU架构版本9201的函数原型、随路能力组合及调用示例见[asc_copy_l0c2l1（NPU架构版本9201）](../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_9201.md)。
+<!-- end id3 -->
 
 启用相应能力前，通过以下接口配置状态：
 

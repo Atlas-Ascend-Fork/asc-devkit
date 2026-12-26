@@ -92,7 +92,7 @@ PIPE_S
 ## 约束说明
 
 - 本接口非AIC调用直接返回。
-- 当前接口底层使用的寄存器与[asc_set_l12l0a_3d_padding](asc_set_l12l0a_3d_padding.md)为相同的寄存器，因此本设置的值也是[asc_copy_l12l0a（NPU架构版本3510、9201，3D矩阵搬运）](../cube_compute_load/asc_copy_l12l0a_3d_arch_3510_9201.md)搬运时使用的填充值。
+- 当前接口底层使用的寄存器与[asc_set_l12l0a_3d_padding](asc_set_l12l0a_3d_padding.md)为相同的寄存器，因此本设置的值也是[asc_copy_l12l0a（NPU架构版本3510<!-- npu="960" id300 -->、9201<!-- end id300 -->，3D矩阵搬运）](../cube_compute_load/asc_copy_l12l0a_3d_arch_3510_9201.md)搬运时使用的填充值。
 
 ## 调用示例
 

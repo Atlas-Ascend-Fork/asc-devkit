@@ -29,7 +29,7 @@ dependencies:
 version: ">=9.1.0"
 version_changes: []
 ---
-# asc_copy_l12l0b（NPU架构版本3510、9201，3D矩阵搬运）
+# asc_copy_l12l0b（NPU架构版本3510<!-- npu="960" id300 -->、9201<!-- end id300 -->，3D矩阵搬运）
 
 ## 产品支持情况
 
