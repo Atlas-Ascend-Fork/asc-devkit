@@ -23,8 +23,8 @@
     python3 scripts/api_query.py status [--scope c_api|simt|all]
 
 The 4-level SQLite/FTS5 index (for `include/c_api/`) is cached under the user cache
-directory (`~/.cache/asc-devkit/api-index/` by default, overridable via
-`ASC_API_INDEX_DIR` / `ASC_DEVKIT_CACHE_DIR`) and built or incrementally refreshed on
+directory (`~/.cache/asc_harness/api-index/` by default, overridable via
+`ASC_API_INDEX_DIR` / `ASC_HARNESS_CACHE_DIR` / `ASC_DEVKIT_CACHE_DIR`) and built or incrementally refreshed on
 demand when querying against a resolved `asc-devkit` checkout (the enclosing repository
 is auto-detected). With `--scope simt`, this script scans native upstream
 `include/simt_api/**/*.h` headers directly in read-only mode (no index build and
@@ -37,9 +37,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from pathlib import Path
 import sys
-
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 QUERY_COMMANDS = frozenset({"rules", "catalog", "search", "lookup", "read", "discover", "status"})
@@ -103,8 +102,8 @@ def _load_modules(apis_root: Path):
     for entry in (scripts_dir, apis_dir):
         if entry not in sys.path:
             sys.path.insert(0, entry)
-    import header_index as hi
     import access as api_access
+    import header_index as hi
 
     return hi, api_access
 

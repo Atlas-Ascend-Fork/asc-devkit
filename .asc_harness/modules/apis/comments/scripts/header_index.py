@@ -9,7 +9,7 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # -----------------------------------------------------------------------------------------------------------
 
-"""Build and query a 4-level C API header-comment index (Schema v6, stdlib only).
+"""Build and query a 4-level C API header-comment index (Schema v1, stdlib only).
 
 Four-level hierarchy derived purely from upstream include/c_api/**/*.h, local
 annotations.json, schema.json, group_contracts.json, and rule.md:
@@ -28,18 +28,18 @@ Outputs in <index_dir>:
 from __future__ import annotations
 
 import argparse
-from bisect import bisect_right
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import sqlite3
 import subprocess
 import sys
 import time
-from typing import Any
 import urllib.parse
+from bisect import bisect_right
+from pathlib import Path
+from typing import Any
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 COMMENTS_ROOT = SCRIPT_DIR.parent
@@ -57,9 +57,9 @@ SOURCES_ROOT = COMMENTS_ROOT / "sources"
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-import comment_schema as cs  # noqa: E402
+import comment_schema as cs
 
-INDEX_SCHEMA_VERSION = 4
+INDEX_SCHEMA_VERSION = 1
 L2_FIELDS = (
     "pipeline",
     "vf_pipeline",
@@ -254,17 +254,17 @@ def _git_head_rev(root: Path) -> str | None:
 
 
 def _default_user_cache_root() -> Path:
-    env_cache = os.environ.get("ASC_DEVKIT_CACHE_DIR", "").strip()
+    env_cache = (os.environ.get("ASC_HARNESS_CACHE_DIR") or os.environ.get("ASC_DEVKIT_CACHE_DIR") or "").strip()
     if env_cache:
         return Path(env_cache).expanduser()
     xdg = os.environ.get("XDG_CACHE_HOME", "").strip()
     if xdg:
-        return Path(xdg).expanduser() / "asc-devkit"
+        return Path(xdg).expanduser() / "asc_harness"
     if sys.platform == "win32":
         local_app = os.environ.get("LOCALAPPDATA", "").strip()
         if local_app:
-            return Path(local_app) / "asc-devkit" / "cache"
-    return Path.home() / ".cache" / "asc-devkit"
+            return Path(local_app) / "asc_harness" / "cache"
+    return Path.home() / ".cache" / "asc_harness"
 
 
 def default_index_dir(arch: str, sdk_root: Path | None = None) -> Path:
@@ -314,7 +314,7 @@ def _char_to_line(line_offsets: list[int], pos: int) -> int:
 
 
 def parse_doxygen_block(comment_text: str | None) -> dict[str, Any]:
-    """Parse Doxygen L0 (@brief/@param/@return) and Schema v6 L2 tags from a /** ... */ block."""
+    """Parse Doxygen L0 (@brief/@param/@return) and Schema v1 L2 tags from a /** ... */ block."""
     result: dict[str, Any] = {"brief": "", "params": [], "return_desc": "", "fields": {}}
     if not comment_text:
         return result
@@ -608,7 +608,7 @@ def _read_meta(conn: sqlite3.Connection) -> dict[str, str]:
 
 
 def _infer_fallback_ingroup(rel: str, schema: dict[str, Any]) -> str | None:
-    """Infer a Schema v6 @ingroup from header relative path for pre-Doxygen asc-devkit releases."""
+    """Infer a Schema v1 @ingroup from header relative path for pre-Doxygen asc-devkit releases."""
     parts = Path(rel).parts
     if len(parts) < 3 or parts[0] != "include" or parts[1] != "c_api":
         return None
@@ -738,10 +738,10 @@ def _extract_header_records(
             if decl.kind == "macro":
                 oid = f"macro::{decl.name}"
             else:
-                digest = hashlib.sha1(f"{rel}|{sig}".encode("utf-8")).hexdigest()[:10]
+                digest = hashlib.sha1(f"{rel}|{sig}".encode()).hexdigest()[:10]
                 oid = f"sig::{decl.name}::{digest}"
         if oid in seen_oids:
-            suffix = hashlib.sha1(f"{rel}|{sig}|{start_line}".encode("utf-8")).hexdigest()[:8]
+            suffix = hashlib.sha1(f"{rel}|{sig}|{start_line}".encode()).hexdigest()[:8]
             oid = f"{oid}::{suffix}"
         seen_oids.add(oid)
 
@@ -1058,7 +1058,7 @@ def _rebuild_derived_tables_and_catalog(
     )
 
     md_lines = [
-        f"# Ascend C API 头文件注释目录索引（`{arch}` · Schema v6）",
+        f"# Ascend C API 头文件注释目录索引（`{arch}` · Schema v1）",
         "",
         (
             f"- **规模**：`{len(active_headers)}/{len(headers_rows)}` 有效头文件 · "

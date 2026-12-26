@@ -1,0 +1,16 @@
+{
+  "$id": "https://gitcode.com/cann/asc-devkit/.asc_harness/modules/tools/schemas/profile-metrics.schema.json",
+  "title": "ProfileMetrics",
+  "description": "Structured profiling output contract shared between tools-profile-npu and optimize-diagnose-performance.",
+  "type": "object",
+  "required": ["schema_version", "tool", "soc", "kernel_name", "metrics"],
+  "properties": {
+    "schema_version": { "const": "profile-metrics.v1" },
+    "tool": { "type": "string", "enum": ["msprof", "msopprof", "npu-compute"] },
+    "soc": { "type": "string" },
+    "kernel_name": { "type": "string" },
+    "duration_us": { "type": "number" },
+    "metrics": { "type": "object", "additionalProperties": { "type": ["number", "string", "null"] } },
+    "evidence_paths": { "type": "array", "items": { "type": "string" } }
+  }
+}

@@ -8,9 +8,9 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # -----------------------------------------------------------------------------------------------------------
 
-"""Read-only C API header declaration & Doxygen metadata parser and Schema v6 profile resolver.
+"""Read-only C API header declaration & Doxygen metadata parser and Schema v1 profile resolver.
 
-Design invariants (schema_version 6):
+Design invariants (schema_version 1):
 - Zero tool branding inside rendered comments (no [asc-harness:...] markers); output is pure standard Doxygen.
 - @ingroup routes declarations into 3 functional pillars x 13 profiles; shared group contracts live in standalone
   rule.md / group_contracts.json (never injected into .h file tops).
@@ -26,13 +26,12 @@ Design invariants (schema_version 6):
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
 import json
-from pathlib import Path
 import re
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
-
 
 COMMENTS_ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = COMMENTS_ROOT / "schema.json"
@@ -157,7 +156,7 @@ def field_order(schema: dict[str, Any] | None = None) -> tuple[str, ...]:
 
 
 def resolve_profile_for_ingroup(ingroup: str | None, schema: dict[str, Any] | None = None) -> str | None:
-    """Resolve an @ingroup identifier to its Schema v6 profile via longest-prefix matching."""
+    """Resolve an @ingroup identifier to its Schema v1 profile via longest-prefix matching."""
     if not ingroup or ingroup.startswith("simd_c_api.deprecated"):
         return None
     spec = schema or load_schema()

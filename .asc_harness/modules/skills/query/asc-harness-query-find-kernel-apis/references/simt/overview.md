@@ -37,4 +37,4 @@ __global__ __aicore__ void SimtComputeShell(__gm__ float* x, __gm__ float* y, __
 }
 ```
 
-> 混合编程中的 SIMD 归约辅助接口（如 `asc_reduce_max_datablock`、`asc_reduce_sum_datablock`）属于 C API，请直接用 `python3 scripts/api_query.py lookup asc_reduce_sum_datablock --read` 查询带 Schema v6 注释的最新声明。
+> 混合编程中的 SIMD 归约辅助接口（如 `asc_reduce_max_datablock`、`asc_reduce_sum_datablock`）属于 C API，请直接用 `python3 scripts/api_query.py lookup asc_reduce_sum_datablock --read` 查询带 Schema v1 注释的最新声明。

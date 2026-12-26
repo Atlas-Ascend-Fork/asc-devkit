@@ -1,0 +1,89 @@
+{
+  "operator": "simt_math",
+  "mode": "simt",
+  "hardware_variant": "ascend950pr_9589",
+  "default_attrs": {
+    "threads": 256,
+    "mem_eff": 1
+  },
+  "cases": [
+    {
+      "case_id": "small_tail",
+      "inputs": [
+        {
+          "name": "x",
+          "shape": [
+            1024
+          ],
+          "dtype": "fp32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "shape": [
+            1024
+          ],
+          "dtype": "fp16"
+        }
+      ],
+      "attrs": {
+        "threads": 33,
+        "mem_eff": 1
+      },
+      "grid_blocks": 8
+    },
+    {
+      "case_id": "medium",
+      "inputs": [
+        {
+          "name": "x",
+          "shape": [
+            1048576
+          ],
+          "dtype": "fp32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "shape": [
+            1048576
+          ],
+          "dtype": "fp16"
+        }
+      ],
+      "attrs": {
+        "threads": 256,
+        "mem_eff": 1
+      },
+      "grid_blocks": 64
+    },
+    {
+      "case_id": "large_memory",
+      "inputs": [
+        {
+          "name": "x",
+          "shape": [
+            16777216
+          ],
+          "dtype": "fp32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "shape": [
+            16777216
+          ],
+          "dtype": "fp16"
+        }
+      ],
+      "attrs": {
+        "threads": 512,
+        "mem_eff": 0.5
+      },
+      "grid_blocks": 64
+    }
+  ]
+}

@@ -18,7 +18,7 @@
 
 ## 快速开始
 
-在仓库根目录执行（默认索引本仓 `include/c_api/`，产物缓存至用户目录 `~/.cache/asc-devkit/api-index/<arch>-<hash>/`，可通过 `ASC_API_INDEX_DIR` 或 `ASC_DEVKIT_CACHE_DIR` 覆盖，不向仓内写入临时文件）：
+在仓库根目录执行（默认索引本仓 `include/c_api/`，产物缓存至用户目录 `~/.cache/asc_harness/api-index/<arch>-<hash>/`，可通过 `ASC_API_INDEX_DIR` 或 `ASC_HARNESS_CACHE_DIR` / `ASC_DEVKIT_CACHE_DIR` 覆盖，不向仓内写入临时文件）：
 
 ### 1. 构建 / 增量刷新索引
 

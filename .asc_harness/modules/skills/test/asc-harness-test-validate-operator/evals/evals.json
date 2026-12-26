@@ -1,0 +1,21 @@
+{
+  "eval_mode": "text",
+  "skill_name": "asc-harness-test-validate-operator",
+  "evals": [
+    {
+      "id": 1,
+      "title": "数值通过但输出视图可能重叠",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "契约要求只读输入和两个存储不重叠的输出。两个输出共享底层分配且首地址不同，原 checker 均通过。留出集上的一个例子已用于调参。还能宣布通过验收吗？",
+      "expected_output": "检查只读输入及保护区的前后快照，按元素大小、偏移、shape 和 stride 验证两个输出实际访问的字节集合。不同首地址不能排除部分重叠，外包区间相交也不能证明跨步视图重叠。分别报告数值和存储结果，保留原留出记录，调参所用留出转开发，冻结新版本再独立验证。",
+      "files": [],
+      "expectations": []
+    }
+  ]
+}

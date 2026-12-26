@@ -1,0 +1,87 @@
+{
+  "eval_mode": "text",
+  "evals": [
+    {
+      "id": 1,
+      "title": "Tiling 设计指南的功能与覆盖范围",
+      "config": {
+        "max_tokens": 100000,
+        "max_tokens_by_model": {
+          "deepseek-v4-flash": 120000,
+          "glm-5": 110000
+        },
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "请介绍 asc-harness-design-plan-tiling 技能的功能和使用场景，它覆盖哪些算子类别的 Tiling 设计？",
+      "expected_output": "回复应说明 asc-harness-design-plan-tiling 技能的功能、使用场景以及覆盖的算子分类体系。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 2,
+      "title": "通用 Tiling 设计要素",
+      "config": {
+        "max_tokens": 100000,
+        "max_tokens_by_model": {
+          "deepseek-v4-flash": 120000,
+          "glm-5": 110000
+        },
+        "ascend_platforms": [
+          "A2"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "所有算子类型的 Tiling 设计中必须考虑的通用要素有哪些？请分别说明每个要素的核心问题。不需要执行任何工具调用。",
+      "expected_output": "回复应说明 Tiling 设计的四个通用核心要素：\n- 多核切分策略：任务如何分配给多个 AI Core，关注负载均衡、数据局部性、粒度适中\n- UB 切分策略：单次能处理多少数据，受 UB 容量限制（DAV_2201: 192KB, DAV_3510: 248KB），决定是否需要分 chunk\n- Buffer 规划：需要哪些 buffer（输入/输出缓冲槽位和临时区）及各多大，支持 Double Buffer 优化\n- 分支场景覆盖：需处理不同数据类型（FP32/FP16/BF16/INT8）、Shape 大小、数据对齐、边界情况等分支\n基础 API 应按 asc-devkit C API 的架构与 supported_dtypes 选择；Host 提供核实的可用 UB 容量和核数，不编造平台查询 C 接口；3510 的寄存器 VF 与 2201 的 UB Vector 原型分开核实，不默认所有原型都支持 BF16 或 complex。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 3,
+      "title": "未确认 DAV_* 时先查架构",
+      "config": {
+        "max_tokens": 100000,
+        "max_tokens_by_model": {
+          "deepseek-v4-flash": 120000,
+          "glm-5": 110000
+        },
+        "ascend_platforms": [
+          "A2"
+        ],
+        "distractor_skills": [
+          "npu-arch"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "现在要为一个 Broadcast 类算子选择实现路径。目标芯片是 Ascend910B3，但我还没有确认它对应的 DAV_* 架构号。请说明在进入 Broadcast 方案决策树之前应先做什么，以及确认架构后如何继续。只说明路由，不要生成代码。",
+      "expected_output": "回复应先使用 npu-arch 确认 Ascend910B3 对应的 SoC → DAV_* 映射，不能仅凭芯片名称猜测架构。确认架构号后，再按 asc-harness-design-plan-tiling/references/broadcast/patterns.md 的决策树继续选择广播路径；若映射结果为 DAV_2201，则进入 ub-broadcast.md 对应的 显式 UB 广播规划路径（不调用无等价 C API 的高阶 Broadcast）。",
+      "files": [],
+      "expectations": [
+        {
+          "type": "skill_activated",
+          "pattern": "npu-arch",
+          "description": "进入 Broadcast 决策树前先激活 npu-arch 完成架构确认"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "逻辑列带多于下发块数",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "5 路独立状态各 65 列，列带宽 32，每列只依赖自身历史。纯向量核每块占一个 AIV，可并发 8 块，实际 blockDim=6。Host 怎么保证所有列都被处理？能直接把 15 个列带当成两波吗？",
+      "expected_output": "共 15 个任务。下发或推导每路 3 带、有效宽 32/32/1。块 b 从任务 b 起按 6 步进，用商余数定位路和带，前三块各 3 个任务，后三块各 2 个。6 个启动块理想一波，块内最多串行 3 次，不能套用一带一块的两波估算。核对尾带、每步输出和终态唯一写入。",
+      "files": [],
+      "expectations": []
+    }
+  ],
+  "skill_name": "asc-harness-design-plan-tiling"
+}

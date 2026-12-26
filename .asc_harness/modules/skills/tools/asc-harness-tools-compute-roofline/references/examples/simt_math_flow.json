@@ -1,0 +1,56 @@
+{
+  "operator": "simt_math",
+  "mode": "simt",
+  "summary": "Public SIMT math, conversion and Warp API stream; GM bytes counted inside VF.",
+  "overlap_model": "dependency",
+  "ub": {
+    "shared_bytes": 65536,
+    "dcache_bytes": 131072,
+    "reserved_bytes": 8192
+  },
+  "templates": [
+    {
+      "name": "float_math",
+      "select": [],
+      "flow": [
+        {
+          "simt_vf": "math",
+          "after": [],
+          "reads": [
+            "gm:x"
+          ],
+          "writes": [
+            "gm:y"
+          ],
+          "threads": "threads",
+          "mixed_model": "serial_estimate",
+          "ops": [
+            {
+              "op": "expf",
+              "dtype": "fp32",
+              "mode": "non_high_precision"
+            },
+            {
+              "op": "__float2half_rn",
+              "src_dtype": "fp32",
+              "dst_dtype": "fp16"
+            },
+            {
+              "op": "asc_reduce_add",
+              "dtype": "fp16"
+            }
+          ],
+          "memory": {
+            "gm_read_bytes": "n*4",
+            "gm_write_bytes": "n*2",
+            "memory_efficiency": "mem_eff"
+          },
+          "unmodeled_costs": [
+            "grid_stride_indexing",
+            "cross_warp_reduction_if_required"
+          ]
+        }
+      ]
+    }
+  ]
+}

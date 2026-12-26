@@ -506,7 +506,7 @@ def inspect(
         status = "pass"
 
     return {
-        "schema_version": 3,
+        "schema_version": 1,
         "status": status,
         "project": str(project),
         "compile_databases": [str(path.resolve()) for path in databases],

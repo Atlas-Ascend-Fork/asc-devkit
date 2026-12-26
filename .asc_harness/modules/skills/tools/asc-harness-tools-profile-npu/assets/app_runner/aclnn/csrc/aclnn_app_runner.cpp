@@ -11,7 +11,7 @@
 // No torch / no framework: warmup uses CANN built-in aclnnArgMax / aclnnMax on
 // a 256 MiB fp16 tensor, the target is the vendor aclnn C API declared in
 // target_adapter.h.  Command line and execution manifest follow
-// the runner contract (schema v5):
+// the runner contract (schema v1):
 //   --cases <csv> --case-ids <ids> --samples 10 --execution-manifest <json>
 //   --warmup-mode framework_ops --warmup-op <ArgMax|Max>
 //   --probe-warmup-op <ArgMax|Max>
@@ -400,7 +400,7 @@ int main(int argc, char** argv)
     WarmupTeardown();
 
     const std::string manifest =
-        std::string("{\n") + "  \"schema_version\": 5,\n" + "  \"samples_per_case\": 10,\n" +
+        std::string("{\n") + "  \"schema_version\": 1,\n" + "  \"samples_per_case\": 10,\n" +
         "  \"target_operator\": \"" + std::string(TARGET_OPERATOR_NAME) + "\",\n" + "  \"warmup\": {\n" +
         "    \"mode\": \"framework_ops\",\n" + "    \"logical_op\": \"" + options.warmup_op + "\",\n" +
         "    \"implementation\": \"" + kWarmupImplementations.at(options.warmup_op) + "\",\n" +

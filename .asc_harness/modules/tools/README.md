@@ -12,6 +12,14 @@ tools that inspect upstream `asc-tools` assets.
 Callers must load the specific Skill needed for the current evidence and
 must not execute arbitrary files from the checkout.
 
+## 结构化工具输出契约（`schemas/`）
+
+`ToolUse` 原子技能统一通过 JSON Schema 向 `debug` / `optimize` / `test` 上层技能交付机读证据：
+
+- [`schemas/npu-check.schema.json`](schemas/npu-check.schema.json)（`npu-check.v1`）：对应 `asc-harness-tools-check-npu`（`mssanitizer` memcheck / initcheck / racecheck / synccheck）。
+- [`schemas/build-result.schema.json`](schemas/build-result.schema.json)（`build-result.v1`）：算子编译构建与首错输出契约。
+- [`schemas/profile-metrics.schema.json`](schemas/profile-metrics.schema.json)（`profile-metrics.v1`）：对应 `asc-harness-tools-profile-npu` 与性能诊断交接契约。
+
 ## msOpProf 单算子调优
 
 - 选择 `msprof op` 或独立 `msopprof` 采集目标 kernel，见[真机采集流程](../skills/tools/asc-harness-tools-profile-npu/SKILL.md)。

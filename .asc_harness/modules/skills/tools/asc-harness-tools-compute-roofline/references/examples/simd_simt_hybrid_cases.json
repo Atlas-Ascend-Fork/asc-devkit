@@ -1,0 +1,146 @@
+{
+  "operator": "simd_simt_hybrid",
+  "mode": "hybrid",
+  "hardware_variant": "ascend950pr_9589",
+  "default_attrs": {
+    "threads": 256,
+    "mem_eff": 1,
+    "transactions": 1,
+    "branch": false
+  },
+  "cases": [
+    {
+      "case_id": "small",
+      "active_vector_cores": 64,
+      "grid_blocks": 64,
+      "inputs": [
+        {
+          "name": "x",
+          "shape": [
+            1024
+          ],
+          "dtype": "fp32"
+        },
+        {
+          "name": "index",
+          "shape": [
+            1024
+          ],
+          "dtype": "int32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "shape": [
+            1024
+          ],
+          "dtype": "fp32"
+        }
+      ],
+      "attrs": {},
+      "comment": "Per-core UB values <=64KiB; reuse the same UB region for Adds output."
+    },
+    {
+      "case_id": "resident",
+      "active_vector_cores": 64,
+      "grid_blocks": 64,
+      "inputs": [
+        {
+          "name": "x",
+          "shape": [
+            1048576
+          ],
+          "dtype": "fp32"
+        },
+        {
+          "name": "index",
+          "shape": [
+            1048576
+          ],
+          "dtype": "int32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "shape": [
+            1048576
+          ],
+          "dtype": "fp32"
+        }
+      ],
+      "attrs": {},
+      "comment": "Per-core UB values <=64KiB; reuse the same UB region for Adds output."
+    },
+    {
+      "case_id": "divergent",
+      "active_vector_cores": 64,
+      "grid_blocks": 64,
+      "inputs": [
+        {
+          "name": "x",
+          "shape": [
+            1048576
+          ],
+          "dtype": "fp32"
+        },
+        {
+          "name": "index",
+          "shape": [
+            1048576
+          ],
+          "dtype": "int32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "shape": [
+            1048576
+          ],
+          "dtype": "fp32"
+        }
+      ],
+      "attrs": {
+        "branch": true
+      },
+      "comment": "Per-core UB values <=64KiB; reuse the same UB region for Adds output."
+    },
+    {
+      "case_id": "scattered",
+      "active_vector_cores": 64,
+      "grid_blocks": 64,
+      "inputs": [
+        {
+          "name": "x",
+          "shape": [
+            1048576
+          ],
+          "dtype": "fp32"
+        },
+        {
+          "name": "index",
+          "shape": [
+            1048576
+          ],
+          "dtype": "int32"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "y",
+          "shape": [
+            1048576
+          ],
+          "dtype": "fp32"
+        }
+      ],
+      "attrs": {
+        "transactions": 4,
+        "mem_eff": 0.5
+      },
+      "comment": "Per-core UB values <=64KiB; reuse the same UB region for Adds output."
+    }
+  ]
+}

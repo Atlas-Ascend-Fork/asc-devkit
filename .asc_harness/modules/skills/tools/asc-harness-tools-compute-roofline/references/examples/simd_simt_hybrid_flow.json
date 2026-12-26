@@ -1,0 +1,179 @@
+{
+  "operator": "simd_simt_hybrid",
+  "mode": "hybrid",
+  "summary": "SIMT gather-like direct GM read to shared UB, then RegBase Adds and MTE3 store. Gather/address latency is unmodeled.",
+  "overlap_model": "dependency",
+  "ub": {
+    "shared_bytes": 65536,
+    "dcache_bytes": 131072,
+    "reserved_bytes": 8192
+  },
+  "templates": [
+    {
+      "name": "gather_adds",
+      "select": [
+        {
+          "attr": "branch",
+          "eq": false
+        }
+      ],
+      "flow": [
+        {
+          "simt_vf": "gather",
+          "after": [],
+          "reads": [
+            "gm:x",
+            "gm:index"
+          ],
+          "writes": [
+            "ub:values"
+          ],
+          "threads": "threads",
+          "ops": [
+            {
+              "op": "max",
+              "dtype": "int32",
+              "elements": "n"
+            }
+          ],
+          "memory": {
+            "gm_read_bytes": "n*8",
+            "memory_efficiency": "mem_eff",
+            "transaction_factor": "transactions"
+          },
+          "unmodeled_costs": [
+            "gather_address_and_load_latency"
+          ]
+        },
+        {
+          "sync": "gather_ready"
+        },
+        {
+          "simd_vf": "adds",
+          "after": [
+            "gather_ready"
+          ],
+          "reads": [
+            "ub:values"
+          ],
+          "writes": [
+            "ub:values"
+          ],
+          "ops": [
+            {
+              "op": "Adds",
+              "dtype": "fp32"
+            }
+          ]
+        },
+        {
+          "sync": "store_ready"
+        },
+        {
+          "copy_out": "y",
+          "after": [
+            "store_ready"
+          ],
+          "reads": [
+            "ub:values"
+          ],
+          "writes": [
+            "gm:y"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "branch_gather_adds",
+      "select": [
+        {
+          "attr": "branch",
+          "eq": true
+        }
+      ],
+      "flow": [
+        {
+          "simt_vf": "gather",
+          "after": [],
+          "reads": [
+            "gm:x",
+            "gm:index"
+          ],
+          "writes": [
+            "ub:values"
+          ],
+          "threads": "threads",
+          "ops": [],
+          "memory": {
+            "gm_read_bytes": "n*8",
+            "memory_efficiency": "mem_eff",
+            "transaction_factor": "transactions"
+          },
+          "unmodeled_costs": [
+            "gather_address_and_load_latency"
+          ],
+          "branch_paths": [
+            {
+              "name": "positive",
+              "active_fraction": 0.5,
+              "ops": [
+                {
+                  "op": "max",
+                  "dtype": "int32",
+                  "elements": "n/2"
+                }
+              ]
+            },
+            {
+              "name": "negative",
+              "active_fraction": 0.5,
+              "ops": [
+                {
+                  "op": "min",
+                  "dtype": "int32",
+                  "elements": "n/2"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "sync": "gather_ready"
+        },
+        {
+          "simd_vf": "adds",
+          "after": [
+            "gather_ready"
+          ],
+          "reads": [
+            "ub:values"
+          ],
+          "writes": [
+            "ub:values"
+          ],
+          "ops": [
+            {
+              "op": "Adds",
+              "dtype": "fp32"
+            }
+          ]
+        },
+        {
+          "sync": "store_ready"
+        },
+        {
+          "copy_out": "y",
+          "after": [
+            "store_ready"
+          ],
+          "reads": [
+            "ub:values"
+          ],
+          "writes": [
+            "gm:y"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "eval_mode": "text",
+  "skill_name": "asc-harness-optimize-tune-vf-boundaries",
+  "evals": [
+    {
+      "id": 1,
+      "title": "仿射变换的准备流水",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "多行仿射变换的小参数表需要转换，大输入搬入较慢，现有 VF 等所有输入就绪。如何区分拆分 VF 本身与搬运重叠的效果？",
+      "expected_output": "固定布局、分核和数学次序，比较融合、拆分但统一等待、拆分且分阶段就绪。说明准备不能读尚未就绪的数据，核对事件和写后读、资源、真实等待区间及同板完整调用。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 2,
+      "title": "融合后回存",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "两个独立 VF 用 12 KiB 的临时结果衔接，融合后标量存取增加。能宣称省了 24 KiB 就一定快吗？",
+      "expected_output": "写一次读一次最多可去掉约 24 KiB 中转。核对实际编译边界、栈地址、活跃区间和新增读写，保持搬运等待不变，按完整调用配对复核。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 3,
+      "title": "多消费者边界",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "一份参数转换结果供同块 12 行使用。开发者想把转换全并到各行消费者里。怎样试？",
+      "expected_output": "比较每块一次转换加共享、逐行融合和直接广播。记录重复转换、UB 往返、寄存器和实际函数调用，核查尾行、转换精度和写后读。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 4,
+      "title": "跨步驻留的收益上限",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "一个 256 字节状态块在 5 步中每步都从 UB 读入并写回。希望一个 VF 跑完 5 步并融合两条独立列带。可省多少流量？能从源码局部变量推断寄存器驻留吗？",
+      "expected_output": "每个状态块理想省去四对读写，即 2048 字节，保留初读和末写。固定总列数和等待位置，分开试跨步驻留与多带融合。查实际 VF 边界、循环内的状态加载与回存、资源报告和溢出，核查中间舍入、逐步输出与终态。",
+      "files": [],
+      "expectations": []
+    }
+  ]
+}

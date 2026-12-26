@@ -1,9 +1,0 @@
-{
- "schema_version": 2,
- "source": "shipped",
- "generator": ".asc_harness/modules/wikis/scripts/build_index.py",
- "content_fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
- "categories": [],
- "cards": [
- ]
-}

@@ -68,9 +68,9 @@ from pathlib import Path
 
 SAMPLES_PER_CASE = 10
 FALLBACK_TENSOR_BYTES = 256 * 1024 * 1024
-EXECUTION_MANIFEST_SCHEMA_VERSION = 5
-MANIFEST_SCHEMA_VERSION = 5
-VALIDATION_SCHEMA_VERSION = 3
+EXECUTION_MANIFEST_SCHEMA_VERSION = 1
+MANIFEST_SCHEMA_VERSION = 1
+VALIDATION_SCHEMA_VERSION = 1
 COMPILED_WARMUP_IMPLEMENTATION = "ops_profiling_warmup_v1"
 # CANN 9.0.0 (build 20260422, Ascend950PR) analysis-pipeline flakiness, measured
 # on identical msprof invocations: 540 relevant op records per session have never

@@ -1,0 +1,66 @@
+{
+  "eval_mode": "text",
+  "skill_name": "asc-harness-optimize-overlap-data-transfers",
+  "evals": [
+    {
+      "id": 1,
+      "title": "前移的数据依赖",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "小表 A 就绪，但参数准备还需要大矩阵 B 的首行。能否只等 readyA 开始准备？",
+      "expected_output": "不能。将 B 首行作为准备所需输入单独搬入并通知，或延后到 B 全部完成。确认首行与余部写入无重叠，主计算仍等待完整 B。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 2,
+      "title": "三段双缓冲",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "三段计算，最后一段是短尾。输入输出有各自的双缓冲，哪些槽必须先回收？",
+      "expected_output": "第三段复用第一段的槽 0。重填输入前等向量读完第一段，写输出前等搬出完成。首两段无前驱，按实际复用配对事件，短尾按真实长度并排空所有最终写回。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 3,
+      "title": "区分片上和跨流水等待",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "小输入转换需 3 微秒，大输入搬运需 5 微秒。理想最多隐藏多少？若所有输入已在 UB 内，组合前才加载值向量怎么办？",
+      "expected_output": "假设相互独立，最多隐藏 3 微秒，要看真实重叠区间和同步成本。UB 已就绪时检查向量函数内的提前加载，不增加跨流水事件。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 4,
+      "title": "首段依赖与末态排空",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "三段递推使用独立输入、输出双槽。初态从 GM 搬入，逐段输出，末态另写一次。有人说第 1 段没有前驱，可以跳过对状态的等待。请按从 0 开始的段号检查。",
+      "expected_output": "首段等初态和输入，V1 必须消费 V0 更新后的状态。输入槽 0 由 V0 末读后才可重填，输出槽 0 由 MTE3 搬完第 0 段后才可覆盖。段 1、2 无后续复用，不发无消费者的回收。分别排空段输出和末态写回，若末态与输出共槽还需核对最后消费者。",
+      "files": [],
+      "expectations": []
+    }
+  ]
+}

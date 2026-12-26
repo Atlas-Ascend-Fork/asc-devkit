@@ -35,6 +35,7 @@ python3 scripts/check_interface.py --tool "$OBJDUMP_CMD"
 | 列出内嵌 device ELF | `"$OBJDUMP_CMD" --list-elf "$input_file"` |
 | 提取内嵌文件 | `"$OBJDUMP_CMD" --extract-elf "$input_file" --out-dir "$output_dir"` |
 | 反汇编 device 侧 Ascend AICore 指令 | `"$OBJDUMP_CMD" --sass "$input_file"`（仅探测确认支持时） |
+| 提取反汇编符号指令摘要（字数、`words_sha256`、`op_counts`、`VLOOP*`） | `python3 scripts/inspect_unroll.py device.asm --symbol <符号子串> [--exact]` |
 
 `input_file` 可以是独立 device ELF、包含 `.aicore_binary` 的融合编译 host ELF、普通 `.a` 静态库，以及工具支持的 `.ascend.kernel.*`、`_o/_json` 封装产物。工具按文件内容识别格式，不能只凭扩展名判断是否支持。
 

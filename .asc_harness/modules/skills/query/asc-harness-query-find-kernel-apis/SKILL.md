@@ -1,6 +1,6 @@
 ---
 name: asc-harness-query-find-kernel-apis
-description: 只读查询 Ascend C Kernel API 的精确声明、重载、参数语义与 Schema v6 增强注释。对 SIMD / RegBase / Cube C API 通过按需自动构建与增量刷新的 4 级头文件注释索引直达声明切片；对 SIMT 接口支持 `--scope simt` 只读扫描原生 `include/simt_api/` 头文件检索原型与行号切片（并附导航速查）。适用于接口选型、参数单位与对齐核对、同步与精度边界确认。
+description: 只读查询 Ascend C Kernel API 的精确声明、重载、参数语义与 Schema v1 增强注释。对 SIMD / RegBase / Cube C API 通过按需自动构建与增量刷新的 4 级头文件注释索引直达声明切片；对 SIMT 接口支持 `--scope simt` 只读扫描原生 `include/simt_api/` 头文件检索原型与行号切片（并附导航速查）。适用于接口选型、参数单位与对齐核对、同步与精度边界确认。
 ---
 
 # Ascend C Kernel API 查询
@@ -9,7 +9,7 @@ description: 只读查询 Ascend C Kernel API 的精确声明、重载、参数�
 
 核对优化范例时，按目标版本确认源和目的类型、地址空间、参数单位、VF 内调用位置和同步方向。返回证据路径与未验证项，详细步骤见 [C API 索引查询指南](references/capi-index-guide.md)。
 
-本 Skill 通过内置脚本 `scripts/api_query.py` 查询 C API 注释增强 4 级索引与受白名单约束的 `asc-devkit` 头文件。脚本会自动定位当前所在的 `asc-devkit` 仓库根目录（也可由 `ASC_DEVKIT_ROOT` 或 `--root` 指定），按需在用户缓存目录（`~/.cache/asc-devkit/api-index/`）构建或增量刷新 4 级索引，直接解析原生 `include/c_api/` 头文件中的 Schema v6 注释，始终保持上游 SDK 头文件只读洁净。
+本 Skill 通过内置脚本 `scripts/api_query.py` 查询 C API 注释增强 4 级索引与受白名单约束的 `asc-devkit` 头文件。脚本会自动定位当前所在的 `asc-devkit` 仓库根目录（也可由 `ASC_DEVKIT_ROOT` 或 `--root` 指定），按需在用户缓存目录（`~/.cache/asc_harness/api-index/`）构建或增量刷新 4 级索引，直接解析原生 `include/c_api/` 头文件中的 Schema v1 注释，始终保持上游 SDK 头文件只读洁净。
 
 ## 适用分工
 
@@ -28,7 +28,7 @@ description: 只读查询 Ascend C Kernel API 的精确声明、重载、参数�
 2. **浏览目录或组合检索**：
    - 按 3 支柱 × 16 类纯执行域浏览：`python3 scripts/api_query.py catalog [--profile <id>] [--domain VF|AIV|AIC|Scalar|Core] [--format text]`
    - 按关键词与 L2 结构化字段过滤：`python3 scripts/api_query.py search "<关键词>" [--dtype float] [--profile <id>] [--pipeline PIPE_MTE2] [--vf-pipeline VEC_LOAD] [--paired-api <api>] [--num-mode <mode>] [--limit 5]`
-3. **直读带注释声明切片**：命中符号名或 `override_id` 后运行 `python3 scripts/api_query.py lookup <符号或override_id> --read`，直接获取已注入 L0（`@ingroup`/`@brief`/`@override_id`/`@archs`/`@param`/`@return`）与 Schema v6 必填 L2 字段的完整 `.h` 切片。
+3. **直读带注释声明切片**：命中符号名或 `override_id` 后运行 `python3 scripts/api_query.py lookup <符号或override_id> --read`，直接获取已注入 L0（`@ingroup`/`@brief`/`@override_id`/`@archs`/`@param`/`@return`）与 Schema v1 必填 L2 字段的完整 `.h` 切片。
 4. **检索 SIMT 原生头文件或按白名单补读**：
    - 查询 SIMT API（不依赖 C API 4 级索引，直接只读扫描原生 `include/simt_api/**/*.h`，自动提取原型、行号切片及随附注释）：
      - `python3 scripts/api_query.py catalog --scope simt [--header <片段>]`

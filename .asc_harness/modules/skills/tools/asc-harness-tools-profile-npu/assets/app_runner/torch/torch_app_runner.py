@@ -36,10 +36,10 @@ import tempfile
 # ---------------------------------------------------------------------------
 # If the target needs a project harness/extension, put it on sys.path, e.g.:
 # sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "harness"))
-import torch  # noqa: E402
-import torch_npu  # noqa: E402
+import torch
+import torch_npu
 
-# import custom_ops  # noqa: E402  <- project's torch extension module
+# import custom_ops
 
 TARGET_OPERATOR = "Add"
 
@@ -273,7 +273,7 @@ def main():
         print(f"[torch-app-runner] case={case_id} pairs={args.samples} done", flush=True)
 
     manifest = {
-        "schema_version": 5,
+        "schema_version": 1,
         "samples_per_case": args.samples,
         "target_operator": TARGET_OPERATOR,
         "warmup": {

@@ -1,4 +1,4 @@
-# Ascend C API 注释规则、常驻分组契约与索引规范（Schema v6）
+# Ascend C API 注释规则、常驻分组契约与索引规范（Schema v1）
 
 本文档是 `asc-devkit` C API 注释体系（`dav-3510` / Ascend 950PR&950DT）的**统一规则与常驻基础知识总纲**，定位为：
 1. **常驻上下文的基础分组契约（不再注入 `.h` 头文件顶部）**：按 Doxygen `@ingroup` 分类树集中声明每类 API 共享的执行域、VF 恒为 `PIPE_V`、片上 Buffer 容量与同步骨架，让模型第一时间可见且常驻上下文（机读真源 [group_contracts.json](sources/dav-3510/group_contracts.json)）；
@@ -38,7 +38,7 @@
      - **位宽比 1:2 / 2:1 类型转换掩码与搬运铁律**：`reg_convert` 掩码按**源操作数位宽**解释——`asc_half2float`/`asc_bfloat162float`（`b16→b32`）按 `b16` 掩码解析（`ASC_POSITION_EVEN` 检查 `4*i` 位，故 `b16`/`b32` 掩码均可；`ASC_POSITION_ODD` 检查 `4*i+2` 位，**必须传 `b16` 掩码**，误传 `b32` 掩码会全零输出）；`asc_float2half_*`/`asc_float2bfloat16_*`（`b32→b16`）按 `b32` 掩码解析且**始终清零另一奇偶位**；推荐标准流水 `asc_loadalign_unpack` → `ASC_POSITION_EVEN` + `b32` 掩码 → `asc_storealign_pack((__ubuf__ int32_t*)dst, (vector_int32_t)reg, mask_b32)`。
    - **标准 AIV 核函数流水骨架**：`asc_init()` → `asc_copy_gm2ub_align`（`PIPE_MTE2`）→ 跨流水同步（`asc_sync()` 或 `asc_sync_notify/asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_IDx)`）→ `asc_vf_call<vf_fn>(...)`（`PIPE_V`）→ 跨流水同步（`PIPE_V -> PIPE_MTE3`）→ `asc_copy_ub2gm_align`（`PIPE_MTE3`）→ 退出前排空（`asc_sync()` 或细粒度 `asc_sync_notify/wait(PIPE_MTE3, PIPE_S, EVENT_IDx)`；双缓冲复用槽位前须补齐 `PIPE_MTE3 -> PIPE_V` / `PIPE_V -> PIPE_MTE2` 反向同步）。
 6. **已验证注释信任与防逃逸指引**
-   - 凡已在头文件声明旁标注 Schema v6 原子字段（`@max_ulp`、`@rounding`、`@boundary`、`@alt_impl`、`@vf_pipeline`、`@alignment`、`@num_mode`、`@paired_api`）及 `@param`/`@return` 非规格化数/掩码语义的接口，均已对照 `dav-3510` 官方资料与 Ascend 950PR 实机核验。
+   - 凡已在头文件声明旁标注 Schema v1 原子字段（`@max_ulp`、`@rounding`、`@boundary`、`@alt_impl`、`@vf_pipeline`、`@alignment`、`@num_mode`、`@paired_api`）及 `@param`/`@return` 非规格化数/掩码语义的接口，均已对照 `dav-3510` 官方资料与 Ascend 950PR 实机核验。
    - 当头文件注释与本文档已明确给出精度、非规格化数保留/清零、掩码位宽、奇偶位映射、对齐要求或 `@alt_impl` 补偿公式时，**应直接采用并编写算子实现，无需额外翻阅私有实现头文件、反汇编或编写防御性板端硬件微探针重复验证**；仅在头文件未注释或遇到未记录的编译/实测异常时再下钻排障。
 7. **解耦、纯净与单重载自描述红线**
    - **每个重载只写自己（严禁跨重载/兄弟接口串台）**：贴在某条函数声明上的注释**只描述该重载自身**，严禁在括号里补充其他 dtype 重载、其他参数形态重载（如在普通指针重载里提 `addr_reg`、在 `float` 重载里提 `half`、在 3 参连续搬运里提 10 参常量填充或 `ub2ub`）或其他兄弟接口的依赖与约束；当前重载无依赖或无重叠约束时直接写 `None`（必要时仅说明本重载自身原因），跨重载差异由各自声明对应的精确锚点分别承载。
@@ -88,7 +88,7 @@
 
 ---
 
-## 3. Schema v6 字段规范与校验红线
+## 3. Schema v1 字段规范与校验红线
 
 ### 3.1 Doxygen 默认字段（L0，6 个基础字段）
 

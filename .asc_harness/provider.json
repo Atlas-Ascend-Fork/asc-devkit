@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "provider_id": "asc-devkit-harness",
+  "role": "sdk_and_engineering_harness",
+  "repository": "https://gitcode.com/cann/asc-devkit.git",
+  "subpath": ".asc_harness",
+  "admission_spec": "contracts/skill-spec.json",
+  "license": "CANN Open Software License Agreement Version 2.0",
+  "modules": {
+    "apis": {
+      "contract_version": "apis.v1",
+      "root": "modules/apis",
+      "description": "Ascend C 头文件本体、Schema v1 注释增强规则与 4 级 FTS5 本地头文件索引 + SIMT 头文件扫描",
+      "cache_namespace": "api-index",
+      "build_cache": [
+        ["python3", "modules/apis/comments/scripts/header_index.py", "build", "--sdk-root", ".."]
+      ]
+    },
+    "samples": {
+      "contract_version": "samples.v1",
+      "root": "modules/samples",
+      "description": "Ascend C 精选算子样例与只读元数据索引（后续将与仓顶 examples/ 精细化收敛）",
+      "cache_namespace": "samples-index",
+      "build_cache": []
+    },
+    "tools": {
+      "contract_version": "tools.v1",
+      "root": "modules/tools",
+      "description": "原子 ToolUse 输出 JSON Schema 契约（npu-check / build-result / profile-metrics）与工具调用边界",
+      "schemas": {
+        "npu-check.v1": "modules/tools/schemas/npu-check.schema.json",
+        "build-result.v1": "modules/tools/schemas/build-result.schema.json",
+        "profile-metrics.v1": "modules/tools/schemas/profile-metrics.schema.json"
+      }
+    }
+  },
+  "skills": {
+    "asc-harness-query-find-kernel-apis": {
+      "layer": "base",
+      "category": "query",
+      "module": "apis",
+      "contract_version": "apis.v1",
+      "path": "modules/skills/query/asc-harness-query-find-kernel-apis"
+    },
+    "asc-harness-query-find-samples": {
+      "layer": "base",
+      "category": "query",
+      "module": "samples",
+      "contract_version": "samples.v1",
+      "path": "modules/skills/query/asc-harness-query-find-samples"
+    },
+    "asc-harness-tools-audit-capi-sync": {
+      "layer": "base",
+      "category": "tools",
+      "module": "tools",
+      "contract_version": "tools.v1",
+      "path": "modules/skills/tools/asc-harness-tools-audit-capi-sync"
+    },
+    "asc-harness-tools-check-npu": {
+      "layer": "base",
+      "category": "tools",
+      "module": "tools",
+      "contract_version": "npu-check.v1",
+      "path": "modules/skills/tools/asc-harness-tools-check-npu"
+    },
+    "asc-harness-tools-compute-roofline": {
+      "layer": "base",
+      "category": "tools",
+      "module": "tools",
+      "contract_version": "tools.v1",
+      "path": "modules/skills/tools/asc-harness-tools-compute-roofline"
+    },
+    "asc-harness-tools-disassemble-device-code": {
+      "layer": "base",
+      "category": "tools",
+      "module": "tools",
+      "contract_version": "tools.v1",
+      "path": "modules/skills/tools/asc-harness-tools-disassemble-device-code"
+    },
+    "asc-harness-tools-generate-msopprof-report": {
+      "layer": "base",
+      "category": "tools",
+      "module": "tools",
+      "contract_version": "tools.v1",
+      "path": "modules/skills/tools/asc-harness-tools-generate-msopprof-report"
+    },
+    "asc-harness-tools-migrate-dsl-kernel": {
+      "layer": "base",
+      "category": "tools",
+      "module": "tools",
+      "contract_version": "tools.v1",
+      "path": "modules/skills/tools/asc-harness-tools-migrate-dsl-kernel"
+    },
+    "asc-harness-tools-profile-npu": {
+      "layer": "base",
+      "category": "tools",
+      "module": "tools",
+      "contract_version": "profile-metrics.v1",
+      "path": "modules/skills/tools/asc-harness-tools-profile-npu"
+    },
+    "asc-harness-tools-simulate-npu": {
+      "layer": "base",
+      "category": "tools",
+      "module": "tools",
+      "contract_version": "tools.v1",
+      "path": "modules/skills/tools/asc-harness-tools-simulate-npu"
+    },
+    "asc-harness-tools-verify-precision": {
+      "layer": "base",
+      "category": "tools",
+      "module": "tools",
+      "contract_version": "tools.v1",
+      "path": "modules/skills/tools/asc-harness-tools-verify-precision"
+    },
+    "asc-harness-design-estimate-performance": {
+      "layer": "upper",
+      "category": "design",
+      "path": "modules/skills/design/asc-harness-design-estimate-performance"
+    },
+    "asc-harness-design-plan-simt-kernel": {
+      "layer": "upper",
+      "category": "design",
+      "path": "modules/skills/design/asc-harness-design-plan-simt-kernel"
+    },
+    "asc-harness-design-plan-tiling": {
+      "layer": "upper",
+      "category": "design",
+      "path": "modules/skills/design/asc-harness-design-plan-tiling"
+    },
+    "asc-harness-debug-diagnose-precision": {
+      "layer": "upper",
+      "category": "debug",
+      "path": "modules/skills/debug/asc-harness-debug-diagnose-precision"
+    },
+    "asc-harness-debug-diagnose-runtime-fault": {
+      "layer": "upper",
+      "category": "debug",
+      "path": "modules/skills/debug/asc-harness-debug-diagnose-runtime-fault"
+    },
+    "asc-harness-optimize-diagnose-performance": {
+      "layer": "upper",
+      "category": "optimize",
+      "path": "modules/skills/optimize/asc-harness-optimize-diagnose-performance"
+    },
+    "asc-harness-optimize-overlap-data-transfers": {
+      "layer": "upper",
+      "category": "optimize",
+      "path": "modules/skills/optimize/asc-harness-optimize-overlap-data-transfers"
+    },
+    "asc-harness-optimize-specialize-kernel-constants": {
+      "layer": "upper",
+      "category": "optimize",
+      "path": "modules/skills/optimize/asc-harness-optimize-specialize-kernel-constants"
+    },
+    "asc-harness-optimize-tune-loop-unrolling": {
+      "layer": "upper",
+      "category": "optimize",
+      "path": "modules/skills/optimize/asc-harness-optimize-tune-loop-unrolling"
+    },
+    "asc-harness-optimize-tune-small-shape-tiling": {
+      "layer": "upper",
+      "category": "optimize",
+      "path": "modules/skills/optimize/asc-harness-optimize-tune-small-shape-tiling"
+    },
+    "asc-harness-optimize-tune-vf-boundaries": {
+      "layer": "upper",
+      "category": "optimize",
+      "path": "modules/skills/optimize/asc-harness-optimize-tune-vf-boundaries"
+    },
+    "asc-harness-test-validate-operator": {
+      "layer": "upper",
+      "category": "test",
+      "path": "modules/skills/test/asc-harness-test-validate-operator"
+    }
+  },
+  "external_providers": {
+    "cannbot-knowledge": {
+      "repository": "https://gitcode.com/cann/cannbot-knowledge.git",
+      "admission_spec": "knowledge/common/skill-spec.json",
+      "modules": {
+        "hardware": {
+          "bundle_id": "common-hardware",
+          "manifest_path": "knowledge/common/hardware_bundle/bundle.json",
+          "gate_path": "knowledge/common/hardware_bundle/check_bundle.py",
+          "resource_mount": "facts",
+          "contract_version": "facts.v1",
+          "skill": "asc-harness-query-find-hardware-facts"
+        },
+        "wikis": {
+          "bundle_id": "ascendc-wikis",
+          "manifest_path": "knowledge/ops/ascendc/wiki_bundle/bundle.json",
+          "gate_path": "knowledge/ops/ascendc/wiki_bundle/check_bundle.py",
+          "resource_mount": "wikis",
+          "contract_version": "wikis.v1",
+          "skill": "asc-harness-query-find-wikis"
+        }
+      }
+    }
+  }
+}

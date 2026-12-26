@@ -7,15 +7,15 @@ description: 查找与目标算子计算语义相近的 Ascend C 样例。适用
 
 需要工作区时，使用用户为本次任务指定的绝对路径 `$ASC_WORKSPACE`。路径未明确时先询问用户。
 
-查找 RegBase 实现时，通过 [regbase-operators.md](../../../samples/regbase-operators.md)（`$ASC_WORKSPACE/.asc_harness/resources/samples/regbase-operators.md`）定位工程并打开源码，记录仓库提交和实际计算路径。新算子至少核对一个有 RegBase 证据的真实工程，改造已有向量函数（VF）可用匹配的设计摘录。区分可构建工程与参考片段，缺项时列出验证计划。
+查找 RegBase 实现时，**直接从工作区根目录 `$ASC_WORKSPACE` 读取** `.asc_harness/resources/samples/regbase-operators.md`（源码仓相对链接 [regbase-operators.md](../../../samples/regbase-operators.md)，无需 `cd` 进入 `.agents/skills/` 符号链接目录）定位工程并打开源码，记录仓库提交和实际计算路径。新算子至少核对一个有 RegBase 证据的真实工程，改造已有向量函数（VF）可用匹配的设计摘录。区分可构建工程与参考片段，缺项时列出验证计划。
 
-核对候选工程的 VF 构建契约可运行 `python3 scripts/vf_preflight.py --project <候选工程> --output <报告路径> --strict --expect-vf`（相对本 Skill）。预检不能代替目标构建。
+核对候选工程的 VF 构建契约可从工作区根运行 `python3 .agents/skills/asc-harness-query-find-samples/scripts/vf_preflight.py --project <候选工程> --output <报告路径> --strict --expect-vf`。预检不能代替目标构建。
 
 先明确目标算子的计算模式、签名、dtype、布局、目标架构与 CANN/SDK 版本。实现初版时优先匹配完整功能、数值和状态语义。优化时结合实测瓶颈，寻找与当前实现机制不同的变体。
 
 ## 优先查本地样例索引
 
-从 [samples/index.md](../../../samples/index.md)（`$ASC_WORKSPACE/.asc_harness/resources/samples/index.md`）开始。遇到字段含义、路径基准或同名字段的取值有疑问时，按文件名或字段名在 `index/glossary.md` 中查对应小节，随后回到当前步骤。
+从工作区根目录直接读取 `.asc_harness/resources/samples/index.md`（源码仓相对链接 [samples/index.md](../../../samples/index.md)，切勿先 `cd` 进入 `.agents/skills/` 后再按相对路径访问）。遇到字段含义、路径基准或同名字段的取值有疑问时，按文件名或字段名在 `.asc_harness/resources/samples/index/glossary.md` 中查对应小节，随后回到当前步骤。
 
 1. 读 `index.md`，确定 family。
 2. 读 family 页、`index/patterns.md` 和 `index/graph.md`，最多保留 5 个候选。

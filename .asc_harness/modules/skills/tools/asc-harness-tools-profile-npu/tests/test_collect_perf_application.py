@@ -406,7 +406,7 @@ class ApplicationCommandTest(unittest.TestCase):
             self.assertIn("--aic-metrics=PipeUtilization", command)
             collection = json.loads((out / "collection_manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(collection["mode"], "msprof_application_single_session")
-            self.assertEqual(collection["schema_version"], 5)
+            self.assertEqual(collection["schema_version"], 1)
             self.assertEqual(collection["samples_per_case"], 10)
             self.assertEqual(collection["aggregation"], "median_target_total_us")
             self.assertEqual(collection["warmup"]["mode"], "framework_ops")

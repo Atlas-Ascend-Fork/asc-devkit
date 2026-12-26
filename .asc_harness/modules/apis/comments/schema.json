@@ -1,5 +1,5 @@
 {
-  "schema_version": 6,
+  "schema_version": 1,
   "rule_doc": "modules/apis/comments/rule.md",
   "description": "Self-contained, @ingroup-profiled, per-overload atomic Doxygen C API comment schema (3 functional pillars, 16 pure-domain profiles; zero mixed VF/Core cards). Each declaration comment describes strictly its own overload (no cross-overload or sibling-API parenthetical spillover). All 14 L2 extension fields have one unambiguous global meaning across every profile: @num_mode (global numeric mode switches), @paired_api (non-sync pre/post companion public APIs), @call_scope (core side & function qualifiers). Outer core @pipeline lives on __aicore__ profiles only; pure VF compute profiles omit @pipeline/@vf_pipeline (constant PIPE_V in rule.md); only vf_ub_mem and vf_sync declare @vf_pipeline. Numeric @boundary stays strictly in 6 float/arithmetic/compare compute profiles; memory/DMA profiles use @alignment, @overlap, and @param zero-length NOP.",
   "upstream_preserved_fields": [

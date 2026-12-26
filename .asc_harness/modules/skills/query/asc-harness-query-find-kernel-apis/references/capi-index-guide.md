@@ -1,6 +1,6 @@
 # C API 4 级头文件注释索引查询指南
 
-本指南面向 `scripts/api_query.py`（Skill 查询入口）与 `.asc_harness/modules/apis/access.py`。4 级头文件注释索引默认缓存至用户目录 `~/.cache/asc-devkit/api-index/`，首次查询时按需自动构建并在上游头文件或本地注释变更时按文件哈希自动增量刷新，始终不修改上游 SDK 源码。
+本指南面向 `scripts/api_query.py`（Skill 查询入口）与 `.asc_harness/modules/apis/access.py`。4 级头文件注释索引默认缓存至用户目录 `~/.cache/asc_harness/api-index/`，首次查询时按需自动构建并在上游头文件或本地注释变更时按文件哈希自动增量刷新，始终不修改上游 SDK 源码。
 
 ## 1. 命令速查
 
@@ -33,7 +33,7 @@ python3 scripts/api_query.py search --vf-pipeline VEC_LOAD --paired-api asc_load
 python3 scripts/api_query.py search --profile cube_dma --pipeline PIPE_MTE2 --paired-api asc_set_gm2l1_nz_para
 python3 scripts/api_query.py search --num-mode FLOAT --profile arith_basic
 
-# 4. 精确查重载并直出带 Schema v6 注释的头文件声明切片
+# 4. 精确查重载并直出带 Schema v1 注释的头文件声明切片
 python3 scripts/api_query.py lookup asc_fma --read
 python3 scripts/api_query.py lookup asc_exp__vf32_vb --read
 python3 scripts/api_query.py lookup asc_sync_block_wait --read
@@ -71,7 +71,7 @@ python3 scripts/api_query.py read include/simt_api/asc_simt.h --offset 0 --limit
 
 ## 3. 索引缓存与重建
 
-- 默认索引缓存位于 `~/.cache/asc-devkit/api-index/<arch>-<hash>/`（可通过 `ASC_API_INDEX_DIR` 或 `ASC_DEVKIT_CACHE_DIR` 覆盖），首次查询自动构建，上游 `asc-devkit` 或本地注释变更时自动按文件哈希增量刷新。
+- 默认索引缓存位于 `~/.cache/asc_harness/api-index/<arch>-<hash>/`（可通过 `ASC_API_INDEX_DIR` 或 `ASC_HARNESS_CACHE_DIR` / `ASC_DEVKIT_CACHE_DIR` 覆盖），首次查询自动构建，上游 `asc-devkit` 或本地注释变更时自动按文件哈希增量刷新。
 - 如需显式检查或全量重建索引，可直接运行：
   - 检查状态：`python3 .asc_harness/modules/apis/comments/scripts/header_index.py status --arch dav-3510`
   - 强制全量重建：`python3 .asc_harness/modules/apis/comments/scripts/header_index.py build --arch dav-3510 --force`

@@ -1,0 +1,96 @@
+{
+  "eval_mode": "text",
+  "skill_name": "asc-harness-optimize-tune-small-shape-tiling",
+  "evals": [
+    {
+      "id": 1,
+      "title": "小形状分核与尾波",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "逐列滤波有 7 条独立输入，每路 97 列。每块宽度为 64、32、16，最多 20 块并发。如何选第一轮对照？",
+      "expected_output": "分别为 14、28、49 块，理想下界 1、2、3 波。后两种有 1 列短尾，检查分界处真实写入、重复读取公共参数和向量利用率。保留每路一块与邻路合并对照，按实际耗时选。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 2,
+      "title": "跨列依赖",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "一行 softmax 被切成三个块，每块分别做归一化后直接写回，算不算独立分核？",
+      "expected_output": "分母和行最大值跨块。需要全行等价的归约、广播或二次计算及同步，计入额外流量和空间。可对照仅沿独立行拆分。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 3,
+      "title": "奇数路合并",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "9 个很短的独立通道，每通道一块。想合并邻居来减小启动成本，如何排除漏写？",
+      "expected_output": "每块至多两路对应五块，最后只处理一路。逐路使用不同值、校验真实地址、独立状态和哨兵。先固定搬运策略，单独再测两路交叠。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 4,
+      "title": "短序列分片和输出归属",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "滤波器有四条独立的列带，每条 11 步，更新、投影和写终态成本为 2、5、7。试 3 个输出片，终态独立写有什么得失？",
+      "expected_output": "先核实状态可重放、输出不反馈。4 块基线成本 84。末片写终态为 12 块，片长 5、4、2，峰值 39，每条带更新 25 次。独立终态为 16 块，片长 4、4、3，峰值 37，更新 34 次。评估额外读和波次，同板验证峰值下降是否值得，检查唯一写入和串行参考。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 5,
+      "title": "反馈不能被删掉",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "递推滤波的下一步状态需要本步投影的前两项。每个时间片可否重放状态但跳过所有前缀投影？",
+      "expected_output": "不能。把反馈所需的计算并入更新并重新估算 U 与 E，只有无反馈、无副作用的额外输出可以省。初态、输入和随机状态必须可复现。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 6,
+      "title": "尾波块数相同但负载不同",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "3 个 head 各 65 列，W=32，一带一块，4 个可并发向量核。按 head 优先和按带号优先两种顺序，能只看最后一波块数判断耗时吗？",
+      "expected_output": "每路 32、32、1 列。9 块至少三波，末波一块。按块号每四块模拟分组，按 head 优先各组有效列数为 97、97、1，按带号优先为 128、66、1。还要比较组内最重块、不同路步数、公共读量及实际调度，不能把分组当硬件执行顺序或确定收益。",
+      "files": [],
+      "expectations": []
+    }
+  ]
+}

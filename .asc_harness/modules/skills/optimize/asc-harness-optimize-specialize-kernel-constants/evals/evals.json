@@ -1,0 +1,51 @@
+{
+  "eval_mode": "text",
+  "skill_name": "asc-harness-optimize-specialize-kernel-constants",
+  "evals": [
+    {
+      "id": 1,
+      "title": "动态形状与模板分派",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "AscendC Vector kernel 的 tile 宽度固定为 128，count 运行时传入，既有 128 也有 129。怎样让完整 tile 的设备循环不承担尾块分支？",
+      "expected_output": "Host 只按 count 是否整除 128 选择已编译实例，设备侧用模板参数和 if constexpr 固化 full/tail 路径；尾路径使用目标 SDK mask，验证 127/128/129、多个 tile 和最终写回。不能用纯 Host 模拟代替设备构建与加载验证。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": 2,
+      "title": "静态容量与编译器证据",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "一个 AscendC VF 变体增加 alignas 和循环展开后变慢。如何区分 UB 布局超限、VF spill、I-cache 膨胀和流水变化？",
+      "expected_output": "在设备侧完整 UB 布局上重新计算 padding、双缓冲和临时区并用 static_assert 做编译期门禁，使用目标工具链资源报告/生成代码核对 UB、寄存器和 spill；分别比较展开档位、代码体积、精度、profile 和同板完整调用时延。不能只根据 Host sizeof 或 pragma 接受判定收益。",
+      "expectations": [],
+      "files": []
+    },
+    {
+      "id": 3,
+      "title": "重叠谓词选错无尾实例",
+      "config": {
+        "max_tokens": 8000,
+        "ascend_platforms": [
+          "A5"
+        ],
+        "eval_mode": "text"
+      },
+      "prompt": "Host 有宽度为 64 的倍数和宽度为 128 的倍数两个特化。总宽 256，实际分成 96、96、64 列，两个实例都省略了各自余组处理。应选哪个？如何验证路由？",
+      "expected_output": "两个无尾实例均不覆盖所有块。以实际每块长度、首址和步长验证实例条件，不满足走通用实现。对条件交集定义优先级，用边界和反例核对预期实例、实际 Host 命中、加载产物和设备入口，验证完整输出。",
+      "files": [],
+      "expectations": []
+    }
+  ]
+}

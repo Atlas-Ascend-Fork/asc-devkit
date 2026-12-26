@@ -1,53 +1,46 @@
 # 专业技能
 
-本目录独立保存 Ascend C 算子开发专业技能及其脚本、参考和模板，位于 `.asc_harness/modules/skills/`，不依赖 `asc-harness` CLI。950 SIMD C API 候选使用 [asc-harness-optimize-audit-capi-sync](optimize/asc-harness-optimize-audit-capi-sync/SKILL.md) 检查同步。
+本目录保存 `asc-devkit/.asc_harness` 承载的 Ascend C 算子开发专业技能（SDK 原子 Query、ToolUse 与轻量化上层方法论 Skills），不依赖 `asc-harness` CLI。`hardware_bundle` 与 `wiki_bundle` 对应的 2 个原子 Query Skill（`asc-harness-query-find-hardware-facts`、`asc-harness-query-find-wikis`）分别由 `cannbot-knowledge/knowledge/common/hardware_bundle/skills/` 与 `cannbot-knowledge/knowledge/ops/ascendc/wiki_bundle/skills/` 唯一提供，详见 [两仓分工与准入规范](../../PROVIDER.md)。
 
 | 目录 | 职责 |
 | --- | --- |
-| [debug](debug/) | 精度调试 |
-| [design](design/) | 预留占位目录（SIMT 核函数与 Tiling 规划，待按需补充） |
-| [optimize](optimize/) | 同步审计、性能瓶颈诊断和循环展开 |
-| [query](query/) | 硬件事实、Kernel API、算子样例与 Wiki 查询（含优化范式、精度标准） |
-| [tools](tools/) | 采集、报告、反汇编 |
+| [query](query/) | 本仓仅保留 SDK 侧 2 个原子 Query（`find-kernel-apis`、`find-samples`）；硬件事实与精品知识 Query 由 `cannbot-knowledge/{hardware_bundle,wiki_bundle}` 提供 |
+| [tools](tools/) | 9 个原子工具调用与确定性引擎（`audit-capi-sync`、`check-npu`、`compute-roofline`、`disassemble-device-code`、`generate-msopprof-report`、`migrate-dsl-kernel`、`profile-npu`、`simulate-npu`、`verify-precision`） |
+| [design](design/) | 3 个纯薄设计方法论 Skill（`estimate-performance`、`plan-simt-kernel`、`plan-tiling`） |
+| [debug](debug/) | 2 个纯薄调试方法论 Skill（`diagnose-precision`、`diagnose-runtime-fault`） |
+| [optimize](optimize/) | 6 个纯薄优化方法论 Skill（`diagnose-performance`、`overlap-data-transfers`、`specialize-kernel-constants`、`tune-loop-unrolling`、`tune-small-shape-tiling`、`tune-vf-boundaries`） |
+| [test](test/) | 1 个纯薄泛化测试方法论 Skill（`validate-operator`，已去除特定评测平台耦合） |
 
-## 按问题选择优化技能
+## 准入规范与自动门禁
 
-| 问题 | 按需加载 |
-| --- | --- |
-| 编译器没有按预期展开，或展开后退化 | [循环展开调优](optimize/asc-harness-optimize-tune-loop-unrolling/SKILL.md) |
-| 同板多轮计时波动或执行顺序影响结论 | [真机采集与配对测试](tools/asc-harness-tools-profile-npu/SKILL.md) |
+- **共享准入规范**：[contracts/skill-spec.json](../../contracts/skill-spec.json)（与 `cannbot-knowledge/knowledge/common/skill-spec.json` 保持 SHA-256 严格一致，双 Bundle 共用该单一文件）。
+- **命名与内容**：`asc-harness-<分类>-<动词>-<宾语…>`（禁介词/停用词、内置离线动词表校验）、Frontmatter 合法、单向 `Upper → Base`（统一使用 `skill:<id>` 逻辑 URI）、必填 `## 交接契约` 与 `## 独立验收`、上层 `SKILL.md <= 100 行` 且严禁嵌入 `references/`、`scripts/`、`workflows/`、`patterns/`、业务知识、硬件常量、静态 `catalog.json` 及非 `query/` 的 SQLite 直连。
+- **运行门禁**：
+  ```bash
+  # 单仓 PR 准入检查（离线秒级）
+  python3 .asc_harness/scripts/check_layering.py --json
 
-排查具体问题、某个做法的适用条件或反例时，按症状查阅 [wikis 知识卡](../wikis/README.md)，检索和逐层翻阅的入口是 [asc-harness-query-find-wikis](query/asc-harness-query-find-wikis/SKILL.md)。卡片保留适用条件、反例和复测方法。
-
-## 规范
-
-- 目录：技能放在 `debug`、`design`（预留占位）、`optimize`、`query`、`tools` 分类下，不顶层散放技能。
-- 命名：保留 `asc-harness-<分类>-<动词>-...` 命名规范（分类后为“动词 + 宾语”，至少两段，宾语集合用复数，如 `find-kernel-apis`、`find-samples`）。
-- 内容：包内资料只由本包维护并读取。
-- 独立性：Skill 的脚本通过自身目录和调用方传入的参数独立工作，不依赖 `asc-harness` CLI 或特定上层编排实现。环境、源码根目录、输入和输出目录由调用方传入或按仓内布局自动定位。
-- 调用适配：调用方可以组合多个 Skill，Skill 不反向依赖某个具体调用方。Skill 的基础示例均直接调用包内脚本。
-- 入口：`SKILL.md` 是唯一入口，`description` 写清触发场景；脚本、参考、模板和评测数据随技能目录维护。
+  # 两仓跨仓集成与规范一致检查
+  python3 .asc_harness/scripts/check_layering.py --cannbot-knowledge /path/to/cannbot-knowledge --json
+  ```
 
 ## 两层分类和调用
 
-| 层级 | 分类 | 数量 | 包含的 Skill |
+| 层级 | 分类 | 归属仓 | 包含的 Skill |
 | --- | --- | --- | --- |
-| 底层基础 | `query` | 4 | `find-hardware-facts`、`find-kernel-apis`、`find-samples`、`find-wikis` |
-| 底层基础 | `tools` | 3 | `disassemble-device-code`、`generate-msopprof-report`、`profile-npu` |
-| 上层专题 | `debug` | 1 | `diagnose-precision` |
-| 上层专题 | `optimize` | 3 | `audit-capi-sync`、`diagnose-performance`、`tune-loop-unrolling` |
+| 底层必装 | `query` (SDK) | `asc-devkit` | `find-kernel-apis`、`find-samples` |
+| 底层必装 | `query` (知识/事实) | `cannbot-knowledge/{hardware_bundle,wiki_bundle}` | `find-hardware-facts`、`find-wikis` |
+| 底层必装 | `tools` | `asc-devkit` | `audit-capi-sync`、`check-npu`、`compute-roofline`、`disassemble-device-code`、`generate-msopprof-report`、`migrate-dsl-kernel`、`profile-npu`、`simulate-npu`、`verify-precision` |
+| 上层可选 | `design` | `asc-devkit` | `estimate-performance`、`plan-simt-kernel`、`plan-tiling` |
+| 上层可选 | `debug` | `asc-devkit` | `diagnose-precision`、`diagnose-runtime-fault` |
+| 上层可选 | `optimize` | `asc-devkit` | `diagnose-performance`、`overlap-data-transfers`、`specialize-kernel-constants`、`tune-loop-unrolling`、`tune-small-shape-tiling`、`tune-vf-boundaries` |
+| 上层可选 | `test` | `asc-devkit` | `validate-operator` |
 
 表中省略了各入口共有的 `asc-harness-<分类>-` 前缀。
 
-**用户用自然语言描述任务。** 用户无需知道 Skill 名称、安装分类或链接格式。Agent 根据用户目标、已有材料和操作限制，在当前可用的 Skill 中结合 `name` 和 `description` 选择入口。目标不清时先澄清影响决策的信息，例如是否允许上板。用户要求多个任务时，Agent 可以分别选择入口并传递结果，同层独立仍然成立。
+**跨包只调用公开入口。** 跨仓或跨包调用统一使用逻辑 URI `skill:<skill-id>`（例如 `[硬件事实查询](skill:asc-harness-query-find-hardware-facts)`、`[精品知识查询](skill:asc-harness-query-find-wikis)`），禁止访问他包内部 `references/` 或 `scripts/`。
 
-**让名称和描述便于 Agent 区分相邻能力。** 名称用具体的动作和对象表达职责，例如 `profile-npu` 负责采集，`diagnose-performance` 负责诊断。描述用用户常说的话写出适用场景、所需证据和交付物。只看到“性能”一词还无法判断用户需要哪种能力。
-
-**跨包只调用公开入口。** 从当前 Markdown 文件所在目录写到目标包 `SKILL.md` 的相对路径。例如，在上层 Skill 的 `SKILL.md` 中写 `[C API 与类型来源](../../query/asc-harness-query-find-kernel-apis/SKILL.md)`。上层传入芯片、版本和接口名，底层返回接口签名、限制和依据。调用方不得直接访问其他包的内部资料或脚本。
-
-**层内独立，只允许上层调用底层。** 同层 Skill 即使属于同一分类也不能直接调用。调用方负责组合结果，已有数据满足要求时可以直接使用。缺少必要输入时，列出缺项并返回调用方。
-
-优化范式查询提供候选策略和适用条件。性能诊断可分别调用优化范式查询和 Kernel API 查询，再结合接口限制筛选策略。
+**层内独立，只允许上层调用底层。** 同层 Skill 即使属于同一分类也不能直接调用；底层 Query/ToolUse 严格原子化，禁止反向调用上层或同层互调。
 
 ### 迁移跨包资料链接
 

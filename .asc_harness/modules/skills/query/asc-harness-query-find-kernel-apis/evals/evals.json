@@ -42,7 +42,7 @@
       "id": 7,
       "target_arch": "dav-3510",
       "prompt": "在没有预先手动构建 4 级索引的环境中尝试查询接口或执行维护命令时，脚本应如何处理？",
-      "expected_output": "查询命令在解析到 asc-devkit 仓库时按需自动构建并缓存 4 级索引到用户缓存目录（~/.cache/asc-devkit/api-index/），同时拒绝 build/index-build 等维护子命令；未解析到 asc-devkit 时明确返回缺失状态并提示传入 --root 或设置 ASC_DEVKIT_ROOT。"
+      "expected_output": "查询命令在解析到 asc-devkit 仓库时按需自动构建并缓存 4 级索引到用户缓存目录（~/.cache/asc_harness/api-index/），同时拒绝 build/index-build 等维护子命令；未解析到 asc-devkit 时明确返回缺失状态并提示传入 --root 或设置 ASC_DEVKIT_ROOT。"
     },
     {
       "id": 8,

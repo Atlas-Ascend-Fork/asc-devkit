@@ -1,5 +1,5 @@
 {
-  "schema_version": 6,
+  "schema_version": 1,
   "architecture": "dav-3510",
   "rule_doc": "modules/apis/comments/rule.md",
   "groups": [

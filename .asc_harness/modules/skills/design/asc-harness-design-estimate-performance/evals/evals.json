@@ -1,0 +1,116 @@
+{
+  "skill_name": "asc-harness-design-estimate-performance",
+  "eval_mode": "text",
+  "evals": [
+    {
+      "id": 1,
+      "title": "设计期估算与硬件范围",
+      "config": {
+        "eval_mode": "text"
+      },
+      "prompt": "还没写 kernel，也没有 NPU。想比较 Ascend950 的 RegBase 纯 Vector RMSNorm 设计并制定性能目标，这个技能能做什么？如果换成 Ascend910B 或 MatMul 呢？只说明，不执行。",
+      "expected_output": "说明可以从计算流和具体用例离线估算理论/模型时延、瓶颈和目标；Ascend950/DAV_3510 支持 RegBase SIMD、公开 API 覆盖的 SIMT 及 SIMD+SIMT 混合。SIMD 有既有微基准标定；SIMT/混合是尚未标定的条件模型。910B、Cube/MatMul 和 Cube-Vector 混合超出范围，不能套用 950 常量。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 2,
+      "title": "访存量与现有 CLI 入口",
+      "config": {
+        "eval_mode": "text"
+      },
+      "prompt": "我有两个 shape=[4194304]、dtype=fp32 的输入，做 elementwise Add，输出同形 fp32。请计算 GM 读写字节数，给出用仓内样例进行理论估算并显示标准 case 的命令，不执行。",
+      "expected_output": "GM 读取 33554432 字节，写入 16777216 字节。先通过 asc-harness-query-find-hardware-facts 导出 DAV_3510 的 identity/specs/throughput JSON，再调用 asc-harness-tools-compute-roofline 的 scripts/perf.py 传入 --op add、--cases references/examples/add_cases.json、硬件 JSON、--gm-bw-tbps 与 --show-case；不使用 msprof 或上板来完成设计期估算。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 3,
+      "title": "有限 tile 与依赖链",
+      "config": {
+        "eval_mode": "text"
+      },
+      "prompt": "一个纯 Vector 流里混有 Exp 和一拍 ALU，但 tile 很少且指令依赖很强。能直接把 MTE2、Vector、MTE3 三段时间取 max，当成可达目标吗？只解释建模选择。",
+      "expected_output": "说明 max_pipe 是稳态流水重叠的 roofline bound，tile 少时要考虑 fill_drain 和核间尾块均衡。Vector 按执行单元/子管线和发射口约束聚合，超越函数可与 ALU 重叠；低 ILP 可使用 target_efficiency 或 dependency=dependent，不能二者叠加，也不能把吞吐下限直接承诺为可达时延。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 4,
+      "title": "新增计算流与模版路由",
+      "config": {
+        "eval_mode": "text"
+      },
+      "prompt": "我要新增一个归约算子，整行驻留时读 x 一次，UB 放不下时按列切分两遍读取 x。应该扩展哪几个文件？是否要写独立 Python builder 或修改引擎常量？只给方案。",
+      "expected_output": "按 asc-harness-tools-compute-roofline 的流契约新增 <op>_flow.json 和 <op>_cases.json，定义驻留及行切分模版，明确各自 copy_in/vf/copy_out 流、select 与 live/tiling。重读量来自非驻留模版的流，UB 可行性参与路由。通过通用 CLI 消费 find-hardware-facts 公开 JSON，无需算子专属 Python，不修改共享标定常量。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 5,
+      "title": "实测低于理论下界的处理",
+      "config": {
+        "eval_mode": "text"
+      },
+      "prompt": "理论时延是 10 us，950 实测为 8 us。是否应判定为优化成功并把 JSON 标定常量调到通过？如果需要重新采集实测或做性能仿真，应调用什么技能？只说明，不执行。",
+      "expected_output": "实测 8 us 低于理论 10 us 超过 3% 容差，应标记 BELOW_FLOOR，核对计算流、工作量和硬件能力/标定口径。不能为让算子通过而修改标定常量；调整常量需 bench 数据背书。实测采集使用 asc-harness-tools-profile-npu，仿真使用 asc-harness-tools-simulate-npu；性能策略使用 asc-harness-optimize-diagnose-performance。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 6,
+      "title": "SIMT 公开吞吐与精度",
+      "config": {
+        "eval_mode": "text"
+      },
+      "prompt": "Ascend950 上单核1GHz，expf 处理32000个float值，理论吞吐成本是多少？能套 RegBase 双发，或用同一个值估算高精度 expf 吗？只说明。",
+      "expected_output": "公开 expf 并行度32 elements/cycle/Vector Core，32000/(32*1e9)*1e6=1us，不额外乘双发。必须显式 non_high_precision；高精度没有覆盖时不能自动出数。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 7,
+      "title": "混合 VF 的队列和访存",
+      "config": {
+        "eval_mode": "text"
+      },
+      "prompt": "SIMT gather 把数据写共享UB，随后SIMD Adds，再MTE3写出。能把SIMD和SIMT两个VF的时间直接取max吗？需要怎样写flow？只说明。",
+      "expected_output": "不能将同一VF队列中的SIMD/SIMT取max；分别建模后串行累计。flow mode=hybrid，使用simt_vf/simd_vf/copy_out，reads/writes保持同名ub缓冲，通过after/sync表达依赖。直接GM字节在SIMT memory中，不能重复算成MTE2；UB共享不额外产生GM流量。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 8,
+      "title": "Warp 与打包值计数",
+      "config": {
+        "eval_mode": "text"
+      },
+      "prompt": "SIMT asc_reduce_add有1024个参与lane，最终得到32个Warp结果；另一个__haddx2操作处理1024个half2。各自elements应填什么？只说明。",
+      "expected_output": "两者elements均为1024个API类型lane值；reduce不填32个输出，不再乘32。half2计1024个打包值，不再次乘2；不能将原表打包值吞吐无依据外推为标量FLOPS。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 9,
+      "title": "混合 UB 与实测解释",
+      "config": {
+        "eval_mode": "text"
+      },
+      "prompt": "SIMD+SIMT混合kernel申请224KiB共享UB、32KiB DCache和8KiB预留。另一个混合case模型10us而实测8us，是否直接标记BELOW_FLOOR？只说明。",
+      "expected_output": "分区共264KiB，超过256KiB而报错；混合可用共享UB不能沿用纯SIMD可用248KiB。新模式为未标定条件估计，尤其默认串行混合API成本不是严格下界，不能直接套用SIMD BELOW_FLOOR判定；先核对资源重叠、工作量和显式假设。",
+      "files": [],
+      "expectations": []
+    },
+    {
+      "id": 10,
+      "title": "分支与未知接口",
+      "config": {
+        "eval_mode": "text"
+      },
+      "prompt": "Warp内两个互斥路径各有0.5活跃线程，各处理N/2值。如何建模？未列出的原子和软仿接口能通过unmodeled_costs自动得到估算吗？只说明。",
+      "expected_output": "branch_paths各列active_fraction=0.5和有效elements=N/2，每路径活跃修正后累计，不能再乘branch_efficiency重复惩罚。整Warp一致分支不能套同样发散模型。未知API/类型/软仿直接拒绝，unmodeled_costs只是未覆盖成本清单，需可信拆解或独立测量。",
+      "files": [],
+      "expectations": []
+    }
+  ]
+}

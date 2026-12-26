@@ -1,0 +1,16 @@
+{
+  "$id": "https://gitcode.com/cann/asc-devkit/.asc_harness/modules/tools/schemas/build-result.schema.json",
+  "title": "BuildResult",
+  "description": "Structured build outcome contract for Ascend C operator compilation.",
+  "type": "object",
+  "required": ["schema_version", "status", "soc", "artifacts", "first_error"],
+  "properties": {
+    "schema_version": { "const": "build-result.v1" },
+    "status": { "type": "string", "enum": ["pass", "fail"] },
+    "soc": { "type": "string" },
+    "compiler_version": { "type": "string" },
+    "command": { "type": "string" },
+    "artifacts": { "type": "array", "items": { "type": "string" } },
+    "first_error": { "type": ["string", "null"] }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "$id": "https://gitcode.com/cann/asc-devkit/.asc_harness/modules/tools/schemas/npu-check.schema.json",
+  "title": "NPUCheckResult",
+  "description": "Structured contract returned by asc-harness-tools-check-npu (mssanitizer / memcheck / racecheck).",
+  "type": "object",
+  "required": ["schema_version", "tool", "check_mode", "soc", "status", "findings"],
+  "properties": {
+    "schema_version": { "const": "npu-check.v1" },
+    "tool": { "type": "string", "enum": ["mssanitizer", "memcheck", "racecheck", "initcheck", "synccheck"] },
+    "check_mode": { "type": "string" },
+    "soc": { "type": "string" },
+    "status": { "type": "string", "enum": ["pass", "fail", "unsupported", "error"] },
+    "exit_code": { "type": "integer" },
+    "evidence_dir": { "type": "string" },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "severity", "summary"],
+        "properties": {
+          "kind": { "type": "string" },
+          "severity": { "type": "string", "enum": ["error", "warning", "info"] },
+          "address_space": { "type": "string" },
+          "pc_offset": { "type": "string" },
+          "summary": { "type": "string" }
+        }
+      }
+    }
+  }
+}

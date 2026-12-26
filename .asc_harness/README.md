@@ -30,17 +30,17 @@ $ASC_WORKSPACE/
     │   └── <仓库名> -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/repos/<仓库名>/worktrees
     └── resources/
         ├── apis    -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/apis
-        ├── facts   -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/facts
+        ├── facts   -> <cannbot-knowledge>/knowledge/common/hardware_bundle
         ├── samples -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/samples
         ├── skills  -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/skills
         ├── tools   -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/tools
-        └── wikis   -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/wikis
+        └── wikis   -> <cannbot-knowledge>/knowledge/ops/ascendc/wiki_bundle
 ```
 
 1. **准备共享模块**。将 `modules` 链接到当前开发仓，保留模块内的分类目录。
 2. **准备依赖源码**。优先复用共享目录中已有的提交和裸仓。缺少时，在 `${ASC_HARNESS_HOME:-$HOME}` 下查找远端仓库名匹配的 Git 仓库（无 origin 时按目录名匹配，跳过共享目录本身），使用本地已提交的 `HEAD`。只有本地没有对应仓库时才从 `https://gitcode.com/cann/<仓库名>.git` 拉取默认分支。依赖仓中的 `asc-devkit` 供按版本查阅，模块始终来自当前开发仓。
 3. **创建工作区**。每个仓库、每个模块各建一个链接。所有含 `SKILL.md` 的技能按名称平铺到 `.agent/skills/`，例如 `.agent/skills/asc-harness-query-find-wikis`。分类层级只保留在 `resources/skills/` 中。
-4. **预建本地 SQLite 缓存**。调用 `modules/facts/hardware/build_db.py` 与 `modules/apis/comments/scripts/header_index.py build`，将硬件事实库和 C API 4 级头文件索引预先构建到本地缓存目录（默认 `~/.cache/asc-devkit/`，可通过 `ASC_DEVKIT_CACHE_DIR` 覆盖），避免后续在只读沙盒中首次查询时因无法写入缓存目录而失败。
+4. **预建本地派生缓存**。通过 `.asc_harness/scripts/provider_bridge.py` 统一调用 `asc-devkit`（`header_index.py build`）与 `cannbot-knowledge` 双自包含 Bundle（`hardware_bundle/build_db.py`、`wiki_bundle/build_wiki_index.py`），将 3 份本地派生缓存（`api-index`、统一 `hardware.sqlite3`、`wikis/catalog.json & topics.json`）预先构建到 `$ASC_HARNESS_CACHE_DIR`（默认 `~/.cache/asc_harness/`，兼容 `ASC_DEVKIT_CACHE_DIR`），绝不向 Git 仓提交任何派生索引。
 
 ### 执行初始化
 
@@ -128,22 +128,29 @@ for name in names:
     subprocess.run(["git", "-C", bare, "worktree", "add", "--detach",
                     trees / commit, commit], check=True)
 
-# 3. 挂载模块和依赖源码，再创建平铺的技能入口。
+# 3. 挂载本仓模块和依赖源码，再通过 provider_bridge 挂载 cannbot-knowledge 的 hardware_bundle/wiki_bundle 与 2 个原子 Query Skill。
 resources = workspace / ".asc_harness/resources"
-for name in ("apis", "facts", "samples", "skills", "tools", "wikis"):
+for name in ("apis", "samples", "skills", "tools"):
     link(resources / name, modules / name)
 for name in names:
     link(workspace / ".asc_harness/repos" / name, repos / name / "worktrees")
 for entry in sorted((resources / "skills").glob("*/*/SKILL.md")):
     link(workspace / ".agent/skills" / entry.parent.name, entry.parent, relative=True)
 
-# 4. 预建硬件事实库与 C API 4 级头文件索引 SQLite 缓存（幂等，便于只读沙盒直接使用）。
-subprocess.run([sys.executable, str(modules / "facts/hardware/build_db.py")], check=True)
+# 4. 预建 C API 4 级头文件索引；若本地存在 cannbot-knowledge，则自动经 provider_bridge 挂载 facts/wikis 与预建缓存。
 subprocess.run(
     [sys.executable, str(modules / "apis/comments/scripts/header_index.py"),
      "build", "--sdk-root", str(Path.cwd())],
     check=True,
 )
+ck_trees = sorted((repos / "cannbot-knowledge" / "worktrees").iterdir())
+if ck_trees and (ck_trees[0] / "knowledge/common/hardware_bundle/bundle.json").is_file():
+    subprocess.run(
+        [sys.executable, str(Path.cwd() / ".asc_harness/scripts/provider_bridge.py"),
+         "--cannbot-knowledge", str(ck_trees[0]),
+         "--workspace", str(workspace), "--mode", "attach"],
+        check=True,
+    )
 PY
 ```
 
@@ -163,23 +170,24 @@ ls "$ASC_WORKSPACE/.asc_harness/repos/ops-nn/"
 
 ## 模块导航
 
+`asc-devkit/.asc_harness` 承载 `APIs`（`apis.v1`）、`Samples`（`samples.v1`）、`Tools` 契约及上层 Skills（`design`/`debug`/`optimize`/`test`）；硬件事实与垂域精品知识库及其原子 Query Skill 由 `cannbot-knowledge` 垂域 Bundle 唯一提供，通过 [`scripts/provider_bridge.py`](scripts/provider_bridge.py) 在工作区装配（分工契约见 [`PROVIDER.md`](PROVIDER.md) 与 [`provider.json`](provider.json)）。
+
 | 模块目录 | 职责 | 入口文档 |
 | --- | --- | --- |
 | [`modules/apis/`](modules/apis/README.md) | `asc-devkit` 只读访问清单、C API 本地注释规则与 4 级头文件索引 | [apis/README.md](modules/apis/README.md) |
-| [`modules/facts/`](modules/facts/README.md) | 昇腾 NPU 硬件事实模型（SQLite/CSV 数据、Schema、查询脚本与建模文档） | [facts/README.md](modules/facts/README.md) |
 | [`modules/samples/`](modules/samples/README.md) | C API 算子样例与可检索阅读面 | [samples/README.md](modules/samples/README.md) |
-| [`modules/wikis/`](modules/wikis/README.md) | 精选 Markdown 知识卡、优化范式分册与两级索引 | [wikis/README.md](modules/wikis/README.md) |
-| [`modules/skills/`](modules/skills/README.md) | 独立专业技能（`query` / `tools` / `debug` / `optimize`）及配套脚本与参考 | [skills/README.md](modules/skills/README.md) |
-| [`modules/tools/`](modules/tools/README.md) | 调试与性能调优工具（`asc-tools` / `msprof`）的访问边界 | [tools/README.md](modules/tools/README.md) |
+| [`modules/skills/`](modules/skills/README.md) | 本仓独立专业技能（SDK `query` / `tools` / `design` / `debug` / `optimize` / `test`）与 `skill-spec.json` 准入规范 | [skills/README.md](modules/skills/README.md) |
+| [`modules/tools/`](modules/tools/README.md) | 调试与性能调优工具（`asc-tools` / `msprof`）的访问边界与输出 JSON Schema | [tools/README.md](modules/tools/README.md) |
+| `cannbot-knowledge/{hardware_bundle,wiki_bundle}` | 对称扁平自包含 Bundle：统一硬件事实与核内指令吞吐库（47 表 + 24 视图）、垂域精品 `wikis` 卡与本地缓存引擎及各自同仓维护的原子 Query Skill | [PROVIDER.md](PROVIDER.md) |
 
 ## 本地缓存约定
 
 本目录下所有查询脚本均仅依赖 Python 3.10+ 标准库（带 `sqlite3` / FTS5），不向仓内写入临时数据库：
 
-- **硬件事实数据库**：默认缓存至 `~/.cache/asc-devkit/hardware/hardware-<指纹>.sqlite3`（可通过 `ASC_HARDWARE_DB` 或 `ASC_DEVKIT_CACHE_DIR` 覆盖），初始化脚本会自动预建，后续首次查询若缺失也会按需构建并以只读模式打开。
-- **C API 4 级头文件注释索引**：默认缓存至 `~/.cache/asc-devkit/api-index/<arch>-<hash>/`（可通过 `ASC_API_INDEX_DIR` 或 `ASC_DEVKIT_CACHE_DIR` 覆盖），初始化脚本会自动预建，查询脚本以只读模式打开并在可写环境下按头文件哈希增量刷新。
-- **沙盒环境说明**：若运行在只读挂载宿主机缓存的沙盒中，初始化阶段预建好的两份 SQLite 缓存可直接只读查询；若沙盒完全隔离 `$HOME/.cache`（不可读也不可写），请在初始化与沙盒运行前将 `ASC_DEVKIT_CACHE_DIR` 指向沙盒内可见路径（例如 `$ASC_WORKSPACE/.asc_harness/cache`）。
-- **用户级个人知识卡（可选）**：设置 `ASC_USER_WIKIS_ROOT` 指向本地自定义卡片目录，查询脚本自动与随包 `modules/wikis/cards/` 合并检索。
+- **硬件事实数据库**：默认缓存至 `~/.cache/asc_harness/hardware/hardware-<指纹>.sqlite3`（可通过 `ASC_HARDWARE_DB` 或 `ASC_HARNESS_CACHE_DIR` / `ASC_DEVKIT_CACHE_DIR` 覆盖），初始化脚本会自动预建，后续首次查询若缺失也会按需构建并以只读模式打开。
+- **C API 4 级头文件注释索引**：默认缓存至 `~/.cache/asc_harness/api-index/<arch>-<hash>/`（可通过 `ASC_API_INDEX_DIR` 或 `ASC_HARNESS_CACHE_DIR` / `ASC_DEVKIT_CACHE_DIR` 覆盖），初始化脚本会自动预建，查询脚本以只读模式打开并在可写环境下按头文件哈希增量刷新。
+- **本地 `wikis` 派生索引缓存**：由 `cannbot-knowledge/knowledge/ops/ascendc/wiki_bundle/build_wiki_index.py` 按内容指纹构建至 `~/.cache/asc_harness/wikis/<指纹>/`（含 `catalog.json` 与 `topics.json`，可通过 `ASC_WIKIS_CACHE_DIR` 或 `ASC_HARNESS_CACHE_DIR` 覆盖），零提交进 Git 仓。
+- **沙盒环境说明**：若运行在只读挂载宿主机缓存的沙盒中，初始化阶段预建好的 3 份只读派生缓存可直接查询；若沙盒完全隔离 `$HOME/.cache`（不可读也不可写），请在初始化与沙盒运行前将 `ASC_HARNESS_CACHE_DIR` 指向沙盒内可见路径（例如 `$ASC_WORKSPACE/.asc_harness/cache`）。
 
 ## cannbot-knowledge 知识查询 MCP 接入指南
 
