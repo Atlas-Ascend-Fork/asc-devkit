@@ -30,7 +30,7 @@
 
 头文件路径为：`"simt_api/device_functions.h"`（除half、half2、bfloat16\_t、bfloat16x2\_t类型之外的接口）、`"simt_api/asc_fp16.h"`（half和half2类型接口）、`"simt_api/asc_bf16.h"`（bfloat16\_t和bfloat16x2\_t类型接口）。
 
-将指定数据存储到Global Memory的地址`address`中，并缓存至Data Cache和L2 Cache。
+将指定数据存储到Global Memory的地址`address`中。
 
 ## 函数原型
 
@@ -219,8 +219,6 @@ inline void asc_stwt(half2* address, half2 val)
         if (idx >= input_total_length) {
             return;
         }
-        // stwt：写入Global Memory并缓存到Data Cache与L2 Cache；
-        // 适合写出的数据稍后会被本核再次读取的复用场景。若写出数据不会被复用，可改用asc_stcg以避免占用Data Cache。
         asc_stwt(dst + idx, val[idx]);
     }
     ```
@@ -238,8 +236,6 @@ inline void asc_stwt(half2* address, half2 val)
         if (idx >= input_total_length) {
             return;
         }
-        // stwt：写入Global Memory并缓存到Data Cache与L2 Cache；
-        // 适合写出的数据稍后会被本核再次读取的复用场景。若写出数据不会被复用，可改用asc_stcg以避免占用Data Cache。
         asc_stwt(dst + idx, val[idx]);
     }
     ```

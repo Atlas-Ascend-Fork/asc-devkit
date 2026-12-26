@@ -19,8 +19,8 @@ SIMT编程通常需要大量Thread并行访问Global Memory。访存函数用于
 | --- | --- | --- |
 | 加载函数 | [asc\_ldcg](asc_ldcg.md) | 从L2 Cache加载数据；未命中时从Global Memory读取，并缓存到L2 Cache。 |
 | 加载函数 | [asc\_ldca](asc_ldca.md) | 优先从Data Cache加载数据；未命中时尝试从L2 Cache或Global Memory读取，并缓存到L2 Cache和Data Cache。 |
-| 存储函数 | [asc\_stcg](asc_stcg.md) | 将数据存储到Global Memory，并缓存到L2 Cache，不缓存到Data Cache。 |
-| 存储函数 | [asc\_stwt](asc_stwt.md) | 将数据存储到Global Memory，并缓存到Data Cache和L2 Cache。 |
+| 存储函数 | [asc\_stcg](asc_stcg.md) | 将数据存储到Global Memory。 |
+| 存储函数 | [asc\_stwt](asc_stwt.md) | 将数据存储到Global Memory。 |
 | Cache刷新函数 | [asc\_dcci\_single](asc_dcci_single.md) | 刷新指定地址所在的Cache Line，保证后续读取时Cache一致性。 |
 | Cache刷新函数 | [asc\_dcci\_entire](asc_dcci_entire.md) | 刷新核内整个Data Cache，保证后续读取时Cache一致性。该接口开销较大，性能敏感场景慎用。 |
 | 空操作函数 | [asc\_nop](asc_nop.md) | 生成一条空操作指令，占用当前线程15个时钟周期，但不执行任何实际计算与访存操作。 |
@@ -37,7 +37,7 @@ float value = asc_ldca(input + idx);
 
 ### 存储路径选择
 
-`asc_stcg`会将数据写入Global Memory并缓存到L2 Cache，不缓存至Data Cache；`asc_stwt`会将数据写入Global Memory，并缓存至Data Cache和L2 Cache。若写入后的数据可能很快被当前核再次读取，可根据访问复用情况选择`asc_stwt`；若不希望污染Data Cache，可考虑`asc_stcg`。
+`asc_stcg`和`asc_stwt`用于将数据写入Global Memory，具体接口原型和参数请参考对应接口文档。
 
 ```cpp
 asc_stcg(output + idx, value);
