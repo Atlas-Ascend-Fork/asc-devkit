@@ -81,8 +81,6 @@ class ArchRuntimeConfig(RuntimeConfig):
             "-mllvm",
             "-cce-aicore-addr-transform",
             "-mllvm",
-            "--cce-aicore-jump-expand=true",
-            "-mllvm",
             "-cce-aicore-dcci-insert-for-scalar=false",
         ]
         enable_sanitizer = True

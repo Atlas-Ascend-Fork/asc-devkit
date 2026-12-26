@@ -95,8 +95,6 @@ def _gen_compile_cmd_920r1(
         "-mllvm",
         "-cce-aicore-addr-transform",
         "-mllvm",
-        "--cce-aicore-jump-expand=true",
-        "-mllvm",
         "-cce-aicore-dcci-insert-for-scalar=false",
     ]
     if global_var_storage.get_variable("ascendc_enable_sanitizer"):
@@ -160,8 +158,6 @@ def _gen_compile_cmd_920r2(
         "-mllvm",
         "-cce-aicore-addr-transform",
         "-mllvm",
-        "--cce-aicore-jump-expand=true",
-        "-mllvm",
         "-cce-aicore-dcci-insert-for-scalar=false",
     ]
     if global_var_storage.get_variable("ascendc_enable_sanitizer"):
@@ -218,8 +214,6 @@ def _gen_compile_cmd_c310(
         "-cce-aicore-record-overflow=false",
         "-mllvm",
         "-cce-aicore-addr-transform",
-        "-mllvm",
-        "--cce-aicore-jump-expand=true",
         "-mllvm",
         "-cce-aicore-dcci-insert-for-scalar=false",
     ]
@@ -340,8 +334,6 @@ def _gen_compile_cmd_m510(
         "-mllvm",
         "-cce-aicore-addr-transform",
         "-mllvm",
-        "--cce-aicore-jump-expand=true",
-        "-mllvm",
         "-cce-aicore-dcci-insert-for-scalar=false",
     ]
     if global_var_storage.get_variable("ascendc_enable_sanitizer"):
@@ -395,8 +387,6 @@ def _gen_compile_cmd_516r2(
         "-cce-aicore-record-overflow=false",
         "-mllvm",
         "-cce-aicore-addr-transform",
-        "-mllvm",
-        "--cce-aicore-jump-expand=true",
         "-mllvm",
         "-cce-aicore-dcci-insert-for-scalar=false",
         "-mllvm",
