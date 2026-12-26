@@ -207,7 +207,7 @@ __aicore__ inline void asc_set_copy_pad_val(uint64_t pad_value);
  * destination gaps between blocks.
  *
  * @override_id asc_copy_ub2ub__PUv_PUv_u16_u16_u16_u16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination UB start address; must be 32-byte aligned.
  * @param [in] src Source UB start address; must be 32-byte aligned.
  * @param [in] burst_count Number of consecutive data blocks to move; range [1, 65535].
@@ -216,7 +216,7 @@ __aicore__ inline void asc_set_copy_pad_val(uint64_t pad_value);
  * @param [in] dst_gap Gap between adjacent destination blocks in DataBlocks of 32 bytes; range [0, 2^16 - 1].
  *
  * @pipeline PIPE_V
- * @alignment dst (__ubuf__) and src (__ubuf__) both require 32-byte alignment inside usable UB (248 KiB). For 6-arg
+ * @alignment dst (__ubuf__) and src (__ubuf__) both require 32-byte alignment inside usable UB. For 6-arg
  *   strided copy, burst_len/src_gap/dst_gap are in 32-byte DataBlocks with tail-to-next-head gap formula addr_i = base
  *   + i * (burst_len + gap) * 32 (gap = 0 is contiguous).
  * @overlap Active source and destination 32-byte DataBlocks must not overlap; strided spans may interleave only when
@@ -232,13 +232,13 @@ __aicore__ inline void asc_copy_ub2ub(
  * DataBlocks.
  *
  * @override_id asc_copy_ub2ub__PUv_PUv_u32
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination UB start address; must be 32-byte aligned.
  * @param [in] src Source UB start address; must be 32-byte aligned.
  * @param [in] size Number of bytes to copy; range [32, 65535 x 32] and a multiple of 32.
  *
  * @pipeline PIPE_V
- * @alignment dst (__ubuf__) and src (__ubuf__) both require 32-byte alignment inside usable UB (248 KiB). For 6-arg
+ * @alignment dst (__ubuf__) and src (__ubuf__) both require 32-byte alignment inside usable UB. For 6-arg
  *   strided copy, burst_len/src_gap/dst_gap are in 32-byte DataBlocks with tail-to-next-head gap formula addr_i = base
  *   + i * (burst_len + gap) * 32 (gap = 0 is contiguous).
  * @overlap Active source and destination 32-byte DataBlocks must not overlap; strided spans may interleave only when
@@ -451,13 +451,15 @@ __aicore__ inline void asc_copy_ub2gm(
  * @brief Copies a contiguous byte range from Global Memory to Unified Buffer.
  *
  * @override_id asc_copy_gm2ub__PUv_PGv_u32
- * @archs 2201 3510
- * @param [out] dst Destination UB address receiving the copied data.
+ * @archs 2201 3510 9201
+ * @param [out] dst 32-byte aligned UB destination. Reserve space for the final padded 32-byte block.
  * @param [in] src Source Global Memory address.
- * @param [in] size Number of bytes to copy; the size must be 32-byte aligned for this contiguous prototype.
+ * @param [in] size Transfer length in bytes. On 2201, use a multiple of 32.
+ * On 3510 and 9201, use 1 to 2097151 bytes, aligned to the element size (2 bytes for b16, 4 for b32).
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) and src (__gm__) require 32-byte alignment inside usable UB (248 KiB).
+ * @alignment UB addresses require 32-byte alignment; GM addresses require 1-byte alignment.
+ *   Reserve writable UB space for the transfer length rounded up to a multiple of 32 bytes.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api None
  */
@@ -510,15 +512,16 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * 32-byte boundary.
  *
  * @override_id asc_copy_gm2ub_align__PUi8_PGi8_u32
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Start address of the Unified Buffer region that receives the copied int8_t data; must be 32-byte
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the int8_t data to read; must be 1-byte aligned.
- * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ * @param [in] size Transfer length in bytes. On 2201, use 0 to 2097151 (0 is a no-op).
+ * On 3510 and 9201, use 1 to 2097151 bytes, aligned to the element size (2 bytes for b16, 4 for b32).
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
- *   requires 1-byte alignment.
+ * @alignment UB addresses require 32-byte alignment; GM addresses require 1-byte alignment.
+ *   Reserve writable UB space for the transfer length rounded up to a multiple of 32 bytes.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api None
  */
@@ -554,15 +557,16 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * a 32-byte boundary.
  *
  * @override_id asc_copy_gm2ub_align__PUu8_PGu8_u32
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Start address of the Unified Buffer region that receives the copied uint8_t data; must be 32-byte
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the uint8_t data to read; must be 1-byte aligned.
- * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ * @param [in] size Transfer length in bytes. On 2201, use 0 to 2097151 (0 is a no-op).
+ * On 3510 and 9201, use 1 to 2097151 bytes, aligned to the element size (2 bytes for b16, 4 for b32).
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
- *   requires 1-byte alignment.
+ * @alignment UB addresses require 32-byte alignment; GM addresses require 1-byte alignment.
+ *   Reserve writable UB space for the transfer length rounded up to a multiple of 32 bytes.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api None
  */
@@ -598,15 +602,16 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * 32-byte boundary.
  *
  * @override_id asc_copy_gm2ub_align__PUf16_PGf16_u32
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Start address of the Unified Buffer region that receives the copied half data; must be 32-byte
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the half data to read; must be 1-byte aligned.
- * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ * @param [in] size Transfer length in bytes. On 2201, use 0 to 2097151 (0 is a no-op).
+ * On 3510 and 9201, use 1 to 2097151 bytes, aligned to the element size (2 bytes for b16, 4 for b32).
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
- *   requires 1-byte alignment.
+ * @alignment UB addresses require 32-byte alignment; GM addresses require 1-byte alignment.
+ *   Reserve writable UB space for the transfer length rounded up to a multiple of 32 bytes.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api None
  */
@@ -643,16 +648,17 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * to a 32-byte boundary.
  *
  * @override_id asc_copy_gm2ub_align__PUbf16_PGbf16_u32
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Start address of the Unified Buffer region that receives the copied bfloat16_t data; must be 32-byte
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the bfloat16_t data to read; must be 1-byte
  * aligned.
- * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ * @param [in] size Transfer length in bytes. On 2201, use 0 to 2097151 (0 is a no-op).
+ * On 3510 and 9201, use 1 to 2097151 bytes, aligned to the element size (2 bytes for b16, 4 for b32).
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
- *   requires 1-byte alignment.
+ * @alignment UB addresses require 32-byte alignment; GM addresses require 1-byte alignment.
+ *   Reserve writable UB space for the transfer length rounded up to a multiple of 32 bytes.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api None
  */
@@ -688,15 +694,16 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * a 32-byte boundary.
  *
  * @override_id asc_copy_gm2ub_align__PUi16_PGi16_u32
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Start address of the Unified Buffer region that receives the copied int16_t data; must be 32-byte
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the int16_t data to read; must be 1-byte aligned.
- * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ * @param [in] size Transfer length in bytes. On 2201, use 0 to 2097151 (0 is a no-op).
+ * On 3510 and 9201, use 1 to 2097151 bytes, aligned to the element size (2 bytes for b16, 4 for b32).
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
- *   requires 1-byte alignment.
+ * @alignment UB addresses require 32-byte alignment; GM addresses require 1-byte alignment.
+ *   Reserve writable UB space for the transfer length rounded up to a multiple of 32 bytes.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api None
  */
@@ -732,15 +739,16 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * a 32-byte boundary.
  *
  * @override_id asc_copy_gm2ub_align__PUu16_PGu16_u32
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Start address of the Unified Buffer region that receives the copied uint16_t data; must be 32-byte
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the uint16_t data to read; must be 1-byte aligned.
- * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ * @param [in] size Transfer length in bytes. On 2201, use 0 to 2097151 (0 is a no-op).
+ * On 3510 and 9201, use 1 to 2097151 bytes, aligned to the element size (2 bytes for b16, 4 for b32).
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
- *   requires 1-byte alignment.
+ * @alignment UB addresses require 32-byte alignment; GM addresses require 1-byte alignment.
+ *   Reserve writable UB space for the transfer length rounded up to a multiple of 32 bytes.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api None
  */
@@ -776,15 +784,16 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * 32-byte boundary.
  *
  * @override_id asc_copy_gm2ub_align__PUf32_PGf32_u32
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Start address of the Unified Buffer region that receives the copied float data; must be 32-byte
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the float data to read; must be 1-byte aligned.
- * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ * @param [in] size Transfer length in bytes. On 2201, use 0 to 2097151 (0 is a no-op).
+ * On 3510 and 9201, use 1 to 2097151 bytes, aligned to the element size (2 bytes for b16, 4 for b32).
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
- *   requires 1-byte alignment.
+ * @alignment UB addresses require 32-byte alignment; GM addresses require 1-byte alignment.
+ *   Reserve writable UB space for the transfer length rounded up to a multiple of 32 bytes.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api None
  */
@@ -824,11 +833,12 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * @param [out] dst Start address of the Unified Buffer region that receives the copied int32_t data; must be 32-byte
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the int32_t data to read; must be 1-byte aligned.
- * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ * @param [in] size Transfer length in bytes. On 2201, use 0 to 2097151 (0 is a no-op).
+ * On 3510 and 9201, use 1 to 2097151 bytes, aligned to the element size (2 bytes for b16, 4 for b32).
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
- *   requires 1-byte alignment.
+ * @alignment UB addresses require 32-byte alignment; GM addresses require 1-byte alignment.
+ *   Reserve writable UB space for the transfer length rounded up to a multiple of 32 bytes.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api None
  */
@@ -868,11 +878,12 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * @param [out] dst Start address of the Unified Buffer region that receives the copied uint32_t data; must be 32-byte
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the uint32_t data to read; must be 1-byte aligned.
- * @param [in] size Transfer length in bytes, in the range [0, 2097151]; a value of 0 makes the call a no-op.
+ * @param [in] size Transfer length in bytes. On 2201, use 0 to 2097151 (0 is a no-op).
+ * On 3510 and 9201, use 1 to 2097151 bytes, aligned to the element size (2 bytes for b16, 4 for b32).
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
- *   requires 1-byte alignment.
+ * @alignment UB addresses require 32-byte alignment; GM addresses require 1-byte alignment.
+ *   Reserve writable UB space for the transfer length rounded up to a multiple of 32 bytes.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api None
  */
@@ -1370,6 +1381,19 @@ __aicore__ inline void asc_copy_ub2gm_align(
 __aicore__ inline void asc_copy_ub2gm_align(__gm__ uint64_t* dst, __ubuf__ uint64_t* src, uint32_t size);
 
 // ==========asc_copy_gm2ub==========
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub
+ * @brief Copies data in strided bursts from GM to UB.
+ *
+ * @override_id asc_copy_gm2ub__PUv_PGv_u32_u32_u64_u32
+ * @archs 3510 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ */
 __aicore__ inline void asc_copy_gm2ub(
     __ubuf__ void* dst, __gm__ void* src, uint32_t burst_count, uint32_t burst_len, uint64_t src_stride,
     uint32_t dst_stride);
@@ -1383,7 +1407,7 @@ __aicore__ inline void asc_copy_ub2gm(
  * through dst_stride and padding short blocks with constant or dummy data.
  *
  * @override_id asc_copy_gm2ub_align__PUu8_PGu8_u32_u32_u8_u8_b_loadl2_u64_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination UB start address; it must be 32-byte aligned and large enough for the padded, strided
  * layout of the burst_count blocks.
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
@@ -1405,7 +1429,7 @@ __aicore__ inline void asc_copy_ub2gm(
  * when burst_count is 1.
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside usable UB); src (__gm__)
  *   requires 1-byte alignment.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
@@ -1422,7 +1446,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * dst_stride and padding short blocks with constant or dummy data.
  *
  * @override_id asc_copy_gm2ub_align__PUi8_PGi8_u32_u32_u8_u8_b_loadl2_u64_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination UB start address; it must be 32-byte aligned and large enough for the padded, strided
  * layout of the burst_count blocks.
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
@@ -1444,7 +1468,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * when burst_count is 1.
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside usable UB); src (__gm__)
  *   requires 1-byte alignment.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
@@ -1461,7 +1485,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * through dst_stride and padding short blocks with constant or dummy data.
  *
  * @override_id asc_copy_gm2ub_align__PUu16_PGu16_u32_u32_u8_u8_b_loadl2_u64_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination UB start address; it must be 32-byte aligned and large enough for the padded, strided
  * layout of the burst_count blocks.
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
@@ -1483,7 +1507,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * when burst_count is 1.
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside usable UB); src (__gm__)
  *   requires 1-byte alignment.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
@@ -1500,7 +1524,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * through dst_stride and padding short blocks with constant or dummy data.
  *
  * @override_id asc_copy_gm2ub_align__PUi16_PGi16_u32_u32_u8_u8_b_loadl2_u64_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination UB start address; it must be 32-byte aligned and large enough for the padded, strided
  * layout of the burst_count blocks.
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
@@ -1522,7 +1546,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * when burst_count is 1.
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside usable UB); src (__gm__)
  *   requires 1-byte alignment.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
@@ -1539,7 +1563,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * through dst_stride and padding short blocks with constant or dummy data.
  *
  * @override_id asc_copy_gm2ub_align__PUu32_PGu32_u32_u32_u8_u8_b_loadl2_u64_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination UB start address; it must be 32-byte aligned and large enough for the padded, strided
  * layout of the burst_count blocks.
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
@@ -1561,7 +1585,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * when burst_count is 1.
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside usable UB); src (__gm__)
  *   requires 1-byte alignment.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
@@ -1578,7 +1602,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * through dst_stride and padding short blocks with constant or dummy data.
  *
  * @override_id asc_copy_gm2ub_align__PUi32_PGi32_u32_u32_u8_u8_b_loadl2_u64_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination UB start address; it must be 32-byte aligned and large enough for the padded, strided
  * layout of the burst_count blocks.
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
@@ -1600,7 +1624,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * when burst_count is 1.
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside usable UB); src (__gm__)
  *   requires 1-byte alignment.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
@@ -1617,7 +1641,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * dst_stride and padding short blocks with constant or dummy data.
  *
  * @override_id asc_copy_gm2ub_align__PUf16_PGf16_u32_u32_u8_u8_b_loadl2_u64_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination UB start address; it must be 32-byte aligned and large enough for the padded, strided
  * layout of the burst_count blocks.
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
@@ -1639,7 +1663,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * when burst_count is 1.
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside usable UB); src (__gm__)
  *   requires 1-byte alignment.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
@@ -1656,7 +1680,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * dst_stride and padding short blocks with constant or dummy data.
  *
  * @override_id asc_copy_gm2ub_align__PUf32_PGf32_u32_u32_u8_u8_b_loadl2_u64_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination UB start address; it must be 32-byte aligned and large enough for the padded, strided
  * layout of the burst_count blocks.
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
@@ -1678,7 +1702,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * when burst_count is 1.
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside usable UB); src (__gm__)
  *   requires 1-byte alignment.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
@@ -1695,7 +1719,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * through dst_stride and padding short blocks with constant or dummy data.
  *
  * @override_id asc_copy_gm2ub_align__PUhf8_PGhf8_u32_u32_u8_u8_b_loadl2_u64_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination UB start address; it must be 32-byte aligned and large enough for the padded, strided
  * layout of the burst_count blocks.
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
@@ -1717,7 +1741,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * when burst_count is 1.
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside usable UB); src (__gm__)
  *   requires 1-byte alignment.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
@@ -1734,7 +1758,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * through dst_stride and padding short blocks with constant or dummy data.
  *
  * @override_id asc_copy_gm2ub_align__PUbf16_PGbf16_u32_u32_u8_u8_b_loadl2_u64_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination UB start address; it must be 32-byte aligned and large enough for the padded, strided
  * layout of the burst_count blocks.
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
@@ -1756,7 +1780,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * when burst_count is 1.
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside usable UB); src (__gm__)
  *   requires 1-byte alignment.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
@@ -1773,7 +1797,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * through dst_stride and padding short blocks with constant or dummy data.
  *
  * @override_id asc_copy_gm2ub_align__PUf8e5m2_PGf8e5m2_u32_u32_u8_u8_b_loadl2_u64_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination UB start address; it must be 32-byte aligned and large enough for the padded, strided
  * layout of the burst_count blocks.
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
@@ -1795,7 +1819,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * when burst_count is 1.
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside usable UB); src (__gm__)
  *   requires 1-byte alignment.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
@@ -1812,7 +1836,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * through dst_stride and padding short blocks with constant or dummy data.
  *
  * @override_id asc_copy_gm2ub_align__PUf8e4m3_PGf8e4m3_u32_u32_u8_u8_b_loadl2_u64_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination UB start address; it must be 32-byte aligned and large enough for the padded, strided
  * layout of the burst_count blocks.
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
@@ -1834,7 +1858,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * when burst_count is 1.
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside 248 KiB UB); src (__gm__)
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve padded strided layout inside usable UB); src (__gm__)
  *   requires 1-byte alignment.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api Call asc_set_copy_pad_val(pad_value) beforehand whenever enable_constant_pad is true OR left_padding_num
@@ -1851,7 +1875,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * with hardware dummy data.
  *
  * @override_id asc_copy_gm2ub_align__PUhf8_PGhf8_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination UB start address for the copied hifloat8_t block; it must be 32-byte aligned and must
  * also reserve the 32-byte padded space when size is not a multiple of 32.
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
@@ -1859,7 +1883,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * imposes no extra multiple-of-dtype requirement on the byte count so that whole hifloat8_t elements are transferred.
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside usable UB); src (__gm__)
  *   requires 1-byte alignment.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api None
@@ -1872,7 +1896,7 @@ __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ hifloat8_t* dst, __gm__ hif
  * with hardware dummy data.
  *
  * @override_id asc_copy_gm2ub_align__PUf8e5m2_PGf8e5m2_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination UB start address for the copied fp8_e5m2_t block; it must be 32-byte aligned and must
  * also reserve the 32-byte padded space when size is not a multiple of 32.
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
@@ -1880,7 +1904,7 @@ __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ hifloat8_t* dst, __gm__ hif
  * imposes no extra multiple-of-dtype requirement on the byte count so that whole fp8_e5m2_t elements are transferred.
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside usable UB); src (__gm__)
  *   requires 1-byte alignment.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api None
@@ -1893,7 +1917,7 @@ __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ fp8_e5m2_t* dst, __gm__ fp8
  * with hardware dummy data.
  *
  * @override_id asc_copy_gm2ub_align__PUf8e4m3_PGf8e4m3_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination UB start address for the copied fp8_e4m3fn_t block; it must be 32-byte aligned and must
  * also reserve the 32-byte padded space when size is not a multiple of 32.
  * @param [in] src Source GM start address; it only needs 1-byte alignment.
@@ -1901,18 +1925,47 @@ __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ fp8_e5m2_t* dst, __gm__ fp8
  * imposes no extra multiple-of-dtype requirement on the byte count so that whole fp8_e4m3fn_t elements are transferred.
  *
  * @pipeline PIPE_MTE2
- * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside 248 KiB UB); src (__gm__)
+ * @alignment dst (__ubuf__) requires 32-byte alignment (reserve 32B padded tail inside usable UB); src (__gm__)
  *   requires 1-byte alignment.
  * @overlap None (disjoint GM source and UB destination address spaces).
  * @paired_api None
  */
 __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ fp8_e4m3fn_t* dst, __gm__ fp8_e4m3fn_t* src, uint32_t size);
 
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB.
+ *
+ * @override_id asc_copy_gm2ub_align__PUf8e8m0_PGf8e8m0_u32_u32_u8_u8_b_loadl2_u64_u32
+ * @archs 3510 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint32_t burst_count, uint32_t burst_len,
     uint8_t left_padding_num, uint8_t right_padding_num, bool enable_constant_pad, asc_load_l2_cache_mode l2_cache_mode,
     uint64_t src_stride, uint32_t dst_stride);
 
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies a contiguous byte range from GM to UB.
+ *
+ * @override_id asc_copy_gm2ub_align__PUf8e8m0_PGf8e8m0_u32
+ * @archs 3510 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] size Number of bytes to copy, from 1 to 2097151.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint32_t size);
 
 // ==========asc_copy_ub2gm_align(int8_t/uint8_t/fp8_e5m2_t/fp8_e4m3fn_t/hifloat8_t/int16_t/uint16_t/half/bfloat16_t/int32_t/uint32_t/float)==========
@@ -2419,7 +2472,7 @@ __aicore__ inline void asc_set_ub2gm_loop2_stride(uint64_t loop2_src_stride, uin
  * @brief Sets the inner and outer loop iteration counts for asc_copy_gm2ub_align loop-copy mode.
  *
  * @override_id asc_set_gm2ub_loop_size__u64_u64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] loop1_size Number of iterations of the inner loop loop1; range [0, 2^21 - 1], and 0 means the inner loop
  * does not execute so the following asc_copy_gm2ub_align transfers no data.
  * @param [in] loop2_size Number of iterations of the outer loop loop2; range [0, 2^22 - 1], and 0 means the outer loop
@@ -2437,7 +2490,7 @@ __aicore__ inline void asc_set_gm2ub_loop_size(uint64_t loop1_size, uint64_t loo
  * @brief Sets the inner-loop source and destination strides for asc_copy_gm2ub_align loop-copy mode.
  *
  * @override_id asc_set_gm2ub_loop1_stride__u64_u64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] loop1_src_stride Data block interval between adjacent iterations of the inner loop in the source operand,
  * in bytes; range [0, 2^40 - 1].
  * @param [in] loop1_dst_stride Data block interval between adjacent iterations of the inner loop in the destination
@@ -2455,7 +2508,7 @@ __aicore__ inline void asc_set_gm2ub_loop1_stride(uint64_t loop1_src_stride, uin
  * @brief Sets the outer-loop source and destination strides for asc_copy_gm2ub_align loop-copy mode.
  *
  * @override_id asc_set_gm2ub_loop2_stride__u64_u64
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] loop2_src_stride Data block interval between adjacent iterations of the outer loop in the source operand,
  * in bytes; range [0, 2^40 - 1].
  * @param [in] loop2_dst_stride Data block interval between adjacent iterations of the outer loop in the destination
@@ -3319,7 +3372,7 @@ __aicore__ inline void asc_ndim_copy_dci();
  * and destination gaps between blocks.
  *
  * @override_id asc_copy_ub2l1__PL1v_PUv_u16_u16_u16_u16
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination L1 Buffer start address; must be 32-byte aligned.
  * @param [in] src Source UB start address; must be 32-byte aligned.
  * @param [in] burst_count Number of consecutive transfer blocks; range [1, 4095].
@@ -3329,7 +3382,7 @@ __aicore__ inline void asc_ndim_copy_dci();
  *
  * @pipeline PIPE_MTE3
  * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__ubuf__) requires 32-byte alignment in
- *   UB (248 KiB).
+ *   UB.
  * @overlap None (disjoint UB source and L1 destination address spaces).
  * @paired_api None
  */
@@ -3342,25 +3395,54 @@ __aicore__ inline void asc_copy_ub2l1(
  * DataBlocks.
  *
  * @override_id asc_copy_ub2l1__PL1v_PUv_u32
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination L1 Buffer start address; must be 32-byte aligned.
  * @param [in] src Source UB start address; must be 32-byte aligned.
  * @param [in] size Number of bytes to copy; range [32, 4095 x 32] and a multiple of 32.
  *
  * @pipeline PIPE_MTE3
  * @alignment dst (__cbuf__) requires 32-byte alignment in L1 (512 KiB); src (__ubuf__) requires 32-byte alignment in
- *   UB (248 KiB).
+ *   UB.
  * @overlap None (disjoint UB source and L1 destination address spaces).
  * @paired_api None
  */
 __aicore__ inline void asc_copy_ub2l1(__cbuf__ void* dst, __ubuf__ void* src, uint32_t size);
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB.
+ *
+ * @override_id asc_copy_gm2ub_align__PUf8e6m2_PGf8e6m2_u32_u32_u8_u8_b_loadl2_u64_u32
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint32_t burst_count, uint32_t burst_len,
     uint8_t left_padding_num, uint8_t right_padding_num, bool enable_constant_pad, asc_load_l2_cache_mode l2_cache_mode,
     uint64_t src_stride, uint32_t dst_stride);
 
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies a contiguous byte range from GM to UB.
+ *
+ * @override_id asc_copy_gm2ub_align__PUf8e6m2_PGf8e6m2_u32
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] size Number of bytes to copy, from 1 to 2097151.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(__ubuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint32_t size);
 
 __aicore__ inline void asc_copy_ub2gm_align(
@@ -4927,62 +5009,386 @@ __aicore__ inline void asc_ndim_copy_gm2ub(
     uint32_t loop3_size, uint32_t loop4_size, uint8_t loop0_lp_count, uint8_t loop0_rp_count, bool padding_mode,
     asc_load_l2_cache_mode l2_cache_mode);
 
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub
+ * @brief Copies data in strided bursts from GM to UB. Enable preloading without synchronization only for independent
+ * transfers.
+ *
+ * @override_id asc_copy_gm2ub__PUv_PGv_u32_u32_b_u64_u32_b
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_pre_load_ignore_sync Allow the preload to bypass synchronization when true.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_copy_gm2ub(
     __ubuf__ void* dst, __gm__ void* src, uint32_t burst_count, uint32_t burst_len, bool enable_pre_load_ignore_sync,
     uint64_t src_stride, uint32_t dst_stride, bool enable_retry);
 
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB. Enable preloading without synchronization only for independent
+ * transfers.
+ *
+ * @override_id asc_copy_gm2ub_align__PUu8_PGu8_u32_u32_u8_u8_b_b_loadl2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] enable_pre_load_ignore_sync Allow the preload to bypass synchronization when true.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ uint8_t* dst, __gm__ uint8_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
     uint8_t right_padding_num, bool enable_constant_pad, bool enable_pre_load_ignore_sync,
     asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB. Enable preloading without synchronization only for independent
+ * transfers.
+ *
+ * @override_id asc_copy_gm2ub_align__PUi8_PGi8_u32_u32_u8_u8_b_b_loadl2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] enable_pre_load_ignore_sync Allow the preload to bypass synchronization when true.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ int8_t* dst, __gm__ int8_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
     uint8_t right_padding_num, bool enable_constant_pad, bool enable_pre_load_ignore_sync,
     asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB. Enable preloading without synchronization only for independent
+ * transfers.
+ *
+ * @override_id asc_copy_gm2ub_align__PUu16_PGu16_u32_u32_u8_u8_b_b_loadl2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] enable_pre_load_ignore_sync Allow the preload to bypass synchronization when true.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ uint16_t* dst, __gm__ uint16_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
     uint8_t right_padding_num, bool enable_constant_pad, bool enable_pre_load_ignore_sync,
     asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB. Enable preloading without synchronization only for independent
+ * transfers.
+ *
+ * @override_id asc_copy_gm2ub_align__PUi16_PGi16_u32_u32_u8_u8_b_b_loadl2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] enable_pre_load_ignore_sync Allow the preload to bypass synchronization when true.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ int16_t* dst, __gm__ int16_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
     uint8_t right_padding_num, bool enable_constant_pad, bool enable_pre_load_ignore_sync,
     asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB. Enable preloading without synchronization only for independent
+ * transfers.
+ *
+ * @override_id asc_copy_gm2ub_align__PUu32_PGu32_u32_u32_u8_u8_b_b_loadl2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] enable_pre_load_ignore_sync Allow the preload to bypass synchronization when true.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ uint32_t* dst, __gm__ uint32_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
     uint8_t right_padding_num, bool enable_constant_pad, bool enable_pre_load_ignore_sync,
     asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB. Enable preloading without synchronization only for independent
+ * transfers.
+ *
+ * @override_id asc_copy_gm2ub_align__PUi32_PGi32_u32_u32_u8_u8_b_b_loadl2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] enable_pre_load_ignore_sync Allow the preload to bypass synchronization when true.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ int32_t* dst, __gm__ int32_t* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
     uint8_t right_padding_num, bool enable_constant_pad, bool enable_pre_load_ignore_sync,
     asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB. Enable preloading without synchronization only for independent
+ * transfers.
+ *
+ * @override_id asc_copy_gm2ub_align__PUf16_PGf16_u32_u32_u8_u8_b_b_loadl2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] enable_pre_load_ignore_sync Allow the preload to bypass synchronization when true.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ half* dst, __gm__ half* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
     uint8_t right_padding_num, bool enable_constant_pad, bool enable_pre_load_ignore_sync,
     asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB. Enable preloading without synchronization only for independent
+ * transfers.
+ *
+ * @override_id asc_copy_gm2ub_align__PUf32_PGf32_u32_u32_u8_u8_b_b_loadl2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] enable_pre_load_ignore_sync Allow the preload to bypass synchronization when true.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ float* dst, __gm__ float* src, uint32_t burst_count, uint32_t burst_len, uint8_t left_padding_num,
     uint8_t right_padding_num, bool enable_constant_pad, bool enable_pre_load_ignore_sync,
     asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB. Enable preloading without synchronization only for independent
+ * transfers.
+ *
+ * @override_id asc_copy_gm2ub_align__PUhf8_PGhf8_u32_u32_u8_u8_b_b_loadl2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] enable_pre_load_ignore_sync Allow the preload to bypass synchronization when true.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ hifloat8_t* dst, __gm__ hifloat8_t* src, uint32_t burst_count, uint32_t burst_len,
     uint8_t left_padding_num, uint8_t right_padding_num, bool enable_constant_pad, bool enable_pre_load_ignore_sync,
     asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB. Enable preloading without synchronization only for independent
+ * transfers.
+ *
+ * @override_id asc_copy_gm2ub_align__PUbf16_PGbf16_u32_u32_u8_u8_b_b_loadl2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] enable_pre_load_ignore_sync Allow the preload to bypass synchronization when true.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ bfloat16_t* dst, __gm__ bfloat16_t* src, uint32_t burst_count, uint32_t burst_len,
     uint8_t left_padding_num, uint8_t right_padding_num, bool enable_constant_pad, bool enable_pre_load_ignore_sync,
     asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB. Enable preloading without synchronization only for independent
+ * transfers.
+ *
+ * @override_id asc_copy_gm2ub_align__PUf8e5m2_PGf8e5m2_u32_u32_u8_u8_b_b_loadl2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] enable_pre_load_ignore_sync Allow the preload to bypass synchronization when true.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ fp8_e5m2_t* dst, __gm__ fp8_e5m2_t* src, uint32_t burst_count, uint32_t burst_len,
     uint8_t left_padding_num, uint8_t right_padding_num, bool enable_constant_pad, bool enable_pre_load_ignore_sync,
     asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB. Enable preloading without synchronization only for independent
+ * transfers.
+ *
+ * @override_id asc_copy_gm2ub_align__PUf8e8m0_PGf8e8m0_u32_u32_u8_u8_b_b_loadl2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] enable_pre_load_ignore_sync Allow the preload to bypass synchronization when true.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ fp8_e8m0_t* dst, __gm__ fp8_e8m0_t* src, uint32_t burst_count, uint32_t burst_len,
     uint8_t left_padding_num, uint8_t right_padding_num, bool enable_constant_pad, bool enable_pre_load_ignore_sync,
     asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB. Enable preloading without synchronization only for independent
+ * transfers.
+ *
+ * @override_id asc_copy_gm2ub_align__PUf8e4m3_PGf8e4m3_u32_u32_u8_u8_b_b_loadl2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] enable_pre_load_ignore_sync Allow the preload to bypass synchronization when true.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ fp8_e4m3fn_t* dst, __gm__ fp8_e4m3fn_t* src, uint32_t burst_count, uint32_t burst_len,
     uint8_t left_padding_num, uint8_t right_padding_num, bool enable_constant_pad, bool enable_pre_load_ignore_sync,
     asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove.asc_copy_gm2ub_align
+ * @brief Copies data in strided bursts from GM to UB. Enable preloading without synchronization only for independent
+ * transfers.
+ *
+ * @override_id asc_copy_gm2ub_align__PUf8e6m2_PGf8e6m2_u32_u32_u8_u8_b_b_loadl2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] burst_count Number of bursts, from 1 to 2097151.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] left_padding_num Number of elements to pad on the left.
+ * @param [in] right_padding_num Number of elements to pad on the right.
+ * @param [in] enable_constant_pad When both padding counts are zero, use the configured constant if true or hardware
+ * dummy data if false.
+ * @param [in] enable_pre_load_ignore_sync Allow the preload to bypass synchronization when true.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] src_stride Distance in bytes between successive source burst starts.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_copy_gm2ub_align(
     __ubuf__ fp8_e6m2_t* dst, __gm__ fp8_e6m2_t* src, uint32_t burst_count, uint32_t burst_len,
     uint8_t left_padding_num, uint8_t right_padding_num, bool enable_constant_pad, bool enable_pre_load_ignore_sync,

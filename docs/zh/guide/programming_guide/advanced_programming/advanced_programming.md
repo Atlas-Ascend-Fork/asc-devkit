@@ -75,3 +75,6 @@
   - [TensorFlow框架](./ai_framework_adaptation/tensorflow_framework.md)
 - [SIMT协作组](./simt_cooperative_groups.md)
 - [AOT编译优化](./aot_compilation_optimization.md)
+<!-- npu="960" id1 -->
+- [MTE2支持Pre-Allocation](./mte2_pre_allocation.md)
+<!-- end id1 -->

@@ -148,6 +148,9 @@
     - [TensorFlow框架](./advanced_programming/ai_framework_adaptation/tensorflow_framework.md)
   - [SIMT协作组](./advanced_programming/simt_cooperative_groups.md)
   - [AOT编译优化](./advanced_programming/aot_compilation_optimization.md)
+  <!-- npu="960" id1 -->
+  - [MTE2支持Pre-Allocation](./advanced_programming/mte2_pre_allocation.md)
+  <!-- end id1 -->
 - [附录](./appendix/appendix.md)
   - [show_kernel_debug_data工具](./appendix/show_kernel_debug_data_tool.md)
   - [msobjdump工具](./appendix/msobjdump_tool.md)

@@ -183,6 +183,9 @@
     - [SIMT协作组](./programming_guide/advanced_programming/simt_cooperative_groups.md)
 
     - [AOT编译优化](./programming_guide/advanced_programming/aot_compilation_optimization.md)
+    <!-- npu="960" id1 -->
+    - [MTE2支持Pre-Allocation](./programming_guide/advanced_programming/mte2_pre_allocation.md)
+    <!-- end id1 -->
 
   - [附录](programming_guide/appendix/appendix.md)
     - [show_kernel_debug_data工具](programming_guide/appendix/show_kernel_debug_data_tool.md)
