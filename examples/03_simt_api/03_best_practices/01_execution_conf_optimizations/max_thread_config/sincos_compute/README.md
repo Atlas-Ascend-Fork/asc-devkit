@@ -2,7 +2,7 @@
 
 ## 概述
 
-本样例以sincos计算为例，介绍Ascend C SIMT编程方式下的线程配置优化思路。样例包含1个基线版本以及1个优化版本，基线版本中未设置`__launch_bounds__`，编译器按照默认值1024（即每个Block内1024个线程）进行资源分配导致寄存器溢出，优化版本通过配置`__launch_bounds__(512)`，提示编译器每个Block的最大线程数量为512，编译器根据提示在编译过程中充分利用硬件资源，从而避免寄存器溢出，展示SIMT编程方式下合理配置线程数优化性能的调优路径。
+本样例以sincos计算为例，介绍Ascend C SIMT编程方式下的线程配置优化思路。样例包含1个基线版本以及1个优化版本，基线版本配置`__launch_bounds__(2048)`，提示编译器每个Block的最大线程数量为2048，此时每个Thread仅可用16个寄存器，不足以存放sincos计算的全部临时变量，导致寄存器溢出；优化版本配置`__launch_bounds__(1024)`，每个Thread可用32个寄存器，编译器在编译过程中充分利用硬件资源，从而避免寄存器溢出，展示SIMT编程方式下合理配置线程数优化性能的调优路径。
 
 ## 本样例支持的产品及CANN软件版本
 
@@ -38,7 +38,7 @@
   <tr><td align="center">input</td><td align="center">[393216]</td><td align="center">float</td><td align="center">ND</td></tr>
   <tr><td rowspan="2" align="center">样例输出</td><td align="center">output_sin</td><td align="center">[393216]</td><td align="center">float</td><td align="center">ND</td></tr>
   <tr><td align="center">output_cos</td><td align="center">[393216]</td><td align="center">float</td><td align="center">ND</td></tr>
-  <tr><td rowspan="1" align="center">核函数名</td><td colspan="4" align="center">sincos_thread_1024 / sincos_thread_512</td></tr>
+  <tr><td rowspan="1" align="center">核函数名</td><td colspan="4" align="center">sincos_thread_2048 / sincos_thread_1024</td></tr>
   </table>
 
 ## 样例实现
@@ -72,8 +72,8 @@
 
 | Case   | 实现特点                                                                 | 使用的核函数                     | 优化特性                |
 |--------|----------------------------------------------------------------------|----------------------------|---------------------|
-| Case 0 | 不设置launch bounds，使用默认值                                | sincos_thread_1024  | 基线版本，未配置`__launch_bounds__`          |
-| Case 1 | 根据实际算子的计算规模，配置`__launch_bounds__(512)` | sincos_thread_512 | 编译器使用用户指定的配置值进行相应优化 |
+| Case 0 | 配置`__launch_bounds__(2048)`，每Thread仅16个寄存器，触发寄存器溢出 | sincos_thread_2048 | 基线版本，寄存器溢出到Global Memory |
+| Case 1 | 根据实际算子的计算规模，配置`__launch_bounds__(1024)` | sincos_thread_1024 | 编译器使用用户指定的配置值进行相应优化 |
 
 ---
 ### 性能指标说明
@@ -89,17 +89,18 @@
 
 ### Case 0: 基线版本（寄存器溢出）
 
-**样例目标**：不配置`__launch_bounds__`，观察寄存器溢出对性能的影响
+**样例目标**：配置`__launch_bounds__(2048)`，观察寄存器溢出对性能的影响
 
 **核心实现**：
-- 默认线程数为1024，每个Thread仅可用32个寄存器
-- 每个线程计算元素个数为PER\_THREAD\_LOOP，超出32个寄存器限制
+
+- 指定`__launch_bounds__(2048)`，每个Thread仅可用16个寄存器
+- 每个线程计算元素个数为PER\_THREAD\_LOOP（本样例为16），超出16个寄存器限制
 
 **关键代码**：
 
 ```cpp
-__global__ void sincos_thread_1024(float* input, float* output_sin, 
-                                    float* output_cos, uint64_t total_length)
+__global__ __launch_bounds__(2048) void sincos_thread_2048(
+    float* input, float* output_sin, float* output_cos, uint64_t total_length)
 {
     int32_t blk_start_idx = blockIdx.x * THREADS_PER_BLOCK * PER_THREAD_LOOP;
     
@@ -116,24 +117,26 @@ __global__ void sincos_thread_1024(float* input, float* output_sin,
 使用`--cce-res-usage`编译选项查看寄存器使用情况：
 
 ```
-[BISHENG] Function properties for _Z18sincos_thread_1024PfS_S_m_simt_entry: Stack size: 32 bytes, Used register number: 32
+[BISHENG] Function properties for _Z18sincos_thread_2048PfS_S_m_simt_entry: Stack size: 48 bytes, Used register number: 16
 ```
 
 **分析**：
-- Stack size: 32 bytes → 存在寄存器溢出
-- Used register number: 32 → 达到1024线程下的寄存器上限
+
+- Stack size: 48 bytes → 存在寄存器溢出
+- Used register number: 16 → 达到2048线程下的寄存器上限
 - 寄存器溢出导致中间数据存储到Global Memory，增加访存开销
 
 **性能数据**：
 
 | Task Duration(μs) | DCache Read GM(次) | DCache Read Vector(次) | DCache Write Vector(次) |
 |:-----------------:|:-----------------:|:---------------------:|:----------------------:|
-|       102.47       |       256        |         640          |          768          |
+|       170.42       |         256      |          1648        |          2304        |
 
 **性能瓶颈**：
+
 - 寄存器溢出到Global Memory
 - 额外的栈空间访问增加延迟
-- DCache Read Vector / DCache Write Vector次数较高（640次 / 768次）
+- DCache Read Vector / DCache Write Vector 请求数较高（1648 / 2304）
 
 优化方向：通过`__launch_bounds__`提示编译器真实的`blockDim`，充分利用寄存器资源，避免寄存器溢出。
 
@@ -141,18 +144,18 @@ __global__ void sincos_thread_1024(float* input, float* output_sin,
 
 ### Case 1: 优化版本（避免寄存器溢出）
 
-**优化目标**：通过配置`__launch_bounds__(512)`避免寄存器溢出，充分利用寄存器资源，提升性能
+**优化目标**：通过配置`__launch_bounds__(1024)`避免寄存器溢出，充分利用寄存器资源，提升性能
 
 **核心优化**：
-- 指定`__launch_bounds__(512)`，每个Thread可用64个寄存器
-- 每个线程计算元素个数为PER\_THREAD\_LOOP，所需的寄存器在限制范围内
+
+- 指定`__launch_bounds__(1024)`，每个Thread可用32个寄存器
+- 每个线程计算元素个数为PER\_THREAD\_LOOP（本样例为16），所需的寄存器在限制范围内
 
 **关键代码**：
 
 ```cpp
-__global__ __launch_bounds__(512) void sincos_thread_512(float* input, 
-                                    float* output_sin, float* output_cos,
-                                    uint64_t total_length)
+__global__ __launch_bounds__(1024) void sincos_thread_1024(
+    float* input, float* output_sin, float* output_cos, uint64_t total_length)
 {
     int32_t blk_start_idx = blockIdx.x * THREADS_PER_BLOCK * PER_THREAD_LOOP;
     
@@ -167,24 +170,26 @@ __global__ __launch_bounds__(512) void sincos_thread_512(float* input,
 **编译信息**：
 
 ```
-[BISHENG] Function properties for _Z17sincos_thread_512PfS_S_m_simt_entry: Stack size: 0 bytes, Used register number: 48
+[BISHENG] Function properties for _Z18sincos_thread_1024PfS_S_m_simt_entry: Stack size: 0 bytes, Used register number: 32
 ```
 
 **分析**：
+
 - Stack size: 0 bytes → 无寄存器溢出
-- Used register number: 48 → 在64个寄存器限制内
+- Used register number: 32 → 达到1024线程下的寄存器上限（未溢出）
 - 所有中间数据保存在寄存器，避免Global Memory访问
 
 **性能数据**：
 
 | Task Duration(μs) | DCache Read GM(次) | DCache Read Vector(次) | DCache Write Vector(次) |
 |:-----------------:|:-----------------:|:---------------------:|:----------------------:|
-|      96.22       |       256        |         512          |          256          |
+|      103.45       |         256      |           512        |           256        |
 
 **优化效果分析**：
-- Task Duration从102.47μs降低到96.22μs，耗时下降约**6.1%**
-- DCache Read GM保持不变，说明并没有增加额外开销
-- DCache Read Vector从640减小至512， DCache Write Vector从768减小至256，说明没有寄存器溢出后，对于Data Cache的读写次数减少（stack物理位置位于Global Memory，因此寄存器溢出时对于stack的访问会体现在Data Cache的访问次数上）
+
+- Task Duration从170.42μs降低到103.45μs，耗时下降约39.3%
+- DCache Read GM基本保持不变，说明并没有增加额外开销
+- DCache Read Vector从1648减小至512（下降68.9%）， DCache Write Vector从2304减小至256（下降88.9%），说明没有寄存器溢出后，对于Data Cache的读写次数显著减少（stack物理位置位于Global Memory，因此寄存器溢出时对于stack的访问会体现在Data Cache的访问次数上）
 - 寄存器充分利用，避免数据溢出到Global Memory
 
 ---
@@ -192,13 +197,14 @@ __global__ __launch_bounds__(512) void sincos_thread_512(float* input,
 ## 性能对比总结
 
 **综合优化效果**：
-- 从Case 0基线版本到Case 1优化版本，Task Duration从102.47μs降低到96.22μs，耗时下降约6.1%
-- DCache Read Vector从640减小至512，DCache Write Vector从768减小至256
+
+- 从Case 0基线版本到Case 1优化版本，Task Duration从170.42μs降低到103.45μs，耗时下降约39.3%
+- DCache Read Vector从1648减小至512，DCache Write Vector从2304减小至256
 
 | Case version | Task Duration(μs) | Task Duration相对Case 0 | 优化点                   |
 |--------------|-------------------|-----------------------|-----------------------|
-| Case 0       | 102.47             | **1x**                | 基线版本，寄存器溢出到Global Memory |
-| Case 1       | 96.22            | **0.94x**           | 配置launch bounds避免寄存器溢出 |
+| Case 0       | 170.42             | **1x**                | 基线版本，寄存器溢出到Global Memory |
+| Case 1       | 103.45            | **0.61x**           | 配置launch bounds避免寄存器溢出 |
 
 ## 调优建议
 
@@ -238,8 +244,8 @@ __global__ __launch_bounds__(512) void sincos_thread_512(float* input,
   ```bash
   mkdir -p build && cd build;          # 创建并进入build目录
   cmake -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j;  # 编译工程
-  ./sincos_compute 1024                    # 执行基线样例
-  ./sincos_compute 512                     # 执行优化样例
+  ./sincos_compute 2048                    # 执行基线样例
+  ./sincos_compute 1024                    # 执行优化样例
   ```
 
   使用NPU仿真模式时，添加`-DCMAKE_ASC_RUN_MODE=sim`参数即可。
@@ -273,8 +279,8 @@ msOpProf工具是单算子性能分析工具。包含msopprof和msopprof simulat
 使用 `msOpProf` 工具获取详细性能数据：
 
 ```bash
-msopprof ./sincos_compute 1024   # 分析基线case的性能
-msopprof ./sincos_compute 512    # 分析优化case的性能
+msopprof ./sincos_compute 2048   # 分析基线case的性能
+msopprof ./sincos_compute 1024   # 分析优化case的性能
 ```
 
 命令完成后，会在默认目录下生成以"OPPROF_{timestamp}_XXX"命名的文件夹，性能数据文件夹结构示例如下：

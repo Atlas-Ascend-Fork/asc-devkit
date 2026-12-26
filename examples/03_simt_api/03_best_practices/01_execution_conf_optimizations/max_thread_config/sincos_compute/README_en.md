@@ -1,9 +1,8 @@
 # SinCosCompute Performance Tuning Example
 
-
 ## Overview
 
-This example uses sincos computation to demonstrate thread configuration optimization strategies in the Ascend C SIMT programming model. The example includes 1 baseline version and 1 optimized version. In the baseline version, `__launch_bounds__` is not set, and the compiler allocates resources based on the default value of 1024 (that is, 1024 threads per Block), causing register spill. The optimized version configures `__launch_bounds__(512)` to inform the compiler that the maximum number of threads per Block is 512, allowing the compiler to fully utilize hardware resources during compilation and avoid register spill, demonstrating the tuning path of optimizing performance through proper thread count configuration in the SIMT programming model.
+This example uses sincos computation to demonstrate thread configuration optimization strategies in the Ascend C SIMT programming model. The example includes 1 baseline version and 1 optimized version. The baseline version configures `__launch_bounds__(2048)` to inform the compiler that the maximum number of threads per Block is 2048, in which case each thread has only 16 registers available, which is insufficient to hold all temporary variables of the sincos computation, causing register spill. The optimized version configures `__launch_bounds__(1024)`, with 32 registers available per thread, allowing the compiler to fully utilize hardware resources during compilation and avoid register spill, demonstrating the tuning path of optimizing performance through proper thread count configuration in the SIMT programming model.
 
 ## Supported Products and CANN Versions
 
@@ -39,7 +38,7 @@ This example uses sincos computation to demonstrate thread configuration optimiz
   <tr><td align="center">input</td><td align="center">[393216]</td><td align="center">float</td><td align="center">ND</td></tr>
   <tr><td rowspan="2" align="center">Example Output</td><td align="center">output_sin</td><td align="center">[393216]</td><td align="center">float</td><td align="center">ND</td></tr>
   <tr><td align="center">output_cos</td><td align="center">[393216]</td><td align="center">float</td><td align="center">ND</td></tr>
-  <tr><td rowspan="1" align="center">Kernel Function Name</td><td colspan="4" align="center">sincos_thread_1024 / sincos_thread_512</td></tr>
+  <tr><td rowspan="1" align="center">Kernel Function Name</td><td colspan="4" align="center">sincos_thread_2048 / sincos_thread_1024</td></tr>
   </table>
 
 ## Example Implementation
@@ -73,8 +72,8 @@ This example demonstrates the effect of `__launch_bounds__` through 2 independen
 
 | Case   | Implementation Characteristics                                                                 | Kernel Function Used               | Optimization Features           |
 |--------|----------------------------------------------------------------------|----------------------------|---------------------|
-| Case 0 | Do not set launch bounds, use default value                                | sincos_thread_1024  | Baseline version, `__launch_bounds__` not configured          |
-| Case 1 | Configure `__launch_bounds__(512)` based on the actual operator computation scale | sincos_thread_512 | Compiler uses user-specified configuration values for optimization |
+| Case 0 | Configure `__launch_bounds__(2048)`, only 16 registers per thread, triggering register spill | sincos_thread_2048 | Baseline version, register spill to Global Memory |
+| Case 1 | Configure `__launch_bounds__(1024)` based on the actual operator computation scale | sincos_thread_1024 | Compiler uses user-specified configuration values for optimization |
 
 ---
 ### Performance Metrics Description
@@ -90,17 +89,18 @@ This example demonstrates the effect of `__launch_bounds__` through 2 independen
 
 ### Case 0: Baseline Version (Register Spill)
 
-**Example Goal**: Do not configure `__launch_bounds__`, observe the impact of register spill on performance
+**Example Goal**: Configure `__launch_bounds__(2048)`, observe the impact of register spill on performance
 
 **Core Implementation**:
-- Default thread count is 1024, with only 32 registers available per Thread
-- sincosf computation requires more registers, exceeding the 32-register limit
+
+- Specify `__launch_bounds__(2048)`, with only 16 registers available per Thread
+- Each thread computes PER\_THREAD\_LOOP elements (16 in this example), exceeding the 16-register limit
 
 **Key Code**:
 
 ```cpp
-__global__ void sincos_thread_1024(float* input, float* output_sin, 
-                                    float* output_cos, uint64_t total_length)
+__global__ __launch_bounds__(2048) void sincos_thread_2048(
+    float* input, float* output_sin, float* output_cos, uint64_t total_length)
 {
     int32_t blk_start_idx = blockIdx.x * THREADS_PER_BLOCK * PER_THREAD_LOOP;
     
@@ -117,24 +117,26 @@ __global__ void sincos_thread_1024(float* input, float* output_sin,
 Use the `--cce-res-usage` compilation option to view register usage:
 
 ```
-[BISHENG] Function properties for _Z18sincos_thread_1024PfS_S_m_simt_entry: Stack size: 32 bytes, Used register number: 32
+[BISHENG] Function properties for _Z18sincos_thread_2048PfS_S_m_simt_entry: Stack size: 48 bytes, Used register number: 16
 ```
 
 **Analysis**:
-- Stack size: 32 bytes -> register spill exists
-- Used register number: 32 -> reaches the register limit at 1024 threads
+
+- Stack size: 48 bytes -> register spill exists
+- Used register number: 16 -> reaches the register limit at 2048 threads
 - Register spill causes intermediate data to be stored in Global Memory, increasing memory access overhead
 
 **Performance Data**:
 
 | Task Duration(us) | DCache Read GM (count) | DCache Read Vector (count) | DCache Write Vector (count) |
 |:-----------------:|:-----------------:|:---------------------:|:----------------------:|
-|       102.47       |       256        |         640          |          768          |
+|      170.42       |         256      |          1648        |          2304        |
 
 **Performance Bottleneck**:
+
 - Register spill to Global Memory
 - Additional stack space access increases latency
-- DCache Read Vector / DCache Write Vector counts are relatively high (640 / 768 times)
+- DCache Read Vector / DCache Write Vector requests are relatively high (1648 / 2304)
 
 Optimization direction: Use `__launch_bounds__` to inform the compiler of the actual `blockDim`, fully utilize register resources, and avoid register spill.
 
@@ -142,18 +144,18 @@ Optimization direction: Use `__launch_bounds__` to inform the compiler of the ac
 
 ### Case 1: Optimized Version (Avoid Register Spill)
 
-**Optimization Goal**: Avoid register spill by configuring `__launch_bounds__(512)`, fully utilize register resources, and improve performance
+**Optimization Goal**: Avoid register spill by configuring `__launch_bounds__(1024)`, fully utilize register resources, and improve performance
 
 **Core Optimization**:
-- Specify `__launch_bounds__(512)`, with 64 registers available per Thread
+
+- Specify `__launch_bounds__(1024)`, with 32 registers available per Thread
 - Registers required for sincosf computation are within the limit
 
 **Key Code**:
 
 ```cpp
-__global__ __launch_bounds__(512) void sincos_thread_512(float* input, 
-                                    float* output_sin, float* output_cos,
-                                    uint64_t total_length)
+__global__ __launch_bounds__(1024) void sincos_thread_1024(
+    float* input, float* output_sin, float* output_cos, uint64_t total_length)
 {
     int32_t blk_start_idx = blockIdx.x * THREADS_PER_BLOCK * PER_THREAD_LOOP;
     
@@ -168,24 +170,26 @@ __global__ __launch_bounds__(512) void sincos_thread_512(float* input,
 **Compilation Information**:
 
 ```
-[BISHENG] Function properties for _Z17sincos_thread_512PfS_S_m_simt_entry: Stack size: 0 bytes, Used register number: 48
+[BISHENG] Function properties for _Z18sincos_thread_1024PfS_S_m_simt_entry: Stack size: 0 bytes, Used register number: 32
 ```
 
 **Analysis**:
+
 - Stack size: 0 bytes -> no register spill
-- Used register number: 48 -> within the 64-register limit
+- Used register number: 32 -> reaches the register limit at 1024 threads (no spill)
 - All intermediate data is kept in registers, avoiding Global Memory access
 
 **Performance Data**:
 
 | Task Duration(us) | DCache Read GM (count) | DCache Read Vector (count) | DCache Write Vector (count) |
 |:-----------------:|:-----------------:|:---------------------:|:----------------------:|
-|      96.22       |       256        |         512          |          256          |
+|      103.45       |         256      |           512        |           256        |
 
 **Optimization Effect Analysis**:
-- Task Duration decreases from 102.47us to 96.22us, a reduction of approximately **6.1%**
-- DCache Read GM remains unchanged, indicating no additional overhead
-- DCache Read Vector decreases from 640 to 512, DCache Write Vector decreases from 768 to 256, indicating that without register spill, Data Cache read/write counts decrease (the physical location of the stack is in Global Memory, so stack access during register spill is reflected in Data Cache access counts)
+
+- Task Duration decreases from 170.42us to 103.45us, a reduction of approximately **39.3%**
+- DCache Read GM remains basically unchanged, indicating no additional overhead
+- DCache Read Vector decreases from 1648 to 512 (down 68.9%), DCache Write Vector decreases from 2304 to 256 (down 88.9%), indicating that without register spill, Data Cache read/write counts decrease significantly (the physical location of the stack is in Global Memory, so stack access during register spill is reflected in Data Cache access counts)
 - Registers are fully utilized, avoiding data spill to Global Memory
 
 ---
@@ -193,13 +197,14 @@ __global__ __launch_bounds__(512) void sincos_thread_512(float* input,
 ## Performance Comparison Summary
 
 **Overall Optimization Effect**:
-- From Case 0 baseline to Case 1 optimized version, Task Duration decreases from 102.47us to 96.22us, a reduction of approximately 6.1%
-- DCache Read Vector decreases from 640 to 512, DCache Write Vector decreases from 768 to 256
+
+- From Case 0 baseline to Case 1 optimized version, Task Duration decreases from 170.42us to 103.45us, a reduction of approximately 39.3%
+- DCache Read Vector decreases from 1648 to 512, DCache Write Vector decreases from 2304 to 256
 
 | Case version | Task Duration(us) | Task Duration Relative to Case 0 | Optimization Points                   |
 |--------------|-------------------|-----------------------|-----------------------|
-| Case 0       | 102.47             | **1x**                | Baseline version, register spill to Global Memory |
-| Case 1       | 96.22            | **0.94x latency**           | Configure launch bounds to avoid register spill |
+| Case 0       | 170.42             | **1x**                | Baseline version, register spill to Global Memory |
+| Case 1       | 103.45            | **0.61x**           | Configure launch bounds to avoid register spill |
 
 ## Tuning Recommendations
 
@@ -239,8 +244,8 @@ Run the following steps in the root directory of this example to build and execu
   ```bash
   mkdir -p build && cd build;          # Create and enter the build directory
   cmake -DCMAKE_ASC_ARCHITECTURES=dav-3510 ..;make -j;  # Build the project
-  ./sincos_compute 1024                    # Run the baseline example
-  ./sincos_compute 512                     # Run the optimized example
+  ./sincos_compute 2048                    # Run the baseline example
+  ./sincos_compute 1024                    # Run the optimized example
   ```
 
   When using NPU simulation mode, add the `-DCMAKE_ASC_RUN_MODE=sim` parameter.
@@ -274,8 +279,8 @@ Run the following steps in the root directory of this example to build and execu
 Use the `msOpProf` tool to collect detailed performance data:
 
 ```bash
-msopprof ./sincos_compute 1024   # Analyze baseline case performance
-msopprof ./sincos_compute 512    # Analyze optimized case performance
+msopprof ./sincos_compute 2048   # Analyze baseline case performance
+msopprof ./sincos_compute 1024   # Analyze optimized case performance
 ```
 
 After the command completes, a folder named "OPPROF_{timestamp}_XXX" is generated in the default directory. The performance data folder structure example is as follows:

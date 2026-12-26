@@ -21833,8 +21833,8 @@
     "commands": [
       "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-2201",
       "make -j",
-      "./sincos_compute 1024",
-      "./sincos_compute 512"
+      "./sincos_compute 2048",
+      "./sincos_compute 1024"
     ]
   },
   {

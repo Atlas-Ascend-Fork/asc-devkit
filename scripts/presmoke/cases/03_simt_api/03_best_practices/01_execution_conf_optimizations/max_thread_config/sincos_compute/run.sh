@@ -24,8 +24,8 @@ case_build() {
 
 case_run() {
     mkdir -p "$BUILD_DIR"
+    (cd "$BUILD_DIR" && soc_version=$SOC_VERSION bash -lc './sincos_compute 2048')
     (cd "$BUILD_DIR" && soc_version=$SOC_VERSION bash -lc './sincos_compute 1024')
-    (cd "$BUILD_DIR" && soc_version=$SOC_VERSION bash -lc './sincos_compute 512')
 }
 
 case_verify() {
