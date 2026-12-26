@@ -22,48 +22,51 @@ source_headers:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id12 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
 - KirinX90处理器系列产品：支持
-<!-- end id12 -->
-<!-- npu="9020" id13 -->
-- Kirin9020处理器系列产品：支持
-<!-- end id13 -->
-<!-- npu="9030" id14 -->
-- Kirin9030处理器系列产品：支持
-<!-- end id14 -->
-<!-- npu="9050" id16 -->
-- Kirin9050处理器系列产品：支持
-<!-- end id16 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001处理器系列产品：支持
 <!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002处理器系列产品：支持
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：支持
 <!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003处理器系列产品：支持
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：支持
 <!-- end id11 -->
+<!-- npu="9050" id12 -->
+- Kirin9050处理器系列产品：支持
+<!-- end id12 -->
+<!-- npu="kirin1" id13 -->
+- KirinDev0001处理器系列产品：支持
+<!-- end id13 -->
+<!-- npu="kirin2" id14 -->
+- KirinDev0002处理器系列产品：支持
+<!-- end id14 -->
+<!-- npu="kirin3" id15 -->
+- KirinDev0003处理器系列产品：支持
+<!-- end id15 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/data_reorder/DeInterleave_res.md#id1 -->
 
@@ -100,12 +103,17 @@ __simd_callee__ inline void DeInterleave(U& dstReg0, U& dstReg1, U& srcReg0, U& 
 
 ## 数据类型
 
-<!-- npu="950" id15 -->
+<!-- npu="960" id16 -->
+Ascend 960DT系列产品，目的操作数与源操作数的数据类型需要保持一致。支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。
+<!-- end id16 -->
+
+<!-- npu="950" id17 -->
 Ascend 950PR&950DT系列产品，目的操作数与源操作数的数据类型需要保持一致。支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。
-<!-- end id15 -->
-<!-- npu="x90,9020,9030,9050" id8 -->
+<!-- end id17 -->
+
+<!-- npu="x90,9020,9030,9050" id18 -->
 - KirinX90处理器系列产品、Kirin9020处理器系列产品、Kirin9030处理器系列产品、Kirin9050处理器系列产品目的操作数与源操作数的数据类型需要保持一致。支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float。
-<!-- end id8 -->
+<!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/data_reorder/DeInterleave_res.md#id2 -->
 
 ## 返回值说明

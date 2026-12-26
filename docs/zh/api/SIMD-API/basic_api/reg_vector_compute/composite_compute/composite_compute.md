@@ -12,4 +12,22 @@
 
 - **[MulAddDst](MulAddDst.md)**  
 
+<!-- npu="960" id1 -->
+- **[MulDstSub](MulDstSub.md)**
+
+- **[NegMulDstAdd](NegMulDstAdd.md)**
+
+- **[NegMulDstSub](NegMulDstSub.md)**
+<!-- end id1 -->
+
 - **[MulsCast](MulsCast.md)**  
+
+<!-- npu="960" id2 -->
+- **[ReciprocalCast](ReciprocalCast.md)**
+
+- **[FusedMulSubDst](FusedMulSubDst.md)**
+
+- **[FusedNegMulAddDst](FusedNegMulAddDst.md)**
+
+- **[FusedNegMulSubDst](FusedNegMulSubDst.md)**
+<!-- end id2 -->

@@ -22,48 +22,51 @@ source_headers:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id12 -->
-- KirinX90处理器系列产品：支持
-<!-- end id12 -->
-<!-- npu="9020" id13 -->
-- Kirin9020处理器系列产品：支持
-<!-- end id13 -->
-<!-- npu="9030" id14 -->
-- Kirin9030处理器系列产品：支持
-<!-- end id14 -->
-<!-- npu="9050" id8 -->
-- Kirin9050处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="kirin1" id9 -->
-- KirinDev0001处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
-<!-- npu="kirin2" id10 -->
-- KirinDev0002处理器系列产品：支持
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：支持
 <!-- end id10 -->
-<!-- npu="kirin3" id11 -->
-- KirinDev0003处理器系列产品：支持
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：支持
 <!-- end id11 -->
+<!-- npu="9050" id12 -->
+- Kirin9050处理器系列产品：支持
+<!-- end id12 -->
+<!-- npu="kirin1" id13 -->
+- KirinDev0001处理器系列产品：支持
+<!-- end id13 -->
+<!-- npu="kirin2" id14 -->
+- KirinDev0002处理器系列产品：支持
+<!-- end id14 -->
+<!-- npu="kirin3" id15 -->
+- KirinDev0003处理器系列产品：支持
+<!-- end id15 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/reg_vector_compute/type_conversion/Cast_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -129,10 +132,11 @@ __simd_callee__ inline void Cast(S& dstReg, V& srcReg, MaskReg& mask);
 | fp8_e8m0_t | bfloat16_t |
 | fp8_e5m2_t | float |
 | fp8_e4m3fn_t | float |
+| fp8_e6m2_t | bfloat16_t |
 | int16_t | int4x2_t、uint8_t、half、int32_t、uint32_t、float |
 | uint16_t | uint8_t、uint32_t |
-| half | int4x2_t、int8_t、uint8_t、hifloat8_t、int16_t、bfloat16_t、int32_t、float |
-| bfloat16_t | fp4x2_e2m1_t、fp4x2_e1m2_t、fp8_e8m0_t、half、int32_t、float |
+| half | int4x2_t、int8_t、uint8_t、hifloat8_t、int16_t、bfloat16_t、int32_t、float、fp8_e4m3fn_t、fp8_e5m2_t |
+| bfloat16_t | fp4x2_e2m1_t、fp4x2_e1m2_t、fp8_e8m0_t、half、int32_t、float、fp8_e4m3fn_t、fp8_e5m2_t、fp8_e6m2_t |
 | int32_t | uint8_t、int16_t、uint16_t、float、int64_t |
 | uint32_t | uint8_t、int16_t、uint16_t |
 | float | hifloat8_t、fp8_e5m2_t、fp8_e4m3fn_t、int16_t、half、bfloat16_t、int32_t、int64_t |
@@ -154,12 +158,20 @@ __simd_callee__ inline void Cast(S& dstReg, V& srcReg, MaskReg& mask);
     - 饱和模式：当输出类型为fp8_e5m2_t/fp8_e4m3fn_t时，输入nan，默认输出为0。如果CTRL\[50\] = 1'b1，则输出为nan。
     - fp4x2_e2m1_t/fp4x2_e1m2_t数据类型没有inf和nan的定义。对于bfloat16到float4的数据类型转换，输入bfloat16类型的值为inf或超出fp4x2_e2m1_t/fp4x2_e1m2_t数据最值范围时，会返回对应符号的fp4x2_e2m1_t/fp4x2_e1m2_t最值；输入nan时，fp4x2_e2m1_t/fp4x2_e1m2_t输出0。
     - 对于fp8_e8m0_t类型：输入bfloat16_t绝对值超出fp8_e8m0_t类型最大值，返回fp8_e8m0_t最大值0b11111110；输入bfloat16_t +/-inf或nan，输出fp8_e8m0_t nan = 0b11111111。
-<!-- npu="x90,9020,9030" id15 -->
-- 针对KirinX90处理器系列产品、Kirin9020处理器系列产品、Kirin9030处理器系列产品，暂不支持int4x2_t/fp4x2_e2m1_t/fp4x2_e1m2_t/hifloat8_t/fp8_e8m0_t/fp8_e8m0_t/fp8_e5m2_t/fp8_e4m3fn_t/bfloat16_t/int64_t数据类型。
-<!-- end id15 -->
-<!-- npu="9050" id16 -->
-- 针对Kirin9050处理器系列产品，暂不支持int64_t数据类型。
+<!-- npu="960" id16 -->
+- 针对Ascend 960DT系列产品，fp8_e6m2_t到bfloat16_t、bfloat16_t到fp8_e6m2_t的数据类型转换仅支持MaskMergeMode::ZEROING，不支持MaskMergeMode::MERGING。
 <!-- end id16 -->
+
+<!-- npu="950" id17 -->
+- 针对Ascend 950PR&950DT系列产品，不支持half到fp8_e4m3fn_t、half到fp8_e5m2_t、bfloat16_t到fp8_e4m3fn_t、bfloat16_t到fp8_e5m2_t、bfloat16_t到fp8_e6m2_t、fp8_e6m2_t到bfloat16_t的数据类型转换。
+<!-- end id17 -->
+
+<!-- npu="x90,9020,9030" id18 -->
+- 针对KirinX90处理器系列产品、Kirin9020处理器系列产品、Kirin9030处理器系列产品，暂不支持int4x2_t/fp4x2_e2m1_t/fp4x2_e1m2_t/hifloat8_t/fp8_e8m0_t/fp8_e5m2_t/fp8_e4m3fn_t/bfloat16_t/int64_t数据类型。不支持half到fp8_e4m3fn_t、half到fp8_e5m2_t、bfloat16_t到fp8_e4m3fn_t、bfloat16_t到fp8_e5m2_t、bfloat16_t到fp8_e6m2_t、fp8_e6m2_t到bfloat16_t的数据类型转换。
+<!-- end id18 -->
+<!-- npu="9050" id19 -->
+- 针对Kirin9050处理器系列产品，暂不支持int64_t，fp8_e6m2_t数据类型。
+<!-- end id19 -->
 - 整数转整数
 
     对于窄数据类型例如int16_t\(2Byte\)转宽数据类型uint32_t\(4Byte\)，只支持饱和模式，输入负数会被饱和成0。
@@ -230,14 +242,20 @@ __simd_callee__ inline void Cast(S& dstReg, V& srcReg, MaskReg& mask);
 | fp8_e4m3fn_t | float | RegLayout::ZERO, RegLayout::ONE, RegLayout::TWO, RegLayout::THREE | SatMode::UNKNOWN | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::UNKNOWN |
 | fp8_e5m2_t | float | RegLayout::ZERO, RegLayout::ONE, RegLayout::TWO, RegLayout::THREE | SatMode::UNKNOWN | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::UNKNOWN |
 | fp8_e8m0_t | bfloat16_t | RegLayout::ZERO, RegLayout::ONE | SatMode::UNKNOWN | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::UNKNOWN |
+| fp8_e6m2_t | bfloat16_t | RegLayout::ZERO, RegLayout::ONE | SatMode::UNKNOWN | MaskMergeMode::ZEROING | RoundMode::UNKNOWN |
 | fp4x2_e2m1_t | bfloat16_t | RegLayout::ZERO, RegLayout::ONE, RegLayout::TWO, RegLayout::THREE | SatMode::UNKNOWN | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::UNKNOWN |
 | fp4x2_e1m2_t | bfloat16_t | RegLayout::ZERO, RegLayout::ONE, RegLayout::TWO, RegLayout::THREE | SatMode::UNKNOWN | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::UNKNOWN |
 | half | hifloat8_t | RegLayout::ZERO, RegLayout::ONE | SatMode::NO_SAT, SatMode::SAT | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::CAST_ROUND,  RoundMode::CAST_HYBRID |
 | half | bfloat16_t | RegLayout::UNKNOWN | SatMode::UNKNOWN | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::CAST_RINT, RoundMode::CAST_ROUND, RoundMode::CAST_FLOOR, RoundMode::CAST_CEIL, RoundMode::CAST_TRUNC |
+| half | fp8_e4m3fn_t | RegLayout::ZERO, RegLayout::ONE | SatMode::NO_SAT, SatMode::SAT | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::CAST_RINT |
+| half | fp8_e5m2_t | RegLayout::ZERO, RegLayout::ONE | SatMode::NO_SAT, SatMode::SAT | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::CAST_RINT |
 | bfloat16_t | half | RegLayout::UNKNOWN | SatMode::NO_SAT, SatMode::SAT | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::CAST_RINT, RoundMode::CAST_ROUND, RoundMode::CAST_FLOOR, RoundMode::CAST_CEIL, RoundMode::CAST_TRUNC |
 | bfloat16_t | fp4x2_e2m1_t | RegLayout::ZERO, RegLayout::ONE, RegLayout::TWO, RegLayout::THREE | SatMode::UNKNOWN | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::CAST_RINT, RoundMode::CAST_ROUND, RoundMode::CAST_FLOOR, RoundMode::CAST_CEIL, RoundMode::CAST_TRUNC |
 | bfloat16_t | fp4x2_e1m2_t | RegLayout::ZERO, RegLayout::ONE, RegLayout::TWO, RegLayout::THREE | SatMode::UNKNOWN | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::CAST_RINT, RoundMode::CAST_ROUND, RoundMode::CAST_FLOOR, RoundMode::CAST_CEIL, RoundMode::CAST_TRUNC |
 | bfloat16_t | fp8_e8m0_t | RegLayout::ZERO, RegLayout::ONE | SatMode::UNKNOWN | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::UNKNOWN |
+| bfloat16_t | fp8_e4m3fn_t | RegLayout::ZERO, RegLayout::ONE | SatMode::NO_SAT, SatMode::SAT | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::CAST_RINT |
+| bfloat16_t | fp8_e5m2_t | RegLayout::ZERO, RegLayout::ONE | SatMode::NO_SAT, SatMode::SAT | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::CAST_RINT |
+| bfloat16_t | fp8_e6m2_t | RegLayout::ZERO, RegLayout::ONE | SatMode::UNKNOWN | MaskMergeMode::ZEROING | RoundMode::CAST_RINT |
 | half | float | RegLayout::ZERO, RegLayout::ONE | SatMode::UNKNOWN | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::UNKNOWN |
 | bfloat16_t | float | RegLayout::ZERO, RegLayout::ONE | SatMode::UNKNOWN | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::UNKNOWN |
 | float | hifloat8_t | RegLayout::ZERO, RegLayout::ONE, RegLayout::TWO, RegLayout::THREE | SatMode::NO_SAT, SatMode::SAT | MaskMergeMode::ZEROING, MaskMergeMode::MERGING | RoundMode::CAST_ROUND,  RoundMode::CAST_HYBRID |
