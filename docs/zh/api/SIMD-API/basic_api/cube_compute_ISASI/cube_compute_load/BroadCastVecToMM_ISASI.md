@@ -21,27 +21,30 @@ platforms:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：不支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：不支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：不支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/BroadCastVecToMM_ISASI_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -79,11 +82,11 @@ __aicore__ inline void BroadCastVecToMM(const LocalTensor<T> &dst, const LocalTe
 | srcGap | 输入 | 源操作数，相邻连续数据块的间隔（前面一个数据块的尾与后面数据块的头的间隔），单位为datablock（32字节）。 |
 | dstGap | 输入 | 目的操作数，相邻连续数据块间的间隔（前面一个数据块的尾与后面数据块的头的间隔），单位为256个元素。 |
 
-<!-- npu="310p" id8 -->
+<!-- npu="310p" id9 -->
 ## 数据类型
 
 Atlas推理系列产品AI Core，支持的数据类型为：half、int32_t、float。
-<!-- end id8 -->
+<!-- end id9 -->
 
 ## 约束说明<a name="section633mcpsimp"></a>
 

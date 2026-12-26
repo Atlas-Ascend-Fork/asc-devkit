@@ -26,27 +26,30 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_load_aux_config/SetAippFunctions_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -179,33 +182,39 @@ source_headers:
 | dtcMeanCh0 | 输入 | 计算公式内的mean值，channel0，数据类型为uint8_t，默认值为0。 |
 | dtcMeanCh1 | 输入 | 计算公式内的mean值，channel1，数据类型为uint8_t，默认值为0。 |
 | dtcMeanCh2 | 输入 | 计算公式内的mean值，channel2，数据类型为uint8_t，默认值为0。 |
-| dtcMinCh0 | 输入 | 计算公式内的min值，channel0，数据类型为half，默认值为0。<!-- npu="310b" id15 --><br>Atlas 200I/500 A2推理产品不支持配置该参数。<!-- end id15 --> |
-| dtcMinCh1 | 输入 | 计算公式内的min值，channel1，数据类型为half，默认值为0。<!-- npu="310b" id16 --><br>Atlas 200I/500 A2推理产品不支持配置该参数。<!-- end id16 --> |
-| dtcMinCh2 | 输入 | 计算公式内的min值，channel2，数据类型为half，默认值为0。<!-- npu="310b" id17 --><br>Atlas 200I/500 A2推理产品不支持配置该参数。<!-- end id17 --> |
+| dtcMinCh0 | 输入 | 计算公式内的min值，channel0，数据类型为half，默认值为0。<!-- npu="310b" id9 --><br>Atlas 200I/500 A2推理产品不支持配置该参数。<!-- end id9 --> |
+| dtcMinCh1 | 输入 | 计算公式内的min值，channel1，数据类型为half，默认值为0。<!-- npu="310b" id10 --><br>Atlas 200I/500 A2推理产品不支持配置该参数。<!-- end id10 --> |
+| dtcMinCh2 | 输入 | 计算公式内的min值，channel2，数据类型为half，默认值为0。<!-- npu="310b" id11 --><br>Atlas 200I/500 A2推理产品不支持配置该参数。<!-- end id11 --> |
 | dtcVarCh0 | 输入 | 计算公式内的var值，channel0，数据类型为half，默认值为1.0。 |
 | dtcVarCh1 | 输入 | 计算公式内的var值，channel1，数据类型为half，默认值为1.0。 |
 | dtcVarCh2 | 输入 | 计算公式内的var值，channel2，数据类型为half，默认值为1.0。 |
 | dtcRoundMode | 输入 | 控制dtc做数据类型转换的模式，数据类型为uint32_t，默认值为0。<br>0：四舍五入到最接近的整数值（C语言round）。<br>1：四舍五入到最接近的偶数（C语言rint）。 |
 
-<!-- npu="950,A3,910b,310b,310p" id9 -->
+<!-- npu="960,950,A3,910b,310b,310p" id12 -->
 > [!NOTE]说明
 > 参数dtcRoundMode的配置支持情况如下：
-> <!-- npu="950" id10 -->
+> <!-- npu="960,950" id13 -->
+<!-- npu="960" id14 -->
+> - Ascend 960DT系列产品：不支持
+<!-- end id14 -->
+
+<!-- npu="950" id15 -->
 > - Ascend 950PR&950DT系列产品：不支持
-> <!-- end id10 -->
-> <!-- npu="A3" id11 -->
-> - Atlas A3系列产品：不支持
-> <!-- end id11 -->
-> <!-- npu="910b" id12 -->
-> - Atlas A2系列产品：不支持
-> <!-- end id12 -->
-> <!-- npu="310b" id13 -->
-> - Atlas 200I/500 A2推理产品：支持
+<!-- end id15 -->
 > <!-- end id13 -->
-> <!-- npu="310p" id14 -->
+> <!-- npu="A3" id16 -->
+> - Atlas A3系列产品：不支持
+> <!-- end id16 -->
+> <!-- npu="910b" id17 -->
+> - Atlas A2系列产品：不支持
+> <!-- end id17 -->
+> <!-- npu="310b" id18 -->
+> - Atlas 200I/500 A2推理产品：支持
+> <!-- end id18 -->
+> <!-- npu="310p" id19 -->
 > - Atlas推理系列产品AI Core：不支持
-> <!-- end id14 -->
-<!-- end id9 -->
+> <!-- end id19 -->
+<!-- end id12 -->
 
 **表7** AippChannelPaddingParams结构体内参数说明<a name="table163681812917"></a>
 
@@ -254,9 +263,9 @@ source_headers:
 
 - 对于XRGB输入格式的数据，芯片会默认丢弃第四个通道的数据输出RGB格式的数据。如果X在channel0的场景下，X通道后移功能必须使能，将输入通道转换为RGBX；反之如果X在channel3的场景下，X通道后移功能必须不使能，以输出RGB格式的数据。
 
-<!-- npu="310p" id8 -->
+<!-- npu="310p" id20 -->
 
 ## 调用示例<a name="section6461234123118"></a>
 
 SetAippFunctions需与[LoadImageToLocal](LoadImageToLocal.md)接口配合使用，完整调用示例（含搬运过程）请参考[LoadImageToLocal的调用示例](LoadImageToLocal.md#section22811728184217)。
-<!-- end id8 -->
+<!-- end id20 -->

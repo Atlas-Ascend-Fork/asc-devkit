@@ -66,6 +66,7 @@
 | [LoadImageToLocal](cube_compute_ISASI/cube_load_aux_config/LoadImageToLocal.md) | 将图像数据从Global Memory搬运到Local Memory。搬运过程中可以完成图像预处理操作：包括图像翻转，改变图像尺寸（抠图，裁边，缩放，伸展），以及色域转换，类型转换等。图像预处理的相关参数通过[SetAippFunctions](cube_compute_ISASI/cube_load_aux_config/SetAippFunctions.md)进行配置。 |
 | [LoadUnzipIndex](cube_compute_ISASI/cube_load_aux_config/LoadUnzipIndex.md) | 加载GM上的压缩索引表到内部寄存器。 |
 | [SetAippFunctions](cube_compute_ISASI/cube_load_aux_config/SetAippFunctions.md) | 设置图片预处理（AIPP，AI Core pre-process）相关参数。和LoadImageToLocal接口配合使用。设置后，调用LoadImageToLocal接口可在搬运过程中完成图像预处理操作：包括数据填充、通道交换、单行读取、数据类型转换、通道填充、色域转换。调用SetAippFunctions接口时需传入源图片在Global Memory上的矩阵、源图片的图片格式。 |
+| [SetFmatrixBitMode](cube_compute_ISASI/cube_load_aux_config/SetFmatrixBitMode.md) | 设置卷积数据搬运时Feature Map的位模式参数。 |
 
 ### Mmad计算
 

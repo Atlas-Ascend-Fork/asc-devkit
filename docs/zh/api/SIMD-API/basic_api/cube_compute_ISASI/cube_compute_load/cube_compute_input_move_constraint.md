@@ -46,11 +46,11 @@ LoadData（卷积数据搬运）主要用于对NC1HWC0格式的feature map完成
 LoadDataWithSparse主要用于搬运以512Byte为单位存放的稠密权重矩阵到L0B Buffer里，同时搬运以128Byte为单位的索引矩阵到内置的专用buffer空间（用于后续MmadWithSparse接口进行读取），因此源操作稠密权重矩阵和索引矩阵都需要按照Zn格式排布，其中稠密权重矩阵排布方式为32\*16\*8bit=512Byte，索引矩阵排布方式为32\*16\*2bit=128Byte。
 <!-- end id1 -->
 
-<!-- npu="910b,A3,950" id9 -->
+<!-- npu="910b,A3,950,960" id2 -->
 矩阵计算过程中，常用分形支持总结如下表：
-<!-- end id9 -->
+<!-- end id2 -->
     
-<!-- npu="910b,A3" id2 -->
+<!-- npu="910b,A3" id3 -->
 
 ### 针对Atlas A2系列产品和Atlas A3系列产品
 
@@ -136,11 +136,10 @@ LoadDataWithSparse主要用于搬运以512Byte为单位存放的稠密权重矩�
 | LoadDataWithTranspose | L1 Buffer->L0A Buffer（b32） | Zz->Nz、Zz->Zz |
 | LoadDataWithTranspose | L1 Buffer->L0B Buffer（b32） | Nn->Zn、Nn->Nn |
 
-<!-- end id2 -->
+<!-- end id3 -->
 
-<!-- npu="950" id3 -->
-
-### 针对Ascend 950PR&950DT系列产品
+<!-- npu="950,960" id4 -->
+### 针对Ascend 950PR&950DT系列产品<!-- npu="960" id5 -->和Ascend 960DT系列产品<!-- end id5 -->
 
 DataCopy（GM-\>L1 Buffer）支持使能随路进行DN到NZ转换，一定会改变分形排布。
 
@@ -241,15 +240,15 @@ LoadData（MX矩阵搬运）在搬运左右矩阵的时候，在不使能转置�
 | LoadData（2D矩阵搬运） | L1 Buffer->L0B Buffer（不使能转置） | Nz->Zz、Nz->Nz、Zn->Nn、Zz->Zz、Zz->Nz、Nn->Nn、Nn->Zn |
 | LoadData（2D矩阵搬运） | L1 Buffer->L0A Buffer（使能转置，仅支持b16数据类型） | Nz->Nz、Zn->Nn、Zn->Zn、Zz->Zz、Zz->Nz、Nn->Nn、Nn->Zn |
 | LoadData（2D矩阵搬运） | L1 Buffer->L0B Buffer（使能转置，仅支持b16数据类型） | Nz->Zz、Nz->Nz、Zn->Nn、Zz->Zz、Zz->Nz、Nn->Nn、Nn->Zn |
-| LoadDataWithTranspose | L1 Buffer->L0B Buffer（b4/b8）、<br>L1 Buffer->L0B Buffer（b16） | Nz->Zz、Nz->Nz、Zn->Nn、Zz->Zz、Zz->Nz、Nn->Nn、Nn->Zn |
+| LoadDataWithTranspose | L1 Buffer->L0B Buffer（b8）、<br>L1 Buffer->L0B Buffer（b16） | Nz->Zz、Nz->Nz、Zn->Nn、Zz->Zz、Zz->Nz、Nn->Nn、Nn->Zn |
 | LoadDataWithTranspose | L1 Buffer->L0B Buffer（b32） | Nn->Zn、Nn->Nn |
 
-<!-- end id3 -->
+<!-- end id4 -->
 
-<!-- npu="910b,A3,950" id10 -->
+<!-- npu="960,910b,A3,950" id6 -->
 ## 数据类型约束
 
-<!-- npu="910b,A3" id4 -->
+<!-- npu="910b,A3" id7 -->
 针对Atlas A2系列产品和Atlas A3系列产品，数据类型约束如表3所示：
 
 **表3** 数据类型约束
@@ -270,10 +269,18 @@ LoadData（MX矩阵搬运）在搬运左右矩阵的时候，在不使能转置�
 > - LoadData（2D矩阵搬运）：只有L1 Buffer->L0A Buffer/L0B Buffer通路才能使能转置，使能转置功能时，源操作数、目的操作数仅支持b16位宽数据类型。
 > - LoadData（2D矩阵搬运）：b4（int4b_t）仅支持L1 Buffer->L0A Buffer、L1 Buffer->L0B Buffer通路。
 > - LoadDataWithTranspose：仅在目的操作数地址位于L0B Buffer的时候支持int4b\_t数据类型。
-<!-- end id4 -->
+<!-- end id7 -->
 
-<!-- npu="950" id5 -->
-针对Ascend 950PR&950DT系列产品，数据类型约束如表4所示：
+<!-- npu="950,960" id8 -->
+针对如下产品：
+<!-- npu="960" id9 -->
+- Ascend 960DT系列产品
+<!-- end id9 -->
+
+<!-- npu="950" id10 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id10 -->
+数据类型约束如[表4](#zh-cn_topic_0000002513935478_table259001716534)所示：
 
 **表4** 数据类型约束
 
@@ -286,20 +293,23 @@ LoadData（MX矩阵搬运）在搬运左右矩阵的时候，在不使能转置�
 | LoadDataWithTranspose | L1 Buffer->L0B Buffer | b8（int8_t、uint8_t）；<br>b16（half、bfloat16_t）；<br>b32（int32_t、uint32_t、float）。 |
 | LoadData（卷积数据搬运） | L1 Buffer->L0A Buffer | b8（int8_t、uint8_t、hifloat8_t、fp8_e5m2_t、fp8_e4m3fn_t）；<br>b16（half、bfloat16_t）；<br>b32（int32_t、uint32_t、float）。 |
 | LoadData（卷积数据搬运） | L1 Buffer->L0B Buffer | b8（int8_t、uint8_t、hifloat8_t、fp8_e5m2_t、fp8_e4m3fn_t）；<br>b16（half、bfloat16_t）；<br>b32（int32_t、uint32_t、float）。 |
+<!-- end id8 -->
 
-<!-- end id5 -->
+<!-- npu="960" id11 -->
+- 针对Ascend 960DT系列产品，LoadData（2D矩阵搬运V2）以大小为512Byte的分形为单位进行搬运。LoadData（MX矩阵搬运）包含两种矩阵数据搬运，左右矩阵大小以512Byte的分形单位，左右量化系数矩阵大小以32Byte的分形为单位。
+<!-- end id11 -->
 
-<!-- npu="950" id6 -->
+<!-- npu="950" id12 -->
 - 针对Ascend 950PR&950DT系列产品，LoadData（2D矩阵搬运V2）以大小为512Byte的分形为单位进行搬运。LoadData（MX矩阵搬运）包含两种矩阵数据搬运，左右矩阵大小以512Byte的分形单位，左右量化系数矩阵大小以32Byte的分形为单位。
+<!-- end id12 -->
 <!-- end id6 -->
-<!-- end id10 -->
 
-<!-- npu="910b,A3,950" id11 -->
+<!-- npu="910b,A3,950,960" id13 -->
 ## 搬运指令总结
 
 结合上述数据类型与分形等约束条件，我们对数据搬入接口的使用场景进行了归纳总结，现提供如下，供开发者参考。
 
-<!-- npu="910b,A3" id7 -->
+<!-- npu="910b,A3" id14 -->
 针对Atlas A2系列产品和Atlas A3系列产品，**从L1 Buffer->L0A Buffer/L0B Buffer通路，常用的搬运指令有LoadData（2D矩阵搬运）、LoadDataWithTranspose和LoadData（卷积数据搬运），可以调用指令总结如表5所示：**
 
 **表5** L1 Buffer->L0A Buffer/L0B Buffer通路调用指令总结
@@ -316,9 +326,18 @@ LoadData（MX矩阵搬运）在搬运左右矩阵的时候，在不使能转置�
 > [!NOTE]说明
 >
 > - 由于LoadData（2D矩阵搬运）和LoadDataWithTranspose在搬运过程中只能在一个方向做repeat搬运，涉及多个方向的数据块的搬运就需要使用for循环进行搬运，而LoadData（卷积数据搬运）可以通过配置mExtension和kExtension来完成多个方向的数据块搬运，不需要使用for循环，因此整体的scalar开销要比LoadData（2D矩阵搬运）和LoadDataWithTranspose要少，因此，在满足LoadData（卷积数据搬运）使用约束条件的场景下，推荐使用LoadData（卷积数据搬运）指令来实现L1 Buffer->L0A Buffer/L0B Buffer的数据搬运。
-<!-- end id7 -->
+<!-- end id14 -->
 
-<!-- npu="950" id8 -->
-针对Ascend 950PR&950DT系列产品，LoadData（2D矩阵搬运V2）可以支持b4（fp4）/b8/b16/b32数据类型以及转置场景搬运，通过配置mStep和kStep来完成多个方向的数据块搬运，并且相比LoadData（卷积数据搬运），指令的带宽延时更小，因此不带量化系数的矩阵乘法过程中L1 Buffer->L0A Buffer/L0B Buffer通路，都推荐使用LoadData（2D矩阵搬运V2）指令来实现数据搬运。而带量化系数的矩阵乘法过程中，需要使用LoadData（MX矩阵搬运）指令来实现数据搬运，不仅能完成L1 Buffer->L0A Buffer/L0B Buffer通路搬运，还能完成L1 Buffer->L0A\_MX/L0B\_MX Buffer通路的数据搬运。
-<!-- end id8 -->
-<!-- end id11 -->
+<!-- npu="950,960" id15 -->
+针对如下产品：
+<!-- npu="960" id16 -->
+- Ascend 960DT系列产品
+<!-- end id16 -->
+
+<!-- npu="950" id17 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id17 -->
+
+LoadData（2D矩阵搬运V2）可以支持b4（fp4）/b8/b16/b32数据类型以及转置场景搬运，通过配置mStep和kStep来完成多个方向的数据块搬运，并且相比LoadData（卷积数据搬运），指令的带宽延时更小，因此不带量化系数的矩阵乘法过程中L1 Buffer->L0A Buffer/L0B Buffer通路，都推荐使用LoadData（2D矩阵搬运V2）指令来实现数据搬运。而带量化系数的矩阵乘法过程中，需要使用LoadData（MX矩阵搬运）指令来实现数据搬运，不仅能完成L1 Buffer->L0A Buffer/L0B Buffer通路搬运，还能完成L1 Buffer->L0A\_MX/L0B\_MX Buffer通路的数据搬运。
+<!-- end id15 -->
+<!-- end id13 -->

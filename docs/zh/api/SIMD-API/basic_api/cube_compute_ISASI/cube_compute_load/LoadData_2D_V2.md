@@ -21,40 +21,42 @@ source_headers:
 # LoadData（2D矩阵搬运V2）
 
 ## 产品支持情况
-
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：不支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：不支持
+<!-- end id9 -->
 <!-- npu="9020" id10 -->
 - Kirin9020处理器系列产品：支持
 <!-- end id10 -->
-<!-- npu="9030" id9 -->
+<!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id9 -->
-<!-- npu="9050" id11 -->
-- Kirin9050处理器系列产品：支持(仅限 L0B Buffer)
 <!-- end id11 -->
+<!-- npu="9050" id12 -->
+- Kirin9050处理器系列产品：支持(仅限 L0B Buffer)
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D_V2_res.md#id1 -->
 
 ## 功能说明
@@ -106,7 +108,7 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 | srcStride | 以M×K矩阵为例，源矩阵K方向前一个分形起始地址与后一个分形起始地址的间隔，单位：512字节。 |
 | dstStride | 以M×K矩阵为例，目标矩阵K方向前一个分形起始地址与后一个分形起始地址的间隔，单位：512字节。 |
 | ifTranspose | 是否启用转置功能，对每个分形矩阵进行转置，默认为false：<br>&nbsp;&nbsp;&bull; true：启用<br>&nbsp;&nbsp;&bull; false：不启用<br>注意：只有L1 Buffer（TPosition: A1）->L0A Buffer（TPosition: A2）和L1 Buffer（TPosition: B1）->L0B Buffer（TPosition: B2）通路才能开启转置。开启转置功能时，支持b4、b8、b16、b32数据类型。 |
-| sid | 预留参数，配置为0即可。<br><!-- npu="950" id14 -->注：兼容旧款产品接口传入，Ascend 950PR&950DT系列产品不做处理。<!-- end id14 --> |
+| sid | 预留参数，配置为0即可。<br><!-- npu="960" id13 -->注：兼容旧款产品接口传入，Ascend 960DT系列产品不做处理。<!-- end id13 --><!-- npu="950" id14 -->注：兼容旧款产品接口传入，Ascend 950PR&950DT系列产品不做处理。<!-- end id14 --> |
 
 LoadData2DParamsV2结构体在不启用转置时，示意图如下，参数设置值和解释说明如下：
 
@@ -136,12 +138,12 @@ LoadData2DParamsV2结构体在不启用转置时，示意图如下，参数设�
 - mStep和kStep为0时，表示不执行搬运，该接口将被视为NOP（空操作）。
 - 当目的地址位于L0A Buffer/L0B Buffer时，地址必须512字节对齐；当源地址或目的地址位于L1 Buffer时，地址必须32字节对齐。
 - 对于矩阵转置操作，不同的数据类型需要满足不同的mStep和kStep约束：b4数据类型时，mStep必须是4的倍数；b8数据类型时，mStep必须是2的倍数；b16数据类型时，mStep必须是1的倍数；b32数据类型时，kStep必须是2的倍数。
-<!-- npu="9020,9030" id12 -->
+<!-- npu="9020,9030" id15 -->
 - 针对Kirin9020/Kirin9030处理器系列产品，支持数据类型为：int4b_t、uint8_t、int8_t、uint16_t、int16_t、half。
-<!-- end id12 -->
-<!-- npu="9050" id13 -->
+<!-- end id15 -->
+<!-- npu="9050" id16 -->
 - 针对Kirin9050处理器系列产品，支持数据类型为：int4b_t、uint8_t、int8_t、uint16_t、int16_t、half、hifloat8_t、bfloat16_t。
-<!-- end id13 -->
+<!-- end id16 -->
 
 ## 关键特性说明
 

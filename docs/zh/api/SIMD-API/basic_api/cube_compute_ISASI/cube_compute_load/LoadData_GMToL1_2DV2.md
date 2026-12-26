@@ -22,39 +22,42 @@ source_headers:
 
 ## 产品支持情况<a id="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：不支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：不支持
+<!-- end id9 -->
 <!-- npu="9020" id10 -->
 - Kirin9020处理器系列产品：支持
 <!-- end id10 -->
-<!-- npu="9030" id9 -->
+<!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id9 -->
-<!-- npu="9050" id11 -->
-- Kirin9050处理器系列产品：支持
 <!-- end id11 -->
+<!-- npu="9050" id12 -->
+- Kirin9050处理器系列产品：支持
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_GMToL1_2DV2_res.md#id1 -->
 
 ## 功能说明<a id="section618mcpsimp"></a>
@@ -116,15 +119,15 @@ LoadData2DParamsV2结构体在不启用转置时，示意图如下，参数设�
 
 ## 数据类型<a id="section4219135304818"></a>
 
-<!-- npu="9020" id12 -->
+<!-- npu="9020" id13 -->
 Kirin9020处理器系列产品，支持数据类型为：b8、b16、b32。
-<!-- end id12 -->
-<!-- npu="9030" id13 -->
-Kirin9030处理器系列产品，支持数据类型为：b8、b16、b32。
 <!-- end id13 -->
-<!-- npu="9050" id14 -->
-Kirin9050处理器系列产品，支持数据类型为：b8、b16、b32。
+<!-- npu="9030" id14 -->
+Kirin9030处理器系列产品，支持数据类型为：b8、b16、b32。
 <!-- end id14 -->
+<!-- npu="9050" id15 -->
+Kirin9050处理器系列产品，支持数据类型为：b8、b16、b32。
+<!-- end id15 -->
 
 ## 返回值说明
 

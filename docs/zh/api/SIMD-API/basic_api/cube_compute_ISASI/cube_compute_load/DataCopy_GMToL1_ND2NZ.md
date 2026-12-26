@@ -27,39 +27,42 @@ source_headers:
 
 ## 产品支持情况<a id="zh-cn_topic_0000002566538879_section796754519912"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="9020" id19 -->
-- Kirin9020处理器系列产品：支持
-<!-- end id19 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
-<!-- npu="9050" id20 -->
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：支持
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id11 -->
+<!-- npu="9050" id12 -->
 - Kirin9050处理器系列产品：不支持
-<!-- end id20 -->
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_ND2NZ_res.md#id1 -->
 
 ## 功能说明<a id="zh-cn_topic_0000002566538879_section106841136114319"></a>
@@ -68,9 +71,13 @@ source_headers:
 
 该接口主要实现将矩阵从Global Memory搬运至L1 Buffer（TPosition为A1/B1），并支持在数据搬运时进行ND到NZ格式的转换。
 
-<!-- npu="950" id26 -->
+<!-- npu="960" id13 -->
+针对Ascend 960DT系列产品，该接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
+<!-- end id13 -->
+
+<!-- npu="950" id14 -->
 针对Ascend 950PR&950DT系列产品，该接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
-<!-- end id26 -->
+<!-- end id14 -->
 
 ND到NZ的格式转换等价于DN到ZN的格式转换，如[图1](#zh-cn_topic_0000002566538879_fig444462417355)。
 
@@ -85,32 +92,22 @@ template <typename T>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
 ```
 
-<!-- npu="950" id22 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="950,960" id15 -->
+以下接口支持以下产品：
+<!-- npu="960" id16 -->
+- Ascend 960DT系列产品
+<!-- end id16 -->
 
-```cpp
-template <typename T>
-__aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
-```
-<!-- end id22 -->
-
-<!-- npu="950" id10 -->
-特别针对Ascend 950PR&950DT系列产品，函数原型请参考如下：
+<!-- npu="950" id17 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id17 -->
+函数原型请参考如下：
 
 ```cpp
 template <typename T, bool enableSmallC0 = false>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Nd2NzParams& intriParams)
 ```
-
-<!-- npu="950" id23 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
-
-```cpp
-template <typename T, bool enableSmallC0 = false>
-__aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParams& intriParams)
-```
-<!-- end id23 -->
-<!-- end id10 -->
+<!-- end id15 -->
 
 ## 参数说明<a id="zh-cn_topic_0000002566538879_section16128134420472"></a>
 
@@ -123,9 +120,17 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParam
 
 ### enableSmallC0参数支持度说明
 
-<!-- npu="950" id11 -->
-- 针对Ascend 950PR&950DT系列产品，新增enableSmallC0参数，调用该接口必须配置参数enableSmallC0；
-<!-- end id11 -->
+<!-- npu="950,960" id18 -->
+针对如下产品：
+
+<!-- npu="960" id19 -->
+- Ascend 960DT系列产品：使用Tensor入参时可配置`enableSmallC0`，默认为`false`。使用硬件指针入参时不提供该模板参数，SmallC0模式关闭。
+<!-- end id19 -->
+
+<!-- npu="950" id20 -->
+- Ascend 950PR&950DT系列产品：使用Tensor或硬件指针入参时均可配置`enableSmallC0`，默认为`false`。
+<!-- end id20 -->
+<!-- end id18 -->
 
 - 其他型号不支持该参数。
 
@@ -133,8 +138,8 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParam
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为LocalTensor，存储位置为L1 Buffer（TPosition为A1/B1），目的地址需要32字节对齐。<!-- npu="950" id24 -->硬件指针入参时，dst为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id24 --> |
-| src | 输入 | 源操作数，类型为GlobalTensor，存储位置为Global Memory，源地址需要1字节对齐。<!-- npu="950" id25 -->硬件指针入参时，src为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id25 --> |
+| dst | 输出 | 目的操作数，类型为LocalTensor，存储位置为L1 Buffer（TPosition为A1/B1），目的地址需要32字节对齐。<!-- npu="950,960" id21 -->硬件指针入参时，dst为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id21 --> |
+| src | 输入 | 源操作数，类型为GlobalTensor，存储位置为Global Memory，源地址需要1字节对齐。<!-- npu="950,960" id22 -->硬件指针入参时，src为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id22 --> |
 | intriParams | 输入 | ND2NZ搬运参数，类型为Nd2NzParams。<br>Nd2NzParams参数说明请参考[表3](#zh-cn_topic_0000002566538879_table144203616291)。 |
 
 **表3** Nd2NzParams结构体参数定义<a id="zh-cn_topic_0000002566538879_table144203616291"></a>
@@ -153,32 +158,35 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Nd2NzParam
 ## 数据类型<a id="zh-cn_topic_0000002566538879_section4219135304818"></a>
 
 源矩阵和目的矩阵支持的数据类型保持一致。
+<!-- npu="960" id23 -->
+针对Ascend 960DT系列产品，支持的数据类型为：bool、int8_t、uint8_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、fp8_e5m2_t、fp8_e4m3fn_t、fp8_e8m0_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32。
+<!-- end id23 -->
 
-<!-- npu="950" id12 -->
+<!-- npu="950" id24 -->
 针对Ascend 950PR&950DT系列产品，支持的数据类型为：bool、int8_t、uint8_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、fp8_e5m2_t、fp8_e4m3fn_t、fp8_e8m0_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32。
-<!-- end id12 -->
+<!-- end id24 -->
 
-<!-- npu="A3" id13 -->
+<!-- npu="A3" id25 -->
 针对Atlas A3系列产品，支持数据类型为：b4（int4b_t）、int8_t、uint8_t、int16_t、uint16_t、int32_t、uint32_t、half、bfloat16_t、float。
-<!-- end id13 -->
+<!-- end id25 -->
 
-<!-- npu="910b" id14 -->
+<!-- npu="910b" id26 -->
 针对Atlas A2系列产品，支持数据类型为：b4（int4b_t）、int8_t、uint8_t、int16_t、uint16_t、int32_t、uint32_t、half、bfloat16_t、float。
-<!-- end id14 -->
+<!-- end id26 -->
 
-<!-- npu="310p" id15 -->
+<!-- npu="310p" id27 -->
 针对Atlas推理系列产品AI Core，支持数据类型为：int16_t、uint16_t、int32_t、uint32_t、half、float。
-<!-- end id15 -->
+<!-- end id27 -->
 
-<!-- npu="x90" id16 -->
+<!-- npu="x90" id28 -->
 KirinX90处理器系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half。
-<!-- end id16 -->
-<!-- npu="9020" id21 -->
+<!-- end id28 -->
+<!-- npu="9020" id29 -->
 Kirin9020处理器系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half。
-<!-- end id21 -->
-<!-- npu="9030" id17 -->
+<!-- end id29 -->
+<!-- npu="9030" id30 -->
 Kirin9030处理器系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half。
-<!-- end id17 -->
+<!-- end id30 -->
 
 
 ## 返回值说明
@@ -201,14 +209,14 @@ Kirin9030处理器系列产品，支持数据类型为：int8_t、uint8_t、int1
     | nValue | [0, 16384] |
     | dValue | [0, 65535] |
     | srcNdMatrixStride | [0, 65535] |
-    | srcDValue | <!-- npu="950" id27 -->针对Ascend 950PR&950DT系列产品，取值范围为[1, (2^40 - 1) / sizeof(T)]，T为搬运的数据类型。<br><!-- end id27 --><!-- npu="A3,910b,310p,x90,9020,9030" id28 -->针对如下产品型号，取值范围为[1, 65535]。<br><!-- npu="A3" id29 -->Atlas A3系列产品<br><!-- end id29 --><!-- npu="910b" id30 -->Atlas A2系列产品<br><!-- end id30 --><!-- npu="310p" id31 -->Atlas推理系列产品AI Core<br><!-- end id31 --><!-- npu="x90" id32 -->KirinX90处理器系列产品<br><!-- end id32 --><!-- npu="9020" id33 -->Kirin9020处理器系列产品<br><!-- end id33 --><!-- npu="9030" id34 -->Kirin9030处理器系列产品<!-- end id34 --><!-- end id28 --> |
+    | srcDValue | <!-- npu="960" id31 -->针对Ascend 960DT系列产品，取值范围为[1, (2^40 - 1) / sizeof(T)]，T为搬运的数据类型。<br><!-- end id31 --><!-- npu="950" id32 -->针对Ascend 950PR&950DT系列产品，取值范围为[1, (2^40 - 1) / sizeof(T)]，T为搬运的数据类型。<br><!-- end id32 --><!-- npu="A3,910b,310p,x90,9020,9030" id33 -->针对如下产品型号，取值范围为[1, 65535]。<br><!-- npu="A3" id34 -->Atlas A3系列产品<br><!-- end id34 --><!-- npu="910b" id35 -->Atlas A2系列产品<br><!-- end id35 --><!-- npu="310p" id36 -->Atlas推理系列产品AI Core<br><!-- end id36 --><!-- npu="x90" id37 -->KirinX90处理器系列产品<br><!-- end id37 --><!-- npu="9020" id38 -->Kirin9020处理器系列产品<br><!-- end id38 --><!-- npu="9030" id39 -->Kirin9030处理器系列产品<!-- end id39 --><!-- end id33 --> |
     | dstNzC0Stride | [1, 16384] |
     | dstNzNStride | [1, 16384] |
     | dstNzMatrixStride | [0, 16384] |
 
-<!-- npu="310p" id18 -->
+<!-- npu="310p" id40 -->
 - 针对Atlas推理系列产品AI Core，使用Global Memory -\> Local Memory通路的ND2NZ搬运接口时，需要预留8K的Unified Buffer（UB）空间，作为接口的临时数据存放区。
-<!-- end id18 -->
+<!-- end id40 -->
 
 ## 关键特性说明
 

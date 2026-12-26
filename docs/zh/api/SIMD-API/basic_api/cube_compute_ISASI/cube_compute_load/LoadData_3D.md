@@ -29,65 +29,70 @@ source_headers:
 ## 产品支持情况<a id="zh-cn_topic_0000002512171652_section796754519912"></a>
 
 ### LoadData（卷积数据搬运） v1接口
-
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：不支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：不支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：不支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：不支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：支持
 <!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：不支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：不支持
 <!-- end id9 -->
+<!-- npu="9030" id10 -->
+- Kirin9030处理器系列产品：不支持
+<!-- end id10 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_3D_res.md#id1 -->
 
 ### LoadData（卷积数据搬运） v2接口和LoadData（卷积数据搬运） v2 Pro接口
 
-<!-- npu="950" id10 -->
-- Ascend 950PR&950DT系列产品：支持
-<!-- end id10 -->
-<!-- npu="A3" id11 -->
-- Atlas A3系列产品：支持
+<!-- npu="960" id11 -->
+- Ascend 960DT系列产品：支持
 <!-- end id11 -->
-<!-- npu="910b" id12 -->
-- Atlas A2系列产品：支持
+<!-- npu="950" id12 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id12 -->
-<!-- npu="310b" id13 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="A3" id13 -->
+- Atlas A3系列产品：支持
 <!-- end id13 -->
-<!-- npu="310p" id14 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="910b" id14 -->
+- Atlas A2系列产品：支持
 <!-- end id14 -->
-<!-- npu="310p" id15 -->
-- Atlas推理系列产品Vector Core：不支持
+<!-- npu="310b" id15 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id15 -->
-<!-- npu="910" id16 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id16 -->
+- Atlas推理系列产品AI Core：支持
 <!-- end id16 -->
-<!-- npu="x90" id17 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="310p" id17 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id17 -->
-<!-- npu="9030" id18 -->
-- Kirin9030处理器系列产品：不支持
+<!-- npu="910" id18 -->
+- Atlas训练系列产品：不支持
 <!-- end id18 -->
+<!-- npu="x90" id19 -->
+- KirinX90处理器系列产品：支持
+<!-- end id19 -->
+<!-- npu="9030" id20 -->
+- Kirin9030处理器系列产品：不支持
+<!-- end id20 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_3D_res.md#id2 -->
 
 ## 功能说明<a id="zh-cn_topic_0000002512171652_section106841136114319"></a>
@@ -216,49 +221,53 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 
 **LoadData（卷积数据搬运） v1接口：**
 
-<!-- npu="310p" id20 -->
+<!-- npu="310p" id21 -->
 - Atlas推理系列产品AI Core，支持的数据类型为：int8_t、uint8_t、half。
-<!-- end id20 -->
-
-<!-- npu="910" id21 -->
-- Atlas训练系列产品，支持的数据类型为：int8_t、uint8_t、half。
 <!-- end id21 -->
+
+<!-- npu="910" id22 -->
+- Atlas训练系列产品，支持的数据类型为：int8_t、uint8_t、half。
+<!-- end id22 -->
 
 
 
 **LoadData（卷积数据搬运） v2接口、LoadData（卷积数据搬运） v2 Pro接口：**
 
-<!-- npu="950" id23 -->
-- Ascend 950PR&950DT系列产品，支持数据类型为：int8_t、uint8_t、hifloat8_t、fp8_e5m2_t、fp8_e4m3fn_t、half、bfloat16_t、int32_t、uint32_t、float。
+<!-- npu="960" id23 -->
+- Ascend 960DT系列产品，支持数据类型为：int8_t、uint8_t、hifloat8_t、fp8_e5m2_t、fp8_e4m3fn_t、half、bfloat16_t、int32_t、uint32_t、float。
 <!-- end id23 -->
 
-<!-- npu="A3" id24 -->
-- Atlas A3系列产品：
-    - TPosition为A1/A2时，支持数据类型为：int4b_t、int8_t、uint8_t、half、bfloat16_t、int32_t、uint32_t、float。
-    - TPosition为B1/B2时，支持数据类型为：half、bfloat16_t、int32_t、uint32_t、float。
+<!-- npu="950" id24 -->
+- Ascend 950PR&950DT系列产品，支持数据类型为：int8_t、uint8_t、hifloat8_t、fp8_e5m2_t、fp8_e4m3fn_t、half、bfloat16_t、int32_t、uint32_t、float。
 <!-- end id24 -->
 
-<!-- npu="910b" id25 -->
-- Atlas A2系列产品：
+<!-- npu="A3" id25 -->
+- Atlas A3系列产品：
     - TPosition为A1/A2时，支持数据类型为：int4b_t、int8_t、uint8_t、half、bfloat16_t、int32_t、uint32_t、float。
     - TPosition为B1/B2时，支持数据类型为：half、bfloat16_t、int32_t、uint32_t、float。
 <!-- end id25 -->
 
-<!-- npu="310b" id26 -->
-- Atlas 200I/500 A2推理产品：
+<!-- npu="910b" id26 -->
+- Atlas A2系列产品：
     - TPosition为A1/A2时，支持数据类型为：int4b_t、int8_t、uint8_t、half、bfloat16_t、int32_t、uint32_t、float。
     - TPosition为B1/B2时，支持数据类型为：half、bfloat16_t、int32_t、uint32_t、float。
 <!-- end id26 -->
 
-<!-- npu="310p" id27 -->
-- Atlas推理系列产品AI Core，支持的数据类型为：int4b_t、int8_t、uint8_t、half。
+<!-- npu="310b" id27 -->
+- Atlas 200I/500 A2推理产品：
+    - TPosition为A1/A2时，支持数据类型为：int4b_t、int8_t、uint8_t、half、bfloat16_t、int32_t、uint32_t、float。
+    - TPosition为B1/B2时，支持数据类型为：half、bfloat16_t、int32_t、uint32_t、float。
 <!-- end id27 -->
 
-<!-- npu="x90" id28 -->
+<!-- npu="310p" id28 -->
+- Atlas推理系列产品AI Core，支持的数据类型为：int4b_t、int8_t、uint8_t、half。
+<!-- end id28 -->
+
+<!-- npu="x90" id29 -->
 - KirinX90处理器系列产品：
     - TPosition为A1/A2时，支持数据类型为：int8_t、half。
     - TPosition为B1/B2时，支持数据类型为：int8_t、half。
-<!-- end id28 -->
+<!-- end id29 -->
 
 
 ## 返回值说明<a id="zh-cn_topic_0000002512171652_section640mcpsimp"></a>
@@ -269,59 +278,93 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 
 - 非转置场景下，L1 Buffer->L0B Buffer通路不支持。L1 Buffer->L0B Buffer通路下会自动进行转置，不需要配置enTranspose，此时enTranspose参数无效。
 
-<!-- npu="A3,910b" id30 -->
+<!-- npu="960" id30 -->
+- 针对如下产品：
+    - Ascend 960DT系列产品
+    必须使用辅助配置接口[SetLoadDataRepeatWithStride](../cube_load_aux_config/SetLoadDataRepeatWithStride.md)配置dstStride参数，若不开启repeat模式，接口内repeat相关参数使用默认构造值
+<!-- end id30 -->
+
+<!-- npu="950" id31 -->
+- 针对如下产品：
+    - Ascend 950PR&950DT系列产品
+    必须使用辅助配置接口[SetLoadDataRepeatWithStride](../cube_load_aux_config/SetLoadDataRepeatWithStride.md)配置dstStride参数，若不开启repeat模式，接口内repeat相关参数使用默认构造值
+<!-- end id31 -->
+
+<!-- npu="A3,910b" id32 -->
 - 针对如下产品型号：
 
-    <!-- npu="A3" id31 -->
+    <!-- npu="A3" id33 -->
     Atlas A3系列产品；
-    <!-- end id31 -->
-    <!-- npu="910b" id32 -->
+    <!-- end id33 -->
+    <!-- npu="910b" id34 -->
     Atlas A2系列产品；
-    <!-- end id32 -->
+    <!-- end id34 -->
 
     L1 Buffer-\>L0B Buffer通路不支持b4/b8类型数据；转置场景下，L1 Buffer-\>L0A Buffer通路不支持b8数据类型。
-<!-- end id30 -->
+<!-- end id32 -->
 
 - 当l1H/l1W/channelSize/kExtension/mExtension中的任意一个值为0时，该指令不会被执行。
 - 当filterW为0且filterSizeW为false或者当filterH为0且filterSizeH为false时，该指令不会被执行。
 - 当目的地址位于L0A Buffer/L0B Buffer时，地址必须512字节对齐。当源地址位于L1 Buffer时，地址必须32字节对齐。指令执行占用的流水为PIPE_MTE1。
-<!-- npu="910,310p" id33 -->
+<!-- npu="910,310p" id35 -->
 - LoadData3DParamsV1 cSize特性的开启，需要保证L1 Buffer（A1/B1）中的feature map为4 channel对齐。
-<!-- end id33 -->
+<!-- end id35 -->
 
 - 数据连续排列顺序由目的操作数所在物理存储位置决定，具体约束如下：<a id="zh-cn_topic_0000002512171652_dst_layout"></a>
 
-    <!-- npu="A3,910b" id34 -->
+    <!-- npu="A3,910b" id36 -->
     - 针对Atlas A3系列产品、Atlas A2系列产品：
         - L0A Buffer（TPosition: A2）：ZZ格式；
         - L0B Buffer（TPosition: B2）：ZN格式。
-    <!-- end id34 -->
+    <!-- end id36 -->
 
-    <!-- npu="950" id35 -->
-    - 针对Ascend 950PR&950DT系列产品：
+    <!-- npu="960" id37 -->
+    - 针对如下产品：
+        - Ascend 960DT系列产品
         - L0A Buffer（TPosition: A2）：NZ格式；
         - L0B Buffer（TPosition: B2）：ZN格式。
-    <!-- end id35 -->
+    <!-- end id37 -->
+
+    <!-- npu="950" id38 -->
+    - 针对如下产品：
+        - Ascend 950PR&950DT系列产品
+        - L0A Buffer（TPosition: A2）：NZ格式；
+        - L0B Buffer（TPosition: B2）：ZN格式。
+    <!-- end id38 -->
 
 - LoadData3DParamsV2结构体中channelSize的取值约束如下：<a id="zh-cn_topic_0000002512171652_channelsize_constraint"></a>
 
-    <!-- npu="310p" id36 -->
+    <!-- npu="310p" id39 -->
     - 针对Atlas推理系列产品AI Core：对于half，channelSize可取值为4，8，16，N\*16+4，N\*16+8；对于int8_t/uint8_t，channelSize可取值为4，8，16，32，N\*32+4，N\*32+8，N\*32+16；对于int4b_t，channelSize可取值为8，16，32，N\*64，N\*64+8，N\*64+16，N\*64+32。N为正整数。
-    <!-- end id36 -->
+    <!-- end id39 -->
 
-    <!-- npu="950,A3,910b,310b,x90" id37 -->
+    <!-- npu="960,950,A3,910b,310b,x90" id40 -->
+    <!-- npu="960" id41 -->
+    - 针对Ascend 960DT系列产品、Atlas A3系列产品、Atlas A2系列产品、Atlas 200I/500 A2推理产品、KirinX90处理器系列产品：对于uint32_t/int32_t/float，channelSize可取值为4，N\*8，N\*8+4；对于half/bfloat16，channelSize可取值为4，8，N\*16，N\*16 + 4，N\*16+8；对于int8_t/uint8_t，channelSize可取值为4，8，16，32\*N，N\*32+4，N\*32+8，N\*32+16；对于int4b_t，channelSize可取值为8，16，32，N\*64，N\*64+8，N\*64+16，N\*64+32。N为正整数。
+    <!-- end id41 -->
+
+    <!-- npu="950" id42 -->
     - 针对Ascend 950PR&950DT系列产品、Atlas A3系列产品、Atlas A2系列产品、Atlas 200I/500 A2推理产品、KirinX90处理器系列产品：对于uint32_t/int32_t/float，channelSize可取值为4，N\*8，N\*8+4；对于half/bfloat16，channelSize可取值为4，8，N\*16，N\*16 + 4，N\*16+8；对于int8_t/uint8_t，channelSize可取值为4，8，16，32\*N，N\*32+4，N\*32+8，N\*32+16；对于int4b_t，channelSize可取值为8，16，32，N\*64，N\*64+8，N\*64+16，N\*64+32。N为正整数。
-    <!-- end id37 -->
+    <!-- end id42 -->
+    <!-- end id40 -->
 
 - LoadData3DParamsV2结构体中enTranspose的有效条件如下：<a id="zh-cn_topic_0000002512171652_entranspose_constraint"></a>
 
-    <!-- npu="A3,910b" id38 -->
+    <!-- npu="A3,910b" id43 -->
     - 针对Atlas A3系列产品、Atlas A2系列产品：在目的操作数的物理存储位置为L0A Buffer（TPosition: A2），且源操作数为b16/b32类型时有效。
-    <!-- end id38 -->
+    <!-- end id43 -->
 
-    <!-- npu="950" id39 -->
-    - 针对Ascend 950PR&950DT系列产品：在目的操作数的物理存储位置为L0A Buffer（TPosition: A2），且源操作数为b8/b16/b32类型时有效。
-    <!-- end id39 -->
+    <!-- npu="960" id44 -->
+    - 针对如下产品：
+        - Ascend 960DT系列产品
+        在目的操作数的物理存储位置为L0A Buffer（TPosition: A2），且源操作数为b8/b16/b32类型时有效。
+    <!-- end id44 -->
+
+    <!-- npu="950" id45 -->
+    - 针对如下产品：
+        - Ascend 950PR&950DT系列产品
+        在目的操作数的物理存储位置为L0A Buffer（TPosition: A2），且源操作数为b8/b16/b32类型时有效。
+    <!-- end id45 -->
 
 ## 关键特性说明<a id="zh-cn_topic_0000002512171652_section102629572045"></a>
 
@@ -335,25 +378,35 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 
 首先L1 Buffer->L0B Buffer通路不支持非转置场景；而对于L1 Buffer->L0A Buffer通路，根据不同的产品形态有不同的分形排布转换：
 
-<!-- npu="A3,910b" id40 -->
+<!-- npu="A3,910b" id46 -->
 - 针对Atlas A3系列产品、Atlas A2系列产品：
 
     LoadData（卷积数据搬运）会自动完成分形的变换，从L1 Buffer上的NZ分形排布转换成L0A Buffer中所需的ZZ分形排布，如下b16类型场景的示意图所示：
 
     ![](../../../../figures/load3d_l1tol0a_b16_nontrans.png)
-<!-- end id40 -->
+<!-- end id46 -->
 
-<!-- npu="950" id41 -->
-- 针对Ascend 950PR&950DT系列产品：
+<!-- npu="960" id47 -->
+- 针对如下产品：
+    - Ascend 960DT系列产品
 
     L1 Buffer上的分形排布就是L0A Buffer中所需的NZ分形排布，LoadData（卷积数据搬运）不会进行分形排布转换，如下b16类型场景的示意图所示：
 
     ![](../../../../figures/load3d_l1tol0a_b16_nontrans_950.png)
-<!-- end id41 -->
+<!-- end id47 -->
+
+<!-- npu="950" id48 -->
+- 针对如下产品：
+    - Ascend 950PR&950DT系列产品
+
+    L1 Buffer上的分形排布就是L0A Buffer中所需的NZ分形排布，LoadData（卷积数据搬运）不会进行分形排布转换，如下b16类型场景的示意图所示：
+
+    ![](../../../../figures/load3d_l1tol0a_b16_nontrans_950.png)
+<!-- end id48 -->
 
 #### 转置场景
 
-<!-- npu="A3,910b" id42 -->
+<!-- npu="A3,910b" id49 -->
 - 针对Atlas A3系列产品、Atlas A2系列产品：
 
     LoadData（卷积数据搬运）仅在b16/b32数据类型下支持转置（enTranspose=True），按照类型详细说明：
@@ -377,10 +430,11 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
         L1 Buffer->L0B Buffer通路下，LoadData（卷积数据搬运）接口会自动完成转置，不需要配置enTranspose参数，enTranspose参数此时无效，转置示意图如下：
 
         ![](../../../../figures/load3d_l1tol0b_b32_trans.png)
-<!-- end id42 -->
+<!-- end id49 -->
 
-<!-- npu="950" id43 -->
-- 针对Ascend 950PR&950DT系列产品：
+<!-- npu="960" id50 -->
+- 针对如下产品：
+    - Ascend 960DT系列产品
 
     LoadData（卷积数据搬运）在b8/b16/b32数据类型下均支持转置，其中，L1 Buffer->L0A Buffer通路通过开启enTranspose参数开启转置，L1 Buffer->L0B Buffer通路下会自动完成转置，不需要配置enTranspose参数，enTranspose参数此时无效。下面按照类型详细说明。
 
@@ -413,22 +467,59 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
         L1 Buffer->L0B Buffer通路下，LoadData（卷积数据搬运）接口会自动完成转置，不需要配置enTranspose参数，enTranspose参数此时无效，转置示意图如下：
 
         ![](../../../../figures/load3d_l1tol0b_b32_trans_950.png)
-<!-- end id43 -->
+<!-- end id50 -->
+
+<!-- npu="950" id51 -->
+- 针对如下产品：
+    - Ascend 950PR&950DT系列产品
+
+    LoadData（卷积数据搬运）在b8/b16/b32数据类型下均支持转置，其中，L1 Buffer->L0A Buffer通路通过开启enTranspose参数开启转置，L1 Buffer->L0B Buffer通路下会自动完成转置，不需要配置enTranspose参数，enTranspose参数此时无效。下面按照类型详细说明。
+
+    - 对于b8场景：每个分形大小是16×32。
+
+        L1 Buffer->L0A Buffer通路下，转置场景下，2个连续的16×32的分形拼接为一个32×32的方块矩阵，再进行转置并拆分为2个16×32的分形，转置示意图如下：
+
+        ![](../../../../figures/load3d_l1tol0a_b8_trans_950.png)
+
+        L1 Buffer->L0B Buffer通路下，LoadData（卷积数据搬运）接口会自动完成转置，不需要配置enTranspose参数，enTranspose参数此时无效，转置示意图如下：
+
+        ![](../../../../figures/load3d_l1tol0b_b8_trans_950.png)
+
+    - 对于b16场景：每个分形大小是16×16。
+
+        L1 Buffer->L0A Buffer通路下，转置场景下，除了每个分形矩阵自身会被转置，每个分形矩阵在整个二维特征图中的位置也会被转置，转置示意图如下：
+
+        ![](../../../../figures/load3d_l1tol0a_b16_trans_950.png)
+
+        L1 Buffer->L0B Buffer通路下，LoadData（卷积数据搬运）接口会自动完成转置，不需要配置enTranspose参数，enTranspose参数此时无效，转置示意图如下：
+
+        ![](../../../../figures/load3d_l1tol0b_b16_trans_950.png)
+
+    - 对于b32场景：每个分形大小是16×8。
+
+        L1 Buffer->L0A Buffer通路下，转置场景示意图如下：
+
+        ![](../../../../figures/load3d_l1tol0a_b32_trans_950.png)
+
+        L1 Buffer->L0B Buffer通路下，LoadData（卷积数据搬运）接口会自动完成转置，不需要配置enTranspose参数，enTranspose参数此时无效，转置示意图如下：
+
+        ![](../../../../figures/load3d_l1tol0b_b32_trans_950.png)
+<!-- end id51 -->
 
 ### Repeat Mode<a id="zh-cn_topic_0000002512171652_section131671145123912"></a>
 
 LoadData（卷积数据搬运）接口可以通过配置mExtension和kExtension来完成多个方向的数据块搬运，我们把这里的多块数据的搬运看成一次迭代，支持通过配置repeat mode，能实现在M方向（height）或者K方向（width）进行repeat搬运，也就是说，调用一次LoadData（卷积数据搬运）接口可以完成多次迭代的数据搬运，如下图所示，其中repeatStride和repeatTime还有沿哪个方向repeat，我们通过[SetLoadDataRepeat](../cube_load_aux_config/SetLoadDataRepeat.md)配置。
 
-<!-- npu="A3,910b" id44 -->
+<!-- npu="A3,910b" id52 -->
 针对如下产品型号：
 
-<!-- npu="A3" id45 -->
+<!-- npu="A3" id53 -->
 Atlas A3系列产品；
-<!-- end id45 -->
+<!-- end id53 -->
 
-<!-- npu="910b" id46 -->
+<!-- npu="910b" id54 -->
 Atlas A2系列产品；
-<!-- end id46 -->
+<!-- end id54 -->
 
 M方向repeat示意图：
 
@@ -445,10 +536,17 @@ K方向repeat示意图：
 当我们调用LoadData（卷积数据搬运）接口在K方向进行repeat搬运时，如果我们开启转置，则重复过程中的所有分块矩阵也将被视为一个整体大矩阵，并按照我们前文所述的转置场景进行处理。以b32场景为例，下图给出了在K方向进行repeat搬运时的转置示意图，其中repeatMode=1，repeatStride=2，repeatTime=3。
 
 ![](../../../../figures/load3d_repeatmode_k_trans.png)
-<!-- end id44 -->
+<!-- end id52 -->
 
-<!-- npu="950" id47 -->
-针对Ascend 950PR&950DT系列产品：
+<!-- npu="950,960" id55 -->
+针对如下产品：
+<!-- npu="960" id56 -->
+- Ascend 960DT系列产品
+<!-- end id56 -->
+
+<!-- npu="950" id57 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id57 -->
 
 **M方向repeat示意图：**
 
@@ -465,7 +563,7 @@ K方向repeat示意图：
 当我们调用LoadData（卷积数据搬运）接口在K方向进行repeat搬运时，如果我们开启转置，则重复过程中的所有分块矩阵也将被视为一个整体大矩阵，并按照我们前文所述的转置场景进行处理。以b32场景为例，下图给出了在K方向进行repeat搬运时的转置示意图，其中repeatMode=1，repeatStride=2，repeatTime=3，dstStride=3。
 
 ![](../../../../figures/load3d_repeatmode_k_trans_950.png)
-<!-- end id47 -->
+<!-- end id55 -->
 
 ### Feature Map、Pad属性描述寄存器设置<a id="zh-cn_topic_0000002512171652_section1881795134015"></a>
 

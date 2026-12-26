@@ -22,33 +22,36 @@ source_headers:
 
 ## 产品支持情况<a id="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：不支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：不支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：不支持
 <!-- end id9 -->
+<!-- npu="9030" id10 -->
+- Kirin9030处理器系列产品：不支持
+<!-- end id10 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/LoadData_2D_MX_res.md#id1 -->
 
 ## 功能说明<a id="section618mcpsimp"></a>
@@ -60,7 +63,20 @@ source_headers:
 - 左右矩阵：L1 Buffer->L0A Buffer、L1 Buffer->L0B Buffer。
 - 量化系数矩阵：L1 Buffer->L0A_MX Buffer、L1 Buffer->L0B_MX Buffer。
 
-其中，L0A_MX/L0B_MX Buffer的大小为4KB，和L0A/L0B Buffer地址的映射关系如下：
+<!-- npu="960" id11 -->
+对于Ascend 960DT系列产品，L0A_MX/L0B_MX Buffer的大小为8KB，和L0A/L0B Buffer地址的映射关系如下：
+
+$$
+L0A\_MX\ Buffer\ Address = L0A\ Buffer\ Address / 8
+$$
+
+$$
+L0B\_MX\ Buffer\ Address = L0B\ Buffer\ Address / 8
+$$
+
+<!-- end id11 -->
+<!-- npu="950" id12 -->
+对于Ascend 950PR&950DT系列产品，L0A_MX/L0B_MX Buffer的大小为4KB，和L0A/L0B Buffer地址的映射关系如下：
 
 $$
 L0A\_MX\ Buffer\ Address = L0A\ Buffer\ Address / 16
@@ -69,6 +85,8 @@ $$
 $$
 L0B\_MX\ Buffer\ Address = L0B\ Buffer\ Address / 16
 $$
+
+<!-- end id12 -->
 
 - 对于b4数据类型，左右矩阵数据分形在L0A Buffer中为一个16×64的矩阵，在L0B Buffer中为一个64×16的矩阵。
 - 对于b8数据类型，左右矩阵数据分形在L0A Buffer中为一个16×32的矩阵，在L0B Buffer中为一个32×16的矩阵。
@@ -87,8 +105,8 @@ __aicore__ inline void LoadData(const LocalTensor<U>& dst, const LocalTensor<T>&
 
 | 参数名称 | 含义 |
 | ---------- | ---------- |
-| T | T用来表示src的数据类型。<br>支持数据类型为：fp4x2_e2m1_t/fp4x2_e1m2_t/fp8_e4m3fn_t/fp8_e5m2_t。 |
-| U | U用来表示dst的数据类型。<br>支持数据类型为：fp4x2_e2m1_t/fp4x2_e1m2_t/fp8_e4m3fn_t/fp8_e5m2_t。 |
+| T | T用来表示src的数据类型。<br>支持数据类型为：fp4x2_e2m1_t/fp4x2_e1m2_t/fp8_e4m3fn_t/fp8_e5m2_t。<!-- npu="960" id13 --><br>Ascend 960DT系列产品还支持hifloat4x2_t。<!-- end id13 --> |
+| U | U用来表示dst的数据类型。<br>U可以与T相同。<br>当T为fp8_e4m3fn_t时，U还可以为mx_fp8_e4m3_t；当T为fp8_e5m2_t时，U还可以为mx_fp8_e5m2_t。 |
 
 **表 2** 通用参数说明<a name="table18368155193919"></a>
 
@@ -113,19 +131,25 @@ __aicore__ inline void LoadData(const LocalTensor<U>& dst, const LocalTensor<T>&
 
 下面通过一个具体的示例来解释LoadData2DMxParams结构体参数。假设A矩阵shape为（M，K），则ScaleA矩阵shape为（M，K/32），ScaleA数据类型为fp8_e8m0_t，ScaleA矩阵分形排布见[图1](#fig138710913432)。
 
-**图 1** ScaleA在L0A Buffer的分形排布<a id="fig138710913432"></a>
+**图 1** ScaleA在L0A_MX Buffer的分形排布<a id="fig138710913432"></a>
 
-![](../../../../figures/scalea_l0a_fractal.png "ScaleA在L0A Buffer的分形排布")
+![](../../../../figures/scalea_l0a_fractal.png "ScaleA在L0A_MX Buffer的分形排布")
 
-下图为ScaleA从L1 Buffer搬运至L0A Buffer过程中的配置参数示意。每一行为32字节，对应着[图1](#fig138710913432)中的一个分形。xStep为M维度分形的个数，如图中的xStep = M / 16 = 3，yStep为K维度32字节的个数，如图中的yStep = K / 32 / 2 = 21，srcStride和dstStride同理，表示在K维度上32字节的个数。
+下图为ScaleA从L1 Buffer搬运至L0A_MX Buffer过程中的配置参数示意。每一行为32字节，对应着[图1](#fig138710913432)中的一个分形。xStep为M维度分形的个数，如图中的xStep = M / 16 = 3，yStep为K维度32字节的个数，如图中的yStep = K / 32 / 2 = 21，srcStride和dstStride同理，表示在K维度上32字节的个数。
 
-**图 2**  ScaleA从L1 Buffer搬运至L0A Buffer的配置参数示意
+**图 2**  ScaleA从L1 Buffer搬运至L0A_MX Buffer的配置参数示意
 
-![](../../../../figures/LoadData_2D_MX_nd2nz.png "ScaleA从L1 Buffer搬运至L0A Buffer的配置参数示意")
+![](../../../../figures/LoadData_2D_MX_nd2nz.png "ScaleA从L1 Buffer搬运至L0A_MX Buffer的配置参数示意")
 
 ## 数据类型
 
-支持数据类型为：fp4x2_e2m1_t、fp4x2_e1m2_t、fp8_e5m2_t、fp8_e4m3fn_t。
+src支持的数据类型为：fp4x2_e2m1_t、fp4x2_e1m2_t、fp8_e5m2_t、fp8_e4m3fn_t。
+
+<!-- npu="960" id14 -->
+Ascend 960DT系列产品的src还支持hifloat4x2_t。
+<!-- end id14 -->
+
+dst与src的数据类型组合请参见表1。
 
 ## 返回值说明<a id="section640mcpsimp"></a>
 

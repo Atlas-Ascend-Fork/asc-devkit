@@ -22,39 +22,42 @@ source_headers:
 
 ## 产品支持情况<a id="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：不支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：不支持
+<!-- end id9 -->
 <!-- npu="9020" id10 -->
 - Kirin9020处理器系列产品：不支持
 <!-- end id10 -->
-<!-- npu="9030" id9 -->
+<!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：不支持
-<!-- end id9 -->
-<!-- npu="9050" id11 -->
-- Kirin9050处理器系列产品：支持
 <!-- end id11 -->
+<!-- npu="9050" id12 -->
+- Kirin9050处理器系列产品：支持
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_DN2NZ_res.md#id1 -->
 
 ## 功能说明<a id="section474617392321"></a>
@@ -63,9 +66,13 @@ source_headers:
 
 随路格式转换数据搬运，适用于在搬运时进行DN到NZ格式的转换。数据从Global Memory搬运至L1 Buffer（TPosition为A1/B1），搬运过程中完成DN->NZ格式转换。
 
-<!-- npu="950" id16 -->
+<!-- npu="960" id13 -->
+针对Ascend 960DT系列产品，该接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
+<!-- end id13 -->
+
+<!-- npu="950" id14 -->
 针对Ascend 950PR&950DT系列产品，该接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
-<!-- end id16 -->
+<!-- end id14 -->
 
 DN到NZ的格式转换等价于ND到ZN的格式转换，如下图所示：
 
@@ -80,14 +87,14 @@ template <typename T, bool enableSmallC0 = false>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const Dn2NzParams& intriParams);
 ```
 
-<!-- npu="950" id13 -->
+<!-- npu="950" id15 -->
 以下接口仅支持Ascend 950PR&950DT系列产品。
 
 ```cpp
 template <typename T, bool enableSmallC0 = false>
 __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Dn2NzParams& intriParams)
 ```
-<!-- end id13 -->
+<!-- end id15 -->
 
 ## 参数说明<a id="section622mcpsimp"></a>
 
@@ -102,8 +109,8 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Dn2NzParam
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为LocalTensor，存储位置为L1 Buffer（TPosition为A1/B1）。<!-- npu="950" id14 -->硬件指针入参时，dst为__cbuf__ T*。<!-- end id14 --> |
-| src | 输入 | 源操作数，类型为GlobalTensor。<br>[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)支持的L2 Cache控制模式如下：CacheMode::CACHE_MODE_DISABLE、CacheMode::CACHE_MODE_NORMAL。<!-- npu="950" id15 -->L2 Cache控制模式仅针对GlobalTensor入参，不支持硬件指针__gm__ T*入参。硬件指针入参时，src为__gm__ T*。<!-- end id15 --> |
+| dst | 输出 | 目的操作数，类型为LocalTensor，存储位置为L1 Buffer（TPosition为A1/B1）。<!-- npu="950" id18 -->硬件指针入参时，dst为__cbuf__ T*。<!-- end id18 --> |
+| src | 输入 | 源操作数，类型为GlobalTensor。<br>[SetL2CacheHint](../../data_structures/GlobalTensor/SetL2CacheHint.md)支持的L2 Cache控制模式为CacheMode::CACHE_MODE_DISABLE和CacheMode::CACHE_MODE_NORMAL，该设置仅适用于GlobalTensor入参。<!-- npu="950" id19 --><br>硬件指针入参时，src为`__gm__ T*`。<!-- end id19 --> |
 | intriParams | 输入 | 搬运参数，Dn2NzParams类型，具体参数说明请参考[表3](#table9182515919)。 |
 
 **表3** Dn2NzParams结构体参数定义<a id="table9182515919"></a>
@@ -165,9 +172,9 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __gm__ T* src, const Dn2NzParam
 
 ## 数据类型<a id="section4219135304818"></a>
 
-<!-- npu="9050" id12 -->
+<!-- npu="9050" id20 -->
 Kirin9050处理器系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、fp4x2。
-<!-- end id12 -->
+<!-- end id20 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_GMToL1_DN2NZ_res.md#id2 -->
 

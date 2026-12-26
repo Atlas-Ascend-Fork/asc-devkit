@@ -38,9 +38,15 @@ platforms: []
 | L1 Buffer | 32字节 | BiasTable Buffer | 64字节 | 从L1 Buffer加载存储矩阵计算所需的Bias（偏置）数据到BiasTable Buffer。 |
 | L1 Buffer | 32字节 | Fixpipe Buffer | 128字节 | 从L1 Buffer加载Fixpipe搬运过程中所需的量化参数等数据到Fixpipe Buffer。 |
 
-<!-- npu="950" id1 -->
+<!-- npu="950,960" id1 -->
 > [!NOTE]说明
+<!-- npu="960" id2 -->
+> Ascend 960DT系列产品因硬件变更，删除GM到L0A Buffer、L0B Buffer的数据通路。产生的影响是原GM到L0A Buffer和L0B Buffer的数据搬运需要拆分为两步，即从GM到L1 Buffer的数据搬运和从L1 Buffer到L0A Buffer、L0B Buffer的数据搬运。
+<!-- end id2 -->
+
+<!-- npu="950" id3 -->
 > Ascend 950PR&950DT系列产品因硬件变更，删除GM到L0A Buffer、L0B Buffer的数据通路。产生的影响是原GM到L0A Buffer和L0B Buffer的数据搬运需要拆分为两步，即从GM到L1 Buffer的数据搬运和从L1 Buffer到L0A Buffer、L0B Buffer的数据搬运。
+<!-- end id3 -->
 <!-- end id1 -->
 
 ## GM->L1 Buffer的接口分类与使用场景<a name="zh-cn_topic_0000002543771563_section_gm2l1"></a>
@@ -56,18 +62,23 @@ platforms: []
 | [DataCopy（GMToL1随路转换-ND2NZ搬运）](DataCopy_GMToL1_ND2NZ.md) | 从GM搬运至L1 Buffer，搬运同时完成ND到NZ分形格式的转换。 | GM->L1 Buffer | 矩阵计算前将ND格式特征图转为NZ分形格式。 |
 | [LoadData（GMToL1-2D矩阵搬运）](LoadData_GMToL1_2D.md) | 以512B数据分形为单位，将2D格式矩阵数据从GM搬运至L1 Buffer。 | GM->L1 Buffer | 普通矩阵计算所需的2D分形数据搬入L1 Buffer。 |
 
-<!-- npu="950" id2 -->
-针对Ascend 950PR&950DT系列产品，新增GM->L1 Buffer如下接口，请开发者参考表3。
+<!-- npu="950,960" id4 -->
+<!-- npu="960" id5 -->
+针对Ascend 960DT系列产品，新增GM->L1 Buffer如下接口，请开发者参考[表3](#gm-to-l1-extra-interfaces)。
+<!-- end id5 -->
 
-**表3** **GM->L1 Buffer接口**
+<!-- npu="950" id6 -->
+针对Ascend 950PR&950DT系列产品，新增GM->L1 Buffer如下接口，请开发者参考[表3](#gm-to-l1-extra-interfaces)。
+<!-- end id6 -->
+
+**表3** **GM->L1 Buffer接口**<a id="gm-to-l1-extra-interfaces"></a>
 
 | 接口类别 | 主要功能 | 支持通路 | 典型应用场景 |
 | --- | --- | --- | --- |
 | [DataCopy（GMToL1随路转换-DN2NZ搬运）](DataCopy_GMToL1_DN2NZ.md) | 从GM搬运至L1 Buffer，搬运同时完成DN到NZ格式的转换。 | GM->L1 Buffer | DN格式权重数据搬入L1 Buffer并转换为NZ格式。 |
 | [DataCopyPad（GMToL1非对齐数据搬运）](DataCopyPad_GMToL1.md) | 将数据从GM非对齐搬运至L1 Buffer，支持在数据左/右侧自行填充。 | GM->L1 Buffer | GM中非对齐数据搬入L1 Buffer时进行补齐。 |
 | [LoadData（GMToL1-2D矩阵搬运V2）](LoadData_GMToL1_2DV2.md) | 使用2DV2指令以512B分形为单位搬运2D格式数据从GM到L1 Buffer。 | GM->L1 Buffer | 矩阵计算2D分形数据从GM搬入L1 Buffer。 |
-
-<!-- end id2 -->
+<!-- end id4 -->
 
 ## UB->L1 Buffer的接口分类与使用场景<a name="zh-cn_topic_0000002543771563_section_ub2l1"></a>
 
@@ -92,12 +103,18 @@ platforms: []
 | [DataCopy（L1ToBiasTable-Buffer数据搬运）](DataCopy_L1ToBiasTable.md) | 将矩阵计算的bias参数从L1 Buffer搬运至BiasTable Buffer。 | L1 Buffer->BiasTable Buffer | 矩阵乘后加偏置（bias add）参数搬入。 |
 | [DataCopy（L1ToFixpipe-Buffer数据搬运）](DataCopy_L1ToFixpipe.md) | 将[随路量化](../cube_store_key_features/accompanying_quantization.md)和[随路ReLU](../cube_store_key_features/accompanying_relu.md)参数从L1 Buffer搬运至Fixpipe Buffer。 | L1 Buffer->Fixpipe Buffer | 矩阵计算结果的随路量化、激活参数搬入。 |
 
-<!-- npu="950" id5 -->
+<!-- npu="960,950" id7 -->
 > [!NOTE]说明
-> 针对Ascend 950PR&950DT系列产品，LoadDataWithTranspose仅支持L1 Buffer->L0B Buffer通路，不支持L1 Buffer->L0A Buffer通路。
-<!-- end id5 -->
+<!-- npu="960" id8 -->
+> 针对Ascend 960DT系列产品，LoadDataWithTranspose仅支持L1 Buffer->L0B Buffer通路，不支持L1 Buffer->L0A Buffer通路。
+<!-- end id8 -->
 
-<!-- npu="910b,A3" id3 -->
+<!-- npu="950" id9 -->
+> 针对Ascend 950PR&950DT系列产品，LoadDataWithTranspose仅支持L1 Buffer->L0B Buffer通路，不支持L1 Buffer->L0A Buffer通路。
+<!-- end id9 -->
+<!-- end id7 -->
+
+<!-- npu="910b,A3" id10 -->
 针对Atlas A2系列产品和Atlas A3系列产品，支持L1 Buffer->L0B Buffer如下接口，请开发者参考表6。
 
 **表6** **L1 Buffer->L0B Buffer接口**
@@ -106,12 +123,18 @@ platforms: []
 | --- | --- | --- | --- |
 | [LoadDataWithSparse](LoadDataWithSparse.md) | 搬运4选2结构化稀疏矩阵计算所需的稠密化权重矩阵和索引矩阵。 | L1 Buffer->L0B Buffer | 稀疏矩阵乘法计算数据搬入。 |
 
-<!-- end id3 -->
+<!-- end id10 -->
 
-<!-- npu="950" id4 -->
-针对Ascend 950PR&950DT系列产品，新增L1 Buffer->L0A/B Buffer如下接口，请开发者参考表7。
+<!-- npu="950,960" id11 -->
+<!-- npu="960" id12 -->
+针对Ascend 960DT系列产品，新增L1 Buffer->L0A/B Buffer如下接口，请开发者参考[表7](#l1-to-l0-extra-interfaces)。
+<!-- end id12 -->
 
-**表7** **L1 Buffer->L0A/B Buffer接口**
+<!-- npu="950" id13 -->
+针对Ascend 950PR&950DT系列产品，新增L1 Buffer->L0A/B Buffer如下接口，请开发者参考[表7](#l1-to-l0-extra-interfaces)。
+<!-- end id13 -->
+
+**表7** **L1 Buffer->L0A/B Buffer接口**<a id="l1-to-l0-extra-interfaces"></a>
 
 | 接口类别 | 主要功能 | 支持通路 | 典型应用场景 |
 | --- | --- | --- | --- |
@@ -120,7 +143,7 @@ platforms: []
 | [LoadData（MX矩阵搬运）](LoadData_2D_MX.md) | LoadData（2D矩阵搬运V2）的MX格式扩展，支持MX格式矩阵数据搬运。 | L1 Buffer->L0A Buffer、L1 Buffer->L0B Buffer | MX浮点格式的矩阵数据搬入。 |
 | [LoadData（BitMode卷积数据搬运）](LoadData_3D_BitMode.md) | LoadData（卷积数据搬运）的bit模式变体，支持按位操作的3D数据搬运。 | L1 Buffer->L0A Buffer、L1 Buffer->L0B Buffer | 用于追求极致Scalar性能的卷积im2col展开与搬入。 |
 
-<!-- end id4 -->
+<!-- end id11 -->
 
 ## 辅助配置接口说明<a name="zh-cn_topic_0000002543771563_section_aux"></a>
 

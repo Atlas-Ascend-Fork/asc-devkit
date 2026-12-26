@@ -22,27 +22,30 @@ platforms:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopyPad_UBToL1_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -61,14 +64,20 @@ platforms:
     __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const Nd2NzParams& nd2nzParams)
     ```
 
-    <!-- npu="950" id12 -->
-    以下接口仅支持Ascend 950PR&950DT系列产品。
+    <!-- npu="960,950" id9 -->
+    <!-- npu="960" id10 -->
+    以下接口支持Ascend 960DT系列产品。
+    <!-- end id10 -->
+
+    <!-- npu="950" id11 -->
+    以下接口支持Ascend 950PR&950DT系列产品。
+    <!-- end id11 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void DataCopyPad(__cbuf__ T* dst, __ubuf__ T* src, const DataCopyExtParams& dataCopyParams, const Nd2NzParams& nd2nzParams)
     ```
-    <!-- end id12 -->
+    <!-- end id9 -->
 
 ## 参数说明<a name="section622mcpsimp"></a>
 
@@ -86,8 +95,8 @@ platforms:
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| dst | 输出 | 目的操作数，类型为LocalTensor。<br>LocalTensor的起始地址需要保证32字节对齐。<!-- npu="950" id13 -->硬件指针入参时，dst为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id13 --> |
-| src | 输入 | 源操作数，类型为LocalTensor。<br>LocalTensor的起始地址需要保证32字节对齐。<!-- npu="950" id14 -->硬件指针入参时，src为__ubuf__ T*，对齐要求与LocalTensor相同。<!-- end id14 --> |
+| dst | 输出 | 目的操作数，类型为LocalTensor。<br>LocalTensor的起始地址需要保证32字节对齐。<!-- npu="950" id12 -->硬件指针入参时，dst为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id12 --> |
+| src | 输入 | 源操作数，类型为LocalTensor。<br>LocalTensor的起始地址需要保证32字节对齐。<!-- npu="950" id13 -->硬件指针入参时，src为__ubuf__ T*，对齐要求与LocalTensor相同。<!-- end id13 --> |
 | dataCopyParams | 输入 | 搬运参数。<br>&nbsp;&nbsp;&bull; DataCopyExtParams类型，具体参数说明请参考[表4](#table10572141063919)。 |
 | nd2nzParams | 输入 | 从UB->L1 Buffer（VECIN/VECOUT->TSCM）进行数据搬运时，可以进行ND到NZ的数据格式转换。nd2nzParams是用于控制数据格式转换的参数，Nd2NzParams类型，具体参数请参考[DataCopy（UBToL1随路转换-ND2NZ搬运）](DataCopy_UBToL1_ND2NZ.md)中的介绍。<br>**注意：本接口Nd2NzParams的ndNum仅支持设置为1**。 |
 
@@ -134,17 +143,29 @@ platforms:
 
 ## 数据类型
 
-<!-- npu="950" id8 -->
-Ascend 950PR&950DT系列产品，支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64。
-<!-- end id8 -->
+<!-- npu="960" id14 -->
+针对如下产品：
 
-<!-- npu="A3" id9 -->
+- Ascend 960DT系列产品
+
+支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64。
+<!-- end id14 -->
+
+<!-- npu="950" id15 -->
+针对如下产品：
+
+- Ascend 950PR&950DT系列产品
+
+支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64。
+<!-- end id15 -->
+
+<!-- npu="A3" id16 -->
 Atlas A3系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id9 -->
+<!-- end id16 -->
 
-<!-- npu="910b" id10 -->
+<!-- npu="910b" id17 -->
 Atlas A2系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id10 -->
+<!-- end id17 -->
 
 ## 返回值说明<a name="section640mcpsimp"></a>
 
@@ -152,9 +173,17 @@ Atlas A2系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、u
 
 ## 约束说明<a name="section633mcpsimp"></a>
 
-<!-- npu="950" id11 -->
-- 特别地，针对Ascend 950PR&950DT系列产品，设置srcStride和dstStride参数时，数据类型为int64_t，取值范围为[0, 65535]。
-<!-- end id11 -->
+<!-- npu="960" id18 -->
+- 特别地，针对如下产品：
+    - Ascend 960DT系列产品
+    当操作数的数据类型为`int64_t`时，`srcStride`和`dstStride`的取值范围均为[0, 65535]。
+<!-- end id18 -->
+
+<!-- npu="950" id19 -->
+- 特别地，针对如下产品：
+    - Ascend 950PR&950DT系列产品
+    当操作数的数据类型为`int64_t`时，`srcStride`和`dstStride`的取值范围均为[0, 65535]。
+<!-- end id19 -->
 
 ## 调用示例<a name="section177231425115410"></a>
 

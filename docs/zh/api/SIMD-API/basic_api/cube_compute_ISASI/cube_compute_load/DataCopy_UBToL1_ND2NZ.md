@@ -24,39 +24,42 @@ source_headers:
 
 ## 产品支持情况<a id="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="9020" id12 -->
-- Kirin9020处理器系列产品：支持
-<!-- end id12 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
-<!-- npu="9050" id14 -->
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：支持
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id11 -->
+<!-- npu="9050" id12 -->
 - Kirin9050处理器系列产品：支持
-<!-- end id14 -->
+<!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopy_UBToL1_ND2NZ_res.md#id1 -->
 
 ## 功能说明<a id="section12840195813362"></a>
@@ -75,14 +78,20 @@ template <typename T>
 __aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<T>& src, const Nd2NzParams& intriParams)
 ```
 
-<!-- npu="950" id19 -->
-以下接口仅支持Ascend 950PR&950DT系列产品。
+<!-- npu="960,950" id13 -->
+<!-- npu="960" id14 -->
+以下接口支持Ascend 960DT系列产品。
+<!-- end id14 -->
+
+<!-- npu="950" id15 -->
+以下接口支持Ascend 950PR&950DT系列产品。
+<!-- end id15 -->
 
 ```cpp
 template <typename T>
 __aicore__ inline void DataCopy(__cbuf__ T* dst, __ubuf__ T* src, const Nd2NzParams& intriParams)
 ```
-<!-- end id19 -->
+<!-- end id13 -->
 
 ## 参数说明<a id="section1251613311396"></a>
 
@@ -96,8 +105,8 @@ __aicore__ inline void DataCopy(__cbuf__ T* dst, __ubuf__ T* src, const Nd2NzPar
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为LocalTensor，存储位置为L1 Buffer（TSCM）。<!-- npu="950" id20 -->硬件指针入参时，dst为__cbuf__ T*。<!-- end id20 --> |
-| src | 输入 | 源操作数，类型为LocalTensor，存储位置为UB（TPosition为VECIN/VECCALC/VECOUT）。<!-- npu="950" id21 -->硬件指针入参时，src为__ubuf__ T*。<!-- end id21 --> |
+| dst | 输出 | 目的操作数，类型为LocalTensor，存储位置为L1 Buffer（TSCM）。<!-- npu="950" id16 -->硬件指针入参时，dst为__cbuf__ T*。<!-- end id16 --> |
+| src | 输入 | 源操作数，类型为LocalTensor，存储位置为UB（TPosition为VECIN/VECCALC/VECOUT）。<!-- npu="950" id17 -->硬件指针入参时，src为__ubuf__ T*。<!-- end id17 --> |
 | intriParams | 输入 | 搬运参数，类型为[Nd2NzParams](#table844881954715)。<br>具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。 |
 
 **表3** Nd2NzParams结构体参数定义<a id="table844881954715"></a>
@@ -132,26 +141,30 @@ ND2NZ转换示意图如下，样例中参数设置值和解释说明如下：
 
 源矩阵和目的矩阵支持的数据类型保持一致。
 
-<!-- npu="950" id10 -->
-针对Ascend 950PR&950DT系列产品，支持数据类型为：bool、int8_t、uint8_t、hifloat8_t、fp8_e5m2_t、fp8_e4m3fn_t、fp8_e8m0_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32。
-<!-- end id10 -->
-
-<!-- npu="A3" id11 -->
-针对Atlas A3系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、int32_t、uint32_t、half、bfloat16_t、float。
-<!-- end id11 -->
-
-<!-- npu="x90" id16 -->
-KirinX90处理器系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half。
-<!-- end id16 -->
-<!-- npu="9020" id15 -->
-Kirin9020处理器系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half。
-<!-- end id15 -->
-<!-- npu="9030" id17 -->
-Kirin9030处理器系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half。
-<!-- end id17 -->
-<!-- npu="9050" id18 -->
-Kirin9050处理器系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half。
+<!-- npu="960" id18 -->
+针对Ascend 960DT系列产品，支持数据类型为：bool、int8_t、uint8_t、hifloat8_t、fp8_e5m2_t、fp8_e4m3fn_t、fp8_e8m0_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32。
 <!-- end id18 -->
+
+<!-- npu="950" id19 -->
+针对Ascend 950PR&950DT系列产品，支持数据类型为：bool、int8_t、uint8_t、hifloat8_t、fp8_e5m2_t、fp8_e4m3fn_t、fp8_e8m0_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32。
+<!-- end id19 -->
+
+<!-- npu="A3" id20 -->
+针对Atlas A3系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、int32_t、uint32_t、half、bfloat16_t、float。
+<!-- end id20 -->
+
+<!-- npu="x90" id21 -->
+KirinX90处理器系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half。
+<!-- end id21 -->
+<!-- npu="9020" id22 -->
+Kirin9020处理器系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half。
+<!-- end id22 -->
+<!-- npu="9030" id23 -->
+Kirin9030处理器系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half。
+<!-- end id23 -->
+<!-- npu="9050" id24 -->
+Kirin9050处理器系列产品，支持数据类型为：int8_t、uint8_t、int16_t、uint16_t、half。
+<!-- end id24 -->
 
 ## 返回值说明
 
@@ -171,9 +184,13 @@ $$
 - Nd2NzParams结构体参数ndNum、nValue、dValue设置不能为0。
 - 搬运至L1 Buffer的数据不能重叠，如果存在重叠写入，硬件不会产生任何警告或错误，并且不保证重叠数据的写入顺序。
 
-<!-- npu="950" id13 -->
+<!-- npu="960" id25 -->
+- 针对Ascend 960DT系列产品，支持UB->L1 Buffer的1:1硬通道的方式；同时提供1:2的兼容模式，兼容旧版代码迁移。
+<!-- end id25 -->
+
+<!-- npu="950" id26 -->
 - 针对Ascend 950PR&950DT系列产品，支持UB->L1 Buffer的1:2硬通道的方式；同时提供1:1的兼容模式，解决A2/A3的代码迁移兼容问题，这种模式通过Global Memory进行中转，效率稍低。
-<!-- end id13 -->
+<!-- end id26 -->
 
 - Nd2NzParams结构体参数的值需在取值范围内，参数取值范围如[表4](#table_ub_nd2nz_range)所示。
 

@@ -21,37 +21,43 @@ platforms:
 ## 产品支持情况<a name="section1550532418810"></a>
 
 <a name="table38301303189"></a>
-
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_load/DataCopyPad_GMToL1_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
 
 该接口提供从Global Memory到L1 Buffer的数据非对齐搬运功能，可以根据开发者的需要自行填充数据。
 
-<!-- npu="950" id11 -->
+<!-- npu="960" id9 -->
+针对Ascend 960DT系列产品，该接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
+<!-- end id9 -->
+
+<!-- npu="950" id10 -->
 针对Ascend 950PR&950DT系列产品，该接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
-<!-- end id11 -->
+<!-- end id10 -->
 
 ## 函数原型<a name="section620mcpsimp"></a>
 
@@ -60,14 +66,14 @@ template <typename T, PaddingMode mode = PaddingMode::Normal>
 __aicore__ inline void DataCopyPad(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
 ```
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id11 -->
 以下接口仅支持Ascend 950PR&950DT系列产品。
 
 ```cpp
 template <typename T, PaddingMode mode = PaddingMode::Normal>
 __aicore__ inline void DataCopyPad(__cbuf__ T* dst, __gm__ T* src, const DataCopyExtParams& dataCopyParams, const DataCopyPadExtParams<T>& padParams)
 ```
-<!-- end id8 -->
+<!-- end id11 -->
 
 ## 参数说明<a name="section622mcpsimp"></a>
 
@@ -86,8 +92,8 @@ __aicore__ inline void DataCopyPad(__cbuf__ T* dst, __gm__ T* src, const DataCop
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| dst | 输出 | 目的操作数，类型为LocalTensor。<br>LocalTensor的起始地址需要保证32字节对齐。<!-- npu="950" id9 -->硬件指针入参时，dst为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id9 --> |
-| src | 输入 | 源操作数，类型为GlobalTensor。<br>GlobalTensor的起始地址需要保证1字节对齐。<!-- npu="950" id10 -->硬件指针入参时，src为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id10 --> |
+| dst | 输出 | 目的操作数，类型为LocalTensor。<br>LocalTensor的起始地址需要保证32字节对齐。<!-- npu="950" id14 -->硬件指针入参时，dst为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id14 --> |
+| src | 输入 | 源操作数，类型为GlobalTensor。<br>GlobalTensor的起始地址需要保证1字节对齐。<!-- npu="950" id15 -->硬件指针入参时，src为__gm__ T*，对齐要求与GlobalTensor相同。<!-- end id15 --> |
 | dataCopyParams | 输入 | 搬运参数。<br>&nbsp;&nbsp;&bull; DataCopyExtParams类型，具体参数说明请参考[表4](#table10572141063919)。 |
 | padParams | 输入 | 从Global Memory搬运数据至Local Memory时，可以根据开发者需要，在搬运数据左边或右边填充数据。padParams是用于控制数据填充过程的参数。<br>&nbsp;&nbsp;&bull; DataCopyPadExtParams类型，具体参数请参考[表6](#table844881954715)。 |
 
@@ -147,7 +153,15 @@ __aicore__ inline void DataCopyPad(__cbuf__ T* dst, __gm__ T* src, const DataCop
 
 ## 调用示例<a name="section177231425115410"></a>
 
-示例场景如[图 1](#fig_paddingmode_demo)所示。
+<!-- npu="950,960" id16 -->
+示例场景如[图 1](#fig_paddingmode_demo)所示，该接口仅支持如下产品：
+<!-- npu="960" id17 -->
+- Ascend 960DT系列产品
+<!-- end id17 -->
+
+<!-- npu="950" id18 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id18 -->
 
 Normal模式调用示例如下：
 
@@ -185,6 +199,7 @@ padParams.paddingValue = static_cast<int8_t>(0);
 
 AscendC::DataCopyPad<int8_t, AscendC::PaddingMode::Normal>(dstLocal, srcGm, copyParams, padParams);
 ```
+<!-- end id16 -->
 
 Compact模式调用示例如下：
 
