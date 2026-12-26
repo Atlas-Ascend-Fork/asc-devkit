@@ -84,13 +84,6 @@
       "contract_version": "tools.v1",
       "path": "modules/skills/tools/asc-harness-tools-generate-msopprof-report"
     },
-    "asc-harness-tools-migrate-dsl-kernel": {
-      "layer": "base",
-      "category": "tools",
-      "module": "tools",
-      "contract_version": "tools.v1",
-      "path": "modules/skills/tools/asc-harness-tools-migrate-dsl-kernel"
-    },
     "asc-harness-tools-profile-npu": {
       "layer": "base",
       "category": "tools",
