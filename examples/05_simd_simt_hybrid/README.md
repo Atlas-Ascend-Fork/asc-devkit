@@ -87,7 +87,6 @@ SIMD与SIMT混合编程场景的常用性能优化路径如下：
 | ------------------------------------------------------------ | ---------------------------------------------------- | --- |
 | max_thread_config | 展示最大线程数配置方法，可参考寄存器使用量、最大线程数和执行性能之间的关系。样例链接：[max_thread_config](../03_simt_api/03_best_practices/01_execution_conf_optimizations/max_thread_config)。 | 该样例为SIMT编程方式实现的参考样例，可转换为混合编程对应的样例实现，方法详见[SIMT参考样例转换说明](#simt参考样例转换说明)。 |
 | warp_divergence | 以SpMV计算为例展示Warp Divergence对性能的影响，以及通过一个Warp协作处理一行数据减小分支发散的优化思路。样例链接：[warp_divergence](../03_simt_api/03_best_practices/02_control_flow/warp_divergence)。 | 该样例为SIMT编程方式实现的参考样例，可转换为混合编程对应的样例实现，方法详见[SIMT参考样例转换说明](#simt参考样例转换说明)。 |
-| cache_hint | 展示数据缓存优化方法，可参考为不同数据指定缓存策略、减少Global Memory访问次数的实现思路。样例链接：[cache_hint](../03_simt_api/03_best_practices/00_memory_optimizations/cache_hint)。 | 该样例为SIMT编程方式实现的参考样例，可转换为混合编程对应的样例实现，方法详见[SIMT参考样例转换说明](#simt参考样例转换说明)。 |
 | short_vector_add | 展示短向量优化方法，可参考half2等短向量类型提升访存带宽利用率和计算效率的实现思路。样例链接：[short_vector_add](../03_simt_api/03_best_practices/00_memory_optimizations/short_vector_add)。 | 该样例为SIMT编程方式实现的参考样例，可转换为混合编程对应的样例实现，方法详见[SIMT参考样例转换说明](#simt参考样例转换说明)。 |
 | aligned_types | 展示类型对齐优化方法，可参考结构体对齐对Global Memory访存吞吐的影响。样例链接：[aligned_types](../03_simt_api/03_best_practices/00_memory_optimizations/aligned_types)。 | 该样例为SIMT编程方式实现的参考样例，可转换为混合编程对应的样例实现，方法详见[SIMT参考样例转换说明](#simt参考样例转换说明)。 |
 

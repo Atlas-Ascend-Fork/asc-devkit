@@ -71,7 +71,6 @@ AI Core上SIMD与SIMT混合编程结合了SIMD多数据并行计算能力与SIMT
 | [使用Unified Buffer提升内存访问效率](./memory_access/ub_memory_access.md) | [simd_simt_high_performance](../../../../../examples/05_simd_simt_hybrid/02_best_practices/simd_simt_high_performance) |
 | [访存合并](../simt_operator_optimization/memory_access/memory_access_merge.md) | [simd_simt_matrix_transpose](../../../../../examples/05_simd_simt_hybrid/02_best_practices/simd_simt_matrix_transpose) |
 | [避免UB的Bank冲突](../simt_operator_optimization/memory_access/avoid_ub_bank_conflict_simt.md) | [matrix_transpose_practice](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/matrix_transpose_practice) |
-| [DCache访问优化](../simt_operator_optimization/memory_access/dcache_access.md) | [cache_hint](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/cache_hint) |
 | [使用短向量类型提升效率](../simt_operator_optimization/memory_access/short_vector_efficiency.md) | [short_vector_add](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/short_vector_add) |
 | [通过类型对齐提升搬运效率](../simt_operator_optimization/memory_access/type_alignment_transfer.md) | [aligned_types](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/aligned_types) |
 

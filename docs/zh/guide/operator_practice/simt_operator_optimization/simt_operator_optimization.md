@@ -4,7 +4,6 @@
 - [内存访问](./memory_access/memory_access.md)
   - [访存合并](./memory_access/memory_access_merge.md)
   - [避免UB的Bank冲突](./memory_access/avoid_ub_bank_conflict_simt.md)
-  - [DCache访问优化](./memory_access/dcache_access.md)
   - [通过类型对齐提升搬运效率](./memory_access/type_alignment_transfer.md)
   - [使用短向量类型提升效率](./memory_access/short_vector_efficiency.md)
   - [使用SoA布局提升哈希表查找效率](./memory_access/soa_layout_efficiency.md)
