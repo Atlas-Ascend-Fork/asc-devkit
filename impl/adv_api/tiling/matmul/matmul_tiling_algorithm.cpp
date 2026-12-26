@@ -2119,8 +2119,8 @@ void MatmulTilingAlgorithm::CalcLoadSize(
         (n0 * dimCalRes.kBytes * dbBuffer + m0 * k0 * C0_SIZE * C0_BYTE_SIZE * dbBuffer) <=
         tilingIns_->bufferPool_.l1Size;
     if (aKNotfullLoadPlsbFullLoad || aKNotfullLoadPlsbKFullLoad) {
-        dimCalRes.tmpAmatSize = dimCalRes.oriBmatSize * dimFactor.m;
-        dimCalRes.tmpBmatSize = dimCalRes.oriAmatSize * MathUtil::CeilDivision(params.n32, n0);
+        dimCalRes.tmpAmatSize = dimCalRes.oriAmatSize * MathUtil::CeilDivision(params.n32, n0);
+        dimCalRes.tmpBmatSize = dimCalRes.oriBmatSize * dimFactor.m;
         dimCalRes.tmpLoadSize = dimCalRes.tmpAmatSize + dimCalRes.tmpBmatSize;
         UpdateDimCalculator(dimCalRes);
     }
