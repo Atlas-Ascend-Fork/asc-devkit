@@ -83,7 +83,7 @@ PIPE_S
 - 本接口在非AIV上调用直接返回。
 - 调用`asc_copy_gm2ub_align`前，必须通过本接口、`asc_set_gm2ub_loop_size`和`asc_set_gm2ub_loop1_stride`完成循环次数及两层循环步长的配置。
 - `loop2`步长配置会持续生效，直至重新配置。若后续搬运任务使用不同的`loop2`步长，应在调用`asc_copy_gm2ub_align`前调用本接口重新配置。
-- `loop2_src_stride`必须32字节对齐。
+- `loop2_dst_stride`必须32字节对齐。
 - 完成当前循环搬运任务后，需调用`asc_set_gm2ub_loop_size(1, 1)`将两层循环次数复位为1，否则可能影响下一次搬运。
 
 ## 调用示例
