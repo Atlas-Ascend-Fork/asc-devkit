@@ -27,36 +27,39 @@ platforms:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：支持
 <!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin9020处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
-<!-- npu="9020" id24 -->
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：支持
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id24 -->
+<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Cast_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -134,7 +137,88 @@ enum class RoundMode {
 
 不同数据类型转换支持的舍入模式不同，可参考[精度转换规则](../../data_structures/precision_conversion.md)。
 
-<!-- npu="950" id10 -->
+<!-- npu="960" id12 -->
+
+**表**  Ascend 960DT系列产品支持的数据类型组合情况
+
+| src数据类型 | dst数据类型 | 支持的roundMode |
+| :---------- | :---------- | :-------------- |
+| int4b_t | int16_t | CAST_NONE |
+| int4b_t | half | CAST_NONE |
+| int4b_t | bfloat16_t | CAST_NONE |
+| int8_t | int16_t | CAST_NONE |
+| int8_t | half | CAST_NONE |
+| int8_t | int32_t | CAST_NONE |
+| uint8_t | uint16_t | CAST_NONE |
+| uint8_t | half | CAST_NONE |
+| uint8_t | uint32_t | CAST_NONE |
+| fp4x2_e2m1_t | bfloat16_t | CAST_NONE |
+| fp4x2_e1m2_t | bfloat16_t | CAST_NONE |
+| hifloat8_t | half | CAST_NONE |
+| hifloat8_t | float | CAST_NONE |
+| fp8_e5m2_t | float | CAST_NONE |
+| fp8_e4m3fn_t | float | CAST_NONE |
+| fp8_e8m0_t | bfloat16_t | CAST_NONE |
+| fp8_e6m2_t | bfloat16_t | CAST_NONE |
+| int16_t | int4b_t | CAST_NONE |
+| int16_t | uint8_t | CAST_NONE |
+| int16_t | half | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| int16_t | int32_t | CAST_NONE |
+| int16_t | uint32_t | CAST_NONE |
+| int16_t | float | CAST_NONE |
+| uint16_t | uint8_t | CAST_NONE |
+| uint16_t | uint32_t | CAST_NONE |
+| half | int4b_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| half | int8_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| half | uint8_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| half | hifloat8_t | CAST_ROUND/CAST_HYBRID |
+| half | fp8_e4m3fn_t | CAST_RINT |
+| half | fp8_e5m2_t | CAST_RINT |
+| half | int16_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| half | bfloat16_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| half | int32_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| half | float | CAST_NONE |
+| bfloat16_t | fp4x2_e2m1_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| bfloat16_t | fp4x2_e1m2_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| bfloat16_t | half | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| bfloat16_t | int32_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| bfloat16_t | float | CAST_NONE |
+| bfloat16_t | fp8_e8m0_t | CAST_CEIL/CAST_TRUNC |
+| bfloat16_t | fp8_e6m2_t | CAST_RINT |
+| bfloat16_t | fp8_e4m3fn_t | CAST_RINT |
+| bfloat16_t | fp8_e5m2_t | CAST_RINT |
+| int32_t | uint8_t | CAST_NONE |
+| int32_t | int16_t | CAST_NONE |
+| int32_t | uint16_t | CAST_NONE |
+| int32_t | half | roundMode不生效，与[SetDeqScale(half scale)](../type_conversion_aux_config/SetDeqScale.md)接口配合使用。 |
+| int32_t | float | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| int32_t | int64_t | CAST_NONE |
+| uint32_t | uint8_t | CAST_NONE |
+| uint32_t | int16_t | CAST_NONE |
+| uint32_t | uint16_t | CAST_NONE |
+| float | hifloat8_t | CAST_ROUND/CAST_HYBRID |
+| float | fp8_e5m2_t | CAST_RINT |
+| float | fp8_e4m3fn_t | CAST_RINT |
+| float | int16_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| float | half | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC/CAST_ODD/CAST_NONE |
+| float | bfloat16_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| float | int32_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| float | float | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| float | int64_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| complex32 | complex64 | CAST_NONE |
+| int64_t | int32_t | CAST_NONE |
+| int64_t | float | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| int64_t | double | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| double | bfloat16_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| double | int32_t | CAST_TRUNC |
+| double | float | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+| double | int64_t | CAST_TRUNC |
+| complex64 | complex32 | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC/CAST_ODD/CAST_NONE |
+| complex64 | complex64 | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
+
+<!-- end id12 -->
+
+<!-- npu="950" id13 -->
 
 **表**  Ascend 950PR&950DT系列产品支持的数据类型组合情况
 
@@ -205,9 +289,9 @@ enum class RoundMode {
 | complex64 | complex32 | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC/CAST_ODD/CAST_NONE |
 | complex64 | complex64 | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
 
-<!-- end id10 -->
+<!-- end id13 -->
 
-<!-- npu="A3" id11 -->
+<!-- npu="A3" id14 -->
 
 **表**  Atlas A3系列产品支持的数据类型组合情况
 
@@ -239,9 +323,9 @@ enum class RoundMode {
 | int64_t | int32_t | CAST_NONE |
 | int64_t | float | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
 
-<!-- end id11 -->
+<!-- end id14 -->
 
-<!-- npu="910b" id12 -->
+<!-- npu="910b" id15 -->
 
 **表**  Atlas A2系列产品支持的数据类型组合情况
 
@@ -273,9 +357,9 @@ enum class RoundMode {
 | int64_t | int32_t | CAST_NONE |
 | int64_t | float | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
 
-<!-- end id12 -->
+<!-- end id15 -->
 
-<!-- npu="310b" id13 -->
+<!-- npu="310b" id16 -->
 
 **表**  Atlas 200I/500 A2推理产品支持的数据类型组合情况
 
@@ -305,9 +389,9 @@ enum class RoundMode {
 | int64_t | int32_t | CAST_NONE |
 | int64_t | float | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
 
-<!-- end id13 -->
+<!-- end id16 -->
 
-<!-- npu="310p" id14 -->
+<!-- npu="310p" id17 -->
 
 **表**  Atlas推理系列产品AI Core支持的数据类型组合情况
 
@@ -328,9 +412,9 @@ enum class RoundMode {
 | float | half | CAST_ODD/CAST_NONE |
 | float | int64_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
 
-<!-- end id14 -->
+<!-- end id17 -->
 
-<!-- npu="910" id15 -->
+<!-- npu="910" id18 -->
 
 **表**  Atlas训练系列产品支持的数据类型组合情况
 
@@ -347,9 +431,9 @@ enum class RoundMode {
 | float | half | CAST_ODD/CAST_NONE |
 | float | int64_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
 
-<!-- end id15 -->
+<!-- end id18 -->
 
-<!-- npu="x90" id16 -->
+<!-- npu="x90" id19 -->
 
 **表**  KirinX90处理器系列产品支持的数据类型组合情况
 
@@ -361,9 +445,9 @@ enum class RoundMode {
 | float | bfloat16_t | CAST_ROUND |
 | bfloat16_t | float | CAST_NONE |
 
-<!-- end id16 -->
+<!-- end id19 -->
 
-<!-- npu="9020" id25 -->
+<!-- npu="9020" id20 -->
 
 **表**  Kirin9020处理器系列产品支持的数据类型组合情况
 
@@ -386,9 +470,9 @@ enum class RoundMode {
 | float | half | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
 | float | int32_t | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
 | float | float | CAST_RINT/CAST_FLOOR/CAST_CEIL/CAST_ROUND/CAST_TRUNC |
-<!-- end id25 -->
+<!-- end id20 -->
 
-<!-- npu="9030" id17 -->
+<!-- npu="9030" id21 -->
 
 **表**  Kirin9030处理器系列产品支持的数据类型组合情况
 
@@ -400,7 +484,7 @@ enum class RoundMode {
 | float | bfloat16_t | CAST_ROUND |
 | bfloat16_t | float | CAST_NONE |
 
-<!-- end id17 -->
+<!-- end id21 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Cast_res.md#id2 -->
 
@@ -419,24 +503,32 @@ enum class RoundMode {
 - 当dst或src为int4b\_t时，由于一个int4b\_t只占半个字节，故申请Tensor空间时，只需申请相同数量的int8\_t数据空间的一半。host侧目前暂不支持int4b\_t，故在申请int4b\_t类型的tensor时，应先申请一个类型为int8\_t的tensor，再用Reinterpretcast接口转化为int4b\_t类型的tensor，接着调用Cast指令。
 - 当dst或src为int4b\_t时，tensor高维切分计算接口的连续模式的mask与tensor前n个数据计算接口的count必须为偶数；对于tensor高维切分计算接口的逐bit模式，对应同一字节的相邻两个比特位的数值必须一致，即0-1位数值一致，2-3位数值一致，4-5位数值一致，以此类推。
 - int32\_t到half数据类型的转换，设置舍入模式无效，需要与[SetDeqScale](../type_conversion_aux_config/SetDeqScale.md)接口配合使用。
-<!-- npu="950" id18 -->
+<!-- npu="960" id22 -->
+- 针对Ascend 960DT系列产品，complex32/complex64/double数据类型仅支持tensor前n个数据计算接口。
+<!-- end id22 -->
+
+<!-- npu="950" id23 -->
 - 针对Ascend 950PR&950DT系列产品，complex32/complex64/double数据类型仅支持tensor前n个数据计算接口。
-<!-- end id18 -->
-<!-- npu="A3,910b,950" id23 -->
-- 当参数count或repeatTime取值为0时，该接口的行为如下：
-    <!-- npu="A3,910b" id21 -->
-    - 针对如下型号，当参数count或repeatTime取值为0时，不会执行计算操作，不会对目的操作数进行写入，该接口将被视为NOP（空操作）。
-       <!-- npu="A3" id19 -->
-       - Atlas A3系列产品
-       <!-- end id19 -->
-       <!-- npu="910b" id20 -->
-       - Atlas A2系列产品
-       <!-- end id20 -->
-    <!-- end id21 -->
-    <!-- npu="950" id22 -->
-    - 针对Ascend 950PR&950DT系列产品，该接口通过VF调用[Reg矢量计算](../../reg_vector_compute/reg_vector_compute.md)API实现兼容，当参数count或repeatTime取值为0时，不保证该接口被视为NOP（空操作）。
-    <!-- end id22 -->
 <!-- end id23 -->
+<!-- npu="A3,910b,950,960" id24 -->
+- 当参数count或repeatTime取值为0时，该接口的行为如下：
+    <!-- npu="A3,910b" id25 -->
+    - 针对如下型号，当参数count或repeatTime取值为0时，不会执行计算操作，不会对目的操作数进行写入，该接口将被视为NOP（空操作）。
+       <!-- npu="A3" id26 -->
+       - Atlas A3系列产品
+       <!-- end id26 -->
+       <!-- npu="910b" id27 -->
+       - Atlas A2系列产品
+       <!-- end id27 -->
+    <!-- end id25 -->
+    <!-- npu="960" id28 -->
+    - 针对Ascend 960DT系列产品，该接口通过VF调用[Reg矢量计算](../../reg_vector_compute/reg_vector_compute.md)API实现兼容，当参数count或repeatTime取值为0时，不保证该接口被视为NOP（空操作）。
+    <!-- end id28 -->
+
+    <!-- npu="950" id29 -->
+    - 针对Ascend 950PR&950DT系列产品，该接口通过VF调用[Reg矢量计算](../../reg_vector_compute/reg_vector_compute.md)API实现兼容，当参数count或repeatTime取值为0时，不保证该接口被视为NOP（空操作）。
+    <!-- end id29 -->
+<!-- end id24 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/type_conversion/Cast_res.md#id3 -->
 
 ## 调用示例<a name="section642mcpsimp"></a>

@@ -211,6 +211,14 @@
 | [ExpSub(ISASI)](memory_vector_compute/composite_compute/ExpSub_ISASI.md) | src0与src1相减，将差值作为指数计算自然常数e的幂次，并将计算结果写入dst。 |
 | [MulsCast(ISASI)](memory_vector_compute/composite_compute/MulsCast_ISASI.md) | 将矢量源操作数前count个数据与标量相乘再按照CAST_ROUND模式转换成half类型，并将计算结果写入dst，此接口支持标量在前和标量在后两种场景。 |
 
+<!-- npu="960" id2 -->
+针对Ascend 960DT系列产品，额外支持以下接口：
+
+| 接口名 | 功能描述 |
+| --- | --- |
+| [ReciprocalCast](memory_vector_compute/composite_compute/ReciprocalCast.md) | 逐元素取倒数，再转换为目的数据类型。 |
+<!-- end id2 -->
+
 ### 比较与选择
 
 | 接口名 | 功能描述 |
@@ -402,7 +410,7 @@
 | [MulAddDst](reg_vector_compute/composite_compute/MulAddDst.md) | srcReg0与srcReg1相乘再加上dstReg的值，根据mask将计算结果写入dstReg。 |
 | [MulsCast](reg_vector_compute/composite_compute/MulsCast.md) | src与scalar相乘的结果再按照CAST_ROUND模式转换成half类型，根据mask将计算结果写入dst。 |
 
-<!-- npu="960" id2 -->
+<!-- npu="960" id3 -->
 针对Ascend 960DT系列产品，额外支持以下接口：
 
 | 接口名 | 功能描述 |
@@ -414,7 +422,7 @@
 | [FusedNegMulAddDst](reg_vector_compute/composite_compute/FusedNegMulAddDst.md) | 按mask将`-(srcReg0 * srcReg1 + dstReg)`写入dstReg。 |
 | [FusedNegMulSubDst](reg_vector_compute/composite_compute/FusedNegMulSubDst.md) | 按mask将`srcReg0 * srcReg1 - dstReg`写入dstReg。 |
 | [ReciprocalCast](reg_vector_compute/composite_compute/ReciprocalCast.md) | 逐元素取倒数并转换数据类型，根据mask将结果写入dstReg。 |
-<!-- end id2 -->
+<!-- end id3 -->
 
 ### 比较与选择
 
@@ -470,13 +478,13 @@
 | [Pack](reg_vector_compute/data_compression/Pack.md) | 将源操作数srcReg中的元素选取低8位（对于b16类型）、低16位（对于b32类型）、低32位（对于b64类型）写入dstReg的低半部分或高半部分。 |
 | [UnPack](reg_vector_compute/data_compression/UnPack.md) | 对于无符号整型，将源操作数srcReg中低半部分或高半部分的元素以高位填0扩充位宽的方式写入dstReg。对于有符号整型，将源操作数srcReg中低半部分或高半部分的元素以保持符号位扩充位宽的方式写入dstReg。 |
 
-<!-- npu="960" id3 -->
+<!-- npu="960" id4 -->
 针对Ascend 960DT系列产品，额外支持以下接口：
 
 | 接口名 | 功能描述 |
 | --- | --- |
 | [PackDataBlock](reg_vector_compute/data_compression/PackDataBlock.md) | 提取每个32字节DataBlock中的最低位元素，写入目的寄存器的低位。 |
-<!-- end id3 -->
+<!-- end id4 -->
 
 ### 直方图计算
 
@@ -547,7 +555,7 @@
 
 ## 同步控制
 
-<!-- npu="960" id2 -->
+<!-- npu="960" id5 -->
 ### GroupSync
 
 针对Ascend 960DT系列产品，新增以下接口：
@@ -560,7 +568,7 @@
 | [Arrive](sync_control/group_sync/Arrive.md) | 登记当前核已到达同步点，不等待组同步结果。 |
 | [Wait](sync_control/group_sync/Wait.md) | 提交等待请求，指定接收同步结果的IPC短寄存器，不清除同步组状态。 |
 | [WaitAndClear](sync_control/group_sync/WaitAndClear.md) | 提交等待及清除本轮同步状态的请求，指定接收同步结果的IPC短寄存器。 |
-<!-- end id2 -->
+<!-- end id5 -->
 
 ### 核内同步
 
@@ -613,7 +621,7 @@
 | [PRELOAD](cache_control/PRELOAD.md) | 从当前指令所在的GM地址开始，将后续指令预加载到ICache中。 |
 | [GetICachePreloadStatus(ISASI)](cache_control/GetICachePreloadStatus_ISASI.md) | GetICachePreloadStatus为调试接口，在ICachePreLoad后调用，用于获取ICache的PreLoad的状态：当返回值为0时，说明ICache的PreLoad已完成；当返回值为1时，说明ICache的PreLoad未完成。 |
 
-<!-- npu="960" id4 -->
+<!-- npu="960" id6 -->
 针对Ascend 960DT系列产品，额外支持以下接口：
 
 | 接口名 | 功能描述 |
@@ -621,7 +629,7 @@
 | [MultiDataCachelinePreload](cache_control/MultiDataCachelinePreload.md) | 从GM向DCache预加载多个Cache Line的数据。 |
 | [Prefetch](cache_control/Prefetch.md) | 将GM中的数据预取到L2 Cache。 |
 | [PrefetchStop](cache_control/PrefetchStop.md) | 停止尚未完成的L2 Cache预取。 |
-<!-- end id4 -->
+<!-- end id6 -->
 
 ## 原子操作
 
@@ -713,7 +721,7 @@
 | [GetSaturationStrategy](special_register_access/GetSaturationStrategy.md) | 获取当前使用的饱和模式配置策略。 |
 | [SetSaturationStrategy](special_register_access/SetSaturationStrategy.md) | 设置饱和模式配置策略，选择使用具体计算接口自身的饱和配置，或使用SetSaturationFlag设置的饱和模式。 |
 
-<!-- npu="960" id5 -->
+<!-- npu="960" id7 -->
 针对Ascend 960DT系列产品，额外支持以下接口：
 
 | 接口名 | 功能描述 |
@@ -723,4 +731,4 @@
 | [GetIpcReg](special_register_access/GetIpcReg.md) | 读取指定IPC寄存器的值。 |
 | [SetIpcShortReg](special_register_access/SetIpcShortReg.md) | 向指定IPC短寄存器写入数据。 |
 | [GetIpcShortReg](special_register_access/GetIpcShortReg.md) | 读取指定IPC短寄存器的值。 |
-<!-- end id5 -->
+<!-- end id7 -->

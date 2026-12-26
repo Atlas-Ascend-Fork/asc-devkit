@@ -28,36 +28,39 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="9020" id24 -->
-- Kirin9020处理器系列产品：支持
-<!-- end id24 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：支持
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compares_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -131,83 +134,93 @@ source_headers:
 
 ### mask/mask[]参数说明
 
-<!-- npu="950" id10 -->
-- 针对Ascend 950PR&950DT系列产品，设置有效。
-<!-- end id10 -->
-
-<!-- npu="A3" id11 -->
-- 针对Atlas A3系列产品，保留参数，设置无效。
-<!-- end id11 -->
-
-<!-- npu="910b" id12 -->
-- 针对Atlas A2系列产品，保留参数，设置无效。
+<!-- npu="960" id12 -->
+- 针对Ascend 960DT系列产品，设置有效。
 <!-- end id12 -->
 
-<!-- npu="310b" id13 -->
-- 针对Atlas 200I/500 A2推理产品，设置有效。
+<!-- npu="950" id13 -->
+- 针对Ascend 950PR&950DT系列产品，设置有效。
 <!-- end id13 -->
 
-<!-- npu="310p" id14 -->
-- 针对Atlas推理系列产品AI Core，保留参数，设置无效。
+<!-- npu="A3" id14 -->
+- 针对Atlas A3系列产品，保留参数，设置无效。
 <!-- end id14 -->
 
-<!-- npu="x90" id15 -->
-- 针对KirinX90处理器系列产品，保留参数，设置无效。
+<!-- npu="910b" id15 -->
+- 针对Atlas A2系列产品，保留参数，设置无效。
 <!-- end id15 -->
 
-<!-- npu="9030" id16 -->
-- 针对Kirin9030处理器系列产品，保留参数，设置无效。
+<!-- npu="310b" id16 -->
+- 针对Atlas 200I/500 A2推理产品，设置有效。
 <!-- end id16 -->
+
+<!-- npu="310p" id17 -->
+- 针对Atlas推理系列产品AI Core，保留参数，设置无效。
+<!-- end id17 -->
+
+<!-- npu="x90" id18 -->
+- 针对KirinX90处理器系列产品，保留参数，设置无效。
+<!-- end id18 -->
+
+<!-- npu="9030" id19 -->
+- 针对Kirin9030处理器系列产品，保留参数，设置无效。
+<!-- end id19 -->
 
 ## 数据类型
 
-<!-- npu="950" id17 -->
-- 针对Ascend 950PR&950DT系列产品
+<!-- npu="960" id20 -->
+- 针对Ascend 960DT系列产品
     - T支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double（只支持CMPMODE::EQ）。其中，int8\_t/uint8\_t/uint64\_t/int64\_t/double数据类型仅支持tensor前n个数据计算接口。
-    - U支持的数据类型为：uint8_t。
-<!-- end id17 -->
-
-<!-- npu="A3" id18 -->
-- 针对Atlas A3系列产品
-    - T支持的数据类型为：half（所有CMPMODE都支持）、float（所有CMPMODE都支持）、int32_t（只支持CMPMODE::EQ）。
-    - U支持的数据类型为：uint8_t。
-<!-- end id18 -->
-
-<!-- npu="910b" id19 -->
-- 针对Atlas A2系列产品
-    - T支持的数据类型为：half（所有CMPMODE都支持）、float（所有CMPMODE都支持）、int32_t（只支持CMPMODE::EQ）。
-    - U支持的数据类型为：uint8_t。
-<!-- end id19 -->
-
-<!-- npu="310b" id20 -->
-- 针对Atlas 200I/500 A2推理产品
-    - T支持的数据类型为：int16_t、uint16_t、half、int32_t、uint32_t、float。
     - U支持的数据类型为：uint8_t。
 <!-- end id20 -->
 
-<!-- npu="310p" id21 -->
-- 针对Atlas推理系列产品AI Core
-    - T支持的数据类型为：half、float。
+<!-- npu="950" id21 -->
+- 针对Ascend 950PR&950DT系列产品
+    - T支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double（只支持CMPMODE::EQ）。其中，int8\_t/uint8\_t/uint64\_t/int64\_t/double数据类型仅支持tensor前n个数据计算接口。
     - U支持的数据类型为：uint8_t。
 <!-- end id21 -->
 
-<!-- npu="x90" id22 -->
-- 针对KirinX90处理器系列产品
+<!-- npu="A3" id22 -->
+- 针对Atlas A3系列产品
     - T支持的数据类型为：half（所有CMPMODE都支持）、float（所有CMPMODE都支持）、int32_t（只支持CMPMODE::EQ）。
     - U支持的数据类型为：uint8_t。
 <!-- end id22 -->
 
-<!-- npu="9020" id25 -->
-- 针对Kirin9020处理器系列产品
-    - T支持的数据类型为：half（所有CMPMODE都支持）、float（所有CMPMODE都支持）、int32_t（只支持CMPMODE::EQ）。
-    - U支持的数据类型为：uint8_t。
-<!-- end id25 -->
-
-<!-- npu="9030" id23 -->
-- 针对Kirin9030处理器系列产品
+<!-- npu="910b" id23 -->
+- 针对Atlas A2系列产品
     - T支持的数据类型为：half（所有CMPMODE都支持）、float（所有CMPMODE都支持）、int32_t（只支持CMPMODE::EQ）。
     - U支持的数据类型为：uint8_t。
 <!-- end id23 -->
+
+<!-- npu="310b" id24 -->
+- 针对Atlas 200I/500 A2推理产品
+    - T支持的数据类型为：int16_t、uint16_t、half、int32_t、uint32_t、float。
+    - U支持的数据类型为：uint8_t。
+<!-- end id24 -->
+
+<!-- npu="310p" id25 -->
+- 针对Atlas推理系列产品AI Core
+    - T支持的数据类型为：half、float。
+    - U支持的数据类型为：uint8_t。
+<!-- end id25 -->
+
+<!-- npu="x90" id26 -->
+- 针对KirinX90处理器系列产品
+    - T支持的数据类型为：half（所有CMPMODE都支持）、float（所有CMPMODE都支持）、int32_t（只支持CMPMODE::EQ）。
+    - U支持的数据类型为：uint8_t。
+<!-- end id26 -->
+
+<!-- npu="9020" id27 -->
+- 针对Kirin9020处理器系列产品
+    - T支持的数据类型为：half（所有CMPMODE都支持）、float（所有CMPMODE都支持）、int32_t（只支持CMPMODE::EQ）。
+    - U支持的数据类型为：uint8_t。
+<!-- end id27 -->
+
+<!-- npu="9030" id28 -->
+- 针对Kirin9030处理器系列产品
+    - T支持的数据类型为：half（所有CMPMODE都支持）、float（所有CMPMODE都支持）、int32_t（只支持CMPMODE::EQ）。
+    - U支持的数据类型为：uint8_t。
+<!-- end id28 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compares_res.md#id2 -->
 
 

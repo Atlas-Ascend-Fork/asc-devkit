@@ -29,3 +29,7 @@
 - **[CastDequant](CastDequant.md)**
 
 - **[AddDeqRelu](AddDeqRelu.md)**
+
+<!-- npu="960" id1 -->
+- **[ReciprocalCast](ReciprocalCast.md)**
+<!-- end id1 -->

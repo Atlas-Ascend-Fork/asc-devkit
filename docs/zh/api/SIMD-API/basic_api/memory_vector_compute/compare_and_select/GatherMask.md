@@ -26,27 +26,30 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/GatherMask_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -64,25 +67,29 @@ source_headers:
     - 6：10001000…1000 \# 每个repeat内每四个元素取第四个元素
     - 7：11111111…1111 \# 每个repeat内取全部元素
 
-    <!-- npu="950" id8 -->
-    Ascend 950PR&950DT系列产品，支持模式1-7。
-    <!-- end id8 -->
-
-    <!-- npu="A3" id9 -->
-    Atlas A3系列产品，支持模式1-7。
+    <!-- npu="960" id9 -->
+    Ascend 960DT系列产品，支持模式1-7。
     <!-- end id9 -->
 
-    <!-- npu="910b" id10 -->
-    Atlas A2系列产品，支持模式1-7。
+    <!-- npu="950" id10 -->
+    Ascend 950PR&950DT系列产品，支持模式1-7。
     <!-- end id10 -->
 
-    <!-- npu="310p" id11 -->
-    Atlas推理系列产品AI Core，支持模式1-6。
+    <!-- npu="A3" id11 -->
+    Atlas A3系列产品，支持模式1-7。
     <!-- end id11 -->
 
-    <!-- npu="310b" id12 -->
-    Atlas 200I/500 A2推理产品，支持模式1-7。
+    <!-- npu="910b" id12 -->
+    Atlas A2系列产品，支持模式1-7。
     <!-- end id12 -->
+
+    <!-- npu="310p" id13 -->
+    Atlas推理系列产品AI Core，支持模式1-6。
+    <!-- end id13 -->
+
+    <!-- npu="310b" id14 -->
+    Atlas 200I/500 A2推理产品，支持模式1-7。
+    <!-- end id14 -->
 
 - 用户自定义模式：对应函数原型中src1Pattern的数据类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor.md)，迭代间间隔由src1RepeatStride决定，迭代内src1Pattern连续消耗。
 
@@ -95,25 +102,29 @@ GatherMask接口计算过程如下图所示，参数设置为：mask=70，repeat
 - 配置方式二：总的数据计算量为mask个元素。mask配置为总的数据计算量。
 repeatTimes值不生效，指令的迭代次数由源操作数和mask共同决定。
 
-    <!-- npu="950" id13 -->
-    Ascend 950PR&950DT系列产品，支持配置方式一。
-    <!-- end id13 -->
-
-    <!-- npu="A3" id14 -->
-    Atlas A3系列产品，支持配置方式一。
-    <!-- end id14 -->
-
-    <!-- npu="910b" id15 -->
-    Atlas A2系列产品，支持配置方式一。
+    <!-- npu="960" id15 -->
+    Ascend 960DT系列产品，支持配置方式一。
     <!-- end id15 -->
 
-    <!-- npu="310b" id16 -->
-    Atlas 200I/500 A2推理产品，支持配置方式一。
+    <!-- npu="950" id16 -->
+    Ascend 950PR&950DT系列产品，支持配置方式一。
     <!-- end id16 -->
 
-    <!-- npu="310p" id17 -->
-    Atlas推理系列产品AI Core，支持配置方式二。
+    <!-- npu="A3" id17 -->
+    Atlas A3系列产品，支持配置方式一。
     <!-- end id17 -->
+
+    <!-- npu="910b" id18 -->
+    Atlas A2系列产品，支持配置方式一。
+    <!-- end id18 -->
+
+    <!-- npu="310b" id19 -->
+    Atlas 200I/500 A2推理产品，支持配置方式一。
+    <!-- end id19 -->
+
+    <!-- npu="310p" id20 -->
+    Atlas推理系列产品AI Core，支持配置方式二。
+    <!-- end id20 -->
 
 图1采用内置固定模式2进行计算，每个repeat取奇数索引元素。
 
@@ -123,17 +134,17 @@ repeatTimes值不生效，指令的迭代次数由源操作数和mask共同决�
 
 ![](../../../../figures/GatherMask1.png)
 
-<!-- npu="950,A3,910b,310b,310p" id18 -->
+<!-- npu="950,960,A3,910b,310b,310p" id21 -->
 **图2**  GatherMask用户自定义模式计算示意图（配置方式一）
 
 ![](../../../../figures/GatherMask2.png)
-<!-- end id18 -->
+<!-- end id21 -->
 
-<!-- npu="310p" id19 -->
+<!-- npu="310p" id22 -->
 **图3**  GatherMask用户自定义模式计算示意图（配置方式二）
 
 ![](../../../../figures/GatherMask3.png)
-<!-- end id19 -->
+<!-- end id22 -->
 
 ## 函数原型<a name="section620mcpsimp"></a>
 
@@ -185,7 +196,24 @@ repeatTimes值不生效，指令的迭代次数由源操作数和mask共同决�
 
 ## 数据类型
 
-<!-- npu="950" id20 -->
+<!-- npu="960" id23 -->
+
+**表**  Ascend 960DT系列产品数据类型组合情况
+
+| src0数据类型 | src1Pattern数据类型 | dst数据类型 |
+| --- | --- | --- |
+| int8_t | uint8_t | int8_t |
+| uint8_t | uint8_t | uint8_t |
+| int16_t | uint16_t | int16_t |
+| uint16_t | uint16_t | uint16_t |
+| half | uint16_t | half |
+| bfloat16_t | uint16_t | bfloat16_t |
+| int32_t | uint32_t | int32_t |
+| uint32_t | uint32_t | uint32_t |
+| float | uint32_t | float |
+
+<!-- end id23 -->
+<!-- npu="950" id24 -->
 
 **表**  Ascend 950PR&950DT系列产品数据类型组合情况
 
@@ -201,9 +229,9 @@ repeatTimes值不生效，指令的迭代次数由源操作数和mask共同决�
 | uint32_t | uint32_t | uint32_t |
 | float | uint32_t | float |
 
-<!-- end id20 -->
+<!-- end id24 -->
 
-<!-- npu="A3" id21 -->
+<!-- npu="A3" id25 -->
 
 **表**  Atlas A3系列产品数据类型组合情况
 
@@ -217,9 +245,9 @@ repeatTimes值不生效，指令的迭代次数由源操作数和mask共同决�
 | uint32_t | uint32_t | uint32_t |
 | float | uint32_t | float |
 
-<!-- end id21 -->
+<!-- end id25 -->
 
-<!-- npu="910b" id22 -->
+<!-- npu="910b" id26 -->
 
 **表**  Atlas A2系列产品数据类型组合情况
 
@@ -233,9 +261,9 @@ repeatTimes值不生效，指令的迭代次数由源操作数和mask共同决�
 | uint32_t | uint32_t | uint32_t |
 | float | uint32_t | float |
 
-<!-- end id22 -->
+<!-- end id26 -->
 
-<!-- npu="310b" id23 -->
+<!-- npu="310b" id27 -->
 
 **表**  Atlas 200I/500 A2推理产品数据类型组合情况
 
@@ -248,9 +276,9 @@ repeatTimes值不生效，指令的迭代次数由源操作数和mask共同决�
 | uint32_t | uint32_t | uint32_t |
 | float | uint32_t | float |
 
-<!-- end id23 -->
+<!-- end id27 -->
 
-<!-- npu="310p" id24 -->
+<!-- npu="310p" id28 -->
 
 **表**  Atlas推理系列产品AI Core数据类型组合情况
 
@@ -263,7 +291,7 @@ repeatTimes值不生效，指令的迭代次数由源操作数和mask共同决�
 | uint32_t | uint32_t | uint32_t |
 | float | uint32_t | float |
 
-<!-- end id24 -->
+<!-- end id28 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/GatherMask_res.md#id2 -->
 
 ## 返回值说明<a name="section198548421851"></a>
@@ -278,20 +306,20 @@ repeatTimes值不生效，指令的迭代次数由源操作数和mask共同决�
 
 - 采用内置固定模式时，配置src1RepeatStride参数无效。
 
-<!-- npu="310p" id25 -->
+<!-- npu="310p" id29 -->
 <a id="src1RepeatStride-310p"></a>
 - 对于Atlas推理系列产品AI Core，用户自定义模式下，src1RepeatStride在Normal模式和Counter模式中的行为不同：
 <br>&bull; Normal模式：src1RepeatStride的取值仅区分0与非0。配置为0时，每次迭代复用同一段gather mask；配置为非0时，多次迭代读取的gather mask连续存储，相邻迭代的gather mask首地址间隔为32 / sizeof(T)字节。例如，T为16位数据类型时，间隔为16字节；T为32位数据类型时，间隔为8字节。
 <br>&bull; Counter模式：src1RepeatStride不生效，多次迭代读取的gather mask始终连续存储。
-<!-- end id25 -->
+<!-- end id29 -->
 
 - 若调用该接口时配置为Counter模式，在调用该接口后需要显式设置回Counter模式（接口内部执行结束后会设置为Normal模式）。
 
-<!-- npu="950" id26 -->
-- 对Unified Buffer（UB）空间的占用说明。针对Ascend 950PR&950DT系列产品：
-  - 内置固定模式占用8KB UB临时空间。
-  - 用户自定义模式不涉及8KB UB临时空间的占用。
-<!-- end id26 -->
+<!-- npu="950,960" id30 -->
+- 针对Ascend 950PR&950DT系列产品<!-- npu="960" id31 -->、Ascend 960DT系列产品<!-- end id31 -->，Unified Buffer（UB）空间的占用情况如下：
+    - 内置固定模式占用8KB UB临时空间。
+    - 用户自定义模式不涉及8KB UB临时空间的占用。
+<!-- end id30 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/GatherMask_res.md#id3 -->
 
 ## 调用示例<a name="section642mcpsimp"></a>

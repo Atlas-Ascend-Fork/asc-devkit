@@ -25,27 +25,30 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/CastDequant_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -127,7 +130,18 @@ source_headers:
 
 ## 数据类型
 
-<!-- npu="950" id8 -->
+<!-- npu="960" id9 -->
+
+**表**  Ascend 960DT系列产品支持的数据类型组合情况
+
+| src数据类型 | dst数据类型 |
+| :---------- | :---------- |
+| int32_t     | half        |
+| int16_t     | int8_t      |
+| int16_t     | uint8_t     |
+
+<!-- end id9 -->
+<!-- npu="950" id10 -->
 
 **表**  Ascend 950PR&950DT系列产品支持的数据类型组合情况
 
@@ -137,9 +151,9 @@ source_headers:
 | int16_t     | int8_t      |
 | int16_t     | uint8_t     |
 
-<!-- end id8 -->
+<!-- end id10 -->
 
-<!-- npu="A3" id9 -->
+<!-- npu="A3" id11 -->
 
 **表**  Atlas A3系列产品支持的数据类型组合情况
 
@@ -149,9 +163,9 @@ source_headers:
 | int16_t     | int8_t      |
 | int16_t     | uint8_t     |
 
-<!-- end id9 -->
+<!-- end id11 -->
 
-<!-- npu="910b" id10 -->
+<!-- npu="910b" id12 -->
 
 **表**  Atlas A2系列产品支持的数据类型组合情况
 
@@ -161,9 +175,9 @@ source_headers:
 | int16_t     | int8_t      |
 | int16_t     | uint8_t     |
 
-<!-- end id10 -->
+<!-- end id12 -->
 
-<!-- npu="310p" id11 -->
+<!-- npu="310p" id13 -->
 
 **表**  Atlas推理系列产品AI Core支持的数据类型组合情况
 
@@ -172,7 +186,7 @@ source_headers:
 | int16_t     | int8_t      |
 | int16_t     | uint8_t     |
 
-<!-- end id11 -->
+<!-- end id13 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/CastDequant_res.md#id2 -->
 
 ## 返回值说明<a name="section640mcpsimp"></a>
@@ -185,26 +199,30 @@ source_headers:
 - 操作数地址重叠约束请参考[通用地址重叠约束](../../../general_description_and_constraints.md#通用地址重叠约束)。
 - 当输出类型为b8时，目的操作数数据类型需要和`SetDeqScale`接口的signMode入参配合，当signMode=true时输出数据类型int8_t；signMode=false时输出数据类型uint8_t。
 - halfBlock参数仅在输出数据为b8类型时有效。
-<!-- npu="A3,910b,950" id12 -->
+<!-- npu="A3,910b,950,960" id14 -->
 - 当参数count或repeatTime取值为0时，该接口的行为如下：
-  <!-- npu="A3,910b" id13 -->
+  <!-- npu="A3,910b" id15 -->
   - 针对如下型号，该接口不会执行计算操作，不会对目的操作数进行写入，该接口将被视为NOP（空操作）。
-    <!-- npu="A3" id14 -->
+    <!-- npu="A3" id16 -->
     - Atlas A3系列产品
-    <!-- end id14 -->
-    <!-- npu="910b" id15 -->
+    <!-- end id16 -->
+    <!-- npu="910b" id17 -->
     - Atlas A2系列产品
-    <!-- end id15 -->
-  <!-- end id13 -->
-  <!-- npu="950" id16 -->
+    <!-- end id17 -->
+  <!-- end id15 -->
+  <!-- npu="960" id18 -->
+  - 针对Ascend 960DT系列产品，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count或repeatTime取值为0时，不保证该接口将被视为NOP（空操作）。
+  <!-- end id18 -->
+
+  <!-- npu="950" id19 -->
   - 针对Ascend 950PR&950DT系列产品，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count或repeatTime取值为0时，不保证该接口将被视为NOP（空操作）。
-  <!-- end id16 -->
-<!-- end id12 -->
-<!-- npu="950" id17 -->
-- 对UB空间的占用说明。针对Ascend 950PR&950DT系列产品：
-  - tensor高维切分计算接口占用8KB UB临时空间。
-  - tensor前n个数据连续计算接口不涉及8KB UB临时空间的占用。
-<!-- end id17 -->
+  <!-- end id19 -->
+<!-- end id14 -->
+<!-- npu="950,960" id20 -->
+- 针对Ascend 950PR&950DT系列产品<!-- npu="960" id21 -->、Ascend 960DT系列产品<!-- end id21 -->，Unified Buffer（UB）空间的占用情况如下：
+    - tensor高维切分计算接口占用8KB UB临时空间。
+    - tensor前n个数据连续计算接口不涉及8KB UB临时空间的占用。
+<!-- end id20 -->
 - 当输入类型为int16_t，开启向量量化模式时，`SetDeqScale`接口需要传入至少128B大小的UB空间，若空间不足128B，可能导致精度错误。
 - 该接口需要与`SetDeqScale`配合使用，使用关系映射表如下：
 

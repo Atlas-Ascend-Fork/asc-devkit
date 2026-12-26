@@ -22,33 +22,36 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id10 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
 - KirinX90处理器系列产品：支持
-<!-- end id10 -->
-<!-- npu="9020" id12 -->
+<!-- end id9 -->
+<!-- npu="9020" id10 -->
 - Kirin9020处理器系列产品：支持
-<!-- end id12 -->
+<!-- end id10 -->
 <!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：支持
 <!-- end id11 -->
@@ -113,19 +116,22 @@ __aicore__ inline void MulsCast(const T2 &dst, const T3 &src0, const T4 &src1, c
 | float | half | 将源操作数按照CAST_ROUND模式取到half所能表示的数，以half格式（溢出默认按照饱和处理）存入dst中。 |
 
 ## 数据类型
+<!-- npu="960" id12 -->
+Ascend 960DT系列产品，src支持的数据类型为：float。dst支持的数据类型为：half。
+<!-- end id12 -->
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id13 -->
 Ascend 950PR&950DT系列产品，src支持的数据类型为：float。dst支持的数据类型为：half。
-<!-- end id8 -->
-<!-- npu="x90" id13 -->
-针对KirinX90处理器系列产品，src支持的数据类型为：float,dst支持的数据类型为：half。
 <!-- end id13 -->
+<!-- npu="x90" id14 -->
+针对KirinX90处理器系列产品，src支持的数据类型为：float，dst支持的数据类型为：half。
+<!-- end id14 -->
 <!-- npu="9020" id15 -->
 针对Kirin9020处理器系列产品，src支持的数据类型为：float,dst支持的数据类型为：half。
 <!-- end id15 -->
-<!-- npu="9030" id14 -->
+<!-- npu="9030" id16 -->
 针对Kirin9030处理器系列产品，src支持的数据类型为：float,dst支持的数据类型为：half。
-<!-- end id14 -->
+<!-- end id16 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/MulsCast_ISASI_res.md#id2 -->
 
 
@@ -137,9 +143,13 @@ Ascend 950PR&950DT系列产品，src支持的数据类型为：float。dst支持
 
 -   左操作数及右操作数中，必须有一个为矢量；当前不支持左右操作数同时为标量。
 -   本接口传入LocalTensor单点数据作为标量时，idx参数需要传入编译期已知的常量，传入变量时需要声明为constexpr。
-<!-- npu="950" id9 -->
-- 该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count取值为0时，不保证该接口将被视为NOP（空操作）。
-  <!-- end id9 -->
+<!-- npu="960" id17 -->
+- 针对Ascend 960DT系列产品：该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count取值为0时，软仿行为不保证该接口被视为NOP（空操作）。
+<!-- end id17 -->
+
+<!-- npu="950" id18 -->
+- 针对Ascend 950PR&950DT系列产品：该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count取值为0时，软仿行为不保证该接口被视为NOP（空操作）。
+<!-- end id18 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/MulsCast_ISASI_res.md#id3 -->
 
 ## 调用示例<a name="section642mcpsimp"></a>

@@ -26,36 +26,39 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id19 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
 - KirinX90处理器系列产品：支持
-<!-- end id19 -->
-<!-- npu="9020" id21 -->
+<!-- end id9 -->
+<!-- npu="9020" id10 -->
 - Kirin9020处理器系列产品：支持
-<!-- end id21 -->
-<!-- npu="9030" id20 -->
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id20 -->
+<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/SubRelu_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -120,37 +123,41 @@ $$
 
 ## 数据类型
 
-<!-- npu="950" id8 -->
-Ascend 950PR&950DT系列产品，支持的数据类型为：int16_t、half、float、int64_t、uint64_t。其中，uint64\_t/int64\_t数据类型仅支持tensor前n个数据计算接口。
-<!-- end id8 -->
-
-<!-- npu="A3" id9 -->
-Atlas A3系列产品，支持的数据类型为：int16_t、half、float。
-<!-- end id9 -->
-
-<!-- npu="910b" id10 -->
-Atlas A2系列产品，支持的数据类型为：int16_t、half、float。
-<!-- end id10 -->
-
-<!-- npu="310b" id11 -->
-Atlas 200I/500 A2推理产品，支持的数据类型为half、float。
-<!-- end id11 -->
-
-<!-- npu="310p" id12 -->
-Atlas推理系列产品AI Core，支持的数据类型为：int16_t、half、float。
+<!-- npu="960" id12 -->
+Ascend 960DT系列产品，支持的数据类型为：int16_t、half、float、int64_t、uint64_t。其中，uint64\_t/int64\_t数据类型仅支持tensor前n个数据计算接口。
 <!-- end id12 -->
 
-<!-- npu="x90" id22 -->
+<!-- npu="950" id13 -->
+Ascend 950PR&950DT系列产品，支持的数据类型为：int16_t、half、float、int64_t、uint64_t。其中，uint64\_t/int64\_t数据类型仅支持tensor前n个数据计算接口。
+<!-- end id13 -->
+
+<!-- npu="A3" id14 -->
+Atlas A3系列产品，支持的数据类型为：int16_t、half、float。
+<!-- end id14 -->
+
+<!-- npu="910b" id15 -->
+Atlas A2系列产品，支持的数据类型为：int16_t、half、float。
+<!-- end id15 -->
+
+<!-- npu="310b" id16 -->
+Atlas 200I/500 A2推理产品，支持的数据类型为half、float。
+<!-- end id16 -->
+
+<!-- npu="310p" id17 -->
+Atlas推理系列产品AI Core，支持的数据类型为：int16_t、half、float。
+<!-- end id17 -->
+
+<!-- npu="x90" id18 -->
 针对KirinX90处理器系列产品，支持的数据类型为：int16_t、half、float。
-<!-- end id22 -->
+<!-- end id18 -->
 
-<!-- npu="9020" id24 -->
+<!-- npu="9020" id19 -->
 针对Kirin9020处理器系列产品，支持的数据类型为：int16_t、half、float。
-<!-- end id24 -->
+<!-- end id19 -->
 
-<!-- npu="9030" id23 -->
+<!-- npu="9030" id20 -->
 针对Kirin9030处理器系列产品，支持的数据类型为：int16_t、half、float。
-<!-- end id23 -->
+<!-- end id20 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/SubRelu_res.md#id2 -->
 
 ## 返回值说明<a name="section640mcpsimp"></a>
@@ -161,26 +168,30 @@ Atlas推理系列产品AI Core，支持的数据类型为：int16_t、half、flo
 
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 - 操作数地址重叠约束请参考[通用地址重叠约束](../../../general_description_and_constraints.md#通用地址重叠约束)。
-<!-- npu="A3,910b,950" id13 -->
+<!-- npu="A3,910b,950,960" id21 -->
 - 当参数count或repeatTime取值为0时，该接口的行为如下：
-  <!-- npu="A3,910b" id14 -->
+  <!-- npu="A3,910b" id22 -->
   - 针对如下型号，该接口不会执行计算操作，不会对目的操作数进行写入，该接口将被视为NOP（空操作）。
-    <!-- npu="A3" id15 -->
+    <!-- npu="A3" id23 -->
     - Atlas A3系列产品
-    <!-- end id15 -->
-    <!-- npu="910b" id16 -->
+    <!-- end id23 -->
+    <!-- npu="910b" id24 -->
     - Atlas A2系列产品
-    <!-- end id16 -->
-  <!-- end id14 -->
-  <!-- npu="950" id17 -->
+    <!-- end id24 -->
+  <!-- end id22 -->
+  <!-- npu="960" id25 -->
+  - 针对Ascend 960DT系列产品，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count或repeatTime取值为0时，不保证该接口将被视为NOP（空操作）。
+  <!-- end id25 -->
+
+  <!-- npu="950" id26 -->
   - 针对Ascend 950PR&950DT系列产品，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count或repeatTime取值为0时，不保证该接口将被视为NOP（空操作）。
-  <!-- end id17 -->
-<!-- end id13 -->
-<!-- npu="950" id18 -->
-- 对UB空间的占用说明。针对Ascend 950PR&950DT系列产品：
-  - tensor高维切分计算接口占用8KB UB临时空间。
-  - tensor前n个数据计算接口不涉及8KB UB临时空间的占用。
-<!-- end id18 -->
+  <!-- end id26 -->
+<!-- end id21 -->
+<!-- npu="950,960" id28 -->
+- 针对Ascend 950PR&950DT系列产品<!-- npu="960" id29 -->、Ascend 960DT系列产品<!-- end id29 -->，Unified Buffer（UB）空间的占用情况如下：
+    - tensor高维切分计算接口占用8KB UB临时空间。
+    - tensor前n个数据连续计算接口不涉及8KB UB临时空间的占用。
+<!-- end id28 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/SubRelu_res.md#id3 -->
 
 ## 调用示例<a name="section837496171220"></a>

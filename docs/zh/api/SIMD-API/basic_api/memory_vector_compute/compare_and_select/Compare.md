@@ -29,33 +29,36 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：支持
 <!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
+<!-- npu="9030" id10 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id10 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compare_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -91,9 +94,9 @@ source_headers:
     dst = src0 != src1;
     ```
 
-    <!-- npu="310b" id10 -->
+    <!-- npu="310b" id11 -->
     Atlas 200I/500 A2推理产品暂不支持整个Tensor参与计算的运算符重载。
-    <!-- end id10 -->
+    <!-- end id11 -->
 
 - Tensor前n个数据计算
 
@@ -143,87 +146,97 @@ source_headers:
 
 ### mask/mask[]参数说明
 
-<!-- npu="950" id11 -->
-- 针对Ascend 950PR&950DT系列产品，设置有效。
-<!-- end id11 -->
-
-<!-- npu="A3" id12 -->
-- 针对Atlas A3系列产品，保留参数，设置无效。
+<!-- npu="960" id12 -->
+- 针对Ascend 960DT系列产品，设置有效。
 <!-- end id12 -->
 
-<!-- npu="910b" id13 -->
-- 针对Atlas A2系列产品，保留参数，设置无效。
+<!-- npu="950" id13 -->
+- 针对Ascend 950PR&950DT系列产品，设置有效。
 <!-- end id13 -->
 
-<!-- npu="310b" id14 -->
-- 针对Atlas 200I/500 A2推理产品，设置有效。
+<!-- npu="A3" id14 -->
+- 针对Atlas A3系列产品，保留参数，设置无效。
 <!-- end id14 -->
 
-<!-- npu="310p" id15 -->
-- 针对Atlas推理系列产品AI Core，保留参数，设置无效。
+<!-- npu="910b" id15 -->
+- 针对Atlas A2系列产品，保留参数，设置无效。
 <!-- end id15 -->
 
-<!-- npu="910" id16 -->
-- 针对Atlas训练系列产品，保留参数，设置无效。
+<!-- npu="310b" id16 -->
+- 针对Atlas 200I/500 A2推理产品，设置有效。
 <!-- end id16 -->
 
-<!-- npu="x90" id17 -->
-- 针对KirinX90处理器系列产品，保留参数，设置无效。
+<!-- npu="310p" id17 -->
+- 针对Atlas推理系列产品AI Core，保留参数，设置无效。
 <!-- end id17 -->
 
-<!-- npu="9030" id18 -->
-- 针对Kirin9030处理器系列产品，保留参数，设置无效。
+<!-- npu="910" id18 -->
+- 针对Atlas训练系列产品，保留参数，设置无效。
 <!-- end id18 -->
+
+<!-- npu="x90" id19 -->
+- 针对KirinX90处理器系列产品，保留参数，设置无效。
+<!-- end id19 -->
+
+<!-- npu="9030" id20 -->
+- 针对Kirin9030处理器系列产品，保留参数，设置无效。
+<!-- end id20 -->
 
 ## 数据类型
 
-<!-- npu="950" id19 -->
-- 针对Ascend 950PR&950DT系列产品
+<!-- npu="960" id21 -->
+- 针对Ascend 960DT系列产品
     - T支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double。其中，int8\_t/uint8\_t/int64\_t/uint64\_t/double数据类型仅支持tensor前n个数据计算接口和整个tensor参与计算的运算符重载。
-    - U支持的数据类型为：int8_t、uint8_t。
-<!-- end id19 -->
-
-<!-- npu="A3" id20 -->
-- 针对Atlas A3系列产品
-    - T支持的数据类型为：half（所有CMPMODE都支持）、float（所有CMPMODE都支持）、int32_t（只支持CMPMODE::EQ）。
-    - U支持的数据类型为：int8_t、uint8_t。
-<!-- end id20 -->
-
-<!-- npu="910b" id21 -->
-- 针对Atlas A2系列产品
-    - T支持的数据类型为：half（所有CMPMODE都支持）、float（所有CMPMODE都支持）、int32_t（只支持CMPMODE::EQ）。
     - U支持的数据类型为：int8_t、uint8_t。
 <!-- end id21 -->
 
-<!-- npu="310b" id22 -->
-- 针对Atlas 200I/500 A2推理产品
-    - T支持的数据类型为：half、float。
+<!-- npu="950" id22 -->
+- 针对Ascend 950PR&950DT系列产品
+    - T支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double。其中，int8\_t/uint8\_t/int64\_t/uint64\_t/double数据类型仅支持tensor前n个数据计算接口和整个tensor参与计算的运算符重载。
     - U支持的数据类型为：int8_t、uint8_t。
 <!-- end id22 -->
 
-<!-- npu="310p" id23 -->
-- 针对Atlas推理系列产品AI Core
-    - T支持的数据类型为：half、float。
+<!-- npu="A3" id23 -->
+- 针对Atlas A3系列产品
+    - T支持的数据类型为：half（所有CMPMODE都支持）、float（所有CMPMODE都支持）、int32_t（只支持CMPMODE::EQ）。
     - U支持的数据类型为：int8_t、uint8_t。
 <!-- end id23 -->
 
-<!-- npu="910" id24 -->
-- 针对Atlas训练系列产品
-    - T支持的数据类型为：half、float。
+<!-- npu="910b" id24 -->
+- 针对Atlas A2系列产品
+    - T支持的数据类型为：half（所有CMPMODE都支持）、float（所有CMPMODE都支持）、int32_t（只支持CMPMODE::EQ）。
     - U支持的数据类型为：int8_t、uint8_t。
 <!-- end id24 -->
 
-<!-- npu="x90" id25 -->
+<!-- npu="310b" id25 -->
+- 针对Atlas 200I/500 A2推理产品
+    - T支持的数据类型为：half、float。
+    - U支持的数据类型为：int8_t、uint8_t。
+<!-- end id25 -->
+
+<!-- npu="310p" id26 -->
+- 针对Atlas推理系列产品AI Core
+    - T支持的数据类型为：half、float。
+    - U支持的数据类型为：int8_t、uint8_t。
+<!-- end id26 -->
+
+<!-- npu="910" id27 -->
+- 针对Atlas训练系列产品
+    - T支持的数据类型为：half、float。
+    - U支持的数据类型为：int8_t、uint8_t。
+<!-- end id27 -->
+
+<!-- npu="x90" id28 -->
 - 针对KirinX90处理器系列产品
     - T支持的数据类型为：half（所有CMPMODE都支持）、float（所有CMPMODE都支持）、int32_t（只支持CMPMODE::EQ）。
     - U支持的数据类型为：uint8_t。
-<!-- end id25 -->
+<!-- end id28 -->
 
-<!-- npu="9030" id26 -->
+<!-- npu="9030" id29 -->
 - 针对Kirin9030处理器系列产品
     - T支持的数据类型为：half（所有CMPMODE都支持）、float（所有CMPMODE都支持）、int32_t（只支持CMPMODE::EQ）。
     - U支持的数据类型为：uint8_t。
-<!-- end id26 -->
+<!-- end id29 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compare_res.md#id2 -->
 
 ## 返回值说明<a name="section128671456102513"></a>
@@ -236,32 +249,37 @@ source_headers:
 
 - dst按照小端顺序排序成二进制结果，对应src0和src1中相应位置的数据比较结果。
 
-<!-- npu="A3,910b,950" id27 -->
+<!-- npu="A3,910b,950,960" id30 -->
 - 当参数count或repeatTime取值为0时，该接口的行为如下：
-  <!-- npu="A3,910b" id28 -->
-  - 针对如下型号，该接口不会执行计算操作，不会对目的操作数进行写入，该接口将被视为NOP（空操作）。
-    <!-- npu="A3" id29 -->
-    - Atlas A3系列产品
-    <!-- end id29 -->
-    <!-- npu="910b" id30 -->
-    - Atlas A2系列产品
-    <!-- end id30 -->
-  <!-- end id28 -->
-  <!-- npu="950" id31 -->
-  - 针对Ascend 950PR&950DT系列产品，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count或repeatTime取值为0时，不保证该接口将被视为NOP（空操作）。
-  <!-- end id31 -->
-<!-- end id27 -->
+    <!-- npu="A3,910b" id31 -->
+    - 针对如下型号，该接口不会执行计算操作，不会对目的操作数进行写入，该接口将被视为NOP（空操作）。
+        <!-- npu="A3" id32 -->
+        - Atlas A3系列产品
+        <!-- end id32 -->
+        <!-- npu="910b" id33 -->
+        - Atlas A2系列产品
+        <!-- end id33 -->
+    <!-- end id31 -->
+    <!-- npu="960" id34 -->
+    - 针对Ascend 960DT系列产品，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count或repeatTime取值为0时，不保证该接口将被视为NOP（空操作）。
+    <!-- end id34 -->
+
+    <!-- npu="950" id35 -->
+    - 针对Ascend 950PR&950DT系列产品，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count或repeatTime取值为0时，不保证该接口将被视为NOP（空操作）。
+    <!-- end id35 -->
+
+<!-- end id30 -->
 
 - 使用整个tensor参与计算的运算符重载功能，src0和src1需满足256字节对齐。
-<!-- npu="A3,910b" id32 -->
+<!-- npu="A3,910b" id36 -->
 - 针对如下型号，使用tensor前n个数据参与计算的接口，设置count时，需要保证count个元素所占空间256字节对齐。未对齐部分元素不参与计算，仅完整对齐块有效。
-  <!-- npu="A3" id33 -->
+  <!-- npu="A3" id37 -->
   - Atlas A3系列产品
-  <!-- end id33 -->
-  <!-- npu="910b" id34 -->
+  <!-- end id37 -->
+  <!-- npu="910b" id38 -->
   - Atlas A2系列产品
-  <!-- end id34 -->
-<!-- end id32 -->
+  <!-- end id38 -->
+<!-- end id36 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compare_res.md#id3 -->
 
 ## 调用示例<a name="section642mcpsimp"></a>

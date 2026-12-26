@@ -26,36 +26,39 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id19 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
 - KirinX90处理器系列产品：支持
-<!-- end id19 -->
-<!-- npu="9020" id21 -->
+<!-- end id9 -->
+<!-- npu="9020" id10 -->
 - Kirin9020处理器系列产品：支持
-<!-- end id21 -->
-<!-- npu="9030" id20 -->
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id20 -->
+<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/MulCast_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -115,7 +118,21 @@ $$
 
 ## 数据类型
 
-<!-- npu="950" id8 -->
+<!-- npu="960" id12 -->
+
+**表**  Ascend 960DT系列产品数据类型组合情况
+
+| src0、src1数据类型 | dst数据类型 |
+| :----------------- | :---------- |
+| half               | int8_t      |
+| half               | uint8_t     |
+| int64_t            | float       |
+| int64_t            | int32_t     |
+
+针对Ascend 960DT系列产品，src0、src1数据类型为int64_t的数据类型组合仅支持tensor前n个数据计算接口。
+
+<!-- end id12 -->
+<!-- npu="950" id13 -->
 
 **表**  Ascend 950PR&950DT系列产品数据类型组合情况
 
@@ -128,9 +145,9 @@ $$
 
 针对Ascend 950PR&950DT系列产品，src0、src1数据类型为int64_t的数据类型组合仅支持tensor前n个数据计算接口。
 
-<!-- end id8 -->
+<!-- end id13 -->
 
-<!-- npu="A3" id9 -->
+<!-- npu="A3" id14 -->
 
 **表**  Atlas A3系列产品数据类型组合情况
 
@@ -139,9 +156,9 @@ $$
 | half               | int8_t      |
 | half               | uint8_t     |
 
-<!-- end id9 -->
+<!-- end id14 -->
 
-<!-- npu="910b" id10 -->
+<!-- npu="910b" id15 -->
 
 **表**  Atlas A2系列产品数据类型组合情况
 
@@ -150,9 +167,9 @@ $$
 | half               | int8_t      |
 | half               | uint8_t     |
 
-<!-- end id10 -->
+<!-- end id15 -->
 
-<!-- npu="310b" id11 -->
+<!-- npu="310b" id16 -->
 
 **表**  Atlas 200I/500 A2推理产品数据类型组合情况
 
@@ -161,9 +178,9 @@ $$
 | half               | int8_t      |
 | half               | uint8_t     |
 
-<!-- end id11 -->
+<!-- end id16 -->
 
-<!-- npu="310p" id12 -->
+<!-- npu="310p" id17 -->
 
 **表**  Atlas推理系列产品AI Core数据类型组合情况
 
@@ -172,10 +189,10 @@ $$
 | half               | int8_t      |
 | half               | uint8_t     |
 
-<!-- end id12 -->
+<!-- end id17 -->
 
 
-<!-- npu="x90" id22 -->
+<!-- npu="x90" id18 -->
 
 **表**  KirinX90处理器系列产品数据类型组合情况
 
@@ -184,8 +201,8 @@ $$
 | half               | int8_t      |
 | half               | uint8_t     |
 
-<!-- end id22 -->
-<!-- npu="9020" id24 -->
+<!-- end id18 -->
+<!-- npu="9020" id19 -->
 
 **表**  Kirin9020处理器系列产品数据类型组合情况
 
@@ -194,8 +211,8 @@ $$
 | half               | int8_t      |
 | half               | uint8_t     |
 
-<!-- end id24 -->
-<!-- npu="9030" id23 -->
+<!-- end id19 -->
+<!-- npu="9030" id20 -->
 
 **表**  Kirin9030处理器系列产品数据类型组合情况
 
@@ -204,7 +221,7 @@ $$
 | half               | int8_t      |
 | half               | uint8_t     |
 
-<!-- end id23 -->
+<!-- end id20 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/MulCast_res.md#id2 -->
 
 ## 返回值说明<a name="section640mcpsimp"></a>
@@ -216,27 +233,31 @@ $$
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 - 操作数地址重叠约束请参考[通用地址重叠约束](../../../general_description_and_constraints.md#通用地址重叠约束)。
 - 使用tensor高维切分计算接口时，一个迭代处理的源操作数元素个数需要和目的操作数保持一致，而一次计算最多输入128个half类型数据，因此目的操作数最多输出128个b8类型数据，所以每次迭代输出到前4个datablock，srcRepStride需要设置为8，dstRepStride则设置为4。
-<!-- npu="A3,910b,950" id13 -->
+<!-- npu="A3,910b,950,960" id21 -->
 - 当参数count或repeatTime取值为0时，该接口的行为如下：
-  <!-- npu="A3,910b" id14 -->
+  <!-- npu="A3,910b" id22 -->
   - 针对如下型号，该接口不会执行计算操作，不会对目的操作数进行写入，该接口将被视为NOP（空操作）。
-    <!-- npu="A3" id15 -->
+    <!-- npu="A3" id23 -->
     - Atlas A3系列产品
-    <!-- end id15 -->
-    <!-- npu="910b" id16 -->
+    <!-- end id23 -->
+    <!-- npu="910b" id24 -->
     - Atlas A2系列产品
-    <!-- end id16 -->
-  <!-- end id14 -->
-  <!-- npu="950" id17 -->
+    <!-- end id24 -->
+  <!-- end id22 -->
+  <!-- npu="960" id25 -->
+  - 针对Ascend 960DT系列产品，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count或repeatTime取值为0时，不保证该接口将被视为NOP（空操作）。
+  <!-- end id25 -->
+
+  <!-- npu="950" id26 -->
   - 针对Ascend 950PR&950DT系列产品，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数count或repeatTime取值为0时，不保证该接口将被视为NOP（空操作）。
-  <!-- end id17 -->
-<!-- end id13 -->
+  <!-- end id26 -->
+<!-- end id21 -->
 - 本指令涉及精度转换，转换规则参考[精度转换规则](../../data_structures/precision_conversion.md)。
-<!-- npu="950" id18 -->
-- 对UB空间的占用说明。针对Ascend 950PR&950DT系列产品：
-  - tensor高维切分计算接口占用8KB UB临时空间。
-  - tensor前n个数据连续计算接口不涉及8KB UB临时空间的占用。
-<!-- end id18 -->
+<!-- npu="950,960" id27 -->
+- 针对Ascend 950PR&950DT系列产品<!-- npu="960" id28 -->、Ascend 960DT系列产品<!-- end id28 -->，Unified Buffer（UB）空间的占用情况如下：
+    - tensor高维切分计算接口占用8KB UB临时空间。
+    - tensor前n个数据连续计算接口不涉及8KB UB临时空间的占用。
+<!-- end id27 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/composite_compute/MulCast_res.md#id3 -->
 
 ## 调用示例<a name="section642mcpsimp"></a>

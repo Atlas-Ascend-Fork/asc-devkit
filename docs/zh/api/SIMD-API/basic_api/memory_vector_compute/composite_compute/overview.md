@@ -37,6 +37,14 @@ platforms: []
 | [CastDequant](CastDequant.md) | • 输入数据类型为int16_t，关闭向量量化模式<br/>$dst_i=Cast(src_i \times scale + offset)$<br>• 输入数据类型为int16_t，开启向量量化模式<br>$dst_i=Cast(src_i \times scale_j + offset_j),j \in [0,15]$<br>• 输入类型为int32_t，对int32_t类型的输入做量化并进行精度转换（采用RINT舍入）<br>$dst_i=Cast(src_i \times scale)$ |
 | [AddDeqRelu](AddDeqRelu.md) | $dst_i=Relu(Deq(src0_i + src1_i))$<br>$Deq(x)=Cast(x \times scale)$ |
 
+<!-- npu="960" id1 -->
+针对Ascend 960DT系列产品，额外支持以下接口：
+
+| API | 数学表达 |
+| :--- | :--- |
+| [ReciprocalCast](ReciprocalCast.md) | $dst_i=Cast(1 /src_i)$ |
+<!-- end id1 -->
+
 ## 推荐使用场景<a name="zh-cn_topic_0000002558185995_section23771839304"></a>
 
 - Unified Buffer（UB）资源紧张场景。
