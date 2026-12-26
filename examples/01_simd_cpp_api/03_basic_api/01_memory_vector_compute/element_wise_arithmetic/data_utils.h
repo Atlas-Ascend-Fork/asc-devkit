@@ -18,9 +18,23 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <cstdio>
 #include <fstream>
+#include <string>
+
+#include "acl/acl.h"
 
 #define ERROR_LOG(fmt, args...) fprintf(stdout, "[ERROR]  " fmt "\n", ##args)
+
+#define CHECK_ACL(expr)                                                                                           \
+    do {                                                                                                          \
+        aclError aclStatus = (expr);                                                                              \
+        if (aclStatus != ACL_SUCCESS) {                                                                           \
+            std::fprintf(                                                                                         \
+                stderr, "ACL failure %d at %s:%d: %s\n", static_cast<int>(aclStatus), __FILE__, __LINE__, #expr); \
+            return false;                                                                                         \
+        }                                                                                                         \
+    } while (0)
 
 bool ReadFile(const std::string& filePath, size_t& fileSize, void* buffer, size_t bufferSize)
 {
