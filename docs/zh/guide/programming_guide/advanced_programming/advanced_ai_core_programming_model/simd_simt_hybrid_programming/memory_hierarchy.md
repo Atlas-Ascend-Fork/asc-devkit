@@ -77,7 +77,7 @@ Data Cache作为访问GM内存的缓存，其大小会影响算子的访存效�
 以上编译选项可独立使用，也可同时使用。开启后，编译器不再预留对应部分UB空间，该空间可作为普通UB空间使用。但开发者需要自行确认禁用预留空间的影响：
 
 - 开启`--cce-disable-vf-stack-reserved-ubuf`后，编译器将无法使用预留UB空间作为寄存器溢出的缓存空间，开发者需保证不会发生相关寄存器溢出，否则将会编译报错。
-- 开启`--cce-disable-asc-reserved-ubuf`后，[使用预留UB空间的API](../../../programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md#section_reserved_ubuf_api)无法正常使用，需要手动调整API调用方式或替换为不依赖预留UB空间的实现。
+- 开启`--cce-disable-asc-reserved-ubuf`后，[使用预留UB空间的API](../../../programming_model/ai_core_simd_programming/cpp_basic_api_programming/static_tensor_programming.md#section_reserved_ubuf_api)无法正常使用，需要手动调整API调用方式或替换为不依赖预留UB空间的实现。
 
 ## 数据通路
 

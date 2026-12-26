@@ -2,7 +2,7 @@
 
 LocalMemPool提供基于BMU（Buffer Management Unit）段的物理内存池管理能力，支持对UB、L1、L0A、L0B、L0C、BIAS、FIXBUF等物理内存进行按段划分和动态分配/释放。用户通过相应接口将一块物理内存划分成多个内存池（MemPool），再通过MemPool的[Alloc](Alloc.md)/[AllocBulk](AllocBulk.md)接口从池中分配LocalTensor，使用完成后通过[Free](Free.md)接口释放。
 
-与[LocalMemAllocator](../LocalMemAllocator/LocalMemAllocator_intro.md)类似，LocalMemPool适用于[静态Tensor编程](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md)场景，但LocalMemPool更偏底层，提供按BMU段为粒度的内存管理，适合需要对物理内存进行精细划分与复用的场景。
+与[LocalMemAllocator](../LocalMemAllocator/LocalMemAllocator_intro.md)类似，LocalMemPool适用于[静态Tensor编程](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_basic_api_programming/static_tensor_programming.md)场景，但LocalMemPool更偏底层，提供按BMU段为粒度的内存管理，适合需要对物理内存进行精细划分与复用的场景。
 
 ## 产品支持情况
 

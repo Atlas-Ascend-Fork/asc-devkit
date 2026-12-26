@@ -26,7 +26,7 @@ Buffer复用时还会产生反向数据依赖。第`i + 2`轮重新使用第`i`�
 
 针对正向数据依赖建立的流水同步关系，可以保证同一切片内的处理顺序；针对反向数据依赖建立的流水同步关系，可以保证Buffer复用时不会覆盖仍被前序流水访问的数据。关于如何通过流水同步解决以上两种数据依赖关系的原理，更详细的描述请参考以下文档：
 
-- [静态Tensor编程方式的同步管理](../../../programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md#同步管理)
+- [静态Tensor编程方式的同步管理](../../../programming_model/ai_core_simd_programming/cpp_basic_api_programming/static_tensor_programming.md#同步管理)
 - [内存一致性中的跨流水内存一致性](../../memory_model/memory_consistency.md#跨流水内存一致性)
 
 ## MutexID规划

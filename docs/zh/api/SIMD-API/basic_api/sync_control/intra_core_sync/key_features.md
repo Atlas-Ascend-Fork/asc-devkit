@@ -34,11 +34,11 @@ Ascend C提供了[三层梯度化SIMD编程接口](../../../../../../zh/guide/pr
 
 - [基于TPipe-TQue框架编程-同步机制](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_principles.md#数据依赖与同步机制双api的协同工作)。
 - [基于指针的C语言编程-同步机制](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/c_pointer_programming/c_programming_overview.md#同步机制)。
-- [基于Tensor的CPP编程-同步机制](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/cpp_tensor_programming_overview.md#同步机制)。
+- [基于Tensor的CPP编程-同步机制](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_basic_api_programming/cpp_basic_api_programming_overview.md#同步机制)。
 
-基于Tensor的CPP编程操作的Tensor可以分为基础Tensor和扩展Tensor，两种Tensor的具体含义和区别请参考[Tensor内存抽象](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/cpp_tensor_programming_overview.md#tensor内存抽象)。
+基于Tensor的CPP编程通过GlobalTensor和LocalTensor管理数据，具体可参考[Tensor内存抽象](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_basic_api_programming/cpp_basic_api_programming_overview.md#tensor内存抽象)。
 
-两种方式的使用约束和支持的同步类型分别在后续章节展开：[TPipe-TQue框架编程范式自动同步](#tpipe-tque-auto-sync)和[开启cce-auto-sync编译选项自动同步](#cce-compiler-auto-sync)。
+TPipe-TQue框架编程范式和开启cce-auto-sync编译选项两种自动同步方式的使用约束和支持的同步类型分别在后续章节展开：[TPipe-TQue框架编程范式自动同步](#tpipe-tque-auto-sync)和[开启cce-auto-sync编译选项自动同步](#cce-compiler-auto-sync)。
 
 **图1**  自动同步决策树  
 ![](../../../../figures/auto_sync_decision_tree.png)
@@ -115,7 +115,7 @@ TPipe-TQue框架编程范式的自动同步功能需满足以下前提条件方�
 
 以下反例展示了因未满足[使用约束](#tpipe-tque-auto-sync-constraints)而无法自动插入同步的典型场景。
 
-- 反例1：未使用TPipe-TQue框架编程范式。例如，将[基于TPipe-TQue框架编程范式的Add向量加法的样例](../../../../../../../examples/01_simd_cpp_api/00_introduction/01_add/add_tpipe_tque)改写为基于[静态Tensor编程范式](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md)时，静态Tensor编程范式无法自动插入`MTE2_V`，并最终导致样例执行失败。
+- 反例1：未使用TPipe-TQue框架编程范式。例如，将[基于TPipe-TQue框架编程范式的Add向量加法的样例](../../../../../../../examples/01_simd_cpp_api/00_introduction/01_add/add_tpipe_tque)改写为基于[静态Tensor编程范式](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_basic_api_programming/static_tensor_programming.md)时，静态Tensor编程范式无法自动插入`MTE2_V`，并最终导致样例执行失败。
 
     ```cpp
     AscendC::LocalMemAllocator<AscendC::Hardware::UB> ubAllocator;

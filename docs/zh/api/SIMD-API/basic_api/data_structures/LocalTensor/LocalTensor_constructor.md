@@ -93,7 +93,7 @@ LocalTensor构造函数。
     __aicore__ inline LocalTensor<T>() {}
     ```
 
--   适用于[静态Tensor编程](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md)，根据指定的逻辑位置/地址/长度，返回Tensor对象。
+- 适用于[静态Tensor编程](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_basic_api_programming/static_tensor_programming.md)，根据指定的逻辑位置/地址/长度，返回Tensor对象。
 
     ```cpp
     __aicore__ inline LocalTensor<T>(TPosition pos, uint32_t addr, uint32_t tileSize)

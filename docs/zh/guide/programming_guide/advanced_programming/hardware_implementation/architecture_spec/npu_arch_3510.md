@@ -108,7 +108,7 @@
 > 编译选项：
 >
 > - 编译时开启[--cce-disable-vf-stack-reserved-ubuf](../../../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461)选项，此时常量BISHENG_VF_STACK = 6K，原本预留的6KB SIMD VF栈空间可作为普通UB空间使用。该预留空间用于编译器缓存寄存器溢出数据。开启该选项后，编译器无法再使用该空间缓存寄存器溢出数据，开发者需确保不发生寄存器溢出。
-> - 编译时开启[--cce-disable-asc-reserved-ubuf](../../../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461)选项，此时常量ASC_UB_RESERVE = 2K，原本用于支持[部分Ascend C API](../../../programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md#使用预留ub空间的api范围)的2KB UB空间可作为普通UB空间使用。开启该选项后，上述API不可用，调用时会产生编译错误。
+> - 编译时开启[--cce-disable-asc-reserved-ubuf](../../../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461)选项，此时常量ASC_UB_RESERVE = 2K，原本用于支持[部分Ascend C API](../../../programming_model/ai_core_simd_programming/cpp_basic_api_programming/static_tensor_programming.md#使用预留ub空间的api范围)的2KB UB空间可作为普通UB空间使用。开启该选项后，上述API不可用，调用时会产生编译错误。
 >
 > 编程场景：
 >

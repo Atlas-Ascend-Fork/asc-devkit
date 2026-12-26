@@ -52,7 +52,7 @@
 >
 > UB总容量为192KB，Ascend C框架和编译器会在Cube和Vector融合算子开发场景预留256B空间，用户实际可使用的空间需要减去这部分预留空间，用户最多可使用`192KB - 256B`的UB空间。
 >
-> - 编译时开启[--cce-disable-asc-reserved-ubuf](../../../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461)选项，用户可使用的实际UB空间大小为`192KB - 256B`。此时，Ascend C不再预留用于支持[部分Ascend C API](../../../programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md#使用预留ub空间的api范围)的8KB UB空间，该空间可作为普通UB空间使用。开启该选项后，上述API不可用，调用时会产生编译错误。
+> - 编译时开启[--cce-disable-asc-reserved-ubuf](../../../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461)选项，用户可使用的实际UB空间大小为`192KB - 256B`。此时，Ascend C不再预留用于支持[部分Ascend C API](../../../programming_model/ai_core_simd_programming/cpp_basic_api_programming/static_tensor_programming.md#使用预留ub空间的api范围)的8KB UB空间，该空间可作为普通UB空间使用。开启该选项后，上述API不可用，调用时会产生编译错误。
 >
 > - 编译时不开启[--cce-disable-asc-reserved-ubuf](../../../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#ZH-CN_TOPIC_0000002462746461)选项，用户可使用的实际UB空间大小为`192KB - 256B - 8KB`。
 >

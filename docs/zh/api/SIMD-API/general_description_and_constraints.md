@@ -7,8 +7,8 @@
 | API类型 | 编程方式 | 参考文档 |
 | --- | --- | --- |
 | C API | 基于C语言指针编程，由开发者管理本地内存和同步。 | [C语言编程概述](../../guide/programming_guide/programming_model/ai_core_simd_programming/c_pointer_programming/c_programming_overview.md) |
-| Tensor API | 基于携带Layout信息的扩展Tensor编程。 | [C++ Tensor编程概述](../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/cpp_tensor_programming_overview.md) |
-| 基础API | 基于C++基础Tensor编程，可由开发者管理本地内存和同步，也可结合TPipe和TQue管理资源与流水同步。 | [C++ Tensor编程概述](../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/cpp_tensor_programming_overview.md)<br>[TPipe和TQue编程范式](../../guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_paradigm.md) |
+| Tensor API | 基于携带Layout信息的扩展Tensor编程。 | [C++ Tensor编程概述（Tensor API）](../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_api_programming/cpp_tensor_api_programming_overview.md) |
+| 基础API | 基于C++基础Tensor编程，可由开发者管理本地内存和同步，也可结合TPipe和TQue管理资源与流水同步。 | [C++ Tensor编程概述（基础API）](../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_basic_api_programming/cpp_basic_api_programming_overview.md)<br>[TPipe和TQue编程范式](../../guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_paradigm.md) |
 | 高阶API | 基于C++ Tensor编程，通常结合TPipe和TQue编程范式使用。 | [TPipe和TQue编程范式](../../guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_paradigm.md) |
 
 ## 通用约束
