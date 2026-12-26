@@ -9,6 +9,7 @@
 | 产品 | CANN软件版本 |
 |------|-------------|
 | Ascend 950PR&950DT系列产品 | >= CANN 9.2.0 |
+| Ascend 960DT系列产品 | >= CANN 9.3.0 |
 
 ## 目录结构介绍
 
@@ -258,6 +259,8 @@ for (uint32_t tile_base = loop_start; tile_base < total_tiles; tile_base += loop
 }
 ```
 
+> **说明：** 在Ascend 960DT系列产品（NPU架构版本9201）上，UB划分为8个bank group，每个bank group包含4个bank；SIMT编程模式下，每个bank的32B行按16B粒度划分为2个subbank，一个subbank宽度为16B，即4个float。本样例的32×40 padding布局（行跨度160B）在Ascend 960DT系列产品上同样能有效降低SIMT VF转置访问阶段的subbank冲突，并满足MTE搬运的32B对齐要求，因此代码无需按产品区分。详细的地址低位交织规则以及冲突场景可参考[bank_conflict_9201样例](../../../03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201)。
+
 **性能数据**：
 
 | Task Duration(μs) | aiv_time(μs) | aiv_total_cycles | aiv_vec_time(μs) | aiv_vec_ratio | aiv_scalar_time(μs) | aiv_scalar_ratio |
@@ -407,7 +410,7 @@ Case 0距离理论下限较远，主要原因是转置写回导致同一Warp内�
   | 选项                        | 可选值       | 说明                                                       |
   | --------------------------- | ------------ | ---------------------------------------------------------- |
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`sim` | 运行模式：NPU运行、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU架构：本样例仅支持dav-3510（Ascend 950PR&950DT系列产品） |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`、`dav-9201` | NPU架构：dav-3510（Ascend 950PR&950DT系列产品）或dav-9201（Ascend 960DT系列产品） |
   | `SCENARIO_NUM`            | `0`-`4`  | 样例类型，默认为4                                          |
 
   执行结果如下，说明精度对比成功。

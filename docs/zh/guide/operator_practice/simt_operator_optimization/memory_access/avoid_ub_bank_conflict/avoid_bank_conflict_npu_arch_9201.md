@@ -65,3 +65,5 @@ UB_ADDR[18:0] = {BANK_DEPTH[8:0], BANK[1:0], BG[2:0], SUBBANK[0:0], SUBBANK_WIDT
 - 通过padding、调整行跨度或重排数据打散subbank分布。
 
   对于使用UB中转做转置、重排等操作的算子，若同一个Warp沿列方向访问二维UB数组，且行跨度容易让访问集中到相同编号subbank，可通过增加padding、调整行跨度或重新排布数据，将访问分散到不同bank group的不同subbank。矩阵转置场景中通过padding缓解bank冲突的实践可参考[matrix_transpose_practice样例](../../../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/matrix_transpose_practice)。
+
+更多的UB Bank冲突场景分析可参考[bank_conflict_9201样例](../../../../../../../examples/03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201)。

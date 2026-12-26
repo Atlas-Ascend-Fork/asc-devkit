@@ -9,6 +9,7 @@
 | 产品 | CANN软件版本 |
 |------|-------------|
 | Ascend 950PR&950DT系列产品 | >= CANN 9.1.0 |
+| Ascend 960DT系列产品 | >= CANN 9.3.0 |
 
 ## 目录结构介绍
 
@@ -326,6 +327,8 @@ output[x_index + y_index * height] = tile[tx][ty];
 asc_syncthreads();
 ```
 
+> **说明：** 在Ascend 960DT系列产品（NPU架构版本9201）上，UB划分为8个bank group，每个bank group包含4个bank；SIMT编程模式下，每个bank的32B行按16B粒度划分为2个subbank，一个subbank宽度为16B，即4个float。因此padding列数由2列（32×34布局）调整为一个subbank宽度即4列（32×36布局），样例代码通过CMake根据 `CMAKE_ASC_ARCHITECTURES` 定义的 `NPU_ARCH_ID` 宏在编译期自动选择padding列数。详细的UB地址低位交织规则以及冲突场景可参考[bank_conflict_9201样例](../../../02_features/01_api_features/00_memory_access/bank_conflict_9201)。
+
 **性能数据**：
 
 | Task Duration(μs) | aiv_time(μs) | aiv_total_cycles | aiv_vec_time(μs) | aiv_vec_ratio | aiv_scalar_time(μs) | aiv_scalar_ratio |
@@ -441,7 +444,7 @@ Case 6与Case 7的仿真指令流水图分别如图6、图7所示，其中耗时
   | 选项                        | 可选值       | 说明                                                       |
   | --------------------------- | ------------ | ---------------------------------------------------------- |
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`sim` | 运行模式：NPU运行、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU架构：本样例仅支持dav-3510（Ascend 950PR&950DT系列产品） |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`、`dav-9201` | NPU架构：dav-3510（Ascend 950PR&950DT系列产品）或dav-9201（Ascend 960DT系列产品） |
   | `SCENARIO_NUM`            | `0`-`7`  | 样例类型，默认为7                                          |
 
 

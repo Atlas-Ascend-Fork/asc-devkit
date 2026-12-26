@@ -10,7 +10,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU ARCH, e.g. dav-3510")
+set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU ARCH, e.g. dav-3510, dav-9201")
 set(CMAKE_ASC_ENABLE_SIMT ON)
 
 find_package(ASC REQUIRED)
@@ -22,8 +22,15 @@ add_executable(matrix_transpose
     matrix_transpose.asc
 )
 
+if(CMAKE_ASC_ARCHITECTURES STREQUAL "dav-9201")
+    set(NPU_ARCH_ID 9201)
+else()
+    set(NPU_ARCH_ID 3510)
+endif()
+
 target_compile_definitions(matrix_transpose PRIVATE
     SCENARIO_NUM=${SCENARIO_NUM}
+    NPU_ARCH_ID=${NPU_ARCH_ID}
 )
 
 target_compile_options(matrix_transpose PRIVATE

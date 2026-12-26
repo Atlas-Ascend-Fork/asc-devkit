@@ -9,6 +9,7 @@ This example uses matrix transpose to demonstrate memory access optimization str
 | Product | CANN Version |
 |------|-------------|
 | Ascend 950PR&950DT products | >= CANN 9.1.0 |
+| Ascend 960DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -323,6 +324,8 @@ output[x_index + y_index * height] = tile[tx][ty];
 asc_syncthreads();
 ```
 
+> **Note:** On Ascend 960DT products (NPU architecture version 9201), the UB is divided into 8 bank groups, each containing 4 banks; in SIMT programming mode, each 32B row of a bank is further divided into 2 subbanks at 16B granularity, so one subbank is 16B wide, that is, 4 floats. Accordingly, the padding column count changes from 2 (32x34 layout) to one subbank width, that is, 4 columns (32x36 layout). The sample code automatically selects the padding column count at compile time through the `NPU_ARCH_ID` macro defined in CMake based on `CMAKE_ASC_ARCHITECTURES`. For detailed low-bit UB address interleaving rules and conflict scenarios, see the [bank_conflict_9201 example](../../../02_features/01_api_features/00_memory_access/bank_conflict_9201).
+
 **Performance Data**:
 
 | Task Duration(μs) | aiv_time(μs) | aiv_total_cycles | aiv_vec_time(μs) | aiv_vec_ratio | aiv_scalar_time(μs) | aiv_scalar_ratio |
@@ -435,7 +438,7 @@ Run the following steps in the root directory of this example to build and execu
   | Option                      | Values      | Description                                                        |
   | --------------------------- | ----------- | ------------------------------------------------------------------ |
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES`   | `dav-3510`  | NPU architecture: this example only supports dav-3510 (Ascend 950PR&950DT products) |
+  | `CMAKE_ASC_ARCHITECTURES`   | `dav-3510`, `dav-9201`  | NPU architecture: dav-3510 (Ascend 950PR&950DT products) or dav-9201 (Ascend 960DT products) |
   | `SCENARIO_NUM`              | `0`-`7`     | Example type, default is 7                                         |
 
   - `--cce-res-usage` outputs compilation resource information such as register and stack usage, making resource usage easier to analyze.

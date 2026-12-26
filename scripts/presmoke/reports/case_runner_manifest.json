@@ -24380,5 +24380,155 @@
       "./demo",
       "python3 ../scripts/verify_result.py output/output.bin output/golden.bin"
     ]
+  },
+  {
+    "case": "03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201__scenario_0",
+    "runner": "scripts/presmoke/cases/03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201__scenario_0/run.sh",
+    "source": "readme",
+    "confidence": "high",
+    "source_case": "03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201",
+    "supported_archs": [
+      "dav-9201"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": false,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [
+      "dav-2201",
+      "dav-3510"
+    ],
+    "reasons": [
+      "unsupported_on_target_arch_or_mode"
+    ],
+    "commands": [
+      "cmake -DSCENARIO_NUM=0 .. -DCMAKE_ASC_ARCHITECTURES=dav-9201",
+      "make -j",
+      "./demo"
+    ]
+  },
+  {
+    "case": "03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201__scenario_1",
+    "runner": "scripts/presmoke/cases/03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201__scenario_1/run.sh",
+    "source": "readme",
+    "confidence": "high",
+    "source_case": "03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201",
+    "supported_archs": [
+      "dav-9201"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": false,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [
+      "dav-2201",
+      "dav-3510"
+    ],
+    "reasons": [
+      "unsupported_on_target_arch_or_mode"
+    ],
+    "commands": [
+      "cmake -DSCENARIO_NUM=1 .. -DCMAKE_ASC_ARCHITECTURES=dav-9201",
+      "make -j",
+      "./demo"
+    ]
+  },
+  {
+    "case": "03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201__scenario_2",
+    "runner": "scripts/presmoke/cases/03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201__scenario_2/run.sh",
+    "source": "readme",
+    "confidence": "high",
+    "source_case": "03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201",
+    "supported_archs": [
+      "dav-9201"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": false,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [
+      "dav-2201",
+      "dav-3510"
+    ],
+    "reasons": [
+      "unsupported_on_target_arch_or_mode"
+    ],
+    "commands": [
+      "cmake -DSCENARIO_NUM=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-9201",
+      "make -j",
+      "./demo"
+    ]
+  },
+  {
+    "case": "03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201__scenario_3",
+    "runner": "scripts/presmoke/cases/03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201__scenario_3/run.sh",
+    "source": "readme",
+    "confidence": "high",
+    "source_case": "03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201",
+    "supported_archs": [
+      "dav-9201"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": false,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [
+      "dav-2201",
+      "dav-3510"
+    ],
+    "reasons": [
+      "unsupported_on_target_arch_or_mode"
+    ],
+    "commands": [
+      "cmake -DSCENARIO_NUM=3 .. -DCMAKE_ASC_ARCHITECTURES=dav-9201",
+      "make -j",
+      "./demo"
+    ]
+  },
+  {
+    "case": "03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201__scenario_4",
+    "runner": "scripts/presmoke/cases/03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201__scenario_4/run.sh",
+    "source": "readme",
+    "confidence": "high",
+    "source_case": "03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201",
+    "supported_archs": [
+      "dav-9201"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": false,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [
+      "dav-2201",
+      "dav-3510"
+    ],
+    "reasons": [
+      "unsupported_on_target_arch_or_mode"
+    ],
+    "commands": [
+      "cmake -DSCENARIO_NUM=4 .. -DCMAKE_ASC_ARCHITECTURES=dav-9201",
+      "make -j",
+      "./demo"
+    ]
   }
 ]

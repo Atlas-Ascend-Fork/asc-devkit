@@ -9,6 +9,7 @@
 | 产品 | CANN软件版本 |
 |---|---|
 | Ascend 950PR&950DT系列产品 | \>= CANN 9.1.0 |
+| Ascend 960DT系列产品 | \>= CANN 9.3.0 |
 
 ## 目录结构介绍
 
@@ -65,6 +66,10 @@ Case 0可使用`[8192]`或`[10240]`输入输出；Case 3使用`[512]`输入输�
 | Case 2 | 6 | 展示MainScalar、SIMD VF和SIMT VF中的静态UB和动态UB布局关系 |
 | Case 3 | 7-14 | 对比MainScalar写目标UB区域和SIMT VF写目标UB区域后的运行及精度结果 |
 
+**架构差异说明**：
+
+本样例同时支持Ascend 950PR&950DT系列产品和Ascend 960DT系列产品，对应的NPU架构版本为3510和9201。两个架构的UB总量不同：3510为256KB，9201为384KB；其余规则一致：存在VF调用时默认预留8KB（6KB VF预留和2KB Ascend C API预留），包含SIMT VF时需从UB中划分32KB～128KB Data Cache。两个架构仅有UB总量相关的编译期常量不同，样例源码通过CMake传入的`NPU_ARCH_ID`宏隔离该差异，同一份源码即可在两个架构上编译运行。除与UB总量相关的数值外，两个架构上各Case的执行结果和结论一致。后文以NPU架构版本3510为例进行说明，并在各Case中补充NPU架构版本9201对应的数值。
+
 ### Case 0：输出精度异常定位
 
 **样例目标**：
@@ -92,8 +97,18 @@ Case 0的静态UB tile和数据布局如下图所示：
 SIMT VF负责将当前数据块的`input`搬入UB，并在输出阶段读取GM中的原始`input`和UB中的`mask`、`bias`计算`output`：
 
 ```cpp
-// SIMT场景下，256KB UB扣除8KB预留空间和32KB Data Cache后，可用静态UB为216KB。
-constexpr uint32_t UB_BYTES = 216 * 1024;
+// 3510的UB总量为256KB，9201的UB总量为384KB。
+#if (NPU_ARCH_ID == 3510)
+constexpr uint32_t UB_TOTAL_BYTES = 256 * 1024;
+#elif (NPU_ARCH_ID == 9201)
+constexpr uint32_t UB_TOTAL_BYTES = 384 * 1024;
+#else
+#error "simd_simt_ub_usage_limit requires a supported NPU_ARCH_ID UB capacity definition."
+#endif
+constexpr uint32_t RESERVED_BYTES = 8 * 1024;
+constexpr uint32_t MIN_DATA_CACHE_BYTES = 32 * 1024;
+// SIMT场景下，UB扣除预留空间和Data Cache后用于本Case的静态UB声明。
+constexpr uint32_t UB_BYTES = UB_TOTAL_BYTES - RESERVED_BYTES - MIN_DATA_CACHE_BYTES;
 constexpr uint32_t UB_WORDS = UB_BYTES / sizeof(uint32_t);
 constexpr uint32_t UB_TILE_COUNT = 4;
 constexpr uint32_t UB_TILE_WORDS = UB_WORDS / UB_TILE_COUNT;
@@ -123,6 +138,8 @@ __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void simt_store_calibrated_ou
     }
 }
 ```
+
+> **说明：** NPU架构版本9201的UB总量为384KB，可用静态UB相应增大，样例运行结果和结论一致。
 
 Kernel中的标量逻辑根据UB中的`input`生成`bias`和`mask`。其中，`bias_base`表示当前数据块对应的`bias`区域起始元素下标：
 
@@ -248,6 +265,8 @@ test pass!
     bias写入起始字节偏移 = bias_base * 4B = 57344 * 4B = 229376B = 224KB
     ```
 
+    > **说明：** NPU架构版本9201上，`tile_id = 0`～`4`对应的`bias_base`打印值分别为2048、24064、46080、68096、90112；`tile_id = 4`时写入起始字节偏移为90112 × 4B = 360448B = 352KB，同样越过344KB静态UB范围。
+
     得到写入起始字节偏移后，还需要结合本Case的UB布局，判断对应的实际访问范围。
 
 4. 结合UB布局确认实际访问范围。Case 0申请216KB静态UB，不配置动态UB。默认情况下，其余空间包括8KB预留空间和32KB Data Cache。Data Cache是SIMT专有空间，用于缓存SIMT线程访问GM的数据，空间范围为32KB～128KB。
@@ -255,6 +274,8 @@ test pass!
     ![Case 0 UB实际访问范围](./figures/case0_access_range.png "Case 0 UB实际访问范围")
 
     Data Cache大小为`min(256KB - 216KB - 0KB - 8KB, 128KB) = 32KB`，起始地址为`256KB - 32KB = 224KB`。前面计算出的`bias`写入范围为224KB～232KB，进入Data Cache所在范围。该访问可能破坏SIMT访问GM时缓存的数据，后续SIMT VF继续读取GM输入并计算输出时，可能出现精度异常。
+
+> **说明：** NPU架构版本9201上，Data Cache大小为`min(384KB - 344KB - 0KB - 8KB, 128KB) = 32KB`，起始地址为`384KB - 32KB = 352KB`；`bias`写入范围为352KB～360KB，同样进入Data Cache所在范围，结论一致。
 
 **解决方案**：
 
@@ -299,14 +320,16 @@ Case 0说明了UB访问越界可能表现为精度异常。混合编程场景涉
 
 本Case包含四条路径：不调用VF、仅调用SIMD VF、仅调用SIMT VF、同时调用SIMD VF和SIMT VF。存在VF调用时，分别验证默认配置、关闭VF预留和关闭全部预留时的UB最大可用上限。
 
-单个Vector Core共有256KB UB。存在VF调用时，默认配置下有8KB预留空间（6KB VF预留和2KB Ascend C API预留）；不调用VF的路径，不预留该部分UB空间。`--cce-disable-vf-stack-reserved-ubuf`用于关闭6KB VF预留，`--cce-disable-asc-reserved-ubuf`用于关闭2KB Ascend C API预留。根据[SIMT内存层级](../../../../docs/zh/guide/programming_guide/programming_model/ai_core_simt_programming/memory_hierarchy.md#共享内存)，Data Cache是SIMT专有空间，用于缓存SIMT线程访问GM的数据，空间范围为32KB～128KB。包含SIMT VF的混合编程场景下，需要从UB中划分Data Cache；因此，应按“至少保留32KB Data Cache”反推静态UB与动态UB可占用的最大空间。Data Cache实际大小由UB总量扣除静态内存、动态内存和预留空间后的剩余空间计算。
+单个Vector Core的UB总量为256KB。存在VF调用时，默认配置下有8KB预留空间（6KB VF预留和2KB Ascend C API预留）；不调用VF的路径，不预留该部分UB空间。`--cce-disable-vf-stack-reserved-ubuf`用于关闭6KB VF预留，`--cce-disable-asc-reserved-ubuf`用于关闭2KB Ascend C API预留。根据[SIMT内存层级](../../../../docs/zh/guide/programming_guide/programming_model/ai_core_simt_programming/memory_hierarchy.md#共享内存)，Data Cache是SIMT专有空间，用于缓存SIMT线程访问GM的数据，空间范围为32KB～128KB。包含SIMT VF的混合编程场景下，需要从UB中划分Data Cache；因此，应按“至少保留32KB Data Cache”反推静态UB与动态UB可占用的最大空间。Data Cache实际大小由UB总量扣除静态内存、动态内存和预留空间后的剩余空间计算。
+
+下表给出不同场景的UB最大可用上限，数值按“NPU架构版本3510 / NPU架构版本9201”格式给出：
 
 | SCENARIO_NUM | VF调用 | Data Cache约束 | 默认配置场景可用UB大小（预留8KB） | 关闭VF预留场景可用UB大小（预留2KB） | 关闭全部预留场景可用UB大小（预留0KB） |
-| --- | --- | ---: | ---: | ---: | ---: |
-| 2 | 不调用VF | 无 | 最大256KB | - | - |
-| 3 | 仅调用SIMD VF | 无 | 最大248KB | 最大254KB | 最大256KB |
-| 4 | 仅调用SIMT VF | 至少32KB | 最大216KB | 最大222KB | 最大224KB |
-| 5 | 同时调用SIMD VF和SIMT VF | 至少32KB | 最大216KB | 最大222KB | 最大224KB |
+| --- | --- | --- | ---: | ---: | ---: |
+| 2 | 不调用VF | 无 | 最大256KB / 384KB | - | - |
+| 3 | 仅调用SIMD VF | 无 | 最大248KB / 376KB | 最大254KB / 382KB | 最大256KB / 384KB |
+| 4 | 仅调用SIMT VF | 至少32KB | 最大216KB / 344KB | 最大222KB / 350KB | 最大224KB / 352KB |
+| 5 | 同时调用SIMD VF和SIMT VF | 至少32KB | 最大216KB / 344KB | 最大222KB / 350KB | 最大224KB / 352KB |
 
 本Case由Ascend C代码根据VF调用场景、预留配置和Data Cache空间计算最大可用UB大小，并声明对应大小的静态UB数组`static_ub`。不同路径使用独立Kernel实现，分别由MainScalar、SIMD VF、SIMT VF或SIMD VF+SIMT VF写入`static_ub`。Kernel访问`static_ub`尾元素并写回一个GM位置，确保上限位置参与当前Kernel访问；Host侧根据Kernel启动/同步结果和错误信息判断当前UB大小是否超过上限：
 
@@ -359,7 +382,7 @@ __global__ __vector__ void ub_limit_simd_simt_vf_kernel(__gm__ uint32_t* output)
 
 **执行结果**：
 
-本Case先按当前场景的理论UB可用上限申请`static_ub`，确认Kernel可以正常启动和运行；随后将`static_ub`的申请大小增加4B，也就是多申请一个`uint32_t`元素，用于观察超过UB上限后的结果。其中，不调用VF的场景（SCENARIO_NUM=2）静态UB数组超过UB总量，编译阶段即报错；存在VF调用的场景（SCENARIO_NUM=3～5）Kernel仍可完成编译，但启动失败，错误信息提示共享内存大小超过上限。
+本Case先按当前场景的理论UB可用上限申请`static_ub`，确认Kernel可以正常启动和运行；随后将`static_ub`的申请大小增加4B，也就是多申请一个`uint32_t`元素，用于观察超过UB上限后的结果。其中，不调用VF的场景（SCENARIO_NUM=2）静态UB数组超过UB总量，编译阶段即报错；存在VF调用的场景（SCENARIO_NUM=3~5）Kernel仍可完成编译，但启动失败，错误信息提示共享内存大小超过上限。
 
 | SCENARIO_NUM | VF调用 | 上限配置结果 | 上限基础上多申请4B后的结果 |
 | --- | --- | --- | --- |
@@ -379,10 +402,10 @@ __global__ __vector__ void ub_limit_simd_simt_vf_kernel(__gm__ uint32_t* output)
 - SCENARIO_NUM=2场景编译失败，关键错误信息如下：
 
 ```text
-ld.ldd: error: the size of ubuf static variables exceeds maximum size ...
+ld.lld: error: the size of ubuf static variables exceeds maximum size ...
 ```
 
-- SCENARIO_NUM=3～5场景Kernel启动失败，关键错误信息如下：
+- SCENARIO_NUM=3~5场景Kernel启动失败，关键错误信息如下：
 
 ```text
 [Host] kernel error: ... Reason: the sum of dynamic shared memory and kernel shared memory exceeds the maximum limit.
@@ -440,6 +463,8 @@ MainScalar、SIMD VF和SIMT VF分别将各自静态UB数组和动态UB数组的�
 [Case2] result=PASSED
 ```
 
+> **说明：** NPU架构版本9201上静态UB布局与3510架构上完全一致：静态内存区域总占用仍为5120B，各静态UB和动态UB首地址仍为`0x0`、`0x400`、`0x1400`，仅动态UB空间更大（344KB - 5120B），运行输出和结论一致。
+
 本Case中MainScalar的静态UB单独排布在UB起始位置；SIMD VF和SIMT VF复用同一份静态UB，该内存大小取决于各VF所需静态内存最大值，因此两处首地址相同。动态UB位于静态内存之后；MainScalar、SIMD VF和SIMT VF声明的动态UB名称不同，但首地址相同，共用Kernel启动时配置的动态UB空间。
 
 **结论**：
@@ -467,11 +492,13 @@ Data Cache起点 = 256KB - 128KB = 128KB
 未被占用的普通UB空间大小 = 120KB - 4KB = 116KB
 ```
 
+> **说明：** NPU架构版本9201上，对应计算为：Data Cache大小 = min(384KB - 4KB - 0KB - 8KB, 128KB) = 128KB，Data Cache起点 = 384KB - 128KB = 256KB，预留空间起点 = 248KB，未被占用的普通UB空间大小 = 244KB。
+
 `static_ub`的合法访问范围为前4KB。为对比不同访问位置的结果，样例覆盖静态UB合法范围、未被占用的普通UB空间、预留空间和Data Cache四个目标区域。Host侧将目标区域的字节偏移除以4B，得到`static_ub`数组下标`access_index`并传入Kernel：
 
 ![Case 3 UB布局与访问位置](./figures/case3_ub_layout.png "Case 3 UB布局与访问位置")
 
-四个目标区域的访问范围如下。`access_index`表示目标起始偏移对应的`uint32_t`数组下标。
+NPU架构版本3510下四个目标区域的访问范围如下。`access_index`表示目标起始偏移对应的`uint32_t`数组下标。
 
 | 目标区域 | 目标起始偏移 | `access_index` | 2KB目标范围 |
 | --- | ---: | ---: | --- |
@@ -479,6 +506,15 @@ Data Cache起点 = 256KB - 128KB = 128KB
 | 未被占用的普通UB空间 | 63488B | 15872 | [62KB, 64KB) |
 | 预留空间 | 122880B | 30720 | [120KB, 122KB) |
 | Data Cache | 131072B | 32768 | [128KB, 130KB) |
+
+NPU架构版本9201下四个目标区域的访问范围如下：
+
+| 目标区域 | 目标起始偏移 | `access_index` | 2KB目标范围 |
+| --- | ---: | ---: | --- |
+| 静态UB | 2048B | 512 | [2KB, 4KB) |
+| 未被占用的普通UB空间 | 129024B | 32256 | [126KB, 128KB) |
+| 预留空间 | 253952B | 63488 | [248KB, 250KB) |
+| Data Cache | 262144B | 65536 | [256KB, 258KB) |
 
 Case 3通过`SCENARIO_NUM`选择访问方式和目标区域：
 
@@ -635,7 +671,7 @@ The extend info: errcode:(341) errorStr: The address for VEC to access UB is out
 | 选项 | 可选值 | 说明 |
 | --- | --- | --- |
 | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`sim` | 运行模式：NPU运行、NPU仿真 |
-| `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU架构，本样例仅支持dav-3510（Ascend 950PR&950DT系列产品） |
+| `CMAKE_ASC_ARCHITECTURES` | `dav-3510`、`dav-9201` | NPU架构：dav-3510（Ascend 950PR&950DT系列产品，UB总量256KB）或dav-9201（Ascend 960DT系列产品，UB总量384KB） |
 | `SCENARIO_NUM` | `0`~`14` | 场景编号，默认值为`3`。CMake根据该选项只编译对应Case的Ascend C文件 |
 | `CMAKE_ASC_FLAGS` | ASC编译选项 | Case 1中可通过追加`--cce-disable-vf-stack-reserved-ubuf`关闭6KB VF预留，追加`--cce-disable-asc-reserved-ubuf`关闭2KB Ascend C API预留 |
 | `CASE1_OVER_LIMIT` | `ON`、`OFF` | Case 1是否在可用UB上限基础上多申请4B，默认值为`OFF` |
@@ -701,7 +737,7 @@ make -j
     在理论UB上限基础上多申请一个`uint32_t`元素后，SCENARIO_NUM=2场景编译失败，关键错误信息如下：
 
     ```text
-    ld.ldd: error: the size of ubuf static variables exceeds maximum size ...
+    ld.lld: error: the size of ubuf static variables exceeds maximum size ...
     ```
 
     SCENARIO_NUM=3~5场景Kernel启动失败，关键错误信息如下：

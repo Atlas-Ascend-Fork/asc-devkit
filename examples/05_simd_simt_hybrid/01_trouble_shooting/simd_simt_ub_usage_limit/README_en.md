@@ -9,6 +9,7 @@ This sample uses an output accuracy issue caused by a UB out-of-bounds access in
 | Products | CANN Versions |
 |---|---|
 | Ascend 950PR&950DT products | \>= CANN 9.1.0 |
+| Ascend 960DT products | \>= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -34,7 +35,7 @@ This sample contains four Cases covering UB out-of-bounds troubleshooting, capac
 | --- | --- | --- |
 | Case 0 | Output accuracy troubleshooting | Present the output accuracy issue, locate the cause by checking execution status, calculation logic, and access ranges, and verify the fix |
 | Case 1 | Usable UB limits in different VF scenarios | Determine usable UB limits under different VF-call, reserved-UB, and Data Cache configurations |
-| Case 2 | Static and Dynamic UB Layout Across Execution Locations | Explain the static and dynamic UB layout relationship across execution locations |
+| Case 2 | Static and Dynamic UB Layout Across Execution Locations | Explain the static and dynamic UB layout relationship across MainScalar, the SIMD VF, and the SIMT VF |
 | Case 3 | UB out-of-bounds access results at different execution locations | Explain the results when MainScalar and SIMT VF access UB regions out of bounds |
 
 **Example specifications**:
@@ -65,6 +66,10 @@ This sample uses the compile macro `SCENARIO_NUM` to control 15 test scenarios g
 | Case 2 | 6 | Show the static and dynamic UB layout relationship across MainScalar, SIMD VF, and SIMT VF |
 | Case 3 | 7-14 | Compare runtime and accuracy results after MainScalar writes target UB regions and SIMT VF writes target UB regions |
 
+**Architecture difference**:
+
+This sample supports both Ascend 950PR&950DT products and Ascend 960DT products, corresponding to NPU architecture versions 3510 and 9201. The two architectures differ in total UB size: 256 KB for 3510 and 384 KB for 9201. The other rules are the same: when a VF is called, 8 KB of UB is reserved by default (6 KB VF reserve and 2 KB Ascend C API reserve), and when a SIMT VF is included, 32 KB to 128 KB of UB must be allocated as Data Cache. Only the compile-time constants related to the total UB size differ between the two architectures. The sample source code isolates this difference with the `NPU_ARCH_ID` macro passed in by CMake, so a single copy of source code builds and runs on both architectures. Except for values related to the total UB size, the execution results and conclusions of all Cases are identical on both architectures. The following sections use NPU architecture version 3510 as the example, with the corresponding NPU architecture version 9201 values added in each Case.
+
 ### Case 0: Output Accuracy Troubleshooting
 
 **Objective**:
@@ -92,9 +97,19 @@ In this Case, `tile_id` indicates the data tile currently being processed, and `
 The SIMT VF moves the `input` of the current data tile into UB. In the output stage, it reads the original `input` from GM and reads `mask` and `bias` from UB to calculate `output`:
 
 ```cpp
-// In the SIMT scenario, 216 KB of static UB is available after subtracting
-// 8 KB of reserved UB and 32 KB of Data Cache from the 256 KB UB.
-constexpr uint32_t UB_BYTES = 216 * 1024;
+// The total UB is 256 KB on 3510 and 384 KB on 9201.
+#if (NPU_ARCH_ID == 3510)
+constexpr uint32_t UB_TOTAL_BYTES = 256 * 1024;
+#elif (NPU_ARCH_ID == 9201)
+constexpr uint32_t UB_TOTAL_BYTES = 384 * 1024;
+#else
+#error "simd_simt_ub_usage_limit requires a supported NPU_ARCH_ID UB capacity definition."
+#endif
+constexpr uint32_t RESERVED_BYTES = 8 * 1024;
+constexpr uint32_t MIN_DATA_CACHE_BYTES = 32 * 1024;
+// In the SIMT scenario, the static UB for this Case is the total UB minus the
+// reserved space and Data Cache.
+constexpr uint32_t UB_BYTES = UB_TOTAL_BYTES - RESERVED_BYTES - MIN_DATA_CACHE_BYTES;
 constexpr uint32_t UB_WORDS = UB_BYTES / sizeof(uint32_t);
 constexpr uint32_t UB_TILE_COUNT = 4;
 constexpr uint32_t UB_TILE_WORDS = UB_WORDS / UB_TILE_COUNT;
@@ -124,6 +139,8 @@ __simt_vf__ __launch_bounds__(THREAD_COUNT) inline void simt_store_calibrated_ou
     }
 }
 ```
+
+> **Note:** The total UB of NPU architecture version 9201 is 384 KB, with a correspondingly larger usable static UB. The sample execution results and conclusions are the same.
 
 The scalar logic in the kernel generates `bias` and `mask` from the `input` in UB. `bias_base` indicates the start element index of the `bias` region for the current data tile:
 
@@ -250,6 +267,8 @@ The following troubleshooting process focuses on the accuracy issue that occurs 
     bias write start byte offset = bias_base * 4 B = 57344 * 4 B = 229376 B = 224 KB
     ```
 
+    > **Note:** On NPU architecture version 9201, the printed `bias_base` values for `tile_id = 0` to `4` are 2048, 24064, 46080, 68096, and 90112 respectively. When `tile_id = 4`, the write start byte offset is 90112 × 4 B = 360448 B = 352 KB, which likewise exceeds the 344 KB static UB range.
+
     After the write start byte offsets are obtained, compare them with the UB layout in this Case to determine the actual access ranges.
 
 4. Confirm the actual access range from the UB layout. Case 0 uses 216 KB of static UB and configures zero dynamic UB. By default, the remaining space contains an 8 KB reserved region and 32 KB of Data Cache. Data Cache is SIMT-specific, caches GM data accessed by SIMT threads, and ranges from 32 KB to 128 KB.
@@ -257,6 +276,8 @@ The following troubleshooting process focuses on the accuracy issue that occurs 
     ![Case 0 actual UB access range](./figures/case0_access_range_en.png "Case 0 actual UB access range")
 
     The Data Cache size is `min(256 KB - 216 KB - 0 KB - 8 KB, 128 KB) = 32 KB`, so it starts at `256 KB - 32 KB = 224 KB`. The calculated `bias` write range is 224 KB to 232 KB, which enters Data Cache. This access may corrupt data cached for SIMT GM access. When the later SIMT VF continues to read GM input and calculate output, an accuracy error may appear.
+
+> **Note:** On NPU architecture version 9201, the Data Cache size is `min(384 KB - 344 KB - 0 KB - 8 KB, 128 KB) = 32 KB` and it starts at `384 KB - 32 KB = 352 KB`; the `bias` write range is 352 KB to 360 KB, which likewise enters Data Cache. The conclusion is the same.
 
 **Solution**:
 
@@ -301,14 +322,16 @@ Determine the maximum usable UB limits under different VF-call scenarios.
 
 This Case covers four paths: no VF call, SIMD VF only, SIMT VF only, and both SIMD VF and SIMT VF. When a VF is called, it verifies the maximum usable UB limit under the default configuration, with the VF reserve disabled, and with all reserved UB disabled.
 
-Each Vector Core has 256 KB of UB. When a VF is called, the default configuration calculates the usable UB limit with 8 KB of reserved UB (6 KB for the VF reserve and 2 KB for Ascend C APIs). In this Case, the no-VF-call path accesses static UB only from MainScalar, does not involve a VF stack, and does not call Ascend C APIs that depend on reserved UB. Therefore, this path verifies the limit using the full 256 KB of UB. `--cce-disable-vf-stack-reserved-ubuf` disables the 6 KB VF reserve, and `--cce-disable-asc-reserved-ubuf` disables the 2 KB Ascend C API reserve. According to the [SIMT memory hierarchy](../../../../docs/en/guide/programming_guide/programming_model/ai_core_simt_programming/memory_hierarchy.md#shared-memory), Data Cache is SIMT-specific, caches GM data accessed by SIMT threads, and ranges from 32 KB to 128 KB. When the hybrid programming scenario contains a SIMT VF, part of UB must be allocated as Data Cache. Therefore, the maximum space available to static and dynamic UB is obtained by reserving at least 32 KB for Data Cache. The actual Data Cache size is calculated from the remaining UB space after subtracting static memory, dynamic memory, and reserved UB.
+A single Vector Core has 256 KB of total UB. When a VF is called, the default configuration calculates the usable UB limit with 8 KB of reserved UB (6 KB for the VF reserve and 2 KB for Ascend C APIs). In this Case, the no-VF-call path accesses static UB only from MainScalar, does not involve a VF stack, and does not call Ascend C APIs that depend on reserved UB. Therefore, this path verifies the limit using the full 256 KB of UB. `--cce-disable-vf-stack-reserved-ubuf` disables the 6 KB VF reserve, and `--cce-disable-asc-reserved-ubuf` disables the 2 KB Ascend C API reserve. According to the [SIMT memory hierarchy](../../../../docs/en/guide/programming_guide/programming_model/ai_core_simt_programming/memory_hierarchy.md#shared-memory), Data Cache is SIMT-specific, caches GM data accessed by SIMT threads, and ranges from 32 KB to 128 KB. When the hybrid programming scenario contains a SIMT VF, part of UB must be allocated as Data Cache. Therefore, the maximum space available to static and dynamic UB is obtained by reserving at least 32 KB for Data Cache. The actual Data Cache size is calculated from the remaining UB space after subtracting static memory, dynamic memory, and reserved UB.
 
-| SCENARIO_NUM | VF Call | Data Cache Constraint | Usable UB in Default Configuration (8 KB Reserved for VF-Call Paths) | Usable UB with VF Reserve Disabled (2 KB Reserved) | Usable UB with All Reserved UB Disabled (0 KB Reserved) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| 2 | No VF call | None | Max. 256 KB | - | - |
-| 3 | SIMD VF only | None | Max. 248 KB | Max. 254 KB | Max. 256 KB |
-| 4 | SIMT VF only | At least 32 KB | Max. 216 KB | Max. 222 KB | Max. 224 KB |
-| 5 | Both SIMD VF and SIMT VF | At least 32 KB | Max. 216 KB | Max. 222 KB | Max. 224 KB |
+The following table lists the maximum usable UB limits of each scenario, with values in the "NPU architecture version 3510 / NPU architecture version 9201" format:
+
+| SCENARIO_NUM | VF Call | Data Cache Constraint | Usable UB in Default Configuration (8 KB Reserved) | Usable UB with VF Reserve Disabled (2 KB Reserved) | Usable UB with All Reserved UB Disabled (0 KB Reserved) |
+| --- | --- | --- | ---: | ---: | ---: |
+| 2 | No VF call | None | Max. 256 KB / 384 KB | - | - |
+| 3 | SIMD VF only | None | Max. 248 KB / 376 KB | Max. 254 KB / 382 KB | Max. 256 KB / 384 KB |
+| 4 | SIMT VF only | At least 32 KB | Max. 216 KB / 344 KB | Max. 222 KB / 350 KB | Max. 224 KB / 352 KB |
+| 5 | Both SIMD VF and SIMT VF | At least 32 KB | Max. 216 KB / 344 KB | Max. 222 KB / 350 KB | Max. 224 KB / 352 KB |
 
 The Ascend C code calculates the maximum usable UB size from the VF-call scenario, reserved-UB configuration, and Data Cache space, and then declares a static UB array named `static_ub` with that size. Different paths use separate kernels and write `static_ub` from MainScalar, a SIMD VF, a SIMT VF, or both SIMD VF and SIMT VF. The kernel accesses the tail element of `static_ub` and writes it to one GM location so that the limit position participates in the current kernel access. The Host determines whether the current UB size exceeds the limit based on the kernel launch/synchronization result and error information:
 
@@ -361,7 +384,7 @@ __global__ __vector__ void ub_limit_simd_simt_vf_kernel(__gm__ uint32_t* output)
 
 **Execution result**:
 
-This Case first allocates `static_ub` at the theoretical usable UB limit of the current scenario to confirm that the kernel can launch and run successfully. It then increases the `static_ub` allocation by 4 bytes, that is, by one more `uint32_t` element, to observe the result after exceeding the UB limit. In the no-VF-call scenario (SCENARIO_NUM=2), the static UB array exceeds the total UB size, so an error is reported during compilation. In the scenarios with a VF call (SCENARIO_NUM=3 through 5), compilation still succeeds, but kernel launch fails and the error indicates that the shared memory size exceeds the limit.
+This Case first allocates `static_ub` at the theoretical usable UB limit of the current scenario to confirm that the kernel can launch and run successfully. It then increases the `static_ub` allocation by 4 bytes, that is, by one more `uint32_t` element, to observe the result after exceeding the UB limit. In the scenario without a VF call (SCENARIO_NUM=2), the static UB array exceeds the total UB size, and an error is reported at compilation time. In the scenarios with VF calls (SCENARIO_NUM=3 to 5), compilation still succeeds, but kernel launch fails and the error indicates that the shared memory size exceeds the limit.
 
 | SCENARIO_NUM | VF Call | Result at Limit | Result After Adding 4 B Beyond the Limit |
 | --- | --- | --- | --- |
@@ -378,13 +401,13 @@ When the limit configuration runs successfully, the output is as follows:
 
 After increasing the `static_ub` allocation from the theoretical usable UB limit of the current scenario to "theoretical usable UB limit + 4 B":
 
-- In the SCENARIO_NUM=2 scenario, compilation fails and the following key error information is printed:
+- In the SCENARIO_NUM=2 scenario, compilation fails and prints the following key error information:
 
 ```text
-ld.ldd: error: the size of ubuf static variables exceeds maximum size ...
+ld.lld: error: the size of ubuf static variables exceeds maximum size ...
 ```
 
-- In the SCENARIO_NUM=3 through 5 scenarios, kernel launch fails and the following key error information is printed:
+- In the SCENARIO_NUM=3 to 5 scenarios, kernel launch fails and prints the following key error information:
 
 ```text
 [Host] kernel error: ... Reason: the sum of dynamic shared memory and kernel shared memory exceeds the maximum limit.
@@ -442,7 +465,9 @@ The static UB start address in MainScalar is `0x0`. The SIMD VF and the SIMT VF 
 [Case2] result=PASSED
 ```
 
-In this Case, MainScalar's static UB is laid out separately at the start of UB. The SIMD VF and the SIMT VF reuse the same static UB region whose size is the maximum of all VFs' static UB, so the two start addresses are identical. The dynamic UB start address is `0x1400` in all three locations, matching the address corresponding to the static memory region in this Case.
+> **Note:** On NPU architecture version 9201, the static UB layout is identical to that on 3510: the static memory region still occupies 5120 bytes, the static and dynamic UB start addresses are still `0x0`, `0x400`, and `0x1400`, and only the dynamic UB space is larger (344 KB - 5120 B). The output and conclusion are the same.
+
+In this Case, MainScalar's static UB is laid out separately at the start of UB. The SIMD VF and the SIMT VF reuse the same static UB region whose size is the maximum static memory required by all VFs, so the two start addresses are identical. Dynamic UB follows static memory. The dynamic UB arrays declared in MainScalar, the SIMD VF, and the SIMT VF have different names but the same start address, sharing the dynamic UB space configured at kernel launch.
 
 **Conclusion**:
 
@@ -452,7 +477,7 @@ MainScalar's static UB is laid out separately. Because VFs are executed serially
 
 **Objective**:
 
-Allocate a static UB region, construct scenarios where MainScalar and SIMT VF access target UB regions, and observe the results when different execution locations access UB regions out of bounds.
+Allocate a static UB region, construct scenarios where MainScalar and SIMT VF access target UB regions out of bounds, and observe the results when different execution locations access UB regions out of bounds.
 
 **Core implementation**:
 
@@ -469,11 +494,13 @@ Reserved-region start = 128 KB - 8 KB = 120 KB
 Unoccupied ordinary UB space size = 120 KB - 4 KB = 116 KB
 ```
 
+> **Note:** On NPU architecture version 9201, the corresponding calculation is: Data Cache size = min(384 KB - 4 KB - 0 KB - 8 KB, 128 KB) = 128 KB, Data Cache start = 384 KB - 128 KB = 256 KB, reserved-region start = 248 KB, and unoccupied ordinary UB space size = 244 KB.
+
 Only the first 4 KB is valid for the static array. To compare results at different access locations, the sample covers four target regions: valid static UB, unoccupied ordinary UB space, reserved space, and Data Cache. The Host divides the byte offset of the target region by 4 B to obtain the `static_ub` array index `access_index` and passes it to the kernel:
 
 ![Case 3 UB layout and access positions](./figures/case3_ub_layout_en.png "Case 3 UB layout and access positions")
 
-The access ranges of the four target regions are as follows. `access_index` is the `uint32_t` array index corresponding to the target start offset.
+The access ranges of the four target regions on NPU architecture version 3510 are as follows. `access_index` is the `uint32_t` array index corresponding to the target start offset.
 
 | Target Region | Target Start Offset | `access_index` | 2 KB Target Range |
 | --- | ---: | ---: | --- |
@@ -481,6 +508,15 @@ The access ranges of the four target regions are as follows. `access_index` is t
 | Unoccupied ordinary UB space | 63488 B | 15872 | [62 KB, 64 KB) |
 | Reserved space | 122880 B | 30720 | [120 KB, 122 KB) |
 | Data Cache | 131072 B | 32768 | [128 KB, 130 KB) |
+
+The access ranges of the four target regions on NPU architecture version 9201 are as follows:
+
+| Target Region | Target Start Offset | `access_index` | 2 KB Target Range |
+| --- | ---: | ---: | --- |
+| Valid static UB | 2048 B | 512 | [2 KB, 4 KB) |
+| Unoccupied ordinary UB space | 129024 B | 32256 | [126 KB, 128 KB) |
+| Reserved space | 253952 B | 63488 | [248 KB, 250 KB) |
+| Data Cache | 262144 B | 65536 | [256 KB, 258 KB) |
 
 Case 3 uses `SCENARIO_NUM` to select the access method and target region:
 
@@ -637,7 +673,7 @@ Run the following steps in the sample root directory to build and execute the sa
 | Option | Valid Value | Description |
 | --- | --- | --- |
 | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-| `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture. This sample supports only dav-3510 (Ascend 950PR&950DT products) |
+| `CMAKE_ASC_ARCHITECTURES` | `dav-3510`, `dav-9201` | NPU architecture: dav-3510 (Ascend 950PR&950DT products, 256 KB total UB) or dav-9201 (Ascend 960DT products, 384 KB total UB).  |
 | `SCENARIO_NUM` | `0`-`14` | Scenario number. The default value is `3`. CMake compiles only the Ascend C file of the selected Case |
 | `CMAKE_ASC_FLAGS` | ASC compiler options | In Case 1, add `--cce-disable-vf-stack-reserved-ubuf` to disable the 6 KB VF reserve, and add `--cce-disable-asc-reserved-ubuf` to disable the 2 KB Ascend C API reserve |
 | `CASE1_OVER_LIMIT` | `ON`, `OFF` | Whether Case 1 allocates 4 B more than the usable UB limit. The default is `OFF` |
@@ -703,10 +739,10 @@ The following examples show execution results for each Case.
     After Case 1 allocates one more `uint32_t` element than the theoretical UB limit, compilation fails in the SCENARIO_NUM=2 scenario and prints the following key error information:
 
     ```text
-    ld.ldd: error: the size of ubuf static variables exceeds maximum size ...
+    ld.lld: error: the size of ubuf static variables exceeds maximum size ...
     ```
 
-    Kernel launch fails in the SCENARIO_NUM=3 through 5 scenarios and prints the following key error information:
+    Kernel launch fails in the SCENARIO_NUM=3 to 5 scenarios and prints the following key error information:
 
     ```text
     [Host] kernel error: ... Reason: the sum of dynamic shared memory and kernel shared memory exceeds the maximum limit.

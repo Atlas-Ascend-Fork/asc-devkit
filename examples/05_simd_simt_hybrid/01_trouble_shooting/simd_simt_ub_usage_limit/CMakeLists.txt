@@ -10,7 +10,11 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture")
+set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510, dav-9201")
+
+if(NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-3510" AND NOT CMAKE_ASC_ARCHITECTURES STREQUAL "dav-9201")
+    message(FATAL_ERROR "CMAKE_ASC_ARCHITECTURES must be dav-3510 or dav-9201, but got ${CMAKE_ASC_ARCHITECTURES}")
+endif()
 
 find_package(ASC REQUIRED)
 project(kernel_samples LANGUAGES ASC CXX)
@@ -33,12 +37,19 @@ endif()
 
 option(CASE1_OVER_LIMIT "Add 4 bytes to the Case 1 UB limit to observe the failure result" OFF)
 
+if(CMAKE_ASC_ARCHITECTURES STREQUAL "dav-9201")
+    set(NPU_ARCH_ID 9201)
+else()
+    set(NPU_ARCH_ID 3510)
+endif()
+
 add_executable(ub_usage_limit
     ${CASE_SOURCE}
 )
 
 target_compile_definitions(ub_usage_limit PRIVATE
     SCENARIO_NUM=${SCENARIO_NUM}
+    NPU_ARCH_ID=${NPU_ARCH_ID}
 )
 
 string(FIND "${CMAKE_ASC_FLAGS}" "--cce-disable-vf-stack-reserved-ubuf" CASE1_DISABLE_VF_RESERVED_POS)

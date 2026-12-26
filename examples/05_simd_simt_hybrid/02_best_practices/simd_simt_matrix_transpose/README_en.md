@@ -9,6 +9,7 @@ Based on the [matrix_transpose_practice sample](../../../03_simt_api/03_best_pra
 | Product | CANN Version |
 |------|-------------|
 | Ascend 950PR&950DT products | >= CANN 9.2.0 |
+| Ascend 960DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -259,6 +260,8 @@ for (uint32_t tile_base = loop_start; tile_base < total_tiles; tile_base += loop
 }
 ```
 
+> **Note:** On Ascend 960DT products (NPU architecture version 9201), the UB is divided into 8 bank groups, each containing 4 banks; in SIMT programming mode, each 32B row of a bank is further divided into 2 subbanks at 16B granularity, so one subbank is 16B wide, that is, 4 floats. The 32x40 padding layout (row stride 160B) of this sample also effectively reduces subbank conflicts during the SIMT VF transpose access phase on Ascend 960DT products and meets the 32B alignment requirement of MTE movement, so the code does not need to be differentiated by product. For detailed address low-bit interleaving rules and conflict scenarios, see the [bank_conflict_9201 sample](../../../03_simt_api/02_features/01_api_features/00_memory_access/bank_conflict_9201/README_en.md).
+
 **Performance Data**:
 
 | Task Duration(μs) | aiv_time(μs) | aiv_total_cycles | aiv_vec_time(μs) | aiv_vec_ratio | aiv_scalar_time(μs) | aiv_scalar_ratio |
@@ -409,7 +412,7 @@ In the sample root directory, perform the following steps to build and run the s
   | Option | Value | Description |
   | ------ | ----- | ----------- |
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture. This sample supports only dav-3510 (Ascend 950PR&950DT products). |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`, `dav-9201` | NPU architecture: dav-3510 (Ascend 950PR&950DT products) or dav-9201 (Ascend 960DT products). |
   | `SCENARIO_NUM` | `0`-`4` | Sample type. The default value is 4. |
 
   The following output indicates that the accuracy comparison is successful.
