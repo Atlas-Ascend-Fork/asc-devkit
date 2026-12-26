@@ -346,6 +346,10 @@
           - [asc_set_vector_mask](SIMD-API/c_api/vector_compute/vector_mask_config/asc_set_vector_mask.md)
       - [矢量数据搬运](SIMD-API/c_api/vector_datamove/vector_datamove.md)
         - [概述](SIMD-API/c_api/vector_datamove/overview.md)
+        <!-- npu="960" id401 -->
+        - [asc_gather_gm2ub](SIMD-API/c_api/vector_datamove/asc_gather_gm2ub.md)
+        - [asc_scatter_ub2gm](SIMD-API/c_api/vector_datamove/asc_scatter_ub2gm.md)
+        <!-- end id401 -->
         - [asc_copy](SIMD-API/c_api/vector_datamove/asc_copy.md)
         - [asc_copy_ub2l1](SIMD-API/c_api/vector_datamove/asc_copy_ub2l1.md)
         - [asc_copy_ub2ub](SIMD-API/c_api/vector_datamove/asc_copy_ub2ub.md)

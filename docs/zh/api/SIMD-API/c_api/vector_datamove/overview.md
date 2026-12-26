@@ -45,4 +45,6 @@ description: "汇总矢量计算相关的数据搬运及其辅助配置接口，
 | --- | --- | --- |
 | [asc_remote_copy_ub2gm](asc_remote_copy_ub2gm.md) | 多卡环境下，将数据从Unified Buffer（UB）搬运到本机或远程Global Memory（GM），支持8位、16位、32位数据类型搬运。 | `c_api/vector_datamove/vector_datamove.h` |
 | [asc_remote_copy_ub2gm_align](asc_remote_copy_ub2gm_align.md) | 多卡环境下，将数据从Unified Buffer（UB）搬运到本机或远程Global Memory（GM），支持8位、16位、32位数据类型搬运。 | `c_api/vector_datamove/vector_datamove.h` |
+| [asc_gather_gm2ub](asc_gather_gm2ub.md) | 通过偏移列表将Global Memory（GM）中的数据聚集搬运到Unified Buffer（UB）。 | `c_api/vector_datamove/vector_datamove.h` |
+| [asc_scatter_ub2gm](asc_scatter_ub2gm.md) | 通过偏移列表将Unified Buffer（UB）中的数据离散搬运到Global Memory（GM）。 | `c_api/vector_datamove/vector_datamove.h` |
 <!-- end id1 -->

@@ -9,33 +9,41 @@ dependencies:
     kind: configures
     condition: "搬运接口开启常量填充时生效"
 version: ">=9.1.0"
-version_changes: []
+version_changes:
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增对Ascend 960DT系列产品（NPU架构版本9201）的支持。"
 ---
 # asc_set_copy_pad_val
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_copy_pad_val_res.md#id1 -->
 
 ## 功能说明
@@ -44,12 +52,16 @@ version_changes: []
 
 该接口与[asc_copy_gm2ub_align](./asc_copy_gm2ub_align/asc_copy_gm2ub_align.md)配合使用，用于设置连续搬运数据块左右两侧的填充值。
 
-<!-- npu="950" id8 -->
+<!-- npu="960" id9 -->
+对于Ascend 960DT系列产品，本接口还可与[asc_gather_gm2ub](./asc_gather_gm2ub.md)配合使用，用于设置聚集搬运开启常量填充时的填充值。
+<!-- end id9 -->
+
+<!-- npu="950" id11 -->
 对于Ascend 950PR&950DT系列产品：
 
 - 该接口仅对`asc_copy_gm2ub_align`接口有效。
 - `fp8_e8m0_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`fp4x2_e2m1_t`、`fp4x2_e1m2_t`、`hifloat8_t`类型的数据需转换成`int8_t`类型后再调用本接口。
-<!-- end id8 -->
+<!-- end id11 -->
 
 本接口仅在AIV上生效。
 
@@ -62,7 +74,20 @@ __aicore__ inline void asc_set_copy_pad_val(<dtype> pad_value)
 
 ### dtype支持数据类型
 
+<!-- npu="960" id12 -->
+Ascend 960DT系列产品支持的数据类型如下：
+`dtype`取值为：`int8_t`、`uint8_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`、`int64_t`、`uint64_t`。
+<!-- end id12 -->
+
+<!-- npu="950" id13 -->
+Ascend 950PR&950DT系列产品支持的数据类型如下：
+`dtype`取值为：`int8_t`、`uint8_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`、`int64_t`、`uint64_t`。
+<!-- end id13 -->
+
+<!-- npu="A3,910b" id14 -->
+Atlas A3系列产品和Atlas A2系列产品支持的数据类型如下：
 `dtype`取值为：`int8_t`、`uint8_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`。
+<!-- end id14 -->
 
 ### 函数原型典型示例
 
@@ -92,25 +117,35 @@ PIPE_S
 - 本接口在非AIV上调用直接返回。
 - 本接口仅设置填充值，须先调用本接口写入配置，再调用对应搬运接口。
 - 本接口设置后对后续所有`asc_copy_gm2ub_align`调用生效，直至再次调用本接口覆盖配置；不同搬运任务间若需不同填充值，应在调用搬运接口前重新调用本接口设置。
+<!-- npu="960" id15 -->
+- 对于Ascend 960DT系列产品，后续开启常量填充的`asc_gather_gm2ub`调用也沿用该配置，直至再次调用本接口覆盖配置。
+<!-- end id15 -->
 
-<!-- npu="950" id10 -->
+<!-- npu="960" id17 -->
+对于Ascend 960DT系列产品，使用`asc_copy_gm2ub_align`的高维切分原型时：
+
+- 当`left_padding_num`和`right_padding_num`均为0时，`enable_constant_pad`为`true`才使用本接口配置的值填充补齐区域；为`false`时，由硬件自动填充dummy假数据，本接口设置不生效。
+- 当`left_padding_num`或`right_padding_num`非0时，`enable_constant_pad`不生效，必须在搬运前调用本接口配置填充值。左右Padding区域及右侧为32字节对齐继续补齐的区域均使用该值。
+<!-- end id17 -->
+
+<!-- npu="950" id18 -->
 对于Ascend 950PR&950DT系列产品，使用`asc_copy_gm2ub_align`的高维切分原型时：
 
 - 当`left_padding_num`和`right_padding_num`均为0时，`enable_constant_pad`为`true`才使用本接口配置的值填充补齐区域；为`false`时，由硬件自动填充dummy假数据，本接口设置不生效。
 - 当`left_padding_num`或`right_padding_num`非0时，`enable_constant_pad`不生效，必须在搬运前调用本接口配置填充值。左右Padding区域及右侧为32字节对齐继续补齐的区域均使用该值。
-<!-- end id10 -->
+<!-- end id18 -->
 
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id9 -->
+<!-- npu="950" id19 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id9 -->
+<!-- end id19 -->
 
 ```c
 #include <cstdint>

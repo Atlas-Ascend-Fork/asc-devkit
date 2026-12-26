@@ -36,7 +36,7 @@
  * when constant padding is enabled, staying in effect until it is set again.
  *
  * @override_id asc_set_copy_pad_val__i8
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] pad_value int8_t padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 8 bits of the register.
  *
@@ -53,7 +53,7 @@ __aicore__ inline void asc_set_copy_pad_val(int8_t pad_value);
  * when constant padding is enabled, staying in effect until it is set again.
  *
  * @override_id asc_set_copy_pad_val__u8
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] pad_value uint8_t padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 8 bits of the register.
  *
@@ -70,7 +70,7 @@ __aicore__ inline void asc_set_copy_pad_val(uint8_t pad_value);
  * when constant padding is enabled, staying in effect until it is set again.
  *
  * @override_id asc_set_copy_pad_val__i16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] pad_value int16_t padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 16 bits of the register.
  *
@@ -87,7 +87,7 @@ __aicore__ inline void asc_set_copy_pad_val(int16_t pad_value);
  * asc_copy_gm2ub_align when constant padding is enabled, staying in effect until it is set again.
  *
  * @override_id asc_set_copy_pad_val__u16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] pad_value uint16_t padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 16 bits of the register.
  *
@@ -104,7 +104,7 @@ __aicore__ inline void asc_set_copy_pad_val(uint16_t pad_value);
  * when constant padding is enabled, staying in effect until it is set again.
  *
  * @override_id asc_set_copy_pad_val__f16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] pad_value half padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 16 bits of the register.
  *
@@ -121,7 +121,7 @@ __aicore__ inline void asc_set_copy_pad_val(half pad_value);
  * asc_copy_gm2ub_align when constant padding is enabled, staying in effect until it is set again.
  *
  * @override_id asc_set_copy_pad_val__bf16
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] pad_value bfloat16_t padding value to be written by the subsequent asc_copy_gm2ub_align copy; the
  * register write is performed only on AIV and the value is taken from the low 16 bits of the register.
  *
@@ -138,7 +138,7 @@ __aicore__ inline void asc_set_copy_pad_val(bfloat16_t pad_value);
  * when constant padding is enabled, staying in effect until it is set again.
  *
  * @override_id asc_set_copy_pad_val__i32
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] pad_value int32_t padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 32 bits of the register.
  *
@@ -155,7 +155,7 @@ __aicore__ inline void asc_set_copy_pad_val(int32_t pad_value);
  * asc_copy_gm2ub_align when constant padding is enabled, staying in effect until it is set again.
  *
  * @override_id asc_set_copy_pad_val__u32
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] pad_value uint32_t padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 32 bits of the register.
  *
@@ -172,7 +172,7 @@ __aicore__ inline void asc_set_copy_pad_val(uint32_t pad_value);
  * when constant padding is enabled, staying in effect until it is set again.
  *
  * @override_id asc_set_copy_pad_val__f32
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [in] pad_value float padding value to be written by the subsequent asc_copy_gm2ub_align copy; the register
  * write is performed only on AIV and the value is taken from the low 32 bits of the register.
  *
@@ -182,7 +182,23 @@ __aicore__ inline void asc_set_copy_pad_val(uint32_t pad_value);
  * @paired_api Call before asc_copy_gm2ub_align when enable_constant_pad is true.
  */
 __aicore__ inline void asc_set_copy_pad_val(float pad_value);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Sets the 64-bit constant used to pad GM-to-UB transfers.
+ *
+ * @override_id asc_set_copy_pad_val__i64
+ * @archs 3510 9201
+ * @param [in] pad_value Constant padding value written to the padding register.
+ */
 __aicore__ inline void asc_set_copy_pad_val(int64_t pad_value);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Sets the 64-bit constant used to pad GM-to-UB transfers.
+ *
+ * @override_id asc_set_copy_pad_val__u64
+ * @archs 3510 9201
+ * @param [in] pad_value Constant padding value written to the padding register.
+ */
 __aicore__ inline void asc_set_copy_pad_val(uint64_t pad_value);
 
 /**
@@ -804,7 +820,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * a 32-byte boundary.
  *
  * @override_id asc_copy_gm2ub_align__PUi32_PGi32_u32
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Start address of the Unified Buffer region that receives the copied int32_t data; must be 32-byte
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the int32_t data to read; must be 1-byte aligned.
@@ -848,7 +864,7 @@ __aicore__ inline void asc_copy_gm2ub_align(
  * a 32-byte boundary.
  *
  * @override_id asc_copy_gm2ub_align__PUu32_PGu32_u32
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Start address of the Unified Buffer region that receives the copied uint32_t data; must be 32-byte
  * aligned.
  * @param [in] src Start address of the Global Memory region holding the uint32_t data to read; must be 1-byte aligned.
@@ -1147,7 +1163,7 @@ __aicore__ inline void asc_copy_ub2gm_align(
  * write.
  *
  * @override_id asc_copy_ub2gm_align__PGu32_PUu32_u32
- * @archs 2201 3510
+ * @archs 2201 3510 9201
  * @param [out] dst Destination start address in Global Memory; it must be 1-byte aligned.
  * @param [in] src Source start address in Unified Buffer; it must be 32-byte aligned.
  * @param [in] size Number of bytes to copy; documented range [0, 2097151], and a value of 0 makes the call a no-op.
@@ -3963,157 +3979,885 @@ __aicore__ inline void asc_set_gm2ub_pad(uint32_t pad_val);
 
 #if (ASC_DEVKIT_VERSION_NUM >= 90300000)
 
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm_align__PGu8_PUu8_u32_u32_b_b_rswbuffset_storel2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm_align(
     __gm__ uint8_t* dst, __ubuf__ uint8_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, asc_store_l2_cache_mode l2_cache_mode,
     uint64_t dst_stride, uint32_t src_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm_align__PGi8_PUi8_u32_u32_b_b_rswbuffset_storel2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm_align(
     __gm__ int8_t* dst, __ubuf__ int8_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, asc_store_l2_cache_mode l2_cache_mode,
     uint64_t dst_stride, uint32_t src_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm_align__PGu16_PUu16_u32_u32_b_b_rswbuffset_storel2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm_align(
     __gm__ uint16_t* dst, __ubuf__ uint16_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, asc_store_l2_cache_mode l2_cache_mode,
     uint64_t dst_stride, uint32_t src_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm_align__PGi16_PUi16_u32_u32_b_b_rswbuffset_storel2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm_align(
     __gm__ int16_t* dst, __ubuf__ int16_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, asc_store_l2_cache_mode l2_cache_mode,
     uint64_t dst_stride, uint32_t src_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm_align__PGu32_PUu32_u32_u32_b_b_rswbuffset_storel2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm_align(
     __gm__ uint32_t* dst, __ubuf__ uint32_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, asc_store_l2_cache_mode l2_cache_mode,
     uint64_t dst_stride, uint32_t src_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm_align__PGi32_PUi32_u32_u32_b_b_rswbuffset_storel2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm_align(
     __gm__ int32_t* dst, __ubuf__ int32_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, asc_store_l2_cache_mode l2_cache_mode,
     uint64_t dst_stride, uint32_t src_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm_align__PGf16_PUf16_u32_u32_b_b_rswbuffset_storel2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm_align(
     __gm__ half* dst, __ubuf__ half* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, asc_store_l2_cache_mode l2_cache_mode,
     uint64_t dst_stride, uint32_t src_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm_align__PGf32_PUf32_u32_u32_b_b_rswbuffset_storel2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm_align(
     __gm__ float* dst, __ubuf__ float* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, asc_store_l2_cache_mode l2_cache_mode,
     uint64_t dst_stride, uint32_t src_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm_align__PGhf8_PUhf8_u32_u32_b_b_rswbuffset_storel2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm_align(
     __gm__ hifloat8_t* dst, __ubuf__ hifloat8_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, asc_store_l2_cache_mode l2_cache_mode,
     uint64_t dst_stride, uint32_t src_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm_align__PGbf16_PUbf16_u32_u32_b_b_rswbuffset_storel2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm_align(
     __gm__ bfloat16_t* dst, __ubuf__ bfloat16_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, asc_store_l2_cache_mode l2_cache_mode,
     uint64_t dst_stride, uint32_t src_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm_align__PGf8e5m2_PUf8e5m2_u32_u32_b_b_rswbuffset_storel2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm_align(
     __gm__ fp8_e5m2_t* dst, __ubuf__ fp8_e5m2_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, asc_store_l2_cache_mode l2_cache_mode,
     uint64_t dst_stride, uint32_t src_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm_align__PGf8e4m3_PUf8e4m3_u32_u32_b_b_rswbuffset_storel2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm_align(
     __gm__ fp8_e4m3fn_t* dst, __ubuf__ fp8_e4m3fn_t* src, uint32_t burst_count, uint32_t burst_len,
     bool enable_rsw_ctrl, bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size,
     asc_store_l2_cache_mode l2_cache_mode, uint64_t dst_stride, uint32_t src_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm_align__PGf8e8m0_PUf8e8m0_u32_u32_b_b_rswbuffset_storel2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm_align(
     __gm__ fp8_e8m0_t* dst, __ubuf__ fp8_e8m0_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, asc_store_l2_cache_mode l2_cache_mode,
     uint64_t dst_stride, uint32_t src_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm_align__PGf8e6m2_PUf8e6m2_u32_u32_b_b_rswbuffset_storel2_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm_align(
     __gm__ fp8_e6m2_t* dst, __ubuf__ fp8_e6m2_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, asc_store_l2_cache_mode l2_cache_mode,
     uint64_t dst_stride, uint32_t src_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGu8_PUu8_u32_u32_b_b_rswbuffset_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ uint8_t* dst, __ubuf__ uint8_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, uint64_t dst_stride, uint32_t src_stride,
     bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies a contiguous byte range from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGu8_PUu8_u32_b_b_rswbuffset_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] size Number of bytes to copy.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ uint8_t* dst, __ubuf__ uint8_t* src, uint32_t size, bool enable_rsw_ctrl, bool enable_rsw_packet_ctrl,
     asc_rsw_buffset_size rsw_buffset_size, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGi8_PUi8_u32_u32_b_b_rswbuffset_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ int8_t* dst, __ubuf__ int8_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, uint64_t dst_stride, uint32_t src_stride,
     bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies a contiguous byte range from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGi8_PUi8_u32_b_b_rswbuffset_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] size Number of bytes to copy.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ int8_t* dst, __ubuf__ int8_t* src, uint32_t size, bool enable_rsw_ctrl, bool enable_rsw_packet_ctrl,
     asc_rsw_buffset_size rsw_buffset_size, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGu16_PUu16_u32_u32_b_b_rswbuffset_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ uint16_t* dst, __ubuf__ uint16_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, uint64_t dst_stride, uint32_t src_stride,
     bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies a contiguous byte range from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGu16_PUu16_u32_b_b_rswbuffset_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] size Number of bytes to copy.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ uint16_t* dst, __ubuf__ uint16_t* src, uint32_t size, bool enable_rsw_ctrl, bool enable_rsw_packet_ctrl,
     asc_rsw_buffset_size rsw_buffset_size, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGi16_PUi16_u32_u32_b_b_rswbuffset_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ int16_t* dst, __ubuf__ int16_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, uint64_t dst_stride, uint32_t src_stride,
     bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies a contiguous byte range from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGi16_PUi16_u32_b_b_rswbuffset_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] size Number of bytes to copy.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ int16_t* dst, __ubuf__ int16_t* src, uint32_t size, bool enable_rsw_ctrl, bool enable_rsw_packet_ctrl,
     asc_rsw_buffset_size rsw_buffset_size, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGu32_PUu32_u32_u32_b_b_rswbuffset_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ uint32_t* dst, __ubuf__ uint32_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, uint64_t dst_stride, uint32_t src_stride,
     bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies a contiguous byte range from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGu32_PUu32_u32_b_b_rswbuffset_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] size Number of bytes to copy.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ uint32_t* dst, __ubuf__ uint32_t* src, uint32_t size, bool enable_rsw_ctrl, bool enable_rsw_packet_ctrl,
     asc_rsw_buffset_size rsw_buffset_size, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGi32_PUi32_u32_u32_b_b_rswbuffset_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ int32_t* dst, __ubuf__ int32_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, uint64_t dst_stride, uint32_t src_stride,
     bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies a contiguous byte range from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGi32_PUi32_u32_b_b_rswbuffset_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] size Number of bytes to copy.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ int32_t* dst, __ubuf__ int32_t* src, uint32_t size, bool enable_rsw_ctrl, bool enable_rsw_packet_ctrl,
     asc_rsw_buffset_size rsw_buffset_size, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGf16_PUf16_u32_u32_b_b_rswbuffset_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ half* dst, __ubuf__ half* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, uint64_t dst_stride, uint32_t src_stride,
     bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies a contiguous byte range from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGf16_PUf16_u32_b_b_rswbuffset_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] size Number of bytes to copy.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ half* dst, __ubuf__ half* src, uint32_t size, bool enable_rsw_ctrl, bool enable_rsw_packet_ctrl,
     asc_rsw_buffset_size rsw_buffset_size, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGf32_PUf32_u32_u32_b_b_rswbuffset_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ float* dst, __ubuf__ float* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, uint64_t dst_stride, uint32_t src_stride,
     bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies a contiguous byte range from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGf32_PUf32_u32_b_b_rswbuffset_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] size Number of bytes to copy.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ float* dst, __ubuf__ float* src, uint32_t size, bool enable_rsw_ctrl, bool enable_rsw_packet_ctrl,
     asc_rsw_buffset_size rsw_buffset_size, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGhf8_PUhf8_u32_u32_b_b_rswbuffset_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ hifloat8_t* dst, __ubuf__ hifloat8_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, uint64_t dst_stride, uint32_t src_stride,
     bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies a contiguous byte range from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGhf8_PUhf8_u32_b_b_rswbuffset_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] size Number of bytes to copy.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ hifloat8_t* dst, __ubuf__ hifloat8_t* src, uint32_t size, bool enable_rsw_ctrl, bool enable_rsw_packet_ctrl,
     asc_rsw_buffset_size rsw_buffset_size, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGbf16_PUbf16_u32_u32_b_b_rswbuffset_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ bfloat16_t* dst, __ubuf__ bfloat16_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, uint64_t dst_stride, uint32_t src_stride,
     bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies a contiguous byte range from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGbf16_PUbf16_u32_b_b_rswbuffset_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] size Number of bytes to copy.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ bfloat16_t* dst, __ubuf__ bfloat16_t* src, uint32_t size, bool enable_rsw_ctrl, bool enable_rsw_packet_ctrl,
     asc_rsw_buffset_size rsw_buffset_size, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGf8e5m2_PUf8e5m2_u32_u32_b_b_rswbuffset_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ fp8_e5m2_t* dst, __ubuf__ fp8_e5m2_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, uint64_t dst_stride, uint32_t src_stride,
     bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies a contiguous byte range from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGf8e5m2_PUf8e5m2_u32_b_b_rswbuffset_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] size Number of bytes to copy.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ fp8_e5m2_t* dst, __ubuf__ fp8_e5m2_t* src, uint32_t size, bool enable_rsw_ctrl, bool enable_rsw_packet_ctrl,
     asc_rsw_buffset_size rsw_buffset_size, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGf8e4m3_PUf8e4m3_u32_u32_b_b_rswbuffset_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ fp8_e4m3fn_t* dst, __ubuf__ fp8_e4m3fn_t* src, uint32_t burst_count, uint32_t burst_len,
     bool enable_rsw_ctrl, bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, uint64_t dst_stride,
     uint32_t src_stride, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies a contiguous byte range from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGf8e4m3_PUf8e4m3_u32_b_b_rswbuffset_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] size Number of bytes to copy.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ fp8_e4m3fn_t* dst, __ubuf__ fp8_e4m3fn_t* src, uint32_t size, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGf8e8m0_PUf8e8m0_u32_u32_b_b_rswbuffset_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ fp8_e8m0_t* dst, __ubuf__ fp8_e8m0_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, uint64_t dst_stride, uint32_t src_stride,
     bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies a contiguous byte range from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGf8e8m0_PUf8e8m0_u32_b_b_rswbuffset_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] size Number of bytes to copy.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ fp8_e8m0_t* dst, __ubuf__ fp8_e8m0_t* src, uint32_t size, bool enable_rsw_ctrl, bool enable_rsw_packet_ctrl,
     asc_rsw_buffset_size rsw_buffset_size, bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies data in strided bursts from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGf8e6m2_PUf8e6m2_u32_u32_b_b_rswbuffset_u64_u32_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] burst_count Number of bursts, from 1 to 4095.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts.
+ * @param [in] src_stride Distance in bytes between successive UB burst starts, at least burst_len.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ fp8_e6m2_t* dst, __ubuf__ fp8_e6m2_t* src, uint32_t burst_count, uint32_t burst_len, bool enable_rsw_ctrl,
     bool enable_rsw_packet_ctrl, asc_rsw_buffset_size rsw_buffset_size, uint64_t dst_stride, uint32_t src_stride,
     bool enable_retry);
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Copies a contiguous byte range from UB to local or remote GM. Remote synchronous writes cannot be combined
+ * with retry or atomic mode.
+ *
+ * @override_id asc_remote_copy_ub2gm__PGf8e6m2_PUf8e6m2_u32_b_b_rswbuffset_b
+ * @archs 9201
+ * @param [out] dst Destination address in local or remote GM.
+ * @param [in] src Source address in UB.
+ * @param [in] size Number of bytes to copy.
+ * @param [in] enable_rsw_ctrl Enable remote synchronous writes and count bytes written at the destination.
+ * @param [in] enable_rsw_packet_ctrl Enable hardware splitting of large packets for remote synchronous writes.
+ * @param [in] rsw_buffset_size Buffer set size for one remote synchronous write.
+ * @param [in] enable_retry Enable transfer retries when true.
+ */
 __aicore__ inline void asc_remote_copy_ub2gm(
     __gm__ fp8_e6m2_t* dst, __ubuf__ fp8_e6m2_t* src, uint32_t size, bool enable_rsw_ctrl, bool enable_rsw_packet_ctrl,
     asc_rsw_buffset_size rsw_buffset_size, bool enable_retry);
@@ -4245,38 +4989,182 @@ __aicore__ inline void asc_copy_gm2ub_align(
     asc_load_l2_cache_mode l2_cache_mode, uint64_t src_stride, uint32_t dst_stride, bool enable_retry);
 
 // ==========asc_scatter_ub2gm===========
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Scatters UB bursts to GM addresses selected by signed byte offsets.
+ *
+ * @override_id asc_scatter_ub2gm__PGu8_PUu8_u8_PUv_storel2_u32_u32_u32
+ * @archs 9201
+ * @param [out] dst GM destination address.
+ * @param [in] src 32-byte aligned UB source address.
+ * @param [in] offset_type Signed offset format, 0 for int32_t or 1 for int64_t.
+ * @param [in] offset_addr 32-byte aligned UB list of byte offsets relative to dst. Negative offsets skip the
+ * corresponding burst.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] src_stride UB burst stride in bytes. Use burst_len for compact layout or a larger multiple of 32
+ * otherwise.
+ * @param [in] offset_num Number of entries in the offset list, from 1 to 2097151.
+ */
 __aicore__ inline void asc_scatter_ub2gm(
     __gm__ uint8_t* dst, __ubuf__ uint8_t* src, uint8_t offset_type, __ubuf__ void* offset_addr,
     asc_store_l2_cache_mode l2_cache_mode, uint32_t burst_len, uint32_t src_stride, uint32_t offset_num);
 
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Scatters UB bursts to GM addresses selected by signed byte offsets.
+ *
+ * @override_id asc_scatter_ub2gm__PGu16_PUu16_u8_PUv_storel2_u32_u32_u32
+ * @archs 9201
+ * @param [out] dst GM destination address.
+ * @param [in] src 32-byte aligned UB source address.
+ * @param [in] offset_type Signed offset format, 0 for int32_t or 1 for int64_t.
+ * @param [in] offset_addr 32-byte aligned UB list of byte offsets relative to dst. Negative offsets skip the
+ * corresponding burst.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] src_stride UB burst stride in bytes. Use burst_len for compact layout or a larger multiple of 32
+ * otherwise.
+ * @param [in] offset_num Number of entries in the offset list, from 1 to 2097151.
+ */
 __aicore__ inline void asc_scatter_ub2gm(
     __gm__ uint16_t* dst, __ubuf__ uint16_t* src, uint8_t offset_type, __ubuf__ void* offset_addr,
     asc_store_l2_cache_mode l2_cache_mode, uint32_t burst_len, uint32_t src_stride, uint32_t offset_num);
 
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Scatters UB bursts to GM addresses selected by signed byte offsets.
+ *
+ * @override_id asc_scatter_ub2gm__PGu32_PUu32_u8_PUv_storel2_u32_u32_u32
+ * @archs 9201
+ * @param [out] dst GM destination address.
+ * @param [in] src 32-byte aligned UB source address.
+ * @param [in] offset_type Signed offset format, 0 for int32_t or 1 for int64_t.
+ * @param [in] offset_addr 32-byte aligned UB list of byte offsets relative to dst. Negative offsets skip the
+ * corresponding burst.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] src_stride UB burst stride in bytes. Use burst_len for compact layout or a larger multiple of 32
+ * otherwise.
+ * @param [in] offset_num Number of entries in the offset list, from 1 to 2097151.
+ */
 __aicore__ inline void asc_scatter_ub2gm(
     __gm__ uint32_t* dst, __ubuf__ uint32_t* src, uint8_t offset_type, __ubuf__ void* offset_addr,
     asc_store_l2_cache_mode l2_cache_mode, uint32_t burst_len, uint32_t src_stride, uint32_t offset_num);
 
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Scatters UB bursts to GM addresses selected by signed byte offsets.
+ *
+ * @override_id asc_scatter_ub2gm__PGu64_PUu64_u8_PUv_storel2_u32_u32_u32
+ * @archs 9201
+ * @param [out] dst GM destination address.
+ * @param [in] src 32-byte aligned UB source address.
+ * @param [in] offset_type Signed offset format, 0 for int32_t or 1 for int64_t.
+ * @param [in] offset_addr 32-byte aligned UB list of byte offsets relative to dst. Negative offsets skip the
+ * corresponding burst.
+ * @param [in] l2_cache_mode L2 cache policy for the GM store.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] src_stride UB burst stride in bytes. Use burst_len for compact layout or a larger multiple of 32
+ * otherwise.
+ * @param [in] offset_num Number of entries in the offset list, from 1 to 2097151.
+ */
 __aicore__ inline void asc_scatter_ub2gm(
     __gm__ uint64_t* dst, __ubuf__ uint64_t* src, uint8_t offset_type, __ubuf__ void* offset_addr,
     asc_store_l2_cache_mode l2_cache_mode, uint32_t burst_len, uint32_t src_stride, uint32_t offset_num);
 
 // ==========asc_gather_gm2ub===========
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Gathers GM bursts into UB using a list of signed byte offsets.
+ *
+ * @override_id asc_gather_gm2ub__PUu8_PGu8_u8_b_PUv_loadl2_u32_u32_u32
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] offset_type Signed offset format, 0 for int32_t or 1 for int64_t.
+ * @param [in] enable_constant_pad Use the value set by asc_set_copy_pad_val when true, or hardware dummy data when
+ * false.
+ * @param [in] offset_addr 32-byte aligned UB list of byte offsets relative to src. Negative offsets skip the
+ * corresponding burst.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] offset_num Number of entries in the offset list, from 1 to 2097151.
+ */
 __aicore__ inline void asc_gather_gm2ub(
     __ubuf__ uint8_t* dst, __gm__ uint8_t* src, uint8_t offset_type, bool enable_constant_pad,
     __ubuf__ void* offset_addr, asc_load_l2_cache_mode l2_cache_mode, uint32_t burst_len, uint32_t dst_stride,
     uint32_t offset_num);
 
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Gathers GM bursts into UB using a list of signed byte offsets.
+ *
+ * @override_id asc_gather_gm2ub__PUu16_PGu16_u8_b_PUv_loadl2_u32_u32_u32
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] offset_type Signed offset format, 0 for int32_t or 1 for int64_t.
+ * @param [in] enable_constant_pad Use the value set by asc_set_copy_pad_val when true, or hardware dummy data when
+ * false.
+ * @param [in] offset_addr 32-byte aligned UB list of byte offsets relative to src. Negative offsets skip the
+ * corresponding burst.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] offset_num Number of entries in the offset list, from 1 to 2097151.
+ */
 __aicore__ inline void asc_gather_gm2ub(
     __ubuf__ uint16_t* dst, __gm__ uint16_t* src, uint8_t offset_type, bool enable_constant_pad,
     __ubuf__ void* offset_addr, asc_load_l2_cache_mode l2_cache_mode, uint32_t burst_len, uint32_t dst_stride,
     uint32_t offset_num);
 
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Gathers GM bursts into UB using a list of signed byte offsets.
+ *
+ * @override_id asc_gather_gm2ub__PUu32_PGu32_u8_b_PUv_loadl2_u32_u32_u32
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] offset_type Signed offset format, 0 for int32_t or 1 for int64_t.
+ * @param [in] enable_constant_pad Use the value set by asc_set_copy_pad_val when true, or hardware dummy data when
+ * false.
+ * @param [in] offset_addr 32-byte aligned UB list of byte offsets relative to src. Negative offsets skip the
+ * corresponding burst.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] offset_num Number of entries in the offset list, from 1 to 2097151.
+ */
 __aicore__ inline void asc_gather_gm2ub(
     __ubuf__ uint32_t* dst, __gm__ uint32_t* src, uint8_t offset_type, bool enable_constant_pad,
     __ubuf__ void* offset_addr, asc_load_l2_cache_mode l2_cache_mode, uint32_t burst_len, uint32_t dst_stride,
     uint32_t offset_num);
 
+/**
+ * @ingroup simd_c_api.vector_datamove
+ * @brief Gathers GM bursts into UB using a list of signed byte offsets.
+ *
+ * @override_id asc_gather_gm2ub__PUu64_PGu64_u8_b_PUv_loadl2_u32_u32_u32
+ * @archs 9201
+ * @param [out] dst 32-byte aligned UB destination address. Reserve space for padding.
+ * @param [in] src GM source address.
+ * @param [in] offset_type Signed offset format, 0 for int32_t or 1 for int64_t.
+ * @param [in] enable_constant_pad Use the value set by asc_set_copy_pad_val when true, or hardware dummy data when
+ * false.
+ * @param [in] offset_addr 32-byte aligned UB list of byte offsets relative to src. Negative offsets skip the
+ * corresponding burst.
+ * @param [in] l2_cache_mode L2 cache policy for the GM load.
+ * @param [in] burst_len Length of each burst in bytes, from 1 to 2097151.
+ * @param [in] dst_stride Distance in bytes between successive destination burst starts. Use burst_len for compact
+ * layout or a multiple of 32 otherwise.
+ * @param [in] offset_num Number of entries in the offset list, from 1 to 2097151.
+ */
 __aicore__ inline void asc_gather_gm2ub(
     __ubuf__ uint64_t* dst, __gm__ uint64_t* src, uint8_t offset_type, bool enable_constant_pad,
     __ubuf__ void* offset_addr, asc_load_l2_cache_mode l2_cache_mode, uint32_t burst_len, uint32_t dst_stride,

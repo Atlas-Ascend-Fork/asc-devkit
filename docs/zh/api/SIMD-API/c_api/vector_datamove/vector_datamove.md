@@ -4,6 +4,10 @@ okftype: reference.index
 # 矢量数据搬运
 
 - **[概述](overview.md)**
+<!-- npu="960" id401 -->
+- **[asc_gather_gm2ub](asc_gather_gm2ub.md)**
+- **[asc_scatter_ub2gm](asc_scatter_ub2gm.md)**
+<!-- end id401 -->
 - **[asc_copy](asc_copy.md)**
 - **[asc_copy_ub2l1](asc_copy_ub2l1.md)**
 - **[asc_copy_ub2ub](asc_copy_ub2ub.md)**
