@@ -27,33 +27,36 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
 <!-- end id8 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
+<!-- npu="9030" id10 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id10 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_padding/Brcb_res.md#id1 -->
 
 ## 功能说明<a name="section17600329101418"></a>
@@ -119,24 +122,28 @@ __aicore__ inline void Brcb(const LocalTensor<T>& dst, const LocalTensor<T>& src
 
 ## 数据类型
 
-<!-- npu="950" id10 -->
-- 针对Ascend 950PR&950DT系列产品，T支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。
-<!-- end id10 -->
-<!-- npu="A3" id11 -->
-- 针对Atlas A3系列产品，T支持的数据类型为：int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float。
+<!-- npu="960" id11 -->
+- 针对Ascend 960DT系列产品，T支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。
 <!-- end id11 -->
-<!-- npu="910b" id12 -->
-- 针对Atlas A2系列产品，T支持的数据类型为：int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float。
+
+<!-- npu="950" id12 -->
+- 针对Ascend 950PR&950DT系列产品，T支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。
 <!-- end id12 -->
-<!-- npu="310p" id13 -->
-- 针对Atlas推理系列产品AI Core，T支持的数据类型为：int16_t、uint16_t、half、int32_t、uint32_t、float。
+<!-- npu="A3" id13 -->
+- 针对Atlas A3系列产品，T支持的数据类型为：int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float。
 <!-- end id13 -->
-<!-- npu="x90" id14 -->
-- 针对KirinX90处理器系列产品，T支持的数据类型为：uint16_t、half、uint32_t、float。
+<!-- npu="910b" id14 -->
+- 针对Atlas A2系列产品，T支持的数据类型为：int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float。
 <!-- end id14 -->
-<!-- npu="9030" id15 -->
-- 针对Kirin9030处理器系列产品，T支持的数据类型为：uint16_t、half、uint32_t、float。
+<!-- npu="310p" id15 -->
+- 针对Atlas推理系列产品AI Core，T支持的数据类型为：int16_t、uint16_t、half、int32_t、uint32_t、float。
 <!-- end id15 -->
+<!-- npu="x90" id16 -->
+- 针对KirinX90处理器系列产品，T支持的数据类型为：uint16_t、half、uint32_t、float。
+<!-- end id16 -->
+<!-- npu="9030" id17 -->
+- 针对Kirin9030处理器系列产品，T支持的数据类型为：uint16_t、half、uint32_t、float。
+<!-- end id17 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_padding/Brcb_res.md#id2 -->
 
 ## 返回值说明<a name="section459672612511"></a>
@@ -148,24 +155,32 @@ __aicore__ inline void Brcb(const LocalTensor<T>& dst, const LocalTensor<T>& src
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 - 不支持源操作数与目的操作数使用同一块内存地址。
 - BrcbRepeatParams结构体内参数dstBlkStride不支持设置为0，若设置成0可能产生未定义行为。
-<!-- npu="310p" id16 -->
+<!-- npu="310p" id18 -->
 - 针对Atlas推理系列产品AI Core，使用时需要预留8KB的Unified Buffer（UB）空间，作为接口的临时数据存放区。
-<!-- end id16 -->
-<!-- npu="A3,910b,950" id17 -->
+<!-- end id18 -->
+<!-- npu="A3,910b,950,960" id19 -->
 - 当参数repeatTime取值为0时，该接口的行为如下：
-  <!-- npu="A3,910b" id18 -->
+  <!-- npu="A3,910b" id20 -->
   - 针对如下型号，该接口不会执行计算操作，不会对目的操作数进行写入，该接口将被视为NOP（空操作）。
-    <!-- npu="A3" id19 -->
+    <!-- npu="A3" id21 -->
     - Atlas A3系列产品
-    <!-- end id19 -->
-    <!-- npu="910b" id20 -->
+    <!-- end id21 -->
+    <!-- npu="910b" id22 -->
     - Atlas A2系列产品
-    <!-- end id20 -->
-  <!-- end id18 -->
-  <!-- npu="950" id21 -->
-  - 针对Ascend 950PR&950DT系列产品，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数repeatTime取值为0时，不保证该接口将被视为NOP（空操作）。
-  <!-- end id21 -->
-<!-- end id17 -->
+    <!-- end id22 -->
+  <!-- end id20 -->
+
+  <!-- npu="960,950" id23 -->
+  - 针对如下型号，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容，当参数repeatTime取值为0时，不保证该接口将被视为NOP（空操作）。
+    <!-- npu="960" id24 -->
+    - Ascend 960DT系列产品
+    <!-- end id24 -->
+
+    <!-- npu="950" id25 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id25 -->
+  <!-- end id23 -->
+<!-- end id19 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_padding/Brcb_res.md#id3 -->
 
 ## 关键特性说明

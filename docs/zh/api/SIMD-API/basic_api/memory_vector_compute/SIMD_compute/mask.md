@@ -49,8 +49,17 @@ Mask（掩码）是Ascend C中用于控制数据元素是否参与计算的标�
 >   - Atlas A2系列产品
 >   <!-- end id3 -->
 > <!-- end id1 -->
-> <!-- npu="950" id4 -->
-> - 在Ascend 950PR&950DT系列产品上，Mask为保证兼容性采用软仿实现，其硬件底层提供的能力与Atlas A2系列产品和Atlas A3系列产品存在一定差异。推荐使用Tensor前n个数据计算接口，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容。Tensor前n个数据计算接口内部不会将Mask模式切换为Normal模式。若调用该接口前已通过[SetMaskCount](../mask_operations/SetMaskCount.md)设置为Counter模式，接口调用后仍为Counter模式；后续计算需要使用Normal模式时，需手动调用[SetMaskNorm](../mask_operations/SetMaskNorm.md)进行设置。
+>
+> <!-- npu="950,960" id4 -->
+> - 针对如下型号，Mask为保证兼容性采用软仿实现，其硬件底层提供的能力与Atlas A2系列产品和Atlas A3系列产品存在一定差异：
+>   <!-- npu="960" id5 -->
+>   - Ascend 960DT系列产品
+>   <!-- end id5 -->
+>   <!-- npu="950" id6 -->
+>   - Ascend 950PR&950DT系列产品
+>   <!-- end id6 -->
+>
+> 推荐使用Tensor前n个数据计算接口，该接口通过VF调用[Reg矢量计算API](../../reg_vector_compute/reg_vector_compute.md)实现兼容。Tensor前n个数据计算接口内部不会将Mask模式切换为Normal模式。若调用该接口前已通过[SetMaskCount](../mask_operations/SetMaskCount.md)设置为Counter模式，接口调用后仍为Counter模式；后续计算需要使用Normal模式时，需手动调用[SetMaskNorm](../mask_operations/SetMaskNorm.md)进行设置。
 > <!-- end id4 -->
 
 ### 掩码配置方式

@@ -24,38 +24,41 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id23 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
 - KirinX90处理器系列产品：支持
-<!-- end id23 -->
-<!-- npu="9030" id25 -->
+<!-- end id9 -->
+<!-- npu="9030" id10 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id25 -->
-<!-- npu="A3,910b" id8 -->
+<!-- end id10 -->
+<!-- npu="A3,910b" id11 -->
 >[!NOTE]说明
 >
 >该API不支持Atlas A2系列产品、Atlas A3系列产品，如果需要在上述AI处理器实现数据离散功能，建议参考[Scatter兼容样例](../../../../../../../examples/01_simd_cpp_api/06_compatibility_guide/scatter)进行适配。
-<!-- end id8 -->
+<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/scatter_gather/Scatter_ISASI_res.md#id1 -->
 
 ## 功能说明<a name="section17600329101418"></a>
@@ -113,25 +116,29 @@ source_headers:
 
 ## 数据类型
 
-<!-- npu="950" id9 -->
+<!-- npu="960" id12 -->
+Ascend 960DT系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。int8\_t、uint8\_t数据类型仅支持tensor前n个数据计算接口。
+<!-- end id12 -->
+
+<!-- npu="950" id13 -->
 Ascend 950PR&950DT系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t。int8\_t、uint8\_t数据类型仅支持tensor前n个数据计算接口。
-<!-- end id9 -->
+<!-- end id13 -->
 
-<!-- npu="310b" id10 -->
+<!-- npu="310b" id14 -->
 Atlas 200I/500 A2推理产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float。
-<!-- end id10 -->
+<!-- end id14 -->
 
-<!-- npu="310p" id11 -->
+<!-- npu="310p" id15 -->
 Atlas推理系列产品AI Core，支持的数据类型为：uint16_t、half、uint32_t、float。
-<!-- end id11 -->
+<!-- end id15 -->
 
-<!-- npu="x90" id26 -->
+<!-- npu="x90" id16 -->
 KirinX90处理器系列产品，支持的数据类型为：int16_t、uint16_t、half、int32_t、uint32_t、float。
-<!-- end id26 -->
+<!-- end id16 -->
 
-<!-- npu="9030" id28 -->
+<!-- npu="9030" id17 -->
 Kirin9030处理器系列产品，支持的数据类型为：int16_t、uint16_t、half、int32_t、uint32_t、float。
-<!-- end id28 -->
+<!-- end id17 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/scatter_gather/Scatter_ISASI_res.md#id2 -->
 
 ## 约束说明<a name="section633mcpsimp"></a>
@@ -143,47 +150,60 @@ Kirin9030处理器系列产品，支持的数据类型为：int16_t、uint16_t�
   - 偏移地址不能有相同值，如果存在2个或者多个偏移重复的情况，行为是不可预期的。 
   - 取值应保证dst元素类型位宽对齐。
   - 偏移地址后不能超出UB大小数据的范围。
-  <!-- npu="950,310b" id12 -->
+  <!-- npu="950,960,310b" id18 -->
   - 针对以下型号，地址偏移的取值范围：当操作数为8位时，取值范围为[0, 2^16-1]；当操作数为16位时，取值范围为[0, 2^17-1]，当操作数为32位或者64位时，不能超出uint32_t的范围。
-    <!-- npu="950" id13 -->
+    <!-- npu="960" id19 -->
+    - Ascend 960DT系列产品
+    <!-- end id19 -->
+    <!-- npu="950" id20 -->
     - Ascend 950PR&950DT系列产品
-    <!-- end id13 -->
-    <!-- npu="310b" id14 -->
+    <!-- end id20 -->
+    <!-- npu="310b" id21 -->
     - Atlas 200I/500 A2推理产品
-    <!-- end id14 -->
-  <!-- end id12 -->
+    <!-- end id21 -->
+  <!-- end id18 -->
 
-  <!-- npu="310p" id15 -->
+  <!-- npu="310p" id22 -->
   - 针对以下型号，地址偏移的取值范围：不能超出uint32_t的范围。
-    <!-- npu="310p" id16 -->
+    <!-- npu="310p" id23 -->
     - Atlas推理系列产品AI Core
-    <!-- end id16 -->
-  <!-- end id15 -->
+    <!-- end id23 -->
+  <!-- end id22 -->
 - dstBaseAddr的取值应保证dst元素类型位宽对齐，否则会导致非预期行为，程序没有崩溃报错，但数据发生错位，导致结果张量不符合预期。
 - repeatTime取值范围：repeatTime∈[0,255]。
-<!-- npu="950" id17 -->
-- 针对Ascend 950PR&950DT系列产品，该接口通过VF调用[Reg矢量计算](../../reg_vector_compute/reg_vector_compute.md)API实现兼容，当参数count或repeatTime取值为0时，不保证该接口被视为NOP（空操作）。
-<!-- end id17 -->
+<!-- npu="960,950" id24 -->
+- 针对以下型号：
+    <!-- npu="960" id25 -->
+    - Ascend 960DT系列产品
+    <!-- end id25 -->
+    <!-- npu="950" id26 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id26 -->
+    该接口通过VF调用[Reg矢量计算](../../reg_vector_compute/reg_vector_compute.md)API实现兼容，当参数count或repeatTime取值为0时，不保证该接口被视为NOP（空操作）。
+<!-- end id24 -->
 
-<!-- npu="950,310b" id18 -->
+<!-- npu="960,950,310b" id27 -->
 - 针对以下型号，当操作数为**8位**时，每次迭代完成**4个DataBlock**的数据收集；其他情况下，每次迭代完成8个DataBlock的数据收集。
-  <!-- npu="950" id19 -->
+  <!-- npu="960" id28 -->
+  - Ascend 960DT系列产品
+  <!-- end id28 -->
+  <!-- npu="950" id29 -->
   - Ascend 950PR&950DT系列产品
-  <!-- end id19 -->
-  <!-- npu="310b" id20 -->
+  <!-- end id29 -->
+  <!-- npu="310b" id30 -->
   - Atlas 200I/500 A2推理产品
-  <!-- end id20 -->
-<!-- end id18 -->
+  <!-- end id30 -->
+<!-- end id27 -->
 
-<!-- npu="310p" id21 -->
+<!-- npu="310p" id31 -->
 - 针对以下型号，每次迭代完成8个DataBlock的数据收集。
-  <!-- npu="310p" id22 -->
+  <!-- npu="310p" id32 -->
   - Atlas推理系列产品AI Core
-  <!-- end id22 -->
-<!-- end id21 -->
-<!-- npu="x90,9020,9030" id29 -->
+  <!-- end id32 -->
+<!-- end id31 -->
+<!-- npu="x90,9020,9030" id33 -->
 - 针对KirinX90处理器系列产品、Kirin9020处理器系列产品、Kirin9030处理器系列产品，该接口通过VF调用[Reg矢量计算](../../reg_vector_compute/reg_vector_compute.md)API实现兼容，当参数count或repeatTime取值为0时，不保证该接口被视为NOP（空操作）。
-<!-- end id29 -->
+<!-- end id33 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/scatter_gather/Scatter_ISASI_res.md#id3 -->
 
 ## 调用示例<a name="section11276201527"></a>

@@ -24,27 +24,30 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id11 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
-<!-- end id11 -->
-<!-- npu="A3" id12 -->
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
 - Atlas A3系列产品：支持
-<!-- end id12 -->
-<!-- npu="910b" id13 -->
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
 - Atlas A2系列产品：支持
-<!-- end id13 -->
-<!-- npu="310b" id14 -->
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：不支持
-<!-- end id14 -->
-<!-- npu="310p" id15 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：不支持
-<!-- end id15 -->
-<!-- npu="310p" id16 -->
+<!-- end id6 -->
+<!-- npu="310p" id7 -->
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id16 -->
-<!-- npu="910" id17 -->
+<!-- end id7 -->
+<!-- npu="910" id8 -->
 - Atlas训练系列产品：不支持
-<!-- end id17 -->
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_move_aux_config/SetPadValue_ISASI_res.md#id1 -->
 
 ## 功能说明<a name="section618mcpsimp"></a>
@@ -83,17 +86,21 @@ __aicore__ inline void SetPadValue(T paddingValue)
 
 ## 数据类型
 
-<!-- npu="950" id1 -->
+<!-- npu="960" id9 -->
+- Ascend 960DT系列产品，支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64。
+<!-- end id9 -->
+
+<!-- npu="950" id10 -->
 - Ascend 950PR&950DT系列产品，支持的数据类型为：bool、int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32、int64_t、uint64_t、double、complex64。
-<!-- end id1 -->
+<!-- end id10 -->
 
-<!-- npu="A3" id2 -->
+<!-- npu="A3" id11 -->
 - Atlas A3系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id2 -->
+<!-- end id11 -->
 
-<!-- npu="910b" id3 -->
+<!-- npu="910b" id12 -->
 - Atlas A2系列产品，支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、int64_t、uint64_t、double。
-<!-- end id3 -->
+<!-- end id12 -->
 
 ## 返回值说明<a name="section640mcpsimp"></a>
 

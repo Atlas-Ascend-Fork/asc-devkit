@@ -29,48 +29,51 @@ source_headers:
 
 ## 产品支持情况<a name="section1550532418810"></a>
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：支持
 <!-- end id8 -->
-<!-- npu="9020" id44 -->
-- Kirin9020处理器系列产品：支持
-<!-- end id44 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
-<!-- npu="9050" id46 -->
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：支持
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id11 -->
+<!-- npu="9050" id12 -->
 - Kirin9050处理器系列产品：支持
-<!-- end id46 -->
-<!-- npu="kirin1" id47 -->
+<!-- end id12 -->
+<!-- npu="kirin1" id13 -->
 - KirinDev0001处理器系列产品：支持
-<!-- end id47 -->
-<!-- npu="kirin2" id48 -->
+<!-- end id13 -->
+<!-- npu="kirin2" id14 -->
 - KirinDev0002处理器系列产品：支持
-<!-- end id48 -->
-<!-- npu="kirin3" id49 -->
+<!-- end id14 -->
+<!-- npu="kirin3" id15 -->
 - KirinDev0003处理器系列产品：支持
-<!-- end id49 -->
+<!-- end id15 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_layout_conversion/Transpose_res.md#id1 -->
 
@@ -146,7 +149,19 @@ dst_nchw = np.transpose(src_nhwc, axes=(0,3,1,2))
 | wSize | w轴长度。默认值为0。<br/>•二维矩阵数据块转置，固定传入16。<br/>•[N,C,H,W]与[N,H,W,C]数据格式互相转换，取值范围：hSize \* wSize ∈[0, 4095]，hSize \* wSize \* sizeof(T)需要保证32B对齐。 |
 | transposeType | 数据排布及reshape的类型，类型为TransposeType枚举类。默认值为TRANSPOSE_ND2ND_B16。<br>enum class TransposeType : uint8_t {<br/>    TRANSPOSE_TYPE_NONE,           // API不做任何处理<br/>    TRANSPOSE_NZ2ND_0213,          // 当前不支持<br/>    TRANSPOSE_NZ2NZ_0213,          // 当前不支持<br/>    TRANSPOSE_NZ2NZ_012_WITH_N,    // 当前不支持<br/>    TRANSPOSE_NZ2ND_012_WITH_N,    // 当前不支持<br/>    TRANSPOSE_NZ2ND_012_WITHOUT_N, // 当前不支持<br/>    TRANSPOSE_NZ2NZ_012_WITHOUT_N, // 当前不支持<br/>    TRANSPOSE_ND2ND_ONLY,          // 当前不支持<br/>    TRANSPOSE_ND_UB_GM,            // 当前不支持<br/>    TRANSPOSE_GRAD_ND_UB_GM,       // 当前不支持<br/>    TRANSPOSE_ND2ND_B16,           // [16,16]二维矩阵转置<br/>    TRANSPOSE_NCHW2NHWC,           // [N,C,H,W]-&gt;[N,H,W,C]，<br/>    TRANSPOSE_NHWC2NCHW            // [N,H,W,C]-&gt;[N,C,H,W]<br/>}; |
 
-<!-- npu="950" id10 -->
+<!-- npu="960" id16 -->
+
+**表**  Ascend 960DT系列产品 sharedTmpBuffer所需的内存<a id="table4"></a>
+
+| transposeType | sharedTmpBuffer所需的大小 |
+| :-- | :-- |
+| TRANSPOSE_ND2ND_B16 | 不需要临时Buffer。 |
+| TRANSPOSE_NCHW2NHWC | 临时Buffer的大小按照下述计算规则（伪代码）进行计算。<pre>auto h0 = 16; // 当数据类型的位宽为8时，h0 = 32；其他情况下，h0 = 16<br/>auto w0 = 32 / sizeof(type);  // type代表数据类型<br/>auto tmpBufferSize = (cSize + 2)  * h0 \* w0 \* sizeof(type);</pre> |
+| TRANSPOSE_NHWC2NCHW | 临时Buffer的大小按照下述计算规则（伪代码）进行计算。<pre>auto h0 = 16; // 当数据类型的位宽为8时，h0 = 32；其他情况下，h0 = 16<br/>auto w0 = 32 / sizeof(type);  // type代表数据类型<br/>auto tmpBufferSize = (cSize \* 2 + 1) \* h0 \* w0 \* sizeof(type);</pre> |
+
+<!-- end id16 -->
+
+<!-- npu="950" id17 -->
 
 **表**  Ascend 950PR&950DT系列产品 sharedTmpBuffer所需的内存<a id="table4"></a>
 
@@ -156,9 +171,9 @@ dst_nchw = np.transpose(src_nhwc, axes=(0,3,1,2))
 | TRANSPOSE_NCHW2NHWC | 临时Buffer的大小按照下述计算规则（伪代码）进行计算。<br>auto h0 = 16; // 当数据类型的位宽为8时，h0 = 32；其他情况下，h0 = 16<br/>auto w0 = 32 / sizeof(type);  // type代表数据类型<br/>auto tmpBufferSize = (cSize + 2)  * h0 \* w0 \* sizeof(type); |
 | TRANSPOSE_NHWC2NCHW | 临时Buffer的大小按照下述计算规则（伪代码）进行计算。<br>auto h0 = 16; // 当数据类型的位宽为8时，h0 = 32；其他情况下，h0 = 16<br/>auto w0 = 32 / sizeof(type);  // type代表数据类型<br/>auto tmpBufferSize = (cSize \* 2 + 1) \* h0 \* w0 \* sizeof(type); |
 
-<!-- end id10 -->
+<!-- end id17 -->
 
-<!-- npu="A3" id11 -->
+<!-- npu="A3" id18 -->
 
 **表**  Atlas A3系列产品sharedTmpBuffer所需的内存<a id="table4"></a>
 
@@ -168,9 +183,9 @@ dst_nchw = np.transpose(src_nhwc, axes=(0,3,1,2))
 | TRANSPOSE_NCHW2NHWC | 临时Buffer的大小按照下述计算规则（伪代码）进行计算。<br>auto h0 = 16; // 当数据类型的位宽为8时，h0 = 32；其他情况下，h0 = 16<br/>auto w0 = 32 / sizeof(type);  // type代表数据类型<br/>auto tmpBufferSize = (cSize + 2)  * h0 \* w0 \* sizeof(type); |
 | TRANSPOSE_NHWC2NCHW | 临时Buffer的大小按照下述计算规则（伪代码）进行计算。<br>auto h0 = 16; // 当数据类型的位宽为8时，h0 = 32；其他情况下，h0 = 16<br/>auto w0 = 32 / sizeof(type);  // type代表数据类型<br/>auto tmpBufferSize = (cSize \* 2 + 1) \* h0 \* w0 \* sizeof(type); |
 
-<!-- end id11 -->
+<!-- end id18 -->
 
-<!-- npu="910b" id12 -->
+<!-- npu="910b" id19 -->
 
 **表**  Atlas A2系列产品sharedTmpBuffer所需的内存<a id="table4"></a>
 
@@ -180,9 +195,9 @@ dst_nchw = np.transpose(src_nhwc, axes=(0,3,1,2))
 | TRANSPOSE_NCHW2NHWC | 临时Buffer的大小按照下述计算规则（伪代码）进行计算。<br>auto h0 = 16; // 当数据类型的位宽为8时，h0 = 32；其他情况下，h0 = 16<br/>auto w0 = 32 / sizeof(type);  // type代表数据类型<br/>auto tmpBufferSize = (cSize + 2)  * h0 \* w0 \* sizeof(type); |
 | TRANSPOSE_NHWC2NCHW | 临时Buffer的大小按照下述计算规则（伪代码）进行计算。<br>auto h0 = 16; // 当数据类型的位宽为8时，h0 = 32；其他情况下，h0 = 16<br/>auto w0 = 32 / sizeof(type);  // type代表数据类型<br/>auto tmpBufferSize = (cSize \* 2 + 1) \* h0 \* w0 \* sizeof(type); |
 
-<!-- end id12 -->
+<!-- end id19 -->
 
-<!-- npu="310b" id13 -->
+<!-- npu="310b" id20 -->
 
 **表**  Atlas 200I/500 A2推理产品sharedTmpBuffer所需的内存<a id="table4"></a>
 
@@ -190,9 +205,9 @@ dst_nchw = np.transpose(src_nhwc, axes=(0,3,1,2))
 | :-- | :-- |
 | TRANSPOSE_ND2ND_B16 | 不需要临时Buffer。 |
 
-<!-- end id13 -->
+<!-- end id20 -->
 
-<!-- npu="310p" id14 -->
+<!-- npu="310p" id21 -->
 
 **表**  Atlas推理系列产品AI Core sharedTmpBuffer所需的内存<a id="table4"></a>
 
@@ -202,9 +217,9 @@ dst_nchw = np.transpose(src_nhwc, axes=(0,3,1,2))
 | TRANSPOSE_NCHW2NHWC | 不需要临时Buffer。 |
 | TRANSPOSE_NHWC2NCHW | 不需要临时Buffer。 |
 
-<!-- end id14 -->
+<!-- end id21 -->
 
-<!-- npu="x90" id15 -->
+<!-- npu="x90" id22 -->
 
 **表**  KirinX90处理器系列产品 sharedTmpBuffer所需的内存<a id="table4"></a>
 
@@ -214,9 +229,9 @@ dst_nchw = np.transpose(src_nhwc, axes=(0,3,1,2))
 | TRANSPOSE_NCHW2NHWC | 临时Buffer的大小按照下述计算规则（伪代码）进行计算。<br>auto h0 = 16; // 当数据类型的位宽为8时，h0 = 32；其他情况下，h0 = 16<br/>auto w0 = 32 / sizeof(type);  // type代表数据类型<br/>auto tmpBufferSize = (cSize + 2)  * h0 \* w0 \* sizeof(type); |
 | TRANSPOSE_NHWC2NCHW | 临时Buffer的大小按照下述计算规则（伪代码）进行计算。<br>auto h0 = 16; // 当数据类型的位宽为8时，h0 = 32；其他情况下，h0 = 16<br/>auto w0 = 32 / sizeof(type);  // type代表数据类型<br/>auto tmpBufferSize = (cSize \* 2 + 1) \* h0 \* w0 \* sizeof(type); |
 
-<!-- end id15 -->
+<!-- end id22 -->
 
-<!-- npu="9030" id16 -->
+<!-- npu="9030" id23 -->
 
 **表**  Kirin9030处理器系列产品 sharedTmpBuffer所需的内存<a id="table4"></a>
 
@@ -226,128 +241,140 @@ dst_nchw = np.transpose(src_nhwc, axes=(0,3,1,2))
 | TRANSPOSE_NCHW2NHWC | 临时Buffer的大小按照下述计算规则（伪代码）进行计算。<br>auto h0 = 16; // 当数据类型的位宽为8时，h0 = 32；其他情况下，h0 = 16<br/>auto w0 = 32 / sizeof(type);  // type代表数据类型<br/>auto tmpBufferSize = (cSize + 2)  * h0 \* w0 \* sizeof(type); |
 | TRANSPOSE_NHWC2NCHW | 临时Buffer的大小按照下述计算规则（伪代码）进行计算。<br>auto h0 = 16; // 当数据类型的位宽为8时，h0 = 32；其他情况下，h0 = 16<br/>auto w0 = 32 / sizeof(type);  // type代表数据类型<br/>auto tmpBufferSize = (cSize \* 2 + 1) \* h0 \* w0 \* sizeof(type); |
 
-<!-- end id16 -->
+<!-- end id23 -->
 
 ## 数据类型
 
 - 普通转置：
 
-  <!-- npu="950" id17 -->
-  Ascend 950PR&950DT系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
-  <!-- end id17 -->
-
-  <!-- npu="A3" id18 -->
-  Atlas A3系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
-  <!-- end id18 -->
-
-  <!-- npu="910b" id19 -->
-  Atlas A2系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
-  <!-- end id19 -->
-
-  <!-- npu="310b" id20 -->
-  Atlas 200I/500 A2推理产品，操作数支持的数据类型为：int16_t、uint16_t、half。
-  <!-- end id20 -->
-
-  <!-- npu="310p" id21 -->
-  Atlas推理系列产品AI Core，操作数支持的数据类型为：int16_t、uint16_t、half。
-  <!-- end id21 -->
-
-  <!-- npu="910" id22 -->
-  Atlas训练系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
-  <!-- end id22 -->
-
-  <!-- npu="x90" id23 -->
-  KirinX90处理器系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
-  <!-- end id23 -->
-  
-  <!-- npu="9020" id45 -->
-  Kirin9020处理器系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
-  <!-- end id45 -->
-
-  <!-- npu="9030" id24 -->
-  Kirin9030处理器系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
+  <!-- npu="960" id24 -->
+  Ascend 960DT系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
   <!-- end id24 -->
 
-  <!-- npu="9050" id36 -->
+  <!-- npu="950" id25 -->
+  Ascend 950PR&950DT系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
+  <!-- end id25 -->
+
+  <!-- npu="A3" id26 -->
+  Atlas A3系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
+  <!-- end id26 -->
+
+  <!-- npu="910b" id27 -->
+  Atlas A2系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
+  <!-- end id27 -->
+
+  <!-- npu="310b" id28 -->
+  Atlas 200I/500 A2推理产品，操作数支持的数据类型为：int16_t、uint16_t、half。
+  <!-- end id28 -->
+
+  <!-- npu="310p" id29 -->
+  Atlas推理系列产品AI Core，操作数支持的数据类型为：int16_t、uint16_t、half。
+  <!-- end id29 -->
+
+  <!-- npu="910" id30 -->
+  Atlas训练系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
+  <!-- end id30 -->
+
+  <!-- npu="x90" id31 -->
+  KirinX90处理器系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
+  <!-- end id31 -->
+  
+  <!-- npu="9020" id32 -->
+  Kirin9020处理器系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
+  <!-- end id32 -->
+
+  <!-- npu="9030" id33 -->
+  Kirin9030处理器系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
+  <!-- end id33 -->
+
+  <!-- npu="9050" id34 -->
   Kirin9050处理器系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
+  <!-- end id34 -->
+
+  <!-- npu="kirin1" id35 -->
+  KirinDev0001处理器系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
+  <!-- end id35 -->
+
+  <!-- npu="kirin2" id36 -->
+  KirinDev0002处理器系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
   <!-- end id36 -->
 
-  <!-- npu="kirin1" id37 -->
-  KirinDev0001处理器系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
-  <!-- end id37 -->
-
-  <!-- npu="kirin2" id38 -->
-  KirinDev0002处理器系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
-  <!-- end id38 -->
-
-  <!-- npu="kirin3" id39 -->
+  <!-- npu="kirin3" id37 -->
   KirinDev0003处理器系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
-  <!-- end id39 -->
+  <!-- end id37 -->
 
 - 增强转置：
   - transposeType为TRANSPOSE\_ND2ND\_B16：
 
-    <!-- npu="950" id25 -->
+    <!-- npu="960" id38 -->
+    Ascend 960DT系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
+    <!-- end id38 -->
+
+    <!-- npu="950" id39 -->
     Ascend 950PR&950DT系列产品，操作数支持的数据类型为：int16_t、uint16_t、half。
-    <!-- end id25 -->
+    <!-- end id39 -->
 
-    <!-- npu="A3" id26 -->
+    <!-- npu="A3" id40 -->
     Atlas A3系列产品，操作数支持的数据类型为：uint16_t。
-    <!-- end id26 -->
+    <!-- end id40 -->
 
-    <!-- npu="910b" id27 -->
+    <!-- npu="910b" id41 -->
     Atlas A2系列产品，操作数支持的数据类型为：uint16_t。
-    <!-- end id27 -->
+    <!-- end id41 -->
 
-    <!-- npu="310b" id28 -->
+    <!-- npu="310b" id42 -->
     Atlas 200I/500 A2推理产品，操作数支持的数据类型为：uint16_t。
-    <!-- end id28 -->
+    <!-- end id42 -->
 
-    <!-- npu="310p" id29 -->
+    <!-- npu="310p" id43 -->
     Atlas推理系列产品AI Core，操作数支持的数据类型为：uint16_t。
-    <!-- end id29 -->
+    <!-- end id43 -->
 
   - transposeType为TRANSPOSE\_NCHW2NHWC或TRANSPOSE\_NHWC2NCHW：
 
-    <!-- npu="950" id30 -->
+    <!-- npu="960" id44 -->
+    Ascend 960DT系列产品，操作数支持的数据类型为：int8_t、uint8_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、int4x2_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32。
+    <!-- end id44 -->
+
+    <!-- npu="950" id45 -->
     Ascend 950PR&950DT系列产品，操作数支持的数据类型为：int8_t、uint8_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、fp8_e8m0_t、fp8_e5m2_t、fp8_e4m3fn_t、int4x2_t、int16_t、uint16_t、half、bfloat16_t、int32_t、uint32_t、float、complex32。
-    <!-- end id30 -->
+    <!-- end id45 -->
 
-    <!-- npu="A3" id31 -->
+    <!-- npu="A3" id46 -->
     Atlas A3系列产品，操作数支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float。
-    <!-- end id31 -->
+    <!-- end id46 -->
 
-    <!-- npu="910b" id32 -->
+    <!-- npu="910b" id47 -->
     Atlas A2系列产品，操作数支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float。
-    <!-- end id32 -->
+    <!-- end id47 -->
 
-    <!-- npu="310p" id33 -->
+    <!-- npu="310p" id48 -->
     Atlas推理系列产品AI Core，操作数支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float。
-    <!-- end id33 -->
+    <!-- end id48 -->
 
-    <!-- npu="x90" id34 -->
+    <!-- npu="x90" id49 -->
     KirinX90处理器系列产品，操作数支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float。
-    <!-- end id34 -->
+    <!-- end id49 -->
 
-    <!-- npu="9030" id35 -->
+    <!-- npu="9030" id50 -->
     Kirin9030处理器系列产品，操作数支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float。
-    <!-- end id35 -->
+    <!-- end id50 -->
 
-    <!-- npu="9050" id40 -->
+    <!-- npu="9050" id51 -->
     Kirin9050处理器系列产品，操作数支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float。
-    <!-- end id40 -->
+    <!-- end id51 -->
 
-    <!-- npu="kirin1" id41 -->
+    <!-- npu="kirin1" id52 -->
     KirinDev0001处理器系列产品，操作数支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float。
-    <!-- end id41 -->
+    <!-- end id52 -->
 
-    <!-- npu="kirin2" id42 -->
+    <!-- npu="kirin2" id53 -->
     KirinDev0002处理器系列产品，操作数支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float。
-    <!-- end id42 -->
+    <!-- end id53 -->
 
-    <!-- npu="kirin3" id43 -->
+    <!-- npu="kirin3" id54 -->
     KirinDev0003处理器系列产品，操作数支持的数据类型为：int8_t、uint8_t、int16_t、uint16_t、half、int32_t、uint32_t、float。
-    <!-- end id43 -->
+    <!-- end id54 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_layout_conversion/Transpose_res.md#id2 -->
 
 ## 返回值说明
