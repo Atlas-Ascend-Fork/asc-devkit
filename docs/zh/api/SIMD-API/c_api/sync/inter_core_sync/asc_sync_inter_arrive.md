@@ -13,33 +13,41 @@ dependencies:
     kind: related
     condition: "四种核间同步模式与模式0的总体说明"
 version: ">=9.1.0"
-version_changes: []
+version_changes:
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增对 Ascend 960DT 系列产品（NPU 架构版本 9201）的支持。"
 ---
 # asc_sync_inter_arrive
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id13 -->
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：不支持
-<!-- end id13 -->
-<!-- npu="310p" id14 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：不支持
-<!-- end id14 -->
-<!-- npu="310p" id15 -->
+<!-- end id6 -->
+<!-- npu="310p" id7 -->
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id15 -->
-<!-- npu="910" id16 -->
+<!-- end id7 -->
+<!-- npu="910" id8 -->
 - Atlas训练系列产品：不支持
-<!-- end id16 -->
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_inter_arrive_res.md#id1 -->
 
 ## 功能说明
@@ -57,7 +65,9 @@ version_changes: []
 
 核间同步具体使用方法，请参考[调用示例](#调用示例)。
 
+<!-- npu="950,A3,910b" id9 -->
 该同步模式的具体执行原理，请参考[多AI Core中AIC或者AIV全核同步（模式0）](key_features.md#multi_ai_core_aic_aiv_full_sync)中的代码片段及配套时序图。
+<!-- end id9 -->
 
 ## 函数原型
 
@@ -85,21 +95,29 @@ PIPE_S
 
 ## 约束说明
 
-- 调用本接口的核函数（Kernel）不能使用`__cube__`或`__vector__`[函数执行空间限定符](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#函数执行空间限定符)。使用这两种函数执行空间限定符时，硬件不会开启调度模块，无法正常进行核间同步。对于`asc_sync_inter_arrive`和`asc_sync_inter_wait`这对接口，支持的函数执行空间限定符为`__mix__(0, 1)`、`__mix__(1, 0)`、`__mix__(1, 1)`、`__mix__(1, 2)`。
+- 调用本接口的核函数（Kernel）不能使用`__cube__`或`__vector__`[函数执行空间限定符](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#函数执行空间限定符)。使用这两种函数执行空间限定符时，硬件不会开启调度模块，无法正常进行核间同步。
+- 对于`asc_sync_inter_arrive`和`asc_sync_inter_wait`这对接口，不同NPU架构支持的函数执行空间限定符如下：
+    <!-- npu="960" id10 -->
+    - 针对[NPU架构版本9201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)，支持的函数执行空间限定符为`__mix__(0, 1)`、`__mix__(1, 0)`、`__mix__(1, 1)`。
+    <!-- end id10 -->
+
+    <!-- npu="950,A3,910b" id11 -->
+    - 针对[NPU架构版本3510/2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)，支持的函数执行空间限定符为`__mix__(0, 1)`、`__mix__(1, 0)`、`__mix__(1, 1)`、`__mix__(1, 2)`。
+    <!-- end id11 -->
 - 针对`asc_sync_inter_arrive`接口，传入的`pipe`参数在不同NPU架构中**均生效**；针对`asc_sync_inter_wait`接口，传入的`pipe`参数**是否生效与NPU架构有关**，具体请参考[asc_sync_inter_wait](asc_sync_inter_wait.md#约束说明)的约束说明。
 - 不同NPU架构中AIC和AIV支持的`pipe`取值存在差异，具体情况如下：<a id="supported_pipe_combinations"></a>
-    <!-- npu="950" id9 -->
-    - 针对[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)，AIC和AIV支持的`pipe`取值如[表2](#aic_aiv_supported_pipe_3510)所示。
+    <!-- npu="960,950" id12 -->
+    - 针对[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)<!-- npu="960" id13 -->、[NPU架构版本9201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)<!-- end id13 -->，AIC和AIV支持的`pipe`取值如[表2](#aic_aiv_supported_pipe_3510)所示。
 
-        **表2** NPU架构3510中AIC和AIV支持的`pipe`取值<a id="aic_aiv_supported_pipe_3510"></a>
+        **表2** NPU架构3510<!-- npu="960" id14 -->、9201<!-- end id14 -->中AIC和AIV支持的`pipe`取值<a id="aic_aiv_supported_pipe_3510"></a>
 
         | 核类型 | 支持的pipe取值 |
         | :--- | :--- |
         | AIC | `PIPE_M`、`PIPE_MTE1`、`PIPE_MTE2`、`PIPE_FIX` |
         | AIV | `PIPE_MTE2`、`PIPE_MTE3`、`PIPE_V` |
-    <!-- end id9 -->
+    <!-- end id12 -->
 
-    <!-- npu="A3,910b" id10 -->
+    <!-- npu="A3,910b" id15 -->
     - 针对[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)，AIC和AIV支持的`pipe`取值如[表3](#aic_aiv_supported_pipe_2201)所示。
 
         **表3** NPU架构2201中AIC和AIV支持的`pipe`取值<a id="aic_aiv_supported_pipe_2201"></a>
@@ -108,7 +126,7 @@ PIPE_S
         | :--- | :--- |
         | AIC | `PIPE_M`、`PIPE_MTE1`、`PIPE_MTE2`、`PIPE_MTE3`、`PIPE_FIX` |
         | AIV | `PIPE_MTE2`、`PIPE_MTE3`、`PIPE_V` |
-    <!-- end id10 -->
+    <!-- end id15 -->
 - 用户需要确保配套使用（`flag_id`必须完全一致）`asc_sync_inter_arrive`和`asc_sync_inter_wait`，否则会出现未定义行为。
 - 每个计数器最多连续累加15次（此时计数器的值为15），必须保证计数器的值不超过15，否则触发异常。
 - 本接口不阻塞`pipe`流水中的后续指令。
@@ -120,13 +138,13 @@ PIPE_S
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id17 -->
+<!-- npu="950" id16 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id17 -->
+<!-- end id16 -->
 
 ```cpp
 #include <cstdint>
@@ -138,20 +156,20 @@ bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 namespace {
 
 constexpr uint32_t ELEMENTS_PER_AIV = 8;
-constexpr uint32_t TOTAL_ELEMENTS = 4 * ELEMENTS_PER_AIV;
+constexpr uint32_t TOTAL_ELEMENTS = 2 * ELEMENTS_PER_AIV;
 constexpr uint32_t AIV_BYTES = ELEMENTS_PER_AIV * sizeof(float);
 constexpr uint32_t TOTAL_BYTES = TOTAL_ELEMENTS * sizeof(float);
 constexpr int64_t FLAG_ID = 8;
 
 /*
  * 本示例说明：
- * - 采用__mix__(1, 2)标识核函数（Kernel），核函数（Kernel）启动2个AI Core，共包含4个AIV。
+ * - 采用__mix__(1, 1)标识核函数（Kernel），核函数（Kernel）启动2个AI Core，共包含2个AIV。
  * - 每个AIV将各自的数据从GM搬入UB。
  * - 每个AIV将一组数据从UB搬运至GM（PIPE_MTE3）操作执行完后，才能执行asc_sync_inter_arrive向调度模块发送通知。
  * - 各AIV中从GM读取数据（PIPE_MTE2）的操作被asc_sync_inter_wait阻塞，直到所有AIV均执行了asc_sync_inter_arrive后才能执行。
- * - 同步完成后，由AIV0读取并输出全部AIV生成的数据。
+ * - 同步完成后，由AIV读取并输出全部AIV生成的数据。
  */
-__global__ __mix__(1, 2) void asc_sync_inter_kernel(
+__global__ __mix__(1, 1) void asc_sync_inter_kernel(
     __gm__ float* input, __gm__ float* contributions, __gm__ float* output)
 {
     asc_init();

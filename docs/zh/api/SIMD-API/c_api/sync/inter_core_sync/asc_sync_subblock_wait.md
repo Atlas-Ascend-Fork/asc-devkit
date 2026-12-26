@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "同一AI Core内全部AIV组内同步的等待侧接口，与asc_sync_subblock_arrive配对实现模式1同步：阻塞流水后续指令直到flag_id计数器非0并减1，3510上pipe生效而2201上不生效。"
+description: "同一AI Core内全部AIV组内同步的等待侧接口，与asc_sync_subblock_arrive配对实现模式1同步：阻塞流水后续指令直到flag_id计数器非0并减1，3510和9201上pipe生效而2201上不生效。"
 tag:
   - roles: [control]
   - operations: [synchronization]
@@ -19,32 +19,40 @@ version_changes:
     scope: "overload:asc_sync_subblock_wait__pipe_i64@2201"
     scope_basis: resolved
     note: "修复2201架构下asc_sync_subblock_wait宏向底层接口多传pipe参数的问题，修复后2201上pipe按文档不生效、等待全部流水。"
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增对 Ascend 960DT 系列产品（NPU 架构版本 9201）的支持。"
 ---
 # asc_sync_subblock_wait
 
 ## 产品支持情况
 
-<!-- npu="950" id13 -->
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
+<!-- end id1 -->
+<!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
-<!-- end id13 -->
-<!-- npu="A3" id14 -->
+<!-- end id2 -->
+<!-- npu="A3" id3 -->
 - Atlas A3系列产品：支持
-<!-- end id14 -->
-<!-- npu="910b" id15 -->
+<!-- end id3 -->
+<!-- npu="910b" id4 -->
 - Atlas A2系列产品：支持
-<!-- end id15 -->
-<!-- npu="310b" id16 -->
+<!-- end id4 -->
+<!-- npu="310b" id5 -->
 - Atlas 200I/500 A2推理产品：不支持
-<!-- end id16 -->
-<!-- npu="310p" id17 -->
+<!-- end id5 -->
+<!-- npu="310p" id6 -->
 - Atlas推理系列产品AI Core：不支持
-<!-- end id17 -->
-<!-- npu="310p" id18 -->
+<!-- end id6 -->
+<!-- npu="310p" id7 -->
 - Atlas推理系列产品Vector Core：不支持
-<!-- end id18 -->
-<!-- npu="910" id19 -->
+<!-- end id7 -->
+<!-- npu="910" id8 -->
 - Atlas训练系列产品：不支持
-<!-- end id19 -->
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/sync/inter_core_sync/asc_sync_subblock_wait_res.md#id1 -->
 
 ## 功能说明
@@ -56,7 +64,9 @@ version_changes:
 - 同一AI Core内所有AIV（subblock）都执行`asc_sync_subblock_arrive`后向调度模块发送通知，接着调度模块将各AIV（subblock）对应`flag_id`的计数器增加1。
 - 各AIV（subblock）上配对的`asc_sync_subblock_wait`检测到对应`flag_id`的计数器非0后解除阻塞并将计数器减1。
 
+<!-- npu="950,A3,910b" id9 -->
 该同步模式的具体执行原理，请参考[单个AI Core中AIV全核同步（模式1）](key_features.md#single_ai_core_aiv_full_sync)中的代码片段及配套时序图。
+<!-- end id9 -->
 
 ## 函数原型
 
@@ -84,16 +94,24 @@ PIPE_S
 
 ## 约束说明
 
-- 调用本接口的核函数（Kernel）不能使用`__cube__`或`__vector__`[函数执行空间限定符](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#函数执行空间限定符)。使用这两种函数执行空间限定符时，硬件不会开启调度模块，无法正常进行核间同步。对于`asc_sync_subblock_arrive`和`asc_sync_subblock_wait`这对接口，支持的函数执行空间限定符为`__mix__(1, 1)`、`__mix__(1, 2)`。
+- 调用本接口的核函数（Kernel）不能使用`__cube__`或`__vector__`[函数执行空间限定符](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#函数执行空间限定符)。使用这两种函数执行空间限定符时，硬件不会开启调度模块，无法正常进行核间同步。
+- 对于`asc_sync_subblock_arrive`和`asc_sync_subblock_wait`这对接口，不同NPU架构支持的函数执行空间限定符如下：
+    <!-- npu="960" id10 -->
+    - 针对[NPU架构版本9201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)，支持的函数执行空间限定符为`__mix__(1, 1)`。
+    <!-- end id10 -->
+
+    <!-- npu="950,A3,910b" id11 -->
+    - 针对[NPU架构版本3510/2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)，支持的函数执行空间限定符为`__mix__(1, 1)`、`__mix__(1, 2)`。
+    <!-- end id11 -->
 - 针对`asc_sync_subblock_arrive`接口，传入的`pipe`参数在不同NPU架构中**均生效**；针对`asc_sync_subblock_wait`接口，传入的`pipe`参数**是否生效与NPU架构有关**，具体情况如下：
-    <!-- npu="950" id8 -->
-    - 针对[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)，硬件支持配置核间同步模式和流水类型，输入参数`pipe`**生效**，此时`asc_sync_subblock_wait`会阻塞**指定流水**的后续指令。
+    <!-- npu="960,950" id12 -->
+    - 针对[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)<!-- npu="960" id13 -->、[NPU架构版本9201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)<!-- end id13 -->，硬件支持配置核间同步模式和流水类型，输入参数`pipe`**生效**，此时`asc_sync_subblock_wait`会阻塞**指定流水**的后续指令。
 
         本接口仅支持AIV调用，AIV支持的`pipe`取值如下：`PIPE_S`、`PIPE_MTE2`、`PIPE_MTE3`、`PIPE_V`。
-    <!-- end id8 -->
-    <!-- npu="A3,910b" id9 -->
+    <!-- end id12 -->
+    <!-- npu="A3,910b" id14 -->
     - 针对[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)，硬件不支持配置核间同步模式和流水类型，输入参数`pipe`**不生效**，此时`asc_sync_subblock_wait`会阻塞**全部流水**的后续指令。
-    <!-- end id9 -->
+    <!-- end id14 -->
 - 用户需要确保配套使用（`flag_id`必须完全一致）`asc_sync_subblock_arrive`和`asc_sync_subblock_wait`，否则会出现未定义行为。
 - 每个计数器最多连续累加15次（此时计数器的值为15），必须保证计数器的值不超过15，否则触发异常。
 - `flag_id`取值范围为[0, 15]，超出范围值会被按位宽截断处理为低4位（例如，flagId=16时，截取后为0；flagId=17时，截取后为1）。

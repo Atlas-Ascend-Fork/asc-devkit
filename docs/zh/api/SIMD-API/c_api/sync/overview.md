@@ -20,15 +20,25 @@ AI Core的同步，总共分成2类：[核内同步](#核内同步原理)、[核
 
     例如在AIV中，MTE2单元通过`PIPE_MTE2`将数据搬入片上存储后，Vector单元才可以通过`PIPE_V`读取该数据进行计算，此时需要插入`PIPE_MTE2`到`PIPE_V`的同步，使`PIPE_V`等待`PIPE_MTE2`的前序搬入完成。
 - 核间同步用于约束不同核之间的执行时序，参与同步的对象可以是多个AI Core，也可以是同一AI Core内的AIC和AIV。
-    <!-- npu="950" id1 -->
-    如图1所示，针对[NPU架构版本3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)，同一个AI Core内AIV通过`PIPE_MTE3`将数据从UB搬运到L1 Buffer后，AIC侧`PIPE_MTE1`才能将L1 Buffer中的数据搬入L0A Buffer和L0B Buffer并继续执行矩阵计算，此时需要让AIC等待AIV的数据搬运完成通知。
+    <!-- npu="960" id1 -->
+    如图1所示，针对[NPU架构版本9201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)，同一个AI Core内AIV通过`PIPE_MTE3`将数据从UB搬运到L1 Buffer后，AIC侧`PIPE_MTE1`才能将L1 Buffer中的数据搬入L0A Buffer和L0B Buffer并继续执行矩阵计算，此时需要让AIC等待AIV的数据搬运完成通知。
 
     核内同步和核间同步的区别在于：核内同步解决同一核内部硬件流水之间的数据依赖，关注`PIPE_MTE2`、`PIPE_V`等流水的先后关系；核间同步解决不同核或不同逻辑核之间的进度依赖，关注AIC、AIV或多个AI Core之间的先后关系。
 
-    **图1**  [NPU架构版本3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)架构图
+    **图1**  [NPU架构版本9201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)架构图
+
+    ![](../../../figures/svg/npu_9201_hw_arch_sync.drawio.svg)
+    <!-- end id1 -->
+
+    <!-- npu="950" id2 -->
+    如图2所示，针对[NPU架构版本3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)，同一个AI Core内AIV通过`PIPE_MTE3`将数据从UB搬运到L1 Buffer后，AIC侧`PIPE_MTE1`才能将L1 Buffer中的数据搬入L0A Buffer和L0B Buffer并继续执行矩阵计算，此时需要让AIC等待AIV的数据搬运完成通知。
+
+    核内同步和核间同步的区别在于：核内同步解决同一核内部硬件流水之间的数据依赖，关注`PIPE_MTE2`、`PIPE_V`等流水的先后关系；核间同步解决不同核或不同逻辑核之间的进度依赖，关注AIC、AIV或多个AI Core之间的先后关系。
+
+    **图2**  [NPU架构版本3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)架构图
 
     ![](../../../figures/npu_3510_hw_arch_sync.png)
-    <!-- end id1 -->
+    <!-- end id2 -->
 
 ### 核内同步原理
 
@@ -36,20 +46,25 @@ AI Core的同步，总共分成2类：[核内同步](#核内同步原理)、[核
 
 AI Core内部的执行单元（如MTE2搬运单元、Vector计算单元等）以异步并行的方式运行，在读写同一存储资源时可能存在数据依赖关系。为确保数据一致性及计算正确性，需通过同步控制协调操作时序。
 
-<!-- npu="950" id2 -->
-针对[NPU架构版本3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)，硬件架构如图1所示，高亮部分展示了并行执行的计算单元和搬运单元。
+<!-- npu="960" id3 -->
+针对[NPU架构版本9201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)，硬件架构如图1所示，高亮部分展示了并行执行的计算单元和搬运单元。
 
-<!-- end id2 -->
+<!-- end id3 -->
 
-<!-- npu="A3,910b" id3 -->
+<!-- npu="950" id4 -->
+针对[NPU架构版本3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)，硬件架构如图2所示，高亮部分展示了并行执行的计算单元和搬运单元。
+
+<!-- end id4 -->
+
+<!-- npu="A3,910b" id5 -->
 
 针对[NPU架构版本2201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)，硬件架构图如下，高亮部分展示了并行执行的计算单元和搬运单元。
 
-**图2**  NPU架构版本2201架构图
+**图3**  NPU架构版本2201架构图
 
 ![](../../../figures/svg/atlas_a2_a3_architecture_normalized.drawio.svg)
 
-<!-- end id3 -->
+<!-- end id5 -->
 
 下图示例描述了一个常见的Vector计算数据流：
 
@@ -57,13 +72,13 @@ AI Core内部的执行单元（如MTE2搬运单元、Vector计算单元等）以
 2. 进行计算；
 3. 然后再通过DMA执行单元将计算结果从Local Memory搬出到GM。
 
-**图3**  Vector计算数据流示意图
+**图4**  Vector计算数据流示意图
 
 ![](../../../figures/vector_compute_data_flow.png)
 
 四个执行单元Scalar、Vector、DMA（MTE2）、DMA（MTE3）并行执行，若访问同一片Local Memory，需要同步机制来控制它们的访问时序：保证先搬入Local Memory后再计算，计算完成后再搬出。
 
-**图4**  核内并行流水执行时序示意图
+**图5**  核内并行流水执行时序示意图
 
 ![](../../../figures/intra_core_parallel_pipeline_execution_timing.png)
 
@@ -105,7 +120,7 @@ typedef enum {
 
 #### 核内同步组合
 
-<!-- npu="A3,910b" id4 -->
+<!-- npu="A3,910b" id6 -->
 以[NPU架构版本2201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)为例，该硬件架构下所有合法的核内同步组合如[表2](#aic_intra_core_sync_combinations)和[表3](#aiv_intra_core_sync_combinations)所示。其中，“不涉及”表示硬件层面不存在此种同步组合，“暂无应用场景”表示存在此种同步组合，但在实际开发场景中暂不需要使用。
 
 <a id="aic_intra_core_sync_combinations"></a>
@@ -132,7 +147,7 @@ typedef enum {
 | `PIPE_MTE2` | `asc_sync_notify(PIPE_MTE2, PIPE_S, EVENT_ID0)`<br>`asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0)` | `asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0)`<br>`asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0)` | `asc_sync_pipe(PIPE_MTE2)` | `asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0)`<br>`asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0)` |
 | `PIPE_MTE3` | `asc_sync_notify(PIPE_MTE3, PIPE_S, EVENT_ID0)`<br>`asc_sync_wait(PIPE_MTE3, PIPE_S, EVENT_ID0)` | `asc_sync_notify(PIPE_MTE3, PIPE_V, EVENT_ID0)`<br>`asc_sync_wait(PIPE_MTE3, PIPE_V, EVENT_ID0)` | `asc_sync_notify(PIPE_MTE3, PIPE_MTE2, EVENT_ID0)`<br>`asc_sync_wait(PIPE_MTE3, PIPE_MTE2, EVENT_ID0)` | `asc_sync_pipe(PIPE_MTE3)` |
 
-<!-- end id4 -->
+<!-- end id6 -->
 
 #### 什么时候需要开发者手动插入同步
 
@@ -142,21 +157,44 @@ C API编程方式下所有的同步均需开发者手动管理。
 
 核间同步的使用场景通常是：一个核计算所依赖的数据，需要等待其他相关核的计算全部完成后才能获取。
 
-以图5为例，AIC需要依赖AIV的`asc_reduce`计算结果。由于整体矢量较大，必须拆分为多个部分，由每个AIV分别完成部分计算。每个AIV将其部分计算结果通过原子累加写入GM。AIC必须读取所有AIV均完成累加后的最终结果，因此需要通过核间同步来保证AIC读取`asc_reduce`结果时的时序正确性。
+<!-- npu="A3,910b" id7 -->
+以[NPU架构版本2201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)为例，如图6所示，AIC需要依赖AIV的`asc_reduce`计算结果。由于整体矢量较大，必须拆分为多个部分，由每个AIV分别完成部分计算。每个AIV将其部分计算结果通过原子累加写入GM。AIC必须读取所有AIV均完成累加后的最终结果，因此需要通过核间同步来保证AIC读取`asc_reduce`结果时的时序正确性。
 
-**图5**  核间同步业务场景示例图（AIC与AIV的比例为1：2）
+**图6**  核间同步业务场景示例图（AIC与AIV的比例为1：2）
 
 ![](../../../figures/inter_core_sync_scenario_example.png)
+<!-- end id7 -->
 
-AIC/AIV多核结构如下图6所示，AIC/AIV按group划分。一个group内包含1个block和N个subblock（N≥1），其中block表示“主核”，每个subblock表示一个“从核”。
+AIC/AIV多核结构如下图7所示，AIC/AIV按group划分。一个group内包含1个block和N个subblock（N≥1），其中block表示“主核”，每个subblock表示一个“从核”。
 
-算子按计算特征可分为三类：Cube算子（矩阵计算）、Vector算子（矢量计算）和Mix算子（同时包含矩阵和矢量计算）。如表4所示，算子类型决定了其所需的核间同步方式和可选的group配置模式。其中Mix算子通过函数执行空间限定符指定AIC与AIV的block/subblock关系；Cube算子和Vector算子为单类核执行，不涉及block/subblock划分。AIV为block且AIC为subblock的配置（即Vector核为主、Cube核为辅的模式）当前不支持。表6总结了核间同步接口及其支持的同步场景。
+算子按计算特征可分为三类：Cube算子（矩阵计算）、Vector算子（矢量计算）和Mix算子（同时包含矩阵和矢量计算）。
+<!-- npu="960" id8 -->
+针对[NPU架构版本9201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)，如表4所示，算子类型决定了其所需的核间同步方式和可选的group配置模式。
+<!-- end id8 -->
 
-**图6**  block和subblock之间关系（灰色部分表示一个group，即1个block和N个subblock）<a id="fig_block_subblock_relationship"></a>
+<!-- npu="950,A3,910b" id9 -->
+针对[NPU架构版本3510/2201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)，如表5所示，算子类型决定了其所需的核间同步方式和可选的group配置模式。
+<!-- end id9 -->
+其中Mix算子通过函数执行空间限定符指定AIC与AIV的block/subblock关系；Cube算子和Vector算子为单类核执行，不涉及block/subblock划分。AIV为block且AIC为subblock的配置（即Vector核为主、Cube核为辅的模式）当前不支持。表7总结了核间同步接口及其支持的同步场景。
+
+**图7**  block和subblock之间关系（灰色部分表示一个group，即1个block和N个subblock）<a id="fig_block_subblock_relationship"></a>
 
 ![](../../../figures/svg/block_subblock_relationship_3510_normalized.drawio.svg)
 
-**表4** group配置
+<!-- npu="960" id10 -->
+**表4** group配置（[NPU架构版本9201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)）
+
+| 算子类型 | 函数执行空间限定符 | 核函数（Kernel）类型 | block/subblock | 1：N |
+| --- | --- | --- | --- | --- |
+| Cube算子 | `__cube__` | `KERNEL_TYPE_AIC_ONLY` | AIC为block，无subblock | 不涉及 |
+| Vector算子 | `__vector__` | `KERNEL_TYPE_AIV_ONLY` | AIV为block，无subblock | 不涉及 |
+| Mix算子 | `__mix__(1, 0)` | `KERNEL_TYPE_MIX_AIC_1_0` | AIC为block，无subblock | 不涉及 |
+| Mix算子 | `__mix__(0, 1)` | `KERNEL_TYPE_MIX_AIV_1_0` | AIV为block，无subblock | 不涉及 |
+| Mix算子 | `__mix__(1, 1)` | `KERNEL_TYPE_MIX_AIC_1_1` | AIC为block，AIV为subblock | 1：1 |
+<!-- end id10 -->
+
+<!-- npu="950,A3,910b" id11 -->
+**表5** group配置（[NPU架构版本3510/2201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)）
 
 | 算子类型 | 函数执行空间限定符 | 核函数（Kernel）类型 | block/subblock | 1：N |
 | --- | --- | --- | --- | --- |
@@ -166,27 +204,29 @@ AIC/AIV多核结构如下图6所示，AIC/AIV按group划分。一个group内包�
 | Mix算子 | `__mix__(0, 1)` | `KERNEL_TYPE_MIX_AIV_1_0` | AIV为block，无subblock | 不涉及 |
 | Mix算子 | `__mix__(1, 1)` | `KERNEL_TYPE_MIX_AIC_1_1` | AIC为block，AIV为subblock | 1：1 |
 | Mix算子 | `__mix__(1, 2)` | `KERNEL_TYPE_MIX_AIC_1_2` | AIC为block，AIV为subblock | 1：2 |
+<!-- end id11 -->
 
 #### 核间同步控制模式
-
-图7展示了四种同步控制模式，各模式的功能描述如下。该图基于核函数（Kernel）使用`__mix__(1, 2)`修饰、逻辑核数`numBlocks=4`的场景配置。
+<!-- npu="950,A3,910b" id12 -->
+图8展示了四种同步控制模式，各模式的功能描述如下。该图基于核函数（Kernel）使用`__mix__(1, 2)`修饰、逻辑核数`numBlocks=4`的场景配置。
 
 - 模式0：AI Core核间的同步控制。对于AIC全核场景，同步所有的AIC核，直到所有的AIC核都执行到`asc_sync_inter_arrive`时，`asc_sync_inter_wait`后续的指令才会执行；对于AIV全核场景，同步所有的AIV核，直到所有的AIV核都执行到`asc_sync_inter_arrive`时，`asc_sync_inter_wait`后续的指令才会执行。
 - 模式1：AI Core内部，AIV核之间的同步控制。如果两个AIV核都运行了`asc_sync_subblock_arrive`，`asc_sync_subblock_wait`后续的指令才会执行。
 - 模式2：AI Core内部，AIC与AIV之间的同步控制。在AIC核执行`asc_sync_block_arrive`之后，两个AIV上`asc_sync_block_wait`后续的指令才会继续执行；两个AIV都执行`asc_sync_block_arrive`后，AIC上`asc_sync_block_wait`后续的指令才能执行。
 - 模式4：AI Core内部，AIC与单个AIV之间的同步控制。在单个AIV核执行`asc_sync_intra_arrive`之后，AIC上`asc_sync_intra_wait`后续的指令才会继续执行；AIC执行`asc_sync_intra_arrive`后，单个AIV上`asc_sync_intra_wait`后续的指令才能执行。AIV0与AIV1可单独触发AIC等待。
 
-**图7**  四种核间同步控制模式示意图<a id="fig_sync_control_mode"></a>
+**图8**  四种核间同步控制模式示意图<a id="fig_sync_control_mode"></a>
 
 ![](../../../figures/3510_sync_control_mode_diagram.png)
+<!-- end id12 -->
 
 ## API列表
 
 ### 核内同步
 
-核内同步接口的分类、适用场景和差异如表5所示。
+核内同步接口的分类、适用场景和差异如表6所示。
 
-**表5** 核内同步接口
+**表6** 核内同步接口
 
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
 | --- | --- | --- |
@@ -199,9 +239,9 @@ AIC/AIV多核结构如下图6所示，AIC/AIV按group划分。一个group内包�
 
 ### 核间同步
 
-核间同步接口及其支持的同步场景如表6所示。
+核间同步接口及其支持的同步场景如表7所示。
 
-**表6** 核间同步接口
+**表7** 核间同步接口
 
 | 接口名称 | 接口描述 | 最细粒度公共头文件 |
 | --- | --- | --- |

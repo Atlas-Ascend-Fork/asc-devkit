@@ -12,7 +12,12 @@ dependencies:
     kind: constrained_by
     condition: "遵循核内同步支持的流水组合"
 version: ">=8.5.0"
-version_changes: []
+version_changes:
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增对 Ascend 960DT 系列产品（NPU 架构版本 9201）的支持。"
 ---
 # asc_sync_wait
 
