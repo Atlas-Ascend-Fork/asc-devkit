@@ -114,17 +114,18 @@ __aicore__ inline void InitSocState()
 
 ## 约束说明
 
-- 在实际运行中，这些值可能被前序执行的算子修改，若不调用该接口进行初始化，非预期的值可能导致计算结果出现精度错误。
+- 在实际运行中，这些值可能被前序执行的算子修改，若不进行初始化，非预期的值可能导致计算结果出现精度错误。
 
   例如前序算子使用Counter模式但未重置为Normal模式，当前算子以默认的Normal模式设置Mask时，会导致Mask设置不符合预期，进而引发精度错误。
-- 在[TPipe框架编程](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_principles.md)中，初始化过程由TPipe完成，无需开发者关注；在[静态Tensor编程](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md)的场景中，用户必须在核函数（Kernel）入口处调用此函数来初始化AI Core状态。
+- 在[TPipe框架编程](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_principles.md)中，初始化过程由TPipe完成，无需开发者关注；在[静态Tensor编程](../../../../../guide/programming_guide/programming_model/ai_core_simd_programming/cpp_tensor_programming/static_tensor_programming.md)的场景中，CANN 9.3.0之前版本用户必须在核函数（Kernel）入口处调用此函数来初始化AI Core状态，CANN 9.3.0及以后版本由编译器在核函数入口托管初始化，用户无需手动调用`InitSocState`。
+- `InitSocState`仅用于在核函数入口执行初始化，应作为核函数入口的第一条语句，并在所有配置类接口之前调用，不应在核函数代码中间调用。本接口只执行初始化，不提供运行过程中的状态复位能力；若核函数执行过程中修改了控制状态并需要恢复，应使用对应的配套接口，例如原子操作使用[DisableDmaAtomic](../../atomic_operations/DisableDmaAtomic.md)接口关闭。
 
 ## 调用示例
 
 ```cpp
 __global__ __aicore__ void add_custom(GM_ADDR x, GM_ADDR y, GM_ADDR z)
 {
-    // 静态Tensor编程方式中需要开发者手动调用InitSocState()接口初始化全局状态寄存器。
+    // 静态Tensor编程方式中，CANN 9.3.0之前版本需在核函数入口手动调用InitSocState()初始化全局状态寄存器；CANN 9.3.0及以后版本由编译器在核函数入口托管初始化。
     AscendC::InitSocState();
     KernelAdd op;
     op.Init(x, y, z);

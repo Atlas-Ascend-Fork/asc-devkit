@@ -95,7 +95,7 @@ asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);
 
 ## 初始化与配置状态
 
-- Kernel入口建议先调用[asc_init](../../utils/sys_init/asc_init.md)，清理可能由前序任务保留的控制状态。
+- Kernel入口初始化用于消除前序任务遗留控制状态的影响：CANN 9.3.0之前版本建议先调用[asc_init](../../utils/sys_init/asc_init.md)；CANN 9.3.0及以后版本由编译器在Kernel入口托管初始化，无需手动调用。`asc_init`仅应在Kernel入口调用，不应用于Kernel中间的状态复位。
 - Padding、循环、Nz格式转换、量化、激活和矩阵三维搬运等配置接口会影响后续搬运指令。复用配置前，应确认所有相关字段均已按当前任务更新。
 - 多核可能读取同一块GM且该数据可能被其他核更新时，应在NDDMA前按[asc_ndim_copy_dci](../../vector_datamove/asc_ndim_copy_dci.md)要求刷新NDDMA DataCache。
 
