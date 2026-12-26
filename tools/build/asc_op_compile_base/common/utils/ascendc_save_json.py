@@ -9,32 +9,27 @@
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
-"""Independent re-implementation of TVM ``node.SaveJSON`` for AscendC.
+"""Serialize AscendC node graphs without requiring TBE-TIK.
 
-This module mirrors ``src/node/serialization.cc`` (``SaveJSON``) and produces the
-same ``{root, nodes, b64ndarrays, attrs}`` JSON graph. It does not import
-``tbe`` or ``tvm`` so it can run without TBE-TIK installed.
+The JSON graph contains ``root``, ``nodes``, ``b64ndarrays`` and ``attrs``.
 
 The input is an independent representation built by the AscendC producer:
 lists/tuples become ``Array`` nodes, dicts become ``Map`` nodes, and node
 objects expose ``_type_key`` plus either ``_visit_attrs()`` or an ``attrs``
-dict. ``attrs`` must be provided in the same order as the TVM ``VisitAttrs``
+dict. ``attrs`` must be provided in the same order as the ``VisitAttrs``
 declaration so that node indices match the legacy output.
 
 Container elements must already be graph references (nodes, arrays, maps); raw
-scalars are rejected. This matches TVM, whose ``Array``/``Map`` hold
+scalars are rejected. ``Array`` and ``Map`` hold
 ``ObjectRef`` only. Use ``int_imm``/``string`` to wrap scalar values.
 """
 
 import base64
 import json
 
-TVM_JSON_API_VERSION = "1.0"
-TVM_VERSION = "0.8.0"
 
-
-class TVMJsonError(TypeError):
-    """Raise when the input cannot be serialized to a TVM JSON graph"""
+class AscendCJsonError(TypeError):
+    """Raised when the input cannot be serialized to an AscendC JSON graph."""
 
 
 def _to_repr_bytes(value):
@@ -42,13 +37,13 @@ def _to_repr_bytes(value):
         return value.encode("utf-8")
     if isinstance(value, (bytes, bytearray)):
         return bytes(value)
-    raise TVMJsonError("repr_bytes must be str, bytes or bytearray, got %s" % type(value).__name__)
+    raise AscendCJsonError("repr_bytes must be str, bytes or bytearray, got %s" % type(value).__name__)
 
 
 def _to_ndarray_bytes(value):
     if isinstance(value, (bytes, bytearray)):
         return bytes(value)
-    raise TVMJsonError("NDArray serialized payload must be bytes or bytearray, got %s" % type(value).__name__)
+    raise AscendCJsonError("NDArray serialized payload must be bytes or bytearray, got %s" % type(value).__name__)
 
 
 class Node:
@@ -93,6 +88,10 @@ def int_imm(value, dtype="int32"):
     return Node("IntImm", {"dtype": dtype, "value": int(value), "span": None})
 
 
+def float_imm(value, dtype="float32"):
+    return Node("FloatImm", {"dtype": dtype, "value": float(value), "span": None})
+
+
 def _shape_dims(shape, shared_shape=None):
     if isinstance(shared_shape, (list, tuple)):
         if shape is shared_shape:
@@ -119,23 +118,10 @@ def _same_shape_dim(item, dim):
 def tensor(dtype, shape, op, value_index=0):
     op_shape = None
     if isinstance(op, Node) and op._type_key == "PlaceholderOp":
-        # TVM's placeholder tensor and operation share a single Array node.
+        # The placeholder tensor and operation share a single Array node.
         op_shape = op.attrs.get("shape")
     return Node(
         "Tensor", {"shape": _shape_dims(shape, op_shape), "dtype": dtype, "op": op, "value_index": int(value_index)}
-    )
-
-
-def placeholder_op(name, shape, dtype, tag="", attrs=None):
-    return Node(
-        "PlaceholderOp",
-        {
-            "name": name,
-            "tag": tag,
-            "attrs": dict(attrs) if attrs is not None else {},
-            "shape": _shape_dims(shape),
-            "dtype": dtype,
-        },
     )
 
 
@@ -208,13 +194,13 @@ class _Indexer:
             return 0
         index = self._node_index.get(id(obj))
         if index is None:
-            raise TVMJsonError("object was not indexed before serialization: %r" % (type(obj),))
+            raise AscendCJsonError("object was not indexed before serialization: %r" % (type(obj),))
         return index
 
     def tensor_index_of(self, obj):
         index = self._tensor_index.get(id(obj))
         if index is None:
-            raise TVMJsonError("ndarray was not indexed before serialization")
+            raise AscendCJsonError("ndarray was not indexed before serialization")
         return index
 
 
@@ -233,7 +219,7 @@ def _attr_str(value, indexer):
         return format(value, ".17g")
     if isinstance(value, str):
         return value
-    raise TVMJsonError("unsupported attribute type: %s" % type(value).__name__)
+    raise AscendCJsonError("unsupported attribute type: %s" % type(value).__name__)
 
 
 def _build_node(obj, indexer):
@@ -272,7 +258,7 @@ def _build_node(obj, indexer):
         if _is_printable(repr_bytes):
             out["repr_str"] = repr_bytes.decode("ascii")
         else:
-            # The TVM stream writes a little-endian uint64 length before the bytes.
+            # The stream writes a little-endian uint64 length before the bytes.
             payload = len(repr_bytes).to_bytes(8, "little") + repr_bytes
             out["repr_b64"] = base64.b64encode(payload).decode("ascii")
         return out
@@ -284,20 +270,19 @@ def _build_node(obj, indexer):
 
 
 def ascendc_save_json(obj):
-    """Serialize an independent node graph to a TVM JSON text.
+    """Serialize an AscendC node graph to a JSON string.
 
-    Mirrors ``tbe.tvm.save_json``: one positional argument and returns a
-    string; nothing is written to disk. Node indices are assigned in attribute
+    Nothing is written to disk. Node indices are assigned in attribute
     declaration order; attributes are emitted in alphabetical order like the
     C++ ``std::map`` based ``AttrMap``.
 
     Raises
     ------
-    TVMJsonError
-        If a value cannot be mapped to the TVM JSON graph.
+    AscendCJsonError
+        If a value cannot be mapped to the AscendC JSON graph.
     """
     if obj is not None and not _is_graph_ref(obj):
-        raise TVMJsonError("root must be a node/array/map, got %s" % type(obj).__name__)
+        raise AscendCJsonError("root must be a node/array/map, got %s" % type(obj).__name__)
 
     indexer = _Indexer()
     indexer.make_index(obj)
@@ -306,5 +291,4 @@ def ascendc_save_json(obj):
     graph["root"] = indexer.index_of(obj)
     graph["nodes"] = [_build_node(item, indexer) for item in indexer.nodes]
     graph["b64ndarrays"] = [base64.b64encode(tensor_blob.serialized).decode("ascii") for tensor_blob in indexer.tensors]
-    graph["attrs"] = {"tvm_version": TVM_VERSION}
     return json.dumps(graph, ensure_ascii=False, indent=2)
