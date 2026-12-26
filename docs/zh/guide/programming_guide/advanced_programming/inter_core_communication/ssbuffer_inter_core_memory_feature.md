@@ -248,7 +248,7 @@ if ASCEND_IS_AIC {
 对于使用消息头和环形队列的算子，按以下步骤实现：
 
 1. **规划空间**：为两个AIV划分互不重叠的队列，统一消息类型、队列深度、消息数量、同步ID和输出偏移。
-2. **初始化状态**：由AIC作为唯一初始化方清理消息头，避免将旧有效位当成新消息。通过[InitSocState](../../../../api/SIMD-API/basic_api/tool_interface/system_init/InitSocState.md)或C API的[asc_init](../../../../api/SIMD-API/c_api/utils/sys_init/asc_init.md)恢复控制状态，不能代替自定义SSBuffer队列初始化。
+2. **初始化状态**：由AIC作为唯一初始化方清理消息头，避免将旧有效位当成新消息。通过[InitSocState](../../../../api/SIMD-API/basic_api/tool_interface/system_init/InitSocState.md)或C API的[asc_init](../../../../api/SIMD-API/c_api/utils/sys_init/asc_init.md)初始化控制状态，不能代替自定义SSBuffer队列初始化。
 3. **建立启动顺序**：AIC清理完成后分别通知AIV0、AIV1。两个AIV收到各自的启动通知后，才能开始向队列写入，避免初始化覆盖新消息。
 4. **发布消息**：生产者先确保当前位置可写，写入本次消息体，再设置消息头中的有效标记，最后发送消息准备完成通知。
 5. **消费消息**：AIC等待所选AIV的通知，读取消息头和消息体，校验计算方式、发送方和序号，再处理消息。不能只看到有效标记就忽略协议要求的通知。

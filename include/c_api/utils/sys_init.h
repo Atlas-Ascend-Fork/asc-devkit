@@ -32,14 +32,17 @@
 
 /**
  * @ingroup simd_c_api.utils.sys_init
- * @brief Restores AI Core control state left over from previous kernels to the documented initial state without
+ * @brief Initializes AI Core control state left over from previous kernels to the documented initial state without
  * clearing any data memory.
  *
  * @override_id asc_init__z
  * @archs 2201 3510 9201
  *
- * @call_scope AIC or AIV kernel entry initialization; call once at the start of a __global__ kernel to reset control
- *   state left by prior kernels without clearing data memory.
+ * @call_scope AIC or AIV kernel entry initialization; call once at the start of a __global__ kernel before other
+ *   configuration or compute APIs, and do not call it in the middle of kernel code. It is an initializer, not a reset
+ *   interface; use paired disable or configuration APIs to restore modified state (for example, asc_disable_dma_atomic
+ *   for atomic mode). Since CANN 9.3.0 the compiler manages this initialization and inserts it at kernel entry, in
+ *   which case calling asc_init performs no action; earlier versions require an explicit call.
  * @pipeline PIPE_S
  * @paired_api None (entry-point initializer; call once at kernel start before other C APIs).
  */

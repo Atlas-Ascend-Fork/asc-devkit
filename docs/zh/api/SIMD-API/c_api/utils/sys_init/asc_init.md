@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "将当前AI Core上可能由前序算子遗留的控制状态恢复为接口约定的初始状态，仅初始化控制状态、不清零用户数据。"
+description: "将当前AI Core上可能由前序算子遗留的控制状态初始化为接口约定的初始状态，仅初始化控制状态、不清零用户数据。"
 tag:
   - roles: [control]
 dependencies: []
@@ -10,12 +10,17 @@ version_changes:
     kind: behavior_fixed
     scope: "section:函数原型"
     scope_basis: resolved
-    note: "3510架构补齐CTRL、Mask、搬运循环、Padding和数据搬运原子操作类型的复位。"
+    note: "3510架构补齐CTRL、Mask、搬运循环、Padding和数据搬运原子操作类型的初始化。"
   - since: "9.3.0"
     kind: arch_support_extended
     scope: "page"
     scope_basis: kind_default
     note: "新增对 Ascend 960DT 系列产品（NPU 架构版本 9201）的支持。"
+  - since: "9.3.0"
+    kind: capability_extended
+    scope: "section:约束说明"
+    scope_basis: resolved
+    note: "CANN 9.3.0及以后版本由编译器在核函数入口托管初始化，用户无需手动调用`asc_init`，`asc_init`不执行初始化动作；CANN 9.3.0之前版本仍需用户在核函数入口显式调用。"
 ---
 # asc_init
 
@@ -51,7 +56,7 @@ version_changes:
 
 头文件路径为：`"c_api/utils/sys_init.h"`。
 
-本接口将当前AI Core上可能由前序算子遗留的全局状态恢复为接口约定的初始状态，避免这些状态影响当前算子的计算结果。本接口仅初始化控制状态，不会清零Global Memory、Local Memory或用户数据。
+本接口将当前AI Core上可能由前序算子遗留的全局状态初始化为接口约定的初始状态，避免这些状态影响当前算子的计算结果。本接口仅初始化控制状态，不会清零Global Memory、Local Memory或用户数据。
 
 不同产品的初始化范围和初始化后的状态如下。
 
@@ -62,7 +67,7 @@ version_changes:
 | -------- | -------- | -------- |
 | 公共状态 | 原子累加状态                                       | 清空原子累加状态，后续数据搬运不执行原子累加。                                                                                 |
 | 公共状态 | `Mask`工作模式                                     | 设置为`Normal`模式。                                                                                                           |
-| 公共状态 | `CTRL`寄存器                                       | 将`CTRL`寄存器恢复为接口约定的初始状态，其中保持位的值保持调用本接口前的值。                                                   |
+| 公共状态 | `CTRL`寄存器                                       | 将`CTRL`寄存器初始化为接口约定的初始状态，其中保持位的值保持调用本接口前的值。                                                 |
 | AIC      | `asc_copy_l12l0a`进行3D格式搬运时的`Padding`填充值 | 设置为0。                                                                                                                      |
 | AIC      | `GM->L1`搬运的循环次数                             | 内层循环次数和外层循环次数均设置为1，恢复为普通搬运模式。                                                                      |
 | AIV      | `Mask`                                             | 高位`Mask`和低位`Mask`均设置为`0xffffffffffffffff`。在`Normal`模式下，单次迭代内的所有元素均参与计算。                         |
@@ -79,7 +84,7 @@ version_changes:
 | -------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | 公共状态 | 原子累加状态                                       | 清空原子累加状态，后续数据搬运不执行原子累加。                                                                                 |
 | 公共状态 | `Mask`工作模式                                     | 设置为`Normal`模式。                                                                                                           |
-| 公共状态 | `CTRL`寄存器                                       | 将`CTRL`寄存器恢复为接口约定的初始状态，其中保持位的值保持调用本接口前的值。                                                   |
+| 公共状态 | `CTRL`寄存器                                       | 将`CTRL`寄存器初始化为接口约定的初始状态，其中保持位的值保持调用本接口前的值。                                                 |
 | 公共状态 | 原子操作开启位与原子操作类型                       | 寄存器配置值设置为`0b00100100`，其中数据类型字段为`half`，操作类型字段为求和。原子累加状态已清空，因此初始化后不执行原子累加。 |
 | AIC      | `asc_copy_l12l0a`进行3D格式搬运时的`Padding`填充值 | 设置为0。                                                                                                                      |
 | AIC      | `GM->L1`搬运的循环次数                             | 内层循环次数和外层循环次数均设置为1，恢复为普通搬运模式。                                                                      |
@@ -132,11 +137,13 @@ __aicore__ inline void asc_init()
 
 ## 约束说明
 
-在实际运行中，这些值可能被前序执行的算子修改，若不调用该接口进行初始化，非预期的值可能导致计算结果出现精度错误。
+在实际运行中，这些值可能被前序执行的算子修改，若不进行初始化，非预期的值可能导致计算结果出现精度错误。
 
 例如前序算子使用`Counter`模式但未重置为`Normal`模式，当前算子以默认的`Normal`模式设置`Mask`时，会导致`Mask`设置不符合预期，进而引发精度错误。
 
-`asc_init`应作为核函数入口的第一条语句，并在所有配置类接口（如`asc_set_ctrl`、`asc_set_atomic_*`、Mask配置等）之前调用。核函数执行过程中再次调用`asc_init`会将CTRL寄存器恢复为接口约定的初始状态（保持位除外），并复位此前设置的Mask、原子累加状态及搬运循环等配置；原子操作开启位与原子操作类型的复位情况随产品不同，详见初始化结果表。仅在确实需要恢复默认状态时使用。
+`asc_init`仅用于在核函数入口执行初始化，应作为核函数入口的第一条语句，并在所有配置类接口（如`asc_set_ctrl`、`asc_set_atomic_*`、Mask配置等）之前调用，不应在核函数代码中间调用。本接口只执行初始化，不提供运行过程中的状态复位能力；若核函数执行过程中修改了控制状态并需要恢复，应使用对应的配套接口，例如原子操作使用[asc_disable_dma_atomic](../../atomic/datamove_atomic/asc_disable_dma_atomic.md)接口关闭。
+
+CANN 9.3.0及以后版本由编译器在核函数入口托管初始化，用户无需手动调用`asc_init`，`asc_init`不执行初始化动作；CANN 9.3.0之前版本用户仍需在核函数入口显式调用`asc_init`完成初始化。
 
 ## 调用示例
 
@@ -174,6 +181,7 @@ void print_data(const char* label, const std::vector<uint64_t>& data)
 
 __global__ __vector__ void asc_init_kernel(__gm__ uint64_t* output, __gm__ uint64_t* input)
 {
+    // 核函数入口初始化控制状态；CANN 9.3.0及以后版本由编译器在核函数入口自动完成，9.3.0之前版本需手动调用。
     asc_init();
     __ubuf__ uint32_t local[BYTES / sizeof(uint32_t)];
     asc_copy_gm2ub_align(local, reinterpret_cast<__gm__ uint32_t*>(input), BYTES);
@@ -181,9 +189,9 @@ __global__ __vector__ void asc_init_kernel(__gm__ uint64_t* output, __gm__ uint6
     asc_sync_notify(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
     asc_sync_wait(PIPE_MTE2, PIPE_MTE3, EVENT_ID0);
     asc_set_atomic_add_int32();
-    // 再次初始化以清除前面设置的原子模式，避免该状态影响后续普通搬出。
-    asc_init();
-    // 原子模式已复位，此处搬出应按普通UB到GM复制得到与输入一致的结果。
+    // 使用配套接口清除前面设置的原子模式，避免该状态影响后续普通搬出。
+    asc_disable_dma_atomic();
+    // 原子模式已关闭，此处搬出应按普通UB到GM复制得到与输入一致的结果。
     asc_copy_ub2gm(reinterpret_cast<__gm__ uint32_t*>(output), local, BYTES);
     asc_sync();
 }
@@ -208,7 +216,7 @@ int main()
     aclrtSynchronizeDevice();
     aclrtMemcpy(output.data(), BYTES, output_device, BYTES, ACL_MEMCPY_DEVICE_TO_HOST);
     print_data("Input", input);
-    print_data("Output after asc_init reset", output);
+    print_data("Output after atomic disabled", output);
     print_data("Golden ordinary copy", input);
     const bool passed = output == input;
     std::cout << (passed ? "[Success] asc_init passed." : "[Failed] asc_init failed.") << std::endl;

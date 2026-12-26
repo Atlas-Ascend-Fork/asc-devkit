@@ -211,7 +211,7 @@ platforms:
 - dim目前仅支持1或者2， axis目前仅支持0或者1。
 - 采用接口框架申请临时空间的方式时，须先构造[TPipe](../../basic_api/resource_management/TPipe/TPipe_constructor.md)，并通过[InitBuffer](../../basic_api/resource_management/TPipe/InitBuffer.md)等接口管理已占用的UB空间，避免接口申请的临时空间与其他数据重叠。
 <!-- npu="950" id12 -->
-- 对于Ascend 950PR&950DT系列产品，使用dim、axis模板参数的接口并显式传入sharedTmpBuffer时，二维广播使用该临时空间，不依赖TPipe申请临时空间或事件。未构造TPipe时，调用前须调用[InitSocState](../../basic_api/tool_interface/system_init/InitSocState.md)初始化AI Core的全局状态，并由调用者保证输入、输出及临时空间访问的同步。
+- 对于Ascend 950PR&950DT系列产品，使用dim、axis模板参数的接口并显式传入sharedTmpBuffer时，二维广播使用该临时空间，不依赖TPipe申请临时空间或事件。未构造TPipe时，调用前需确保AI Core的全局状态已完成初始化：CANN 9.3.0之前版本须调用[InitSocState](../../basic_api/tool_interface/system_init/InitSocState.md)，CANN 9.3.0及以后版本由编译器在核函数入口托管初始化；同时由调用者保证输入、输出及临时空间访问的同步。
 <!-- end id12 -->
 <!-- npu="310p" id13 -->
 - 对于Atlas推理系列产品AI Core，在dim=2且axis=1时，srcShape\[0\]必须为32B对齐，即当输入/输出Tensor的维度为2维，且广播的维度为1时，输入Tensor的第0维数据需为32字节的倍数。
