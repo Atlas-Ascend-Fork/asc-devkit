@@ -589,20 +589,14 @@ TEST_F(SequencePrepareRoutingTest, RoutesToSequencePrepareNotConcurrentCatchAll)
     EXPECT_EQ(impl.GetAlgorithmType(0), static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSequenceMeshNHR));
     impl.CcuPrepareForOp(0);
     const uint64_t scratchAddr = reinterpret_cast<uint64_t>(scratch.data());
-    const uint64_t paramsBase = reinterpret_cast<uint64_t>(params.data());
     const uint64_t sliceSize = 1024U * 2U;
     const uint64_t chunkSize = (256U * 1024 * 1024) / (2U * context.rankSize);
-    // Routed to the sequence prepare (25 slots), not the concurrent-RS catch-all (25-slot different layout)
-    EXPECT_EQ(impl.ccuUsedXnNum_, 32U);
+    // Routed to the sequence prepare (30 slots), not the concurrent-RS catch-all (25-slot different layout)
+    EXPECT_EQ(impl.ccuUsedXnNum_, 30U);
     EXPECT_EQ(impl.xnData_[4], sliceSize);                    // KFC_RS_SEQ_INTRA_SLICE_SIZE
     EXPECT_EQ(impl.xnData_[5], chunkSize);                    // KFC_RS_SEQ_INTRA_CHUNK_SIZE
     EXPECT_EQ(impl.xnData_[3], scratchAddr + chunkSize * 4U); // landing base = scratch + 128MB
     EXPECT_EQ(impl.xnData_[16], scratchAddr);                 // transit starts at the scratch base
-    // done flag lives in the per-message param storage slot (queueBase + slot 24), cleared to 0 on commit
-    EXPECT_EQ(
-        impl.xnData_[19],
-        paramsBase + impl.ccuParam_.alltoallvCnt * CCU_MSG_XN_NUM * CCU_XN_DATA_SIZE + 23U * CCU_XN_DATA_SIZE);
-    EXPECT_EQ(impl.xnData_[23], 0U);
     // Half-split invariant: landing base (chunk*N) clears the conservative transit bound ((N/2)*slice),
     // and landing (N*chunk from its base) must not exceed the scratch end
     EXPECT_GE(impl.xnData_[3] - impl.xnData_[16], 2U * sliceSize);

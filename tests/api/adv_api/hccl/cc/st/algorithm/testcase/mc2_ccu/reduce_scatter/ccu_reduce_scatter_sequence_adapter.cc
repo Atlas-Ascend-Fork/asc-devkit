@@ -189,7 +189,7 @@ Result CaptureCcuKfcReduceScatterSeqIntraKernel(void* kernelArg)
     const CcuResult result = mc2_ops_hccl::CcuKfcReduceScatterSequenceMesh1DMem2MemKernel(
         arguments[0], arguments[1], arguments[2], arguments[3], arguments[4], arguments[5], arguments[6], arguments[7],
         arguments[8], arguments[9], arguments[10], arguments[11], arguments[12], arguments[13], arguments[14],
-        arguments[15], arguments[16], arguments[17], arguments[18], arguments[19], arguments[20], arguments[21],
+        arguments[15], arguments[16], arguments[17], arguments[18], arguments[19], arguments[20],
         config.channels.data(), static_cast<uint32_t>(config.channels.size()), config.rankSizeLevel0,
         config.rankIdxLevel0, config.dataType, config.outputType, config.reduceType);
     return result == CCU_SUCCESS ? Result::SUCCESS : Result::CONTRACT_ERROR;
@@ -216,18 +216,18 @@ Result CaptureCcuKfcReduceScatterSeqInterKernel(void* kernelArg)
     const CcuResult result = mc2_ops_hccl::CcuKfcReduceScatterSequenceNHR1DMem2MemKernel(
         arguments[0], arguments[1], arguments[2], arguments[3], arguments[4], arguments[5], arguments[6], arguments[7],
         arguments[8], arguments[9], arguments[10], arguments[11], arguments[12], arguments[13], arguments[14],
-        arguments[15], arguments[16], config.channels.data(), static_cast<uint32_t>(config.channels.size()),
-        config.rankSize, config.rankId, config.dataType, config.outputType, config.reduceType, config.stepInfoVector,
+        arguments[15], config.channels.data(), static_cast<uint32_t>(config.channels.size()), config.rankSize,
+        config.rankId, config.dataType, config.outputType, config.reduceType, config.stepInfoVector,
         config.rank2ChannelIdx);
     return result == CCU_SUCCESS ? Result::SUCCESS : Result::CONTRACT_ERROR;
 }
 
-// mission0 的 22 个 taskArgs 按 kernel 形参序，模拟 AIV prepare 写 HBM + dispatch SEQ_MESH
+// mission0 的 21 个 taskArgs 按 kernel 形参序，模拟 AIV prepare 写 HBM + dispatch SEQ_MESH
 // 发射期派生（sliceInputOffset=idx0*sliceSize、sliceOutputOffset=0、repeatNumInv=MAX-L1、
 // inputRepeatStride=L0*sliceSize、outputRepeatStride=sliceSize、scratchRepeatStride=L0*chunkSize）：
 // [0]=input [1]=transit [2]=token [3]=landing [4]=sliceInputOffset [5]=sliceOutputOffset(0)
 // [6]=repeatNumInv [7]=inputRepeatStride [8]=outputRepeatStride [9]=scratchRepeatStride
-// [10]=chunkSize [11]=chunkLoopNum(含尾) [12]=tailSize [13..16]=fullGo [17..20]=tailGo [21]=doneFlag
+// [10]=chunkSize [11]=chunkLoopNum(含尾) [12]=tailSize [13..16]=fullGo [17..20]=tailGo
 std::vector<uint64_t> PrepareReduceScatterSeqIntraTaskArgs(const ReduceScatterSeqIntraLaunchConfig& config)
 {
     return {
@@ -251,19 +251,18 @@ std::vector<uint64_t> PrepareReduceScatterSeqIntraTaskArgs(const ReduceScatterSe
         config.tailGoSize[0],
         config.tailGoSize[1],
         config.tailGoSize[2],
-        config.tailGoSize[3],
-        config.doneFlagAddress};
+        config.tailGoSize[3]};
 }
 
-// mission1 的 10 个 taskArgs 按薄包装形参序（dispatch SEQ_NHR 逐槽转发）：
+// mission1 的 16 个 taskArgs 按薄包装形参序（dispatch SEQ_NHR 逐槽转发）：
 // [0]=transit [1]=output [2]=token [3]=sliceSize [4]=chunkSize
-// [5]=fullChunkLoopNum(不含尾) [6]=tailOffset [7]=tailOutput [8]=tailSize [9]=doneFlag
+// [5]=fullChunkLoopNum(不含尾) [6]=tailOffset [7]=tailSize [8..11]=fullGo [12..15]=tailGo
 std::vector<uint64_t> PrepareReduceScatterSeqInterTaskArgs(const ReduceScatterSeqInterLaunchConfig& config)
 {
-    return {config.transitAddress,   config.outputAddress, config.token,     config.sliceSize,       config.chunkSize,
-            config.fullChunkLoopNum, config.tailOffset,    config.tailSize,  config.doneFlagAddress, config.fullGo[0],
-            config.fullGo[1],        config.fullGo[2],     config.fullGo[3], config.tailGo[0],       config.tailGo[1],
-            config.tailGo[2],        config.tailGo[3]};
+    return {config.transitAddress, config.outputAddress,    config.token,      config.sliceSize,
+            config.chunkSize,      config.fullChunkLoopNum, config.tailOffset, config.tailSize,
+            config.fullGo[0],      config.fullGo[1],        config.fullGo[2],  config.fullGo[3],
+            config.tailGo[0],      config.tailGo[1],        config.tailGo[2],  config.tailGo[3]};
 }
 
 ScenarioData BuildReduceScatterSequenceScenario(const CcuStScenario& scenario, const std::vector<KernelHandle>& handles)
@@ -297,11 +296,10 @@ ScenarioData BuildReduceScatterSequenceScenario(const CcuStScenario& scenario, c
     const std::array<uint64_t, 4> interTailGo = CalculateReduceScatterSeqNhrGoSize(tailSize);
     const auto uint64Max = std::numeric_limits<uint64_t>::max();
 
-    // scratch（parameter 缓冲）：[transit L1*sliceSize][landing L1*L0*chunk]（与生产 prepare 同口径），
-    // 尾部追加 1 个 u64 作 done flag（生产走消息参数区存储槽，直调模式用 parameter 尾模拟同一 store/load 链路）
+    // scratch（parameter 缓冲）：[transit L1*sliceSize][landing L1*L0*chunk]（与生产 prepare 同口径）
     const uint64_t transitSize = static_cast<uint64_t>(level1Size) * sliceSize;
     const uint64_t landingSize = static_cast<uint64_t>(level1Size) * level0Size * chunkSize;
-    const uint64_t scratchUint64Count = (transitSize + landingSize + sizeof(uint64_t) - 1) / sizeof(uint64_t) + 1U;
+    const uint64_t scratchUint64Count = (transitSize + landingSize + sizeof(uint64_t) - 1) / sizeof(uint64_t);
 
     const uint64_t strideBytes = scenario.strideCount == 0 ?
                                      sliceSize :
@@ -339,7 +337,6 @@ ScenarioData BuildReduceScatterSequenceScenario(const CcuStScenario& scenario, c
         const uint64_t scratchAddr = memory.ParameterAddress();
         const uint64_t transitAddr = scratchAddr;
         const uint64_t landingAddr = scratchAddr + transitSize;
-        const uint64_t flagAddr = scratchAddr + scratchUint64Count * sizeof(uint64_t) - sizeof(uint64_t);
 
         ReduceScatterSeqIntraLaunchConfig intra;
         intra.inputAddress = memory.InputAddress() + guard;
@@ -356,7 +353,6 @@ ScenarioData BuildReduceScatterSequenceScenario(const CcuStScenario& scenario, c
         intra.tailSize = tailSize;
         intra.fullGoSize = fullGo;
         intra.tailGoSize = tailGo;
-        intra.doneFlagAddress = flagAddr;
 
         ReduceScatterSeqInterLaunchConfig inter;
         inter.transitAddress = transitAddr;
@@ -367,11 +363,10 @@ ScenarioData BuildReduceScatterSequenceScenario(const CcuStScenario& scenario, c
         inter.fullChunkLoopNum = uint64Max - fullChunkCount;
         inter.tailOffset = fullChunkCount * chunkSize;
         inter.tailSize = tailSize;
-        inter.doneFlagAddress = flagAddr;
         inter.fullGo = interFullGo;
         inter.tailGo = interTailGo;
 
-        // 双 mission：launches = mission0（框内，先执行置 flag），launches2 = mission1（框间，轮询 flag）
+        // 双 mission：launches = mission0（框内），launches2 = mission1（框间）
         const auto& rankHandles = CcuStFixture::LastHandleGroups()[rank];
         data.launches[rank] = RankLaunch{rankHandles.front(), PrepareReduceScatterSeqIntraTaskArgs(intra), &memory};
         if (rankHandles.size() > 1U) {

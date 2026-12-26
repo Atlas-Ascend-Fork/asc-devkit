@@ -8,7 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 // 框间 mission 薄包装 kernel（对齐 hccl InsV2ReduceScatterSequenceExecutorAicpu::GenInterTemplateParams）：
-// 同位组在 transit 紧凑布局上做 NHR RS，起手轮询框内 done flag；chunk 循环用 NHR repeat 帧（full+尾段）
+// 同位组在 transit 紧凑布局上做 NHR RS；chunk 循环用 NHR repeat 帧（full+尾段）
 #include <map>
 #include <vector>
 
@@ -26,24 +26,15 @@ constexpr uint32_t KFC_RS_SEQ_NHR_JETTY_NUM = 1U;
 CcuResult CcuKfcReduceScatterSequenceNHR1DMem2MemKernel(
     ccu::variable transitAddr, ccu::variable outputAddr, ccu::variable tokenInfo, ccu::variable sliceSize,
     ccu::variable chunkSize, ccu::variable fullChunkLoopNum, ccu::variable tailOffset, ccu::variable tailSize,
-    ccu::variable doneFlagAddr, ccu::variable fullGoSize0, ccu::variable fullGoSize1, ccu::variable fullGoSize2,
-    ccu::variable fullGoSize3, ccu::variable tailGoSize0, ccu::variable tailGoSize1, ccu::variable tailGoSize2,
-    ccu::variable tailGoSize3, const ChannelHandle channels[], uint32_t channelCount, uint32_t rankSizeLevel1,
-    uint32_t rankIdxLevel1, const HcclDataType& dataType, const HcclDataType& outputType,
-    const HcclReduceOp& reduceType, const std::vector<KfcNhrStepInfo>& stepInfoVector,
-    const std::map<uint32_t, uint32_t>& rank2ChannelIdx)
+    ccu::variable fullGoSize0, ccu::variable fullGoSize1, ccu::variable fullGoSize2, ccu::variable fullGoSize3,
+    ccu::variable tailGoSize0, ccu::variable tailGoSize1, ccu::variable tailGoSize2, ccu::variable tailGoSize3,
+    const ChannelHandle channels[], uint32_t channelCount, uint32_t rankSizeLevel1, uint32_t rankIdxLevel1,
+    const HcclDataType& dataType, const HcclDataType& outputType, const HcclReduceOp& reduceType,
+    const std::vector<KfcNhrStepInfo>& stepInfoVector, const std::map<uint32_t, uint32_t>& rank2ChannelIdx)
 {
     HCCL_INFO(
         "[KfcRsSeqInter] run, rankIdxLevel1[%u]/rankSizeLevel1[%u], channelCount[%u], dataType[%d], reduceOp[%d]",
         rankIdxLevel1, rankSizeLevel1, channelCount, static_cast<int>(dataType), static_cast<int>(reduceType));
-
-    // 等待本 rank 框内 mission 完成（flag 由框内 kernel 末尾置 1）
-    CCU_IF(doneFlagAddr != static_cast<uint64_t>(UINT64_MAX))
-    {
-        ccu::variable doneFlag;
-        doneFlag = 0;
-        CCU_WHILE(doneFlag != 1U) { CCU_CHK_RET(ccu::load(doneFlagAddr, doneFlag)); }
-    }
 
     // full chunk 段：repeat 帧机制承载满块循环（repeatNum=fullChunkCount、stride=chunkSize）
     CCU_IF(fullChunkLoopNum != static_cast<uint64_t>(UINT64_MAX))

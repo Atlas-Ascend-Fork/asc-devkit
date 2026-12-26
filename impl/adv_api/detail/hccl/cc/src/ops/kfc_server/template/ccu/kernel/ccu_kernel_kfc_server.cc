@@ -311,6 +311,15 @@ CcuResult MissionPreSync(const ccu::variable& func, KfcServerContext& ctx)
         return CCU_SUCCESS;
     }
 
+    // RS sequence 框间 NHR 等本轮框内 Mesh 完成；框内 Mesh 起手不等，框间完成在 PostSync 收口。
+    if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SEQ_MESH) {
+        return CCU_SUCCESS;
+    }
+    if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SEQ_NHR) {
+        CCU_CHK_RET(ccu::event_wait("RsSeqMeshDone", 1U << 0));
+        return CCU_SUCCESS;
+    }
+
     // tag 栅栏实现 mission 间互斥等待。tag 按发出方 mission 命名，每个 kernel 只
     // export 一个 tag（同名 tag 会在 ProcessInterCtxRes 合并时冲突）；record 注册到
     // imported（发信号侧）、wait 注册到 exported（等信号侧），跨 mission 配对。
@@ -332,6 +341,13 @@ CcuResult MissionPostSync(KfcServerContext& ctx)
     const uint32_t hostMissionNum = GetKfcServerMissionNum(ctx.arg->opParam.algName);
     if (hostMissionNum == 1) {
         return CCU_SUCCESS;
+    }
+    // RS sequence 每轮成对 record/wait，不依赖 launch 间 notify 清零。
+    if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SEQ_MESH) {
+        CCU_CHK_RET(ccu::event_record("RsSeqMeshDone", 1U << 0));
+        CCU_CHK_RET(ccu::event_wait("RsSeqNhrDone", 1U << 0));
+    } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SEQ_NHR) {
+        CCU_CHK_RET(ccu::event_record("RsSeqNhrDone", 1U << 0));
     }
     return CCU_SUCCESS;
 }
@@ -603,11 +619,10 @@ static void DispatchKfcSubKernel(
                 param[KFC_RS_SEQ_INTRA_FULL_GO_PARALLEL_PARAM], param[KFC_RS_SEQ_INTRA_FULL_GO_RESIDUAL],
                 param[KFC_RS_SEQ_INTRA_TAIL_GO_ADDR_OFFSET], param[KFC_RS_SEQ_INTRA_TAIL_GO_LOOP_PARAM],
                 param[KFC_RS_SEQ_INTRA_TAIL_GO_PARALLEL_PARAM], param[KFC_RS_SEQ_INTRA_TAIL_GO_RESIDUAL],
-                param[KFC_RS_SEQ_INTER_DONE_FLAG], ctx.arg->channels, ctx.arg->channelCount, seqArg->rankSizeLevel0,
-                seqArg->rankIdxLevel0, ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType,
-                ctx.arg->opParam.reduceType);
+                ctx.arg->channels, ctx.arg->channelCount, seqArg->rankSizeLevel0, seqArg->rankIdxLevel0,
+                ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType);
         } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SEQ_NHR) {
-            // Sequence 框间 mission：薄包装 kernel 轮询 done flag 后复用 NHR kernel；stepInfo/通道经 algArg 转发
+            // Sequence 框间 mission：薄包装复用 NHR kernel；stepInfo/通道经 algArg 转发
             const auto* nhrArg =
                 static_cast<const CcuKernelArgKfcReduceScatterNHR1DMultiJettyMem2Mem*>(ctx.arg->algArg.get());
             if (nhrArg == nullptr) {
@@ -618,12 +633,12 @@ static void DispatchKfcSubKernel(
                 param[KFC_RS_SEQ_INTER_INPUT], param[KFC_RS_SEQ_INTER_OUTPUT], ctx.token,
                 param[KFC_RS_SEQ_INTRA_SLICE_SIZE], param[KFC_RS_SEQ_INTRA_CHUNK_SIZE],
                 param[KFC_RS_SEQ_INTER_FULL_CHUNK_LOOP_NUM], param[KFC_RS_SEQ_INTER_TAIL_INPUT],
-                param[KFC_RS_SEQ_INTER_TAIL_SIZE], param[KFC_RS_SEQ_INTER_DONE_FLAG], param[KFC_RS_SEQ_INTER_FULL_GO_0],
-                param[KFC_RS_SEQ_INTER_FULL_GO_1], param[KFC_RS_SEQ_INTER_FULL_GO_2], param[KFC_RS_SEQ_INTER_FULL_GO_3],
-                param[KFC_RS_SEQ_INTER_TAIL_GO_0], param[KFC_RS_SEQ_INTER_TAIL_GO_1], param[KFC_RS_SEQ_INTER_TAIL_GO_2],
-                param[KFC_RS_SEQ_INTER_TAIL_GO_3], ctx.arg->channels, ctx.arg->channelCount, nhrArg->rankSize,
-                nhrArg->rankId, ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType,
-                ctx.arg->opParam.reduceType, nhrArg->stepInfoVector, nhrArg->rank2ChannelIdx);
+                param[KFC_RS_SEQ_INTER_TAIL_SIZE], param[KFC_RS_SEQ_INTER_FULL_GO_0], param[KFC_RS_SEQ_INTER_FULL_GO_1],
+                param[KFC_RS_SEQ_INTER_FULL_GO_2], param[KFC_RS_SEQ_INTER_FULL_GO_3], param[KFC_RS_SEQ_INTER_TAIL_GO_0],
+                param[KFC_RS_SEQ_INTER_TAIL_GO_1], param[KFC_RS_SEQ_INTER_TAIL_GO_2], param[KFC_RS_SEQ_INTER_TAIL_GO_3],
+                ctx.arg->channels, ctx.arg->channelCount, nhrArg->rankSize, nhrArg->rankId,
+                ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType,
+                nhrArg->stepInfoVector, nhrArg->rank2ChannelIdx);
         } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_NHR) {
             // 并发 RS 的 NHR mission 读 [16..28] 区间（见 KfcConcurrentReduceScatterParamIndex）。
             CcuKfcReduceScatterNHR1DMultiJettyMem2MemKernel(

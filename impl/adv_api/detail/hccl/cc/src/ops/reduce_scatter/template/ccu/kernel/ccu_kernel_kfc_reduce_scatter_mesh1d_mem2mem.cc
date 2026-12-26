@@ -474,9 +474,8 @@ CcuResult CcuKfcReduceScatterSequenceMesh1DMem2MemKernel(
     ccu::variable chunkSize, ccu::variable chunkLoopNum, ccu::variable tailSize, ccu::variable fullGoAddrOffset,
     ccu::variable fullGoLoopParam, ccu::variable fullGoParallelParam, ccu::variable fullGoResidual,
     ccu::variable tailGoAddrOffset, ccu::variable tailGoLoopParam, ccu::variable tailGoParallelParam,
-    ccu::variable tailGoResidual, ccu::variable doneFlagAddr, const ChannelHandle channels[], uint32_t channelCount,
-    uint32_t rankSize, uint32_t rankId, const HcclDataType& dataType, const HcclDataType& outputType,
-    const HcclReduceOp& reduceType)
+    ccu::variable tailGoResidual, const ChannelHandle channels[], uint32_t channelCount, uint32_t rankSize,
+    uint32_t rankId, const HcclDataType& dataType, const HcclDataType& outputType, const HcclReduceOp& reduceType)
 {
     KfcReduceScatterMesh1DMem2MemContext ctx;
     ctx.channels = channels;
@@ -546,10 +545,6 @@ CcuResult CcuKfcReduceScatterSequenceMesh1DMem2MemKernel(
         outputChunkOffset += ctx.currentSliceSize;
     }
     CCU_CHK_RET(PostSync(ctx));
-
-    ccu::variable doneVal;
-    doneVal = 1;
-    CCU_IF(doneFlagAddr != static_cast<uint64_t>(UINT64_MAX)) { ccu::store(doneFlagAddr, doneVal); }
     return CCU_SUCCESS;
 }
 } // namespace mc2_ops_hccl

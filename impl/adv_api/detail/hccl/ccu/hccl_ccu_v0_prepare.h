@@ -860,9 +860,6 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     const uint64_t tailSize = sliceSize - fullChunkCount * chunkSize;
     const uint64_t transitAddr = ccuParam_.scratchAddr;                                 // transit 从 scratch 基址起
     const uint64_t landingAddr = ccuParam_.scratchAddr + chunkSize * ccuParam_.rankNum; // 与 transit 不重叠
-    // done flag 走消息参数区存储槽（逐消息独立：槽号 24，prepare 置 0 随参数下发清零，kernel 末尾写 1）
-    GM_ADDR queueBase = newCcuFlag_ ? reinterpret_cast<GM_ADDR>(hcclNewContext_->xnAddr) : hcclContext_->xnOffset;
-    queueBase += static_cast<uint64_t>(ccuParam_.alltoallvCnt) * CCU_MSG_XN_NUM * CCU_XN_DATA_SIZE;
 
     // mission0（框内 Mesh）段
     xnData_[KFC_RS_SEQ_INTRA_INPUT] = (uint64_t)commParam->sendBuf + offset;
@@ -883,8 +880,6 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     // 尾段基址 = full 段基址 + fullChunkCount*chunkSize（kernel 内同偏移推进）
     xnData_[KFC_RS_SEQ_INTER_INPUT] = transitAddr;
     xnData_[KFC_RS_SEQ_INTER_OUTPUT] = (uint64_t)commParam->recvBuf + offset;
-    xnData_[KFC_RS_SEQ_INTER_DONE_FLAG] =
-        reinterpret_cast<uint64_t>(queueBase + KFC_RS_SEQ_DONE_FLAG_STORAGE * CCU_XN_DATA_SIZE);
     xnData_[KFC_RS_SEQ_INTER_FULL_CHUNK_LOOP_NUM] = UINT64_MAX - fullChunkCount;
     xnData_[KFC_RS_SEQ_INTER_TAIL_INPUT] = fullChunkCount * chunkSize; // transit 与 output 的尾段偏移同值
     xnData_[KFC_RS_SEQ_INTER_TAIL_SIZE] = tailSize;
@@ -899,7 +894,6 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     CalcGoSize(
         tailSize, nhrLocalCopyLoopCount, CCU_MEMSLICE_SIZE * 8U, &xnData_[KFC_RS_SEQ_INTER_TAIL_GO_0],
         ccuProtocolVersion_);
-    xnData_[KFC_RS_SEQ_DONE_FLAG_STORAGE] = 0U; // 存储槽随参数下发清零（commit 拷贝生效）
 
     KERNEL_LOG(
         KERNEL_INFO,

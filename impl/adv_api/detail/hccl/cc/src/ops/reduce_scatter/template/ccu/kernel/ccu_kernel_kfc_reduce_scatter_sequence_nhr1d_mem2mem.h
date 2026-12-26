@@ -20,17 +20,16 @@
 
 namespace mc2_ops_hccl {
 
-// 框间 mission 薄包装：轮询框内 done flag 后按 full/tail 两段复用 NHR kernel；transit 槽 w = 窗口 w
-// 的本框 partial（间距 sliceSize），收尾拷出的槽 idx1 即全局 slice myRank 的完整和
+// 框间 mission 薄包装：按 full/tail 两段复用 NHR kernel；transit 槽 w = 窗口 w 的本框 partial
+// （间距 sliceSize），收尾拷出的槽 idx1 即全局 slice myRank 的完整和
 CcuResult CcuKfcReduceScatterSequenceNHR1DMem2MemKernel(
     ccu::variable transitAddr, ccu::variable outputAddr, ccu::variable tokenInfo, ccu::variable sliceSize,
     ccu::variable chunkSize, ccu::variable fullChunkLoopNum, ccu::variable tailOffset, ccu::variable tailSize,
-    ccu::variable doneFlagAddr, ccu::variable fullGoSize0, ccu::variable fullGoSize1, ccu::variable fullGoSize2,
-    ccu::variable fullGoSize3, ccu::variable tailGoSize0, ccu::variable tailGoSize1, ccu::variable tailGoSize2,
-    ccu::variable tailGoSize3, const ChannelHandle channels[], uint32_t channelCount, uint32_t rankSizeLevel1,
-    uint32_t rankIdxLevel1, const HcclDataType& dataType, const HcclDataType& outputType,
-    const HcclReduceOp& reduceType, const std::vector<KfcNhrStepInfo>& stepInfoVector,
-    const std::map<uint32_t, uint32_t>& rank2ChannelIdx);
+    ccu::variable fullGoSize0, ccu::variable fullGoSize1, ccu::variable fullGoSize2, ccu::variable fullGoSize3,
+    ccu::variable tailGoSize0, ccu::variable tailGoSize1, ccu::variable tailGoSize2, ccu::variable tailGoSize3,
+    const ChannelHandle channels[], uint32_t channelCount, uint32_t rankSizeLevel1, uint32_t rankIdxLevel1,
+    const HcclDataType& dataType, const HcclDataType& outputType, const HcclReduceOp& reduceType,
+    const std::vector<KfcNhrStepInfo>& stepInfoVector, const std::map<uint32_t, uint32_t>& rank2ChannelIdx);
 
 } // namespace mc2_ops_hccl
 

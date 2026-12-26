@@ -23,10 +23,10 @@
 namespace HcclSim {
 namespace CcuSt {
 
-// mission0（框内 mesh）与共享 CcuReduceScatterMesh1DMem2MemKernel 的 21 个形参一一对应
-constexpr uint32_t RS_SEQ_INTRA_TASK_ARG_COUNT = 22;
-// mission1（框间薄包装）与 CcuKfcReduceScatterSequenceNHR1DMem2MemKernel 的 10 个形参一一对应
-constexpr uint32_t RS_SEQ_INTER_TASK_ARG_COUNT = 17;
+// mission0（框内 mesh）与 CcuKfcReduceScatterSequenceMesh1DMem2MemKernel 的 21 个形参一一对应
+constexpr uint32_t RS_SEQ_INTRA_TASK_ARG_COUNT = 21;
+// mission1（框间薄包装）与 CcuKfcReduceScatterSequenceNHR1DMem2MemKernel 的 16 个形参一一对应
+constexpr uint32_t RS_SEQ_INTER_TASK_ARG_COUNT = 16;
 
 // 框内 kernelArg（CcuKernelArgKfcRsSequenceMesh1DMem2Mem）重建的 sim 配置
 struct ReduceScatterSeqIntraKernelConfig {
@@ -71,10 +71,9 @@ struct ReduceScatterSeqIntraLaunchConfig {
     uint64_t tailSize{0};
     std::array<uint64_t, 4> fullGoSize{};
     std::array<uint64_t, 4> tailGoSize{};
-    uint64_t doneFlagAddress{0};
 };
 
-// mission1：10 槽按薄包装形参序
+// mission1：16 槽按薄包装形参序
 struct ReduceScatterSeqInterLaunchConfig {
     uint64_t transitAddress{0};
     uint64_t outputAddress{0};
@@ -84,7 +83,6 @@ struct ReduceScatterSeqInterLaunchConfig {
     uint64_t fullChunkLoopNum{0}; // UINT64_MAX - fullChunkCount（不含尾）
     uint64_t tailOffset{0};       // fullChunkCount*chunkSize（transit 与 output 同值）
     uint64_t tailSize{0};
-    uint64_t doneFlagAddress{0};
     std::array<uint64_t, 4> fullGo{}; // NHR 收尾 GroupCopy 的 goSize（CalcGoSize(chunkSize, 8, 32K)）
     std::array<uint64_t, 4> tailGo{}; // 同上，按 tailSize
 };
