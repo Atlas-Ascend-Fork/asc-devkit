@@ -1,50 +1,58 @@
 ---
 name: asc-harness
-description: 初始化 Ascend C 算子开发工作区，挂载共享源码和专业技能，查找算子开发模块，并按需接入 cannbot-knowledge 远程 MCP 服务。
+description: 初始化 Ascend C 算子开发工作区，查看并挂载 asc-devkit 本仓与 cannbot-knowledge 外部知识/硬件事实原子能力，以及按需接入 cannbot-knowledge 远程 MCP 服务。
 ---
 
 # Ascend C 算子开发能力模块（`.asc_harness`）
 
-本目录提供 Ascend C 算子开发能力模块，直接依托当前 `asc-devkit` 仓库运行。
+本目录是 Ascend C 算子开发底层原子能力与轻量方法论 Skill 的统一入口，直接依托当前 `asc-devkit` 仓库运行，并与外部真源仓 `cannbot-knowledge` 通过声明式契约正交协同（完整本地化 CLI 与七阶段工作流由独立的 `asc-harness` 仓提供）。
 
-## 初始化算子开发工作区
+## 入口导航（人 / Agent / 机器契约）
+
+| 面向读者 | 入口文件 | 用途 |
+| --- | --- | --- |
+| **开发者（人侧总入口）** | `README.md`（本文件） | 全量能力版图、一行初始化/体检命令与远程 MCP 接入 |
+| **Coding Agent（Agent 总入口）** | [AGENT_GUIDE.md](AGENT_GUIDE.md) | 添加到 Claude Code / Codex / OpenCode / DSH 的指令卡：4 路 Query 意图路由、状态自检与外部能力降级规则 |
+| **外部知识与硬件事实能力** | [external/cannbot-knowledge.md](external/cannbot-knowledge.md) | 查看 `cannbot-knowledge` 提供的 `find-wikis`（C API/算子精品知识卡）与 `find-hardware-facts`（NPU 硬件事实）及一键挂接方式 |
+| **机器契约与两仓准入规范** | [provider.json](provider.json) · [PROVIDER.md](PROVIDER.md) | 机器可读全量能力清单（本地 22 Skill + 外部 2 Skill）与 G1–G8 分层门禁说明 |
+
+## 全量能力总览（5 大模块 · 24 个 Skill）
+
+`asc-devkit/.asc_harness` 与 `cannbot-knowledge` 采用两仓正交唯一真源设计（不复制副本、不向 Git 仓提交任何派生索引）：
+
+| 模块 | 来源仓 | 契约版本 | 职责与代表 Skill | 入口 |
+| --- | --- | --- | --- | --- |
+| [`modules/apis/`](modules/apis/README.md) | 本仓直供 | `apis.v1` | `asc-devkit` 只读白名单、C API 本地注释规则、4 级 FTS5 头文件索引 + SIMT 扫描（`asc-harness-query-find-kernel-apis`） | [apis/README.md](modules/apis/README.md) |
+| [`modules/samples/`](modules/samples/README.md) | 本仓直供 | `samples.v1` | 去 CANNBENCH 的独立 C API 算子样例与可检索阅读面（`asc-harness-query-find-samples`） | [samples/README.md](modules/samples/README.md) |
+| [`modules/tools/`](modules/tools/README.md) | 本仓直供 | `tools.v1` | 调试与性能工具访问边界及输出 JSON Schema（`modules/skills/tools/` 下 8 个原子 ToolUse Skill） | [tools/README.md](modules/tools/README.md) |
+| [`modules/skills/`](modules/skills/README.md) | 本仓直供 | `skill-spec.v1` | 本仓 22 个独立 Skill（2 SDK Query + 8 ToolUse + 12 纯薄上层方法论 `design`/`debug`/`optimize`/`test`） | [skills/README.md](modules/skills/README.md) |
+| `facts`（`hardware_bundle`） | `cannbot-knowledge` | `facts.v1` | 多代 NPU 硬件规格与核内指令吞吐库（47 表 + 24 视图）及原子 Query Skill `asc-harness-query-find-hardware-facts` | [external/cannbot-knowledge.md](external/cannbot-knowledge.md) |
+| `wikis`（`wiki_bundle`） | `cannbot-knowledge` | `wikis.v1` | C API / Ascend C 精品知识卡、16 类算子优化/Tiling/排障专题分册及原子 Query Skill `asc-harness-query-find-wikis` | [external/cannbot-knowledge.md](external/cannbot-knowledge.md) |
+
+更多目录浏览说明见 [modules/README.md](modules/README.md) 与 [modules/skills/query/README.md](modules/skills/query/README.md)。
+
+## 快速开始：体检与初始化算子工作区
 
 初始化前，Agent 先询问用户 **“请指定算子工作区的绝对路径，可以是已有工程目录或准备新建的目录。”** 如果用户已明确指定本次工作区，直接使用该路径。未收到路径前不要创建目录或拉取仓库。
 
-将用户指定的完整路径作为 `ASC_WORKSPACE` 传给初始化命令。直接在该目录下创建 `.agent/` 和 `.asc_harness/`，不追加子目录。共享目录默认为 `$HOME/asc_harness`（可通过 `ASC_HARNESS_SHARED` 覆盖；本地仓库扫描根目录默认 `$HOME`，可通过 `ASC_HARNESS_HOME` 覆盖），工作区可以位于其他位置。
+### 1. 准备 `asc-devkit` 本仓并检查能力状态
 
-```text
-${ASC_HARNESS_SHARED:-$HOME/asc_harness}/
-├── modules -> <当前 asc-devkit 仓根>/.asc_harness/modules
-└── repos/
-    └── <仓库名>/
-        ├── objects.git/                 # 本地裸仓
-        └── worktrees/<完整提交号>/       # 共享源码，可保留多个版本
+如果当前尚未下载 `asc-devkit`（例如只单独拿到了本 README），先复用或浅克隆 `asc-devkit` 本仓；若已在 `asc-devkit` 仓根目录，会自动跳过克隆：
 
-$ASC_WORKSPACE/
-├── .agent/
-│   └── skills/
-│       └── <技能名> -> ../../.asc_harness/resources/skills/<分类>/<技能名>
-└── .asc_harness/
-    ├── repos/
-    │   └── <仓库名> -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/repos/<仓库名>/worktrees
-    └── resources/
-        ├── apis    -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/apis
-        ├── facts   -> <cannbot-knowledge>/knowledge/common/hardware_bundle
-        ├── samples -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/samples
-        ├── skills  -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/skills
-        ├── tools   -> ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/tools
-        └── wikis   -> <cannbot-knowledge>/knowledge/ops/ascendc/wiki_bundle
+```sh
+if [ ! -f ".asc_harness/scripts/init_workspace.py" ]; then
+    ASC_DEVKIT_DIR="${ASC_HARNESS_SHARED:-$HOME/asc_harness}/asc-devkit"
+    [ -d "$ASC_DEVKIT_DIR/.git" ] || git clone --depth=1 https://gitcode.com/cann/asc-devkit.git "$ASC_DEVKIT_DIR"
+    cd "$ASC_DEVKIT_DIR"
+fi
+
+# 查看本地与外部能力就绪状态（零网络、只读）
+python3 .asc_harness/scripts/provider_bridge.py --status
 ```
 
-1. **准备共享模块**。将 `modules` 链接到当前开发仓，保留模块内的分类目录。
-2. **准备依赖源码**。优先复用共享目录中已有的提交和裸仓。缺少时，在 `${ASC_HARNESS_HOME:-$HOME}` 下查找远端仓库名匹配的 Git 仓库（无 origin 时按目录名匹配，跳过共享目录本身），使用本地已提交的 `HEAD`。只有本地没有对应仓库时才从 `https://gitcode.com/cann/<仓库名>.git` 拉取默认分支。依赖仓中的 `asc-devkit` 供按版本查阅，模块始终来自当前开发仓。
-3. **创建工作区**。每个仓库、每个模块各建一个链接。所有含 `SKILL.md` 的技能按名称平铺到 `.agent/skills/`，例如 `.agent/skills/asc-harness-query-find-wikis`。分类层级只保留在 `resources/skills/` 中。
-4. **预建本地派生缓存**。通过 `.asc_harness/scripts/provider_bridge.py` 统一调用 `asc-devkit`（`header_index.py build`）与 `cannbot-knowledge` 双自包含 Bundle（`hardware_bundle/build_db.py`、`wiki_bundle/build_wiki_index.py`），将 3 份本地派生缓存（`api-index`、统一 `hardware.sqlite3`、`wikis/catalog.json & topics.json`）预先构建到 `$ASC_HARNESS_CACHE_DIR`（默认 `~/.cache/asc_harness/`，兼容 `ASC_DEVKIT_CACHE_DIR`），绝不向 Git 仓提交任何派生索引。
+### 2. 初始化工作区（按需选择轻量模式或完整多仓模式）
 
-### 执行初始化
-
-在 `asc-devkit` 仓库根目录使用 Git 和 Python 3.10+ 执行。Agent 将本次用户指定的路径传入环境变量 `ASC_WORKSPACE`，不要沿用其他任务的值。手动执行时，未设置该变量会提示输入。后续检查与 Skill 命令使用同一个变量，切换终端时需重新导出本次路径。
+在 `asc-devkit` 仓库根目录使用 Git 和 Python 3.10+ 执行（共享目录默认 `${ASC_HARNESS_SHARED:-$HOME/asc_harness}`）：
 
 ```sh
 if [ -z "${ASC_WORKSPACE:-}" ]; then
@@ -52,133 +60,65 @@ if [ -z "${ASC_WORKSPACE:-}" ]; then
     IFS= read -r ASC_WORKSPACE
 fi
 export ASC_WORKSPACE
-python3 - <<'PY'
-import os
-import re
-import subprocess
-import sys
-from pathlib import Path
 
-home = Path(os.environ.get("ASC_HARNESS_HOME") or Path.home()).expanduser().resolve()
-shared = Path(os.environ.get("ASC_HARNESS_SHARED") or (home / "asc_harness")).expanduser().resolve()
-value = os.environ.get("ASC_WORKSPACE", "")
-if not Path(value).is_absolute():
-    raise SystemExit("请提供工作区的绝对路径")
-workspace = Path(value).resolve()
-if workspace.exists() and not workspace.is_dir():
-    raise SystemExit(f"工作区路径已被文件占用 {workspace}")
-modules = shared / "modules"
-repos = shared / "repos"
-names = ("ops-nn", "ops-transformer", "ops-math", "ops-cv",
-         "asc-devkit", "asc-tools", "cannbot-knowledge", "cannbot-dsl")
+# 方式 A · 轻量模式（推荐）：挂载本仓（含 repos/asc-devkit）+ 自动复用/浅克隆 cannbot-knowledge 单仓，预建 3 份缓存，挂齐全部 24 个 Skill
+python3 .asc_harness/scripts/init_workspace.py --workspace "$ASC_WORKSPACE" --mode minimal
 
-def link(path, target, *, relative=False):
-    if not target.is_dir():
-        raise SystemExit(f"缺少目录 {target}")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if path.is_symlink() and path.resolve() == target.resolve():
-        return
-    if path.exists() or path.is_symlink():
-        raise SystemExit(f"路径冲突，请检查 {path}")
-    path.symlink_to(os.path.relpath(target, path.parent) if relative
-                    else target, target_is_directory=True)
-
-def git_value(path, *args):
-    result = subprocess.run(["git", "-C", path, *args], capture_output=True, text=True)
-    return result.stdout.strip() if result.returncode == 0 else ""
-
-# 1. 建立共享模块入口。
-link(modules, Path.cwd() / ".asc_harness/modules")
-repos.mkdir(parents=True, exist_ok=True)
-
-# 2. 查找本地检出，不扫描共享目录、Git 对象库和已发现仓库的源码。
-local = {}
-if home.is_dir():
-    for directory, dirs, _ in os.walk(home):
-        path = Path(directory)
-        if path == shared:
-            dirs.clear()
-            continue
-        dirs.sort()
-        if not (path / ".git").exists() and not (
-                (path / "HEAD").is_file() and (path / "objects").is_dir()):
-            continue
-        dirs.clear()
-        url = git_value(path, "remote", "get-url", "origin").removesuffix(".git")
-        name = url.rsplit("/", 1)[-1] if url else path.name.removesuffix(".git")
-        if name in names and git_value(path, "rev-parse", "--verify", "HEAD"):
-            local.setdefault(name, path)
-
-for name in names:
-    root = repos / name
-    trees = root / "worktrees"
-    bare = root / "objects.git"
-    trees.mkdir(parents=True, exist_ok=True)
-    if any(re.fullmatch("[0-9a-f]{40}", p.name) and (p / ".git").exists()
-           and git_value(p, "rev-parse", "HEAD") == p.name for p in trees.iterdir()):
-        continue
-    if not bare.exists():
-        source = local.get(name, f"https://gitcode.com/cann/{name}.git")
-        print(f"准备 {name}，来源 {source}", flush=True)
-        subprocess.run(["git", "clone", "--bare", "--depth=1", "--no-local",
-                        str(source), bare], check=True)
-    commit = git_value(bare, "rev-parse", "--verify", "HEAD^{commit}")
-    if not commit:
-        raise SystemExit(f"无法读取提交，请检查 {bare}")
-    subprocess.run(["git", "-C", bare, "worktree", "add", "--detach",
-                    trees / commit, commit], check=True)
-
-# 3. 挂载本仓模块和依赖源码，再通过 provider_bridge 挂载 cannbot-knowledge 的 hardware_bundle/wiki_bundle 与 2 个原子 Query Skill。
-resources = workspace / ".asc_harness/resources"
-for name in ("apis", "samples", "skills", "tools"):
-    link(resources / name, modules / name)
-for name in names:
-    link(workspace / ".asc_harness/repos" / name, repos / name / "worktrees")
-for entry in sorted((resources / "skills").glob("*/*/SKILL.md")):
-    link(workspace / ".agent/skills" / entry.parent.name, entry.parent, relative=True)
-
-# 4. 预建 C API 4 级头文件索引；若本地存在 cannbot-knowledge，则自动经 provider_bridge 挂载 facts/wikis 与预建缓存。
-subprocess.run(
-    [sys.executable, str(modules / "apis/comments/scripts/header_index.py"),
-     "build", "--sdk-root", str(Path.cwd())],
-    check=True,
-)
-ck_trees = sorted((repos / "cannbot-knowledge" / "worktrees").iterdir())
-if ck_trees and (ck_trees[0] / "knowledge/common/hardware_bundle/bundle.json").is_file():
-    subprocess.run(
-        [sys.executable, str(Path.cwd() / ".asc_harness/scripts/provider_bridge.py"),
-         "--cannbot-knowledge", str(ck_trees[0]),
-         "--workspace", str(workspace), "--mode", "attach"],
-        check=True,
-    )
-PY
+# 方式 B · 完整多仓模式：额外准备 ops-nn / ops-transformer / ops-math / ops-cv / asc-tools / cannbot-dsl 共 8 个仓的共享 worktree
+python3 .asc_harness/scripts/init_workspace.py --workspace "$ASC_WORKSPACE" --mode full
 ```
 
-重复执行会复用已有检出和正确的链接，补齐缺失项。遇到链接冲突时保留原内容并停止。拉取失败时，检查对应仓库的网络和访问权限后重试。
+> 也可直接调用 `provider_bridge.py --bootstrap` 按需控制挂载范围（均自动复用本地检出或仅浅克隆 `cannbot-knowledge` 单仓，且不创建 `.asc_harness/repos/` 源码链接）：
+> - **整套挂载本地 4 模块 + 外部 `facts`/`wikis` 双 Bundle + 全部 24 个 Skill**（不含 `repos/`）：
+>   ```sh
+>   python3 .asc_harness/scripts/provider_bridge.py --bootstrap --workspace "$ASC_WORKSPACE" --mode standalone
+>   ```
+> - **仅在已有工作区挂载/刷新外部 `cannbot-knowledge` 双 Bundle 与 2 个外部 Query Skill**（不改动本仓资源与其余 22 个 Skill）：
+>   ```sh
+>   python3 .asc_harness/scripts/provider_bridge.py --bootstrap --workspace "$ASC_WORKSPACE" --mode attach
+>   ```
 
-### 检查结果
+初始化后的工作区布局如下（`minimal` 模式挂入 `asc-devkit` 与 `cannbot-knowledge` 2 个仓；`full` 模式挂齐全部 8 个仓）：
+
+```text
+${ASC_HARNESS_SHARED:-$HOME/asc_harness}/
+├── asc-devkit/                          # 未提前 clone 时由前置命令拉取的本仓
+├── modules -> <当前 asc-devkit 仓根>/.asc_harness/modules      # full 模式创建
+└── repos/
+    └── <仓库名>/
+        ├── objects.git/                 # 本地裸仓
+        └── worktrees/<完整提交号>/       # 共享源码，可保留多个版本
+
+$ASC_WORKSPACE/
+├── .agents/
+│   └── skills/
+│       └── <技能名> -> ...               # 全部 24 个 Skill（22 本仓 + 2 外部 Query）平铺挂载
+├── .agent/
+│   └── skills -> ../.agents/skills      # 兼容目录链接
+└── .asc_harness/
+    ├── config/providers.json            # 两仓 Provider 装配记录
+    ├── repos/                           # minimal 模式挂载 asc-devkit + cannbot-knowledge；full 模式挂载 8 仓
+    └── resources/
+        ├── apis    -> <asc-devkit>/.asc_harness/modules/apis
+        ├── facts   -> <cannbot-knowledge>/knowledge/common/hardware_bundle
+        ├── samples -> <asc-devkit>/.asc_harness/modules/samples
+        ├── skills  -> <asc-devkit>/.asc_harness/modules/skills
+        ├── tools   -> <asc-devkit>/.asc_harness/modules/tools
+        └── wikis   -> <cannbot-knowledge>/knowledge/ops/ascendc/wiki_bundle
+```
+
+重复执行会复用已有检出和正确的链接，补齐缺失项；遇到用户已有非托管目录或文件冲突时自动停止并保护原内容。拉取失败时，检查对应仓库的网络和访问权限后重试（或先通过下方远程 MCP 方式接入 `cannbot-knowledge`）。
+
+### 3. 检查装配结果
 
 ```sh
-ls -l "${ASC_HARNESS_SHARED:-$HOME/asc_harness}/"
-ls -l "$ASC_WORKSPACE/.agent/skills/"
+python3 .asc_harness/scripts/provider_bridge.py --status --workspace "$ASC_WORKSPACE"
+ls -l "$ASC_WORKSPACE/.agents/skills/"
 ls -l "$ASC_WORKSPACE/.asc_harness/resources/"
 ls -l "$ASC_WORKSPACE/.asc_harness/repos/"
-ls "$ASC_WORKSPACE/.asc_harness/repos/ops-nn/"
 ```
 
-最后一条命令列出 `ops-nn` 的可用提交号。通过 `$ASC_WORKSPACE/.asc_harness/repos/<仓库名>/<完整提交号>/` 读取共享源码，算子代码和测试文件直接放在 `$ASC_WORKSPACE/` 下。
-
-## 模块导航
-
-`asc-devkit/.asc_harness` 承载 `APIs`（`apis.v1`）、`Samples`（`samples.v1`）、`Tools` 契约及上层 Skills（`design`/`debug`/`optimize`/`test`）；硬件事实与垂域精品知识库及其原子 Query Skill 由 `cannbot-knowledge` 垂域 Bundle 唯一提供，通过 [`scripts/provider_bridge.py`](scripts/provider_bridge.py) 在工作区装配（分工契约见 [`PROVIDER.md`](PROVIDER.md) 与 [`provider.json`](provider.json)）。
-
-| 模块目录 | 职责 | 入口文档 |
-| --- | --- | --- |
-| [`modules/apis/`](modules/apis/README.md) | `asc-devkit` 只读访问清单、C API 本地注释规则与 4 级头文件索引 | [apis/README.md](modules/apis/README.md) |
-| [`modules/samples/`](modules/samples/README.md) | C API 算子样例与可检索阅读面 | [samples/README.md](modules/samples/README.md) |
-| [`modules/skills/`](modules/skills/README.md) | 本仓独立专业技能（SDK `query` / `tools` / `design` / `debug` / `optimize` / `test`）与 `skill-spec.json` 准入规范 | [skills/README.md](modules/skills/README.md) |
-| [`modules/tools/`](modules/tools/README.md) | 调试与性能调优工具（`asc-tools` / `msprof`）的访问边界与输出 JSON Schema | [tools/README.md](modules/tools/README.md) |
-| `cannbot-knowledge/{hardware_bundle,wiki_bundle}` | 对称扁平自包含 Bundle：统一硬件事实与核内指令吞吐库（47 表 + 24 视图）、垂域精品 `wikis` 卡与本地缓存引擎及各自同仓维护的原子 Query Skill | [PROVIDER.md](PROVIDER.md) |
+通过 `$ASC_WORKSPACE/.asc_harness/repos/<仓库名>/<完整提交号>/` 可按提交读取共享源码（`minimal` 模式含 `asc-devkit` 与 `cannbot-knowledge`，`full` 模式含全部 8 仓），算子代码和测试文件直接放在 `$ASC_WORKSPACE/` 下。
 
 ## 本地缓存约定
 
@@ -191,7 +131,7 @@ ls "$ASC_WORKSPACE/.asc_harness/repos/ops-nn/"
 
 ## cannbot-knowledge 知识查询 MCP 接入指南
 
-通过 cannbot-knowledge 远程 MCP 服务，AI 助手可以检索昇腾和 CANN 技术资料、阅读知识卡片并引用来源。服务仅提供只读工具，客户端无需安装 `knowledge-query` Skill。
+通过 cannbot-knowledge 远程 MCP 服务，AI 助手可以检索昇腾和 CANN 技术资料、阅读知识卡片并引用来源。服务仅提供只读工具，客户端无需安装 `knowledge-query` Skill，也无需本地克隆 `cannbot-knowledge` 仓库。
 
 ### 1. 选择接入方式
 

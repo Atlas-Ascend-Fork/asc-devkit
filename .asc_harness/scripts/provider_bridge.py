@@ -36,6 +36,8 @@ HARNESS_ROOT = Path(__file__).resolve().parents[1]
 LOCAL_PROVIDER_PATH = HARNESS_ROOT / "provider.json"
 UPPER_CATEGORIES = ("design", "debug", "optimize", "test", "evaluate")
 CACHE_NAMESPACE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+COMMIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+MCP_GUIDE_REF = ".asc_harness/README.md#cannbot-knowledge-知识查询-mcp-接入指南"
 REQUIRED_MANIFEST_STR_FIELDS = (
     "bundle_id",
     "provider_id",
@@ -59,6 +61,376 @@ def load_json(path: Path) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise ValueError(f"expected JSON object in {path}")
     return data
+
+
+def default_shared_root() -> Path:
+    if os.environ.get("ASC_HARNESS_SHARED"):
+        return Path(os.environ["ASC_HARNESS_SHARED"]).expanduser().resolve()
+    home = Path(os.environ.get("ASC_HARNESS_HOME") or Path.home()).expanduser().resolve()
+    return (home / "asc_harness").resolve()
+
+
+def _git_output(path: Path, *args: str) -> str:
+    try:
+        proc = subprocess.run(["git", "-C", str(path), *args], capture_output=True, text=True, check=False)
+    except OSError:
+        return ""
+    return proc.stdout.strip() if proc.returncode == 0 else ""
+
+
+def _repo_has_expected_manifests(repo_root: Path, ext_spec: dict[str, Any]) -> bool:
+    if not repo_root.is_dir():
+        return False
+    modules_spec = ext_spec.get("modules") or {}
+    if not isinstance(modules_spec, dict) or not modules_spec:
+        return False
+    for mod_spec in modules_spec.values():
+        if not isinstance(mod_spec, dict):
+            return False
+        raw_manifest = mod_spec.get("manifest_path")
+        if not isinstance(raw_manifest, str) or not raw_manifest.strip():
+            return False
+        if not (repo_root / raw_manifest).is_file():
+            return False
+    return True
+
+
+def _iter_valid_worktrees(trees_dir: Path, ext_spec: dict[str, Any]) -> list[Path]:
+    if not trees_dir.is_dir():
+        return []
+    found: list[Path] = []
+    for entry in sorted(trees_dir.iterdir()):
+        if entry.is_dir() and _repo_has_expected_manifests(entry, ext_spec):
+            found.append(entry.resolve())
+    found.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    return found
+
+
+def discover_external_checkout(
+    repo_name: str,
+    ext_spec: dict[str, Any],
+    *,
+    explicit_path: Path | None = None,
+    workspace: Path | None = None,
+    shared_root: Path | None = None,
+) -> Path | None:
+    """Locate an existing local checkout of an external provider without touching the network."""
+    if explicit_path is not None:
+        resolved = explicit_path.expanduser().resolve()
+        return resolved if resolved.is_dir() else None
+
+    candidates: list[Path] = []
+    for env_key in ("ASC_CANNBOT_KNOWLEDGE_ROOT", "CANNBOT_KNOWLEDGE_ROOT"):
+        env_val = os.environ.get(env_key, "").strip()
+        if env_val:
+            candidates.append(Path(env_val).expanduser())
+
+    if workspace is not None:
+        ws = workspace.expanduser().resolve()
+        cfg_path = ws / ".asc_harness" / "config" / "providers.json"
+        if cfg_path.is_file():
+            try:
+                prior = load_json(cfg_path)
+                prov_entry = (prior.get("providers") or {}).get(repo_name) or {}
+                prior_root = prov_entry.get("repo_root")
+                if isinstance(prior_root, str) and prior_root.strip():
+                    candidates.append(Path(prior_root).expanduser())
+            except (OSError, ValueError):
+                pass
+        ws_trees = ws / ".asc_harness" / "repos" / repo_name
+        candidates.extend(_iter_valid_worktrees(ws_trees, ext_spec))
+
+    sroot = (shared_root or default_shared_root()).expanduser().resolve()
+    candidates.extend(_iter_valid_worktrees(sroot / "repos" / repo_name / "worktrees", ext_spec))
+
+    devkit_root = HARNESS_ROOT.parent
+    candidates.append(devkit_root.parent / repo_name)
+
+    seen: set[Path] = set()
+    for cand in candidates:
+        try:
+            resolved = cand.resolve()
+        except OSError:
+            continue
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        if _repo_has_expected_manifests(resolved, ext_spec):
+            return resolved
+    return None
+
+
+def bootstrap_external_repo(
+    repo_name: str,
+    ext_spec: dict[str, Any],
+    *,
+    explicit_path: Path | None = None,
+    workspace: Path | None = None,
+    shared_root: Path | None = None,
+) -> tuple[Path, str]:
+    """Reuse an existing valid checkout or shallow-clone only the single external provider repo."""
+    if explicit_path is not None:
+        resolved = explicit_path.expanduser().resolve()
+        if not resolved.is_dir():
+            raise FileNotFoundError(f"explicit {repo_name} path does not exist or is not a directory: {resolved}")
+        if not _repo_has_expected_manifests(resolved, ext_spec):
+            raise ValueError(f"explicit {repo_name} checkout is missing expected bundle manifests: {resolved}")
+        return resolved, "reused_local"
+
+    existing = discover_external_checkout(
+        repo_name, ext_spec, explicit_path=None, workspace=workspace, shared_root=shared_root
+    )
+    if existing is not None:
+        return existing, "reused_local"
+
+    repo_url = ext_spec.get("repository")
+    if not isinstance(repo_url, str) or not repo_url.strip():
+        raise ValueError(f"external provider {repo_name!r} has no repository URL in provider.json")
+
+    sroot = (shared_root or default_shared_root()).expanduser().resolve()
+    repo_root = sroot / "repos" / repo_name
+    bare = repo_root / "objects.git"
+    trees = repo_root / "worktrees"
+    trees.mkdir(parents=True, exist_ok=True)
+
+    if not bare.exists():
+        proc = subprocess.run(
+            ["git", "clone", "--bare", "--depth=1", "--no-local", repo_url, str(bare)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"failed to clone {repo_name} from {repo_url}: {proc.stderr.strip() or proc.stdout.strip()}"
+            )
+
+    commit = _git_output(bare, "rev-parse", "--verify", "HEAD^{commit}")
+    if not commit or not COMMIT_SHA_RE.fullmatch(commit):
+        raise RuntimeError(f"unable to resolve HEAD commit from bare repo {bare}")
+
+    wt_dir = trees / commit
+    if not (wt_dir / ".git").exists():
+        proc = subprocess.run(
+            ["git", "-C", str(bare), "worktree", "add", "--detach", str(wt_dir), commit],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(
+                f"failed to create worktree for {repo_name} at {wt_dir}: {proc.stderr.strip() or proc.stdout.strip()}"
+            )
+    return wt_dir.resolve(), "cloned_shared_worktree"
+
+
+def _skill_mount_state(ws: Path | None, skill_id: str) -> str | None:
+    if ws is None:
+        return None
+    for sroot in (ws / ".agents" / "skills", ws / ".agent" / "skills"):
+        entry = sroot / skill_id
+        if entry.exists() and (entry / "SKILL.md").is_file():
+            return str(entry.resolve())
+    return None
+
+
+def _resource_mount_state(ws: Path | None, mount_name: str) -> str | None:
+    if ws is None:
+        return None
+    entry = ws / ".asc_harness" / "resources" / mount_name
+    if entry.exists() and entry.is_dir():
+        return str(entry.resolve())
+    return None
+
+
+def inspect_status(
+    local_provider: dict[str, Any],
+    *,
+    cache_root: Path,
+    workspace: Path | None = None,
+    cannbot_knowledge: Path | None = None,
+    shared_root: Path | None = None,
+) -> dict[str, Any]:
+    """Inspect local and external capabilities without modifying files or touching the network."""
+    ws = workspace.expanduser().resolve() if workspace is not None else None
+    sroot = (shared_root or default_shared_root()).expanduser().resolve()
+
+    local_modules: dict[str, dict[str, Any]] = {}
+    for mod_name, mod_cfg in sorted((local_provider.get("modules") or {}).items()):
+        mod_dir = (HARNESS_ROOT / str(mod_cfg.get("root", ""))).resolve()
+        cache_ns = mod_cfg.get("cache_namespace")
+        cache_dir = (cache_root / str(cache_ns)).resolve() if cache_ns else None
+        local_modules[mod_name] = {
+            "contract_version": mod_cfg.get("contract_version"),
+            "root": str(mod_dir),
+            "ready": mod_dir.is_dir(),
+            "mounted_in_workspace": _resource_mount_state(ws, mod_name),
+            "cache_dir": str(cache_dir) if cache_dir else None,
+            "cache_present": bool(cache_dir and cache_dir.is_dir() and any(cache_dir.iterdir())),
+        }
+
+    local_skills: dict[str, dict[str, Any]] = {}
+    for skill_id, scfg in sorted((local_provider.get("skills") or {}).items()):
+        sdir = (HARNESS_ROOT / str(scfg.get("path", ""))).resolve()
+        mounted = _skill_mount_state(ws, skill_id)
+        local_skills[skill_id] = {
+            "source": local_provider["provider_id"],
+            "layer": scfg.get("layer"),
+            "category": scfg.get("category"),
+            "status": "mounted" if mounted else ("ready" if (sdir / "SKILL.md").is_file() else "missing"),
+            "path": str(sdir),
+            "mounted_target": mounted,
+        }
+
+    external_providers_status: dict[str, dict[str, Any]] = {}
+    external_skills: dict[str, dict[str, Any]] = {}
+    missing_external: list[str] = []
+
+    for prov_id, ext_spec in sorted((local_provider.get("external_providers") or {}).items()):
+        explicit = cannbot_knowledge if prov_id == "cannbot-knowledge" else None
+        detected = discover_external_checkout(
+            prov_id, ext_spec, explicit_path=explicit, workspace=ws, shared_root=sroot
+        )
+        verified: dict[str, Any] | None = None
+        verify_error: str | None = None
+        if detected is not None:
+            try:
+                verified = verify_external_provider(detected, prov_id, ext_spec)
+            except Exception as exc:
+                verify_error = str(exc)
+        elif explicit is not None:
+            resolved_explicit = explicit.expanduser().resolve()
+            verify_error = f"explicit {prov_id} path does not exist or is not a directory: {resolved_explicit}"
+
+        mod_states: dict[str, dict[str, Any]] = {}
+        for mod_name, mod_spec in sorted((ext_spec.get("modules") or {}).items()):
+            skill_id = str(mod_spec["skill"])
+            mount_name = str(mod_spec.get("resource_mount", mod_name))
+            mounted_res = _resource_mount_state(ws, mount_name)
+            mounted_skill = _skill_mount_state(ws, skill_id)
+            bundle_info = (verified["bundles"].get(mod_name) if verified else None) or {}
+            cache_ns = bundle_info.get("cache_namespace") or ("hardware" if mod_name == "hardware" else mod_name)
+            cache_dir = (cache_root / str(cache_ns)).resolve()
+            cache_present = cache_dir.is_dir() and any(cache_dir.iterdir())
+
+            if mounted_skill:
+                skill_status = "mounted"
+            elif verified is not None:
+                skill_status = "checkout_ready"
+            else:
+                skill_status = "not_attached"
+                missing_external.append(skill_id)
+
+            mod_states[mod_name] = {
+                "bundle_id": mod_spec.get("bundle_id"),
+                "contract_version": mod_spec.get("contract_version"),
+                "resource_mount": mount_name,
+                "skill": skill_id,
+                "status": skill_status,
+                "mounted_in_workspace": mounted_res,
+                "cache_dir": str(cache_dir),
+                "cache_present": cache_present,
+            }
+            external_skills[skill_id] = {
+                "source": prov_id,
+                "layer": "base",
+                "category": "query",
+                "module": mod_name,
+                "contract_version": mod_spec.get("contract_version"),
+                "status": skill_status,
+                "target": (verified["skills"][skill_id]["target"] if verified else None),
+                "mounted_target": mounted_skill,
+            }
+
+        external_providers_status[prov_id] = {
+            "repository": ext_spec.get("repository"),
+            "detected_checkout": str(detected) if detected else None,
+            "verified": verified is not None,
+            "verify_error": verify_error,
+            "modules": mod_states,
+        }
+
+    ws_placeholder = str(ws) if ws is not None else "$ASC_WORKSPACE"
+    return {
+        "ok": True,
+        "harness_root": str(HARNESS_ROOT),
+        "cache_root": str(cache_root),
+        "shared_root": str(sroot),
+        "workspace": str(ws) if ws is not None else None,
+        "summary": {
+            "local_skills_total": len(local_skills),
+            "external_skills_total": len(external_skills),
+            "total_skills": len(local_skills) + len(external_skills),
+            "external_skills_not_attached": len(missing_external),
+            "all_external_attached": len(missing_external) == 0,
+        },
+        "local_modules": local_modules,
+        "external_providers": external_providers_status,
+        "skills": {**local_skills, **external_skills},
+        "next_actions": {
+            "bootstrap_minimal": (
+                f"python3 .asc_harness/scripts/provider_bridge.py --bootstrap "
+                f"--workspace {ws_placeholder} --mode standalone"
+            ),
+            "init_minimal": (
+                f"python3 .asc_harness/scripts/init_workspace.py --workspace {ws_placeholder} --mode minimal"
+            ),
+            "init_full": f"python3 .asc_harness/scripts/init_workspace.py --workspace {ws_placeholder} --mode full",
+            "mcp_guide": MCP_GUIDE_REF,
+            "entrypoints": {
+                "human": ".asc_harness/README.md",
+                "agent": ".asc_harness/AGENT_GUIDE.md",
+                "external_guide": ".asc_harness/external/cannbot-knowledge.md",
+                "provider_manifest": ".asc_harness/provider.json",
+            },
+        },
+    }
+
+
+def _format_status_text(payload: dict[str, Any]) -> str:
+    summary = payload["summary"]
+    lines = [
+        f"Ascend C Harness Capability Status ({payload['harness_root']})",
+        f"  Cache root:   {payload['cache_root']}",
+        f"  Workspace:    {payload['workspace'] or '(not specified; pass --workspace <PATH> to inspect mounts)'}",
+        f"  Skills:       {summary['total_skills']} total "
+        f"({summary['local_skills_total']} local asc-devkit + "
+        f"{summary['external_skills_total']} external cannbot-knowledge)",
+        "",
+        "Local modules (asc-devkit/.asc_harness):",
+    ]
+    for mod_name, info in payload["local_modules"].items():
+        flag = "READY" if info["ready"] else "MISSING"
+        cache_flag = f" cache={'yes' if info['cache_present'] else 'no'}" if info["cache_dir"] else ""
+        lines.append(f"  - {mod_name:<8} [{flag}] ({info['contract_version']}){cache_flag}")
+
+    lines.append("")
+    lines.append("External providers:")
+    for prov_id, pinfo in payload["external_providers"].items():
+        checkout = pinfo["detected_checkout"] or "not found locally"
+        lines.append(f"  * {prov_id} ({pinfo['repository']})")
+        lines.append(f"    checkout: {checkout}")
+        if pinfo["verify_error"]:
+            lines.append(f"    error:    {pinfo['verify_error']}")
+        for mod_name, minfo in pinfo["modules"].items():
+            cache_flag = "yes" if minfo["cache_present"] else "no"
+            lines.append(
+                f"    - {mod_name:<8} [{minfo['status'].upper():<14}] "
+                f"skill={minfo['skill']} ({minfo['contract_version']}) cache={cache_flag}"
+            )
+
+    if not summary["all_external_attached"]:
+        nxt = payload["next_actions"]
+        lines.extend(
+            [
+                "",
+                "How to enable external hardware/wiki Query Skills (choose one):",
+                f"  1) Minimal local bootstrap (clones only cannbot-knowledge): {nxt['bootstrap_minimal']}",
+                f"  2) Remote read-only MCP fallback guide: {nxt['mcp_guide']}",
+                f"  3) Agent entrypoint & full guide: {nxt['entrypoints']['agent']} / {nxt['entrypoints']['human']}",
+            ]
+        )
+    return "\n".join(lines)
 
 
 def default_cache_root() -> Path:
@@ -596,11 +968,20 @@ def main(argv: list[str] | None = None) -> int:
     wants_json = "--json" in raw_argv
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cannbot-knowledge", type=Path, required=True, help="Path to cannbot-knowledge checkout")
-    parser.add_argument("--workspace", type=Path, help="Target operator workspace")
+    parser.add_argument("--cannbot-knowledge", type=Path, default=None, help="Path to cannbot-knowledge checkout")
+    parser.add_argument("--workspace", type=Path, default=None, help="Target operator workspace")
     parser.add_argument("--mode", choices=["attach", "standalone"], default="attach")
     parser.add_argument("--categories", default="all", help="Categories used in standalone mode")
     parser.add_argument("--cache-dir", type=Path, default=default_cache_root())
+    parser.add_argument("--shared-root", type=Path, default=None, help="Shared worktree root for --bootstrap")
+    parser.add_argument(
+        "--status", action="store_true", help="Read-only capability & mount status check (no network, no writes)"
+    )
+    parser.add_argument(
+        "--bootstrap",
+        action="store_true",
+        help="Reuse local checkout or shallow-clone only cannbot-knowledge, build caches, and mount workspace",
+    )
     parser.add_argument("--skip-caches", action="store_true")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(raw_argv)
@@ -612,9 +993,38 @@ def main(argv: list[str] | None = None) -> int:
         if "cannbot-knowledge" not in ext_providers:
             raise ValueError("provider.json missing external_providers['cannbot-knowledge']")
         ext_spec = ext_providers["cannbot-knowledge"]
-        external_provider = verify_external_provider(args.cannbot_knowledge, "cannbot-knowledge", ext_spec)
-
         cache_root = args.cache_dir.expanduser().resolve()
+
+        if args.status:
+            status_payload = inspect_status(
+                local_provider,
+                cache_root=cache_root,
+                workspace=args.workspace,
+                cannbot_knowledge=args.cannbot_knowledge,
+                shared_root=args.shared_root,
+            )
+            if wants_json:
+                print(json.dumps(status_payload, ensure_ascii=False, indent=2))
+            else:
+                print(_format_status_text(status_payload))
+            return 0
+
+        bootstrap_source: str | None = None
+        if args.bootstrap:
+            ck_path, bootstrap_source = bootstrap_external_repo(
+                "cannbot-knowledge",
+                ext_spec,
+                explicit_path=args.cannbot_knowledge,
+                workspace=args.workspace,
+                shared_root=args.shared_root,
+            )
+        elif args.cannbot_knowledge is not None:
+            ck_path = args.cannbot_knowledge
+        else:
+            raise ValueError("provide --cannbot-knowledge <path>, or pass --bootstrap (or --status to inspect)")
+
+        external_provider = verify_external_provider(ck_path, "cannbot-knowledge", ext_spec)
+
         caches = [] if args.skip_caches else build_caches(local_provider, external_provider, cache_root)
         mounted = None
         if args.workspace:
@@ -631,6 +1041,8 @@ def main(argv: list[str] | None = None) -> int:
             "ok": True,
             "cache_root": str(cache_root),
             "providers": [local_provider["provider_id"], external_provider["provider_id"]],
+            "external_checkout": external_provider["repo_root"],
+            "bootstrap_source": bootstrap_source,
             "caches_built": caches,
             "workspace": str(args.workspace.expanduser().resolve()) if args.workspace else None,
             "mode": args.mode if args.workspace else None,
@@ -645,6 +1057,8 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(payload, ensure_ascii=False, indent=2))
         else:
             print(f"Verified providers: {', '.join(payload['providers'])}")
+            if bootstrap_source:
+                print(f"External checkout ({bootstrap_source}): {payload['external_checkout']}")
             print(f"Caches built: {len(caches)} -> {payload['cache_root']}")
             if mounted:
                 print(f"Mounted ({args.mode}): {payload['mounted_skills_count']} skills in {payload['workspace']}")
