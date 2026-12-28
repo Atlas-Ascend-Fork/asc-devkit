@@ -33,27 +33,30 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：不支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/deprecated_interface/asc_mmad_mx_deprecated_res.md#id1 -->
 
 ## 功能说明
@@ -187,12 +190,12 @@ PIPE_M
   - Scale矩阵需覆盖本次矩阵乘加所需的全部数据。ScaleA的M维需向上补齐到16的倍数，K维大小为K / 32；ScaleB的K维大小为K / 32，N维需向上补齐到16的倍数。对应的起始地址与占用空间不能超出MX Buffer的范围。
   - 当M为1且`disable_gemv`为false时，默认开启GEMV模式。此时从L0A Buffer读取矩阵A时按照ND格式读取，矩阵A需按照ND格式排布，起始地址仍需满足[表3](#asc_mmad_mx_param_table)中的对齐要求。
 
-<!-- npu="950" id60 -->
+<!-- npu="950" id9 -->
 - 同步约束说明：
 
   对于Ascend 950PR&950DT系列产品，硬件支持自动保序。在输入矩阵沿K轴分块计算并将结果累加到同一块L0C Buffer时，无需在相邻两次矩阵乘加指令之间插入`PIPE_M`同步。
 
-<!-- end id60 -->
+<!-- end id9 -->
 
 - UnitFlag约束说明：
 

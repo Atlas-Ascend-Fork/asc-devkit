@@ -37,27 +37,30 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：不支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/deprecated_interface/asc_mmad_deprecated_res.md#id1 -->
 
 ## 功能说明
@@ -66,17 +69,17 @@ version_changes:
 
 **入参`unit_flag`类型为`uint8_t`的`asc_mmad`接口以及`asc_mmad_sync`接口已废弃。请使用入参`unit_flag_mode`类型为`asc_unit_flag_mode`的[asc_mmad](../cube_compute/mmad_compute/asc_mmad.md)接口替代；原同步功能请通过新接口和`asc_sync()`实现，具体请参见[asc_sync](../sync/intra_core_sync/asc_sync.md)。**
 
-<!-- npu="A3,910b" id18 -->
+<!-- npu="A3,910b" id9 -->
 针对如下产品型号：
 
-<!-- npu="A3" id22 -->
+<!-- npu="A3" id10 -->
 Atlas A3系列产品
-<!-- end id22 -->
-<!-- npu="910b" id23 -->
+<!-- end id10 -->
+<!-- npu="910b" id11 -->
 Atlas A2系列产品
-<!-- end id23 -->
+<!-- end id11 -->
 **入参带有`feat_offset`参数的`asc_mmad`、`asc_mmad_s4`接口以及全部`asc_mmad_sync`、`asc_mmad_s4_sync`接口已废弃。带`feat_offset`参数的接口请改用不带该参数且使用`asc_unit_flag_mode`的对应接口。**
-<!-- end id18 -->
+<!-- end id9 -->
 
 本接口是Ascend C面向AI芯片的矩阵乘加（Mmad）核心计算接口，专为高性能算子开发设计，封装了NPU硬件的矩阵乘加计算能力，广泛用于神经网络层（如全连接层、卷积层）、数值计算类算子的开发，其计算公式如下：
 
@@ -86,7 +89,7 @@ $$
 
 其中，A、B、C分别为左、右、结果矩阵，C矩阵可以通过配置本接口的参数，初始化为全0矩阵、L0C Buffer中的矩阵或Bias矩阵，各矩阵的信息说明见下表：
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id12 -->
 **表** 矩阵信息说明（[NPU架构版本3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
 
 | 矩阵 | 存储位置 | 形状（行数×列数） | 数据格式 | 分形大小（行数×列数） |
@@ -97,9 +100,9 @@ $$
 | Bias（用于C矩阵初始化） | BiasTable Buffer | 1×N，使用时通过广播复制M行来初始化C矩阵 | ND | - |
 
 表格中K0的取值为`32B / sizeof(dtype)`，`dtype`为矩阵的数据类型。
-<!-- end id8 -->
+<!-- end id12 -->
 
-<!-- npu="A3,910b" id19 -->
+<!-- npu="A3,910b" id13 -->
 **表** 矩阵信息说明（[NPU架构版本2201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
 
 | 矩阵 | 存储位置 | 形状 | 数据格式 | 分形大小 |
@@ -110,13 +113,13 @@ $$
 | Bias（用于C矩阵初始化） | BiasTable Buffer | 1×N，使用时通过广播复制M行来初始化C矩阵 | ND | - |
 
 K0的取值为`32B / sizeof(dtype)`，`dtype`为矩阵的数据类型。当数据类型为`int4b_t`时，`K0 = 64`。
-<!-- end id19 -->
+<!-- end id13 -->
 
 本接口为矩阵计算接口，仅在AIC上生效。
 
 ## 函数原型
 
-<!-- npu="950" id12 -->
+<!-- npu="950" id14 -->
 
 ### 函数原型（[NPU架构版本3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
 
@@ -177,9 +180,9 @@ __aicore__ inline void asc_mmad(__cc__ float* c_matrix,
                                 bool c_matrix_source,
                                 bool c_matrix_init_val)
 ```
-<!-- end id12 -->
+<!-- end id14 -->
 
-<!-- npu="A3,910b" id20 -->
+<!-- npu="A3,910b" id15 -->
 
 ### 函数原型（[NPU架构版本2201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
 
@@ -349,11 +352,11 @@ __aicore__ inline void asc_mmad_sync(__cc__ float* c_matrix,
                                      bool c_matrix_source,
                                      bool c_matrix_init_val)
 ```
-<!-- end id20 -->
+<!-- end id15 -->
 
 ## 参数说明
 
-<!-- npu="950" id14 -->
+<!-- npu="950" id16 -->
 **表** 参数说明（[NPU架构版本3510](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="asc_mmad_param_table"></a>
 
 | 参数名 | 输入/输出 | 描述 |
@@ -369,9 +372,9 @@ __aicore__ inline void asc_mmad_sync(__cc__ float* c_matrix,
 | c_matrix_source | 输入 | 当参数`c_matrix_init_val`为false时，配置矩阵C的初始值来源。<br>&nbsp;&nbsp;&bull; false：矩阵C的初始值来源于L0C Buffer。<br>&nbsp;&nbsp;&bull; true：矩阵C的初始值来源于BiasTable Buffer。 |
 | c_matrix_init_val | 输入 | 配置是否将矩阵C的初始值设置为0。<br>&nbsp;&nbsp;&bull; true：将矩阵C的初始值设置为0，参数`c_matrix_source`不生效。<br>&nbsp;&nbsp;&bull; false：不执行清零操作，矩阵C的初始值由参数`c_matrix_source`配置。 |
 
-<!-- end id14 -->
+<!-- end id16 -->
 
-<!-- npu="A3,910b" id21 -->
+<!-- npu="A3,910b" id17 -->
 **表** 参数说明（[NPU架构版本2201](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）
 
 | 参数名 | 输入/输出 | 描述 |
@@ -390,7 +393,7 @@ __aicore__ inline void asc_mmad_sync(__cc__ float* c_matrix,
 | c_matrix_source | 输入 | 当`c_matrix_init_val`为false时，配置矩阵C的初始值是否来自BiasTable Buffer。 |
 | c_matrix_init_val | 输入 | 配置是否将矩阵C的初始值设置为0。 |
 
-<!-- end id21 -->
+<!-- end id17 -->
 
 ## 返回值说明
 
@@ -406,40 +409,40 @@ PIPE_M
 - `left_height`、`n_dim`、`right_width`中的任意一个值为0时，接口将被视为NOP（空操作）。
 
 - 内存使用约束说明：
-  <!-- npu="950" id10 -->
+  <!-- npu="950" id18 -->
   - 针对Ascend 950PR&950DT系列产品:
 
       - L0C Buffer大小为256KB，L0A Buffer和L0B Buffer大小均为64KB。BiasTable Buffer大小为4KB。矩阵的起始地址和占用空间不能超出对应Buffer的范围。
       - 各矩阵的起始地址需满足[参数说明](#asc_mmad_param_table)中的对齐要求。操作数的其他地址约束请参考[存储单元说明](../general_description_and_constraints.md#存储单元说明)。
       - 申请矩阵存储空间时，需使用按照分形大小补齐后的数值进行申请：M、N分别向上补齐到16的倍数，K向上补齐到K0的倍数，K0的取值为`32B / sizeof(dtype)`，`dtype`为矩阵的数据类型。`left_height`、`n_dim`和`right_width`仍传入矩阵的有效M、K、N值，补齐部分为无效数据，不参与结果矩阵有效区域的计算。
       - 当M为1且`disable_gemv`为false时，将开启GEMV模式。此时从L0A Buffer读取矩阵A时按照ND格式读取，矩阵A需按照ND格式排布，起始地址仍需按照512字节对齐。
-  <!-- end id10 -->
+  <!-- end id18 -->
 
-  <!-- npu="A3,910b" id11 -->
+  <!-- npu="A3,910b" id19 -->
   - 针对如下产品型号：
 
-    <!-- npu="A3" id16 -->
+    <!-- npu="A3" id20 -->
     Atlas A3系列产品
-    <!-- end id16 -->
-    <!-- npu="910b" id17 -->
+    <!-- end id20 -->
+    <!-- npu="910b" id21 -->
     Atlas A2系列产品
-    <!-- end id17 -->
+    <!-- end id21 -->
     L0C Buffer大小为128KB，L0A Buffer和L0B Buffer大小均为64KB。BiasTable Buffer大小为1KB。矩阵的起始地址和占用空间不能超出对应Buffer的范围。
-  <!-- end id11 -->
+  <!-- end id19 -->
 
 - 同步约束说明：
 
-  <!-- npu="A3,910b" id60 -->
+  <!-- npu="A3,910b" id22 -->
 
   对于Atlas A3系列产品和Atlas A2系列产品，在输入矩阵沿K轴分块计算并将结果累加到同一块L0C Buffer且`(left_height / 16) * (right_width / 16) < 10`时，需在相邻两次矩阵乘加指令之间调用[asc_sync_pipe](../sync/intra_core_sync/asc_sync_pipe.md)，并将入参`pipe`设置为`PIPE_M`。
 
-  <!-- end id60 -->
+  <!-- end id22 -->
 
-  <!-- npu="950" id61 -->
+  <!-- npu="950" id23 -->
 
   对于Ascend 950PR&950DT系列产品，硬件支持自动保序。在输入矩阵沿K轴分块计算并将结果累加到同一块L0C Buffer时，无需在相邻两次矩阵乘加指令之间插入`PIPE_M`同步。
 
-  <!-- end id61 -->
+  <!-- end id23 -->
 
 - UnitFlag约束说明：
 
