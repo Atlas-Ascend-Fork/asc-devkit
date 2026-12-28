@@ -129,19 +129,16 @@ SelectorStatus AlltoAllVAutoSelector::SelectCcuScheduleAlgo(
                     __func__);
                 return SelectorStatus::NOT_MATCH;
             }
-            // hccl 侧 int8 判断借 union 重叠读 all2AllDataDes.sendType，此处直接用 all2AllVDataDes 语义等价
-            if (opParam.all2AllVDataDes.sendType == HcclDataType::HCCL_DATA_TYPE_INT8) {
-                HCCL_WARNING("[Algo][AlltoAllVAutoSelector] int8 is not supported yet for ccu_schedule mode.");
-                return SelectorStatus::NOT_MATCH;
-            }
             if (topoInfo->userRankSize > A2AV_CCU_MAX_RANK_SIZE) {
                 HCCL_WARNING(
                     "[Algo][AlltoAllVAutoSelector] rankSize[%u] exceeds the ccu_schedule limit[%u].",
                     topoInfo->userRankSize, A2AV_CCU_MAX_RANK_SIZE);
                 return SelectorStatus::NOT_MATCH;
             }
-            // 与单级路径契约一致：2Die 形态与 pcie 混插未全连通的 level0 不选 SoleMesh
-            // （hccl 多级分支缺此检查属其既有缺口，不照抄）
+            // 与单级路径契约一致：2Die 形态与 pcie 混插未全连通的 level0 不选 SoleMesh 系
+            // （hccl 多级分支缺此检查属其既有缺口，不照抄）。该守卫同样覆盖下方命中的 MultiLink：
+            // 其 2Die 壳对“每对端跨两 die 各一条链路”的拓扑会判为 2Plus6（三 kernel，超 KFC 双 mission
+            // 上限），TWO_DIE_* 形态不在支持面内；A2A 版多级分支同款守卫，两算子选路一致
             if (topoInfo->level0MeshType == Level0MeshType::TWO_DIE_REGULAR ||
                 topoInfo->level0MeshType == Level0MeshType::TWO_DIE_NOT_REGULAR) {
                 HCCL_WARNING(
@@ -155,14 +152,18 @@ SelectorStatus AlltoAllVAutoSelector::SelectCcuScheduleAlgo(
                 return SelectorStatus::NOT_MATCH;
             }
             if (topoInfo->userRankSize <= CONCURRENT_RANK_LIMIT) {
+                if (opParam.all2AllVDataDes.sendType == HcclDataType::HCCL_DATA_TYPE_INT8) {
+                    HCCL_WARNING("[Algo][AlltoAllVAutoSelector] int8 is not supported yet for ccu_schedule mode.");
+                    return SelectorStatus::NOT_MATCH;
+                }
                 selectAlgName = "CcuSchedAllToAllVSoleMesh";
                 HCCL_INFO("[AlltoAllVAutoSelector][%s] Algo match[%s].", __func__, selectAlgName.c_str());
                 return SelectorStatus::MATCH;
             }
+            // >4P 落 MultiLink：dtype 全放行（pattern 侧 kDtypeMaskAll；数据面按 dtypeSize 纯字节搬运）
             selectAlgName = "CcuSchedAllToAllVSoleMeshMultiLink";
-            HCCL_WARNING(
-                "[AlltoAllVAutoSelector][%s] algo[%s] not registered, not supported.", __func__, selectAlgName.c_str());
-            return SelectorStatus::NOT_MATCH;
+            HCCL_INFO("[AlltoAllVAutoSelector][%s] Algo match[%s].", __func__, selectAlgName.c_str());
+            return SelectorStatus::MATCH;
         }
         // 多 server 纯 CLOS：L0 每框一个 CLOS 实例（多实例时 topoInstNum!=1 落到
         // CalcLevel0TopoShape 的默认 CLOS 兜底），L1 为覆盖通信域的单个跨框 CLOS 实例，
@@ -171,9 +172,7 @@ SelectorStatus AlltoAllVAutoSelector::SelectCcuScheduleAlgo(
         // L0 上跨框对端无路径，只看 layer0 会报 there is no link。
         // 通道仍按 DIE1-only 建（单 kernel 全 channel 须同 die），选单 kernel 的 SoleMesh；
         // MultiLink 按双 die 建两次链，本形态用不上。
-        // 与单层纯 CLOS 分支同门：rank 上界 CCU_CLOS_MAX_RANK_SIZE、非 pcieMix；
-        // A2AV CCU kernel 对数据类型只做按 dtypeSize 的字节搬运（无规约/升格），int8 与单层
-        // 纯 CLOS 一样放行。
+        // 与单层纯 CLOS 分支同门：rank 上界 CCU_CLOS_MAX_RANK_SIZE、非 pcieMix。
         if (topoInfo->userRankSize > CCU_CLOS_MAX_RANK_SIZE) {
             HCCL_WARNING(
                 "[AlltoAllVAutoSelector][%s] rankSize[%u] exceeds CCU_CLOS_MAX_RANK_SIZE[%u] in multi-level clos.",

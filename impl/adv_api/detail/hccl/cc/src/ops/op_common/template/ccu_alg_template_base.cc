@@ -29,6 +29,20 @@ HcclResult GetTokenByAddr(uint64_t addr, uint64_t size, uint64_t& token)
 
 CcuAlgTemplateBase::CcuAlgTemplateBase() {}
 
+// static 上下文共用的带宽系数查询（GetChannelBwCoeff 的无状态本体，
+// 供 static 的 CalcDieSplitRatio/PartitionChannelsFor2Die 调用）
+static HcclResult QueryChannelBwCoeff(
+    HcclComm comm, uint32_t rankId, const HcclChannelDesc& channelDesc, uint32_t& bwCoeff)
+{
+    EndpointAttrBwCoeff tmpBwCoeff{};
+    uint32_t infoLen = sizeof(EndpointAttrBwCoeff);
+    CHK_RET(HcclRankGraphGetEndpointInfo(
+        comm, rankId, &(channelDesc.localEndpoint), ENDPOINT_ATTR_BW_COEFF, infoLen, &tmpBwCoeff));
+    bwCoeff = tmpBwCoeff;
+    HCCL_INFO("[CcuAlgTemplateBase::GetChannelBwCoeff] rank[%d]: get channel bwCoeff [%d]", rankId, bwCoeff);
+    return HcclResult::HCCL_SUCCESS;
+}
+
 CcuAlgTemplateBase::CcuAlgTemplateBase(
     const OpParam& param, const u32 rankId, // 传通信域的rankId，userRank
     const std::vector<std::vector<u32>>& subCommRanks)
@@ -122,13 +136,7 @@ HcclResult CcuAlgTemplateBase::GetChannelDieId(
 HcclResult CcuAlgTemplateBase::GetChannelBwCoeff(
     HcclComm comm, uint32_t rankId, const HcclChannelDesc& channelDesc, uint32_t& bwCoeff) const
 {
-    EndpointAttrBwCoeff tmpBwCoeff{};
-    uint32_t infoLen = sizeof(EndpointAttrBwCoeff);
-    CHK_RET(HcclRankGraphGetEndpointInfo(
-        comm, rankId, &(channelDesc.localEndpoint), ENDPOINT_ATTR_BW_COEFF, infoLen, &tmpBwCoeff));
-    bwCoeff = tmpBwCoeff;
-    HCCL_INFO("[CcuAlgTemplateBase::GetChannelBwCoeff] rank[%d]: get channel bwCoeff [%d]", rankId, bwCoeff);
-    return HcclResult::HCCL_SUCCESS;
+    return QueryChannelBwCoeff(comm, rankId, channelDesc, bwCoeff);
 }
 
 HcclResult CcuAlgTemplateBase::ReverseChannelPerDieIfNeed(
@@ -267,6 +275,290 @@ HcclResult CcuAlgTemplateBase::GetToken(const BuffInfo& buffinfo, uint64_t& toke
         static_cast<unsigned long long>(buffinfo.inputSize), static_cast<unsigned long long>(buffinfo.outputSize),
         static_cast<unsigned long long>(buffinfo.hcclBuff.size));
     return HCCL_E_PTR;
+}
+
+// ============================================================================
+// 以下五件（CalcDieSplitRatio/HasLinkOnNetLayer0/SplitChannelsByDie/
+// PartitionChannelsFor2Die/ReorderAndLogKernelGroups）迁自 hccl
+// ccu_alg_template_base.cc，为 A2A/A2AV MultiLink 两壳共用的 die 分桶序列；
+// §8 微重构 S2 届时对这批函数做公共序列归一，迁移期保持 hccl 原形态直迁。
+// ============================================================================
+
+HcclResult CcuAlgTemplateBase::CalcDieSplitRatio(
+    HcclComm comm, uint32_t myRank, bool is2Plus6, const std::vector<HcclChannelDesc>& majorChs,
+    const std::vector<HcclChannelDesc>& minorChs, double& ratio)
+{
+    ratio = 1.0;
+    if (is2Plus6 && !majorChs.empty() && !minorChs.empty()) {
+        uint32_t majorBw = 0;
+        uint32_t minorBw = 0;
+        // GetChannelBwCoeff 是无状态 const 成员，static 上下文借类名限定调用（devkit 形态；
+        // hccl 原版 base 全函数为 static）
+        CHK_RET(QueryChannelBwCoeff(comm, myRank, majorChs[0], majorBw));
+        CHK_RET(QueryChannelBwCoeff(comm, myRank, minorChs[0], minorBw));
+        if (majorBw + minorBw > 0) {
+            ratio = static_cast<double>(majorBw) / (majorBw + minorBw);
+        }
+    }
+    return HCCL_SUCCESS;
+}
+
+HcclResult CcuAlgTemplateBase::HasLinkOnNetLayer0(HcclComm comm, uint32_t myRank, uint32_t remoteRank, bool& hasLink)
+{
+    hasLink = false;
+    constexpr uint32_t NET_LAYER_0 = 0;
+    CommLink* linkList = nullptr;
+    uint32_t linkNum = 0;
+    CHK_RET(HcclRankGraphGetLinks(comm, NET_LAYER_0, myRank, remoteRank, &linkList, &linkNum));
+    hasLink = (linkNum > 0);
+    HCCL_DEBUG(
+        "[CcuAlgTemplateBase::HasLinkOnNetLayer0] rank[%u] to remoteRank[%u] on netLayer0 hasLink[%d].", myRank,
+        remoteRank, hasLink);
+    return HcclResult::HCCL_SUCCESS;
+}
+
+// 按dieId将channel分类：单channel的归入singleChByDie(框内mesh链路)，多channel的归入multiChByDie(CLOS跨框链路)。
+// 若任一远端rank有多channel，则判定为2Plus6拓扑。closPeers(可选)收集所有CLOS远端rank。
+HcclResult CcuAlgTemplateBase::SplitChannelsByDie(
+    HcclComm comm, uint32_t myRank, std::map<u32, std::vector<HcclChannelDesc>>& rankIdToChannelDesc,
+    std::map<uint32_t, std::vector<HcclChannelDesc>>& singleChByDie,
+    std::map<uint32_t, std::vector<HcclChannelDesc>>& multiChByDie, bool& is2Plus6, std::set<u32>* closPeers)
+{
+    using DieIdType = uint32_t;
+    const uint32_t dieIdTypeSize = sizeof(DieIdType);
+    for (auto& rankToChannels : rankIdToChannelDesc) {
+        u32 remoteRank = rankToChannels.first;
+        std::vector<HcclChannelDesc>& channelList = rankToChannels.second;
+        bool isMulti = channelList.size() > 1;
+        if (isMulti) {
+            is2Plus6 = true;
+            if (closPeers != nullptr) {
+                closPeers->insert(remoteRank);
+            }
+        }
+        for (const auto& channel : channelList) {
+            DieIdType dieId = 0;
+            EndpointDesc localEndpoint = channel.localEndpoint;
+            CHK_RET(HcclRankGraphGetEndpointInfo(
+                comm, myRank, &localEndpoint, ENDPOINT_ATTR_DIE_ID, dieIdTypeSize, static_cast<void*>(&dieId)));
+            (isMulti ? multiChByDie : singleChByDie)[dieId].emplace_back(channel);
+        }
+    }
+    return HCCL_SUCCESS;
+}
+
+// 将SplitChannelsByDie的结果分配到具体kernel槽位。
+// 2Plus6: singleChByDie→FULLMESH，multiChByDie中与fullmesh同dieId的→CLOS_MINOR，其余→CLOS_MAJOR；
+//         FULLMESH恒含myRank用于本地拷贝；singleChByDie为空时FULLMESH仅有本地拷贝无远端channel。
+// 非2Plus6: 按net layer 0链路判定各die归属，FULLMESH恒含myRank用于本地拷贝。
+//   size>=2: it0HasLink则it0→FULLMESH+it1→CLOS_MAJOR，否则反转；
+//   size==1: it0HasLink则→FULLMESH，否则→CLOS_MAJOR（FULLMESH仅做本地拷贝，channels为空）；
+//   size==0: 报错。
+HcclResult CcuAlgTemplateBase::PartitionChannelsFor2Die(
+    HcclComm comm, const std::map<uint32_t, std::vector<HcclChannelDesc>>& singleChByDie,
+    const std::map<uint32_t, std::vector<HcclChannelDesc>>& multiChByDie, bool is2Plus6, uint32_t myRank,
+    uint32_t& kernelCount, uint32_t& fullmeshDieId,
+    std::array<std::vector<HcclChannelDesc>, MAX_KERNEL_NUM_2DIE>& kernelChannels,
+    std::array<std::vector<u32>, MAX_KERNEL_NUM_2DIE>& kernelRankGroup, const std::string& tag)
+{
+    auto fillKernel = [&kernelChannels, &kernelRankGroup](
+                          uint32_t kernelIdx, const std::vector<HcclChannelDesc>& channels) {
+        for (const auto& ch : channels) {
+            kernelChannels[kernelIdx].emplace_back(ch);
+            kernelRankGroup[kernelIdx].push_back(ch.remoteRank);
+        }
+    };
+
+    if (is2Plus6) {
+        kernelCount = MAX_KERNEL_NUM_2DIE;
+        fullmeshDieId = 0;
+        if (!singleChByDie.empty()) {
+            fullmeshDieId = singleChByDie.begin()->first;
+            fillKernel(KERNEL_FULLMESH, singleChByDie.at(fullmeshDieId));
+        }
+        kernelRankGroup[KERNEL_FULLMESH].push_back(myRank);
+        for (const auto& [dieId, dieChannels] : multiChByDie) {
+            fillKernel(dieId == fullmeshDieId ? KERNEL_CLOS_MINOR : KERNEL_CLOS_MAJOR, dieChannels);
+        }
+        // 无 mesh 链路时 fullmeshDieId 可能选错，用 bwCoeff 校验：CLOS_MAJOR(6口) bwCoeff 应 >= CLOS_MINOR(2口)
+        if (!kernelChannels[KERNEL_CLOS_MAJOR].empty() && !kernelChannels[KERNEL_CLOS_MINOR].empty()) {
+            uint32_t majorBw = 0;
+            uint32_t minorBw = 0;
+            CHK_RET(QueryChannelBwCoeff(comm, myRank, kernelChannels[KERNEL_CLOS_MAJOR][0], majorBw));
+            CHK_RET(QueryChannelBwCoeff(comm, myRank, kernelChannels[KERNEL_CLOS_MINOR][0], minorBw));
+            if (majorBw < minorBw) {
+                std::swap(kernelChannels[KERNEL_CLOS_MAJOR], kernelChannels[KERNEL_CLOS_MINOR]);
+                std::swap(kernelRankGroup[KERNEL_CLOS_MAJOR], kernelRankGroup[KERNEL_CLOS_MINOR]);
+            }
+        }
+    } else {
+        CHK_PRT_RET(
+            singleChByDie.empty(),
+            HCCL_ERROR(
+                "[%s][PartitionChannels] singleChByDie is empty, "
+                "non-2Plus6 topology requires at least 1 die but got 0.",
+                tag.c_str()),
+            HcclResult::HCCL_E_INTERNAL);
+        kernelCount = MAX_KERNEL_NUM_2DIE - 1;
+        auto it0 = singleChByDie.begin();
+        bool it0HasLink = false;
+        CHK_RET(HasLinkOnNetLayer0(comm, myRank, it0->second.front().remoteRank, it0HasLink));
+        if (singleChByDie.size() == 1) {
+            fullmeshDieId = it0->first;
+            fillKernel(it0HasLink ? KERNEL_FULLMESH : KERNEL_CLOS_MAJOR, it0->second);
+            if (it0HasLink) {
+                kernelCount = 1;
+            }
+        } else {
+            auto it1 = std::next(it0);
+            fullmeshDieId = it0HasLink ? it0->first : it1->first;
+            for (const auto& [dieId, dieChannels] : singleChByDie) {
+                fillKernel(dieId == fullmeshDieId ? KERNEL_FULLMESH : KERNEL_CLOS_MAJOR, dieChannels);
+            }
+        }
+        kernelRankGroup[KERNEL_FULLMESH].push_back(myRank);
+    }
+
+    HCCL_INFO(
+        "[%s][PartitionChannels] Rank[%d], is2Plus6[%d], kernelCount[%u], "
+        "fullmeshRankGroup[%zu], closMajorRankGroup[%zu], closMinorRankGroup[%zu].",
+        tag.c_str(), myRank, is2Plus6, kernelCount, kernelRankGroup[KERNEL_FULLMESH].size(),
+        kernelRankGroup[KERNEL_CLOS_MAJOR].size(), kernelRankGroup[KERNEL_CLOS_MINOR].size());
+    return HcclResult::HCCL_SUCCESS;
+}
+
+// 将rank序列拼接为逗号分隔字符串，用于日志打印
+static std::string RanksToStr(const std::vector<u32>& ranks)
+{
+    std::string s;
+    for (size_t i = 0; i < ranks.size(); i++) {
+        if (i > 0) {
+            s += ", ";
+        }
+        s += std::to_string(ranks[i]);
+    }
+    return s;
+}
+
+// 将rankGroup中前remoteCount个peer建立rank->index映射
+static std::map<u32, size_t> BuildRankIndexMap(const std::vector<u32>& rankGroup, size_t remoteCount)
+{
+    std::map<u32, size_t> rankToIdx;
+    for (size_t i = 0; i < remoteCount; i++) {
+        rankToIdx[rankGroup[i]] = i;
+    }
+    return rankToIdx;
+}
+
+// 按板粒度对称遍历，返回remote peer在原rankGroup中的索引顺序
+// 先确定myRank所在板，然后按板距从近到远对称选取右侧板(升序)和左侧板(降序)
+static std::vector<size_t> BuildSymmetricOrder(
+    const std::map<u32, size_t>& rankToIdx, uint32_t myRank, uint32_t rankSize, uint32_t peerGroupSize)
+{
+    std::vector<size_t> newOrder;
+    uint32_t numBoards = rankSize / peerGroupSize;
+    uint32_t myBoard = myRank / peerGroupSize;
+    newOrder.reserve(rankSize - peerGroupSize);
+    for (uint32_t g = 1; g <= numBoards / 2; g++) {
+        uint32_t rightBoard = (myBoard + g) % numBoards;
+        for (uint32_t k = 0; k < peerGroupSize; k++) {
+            u32 r = rightBoard * peerGroupSize + k;
+            auto it = rankToIdx.find(r);
+            if (it != rankToIdx.end()) {
+                newOrder.push_back(it->second);
+            }
+        }
+        uint32_t leftBoard = (myBoard + numBoards - g) % numBoards;
+        if (leftBoard == rightBoard) {
+            continue;
+        }
+        for (int k = static_cast<int>(peerGroupSize) - 1; k >= 0; k--) {
+            u32 r = leftBoard * peerGroupSize + static_cast<u32>(k);
+            auto it = rankToIdx.find(r);
+            if (it != rankToIdx.end()) {
+                newOrder.push_back(it->second);
+            }
+        }
+    }
+    return newOrder;
+}
+
+// 按newOrder重排rankGroup和channels，末尾保留myRank（若hasMyRank）
+static void ApplyReorder(
+    std::vector<u32>& rankGroup, std::vector<HcclChannelDesc>& channels, const std::vector<size_t>& newOrder,
+    uint32_t myRank, bool hasMyRank)
+{
+    std::vector<u32> newRankGroup;
+    std::vector<HcclChannelDesc> newChannels;
+    newRankGroup.reserve(rankGroup.size());
+    newChannels.reserve(channels.size());
+    for (size_t idx : newOrder) {
+        newRankGroup.push_back(rankGroup[idx]);
+        if (idx < channels.size()) {
+            newChannels.push_back(channels[idx]);
+        }
+    }
+    if (hasMyRank) {
+        newRankGroup.push_back(myRank);
+    }
+    rankGroup = std::move(newRankGroup);
+    channels = std::move(newChannels);
+}
+
+// 以myRank为中心对称重排rankGroup和channels，使peer按距离myRank从近到远排序。
+// 这样batch发送时先处理离自己近的rank，减少拥塞；同时A→B与B→A落在同一batch，保证双向链路对称。
+// peerGroupSize: 对称分组的最小粒度（=同板卡数时按板对称，=1时逐个peer对称）
+static void ReorderRankGroupSymmetric(
+    std::vector<u32>& rankGroup, std::vector<HcclChannelDesc>& channels, uint32_t myRank, uint32_t rankSize,
+    uint32_t peerGroupSize)
+{
+    if (rankGroup.size() <= 1 || channels.empty() || rankSize == 0 || peerGroupSize == 0) {
+        return;
+    }
+    // rankGroup 末尾可能追加 myRank（本地拷贝），重排时跳过
+    bool hasMyRank = (rankGroup.back() == myRank);
+    size_t remoteCount = hasMyRank ? rankGroup.size() - 1 : rankGroup.size();
+    if (remoteCount <= 1) {
+        return;
+    }
+    if (rankSize % peerGroupSize != 0) {
+        HCCL_WARNING(
+            "[ReorderRankGroupSymmetric] rankSize[%u] not divisible by peerGroupSize[%u], skip reorder.", rankSize,
+            peerGroupSize);
+        return;
+    }
+    auto rankToIdx = BuildRankIndexMap(rankGroup, remoteCount);
+    auto newOrder = BuildSymmetricOrder(rankToIdx, myRank, rankSize, peerGroupSize);
+    if (newOrder.size() != remoteCount) {
+        HCCL_WARNING(
+            "[ReorderRankGroupSymmetric] newOrder size[%zu] != remoteCount[%zu], skip reorder.", newOrder.size(),
+            remoteCount);
+        return;
+    }
+    ApplyReorder(rankGroup, channels, newOrder, myRank, hasMyRank);
+}
+
+// 对所有CLOS kernel执行对称重排并打印rankGroup日志；FULLMESH kernel不重排，仅打印
+HcclResult CcuAlgTemplateBase::ReorderAndLogKernelGroups(
+    uint32_t myRank, uint32_t rankSize, bool is2Plus6, uint32_t kernelCount,
+    std::array<std::vector<HcclChannelDesc>, MAX_KERNEL_NUM_2DIE>& kernelChannels,
+    std::array<std::vector<u32>, MAX_KERNEL_NUM_2DIE>& kernelRankGroup, const std::string& tag)
+{
+    uint32_t boardSize = is2Plus6 ? static_cast<uint32_t>(kernelRankGroup[KERNEL_FULLMESH].size()) : 1;
+    for (uint32_t i = 0; i < kernelCount; i++) {
+        if (i == KERNEL_FULLMESH) {
+            HCCL_INFO(
+                "[%s] kernel[%u] FULLMESH rankGroup(%s), channels[%zu]", tag.c_str(), i,
+                RanksToStr(kernelRankGroup[i]).c_str(), kernelChannels[i].size());
+            continue;
+        }
+        uint32_t groupSize = is2Plus6 ? boardSize : 1;
+        ReorderRankGroupSymmetric(kernelRankGroup[i], kernelChannels[i], myRank, rankSize, groupSize);
+        HCCL_INFO(
+            "[%s] kernel[%u] CLOS rankGroup(%s), channels[%zu], groupSize[%u]", tag.c_str(), i,
+            RanksToStr(kernelRankGroup[i]).c_str(), kernelChannels[i].size(), groupSize);
+    }
+    return HCCL_SUCCESS;
 }
 
 } // namespace mc2_ops_hccl

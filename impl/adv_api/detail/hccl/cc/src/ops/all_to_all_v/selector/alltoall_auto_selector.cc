@@ -21,6 +21,9 @@ constexpr uint32_t CCU_MESH1D_MAX_RANK_SIZE = 16; // uint16_t event mask 最多�
 // 大禹纯 CLOS 单层 CCU 上限：event mask 已按 16 rank 一组拆分（ccu_kernel_all_to_all_mesh1d.cc），
 // 通道数组受 CcuKernelArgBase::channels[CCU_MAX_RANK_SIZE] 限制（CCU_MAX_RANK_SIZE=64）
 constexpr uint32_t CCU_CLOS_MAX_RANK_SIZE = 64;
+// 多级 level0 MESH_1D 的 CCU 上限（MultiLink 2Die 壳）：与 A2AV 版 A2AV_CCU_MAX_RANK_SIZE、
+// hccl A2A_CCU_MAX_RANK_SIZE 同值；TopoPattern 的 SetRankSize 上界须同步
+constexpr uint32_t A2A_CCU_MAX_RANK_SIZE = 64;
 
 namespace {
 bool IsDevType960() { return false; } // 960设备类型检测待实现
@@ -39,12 +42,35 @@ uint64_t AlltoAllAutoSelector::CalcDataSize(const OpParam& opParam, const TopoIn
 SelectorStatus AlltoAllAutoSelector::SelectMultiLevelAlgo(
     const TopoInfoWithNetLayerDetails* topoInfo, std::string& selectAlgName) const
 {
-    if (topoInfo->level0Topo == Level0Shape::MESH_1D && topoInfo->userRankSize <= 64U) {
-        // 对齐 hccl：多级 MESH_1D≤64 对应 MultiLink；未注册 → NOT_MATCH（报错由框架统一处理）
+    if (topoInfo->level0Topo == Level0Shape::MESH_1D) {
+        // 多级 MESH_1D → MultiLink（已注册：CcuTempAllToAllMesh1D2Die 2Die 壳）。CCU 路径无回退，
+        // 模板处理不了的拓扑须在选择期拒绝，而非落到资源阶段报错（rank 上限 / 2Die / pcieMix
+        // 三条与 A2AV 版多级分支逐条对齐；int8 为 A2AV 专属门，A2A 现役件与 hccl attrs 均无此口径）
+        if (topoInfo->userRankSize > A2A_CCU_MAX_RANK_SIZE) {
+            HCCL_WARNING(
+                "[AlltoAllAutoSelector][%s] rankSize[%u] exceeds A2A_CCU_MAX_RANK_SIZE[%u] in multi-level "
+                "topo.",
+                __func__, topoInfo->userRankSize, A2A_CCU_MAX_RANK_SIZE);
+            return SelectorStatus::NOT_MATCH;
+        }
+        // 2Die 形态：每对端跨两 die 各一条链路时被判为 2Plus6（三 kernel），超 KFC 双 mission 上限；
+        // level0 meshType 为 TWO_DIE_* 的拓扑不在本算法支持面内，与 A2AV 版契约一致
+        if (topoInfo->level0MeshType == Level0MeshType::TWO_DIE_REGULAR ||
+            topoInfo->level0MeshType == Level0MeshType::TWO_DIE_NOT_REGULAR) {
+            HCCL_WARNING(
+                "[AlltoAllAutoSelector][%s] 2-die level0 mesh is not supported by SoleMesh in multi-level "
+                "topo.",
+                __func__);
+            return SelectorStatus::NOT_MATCH;
+        }
+        if (topoInfo->level0PcieMix && !IsLayerAllConnetedWithTopo(topoInfo, 0, CommTopo::COMM_TOPO_1DMESH)) {
+            HCCL_WARNING("[AlltoAllAutoSelector] pcie mixed topo is not fully connected with 1dmesh in multi-level "
+                         "topo.");
+            return SelectorStatus::NOT_MATCH;
+        }
         selectAlgName = "CcuSchedAllToAllSoleMeshMultiLink";
-        HCCL_WARNING(
-            "[AlltoAllAutoSelector][%s] algo[%s] not registered, not supported.", __func__, selectAlgName.c_str());
-        return SelectorStatus::NOT_MATCH;
+        HCCL_INFO("[AlltoAllAutoSelector][%s] Algo match [%s].", __func__, selectAlgName.c_str());
+        return SelectorStatus::MATCH;
     }
     if (topoInfo->level0Topo == Level0Shape::CLOS) {
         // 多 server 纯 CLOS：L0 每框一个 CLOS 实例（多实例时 topoInstNum!=1 落到

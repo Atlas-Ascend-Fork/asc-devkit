@@ -956,9 +956,13 @@ TEST_F(CcuMc2TestSuite, algorithmMap_AllEntries)
     EXPECT_EQ(algorithmMap.at("CcuSchedAllReduceSoleNHR"), AlgorithmType::CcuSchedAllReduceSoleNHR);
     EXPECT_EQ(algorithmMap.at("CcuSchedAllReduceSoleNHRMultiLink"), AlgorithmType::CcuSchedAllReduceSoleNHRMultiLink);
     EXPECT_EQ(algorithmMap.at("CcuHalfAll2AllVMesh1D"), AlgorithmType::CcuHalfAll2AllVMesh1D);
+    // 161-163 已被并发 A2AV / A2AV MultiJetty / AR SoleNHRMultiLink 占用，Sequence 保留 164/165，
+    // 新增 A2A/A2AV MultiLink 使用 166/167。
+    EXPECT_EQ(algorithmMap.at("CcuSchedAllToAllSoleMeshMultiLink"), AlgorithmType::CcuSchedAllToAllSoleMeshMultiLink);
+    EXPECT_EQ(algorithmMap.at("CcuSchedAllToAllVSoleMeshMultiLink"), AlgorithmType::CcuSchedAllToAllVSoleMeshMultiLink);
     // CCU·AG·sequence[mesh,nhr]（两级序列，PC16 缺口①承接件）
     EXPECT_EQ(algorithmMap.at("CcuSchedAllGatherSequenceMeshNHR"), AlgorithmType::CcuSchedAllGatherSequenceMeshNHR);
-    EXPECT_EQ(algorithmMap.size(), 25U);
+    EXPECT_EQ(algorithmMap.size(), 27U);
 }
 
 TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
@@ -991,15 +995,17 @@ TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherSoleNHR), 159U);
     // 显式值尾部链：160/161/162/163/164 与设备侧 hccl_ccu_v0_def.h 镜像同值（"与宿主侧同值"契约锚）；
     // 161 已被 upstream 并发 A2AV（Concurrent）占用，MultiJetty 顺延 162，AllReduce NHR MultiLink 顺延
-    // 163，sequence[mesh,nhr] 再顺延 164
+    // 163，Sequence AG/RS 保留 164/165，新增 MultiLink 使用 166/167
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSoleNHR), 160U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMeshConcurrent), 161U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMeshMultiJetty), 162U);
-    // AllReduce NHR 1D MultiJetty MultiLink（本仓迁移），163；sequence[mesh,nhr] 再顺延 164
+    // AllReduce NHR 1D MultiJetty MultiLink（本仓迁移），163
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSoleNHRMultiLink), 163U);
+    // Sequence AG/RS 保留旧协议值，新增 MultiLink 算法追加编号。
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherSequenceMeshNHR), 164U);
-    // 两级 Mesh+NHR 串行 RS（本仓迁移），165（164 已被 AllGatherSequenceMeshNHR 占用）
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSequenceMeshNHR), 165U);
+    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllSoleMeshMultiLink), 166U);
+    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMeshMultiLink), 167U);
 }
 
 TEST_F(CcuMc2TestSuite, HcclAllocComResourceByTiling_CcuPath)

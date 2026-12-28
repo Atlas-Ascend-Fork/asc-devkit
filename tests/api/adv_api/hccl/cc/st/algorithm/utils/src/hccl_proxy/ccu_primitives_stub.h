@@ -122,6 +122,8 @@ public:
     void operator=(const VariableExpr& expr) const;
     void operator=(uint64_t immediate) const;
     void operator+=(const variable& other) const;
+    // 立即数自增（asc-comm 提供 uint16_t 重载；int 提升后落此重载）
+    void operator+=(uint16_t immediate) const;
     VariableExpr operator+(const variable& other) const;
     VariableExpr operator-(const variable& other) const;
     VariableExpr operator*(const variable& other) const;

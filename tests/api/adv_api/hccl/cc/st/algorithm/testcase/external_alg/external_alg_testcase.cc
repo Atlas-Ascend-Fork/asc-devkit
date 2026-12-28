@@ -217,10 +217,10 @@ const HcclCMDType COLL_CMDS[] = {
 
 // 不变量：V2 注册表 ↔ AlgMetaRegistry 双向满射。本目标全量编译所有注册现场
 // （18 个 executor 文件，-DMC2_CLIENT_ENABLE_CCU=1 且无 AICPU_COMPILE 守卫裁剪），可见全部
-// 65 行 sidecar（COLL_CMDS 域内 64 行 + HALF_ALLTOALLV 域外 1 行）——COLL_CMDS 按 cmd 分布：
-// AG 18 / RS 20 / AR 12 / A2A 7 / A2AV 7（含 RS 一条 ZAxisDetour 行、AG concur[mesh,nhr] 行、
-// upstream 新迁 CcuSchedAllToAllVSoleMeshMultiJetty、AG parallel[mesh,nhr] 与 AG/RS 的 sequence[mesh,nhr]）。
-// Mc2GetSupportAlgList
+// 67 行 sidecar（COLL_CMDS 域内 66 行 + HALF_ALLTOALLV 域外 1 行）——COLL_CMDS 按 cmd 分布：
+// AG 18 / RS 20 / AR 12 / A2A 8 / A2AV 8（含 RS 一条 ZAxisDetour 行、AG concur[mesh,nhr] 行、
+// upstream 新迁 CcuSchedAllToAllVSoleMeshMultiJetty、AG parallel[mesh,nhr] 与 AG/RS 的 sequence[mesh,nhr]、
+// A2A/A2AV MultiLink 各一行）。 Mc2GetSupportAlgList
 // TopoPattern 化
 TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
 {
@@ -236,14 +236,14 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
         std::sort(metaNames.begin(), metaNames.end());
         EXPECT_EQ(v2Tags, metaNames) << "cmd=" << static_cast<u32>(cmd);
     }
-    // 精确分布锚：AG 18 / RS 20 / AR 12 / A2A 7 / A2AV 7（AG 含 parallel/sequence[mesh,nhr]，RS 含
-    // sequence[mesh,nhr]，AR 含 MultiLink）。
+    // 精确分布锚：AG 18 / RS 20 / AR 12 / A2A 8 / A2AV 8（AG 含 parallel/sequence[mesh,nhr]，RS 含
+    // sequence[mesh,nhr]，AR 含 MultiLink，A2A/A2AV 含 MultiLink）。
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLGATHER).size(), 18U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_REDUCE_SCATTER).size(), 20U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLREDUCE).size(), 12U);
-    EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLTOALL).size(), 7U);
-    EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLTOALLV).size(), 7U);
-    // 本目标全量编译（MC2_CLIENT_ENABLE_CCU=1，无 AICPU_COMPILE）：COLL_CMDS 域内 64 行精确锚
+    EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLTOALL).size(), 8U);
+    EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLTOALLV).size(), 8U);
+    // 本目标全量编译（MC2_CLIENT_ENABLE_CCU=1，无 AICPU_COMPILE）：66 行精确锚（COLL_CMDS 66 + HALF 1 域外）
     size_t total = 0;
     for (HcclCMDType cmd : COLL_CMDS) {
         for (const AlgMetaRow& row : AlgMetaRegistry::Instance().GetAll()) {
@@ -252,9 +252,9 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
             }
         }
     }
-    EXPECT_EQ(total, 64U);
+    EXPECT_EQ(total, 66U);
     // 域外行（HALF_ALLTOALLV）双射锚：该 cmd 是 AllToAllvWrite 的辅助 cmd（Mc2AllToAllvWrite
-    // 内部派生下发），非用户外部名域——COLL_CMDS 循环与 64 锚有意不含；其单注册行的
+    // 内部派生下发），非用户外部名域——COLL_CMDS 循环与 67 锚有意不含；其单注册行的
     // V2 tags ↔ meta registeredName 双射同样钉住（sidecar 与主注册脱离同生共死时先于计数漂移暴露）
     EXPECT_EQ(
         CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_HALF_ALLTOALLV),
@@ -268,7 +268,7 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
 TEST(ExtAlgSurjectivity, ExternalNameLiteralsAreCanonical)
 {
     const std::vector<AlgMetaRow> rows = AlgMetaRegistry::Instance().GetAll();
-    ASSERT_FALSE(rows.empty()); // 全量编译目标：65 行产品 sidecar（COLL_CMDS 64 + HALF_ALLTOALLV 1）+ 测试夹具
+    ASSERT_FALSE(rows.empty()); // 全量编译目标：67 行产品 sidecar（COLL_CMDS 66 + HALF_ALLTOALLV 1）+ 测试夹具
     for (const AlgMetaRow& row : rows) {
         ExternalAlgSpec spec;
         std::string errMsg;
@@ -1044,26 +1044,43 @@ TEST(ExtAlgResolver, A2avForcedPathReadsSendType)
     EXPECT_EQ(algName, "CcuSchedAllToAllVSoleMesh");
 }
 
-// A2AV 多 server 纯 CLOS（大禹两级）int8 放行：selector 门与 TopoPattern 掩码两侧同步放开，
-// 强制指定 sole[mesh] 在 int8 下可定名 CcuSchedAllToAllVSoleMesh；对照两层非 CLOS 仍拒
-TEST(ExtAlgResolver, A2avTwoLevelPureClosInt8Resolves)
+// A2AV int8 门控口径：纯 CLOS 与 MultiLink 放开，多层非 CLOS 小规模路径拒绝——
+//   - 多层 MESH_1D >4P（MultiLink，kDtypeMaskAll）：强制 sole[mesh.multi_channel] 可定名；
+//   - 两层纯 CLOS（大禹两级）：sole[mesh] 放行；
+//   - 多层 MESH_1D <=4P（SoleMesh，ExceptInt8）：仍拒
+TEST(ExtAlgResolver, A2avInt8GateMatrix)
 {
-    TopoInfoWithNetLayerDetails clos2 = MakeTwoLevelPureClosTopo();
-    ExternalAlgSpec spec;
+    ExternalAlgSpec soleMesh;
     std::string errMsg;
-    ASSERT_TRUE(ParseExternalAlg("sole[mesh]", spec, errMsg));
+    std::string algName;
+    ASSERT_TRUE(ParseExternalAlg("sole[mesh]", soleMesh, errMsg));
 
     OpParam op = MakeResolveParam(HcclCMDType::HCCL_CMD_ALLTOALLV, CommEngine::COMM_ENGINE_CCU);
     op.all2AllVDataDes.sendType = HCCL_DATA_TYPE_INT8;
     op.all2AllVDataDes.recvType = HCCL_DATA_TYPE_INT8;
-    std::string algName;
-    EXPECT_EQ(ResolveExternalAlg(op, &clos2, spec, algName, errMsg), ResolveStatus::RESOLVED) << errMsg;
+
+    // 两层纯 CLOS：int8 放行到 SoleMesh
+    TopoInfoWithNetLayerDetails clos2 = MakeTwoLevelPureClosTopo();
+    EXPECT_EQ(ResolveExternalAlg(op, &clos2, soleMesh, algName, errMsg), ResolveStatus::RESOLVED) << errMsg;
     EXPECT_EQ(algName, "CcuSchedAllToAllVSoleMesh");
 
-    // 对照：两层非 CLOS（MESH_1D）int8 仍被拒（pattern 掩码原状）
-    TopoInfoWithNetLayerDetails mesh2 = MakeMultiLevelTopo();
-    mesh2.level0Topo = Level0Shape::MESH_1D;
-    EXPECT_EQ(ResolveExternalAlg(op, &mesh2, spec, algName, errMsg), ResolveStatus::ERROR_INVALID);
+    // 对照：单层纯 CLOS int8 仍放行（单层条目无 dtype 掩码）
+    TopoInfoWithNetLayerDetails clos1 = MakeSingleLevelClosTopo();
+    EXPECT_EQ(ResolveExternalAlg(op, &clos1, soleMesh, algName, errMsg), ResolveStatus::RESOLVED) << errMsg;
+    EXPECT_EQ(algName, "CcuSchedAllToAllVSoleMesh");
+
+    // 多层 MESH_1D <=4P（SoleMesh）：int8 仍拒
+    TopoInfoWithNetLayerDetails mesh2R4 = MakeMultiLevelTopo(4U);
+    mesh2R4.level0Topo = Level0Shape::MESH_1D;
+    EXPECT_EQ(ResolveExternalAlg(op, &mesh2R4, soleMesh, algName, errMsg), ResolveStatus::ERROR_INVALID);
+
+    // 多层 MESH_1D >4P（MultiLink，kDtypeMaskAll）：sole[mesh.multi_channel] int8 定名
+    ExternalAlgSpec multiLink;
+    ASSERT_TRUE(ParseExternalAlg("sole[mesh.multi_channel]", multiLink, errMsg));
+    TopoInfoWithNetLayerDetails mesh2R8 = MakeMultiLevelTopo(8U);
+    mesh2R8.level0Topo = Level0Shape::MESH_1D;
+    EXPECT_EQ(ResolveExternalAlg(op, &mesh2R8, multiLink, algName, errMsg), ResolveStatus::RESOLVED) << errMsg;
+    EXPECT_EQ(algName, "CcuSchedAllToAllVSoleMeshMultiLink");
 }
 
 TEST(ExtAlgResolver, ErrorCasesCarryThreeElements)
@@ -1121,7 +1138,7 @@ TEST(ExtAlgResolver, CandidateTableIsDeterministic)
             }
         }
     }
-    // 覆盖数锚（限 5 个集合通信 CMD）：37 个 (op,外部名) 键（64 行归并，含 RS 一条 ZAxisDetour 行；
+    // 覆盖数锚（限 5 个集合通信 CMD）：37 个 (op,外部名) 键（66 行归并，含 RS 一条 ZAxisDetour 行；
     // AG AicpuAllGatherConcurMeshMesh 单行以双 pattern 覆盖 UBX 与两层网两种形态，对外名均为 concur[mesh,mesh]，
     // AG concur[mesh,nhr] 键为 AicpuAllGatherConcurMeshNHR；AR CCU 版 MultiLink 并入既有 sole[nhr] 键——
     // CCU 引擎该键已存在，不增组合，multi_channel 键退为 AICPU 单引擎；AG parallel[mesh,nhr] 键由

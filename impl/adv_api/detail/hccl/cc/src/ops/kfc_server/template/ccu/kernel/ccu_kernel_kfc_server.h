@@ -42,6 +42,12 @@ struct CcuKernelArgKfcServer : CcuKernelArgBase {
     std::map<uint32_t, uint32_t> nhrRank2ChannelIdx;
     // 仅HALF_ALLTOALLV使用，见CcuKernelInfo::localWinAddr
     uint64_t localWinAddr = 0;
+    // A2A/A2AV MultiLink（2Die 壳）：die 分桶产物，资源期由源 kernelArg 继承，
+    // dispatch 转发给 kernel（每 mission 一个 die 实例的 kernel，rankGroup/withMyRank/
+    // peerBatchSize/自拷贝与直连路径的 goSize 常驻 kernel 实例）
+    bool withMyRank = false;
+    std::vector<uint32_t> rankGroup;
+    uint32_t peerBatchSize = 32;
     // 构图期宿主常量（与运行时 kfcServerArgs[4] 同值）。MissionPreSync 按 mission 分支选择
     // tag 时必须用它：CCU_IF(Variable) 是运行时分支，构图期 IF/ELSE 两分支都会执行，
     // 会导致双 mission 两个 kernel 各自 export 同一对 tag，注册期 ProcessInterCtxRes

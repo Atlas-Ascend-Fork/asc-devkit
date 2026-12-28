@@ -99,6 +99,11 @@ CheckResult CcuLogicalResourceChecker::Check(const Program& program) const
                     return Failure("Variable addition references an invalid resource type");
                 }
                 break;
+            case OpCode::ADD_IMM:
+                if (!isVariable(operation.dst) || !isVariable(operation.src0)) {
+                    return Failure("Immediate variable addition references an invalid resource type");
+                }
+                break;
             case OpCode::ADDRESS_ASSIGN_VAR:
                 if (!isAddress(operation.dst) || !isVariable(operation.src0)) {
                     return Failure("Address assignment from Variable references an invalid resource type");

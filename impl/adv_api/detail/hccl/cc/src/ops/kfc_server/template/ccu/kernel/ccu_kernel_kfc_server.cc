@@ -31,6 +31,8 @@
 #include "../../../../all_to_all_v/template/ccu/kernel/ccu_kernel_all_to_all_v_mesh1d_multi_jetty.h"
 #include "../../../../all_to_all_v/template/ccu/kernel/ccu_kernel_all_to_all_mesh1d_multi_jetty.h"
 #include "../../../../all_to_all_v/template/ccu/kernel/ccu_kernel_kfc_half_alltoallv_mesh1d.h"
+#include "../../../../all_to_all_v/template/ccu/kernel/ccu_kernel_all_to_all_mesh2die.h"
+#include "../../../../all_to_all_v/template/ccu/kernel/ccu_kernel_all_to_all_v_mesh1d_2die.h"
 #include "ccu_kernel_kfc_server.h"
 #include "mc2_type.h"
 #include "hccl_alloc_ctx_res.h"
@@ -428,10 +430,11 @@ static bool KernelEmitsEarlyTurnEnd(const KfcServerContext& ctx)
 
 // 并发 A2AV 双 mission 共帧取段：base 为各 mission 段首槽（MESH_INPUT/CLOS_INPUT），
 // 段内 9 槽布局见 KfcConcurrentAllToAllVParamIndex；jettyNums 经 algArg 透传（注册期值）
-static void DispatchConcurrentAllToAllVMission(ccu::array<ccu::variable>& param, KfcServerContext& ctx, uint32_t base)
+static CcuResult DispatchConcurrentAllToAllVMission(
+    ccu::array<ccu::variable>& param, KfcServerContext& ctx, uint32_t base)
 {
     const auto* jettyNums = static_cast<const std::vector<uint32_t>*>(ctx.arg->algArg.get());
-    CcuAllToAllVMesh1DMultiJettyKernel(
+    return CcuAllToAllVMesh1DMultiJettyKernel(
         param[base], param[base + 1U], ctx.token, param[base + 2U], param[base + 3U], param[base + 4U],
         param[base + 5U], param[base + 6U], param[base + 7U], param[base + 8U], ctx.arg->channels,
         ctx.arg->channelCount, static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, jettyNums->data());
@@ -439,13 +442,13 @@ static void DispatchConcurrentAllToAllVMission(ccu::array<ccu::variable>& param,
 
 // turnEndAddr：本轮完成信号的 HBM 地址（WAIT 槽 CKE），仅 SoleNHR AG 分支消费（D3）；
 // 双 die 两 mission 共享参数帧、各 server 传入自己的 recordAddr（各写各的完成区）。
-static void DispatchKfcSubKernel(
+static CcuResult DispatchKfcSubKernel(
     ccu::array<ccu::variable>& param, KfcServerContext& ctx, const ccu::variable& turnEndAddr)
 {
     if (ctx.arg->opParam.opType == HcclCMDType::HCCL_CMD_ALLGATHER) {
         const auto* arg = static_cast<const KfcParallelAllGatherArg*>(ctx.arg->algArg.get());
         if (ctx.arg->algSubType == KFC_PARALLEL_ALL_GATHER_SUB_TYPE && ctx.arg->role == KfcServerRole::ALL_GATHER_NHR) {
-            CcuKfcParallelAllGatherNHR1DMultiJettyMem2MemKernel(
+            CCU_CHK_RET(CcuKfcParallelAllGatherNHR1DMultiJettyMem2MemKernel(
                 param[KFC_PARALLEL_AG_INPUT], param[KFC_PARALLEL_AG_OUTPUT], ctx.token,
                 param[KFC_PARALLEL_AG_OUTPUT_STRIDE], param[KFC_PARALLEL_AG_PART0_SIZE],
                 param[KFC_PARALLEL_AG_PART1_SIZE], param[KFC_PARALLEL_AG_PART1_OFFSET],
@@ -457,9 +460,9 @@ static void DispatchKfcSubKernel(
                 param[KFC_PARALLEL_AG_PART1_GO_SIZE_0], param[KFC_PARALLEL_AG_PART1_GO_SIZE_1],
                 param[KFC_PARALLEL_AG_PART1_GO_SIZE_2], param[KFC_PARALLEL_AG_PART1_GO_SIZE_3], ctx.arg->channels,
                 ctx.arg->channelCount, arg->rankSizeLevel0, arg->rankIdxLevel0, arg->rankSizeLevel1, arg->rankIdxLevel1,
-                arg->jettyNum, arg->stepInfoVector, arg->rank2ChannelIdx);
+                arg->jettyNum, arg->stepInfoVector, arg->rank2ChannelIdx));
         } else if (ctx.arg->algSubType == KFC_PARALLEL_ALL_GATHER_SUB_TYPE) {
-            CcuKfcParallelAllGatherMesh1DMem2MemKernel(
+            CCU_CHK_RET(CcuKfcParallelAllGatherMesh1DMem2MemKernel(
                 param[KFC_PARALLEL_AG_INPUT], param[KFC_PARALLEL_AG_OUTPUT], ctx.token,
                 param[KFC_PARALLEL_AG_OUTPUT_STRIDE], param[KFC_PARALLEL_AG_PART0_SIZE],
                 param[KFC_PARALLEL_AG_PART1_SIZE], param[KFC_PARALLEL_AG_PART1_OFFSET],
@@ -469,32 +472,32 @@ static void DispatchKfcSubKernel(
                 param[KFC_PARALLEL_AG_PART1_GO_SIZE_0], param[KFC_PARALLEL_AG_PART1_GO_SIZE_1],
                 param[KFC_PARALLEL_AG_PART1_GO_SIZE_2], param[KFC_PARALLEL_AG_PART1_GO_SIZE_3], ctx.arg->channels,
                 ctx.arg->channelCount, arg->rankSizeLevel0, arg->rankIdxLevel0, arg->rankSizeLevel1,
-                arg->rankIdxLevel1);
+                arg->rankIdxLevel1));
         } else if (
             ctx.arg->algSubType == KFC_SEQUENCE_ALL_GATHER_SUB_TYPE &&
             ctx.arg->role == KfcServerRole::ALL_GATHER_SEQUENCE_NHR) {
             // Sequence AG mission 0（inter 段）：lane 组 NHR 聚合，kernel 返回后置段序旗标。
             // turn-end 由 wrapper 内部提前写（见 KernelEmitsEarlyTurnEnd）。
             const auto* seqArg = static_cast<const KfcSequenceAllGatherArg*>(ctx.arg->algArg.get());
-            CcuKfcSequenceAllGatherNHRKernel(
+            CCU_CHK_RET(CcuKfcSequenceAllGatherNHRKernel(
                 param[KFC_SEQUENCE_AG_INPUT], param[KFC_SEQUENCE_AG_OUTPUT], ctx.token,
                 param[KFC_SEQUENCE_AG_TOTAL_SIZE], param[KFC_SEQUENCE_AG_OUTPUT_STRIDE],
                 param[KFC_SEQUENCE_AG_NHR_PHASE_DONE_ADDR], param[KFC_SEQUENCE_AG_GO_SIZE_0],
                 param[KFC_SEQUENCE_AG_GO_SIZE_1], param[KFC_SEQUENCE_AG_GO_SIZE_2], param[KFC_SEQUENCE_AG_GO_SIZE_3],
                 ctx.arg->channels, ctx.arg->channelCount, seqArg->rankSizeLevel0, seqArg->rankIdxLevel0,
                 seqArg->rankSizeLevel1, seqArg->rankIdxLevel1, ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx,
-                turnEndAddr);
+                turnEndAddr));
         } else if (ctx.arg->algSubType == KFC_SEQUENCE_ALL_GATHER_SUB_TYPE) {
             // Sequence AG mission 1（intra 段）：轮询 inter 段序旗标后做框内 Mesh 散布
             // （input=output 中转、isInputOutputEqual=1）。帧布局见 KfcSequenceAllGatherParamIndex。
             const auto* seqArg = static_cast<const KfcSequenceAllGatherArg*>(ctx.arg->algArg.get());
-            CcuKfcSequenceAllGatherMeshKernel(
+            CCU_CHK_RET(CcuKfcSequenceAllGatherMeshKernel(
                 param[KFC_SEQUENCE_AG_INPUT], param[KFC_SEQUENCE_AG_OUTPUT], ctx.token,
                 param[KFC_SEQUENCE_AG_TOTAL_SIZE], param[KFC_SEQUENCE_AG_OUTPUT_STRIDE],
                 param[KFC_SEQUENCE_AG_NHR_PHASE_DONE_ADDR], ctx.arg->channels, ctx.arg->channelCount,
-                seqArg->rankSizeLevel0, seqArg->rankIdxLevel0, seqArg->rankSizeLevel1);
+                seqArg->rankSizeLevel0, seqArg->rankIdxLevel0, seqArg->rankSizeLevel1));
         } else if (ctx.arg->role == KfcServerRole::ALL_GATHER_NHR) {
-            CcuKfcAllGatherNHR1DMultiJettyMem2MemKernel(
+            CCU_CHK_RET(CcuKfcAllGatherNHR1DMultiJettyMem2MemKernel(
                 param[KFC_CONCURRENT_AG_NHR_INPUT], param[KFC_CONCURRENT_AG_NHR_OUTPUT], ctx.token,
                 param[KFC_CONCURRENT_AG_NHR_SLICE_SIZE], param[KFC_CONCURRENT_AG_NHR_SLICE_SIZE_PER_JETTY],
                 param[KFC_CONCURRENT_AG_NHR_LAST_SLICE_SIZE_PER_JETTY], param[KFC_CONCURRENT_AG_NHR_REPEAT_NUM_INV],
@@ -504,7 +507,7 @@ static void DispatchKfcSubKernel(
                 param[KFC_CONCURRENT_AG_NHR_GO_SIZE_1], param[KFC_CONCURRENT_AG_NHR_GO_SIZE_2],
                 param[KFC_CONCURRENT_AG_NHR_GO_SIZE_3], ctx.arg->channels, ctx.arg->channelCount,
                 static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->jettyNum,
-                ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx);
+                ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx));
         } else if (ctx.arg->role == KfcServerRole::ALL_GATHER_SOLE_NHR) {
             // SoleNHR（CcuSchedAllGatherSoleNHR）单帧布局见 KfcAllGatherSoleNhrParamIndex
             // （D4：14 槽，[0]=opId 哨兵，常量参数 kernel 内联，双 die 参数 die1Size/GO_D1，
@@ -512,13 +515,13 @@ static void DispatchKfcSubKernel(
             //  server 传入，kernel 末步同步后、PostSync 前写 turn-end——D3）。
             const uint32_t goSizeBase =
                 (ctx.arg->axisId == 0U) ? KFC_AG_SOLE_NHR_GO_D0_SIZE_0 : KFC_AG_SOLE_NHR_GO_D1_SIZE_0;
-            CcuKernelKfcAllGatherNHR1DMem2MemKernel(
+            CCU_CHK_RET(CcuKernelKfcAllGatherNHR1DMem2MemKernel(
                 param[KFC_AG_SOLE_NHR_INPUT], param[KFC_AG_SOLE_NHR_OUTPUT], ctx.token,
                 param[KFC_AG_SOLE_NHR_DIE0_SIZE], param[KFC_AG_SOLE_NHR_DIE1_SIZE],
                 param[KFC_AG_SOLE_NHR_OUTPUT_SLICE_STRIDE], param[goSizeBase], param[goSizeBase + 1U],
                 param[goSizeBase + 2U], param[goSizeBase + 3U], ctx.arg->channels, ctx.arg->channelCount,
                 static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->axisId, ctx.arg->nhrStepInfoVector,
-                ctx.arg->nhrRank2ChannelIdx, turnEndAddr);
+                ctx.arg->nhrRank2ChannelIdx, turnEndAddr));
         } else {
             // The queue payload layout is
             // [0]=op, [1]=input, [2]=output, [3]=outputOffset, [4]=sliceSize,
@@ -528,7 +531,7 @@ static void DispatchKfcSubKernel(
             HCCL_INFO("[KFC][AllGather][Dispatch] route queue payload to CcuKfcAllGatherMesh1DMem2MemKernel, "
                       "token=serverContext");
 
-            CcuKfcAllGatherMesh1DMem2MemKernel(
+            CCU_CHK_RET(CcuKfcAllGatherMesh1DMem2MemKernel(
                 param[KFC_CONCURRENT_AG_MESH_INPUT], param[KFC_CONCURRENT_AG_MESH_OUTPUT], ctx.token,
                 param[KFC_CONCURRENT_AG_MESH_OUTPUT_OFFSET], param[KFC_CONCURRENT_AG_MESH_SLICE_SIZE],
                 param[KFC_CONCURRENT_AG_MESH_GO_SIZE_0], param[KFC_CONCURRENT_AG_MESH_GO_SIZE_1],
@@ -537,20 +540,20 @@ static void DispatchKfcSubKernel(
                 param[KFC_CONCURRENT_AG_MESH_REPEAT_NUM_INV], param[KFC_CONCURRENT_AG_MESH_INPUT_REPEAT_STRIDE],
                 param[KFC_CONCURRENT_AG_MESH_OUTPUT_REPEAT_STRIDE], param[KFC_CONCURRENT_AG_MESH_LAST_SLICE_SIZE],
                 param[KFC_CONCURRENT_AG_MESH_INPUT_OUTPUT_EQUAL], ctx.arg->channels, ctx.arg->channelCount,
-                static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId);
+                static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId));
         }
     } else if (ctx.arg->opParam.opType == HcclCMDType::HCCL_CMD_REDUCE_SCATTER) {
         if (ctx.arg->opParam.algName != nullptr &&
             std::strcmp(ctx.arg->opParam.algName, KFC_REDUCE_SCATTER_PEER_ONLY_ALG_NAME) == 0) {
-            CcuReduceScatterMeshMem2Mem1DPeerOnlyKernel(
+            CCU_CHK_RET(CcuReduceScatterMeshMem2Mem1DPeerOnlyKernel(
                 param[HBM_PARAM_IDX_1], param[HBM_PARAM_IDX_2], ctx.token, param[HBM_PARAM_IDX_4],
                 param[HBM_PARAM_IDX_5], param[HBM_PARAM_IDX_7], param[HBM_PARAM_IDX_8], ctx.arg->channels,
                 ctx.arg->channelCount, static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId,
-                ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.reduceType);
+                ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.reduceType));
         } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SOLE_NHR) {
             // SoleNHRMultiLink 单帧布局见 KfcReduceScatterSoleNhrParamIndex（[0]=opId，[1..9] 为 NHR 参数，
             // [10..13] 为收尾 GroupCopy 的 goSize）。
-            CcuKfcReduceScatterNHR1DMultiJettyMem2MemKernel(
+            CCU_CHK_RET(CcuKfcReduceScatterNHR1DMultiJettyMem2MemKernel(
                 param[KFC_RS_SOLE_NHR_INPUT], param[KFC_RS_SOLE_NHR_OUTPUT], ctx.token,
                 param[KFC_RS_SOLE_NHR_SLICE_SIZE], param[KFC_RS_SOLE_NHR_INPUT_SLICE_STRIDE],
                 param[KFC_RS_SOLE_NHR_SLICE_ONE_JETTY_SIZE], param[KFC_RS_SOLE_NHR_SLICE_LAST_JETTY_SIZE],
@@ -559,11 +562,11 @@ static void DispatchKfcSubKernel(
                 param[KFC_RS_SOLE_NHR_GO_SIZE_1], param[KFC_RS_SOLE_NHR_GO_SIZE_2], param[KFC_RS_SOLE_NHR_GO_SIZE_3],
                 ctx.arg->channels, ctx.arg->channelCount, static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId,
                 ctx.arg->jettyNum, ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType,
-                ctx.arg->opParam.reduceType, ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx);
+                ctx.arg->opParam.reduceType, ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx));
         } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SOLE_NHR_2DIE) {
             // SoleNHR 2Die 单帧布局见 KfcReduceScatterSoleNhr2DieParamIndex（[0]=opId，[1..20] 共 20 参数，
             // token 走 ctx.token）；双 die 两 mission 共享区间，axisId/axisSize 来自 kernelArg 区分实例。
-            CcuKfcReduceScatterNHR1D2DieMem2MemKernel(
+            CCU_CHK_RET(CcuKfcReduceScatterNHR1D2DieMem2MemKernel(
                 param[KFC_RS_SOLE_NHR_2DIE_INPUT], param[KFC_RS_SOLE_NHR_2DIE_OUTPUT], ctx.token,
                 param[KFC_RS_SOLE_NHR_2DIE_DIE0_SIZE], param[KFC_RS_SOLE_NHR_2DIE_DIE1_SIZE],
                 param[KFC_RS_SOLE_NHR_2DIE_DIE0_LAST_SLICE_SIZE], param[KFC_RS_SOLE_NHR_2DIE_DIE1_LAST_SLICE_SIZE],
@@ -582,14 +585,14 @@ static void DispatchKfcSubKernel(
                 ctx.arg->channels, ctx.arg->channelCount, static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId,
                 ctx.arg->axisId, ctx.arg->axisSize, ctx.arg->opParam.DataDes.dataType,
                 ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType, ctx.arg->nhrStepInfoVector,
-                ctx.arg->nhrRank2ChannelIdx);
+                ctx.arg->nhrRank2ChannelIdx));
         } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SEQ_MESH) {
             // Sequence 框内 mission：复用共享 mesh kernel，窗口参数按 kernelArg 维度（L0/idx0/L1）
             // 发射期派生（窗口数=L1、input 步进=L0*slice、transit 槽步进=slice、landing 槽步进=L0*chunk）
             const auto* seqArg = static_cast<const CcuKernelArgKfcRsSequenceMesh1DMem2Mem*>(ctx.arg->algArg.get());
             if (seqArg == nullptr) {
                 HCCL_ERROR("[KFC][SeqMesh] algArg is null, skip dispatch.");
-                return;
+                return CCU_E_INTERNAL;
             }
             ccu::variable zeroOffset;
             zeroOffset = 0;
@@ -610,7 +613,7 @@ static void DispatchKfcSubKernel(
             for (uint32_t i = 0; i < seqArg->rankSizeLevel0; ++i) {
                 scratchWindowStride += param[KFC_RS_SEQ_INTRA_CHUNK_SIZE];
             }
-            CcuKfcReduceScatterSequenceMesh1DMem2MemKernel(
+            CCU_CHK_RET(CcuKfcReduceScatterSequenceMesh1DMem2MemKernel(
                 param[KFC_RS_SEQ_INTRA_INPUT], param[KFC_RS_SEQ_INTRA_TRANSIT], ctx.token,
                 param[KFC_RS_SEQ_INTRA_SCRATCH], sliceInputOffset, zeroOffset, repeatNumInv, inputWindowStride,
                 param[KFC_RS_SEQ_INTRA_SLICE_SIZE], scratchWindowStride, param[KFC_RS_SEQ_INTRA_CHUNK_SIZE],
@@ -620,16 +623,16 @@ static void DispatchKfcSubKernel(
                 param[KFC_RS_SEQ_INTRA_TAIL_GO_ADDR_OFFSET], param[KFC_RS_SEQ_INTRA_TAIL_GO_LOOP_PARAM],
                 param[KFC_RS_SEQ_INTRA_TAIL_GO_PARALLEL_PARAM], param[KFC_RS_SEQ_INTRA_TAIL_GO_RESIDUAL],
                 ctx.arg->channels, ctx.arg->channelCount, seqArg->rankSizeLevel0, seqArg->rankIdxLevel0,
-                ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType);
+                ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType));
         } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SEQ_NHR) {
             // Sequence 框间 mission：薄包装复用 NHR kernel；stepInfo/通道经 algArg 转发
             const auto* nhrArg =
                 static_cast<const CcuKernelArgKfcReduceScatterNHR1DMultiJettyMem2Mem*>(ctx.arg->algArg.get());
             if (nhrArg == nullptr) {
                 HCCL_ERROR("[KFC][SeqNHR] algArg is null, skip dispatch.");
-                return;
+                return CCU_E_INTERNAL;
             }
-            CcuKfcReduceScatterSequenceNHR1DMem2MemKernel(
+            CCU_CHK_RET(CcuKfcReduceScatterSequenceNHR1DMem2MemKernel(
                 param[KFC_RS_SEQ_INTER_INPUT], param[KFC_RS_SEQ_INTER_OUTPUT], ctx.token,
                 param[KFC_RS_SEQ_INTRA_SLICE_SIZE], param[KFC_RS_SEQ_INTRA_CHUNK_SIZE],
                 param[KFC_RS_SEQ_INTER_FULL_CHUNK_LOOP_NUM], param[KFC_RS_SEQ_INTER_TAIL_INPUT],
@@ -638,10 +641,10 @@ static void DispatchKfcSubKernel(
                 param[KFC_RS_SEQ_INTER_TAIL_GO_1], param[KFC_RS_SEQ_INTER_TAIL_GO_2], param[KFC_RS_SEQ_INTER_TAIL_GO_3],
                 ctx.arg->channels, ctx.arg->channelCount, nhrArg->rankSize, nhrArg->rankId,
                 ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType,
-                nhrArg->stepInfoVector, nhrArg->rank2ChannelIdx);
+                nhrArg->stepInfoVector, nhrArg->rank2ChannelIdx));
         } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_NHR) {
             // 并发 RS 的 NHR mission 读 [16..28] 区间（见 KfcConcurrentReduceScatterParamIndex）。
-            CcuKfcReduceScatterNHR1DMultiJettyMem2MemKernel(
+            CCU_CHK_RET(CcuKfcReduceScatterNHR1DMultiJettyMem2MemKernel(
                 param[KFC_CONCURRENT_RS_NHR_INPUT], param[KFC_CONCURRENT_RS_NHR_OUTPUT], ctx.token,
                 param[KFC_CONCURRENT_RS_NHR_SLICE_SIZE], param[KFC_CONCURRENT_RS_NHR_INPUT_SLICE_STRIDE],
                 param[KFC_CONCURRENT_RS_NHR_SLICE_ONE_JETTY_SIZE], param[KFC_CONCURRENT_RS_NHR_SLICE_LAST_JETTY_SIZE],
@@ -651,7 +654,7 @@ static void DispatchKfcSubKernel(
                 param[KFC_CONCURRENT_RS_NHR_GO_SIZE_3], ctx.arg->channels, ctx.arg->channelCount,
                 static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->jettyNum,
                 ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType,
-                ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx);
+                ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx));
         } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_MESH) {
             // 并发 RS 的 Mesh mission 读 [1..15] 紧凑区间，形参顺序与 kernel 定义一致；
             // 窗口 repeat 死值（sole 语义：单窗口、零步进），发射期常量不占 xnData 槽。
@@ -659,7 +662,7 @@ static void DispatchKfcSubKernel(
             zeroStride = 0;
             ccu::variable oneShotRepeat;
             oneShotRepeat = UINT64_MAX - 1U;
-            CcuReduceScatterMesh1DMem2MemKernel(
+            CCU_CHK_RET(CcuReduceScatterMesh1DMem2MemKernel(
                 param[KFC_CONCURRENT_RS_MESH_INPUT], param[KFC_CONCURRENT_RS_MESH_OUTPUT], ctx.token,
                 param[KFC_CONCURRENT_RS_MESH_SCRATCH], param[KFC_CONCURRENT_RS_MESH_RANK_SLICE_OFFSET], zeroStride,
                 oneShotRepeat, zeroStride, zeroStride, zeroStride, param[KFC_CONCURRENT_RS_MESH_CHUNK_SIZE],
@@ -669,7 +672,7 @@ static void DispatchKfcSubKernel(
                 param[KFC_CONCURRENT_RS_MESH_TAIL_GO_ADDR_OFFSET], param[KFC_CONCURRENT_RS_MESH_TAIL_GO_LOOP_PARAM],
                 param[KFC_CONCURRENT_RS_MESH_TAIL_GO_PARALLEL_PARAM], param[KFC_CONCURRENT_RS_MESH_TAIL_GO_RESIDUAL],
                 ctx.arg->channels, ctx.arg->channelCount, static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId,
-                ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType);
+                ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType));
         } else {
             // SoleMesh 路径保持 homm 兼容布局：[0..12] homm 专用 + [13..23] KFC chunk 参数；
             // 窗口 repeat 死值同并发分支（发射期常量，行为与历史 kernel 内写死一致）。
@@ -677,7 +680,7 @@ static void DispatchKfcSubKernel(
             zeroStride = 0;
             ccu::variable oneShotRepeat;
             oneShotRepeat = UINT64_MAX - 1U;
-            CcuReduceScatterMesh1DMem2MemKernel(
+            CCU_CHK_RET(CcuReduceScatterMesh1DMem2MemKernel(
                 param[HBM_PARAM_IDX_1], param[HBM_PARAM_IDX_2], ctx.token, param[HBM_PARAM_IDX_3],
                 param[HBM_PARAM_IDX_4], zeroStride, oneShotRepeat, zeroStride, zeroStride, zeroStride,
                 param[HBM_PARAM_IDX_KFC_CHUNK_SIZE], param[HBM_PARAM_IDX_KFC_CHUNK_LOOP_NUM],
@@ -687,13 +690,13 @@ static void DispatchKfcSubKernel(
                 param[HBM_PARAM_IDX_KFC_TAIL_GO_LOOP_PARAM], param[HBM_PARAM_IDX_KFC_TAIL_GO_PARALLEL_PARAM],
                 param[HBM_PARAM_IDX_KFC_TAIL_GO_RESIDUAL], ctx.arg->channels, ctx.arg->channelCount,
                 static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->opParam.DataDes.dataType,
-                ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType);
+                ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType));
         }
     } else if (ctx.arg->opParam.opType == HcclCMDType::HCCL_CMD_ALLREDUCE) {
         if (ctx.arg->role == KfcServerRole::ALL_REDUCE_SOLE_NHR) {
             // SoleNHR（CcuSchedAllReduceSoleNHR）单帧布局见 KfcAllReduceSoleNhrParamIndex
             // （[0]=opId 哨兵；die 切分/分片尺寸/末片尺寸由 AIV prepare 写入；token 走 ctx.token）。
-            CcuKernelKfcAllReduceNHR1DMem2MemKernel(
+            CCU_CHK_RET(CcuKernelKfcAllReduceNHR1DMem2MemKernel(
                 param[KFC_AR_SOLE_NHR_INPUT], param[KFC_AR_SOLE_NHR_OUTPUT], ctx.token,
                 param[KFC_AR_SOLE_NHR_IS_INPUT_OUTPUT_EQUAL], param[KFC_AR_SOLE_NHR_DIE0_SIZE],
                 param[KFC_AR_SOLE_NHR_DIE1_SIZE], param[KFC_AR_SOLE_NHR_DIE0_SLICE_SIZE],
@@ -701,21 +704,21 @@ static void DispatchKfcSubKernel(
                 param[KFC_AR_SOLE_NHR_DIE1_LAST_SLICE_SIZE], ctx.arg->channels, ctx.arg->channelCount,
                 static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->axisId, ctx.arg->axisSize,
                 ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType,
-                ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx);
+                ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx));
         } else if (ctx.arg->role == KfcServerRole::ALL_REDUCE_SOLE_NHR_MULTI_LINK) {
             // SoleNHRMultiLink（CcuSchedAllReduceSoleNHRMultiLink）单帧布局见
             // KfcAllReduceSoleNhrMultiLinkParamIndex（[0]=opId 哨兵，[1..7] 为 NHR 分片参数；
             // token 走 ctx.token）。
-            CcuKernelKfcAllReduceNHR1DMultiJettyMem2MemKernel(
+            CCU_CHK_RET(CcuKernelKfcAllReduceNHR1DMultiJettyMem2MemKernel(
                 param[KFC_AR_SOLE_NHR_ML_INPUT], param[KFC_AR_SOLE_NHR_ML_OUTPUT], ctx.token,
                 param[KFC_AR_SOLE_NHR_ML_IS_INPUT_OUTPUT_EQUAL], param[KFC_AR_SOLE_NHR_ML_DATA_SIZE_PER_RANK],
                 param[KFC_AR_SOLE_NHR_ML_DATA_SIZE_PER_PORT], param[KFC_AR_SOLE_NHR_ML_LAST_RANK_SLICE_SIZE],
                 param[KFC_AR_SOLE_NHR_ML_LAST_PORT_SLICE_SIZE], ctx.arg->channels, ctx.arg->channelCount,
                 static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->jettyNum,
                 ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType,
-                ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx);
+                ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx));
         } else {
-            CcuKfcAllReduceMesh1DMem2MemKernel(
+            CCU_CHK_RET(CcuKfcAllReduceMesh1DMem2MemKernel(
                 param[HBM_PARAM_IDX_1], param[HBM_PARAM_IDX_2], ctx.token, param[HBM_PARAM_IDX_3],
                 param[HBM_PARAM_IDX_4], param[HBM_PARAM_IDX_5], param[HBM_PARAM_IDX_6], param[HBM_PARAM_IDX_7],
                 param[HBM_PARAM_IDX_8], param[HBM_PARAM_IDX_9], param[HBM_PARAM_IDX_10], param[HBM_PARAM_IDX_11],
@@ -724,31 +727,40 @@ static void DispatchKfcSubKernel(
                 param[HBM_PARAM_IDX_20], param[HBM_PARAM_IDX_21], param[HBM_PARAM_IDX_22], param[HBM_PARAM_IDX_23],
                 param[HBM_PARAM_IDX_24], param[HBM_PARAM_IDX_25], ctx.arg->channels, ctx.arg->channelCount,
                 static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->opParam.DataDes.dataType,
-                ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType);
+                ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType));
         }
     } else if (ctx.arg->opParam.opType == HcclCMDType::HCCL_CMD_ALLTOALLV) {
         if (ctx.arg->role == KfcServerRole::ALL_TO_ALL_V_MESH) {
-            DispatchConcurrentAllToAllVMission(param, ctx, KFC_CONCURRENT_A2AV_MESH_INPUT);
+            CCU_CHK_RET(DispatchConcurrentAllToAllVMission(param, ctx, KFC_CONCURRENT_A2AV_MESH_INPUT));
         } else if (ctx.arg->role == KfcServerRole::ALL_TO_ALL_V_CLOS) {
-            DispatchConcurrentAllToAllVMission(param, ctx, KFC_CONCURRENT_A2AV_CLOS_INPUT);
+            CCU_CHK_RET(DispatchConcurrentAllToAllVMission(param, ctx, KFC_CONCURRENT_A2AV_CLOS_INPUT));
+        } else if (ctx.arg->role == KfcServerRole::ALL_TO_ALL_V_MULTILINK) {
+            // A2AV MultiLink：帧布局在 plain A2AV 的 10 槽上追加 param[10]（等分快路径切片
+            // 字节数，0 表示走 msgExt 变长路径：extAddr=param[9]；双 mission 共享同一参数帧，
+            // rankGroup/withMyRank 区分实例）
+            return CcuAlltoAllVMesh1D2DieKernel(
+                param[HBM_PARAM_IDX_1], param[HBM_PARAM_IDX_2], ctx.token, param[HBM_PARAM_IDX_9],
+                param[HBM_PARAM_IDX_10], param[HBM_PARAM_IDX_5], param[HBM_PARAM_IDX_6], param[HBM_PARAM_IDX_7],
+                param[HBM_PARAM_IDX_8], ctx.arg->channels, ctx.arg->channelCount, ctx.arg->rankId, ctx.arg->withMyRank,
+                ctx.arg->peerBatchSize, ctx.arg->rankGroup);
         } else {
-            CcuAlltoAllVMesh1DKernel(
+            CCU_CHK_RET(CcuAlltoAllVMesh1DKernel(
                 param[HBM_PARAM_IDX_1], param[HBM_PARAM_IDX_2], ctx.token, param[HBM_PARAM_IDX_3],
                 param[HBM_PARAM_IDX_4], param[HBM_PARAM_IDX_9], param[HBM_PARAM_IDX_5], param[HBM_PARAM_IDX_6],
                 param[HBM_PARAM_IDX_7], param[HBM_PARAM_IDX_8], ctx.arg->channels, ctx.arg->channelCount,
-                static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId);
+                static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId));
         }
     } else if (ctx.arg->opParam.opType == HcclCMDType::HCCL_CMD_ALLTOALL) {
         if (ctx.arg->role == KfcServerRole::ALL_TO_ALL_MULTI_JETTY) {
-            CcuAllToAllMesh1DMultiJettyKernel(
+            CCU_CHK_RET(CcuAllToAllMesh1DMultiJettyKernel(
                 param[KFC_A2A_MJ_INPUT], param[KFC_A2A_MJ_OUTPUT], ctx.token, param[KFC_A2A_MJ_SLICE_SIZE],
                 param[KFC_A2A_MJ_SRC_STRIDE], param[KFC_A2A_MJ_SRC_OFFSET], param[KFC_A2A_MJ_DST_OFFSET],
                 param[KFC_A2A_MJ_GO_SIZE_0], param[KFC_A2A_MJ_GO_SIZE_1], param[KFC_A2A_MJ_GO_SIZE_2],
                 param[KFC_A2A_MJ_GO_SIZE_3], param[KFC_A2A_MJ_SLICE_SIZE_PER_JETTY],
                 param[KFC_A2A_MJ_LAST_SLICE_SIZE_PER_JETTY], ctx.arg->channels, ctx.arg->channelCount,
-                static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->jettyNum);
+                static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->jettyNum));
         } else if (ctx.arg->role == KfcServerRole::ALL_TO_ALL_MESH) {
-            CcuAllToAllMesh1DMultiJettyKernel(
+            CCU_CHK_RET(CcuAllToAllMesh1DMultiJettyKernel(
                 param[KFC_CONCURRENT_A2A_MESH_INPUT], param[KFC_CONCURRENT_A2A_MESH_OUTPUT], ctx.token,
                 param[KFC_CONCURRENT_A2A_MESH_SLICE_SIZE], param[KFC_CONCURRENT_A2A_MESH_SRC_STRIDE],
                 param[KFC_CONCURRENT_A2A_MESH_SRC_OFFSET], param[KFC_CONCURRENT_A2A_MESH_DST_OFFSET],
@@ -756,9 +768,9 @@ static void DispatchKfcSubKernel(
                 param[KFC_CONCURRENT_A2A_MESH_GO_SIZE_2], param[KFC_CONCURRENT_A2A_MESH_GO_SIZE_3],
                 param[KFC_CONCURRENT_A2A_MESH_SLICE_SIZE_PER_JETTY],
                 param[KFC_CONCURRENT_A2A_MESH_LAST_SLICE_SIZE_PER_JETTY], ctx.arg->channels, ctx.arg->channelCount,
-                static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->jettyNum);
+                static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->jettyNum));
         } else if (ctx.arg->role == KfcServerRole::ALL_TO_ALL_CLOS) {
-            CcuAllToAllMesh1DMultiJettyKernel(
+            CCU_CHK_RET(CcuAllToAllMesh1DMultiJettyKernel(
                 param[KFC_CONCURRENT_A2A_CLOS_INPUT], param[KFC_CONCURRENT_A2A_CLOS_OUTPUT], ctx.token,
                 param[KFC_CONCURRENT_A2A_CLOS_SLICE_SIZE], param[KFC_CONCURRENT_A2A_CLOS_SRC_STRIDE],
                 param[KFC_CONCURRENT_A2A_CLOS_SRC_OFFSET], param[KFC_CONCURRENT_A2A_CLOS_DST_OFFSET],
@@ -766,22 +778,34 @@ static void DispatchKfcSubKernel(
                 param[KFC_CONCURRENT_A2A_CLOS_GO_SIZE_2], param[KFC_CONCURRENT_A2A_CLOS_GO_SIZE_3],
                 param[KFC_CONCURRENT_A2A_CLOS_SLICE_SIZE_PER_JETTY],
                 param[KFC_CONCURRENT_A2A_CLOS_LAST_SLICE_SIZE_PER_JETTY], ctx.arg->channels, ctx.arg->channelCount,
-                static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->jettyNum);
-        } else {
-            CcuAlltoAllMesh1DKernel(
+                static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->jettyNum));
+        } else if (ctx.arg->role == KfcServerRole::ALL_TO_ALL_MULTILINK) {
+            // A2A MultiLink：帧布局同 plain A2A 的 11 槽，逐槽转发（含 prepare 恒写 0 的
+            // srcOffset=param[5]）；双 mission 共享同一参数帧，非 2Plus6 下 FULLMESH/CLOS kernel
+            // 参数逐槽全同，rankGroup/withMyRank 区分实例；sliceSize=full（2Plus6 劈分未启用）
+            return CcuAllToAllMesh2DieKernel(
                 param[HBM_PARAM_IDX_1], param[HBM_PARAM_IDX_2], ctx.token, param[HBM_PARAM_IDX_3],
                 param[HBM_PARAM_IDX_4], param[HBM_PARAM_IDX_5], param[HBM_PARAM_IDX_6], param[HBM_PARAM_IDX_7],
                 param[HBM_PARAM_IDX_8], param[HBM_PARAM_IDX_9], param[HBM_PARAM_IDX_10], ctx.arg->channels,
-                ctx.arg->channelCount, static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->loadFromMem);
+                ctx.arg->channelCount, ctx.arg->rankId, ctx.arg->withMyRank, ctx.arg->peerBatchSize,
+                ctx.arg->rankGroup);
+        } else {
+            CCU_CHK_RET(CcuAlltoAllMesh1DKernel(
+                param[HBM_PARAM_IDX_1], param[HBM_PARAM_IDX_2], ctx.token, param[HBM_PARAM_IDX_3],
+                param[HBM_PARAM_IDX_4], param[HBM_PARAM_IDX_5], param[HBM_PARAM_IDX_6], param[HBM_PARAM_IDX_7],
+                param[HBM_PARAM_IDX_8], param[HBM_PARAM_IDX_9], param[HBM_PARAM_IDX_10], ctx.arg->channels,
+                ctx.arg->channelCount, static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId,
+                ctx.arg->loadFromMem));
         }
     } else if (ctx.arg->opParam.opType == HcclCMDType::HCCL_CMD_HALF_ALLTOALLV) {
-        CcuKfcHalfAlltoAllVMesh1DKernel(
+        CCU_CHK_RET(CcuKfcHalfAlltoAllVMesh1DKernel(
             param[HBM_PARAM_IDX_1], param[HBM_PARAM_IDX_2], param[HBM_PARAM_IDX_3], param[HBM_PARAM_IDX_4],
             param[HBM_PARAM_IDX_5], param[HBM_PARAM_IDX_6], param[HBM_PARAM_IDX_7], param[HBM_PARAM_IDX_8], ctx.token,
             ctx.arg->channels, ctx.arg->channelCount, static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId,
             ctx.arg->localWinAddr, ctx.missionNum, ctx.missionIndex, ctx.arg->hostMissionIndex,
-            GetKfcServerMissionNum(ctx.arg->opParam.algName));
+            GetKfcServerMissionNum(ctx.arg->opParam.algName)));
     }
+    return CCU_SUCCESS;
 }
 
 CcuResult KfcServerGenCircularQueue(KfcServerContext& ctx)
@@ -846,7 +870,7 @@ CcuResult KfcServerGenCircularQueue(KfcServerContext& ctx)
                     ctx.arg = arg.get();
                     CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(0));
                     CCU_CHK_RET(MissionPreSync(param[HBM_PARAM_IDX_0], ctx));
-                    DispatchKfcSubKernel(param, ctx, recordAddr);
+                    CCU_CHK_RET(DispatchKfcSubKernel(param, ctx, recordAddr));
                     CCU_CHK_RET(MissionPostSync(ctx));
                     CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(1));
                     // SoleNHR AG may emit turn-end inside its subkernel.
@@ -914,7 +938,7 @@ CcuResult SlaveKfcServerGenCircularQueue(KfcServerContext& ctx)
             CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(0));
             CCU_CHK_RET(MissionPreSync(param[HBM_PARAM_IDX_0], ctx));
             // turnEndAddr 仅 SoleNHR AG 消费；slave 不会以该角色 dispatch（死代码路径，保持编译）。
-            DispatchKfcSubKernel(param, ctx, ctx.recordAddr);
+            CCU_CHK_RET(DispatchKfcSubKernel(param, ctx, ctx.recordAddr));
             CCU_CHK_RET(MissionPostSync(ctx));
             // End includes mission synchronization, before the common turn-end signal.
             CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(1));

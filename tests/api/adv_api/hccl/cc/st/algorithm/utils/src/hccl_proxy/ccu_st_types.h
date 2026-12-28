@@ -47,6 +47,7 @@ enum class OpCode {
     ASSIGN_IMM,
     ASSIGN_VAR,
     ADD_VAR,
+    ADD_IMM, // 变量 += 立即数（asc-comm variable::operator+=(uint16_t)）
     SUB_VAR,
     MUL_VAR,
     ADDRESS_ASSIGN_VAR,

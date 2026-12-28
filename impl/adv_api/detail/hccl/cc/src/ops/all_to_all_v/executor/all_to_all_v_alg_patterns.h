@@ -86,7 +86,7 @@ static const TopoPattern kCcuSchedAllToAllSoleMeshPatterns[] = {
     // 多 server 纯 CLOS：level0Topo==CLOS 且 topoLevelNums==2。L0 每框一个 CLOS 实例，
     // L1 单实例覆盖通信域；模板按连通性探测取建链层（多 server 时为 L1），仍 DIE1-only 建链。
     // 层数上界 2 与执行器 TopoMatch1D 的 [1,2] 契约、selector 的 >=3 前置拒绝三者同口径。
-    // pcieMix=No 与 selector 该分支的前置拒绝同口径；dtype 剔 INT8 与 selector int8 门同口径
+    // pcieMix=No 与 selector 该分支的前置拒绝同口径，纯字节搬运支持 INT8
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::CLOS)
@@ -502,7 +502,7 @@ static const TopoPattern kCcuSchedAllToAllVSoleMeshPatterns[] = {
     // 多 server 纯 CLOS：level0Topo==CLOS 且 topoLevelNums==2。L0 每框一个 CLOS 实例，
     // L1 单实例覆盖通信域；模板按连通性探测取建链层（多 server 时为 L1），仍 DIE1-only 建链。
     // 层数上界 2 与执行器 TopoMatch1D 的 [1,2] 契约、selector 的 >=3 前置拒绝三者同口径。
-    // pcieMix=No 与 selector 该分支的前置拒绝同口径；int8 放行（与单层纯 CLOS 同口径，无 dtype 掩码）
+    // pcieMix=No 与 selector 该分支的前置拒绝同口径，纯字节搬运支持 INT8
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::CLOS)
@@ -552,6 +552,53 @@ static_assert(
     sizeof(kAicpuAllToAllSoleMeshSingleChannelPatterns) / sizeof(TopoPattern) ==
         PATTERN_NUM_AICPU_ALL_TO_ALL_SOLE_MESH_SINGLE_CHANNEL,
     "A2A SingleChannel count drift");
+
+// CcuSchedAllToAllSoleMeshMultiLink / CcuSchedAllToAllVSoleMeshMultiLink（A2A/A2AV MultiLink，2Die 壳）：
+// 多层（两层）level0 MESH_1D，非 2die（2die 形态被模板的 die 分桶拒绝：每对端多通道判为 2Plus6，
+// 三 kernel 超 KFC 双 mission 上限，按 meshType 拆 SINGLE_DIE/NOT_MESH，Any 会多算）。
+// A2A 上界 64；A2AV dtype 全放行（kDtypeMaskAll），且 >4（<=4 落 SoleMesh，SoleMesh 条目仍 ExceptInt8）。
+// level 下界 2 对齐 hccl attrs 的 minTopoLevelNum=2；配方串 sole[mesh.multi_channel]。
+static const TopoPattern kCcuSchedAllToAllSoleMeshMultiLinkPatterns[] = {
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetMeshType(Level0MeshType::SINGLE_DIE)
+        .SetLevel2UbRtp(Tri::No)
+        .SetRankSize({0, 64}),
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetMeshType(Level0MeshType::NOT_MESH)
+        .SetLevel2UbRtp(Tri::No)
+        .SetRankSize({0, 64}),
+};
+constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_SOLE_MESH_MULTI_LINK = 2;
+static_assert(
+    sizeof(kCcuSchedAllToAllSoleMeshMultiLinkPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_SOLE_MESH_MULTI_LINK,
+    "A2A CcuMultiLink count drift");
+
+static const TopoPattern kCcuSchedAllToAllVSoleMeshMultiLinkPatterns[] = {
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetMeshType(Level0MeshType::SINGLE_DIE)
+        .SetLevel2UbRtp(Tri::No)
+        .SetRankSize({5, 64})
+        .SetDtypeMask(kDtypeMaskAll),
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetMeshType(Level0MeshType::NOT_MESH)
+        .SetLevel2UbRtp(Tri::No)
+        .SetRankSize({5, 64})
+        .SetDtypeMask(kDtypeMaskAll),
+};
+constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_V_SOLE_MESH_MULTI_LINK = 2;
+static_assert(
+    sizeof(kCcuSchedAllToAllVSoleMeshMultiLinkPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_V_SOLE_MESH_MULTI_LINK,
+    "A2AV CcuMultiLink count drift");
 
 } // namespace mc2_ops_hccl
 #endif // ALL_TO_ALL_V_ALG_PATTERNS_H

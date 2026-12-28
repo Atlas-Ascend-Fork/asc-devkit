@@ -1442,9 +1442,8 @@ TEST(PatternDifferential, OneLevelClosSingleInstMeshNhrBoundary)
 // 多 server 纯 CLOS（多级）：level0Topo==CLOS 且 topoLevelNums>1，与单层 CLOS 同构但跨层。
 // selector 两侧（A2A SelectMultiLevelAlgo:75 / A2AV SelectCcuScheduleAlgo:157）放行到单 kernel 的
 // SoleMesh（非 MultiLink——该形态每层都覆盖全域，模板 OnDie 建链只取 netLayer0，不需要双 die 双链）。
-// 覆盖：rank 上界（64 内命中、65 溢出拒绝）、pcieMix 拒绝；A2AV 纯 CLOS 放行 int8（与单层
-// 纯 CLOS 同口径，selector 门与 pattern 掩码两侧同步放开），两级非 CLOS 的 int8 门不受影响。
-// 每点与 pattern 对拍，保证"selector 选谁 = pattern 命中谁"。
+// 覆盖：rank 上界（64 内命中、65 溢出拒绝）、pcieMix 拒绝、A2AV 两级纯 CLOS int8 放行
+// （selector 与 pattern 均支持 INT8）。每点与 pattern 对拍，保证"selector 选谁 = pattern 命中谁"。
 TEST(PatternDifferential, MultiLevelClosA2ASoleMesh)
 {
     const TopoInfoWithNetLayerDetails clos2 = MakeMultiLevelClosTopo(32U, 2U);
@@ -1472,12 +1471,12 @@ TEST(PatternDifferential, MultiLevelClosA2ASoleMesh)
     ExpectA2ADifferential(
         HcclCMDType::HCCL_CMD_ALLTOALL, AlgEngine::AICPU, clos2, 400ULL, HCCL_DATA_TYPE_FP16, "a2a·clos2·AICPU");
 
-    // A2AV·CCU：两层 CLOS 命中 SoleMesh；int8 放行（与单层纯 CLOS 同口径）；pcieMix 拒绝；rank 上界
+    // A2AV·CCU：两层 CLOS 命中 SoleMesh；int8 同样命中；pcieMix 拒绝；rank 上界
     ExpectA2ADifferential(
         HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::CCU, clos2, 400ULL, HCCL_DATA_TYPE_FP16, "a2av·clos2·CCU");
     ExpectA2ADifferential(
         HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::CCU, clos2, 400ULL, HCCL_DATA_TYPE_INT8, "a2av·clos2i8·CCU");
-    // int8 放行钉连：两侧都必须命中 SoleMesh（防两侧同空集合的假绿）
+    // int8 放行钉连：selector 与 pattern 两侧都应命中 SoleMesh
     EXPECT_EQ(
         SelectorPicksA2A(HCCL_CMD_ALLTOALLV, AlgEngine::CCU, clos2, 400ULL, HCCL_DATA_TYPE_INT8)
             .count("CcuSchedAllToAllVSoleMesh"),
@@ -1486,7 +1485,7 @@ TEST(PatternDifferential, MultiLevelClosA2ASoleMesh)
         PatternMatches(HCCL_CMD_ALLTOALLV, AlgEngine::CCU, clos2, 400ULL, HCCL_DATA_TYPE_INT8, HCCL_REDUCE_SUM)
             .count("CcuSchedAllToAllVSoleMesh"),
         1U);
-    // 对照：两层非 CLOS（MESH_1D）int8 仍拒（selector 门与 pattern 掩码同口径恢复原状）
+    // 对照：两层非 CLOS（MESH_1D）<=4P 落 SoleMesh，int8 仍拒
     const TopoInfoWithNetLayerDetails mesh2Lr2 = MakeTwoLevelMeshTopo(2U, false, 8U);
     ExpectA2ADifferential(
         HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::CCU, mesh2Lr2, 400ULL, HCCL_DATA_TYPE_INT8, "a2av·mesh2i8·CCU");
@@ -1494,6 +1493,18 @@ TEST(PatternDifferential, MultiLevelClosA2ASoleMesh)
         SelectorPicksA2A(HCCL_CMD_ALLTOALLV, AlgEngine::CCU, mesh2Lr2, 400ULL, HCCL_DATA_TYPE_INT8)
             .count("CcuSchedAllToAllVSoleMesh"),
         0U);
+    // 对照：两层非 CLOS（MESH_1D）>4P 落 MultiLink，int8 放行（selector 与 pattern kDtypeMaskAll 同步）
+    const TopoInfoWithNetLayerDetails mesh2Lr8 = MakeTwoLevelMeshTopo(8U, false, 8U);
+    ExpectA2ADifferential(
+        HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::CCU, mesh2Lr8, 400ULL, HCCL_DATA_TYPE_INT8, "a2av·mesh2Lr8i8·CCU");
+    EXPECT_EQ(
+        SelectorPicksA2A(HCCL_CMD_ALLTOALLV, AlgEngine::CCU, mesh2Lr8, 400ULL, HCCL_DATA_TYPE_INT8)
+            .count("CcuSchedAllToAllVSoleMeshMultiLink"),
+        1U);
+    EXPECT_EQ(
+        PatternMatches(HCCL_CMD_ALLTOALLV, AlgEngine::CCU, mesh2Lr8, 400ULL, HCCL_DATA_TYPE_INT8, HCCL_REDUCE_SUM)
+            .count("CcuSchedAllToAllVSoleMeshMultiLink"),
+        1U);
     ExpectA2ADifferential(
         HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::CCU, clos2Pcie, 400ULL, HCCL_DATA_TYPE_FP16, "a2av·clos2pcie·CCU");
     ExpectA2ADifferential(

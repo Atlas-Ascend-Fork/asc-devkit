@@ -414,6 +414,17 @@ void variable::operator+=(const variable& other) const
     CompilerContext::Current().Append(operation);
 }
 
+void variable::operator+=(uint16_t immediate) const
+{
+    // 桩语义：立即数自增 = 变量 + 立即数（dst = dst + imm）
+    Operation operation;
+    operation.code = OpCode::ADD_IMM;
+    operation.dst = handle;
+    operation.src0 = handle;
+    operation.immediate = immediate;
+    CompilerContext::Current().Append(operation);
+}
+
 VariableExpr variable::operator+(const variable& other) const { return VariableExpr(handle, other.handle); }
 
 VariableExpr variable::operator-(const variable& other) const

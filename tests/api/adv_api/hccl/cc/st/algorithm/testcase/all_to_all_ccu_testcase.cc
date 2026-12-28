@@ -102,14 +102,60 @@ TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_mesh1d_clos_nullptr_sendcounts_selects_smalle
     EXPECT_EQ(algName, "CcuSchedAllToAllSoleMeshMultiJetty"); // dataSize=0 → 非并发
 }
 
-TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_multilevel_mesh1d_never_matches_ccu)
+// 多级 level0 MESH_1D → CCU MultiLink（2Die 壳）。CCU 路径无回退：模板处理不了的拓扑须在
+// 选择期 NOT_MATCH（断言与框架兜底行为无关，见 CcuNotMatched），守卫集与 A2AV 版逐条对齐
+TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_multilevel_mesh1d_selects_multi_link)
 {
     AlltoAllAutoSelector selector;
     TopoInfoWithNetLayerDetails topo = MakeMesh1DTopo(8U, 2U); // 多级 MESH_1D ≤64
     OpParam param = MakeCcuParam(HCCL_CMD_ALLTOALL);
     std::string algName;
-    // CCU MultiLink 未注册 → CCU 分支必须拒绝（断言与框架兜底行为无关，见 CcuNotMatched）
+    EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
+    EXPECT_EQ(algName, "CcuSchedAllToAllSoleMeshMultiLink");
+}
+
+TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_multilevel_mesh1d_guards_never_match_ccu)
+{
+    AlltoAllAutoSelector selector;
+    std::string algName;
+
+    // 超 rank 上限（A2A_CCU_MAX_RANK_SIZE=64）
+    TopoInfoWithNetLayerDetails topo = MakeMesh1DTopo(65U, 2U);
+    OpParam param = MakeCcuParam(HCCL_CMD_ALLTOALL);
     EXPECT_TRUE(CcuNotMatched(selector.Select(param, &topo, algName), algName));
+
+    // 2Die 形态（TWO_DIE_*）：每对端跨两 die 各一条链路会判为 2Plus6，三 kernel 超 KFC 双 mission 上限
+    topo = MakeMesh1DTopo(8U, 2U);
+    param = MakeCcuParam(HCCL_CMD_ALLTOALL);
+    topo.level0MeshType = Level0MeshType::TWO_DIE_REGULAR;
+    EXPECT_TRUE(CcuNotMatched(selector.Select(param, &topo, algName), algName));
+    topo.level0MeshType = Level0MeshType::TWO_DIE_NOT_REGULAR;
+    param = MakeCcuParam(HCCL_CMD_ALLTOALL);
+    EXPECT_TRUE(CcuNotMatched(selector.Select(param, &topo, algName), algName));
+
+    // pcie 混插未全连通
+    topo = MakeMesh1DTopo(8U, 2U);
+    topo.level0PcieMix = true; // 未设 localNetInsSizeOfLayer → 非全连通
+    param = MakeCcuParam(HCCL_CMD_ALLTOALL);
+    EXPECT_TRUE(CcuNotMatched(selector.Select(param, &topo, algName), algName));
+}
+
+// 两算子选路一致性：同一多级拓扑上 A2A / A2AV 的 2Die 守卫判定相同（都拒绝 / 都放行）
+TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_multilevel_2die_guard_consistent_between_a2a_and_a2av)
+{
+    AlltoAllAutoSelector a2aSelector;
+    AlltoAllVAutoSelector a2avSelector;
+    std::string algName;
+
+    for (u32 rankSize : {8U, 65U}) {
+        TopoInfoWithNetLayerDetails topo = MakeMesh1DTopo(rankSize, 2U);
+        topo.level0MeshType = Level0MeshType::TWO_DIE_REGULAR;
+        // Select 会按降级链改写 opParam.opExecuteConfig，逐次调用前重置
+        OpParam a2aParam = MakeCcuParam(HCCL_CMD_ALLTOALL);
+        OpParam a2avParam = MakeCcuParam(HCCL_CMD_ALLTOALLV);
+        EXPECT_TRUE(CcuNotMatched(a2aSelector.Select(a2aParam, &topo, algName), algName));
+        EXPECT_TRUE(CcuNotMatched(a2avSelector.Select(a2avParam, &topo, algName), algName));
+    }
 }
 
 TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_single_level_mesh1d_selects_sole_mesh)
@@ -186,20 +232,30 @@ TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_mesh1d_clos_multijetty_over_rank_li
     EXPECT_TRUE(CcuNotMatched(selector.Select(param, &topo, algName), algName));
 }
 
-TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_int8_multilevel_never_matches_ccu)
+TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_int8_multilevel_never_matches_sole_mesh)
 {
     AlltoAllVAutoSelector selector;
     TopoInfoWithNetLayerDetails topo = MakeMesh1DTopo(4U, 2U);
     OpParam param = MakeCcuParam(HCCL_CMD_ALLTOALLV);
     param.all2AllVDataDes.sendType = HCCL_DATA_TYPE_INT8;
     std::string algName;
-    // CCU: int8 拒绝（对齐 hccl）→ CCU 分支必须拒绝（断言与框架兜底行为无关）
     EXPECT_TRUE(CcuNotMatched(selector.Select(param, &topo, algName), algName));
 }
 
-// 多 server 纯 CLOS（大禹两级：L0 每框一个 CLOS 实例、L1 单实例覆盖全域）int8 放行：
-// A2AV CCU 数据面按 dtypeSize 做纯字节搬运（无规约/升格），与单层纯 CLOS 同口径；
-// 两级非 CLOS 分支的 int8 门不适用于纯 CLOS 分支。
+// 多级 MESH_1D >4P 落 MultiLink：int8 放行（pattern kDtypeMaskAll；Auto selector 同步放开）
+TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_int8_multilevel_multilink_matches_ccu)
+{
+    AlltoAllVAutoSelector selector;
+    TopoInfoWithNetLayerDetails topo = MakeMesh1DTopo(8U, 2U);
+    OpParam param = MakeCcuParam(HCCL_CMD_ALLTOALLV);
+    param.all2AllVDataDes.sendType = HCCL_DATA_TYPE_INT8;
+    param.all2AllVDataDes.recvType = HCCL_DATA_TYPE_INT8;
+    std::string algName;
+    EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
+    EXPECT_EQ(algName, "CcuSchedAllToAllVSoleMeshMultiLink");
+}
+
+// 多 server 纯 CLOS（大禹两级）int8 仍走 SoleMesh，验证自动选路与显式注册口径一致
 TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_int8_multilevel_pure_clos_matches_sole_mesh)
 {
     AlltoAllVAutoSelector selector;
@@ -212,7 +268,7 @@ TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_int8_multilevel_pure_clos_matches_s
     EXPECT_EQ(algName, "CcuSchedAllToAllVSoleMesh");
 }
 
-// 同形态单层纯 CLOS int8 亦放行（单层/两级纯 CLOS 口径一致）
+// 单层纯 CLOS int8 放行（单层分支无 int8 门，pattern 单层 CLOS 条目无 dtype 掩码）
 TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_int8_single_level_pure_clos_matches_sole_mesh)
 {
     AlltoAllVAutoSelector selector;

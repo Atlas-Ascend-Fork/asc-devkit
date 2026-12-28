@@ -50,6 +50,8 @@ constexpr char KFC_AG_SOLE_NHR_ALG_NAME[] = "CcuSchedAllGatherSoleNHR";
 constexpr char KFC_HALF_ALLTOALLV_ALG_NAME[] = "CcuHalfAll2AllVMesh1D";
 constexpr char KFC_AR_SOLE_NHR_ALG_NAME[] = "CcuSchedAllReduceSoleNHR";
 constexpr char KFC_AR_SOLE_NHR_MULTI_LINK_ALG_NAME[] = "CcuSchedAllReduceSoleNHRMultiLink";
+constexpr char KFC_A2A_MULTILINK_ALG_NAME[] = "CcuSchedAllToAllSoleMeshMultiLink";
+constexpr char KFC_A2AV_MULTILINK_ALG_NAME[] = "CcuSchedAllToAllVSoleMeshMultiLink";
 constexpr char KFC_SEQUENCE_ALL_GATHER_ALG_NAME[] = "CcuSchedAllGatherSequenceMeshNHR";
 
 struct KfcNhrStepInfo {
@@ -103,7 +105,14 @@ enum class KfcServerRole : uint32_t {
     ALL_GATHER_SEQUENCE_MESH = 16,
     // 两级串行 RS（CcuSchedReduceScatterSequenceMeshNHR）：mission 0 = 框内 Mesh、mission 1 = 框间 NHR
     REDUCE_SCATTER_SEQ_MESH = 17,
-    REDUCE_SCATTER_SEQ_NHR = 18
+    REDUCE_SCATTER_SEQ_NHR = 18,
+    // A2A/A2AV MultiLink（2Die 壳）：双 die 双 kernel=2 mission，每 mission 一个 die 实例
+    // 的 kernel（rankGroup/withMyRank 随 kernelArg 区分），role 不随 missionIndex 分叉；
+    // mission 数由 die 分桶动态决定（kernelCount，不进 GetKfcServerMissionNum 静态双
+    // mission 名单，由 CcuTempKfcServer::CalcRes 按源 kernel 数修正——同 SoleNHR 2Die 先例）。
+    // 既有 Sequence role 保持 15-18，新增 MultiLink role 追加到 19/20。
+    ALL_TO_ALL_MULTILINK = 19,
+    ALL_TO_ALL_V_MULTILINK = 20
 };
 
 inline KfcServerRole GetKfcServerRole(const char* algName, uint32_t missionIndex)
@@ -149,6 +158,13 @@ inline KfcServerRole GetKfcServerRole(const char* algName, uint32_t missionIndex
     // 由 CcuTempKfcServer::CalcRes 按源 kernel 数修正）
     if (std::strcmp(algName, KFC_RS_SOLE_NHR_2DIE_ALG_NAME) == 0) {
         return KfcServerRole::REDUCE_SCATTER_SOLE_NHR_2DIE;
+    }
+    // A2A/A2AV MultiLink：同 SoleNHR 2Die 的动态 mission 形态（role 不随 missionIndex 分叉）
+    if (std::strcmp(algName, KFC_A2A_MULTILINK_ALG_NAME) == 0) {
+        return KfcServerRole::ALL_TO_ALL_MULTILINK;
+    }
+    if (std::strcmp(algName, KFC_A2AV_MULTILINK_ALG_NAME) == 0) {
+        return KfcServerRole::ALL_TO_ALL_V_MULTILINK;
     }
     if (std::strcmp(algName, KFC_AG_SOLE_NHR_ALG_NAME) == 0) {
         return KfcServerRole::ALL_GATHER_SOLE_NHR;

@@ -335,6 +335,11 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
         if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllSoleMeshMultiJetty)) {
             ccuUsedXnNum_ = KFC_A2A_MJ_PARAM_NUM;
             CcuPrepareForAllToAllMultiJetty(&handleParamGM_[handleId]);
+        } else if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllSoleMeshMultiLink)) {
+            // MultiLink 双 die：帧布局同 plain A2A 的 11 槽（双 mission 共享同一参数帧，
+            // kernelArg 的 rankGroup/withMyRank 区分 die 实例）
+            ccuUsedXnNum_ = 11;
+            CcuPrepareForAllToAll(&handleParamGM_[handleId]);
         } else if (missionNum == KFC_MAX_MISSION_NUM) {
             ccuUsedXnNum_ = KFC_CONCURRENT_A2A_PARAM_NUM;
             CcuPrepareForConcurrentAllToAll(&handleParamGM_[handleId]);
@@ -343,7 +348,20 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
             CcuPrepareForAllToAll(&handleParamGM_[handleId]);
         }
     } else if (handleParamGM_[handleId].commType.prepareType == HcclCMDType::HCCL_CMD_ALLTOALLV) {
-        if (missionNum == KFC_MAX_MISSION_NUM) {
+        if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMeshMultiLink)) {
+            // MultiLink 双 die：帧布局在 plain A2AV 的 10 槽上追加 xn10（等分快路径切片字节数，
+            // 0 表示走 msgExt 变长路径）；双 mission 共享同一参数帧，kernelArg 的 rankGroup/withMyRank
+            // 区分 die 实例
+            ccuUsedXnNum_ = 11;
+            FlushDataCache(&allToAllVParam_[handleId]);
+            KERNEL_LOG(
+                KERNEL_INFO, "ApiClient CcuPrepareForOp handleId:%u, dataType:%d, dstDataType:%d, count:%llu", handleId,
+                static_cast<int>(handleParamGM_[handleId].dataType),
+                static_cast<int>(handleParamGM_[handleId].dstDataType),
+                (unsigned long long)handleParamGM_[handleId].count);
+            CcuPrepareForAllToAllV(&handleParamGM_[handleId], &allToAllVParam_[handleId]);
+        } else if (missionNum == KFC_MAX_MISSION_NUM) {
+            // MultiLink 判定须先于 missionNum（双 die 时其 missionNum 亦为 2，勿路由到并发 prepare）
             ccuUsedXnNum_ = KFC_CONCURRENT_A2AV_PARAM_NUM;
             FlushDataCache(&allToAllVParam_[handleId]);
             KERNEL_LOG(
@@ -654,6 +672,16 @@ __aicore__ inline uint8_t HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>
     } else if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSoleNHR) && newCcuFlag_) {
         // AllReduce SoleNHR 双 die：mission 数 = dieNum（res[2]，注册期按通道探测修正）；
         // 0/越界回退 1（兼容旧 host lib）
+        const uint64_t missionCnt = hcclNewContext_->res[2];
+        if (missionCnt >= 1U && missionCnt <= KFC_MAX_MISSION_NUM) {
+            missionNum = static_cast<uint8_t>(missionCnt);
+        }
+    } else if (
+        (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllSoleMeshMultiLink) ||
+         algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMeshMultiLink)) &&
+        newCcuFlag_) {
+        // A2A/A2AV MultiLink 双 die：mission 数 = kernelCount（die 分桶动态决定，非 2Plus6
+        // 为 2），host 经 OpResCtx.res[2] 下发；0/越界回退 1（兼容旧 host lib）
         const uint64_t missionCnt = hcclNewContext_->res[2];
         if (missionCnt >= 1U && missionCnt <= KFC_MAX_MISSION_NUM) {
             missionNum = static_cast<uint8_t>(missionCnt);

@@ -74,6 +74,12 @@ set(HCCL_SELECTOR_PRODUCT_SOURCES
     # kfc_server 的 Sequence 分支引用该 kernel 符号，须一并编入
     ${HCCL_CC_SRC_DIR}/ops/reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_sequence_nhr1d_mem2mem.cc
     ${HCCL_CC_SRC_DIR}/ops/all_to_all_v/template/ccu/kernel/ccu_kernel_all_to_all_mesh1d_multi_jetty.cc
+    # A2A/A2AV MultiLink（2Die 壳）：kfc_server dispatch 的 MultiLink 分支引用这两个 kernel，
+    # sole executor 注册项引用两个 2Die 模板，须一并编入
+    ${HCCL_CC_SRC_DIR}/ops/all_to_all_v/template/ccu/ccu_temp_all_to_all_mesh1d_2die.cc
+    ${HCCL_CC_SRC_DIR}/ops/all_to_all_v/template/ccu/ccu_temp_all_to_all_v_mesh1d_2die.cc
+    ${HCCL_CC_SRC_DIR}/ops/all_to_all_v/template/ccu/kernel/ccu_kernel_all_to_all_mesh2die.cc
+    ${HCCL_CC_SRC_DIR}/ops/all_to_all_v/template/ccu/kernel/ccu_kernel_all_to_all_v_mesh1d_2die.cc
     # kfc_server 的 HALF_ALLTOALLV 分支引用该 kernel 符号，须一并编入
     ${HCCL_CC_SRC_DIR}/ops/all_to_all_v/template/ccu/kernel/ccu_kernel_kfc_half_alltoallv_mesh1d.cc
     # executor 注册项经 vtable 急切实例化引用 sliced 模板 out-of-line 虚函数符号，必须编入

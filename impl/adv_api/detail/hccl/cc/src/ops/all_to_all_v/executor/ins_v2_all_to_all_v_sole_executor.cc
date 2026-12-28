@@ -24,6 +24,8 @@
 #endif
 #ifndef AICPU_COMPILE
 #include "ccu_temp_all_to_all_mesh_1D.h"
+#include "ccu_temp_all_to_all_mesh1d_2die.h"
+#include "ccu_temp_all_to_all_v_mesh1d_2die.h"
 #endif
 #include "alg_meta_registry.h"
 #include "all_to_all_v_alg_patterns.h"
@@ -457,6 +459,24 @@ REGISTER_EXEC_V2(
 REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_ALLTOALL, CcuSchedAllToAllSoleMesh, AlgEngine::CCU, "sole[mesh]", COND_NONE,
     kCcuSchedAllToAllSoleMeshPatterns, 0);
+// A2A/A2AV MultiLink（2Die 壳，PC16 缺口⑦⑧）：注册行挂现役 sole executor（TopoMatch1D
+// 扁平全域表，跨框拆分在模板内 die 分桶，非 executor 域编排——对齐 hccl TopoMatchOneLevel
+// 单域形态）；algConfig=sole[mesh.multi_channel]（维度文档 4.1 既定映射）。机型门控由 patterns
+// 表达（all_to_all_v_alg_patterns.h：两层 level0 MESH_1D、非 2die、A2A<=64 / A2AV 5..64 dtype 全放行），
+// 对齐 hccl attrs 的 minTopoLevelNum=2 / maxRankSize=64 门控。KFC server 继承改写由框架承担
+// （kernelFuncName 白名单）。
+REGISTER_EXEC_V2(
+    HcclCMDType::HCCL_CMD_ALLTOALL, CcuSchedAllToAllSoleMeshMultiLink, InsV2AlltoAllVSoleExecutor, TopoMatch1D,
+    CcuTempAllToAllMesh1D2Die);
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_ALLTOALL, CcuSchedAllToAllSoleMeshMultiLink, AlgEngine::CCU, "sole[mesh.multi_channel]",
+    COND_NONE, kCcuSchedAllToAllSoleMeshMultiLinkPatterns, 0);
+REGISTER_EXEC_V2(
+    HcclCMDType::HCCL_CMD_ALLTOALLV, CcuSchedAllToAllVSoleMeshMultiLink, InsV2AlltoAllVSoleExecutor, TopoMatch1D,
+    CcuTempAlltoAllVMesh1D2Die);
+REGISTER_ALG_META(
+    HcclCMDType::HCCL_CMD_ALLTOALLV, CcuSchedAllToAllVSoleMeshMultiLink, AlgEngine::CCU, "sole[mesh.multi_channel]",
+    COND_NONE, kCcuSchedAllToAllVSoleMeshMultiLinkPatterns, 0);
 #endif
 
 } // namespace mc2_ops_hccl

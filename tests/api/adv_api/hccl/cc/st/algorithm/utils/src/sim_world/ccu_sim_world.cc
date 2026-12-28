@@ -328,6 +328,9 @@ bool RuntimeWorld::ExecuteOne(std::vector<RankState>& states, size_t rankIndex, 
         case OpCode::ADD_VAR:
             state.variables[operation.dst] = state.variables[operation.src0] + state.variables[operation.src1];
             break;
+        case OpCode::ADD_IMM:
+            state.variables[operation.dst] = state.variables[operation.src0] + operation.immediate;
+            break;
         case OpCode::SUB_VAR:
             state.variables[operation.dst] = state.variables[operation.src0] - state.variables[operation.src1];
             break;

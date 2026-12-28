@@ -64,6 +64,27 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     // 按照卡分组，sendSize 、sendOffset、recvSize、recvOffset  以字节为单位 * DataSzie(DataType)
     // ccu xn5
     AssembleHcclMsgExtForCCU(ccuParam_, commParam, allToAllVParam);
+    uint64_t a2avEqualSliceBytes = 0U;
+    if (ccuParam_.repeatIndex == 0U && dataSize != 0U) {
+        const uint64_t count = allToAllVParam->sendCounts[0];
+        bool equalSplit = count != 0U;
+        uint64_t expectOffset = 0U;
+        for (uint32_t i = 0U; i < ccuParam_.rankNum; ++i) {
+            if (allToAllVParam->sendCounts[i] != count || allToAllVParam->recvCounts[i] != count ||
+                allToAllVParam->sdispls[i] != expectOffset || allToAllVParam->rdispls[i] != expectOffset) {
+                equalSplit = false;
+                break;
+            }
+            expectOffset += count;
+        }
+        if (equalSplit && count <= CCU_MAX_COMM_DATA / dataSize) {
+            const uint64_t bytes = count * dataSize;
+            if (bytes != 0U && bytes < CCU_MAX_COMM_DATA) {
+                a2avEqualSliceBytes = bytes;
+            }
+        }
+    }
+    xnData_[10] = a2avEqualSliceBytes;
 
     constexpr uint64_t loopCount = 8;
     auto dataSlice = ((allToAllVParam->sendCounts[ccuParam_.rankId]) * dataSize) % CCU_MAX_COMM_DATA;
