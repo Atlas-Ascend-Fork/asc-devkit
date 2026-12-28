@@ -24,36 +24,39 @@ source_headers:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：不支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：不支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：不支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id22 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
+<!-- npu="x90" id9 -->
 - KirinX90处理器系列产品：支持
-<!-- end id22 -->
-<!-- npu="9020" id20 -->
+<!-- end id9 -->
+<!-- npu="9020" id10 -->
 - Kirin9020处理器系列产品：不支持
-<!-- end id20 -->
-<!-- npu="9030" id21 -->
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
 - Kirin9030处理器系列产品：支持
-<!-- end id21 -->
+<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute_aux_config/GetReduceRepeatMaxMinSpr_ISASI_res.md#id1 -->
 
 ## 功能说明
@@ -64,26 +67,26 @@ source_headers:
 
 ## 函数原型
 
-<!-- npu="A3,910b" id8 -->
+<!-- npu="A3,910b" id12 -->
 
 - 获取调用[ReduceRepeat<MAX/MIN>](../reduction_compute/ReduceRepeat.md)时所有repeat内的最值及其索引，或获取调用[ReduceMax](../reduction_compute/ReduceMax.md)/[ReduceMin](../reduction_compute/ReduceMin.md)得到的最值（此时获取的索引不准确）。该函数原型仅支持如下型号：
 
-    <!-- npu="A3" id9 -->
+    <!-- npu="A3" id13 -->
     - Atlas A3系列产品
-    <!-- end id9 -->
+    <!-- end id13 -->
 
-    <!-- npu="910b" id10 -->
+    <!-- npu="910b" id14 -->
     - Atlas A2系列产品
-    <!-- end id10 -->
+    <!-- end id14 -->
 
     ```cpp
     template <typename T>
     __aicore__ inline void GetReduceRepeatMaxMinSpr(T &maxMinValue, T &maxMinIndex)
     ```
-    
-<!-- end id8 -->
 
-<!-- npu="310p" id11 -->
+<!-- end id12 -->
+
+<!-- npu="310p" id15 -->
 
 - 获取调用[ReduceRepeat<MAX/MIN>](../reduction_compute/ReduceRepeat.md)时所有repeat内的最值，或获取调用[ReduceMax](../reduction_compute/ReduceMax.md)/[ReduceMin](../reduction_compute/ReduceMin.md)得到的最值。该函数原型仅支持Atlas推理系列产品AI Core。
 
@@ -92,7 +95,7 @@ source_headers:
     __aicore__ inline void GetReduceRepeatMaxMinSpr(T &maxMinValue)
     ```
 
-<!-- end id11 -->
+<!-- end id15 -->
 
 ## 参数说明
 
@@ -126,12 +129,13 @@ source_headers:
 - 索引`maxMinIndex`按操作数数据类型存储，比如操作数使用`half`类型时，`maxMinIndex`是按照`half`类型进行存储的，如果按照`half`格式进行读取，`maxMinIndex`的值是不对的，因此`maxMinIndex`的读取需要使用`reinterpret_cast`方法转换到整数类型，若输入数据类型是`half`，需要使用`reinterpret_cast<uint16_t*>`，若输入是`float`，需要使用`reinterpret_cast<uint32_t*>`。
 - 操作数数据类型T，需要与所使用的归约接口目的操作数数据类型一致，否则会导致精度错误。
 
-<!-- npu="x90" id25 -->
+<!-- npu="x90" id16 -->
 - 针对KirinX90处理器系列产品，支持数据类型为：float。
-<!-- end id25 -->
-<!-- npu="9030" id24 -->
+<!-- end id16 -->
+
+<!-- npu="9030" id17 -->
 - 针对Kirin9030处理器系列产品，支持数据类型为：float。
-<!-- end id24 -->
+<!-- end id17 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute_aux_config/GetReduceRepeatMaxMinSpr_ISASI_res.md#id3 -->
 
 
@@ -141,15 +145,16 @@ source_headers:
 
 1. 调用`ReduceRepeat<MAX>`后，所有repeat内的最大值及索引。
 
-    <!-- npu="A3,910b" id12 -->
+    <!-- npu="A3,910b" id18 -->
 
     - 针对如下型号：
-      <!-- npu="A3" id13 -->
+      <!-- npu="A3" id19 -->
       - Atlas A3系列产品
-      <!-- end id13 -->
-      <!-- npu="910b" id14 -->
+      <!-- end id19 -->
+
+      <!-- npu="910b" id20 -->
       - Atlas A2系列产品
-      <!-- end id14 -->
+      <!-- end id20 -->
 
       ```cpp
       AscendC::LocalTensor<float> src;
@@ -161,9 +166,9 @@ source_headers:
       AscendC::GetReduceRepeatMaxMinSpr<float>(val, idx); // 保证和ReduceRepeat的调用次序，而且要配对调用
       ```
 
-    <!-- end id12 -->
+    <!-- end id18 -->
 
-    <!-- npu="310p" id15 -->
+    <!-- npu="310p" id21 -->
 
     - 针对Atlas推理系列产品AI Core：
 
@@ -176,19 +181,20 @@ source_headers:
         AscendC::GetReduceRepeatMaxMinSpr<float>(val); // 保证和ReduceRepeat的调用次序，而且要配对调用
         ```
 
-    <!-- end id15 -->
+    <!-- end id21 -->
 
 2. 调用`ReduceMax`后，获取最大值。
 
-    <!-- npu="A3,910b" id16 -->
+    <!-- npu="A3,910b" id22 -->
 
     - 针对如下型号，`GetReduceRepeatMaxMinSpr`仅用于获取最大值，不能用于获取`ReduceMax`对应的准确索引。
-      <!-- npu="A3" id17 -->
+      <!-- npu="A3" id23 -->
       - Atlas A3系列产品
-      <!-- end id17 -->
-      <!-- npu="910b" id18 -->
+      <!-- end id23 -->
+
+      <!-- npu="910b" id24 -->
       - Atlas A2系列产品
-      <!-- end id18 -->
+      <!-- end id24 -->
 
       ```cpp
       AscendC::LocalTensor<float> src;
@@ -201,9 +207,9 @@ source_headers:
       AscendC::GetReduceRepeatMaxMinSpr<float>(val, idx); // 保证和ReduceMax的调用次序，而且要配对调用
       ```
 
-    <!-- end id16 -->
+    <!-- end id22 -->
 
-    <!-- npu="310p" id19 -->
+    <!-- npu="310p" id25 -->
 
     - 针对Atlas推理系列产品AI Core版本，可在调用`ReduceMax`后直接调用`GetReduceRepeatMaxMinSpr`指令获取最大值。
 
@@ -217,4 +223,4 @@ source_headers:
         AscendC::GetReduceRepeatMaxMinSpr<float>(val); // 保证和ReduceMax的调用次序，而且要配对调用
         ```
 
-    <!-- end id19 -->
+    <!-- end id25 -->

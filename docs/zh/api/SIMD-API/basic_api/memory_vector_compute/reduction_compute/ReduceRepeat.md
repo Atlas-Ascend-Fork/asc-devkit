@@ -29,36 +29,39 @@ source_headers:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：支持
 <!-- end id8 -->
-<!-- npu="9020" id47 -->
-- Kirin9020处理器系列产品：不支持
-<!-- end id47 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：不支持
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceRepeat_res.md#id1 -->
 
 ## 功能说明
@@ -108,7 +111,7 @@ source_headers:
 | src | 输入 | 源操作数。<br>类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN、VECCALC、VECOUT。 |
 | mask[]/mask | 输入 | `mask`用于控制每次迭代内参与计算的源操作数。详细设置参考[掩码概述](../SIMD_compute/mask.md)。 |
 | repeatTime | 输入 | 迭代次数。取值范围为[0, 255]。 |
-| dstRepStride | 输入 | 目的操作数相邻迭代间的地址步长，以一个repeatTime归约后的长度为单位。取值范围为[0, $2^{16}-1$]。<br>**注意：dstRepStride的单位受操作数数据类型、`reduceType`和`order`参数的影响**，参考[表3](#tab3)：<br>&bull;返回索引和最值时，单位为dst数据类型所占字节长度的两倍；<br>&bull;仅返回最值时，单位为dst数据类型所占字节长度；<br>&bull;仅返回索引时，单位为uint32_t类型所占字节长度。<!-- npu="910" id46 --><br>**注意：Atlas训练系列产品不支持配置0。**<!-- end id46 --> |
+| dstRepStride | 输入 | 目的操作数相邻迭代间的地址步长，以一个repeatTime归约后的长度为单位。取值范围为[0, $2^{16}-1$]。<br>**注意：dstRepStride的单位受操作数数据类型、`reduceType`和`order`参数的影响**，参考[表3](#tab3)：<br>&bull;返回索引和最值时，单位为dst数据类型所占字节长度的两倍；<br>&bull;仅返回最值时，单位为dst数据类型所占字节长度；<br>&bull;仅返回索引时，单位为uint32_t类型所占字节长度。<!-- npu="910" id12 --><br>**注意：Atlas训练系列产品不支持配置0。**<!-- end id12 --> |
 | srcBlkStride | 输入 | 单次迭代内DataBlock的地址步长，单位为32字节。取值范围为[0, $2^{16}-1$]。 |
 | srcRepStride | 输入 | 源操作数相邻迭代间的地址步长，即源操作数每次迭代跳过的DataBlock数目。取值范围为[0, $2^{16}-1$]。 |
 | order | 输入 | 在归约操作类型为MAX或MIN时，指定dst中最大值value和索引值index的相对位置以及返回结果行为，参数类型为`ReduceOrder`枚举类型，默认值为`ORDER_VALUE_INDEX`。<br>`ReduceOrder`取值如下：<br>&bull; `ORDER_VALUE_INDEX`：表示value位于低半部，返回结果存储顺序为[value, index]。<br>&bull; `ORDER_INDEX_VALUE`：表示index位于低半部，返回结果存储顺序为[index, value]。<br>&bull; `ORDER_ONLY_VALUE`：表示只返回最值，返回结果存储顺序为[value]。<br>&bull; `ORDER_ONLY_INDEX`：表示只返回最值索引，返回结果存储顺序为[index]。<br>**注：归约操作类型为SUM时，该参数不生效。** |
@@ -119,71 +122,93 @@ source_headers:
 
 **支持的数据类型如下：**
 
-<!-- npu="950" id10 -->
-- Ascend 950PR&950DT系列产品，支持int16_t、uint16_t、half、int32_t、uint32_t、float。
-<!-- end id10 -->
-<!-- npu="A3" id11 -->
-- Atlas A3系列产品，支持half、float。
-<!-- end id11 -->
-<!-- npu="910b" id12 -->
-- Atlas A2系列产品，支持half、float。
-<!-- end id12 -->
-<!-- npu="310b" id13 -->
-- Atlas 200I/500 A2推理产品，支持half、float。
+<!-- npu="960" id13 -->
+- Ascend 960DT系列产品，支持int16_t、uint16_t、half、int32_t、uint32_t、float。
 <!-- end id13 -->
-<!-- npu="310p" id14 -->
-- Atlas推理系列产品AI Core，支持half、float。
+
+<!-- npu="950" id14 -->
+- Ascend 950PR&950DT系列产品，支持int16_t、uint16_t、half、int32_t、uint32_t、float。
 <!-- end id14 -->
-<!-- npu="910" id15 -->
-- Atlas训练系列产品，支持half。
+
+<!-- npu="A3" id15 -->
+- Atlas A3系列产品，支持half、float。
 <!-- end id15 -->
-<!-- npu="x90" id16 -->
-- KirinX90处理器系列产品，支持half、float。
+
+<!-- npu="910b" id16 -->
+- Atlas A2系列产品，支持half、float。
 <!-- end id16 -->
-<!-- npu="9030" id17 -->
-- Kirin9030处理器系列产品，支持half、float。
+
+<!-- npu="310b" id17 -->
+- Atlas 200I/500 A2推理产品，支持half、float。
 <!-- end id17 -->
 
-<!-- npu="950" id18 -->
-**针对Ascend 950PR&950DT系列产品：**
+<!-- npu="310p" id18 -->
+- Atlas推理系列产品AI Core，支持half、float。
+<!-- end id18 -->
 
+<!-- npu="910" id19 -->
+- Atlas训练系列产品，支持half。
+<!-- end id19 -->
+
+<!-- npu="x90" id20 -->
+- KirinX90处理器系列产品，支持half、float。
+<!-- end id20 -->
+
+<!-- npu="9030" id21 -->
+- Kirin9030处理器系列产品，支持half、float。
+<!-- end id21 -->
+
+<!-- npu="950,960" id22 -->
+<!-- npu="960" id23 -->
+**针对Ascend 960DT系列产品：**
+<!-- end id23 -->
+
+<!-- npu="950" id24 -->
+**针对Ascend 950PR&950DT系列产品：**
+<!-- end id24 -->
 - 在`reduceType`取`MAX`或`MIN`时目的操作数与源操作数的数据类型需要保持一致。
 - 在`reduceType`取`SUM`时，支持如下数据类型组合：
 
     | 目的操作数数据类型T |源操作数数据类型U |
     | --- | --- |
-    | `int32_t` | `int16_t`，`int32_t` | 
+    | `int32_t` | `int16_t`，`int32_t` |
     | `uint32_t` | `uint16_t`，`uint32_t` |
     | `half` | `half` |
     | `float` | `float` |
 
-<!-- end id18 -->
+<!-- end id22 -->
 
-<!-- npu="A3,910b,910,310p,310b,x90,9030" id19 -->
+<!-- npu="A3,910b,910,310p,310b,x90,9030" id25 -->
 **针对如下型号，目的操作数与源操作数的数据类型需要保持一致。**
 
-<!-- npu="A3" id20 -->
+<!-- npu="A3" id26 -->
 - Atlas A3系列产品
-<!-- end id20 -->
-<!-- npu="910b" id21 -->
-- Atlas A2系列产品
-<!-- end id21 -->
-<!-- npu="310b" id22 -->
-- Atlas 200I/500 A2推理产品
-<!-- end id22 -->
-<!-- npu="310p" id23 -->
-- Atlas推理系列产品AI Core
-<!-- end id23 -->
-<!-- npu="910" id24 -->
-- Atlas训练系列产品
-<!-- end id24 -->
-<!-- npu="x90" id25 -->
-- KirinX90处理器系列产品
-<!-- end id25 -->
-<!-- npu="9030" id26 -->
-- Kirin9030处理器系列产品
 <!-- end id26 -->
-<!-- end id19 -->
+
+<!-- npu="910b" id27 -->
+- Atlas A2系列产品
+<!-- end id27 -->
+
+<!-- npu="310b" id28 -->
+- Atlas 200I/500 A2推理产品
+<!-- end id28 -->
+
+<!-- npu="310p" id29 -->
+- Atlas推理系列产品AI Core
+<!-- end id29 -->
+
+<!-- npu="910" id30 -->
+- Atlas训练系列产品
+<!-- end id30 -->
+
+<!-- npu="x90" id31 -->
+- KirinX90处理器系列产品
+<!-- end id31 -->
+
+<!-- npu="9030" id32 -->
+- Kirin9030处理器系列产品
+<!-- end id32 -->
+<!-- end id25 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceRepeat_res.md#id2 -->
 
 ## 返回值说明
@@ -219,56 +244,86 @@ source_headers:
 
 - `dstRepStride`、`srcBlkStride`、`srcRepStride`取值范围为[0, $2^{16}-1$]，需要结合Unified Buffer（UB）的实际大小避免出现越界。
 
-<!-- npu="950,A3,910b" id27 -->
+<!-- npu="950,960,A3,910b" id33 -->
 - 当参数mask或repeatTime取值为0时，该接口的行为如下：
-  <!-- npu="A3,910b" id28 -->
+  <!-- npu="A3,910b" id34 -->
   - 针对如下型号，当参数mask或repeatTime取值为0时，不会执行计算操作，不会对目的操作数进行写入，该接口将被视为NOP（空操作）。
-    <!-- npu="A3" id29 -->
+    <!-- npu="A3" id35 -->
     - Atlas A3系列产品
-    <!-- end id29 -->
-    <!-- npu="910b" id30 -->
+    <!-- end id35 -->
+
+    <!-- npu="910b" id36 -->
     - Atlas A2系列产品
-    <!-- end id30 -->
-  <!-- end id28 -->
+    <!-- end id36 -->
+  <!-- end id34 -->
 
-  <!-- npu="950" id31 -->
-  - 针对Ascend 950PR&950DT系列产品，该接口通过VF调用[Reg矢量计算](../../reg_vector_compute/reg_vector_compute.md)API实现兼容，当参数mask或repeatTime取值为0时，不保证该接口被视为NOP（空操作）。
-  <!-- end id31 -->
-<!-- end id27 -->
+  <!-- npu="950,960" id37 -->
+  - 针对以下产品：
+    <!-- npu="960" id38 -->
+    Ascend 960DT系列产品
+    <!-- end id38 -->
 
-<!-- npu="950" id32 -->
-- 对UB空间的占用说明。针对Ascend 950PR&950DT系列产品：
+    <!-- npu="950" id39 -->
+    Ascend 950PR&950DT系列产品
+    <!-- end id39 -->
+    该接口通过VF调用[Reg矢量计算](../../reg_vector_compute/reg_vector_compute.md)API实现兼容，当参数mask或repeatTime取值为0时，不保证该接口被视为NOP（空操作）。
+  <!-- end id37 -->
+
+<!-- end id33 -->
+
+<!-- npu="950,960" id40 -->
+- 针对以下产品：
+  <!-- npu="960" id41 -->
+  Ascend 960DT系列产品
+  <!-- end id41 -->
+
+  <!-- npu="950" id42 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id42 -->
+  UB空间的占用说明如下：
   - tensor高维切分计算占用8KB UB。
   - tensor前n个数据连续计算不涉及8KB UB的占用。
-<!-- end id32 -->
+<!-- end id40 -->
 - 归约操作类型取MAX或MIN时的约束：
   - 如果存在多个最值，该指令会将最小索引写入目的操作数。
   - 索引按操作数的数据类型存储，读取索引需要将类型转换到整型，请参考[关键特性说明](#关键特性说明)。
   - 不同芯片支持的`ReduceOrder`如下：
-    <!-- npu="950" id33 -->
+
+    <!-- npu="960" id43 -->
+    - Ascend 960DT系列产品，支持`ORDER_VALUE_INDEX`、`ORDER_INDEX_VALUE`、`ORDER_ONLY_VALUE`、`ORDER_ONLY_INDEX`。
+    <!-- end id43 -->
+
+    <!-- npu="950" id44 -->
     - Ascend 950PR&950DT系列产品，支持`ORDER_VALUE_INDEX`、`ORDER_INDEX_VALUE`、`ORDER_ONLY_VALUE`、`ORDER_ONLY_INDEX`。
-    <!-- end id33 -->
-    <!-- npu="A3" id34 -->
+    <!-- end id44 -->
+
+    <!-- npu="A3" id45 -->
     - Atlas A3系列产品，支持`ORDER_VALUE_INDEX`、`ORDER_INDEX_VALUE`、`ORDER_ONLY_VALUE`、`ORDER_ONLY_INDEX`。
-    <!-- end id34 -->
-    <!-- npu="910b" id35 -->
+    <!-- end id45 -->
+
+    <!-- npu="910b" id46 -->
     - Atlas A2系列产品，支持`ORDER_VALUE_INDEX`、`ORDER_INDEX_VALUE`、`ORDER_ONLY_VALUE`、`ORDER_ONLY_INDEX`。
-    <!-- end id35 -->
-    <!-- npu="310b" id36 -->
+    <!-- end id46 -->
+
+    <!-- npu="310b" id47 -->
     - Atlas 200I/500 A2推理产品，支持`ORDER_VALUE_INDEX`、`ORDER_ONLY_VALUE`。
-    <!-- end id36 -->
-    <!-- npu="310p" id37 -->
+    <!-- end id47 -->
+
+    <!-- npu="310p" id48 -->
     - Atlas推理系列产品AI Core，支持`ORDER_VALUE_INDEX`、`ORDER_INDEX_VALUE`。
-    <!-- end id37 -->
-    <!-- npu="910" id38 -->
+    <!-- end id48 -->
+
+    <!-- npu="910" id49 -->
     - Atlas训练系列产品，支持`ORDER_VALUE_INDEX`。
-    <!-- end id38 -->
-    <!-- npu="x90" id39 -->
+    <!-- end id49 -->
+
+    <!-- npu="x90" id50 -->
     - KirinX90处理器系列产品，支持`ORDER_VALUE_INDEX`、`ORDER_INDEX_VALUE`。
-    <!-- end id39 -->
-    <!-- npu="9030" id40 -->
+    <!-- end id50 -->
+
+    <!-- npu="9030" id51 -->
     - Kirin9030处理器系列产品，支持`ORDER_VALUE_INDEX`、`ORDER_INDEX_VALUE`。
-    <!-- end id40 -->
+    <!-- end id51 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceRepeat_res.md#id3 -->
 
 ## 关键特性说明
@@ -284,24 +339,32 @@ source_headers:
     uint16_t realIndex = *reinterpret_cast<uint16_t*>(&maxIndex);
     ```
 
-    <!-- npu="950,A3,910b" id41 -->
+    <!-- npu="960,950,A3,910b" id52 -->
 
     特别地
-    <!-- npu="950" id42 -->
-    - 针对Ascend 950PR&950DT系列产品，`ORDER_ONLY_INDEX`（仅返回最值索引）情况下，当操作数数据类型为`int16_t`，`uint16_t`，`half`时，读取index都需要使用`reinterpret_cast<uint32_t*>`。
-    <!-- end id42 -->
+    <!-- npu="950,960" id53 -->
+    <!-- npu="960" id54 -->
+    - 针对Ascend 960DT系列产品
+    <!-- end id54 -->
 
-    <!-- npu="A3,910b" id43 -->
+    <!-- npu="950" id55 -->
+    - 针对Ascend 950PR&950DT系列产品
+    <!-- end id55 -->
+    - `ORDER_ONLY_INDEX`（仅返回最值索引）情况下，当操作数数据类型为`int16_t`，`uint16_t`，`half`时，读取index都需要使用`reinterpret_cast<uint32_t*>`。
+    <!-- end id53 -->
+
+    <!-- npu="A3,910b" id56 -->
     - 针对如下型号，`ORDER_ONLY_INDEX`（仅返回最值索引）情况下，读取索引值index时都需要使用`reinterpret_cast<uint32_t*>`。
-      <!-- npu="A3" id44 -->
+      <!-- npu="A3" id57 -->
       - Atlas A3系列产品
-      <!-- end id44 -->
-      <!-- npu="910b" id45 -->
-      - Atlas A2系列产品
-      <!-- end id45 -->
-    <!-- end id43 -->
+      <!-- end id57 -->
 
-    <!-- end id41 -->
+      <!-- npu="910b" id58 -->
+      - Atlas A2系列产品
+      <!-- end id58 -->
+    <!-- end id56 -->
+
+    <!-- end id52 -->
 
 - 归约操作类型取`SUM`时接口以二叉树累加的方式完成每个repeat内的求和，详情请参考[ReduceDataBlock关键特性说明](./ReduceDataBlock.md#关键特性说明)。
 
@@ -383,17 +446,17 @@ source_headers:
     ```cpp
     // dstLocal,srcLocal均为half类型，srcLocal的计算数据量为512，连续排布，计算结果也需要连续排布，使用tensor高维切分计算接口，设定mask为最多的128个全部元素参与计算
     uint64_t mask[2] = { 0xFFFFFFFFFFFFFFFF, 0xFFFFFFFFFFFFFFFF };
-    
+
     // 根据以上信息，推断出repeatTime为4，dstRepStride为1，srcBlkStride为1，srcRepStride为8
     // 若求最小值及索引，并且需要存储顺序为[value, index]的结果，使用默认order，接口示例为：
     AscendC::ReduceRepeat<AscendC::ReduceType::MIN, half>(dstLocal, srcLocal, mask, 4, 1, 1, 8);
-    
+
     // 若求最小值及索引，并且需要存储顺序为[index, value]的结果，接口示例为：
     AscendC::ReduceRepeat<AscendC::ReduceType::MIN, half>(dstLocal, srcLocal, mask, 4, 1, 1, 8, AscendC::ReduceOrder::ORDER_INDEX_VALUE);
-    
+
     // 若只求最小值，并且需要存储[value]的结果，接口示例为：
     AscendC::ReduceRepeat<AscendC::ReduceType::MIN, half>(dstLocal, srcLocal, mask, 4, 1, 1, 8, AscendC::ReduceOrder::ORDER_ONLY_VALUE);
-    
+
     // 若只求索引，并且需要存储[index]的结果，接口示例为：
     AscendC::ReduceRepeat<AscendC::ReduceType::MIN, half>(dstLocal, srcLocal, mask, 4, 1, 1, 8, AscendC::ReduceOrder::ORDER_ONLY_INDEX);
     ```
@@ -433,7 +496,7 @@ source_headers:
     ```cpp
     // dstLocal,srcLocal均为half类型，srcLocal的计算数据量为512，连续排布，计算结果也需要连续排布，使用tensor高维切分计算接口，设定mask为最多的128个全部元素参与计算
     uint64_t mask[2] = { 0xFFFFFFFFFFFFFFFF, 0xFFFFFFFFFFFFFFFF };
-    
+
     // 根据以上信息，推断出repeatTime为4，dstRepStride为1，srcBlkStride为1，srcRepStride为8
     AscendC::ReduceRepeat<AscendC::ReduceType::SUM, half>(dstLocal, srcLocal, mask, 4, 1, 1, 8);
     ```

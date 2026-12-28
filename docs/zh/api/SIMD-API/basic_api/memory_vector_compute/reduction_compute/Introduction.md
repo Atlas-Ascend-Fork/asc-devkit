@@ -28,11 +28,19 @@ platforms: []
 | [GetReduceRepeatSumSpr(ISASI)](../reduction_compute_aux_config/GetReduceRepeatSumSpr_ISASI.md) | 获取`ReduceSum`接口的计算结果。 | 1 element |
 | [GetReduceRepeatMaxMinSpr(ISASI)](../reduction_compute_aux_config/GetReduceRepeatMaxMinSpr_ISASI.md) | 获取调用`ReduceRepeat<MAX/MIN>`时所有repeat内的最值及其索引，或获取调用`ReduceMax`、`ReduceMin`得到的最值。 | 1 element (1 index) |
 
-<!-- npu="950" id1 -->
-针对Ascend 950PR&950DT系列产品，Memory矢量计算的归约计算接口底层均通过VF调用转换为Reg矢量计算指令执行，接口内部存在额外的VF调用开销和Unified Buffer（UB）中转（如sharedTmpBuffer）。因此Memory API不保证极致性能，对性能敏感的场景建议直接使用Reg矢量计算中的[归约计算](../../reg_vector_compute/reduction_compute/reduction_compute.md)（Reg::Reduce、Reg::PairReduceElem、Reg::ReduceDataBlock）。
+<!-- npu="950,960" id1 -->
+针对以下产品：
+<!-- npu="960" id2 -->
+- Ascend 960DT系列产品
+<!-- end id2 -->
+
+<!-- npu="950" id3 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id3 -->
+上述产品的Memory矢量计算归约接口底层均通过VF调用转换为Reg矢量计算指令执行，接口内部存在额外的VF调用开销和Unified Buffer（UB）中转（如sharedTmpBuffer）。因此Memory API不保证极致性能，对性能敏感的场景建议直接使用Reg矢量计算中的[归约计算](../../reg_vector_compute/reduction_compute/reduction_compute.md)（Reg::Reduce、Reg::PairReduceElem、Reg::ReduceDataBlock）。
 <!-- end id1 -->
 
-<!-- npu="A3,910b" id2 -->
+<!-- npu="A3,910b" id4 -->
 针对Atlas A3系列产品、Atlas A2系列产品，在使用归约计算接口时，有如下使用建议。
 
 - `ReduceDataBlock`
@@ -83,4 +91,4 @@ platforms: []
 ![归约接口选择决策树](../../../../figures/reduce_decision_tree.png "归约接口选择决策树")
 
 注：在数据类型为`half`时，`ReduceDataBlock`及`ReduceRepeat`接口并行度不如`ReducePairElem`及基础算术接口[Add](../basic_arithmetic/Add.md)，[Max](../basic_arithmetic/Max.md)，[Min](../basic_arithmetic/Min.md)。在数据量较大，需要多次调用`ReduceDataBlock`及`ReduceRepeat`时，可以考虑使用`ReducePairElem`或基础算术接口对数据进行初步归约后再调用归约计算接口。
-<!-- end id2 -->
+<!-- end id4 -->

@@ -29,36 +29,39 @@ source_headers:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
-<!-- npu="x90" id8 -->
-- KirinX90处理器系列产品：支持
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：支持
 <!-- end id8 -->
-<!-- npu="9020" id38 -->
-- Kirin9020处理器系列产品：不支持
-<!-- end id38 -->
-<!-- npu="9030" id9 -->
-- Kirin9030处理器系列产品：支持
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：支持
 <!-- end id9 -->
+<!-- npu="9020" id10 -->
+- Kirin9020处理器系列产品：不支持
+<!-- end id10 -->
+<!-- npu="9030" id11 -->
+- Kirin9030处理器系列产品：支持
+<!-- end id11 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceSum_res.md#id1 -->
 
 ## 功能说明
@@ -122,30 +125,41 @@ source_headers:
 
 支持的数据类型如下：
 
-<!-- npu="950" id10 -->
-- Ascend 950PR&950DT系列产品，支持half、float、int32_t、uint32_t、int64_t、uint64_t。数据类型int64_t、uint64_t仅支持tensor前n个数据计算接口。
-<!-- end id10 -->
-<!-- npu="A3" id11 -->
-- Atlas A3系列产品，支持half、float。
-<!-- end id11 -->
-<!-- npu="910b" id12 -->
-- Atlas A2系列产品，支持half、float。
+<!-- npu="960" id12 -->
+- Ascend 960DT系列产品，支持half、float、int32_t、uint32_t、int64_t、uint64_t。数据类型int64_t、uint64_t仅支持tensor前n个数据计算接口。
 <!-- end id12 -->
-<!-- npu="310b" id13 -->
-- Atlas 200I/500 A2推理产品，支持half、float。
+
+<!-- npu="950" id13 -->
+- Ascend 950PR&950DT系列产品，支持half、float、int32_t、uint32_t、int64_t、uint64_t。数据类型int64_t、uint64_t仅支持tensor前n个数据计算接口。
 <!-- end id13 -->
-<!-- npu="310p" id14 -->
-- Atlas推理系列产品AI Core，支持half、float。
+
+<!-- npu="A3" id14 -->
+- Atlas A3系列产品，支持half、float。
 <!-- end id14 -->
-<!-- npu="910" id15 -->
-- Atlas训练系列产品，支持half。
+
+<!-- npu="910b" id15 -->
+- Atlas A2系列产品，支持half、float。
 <!-- end id15 -->
-<!-- npu="x90" id16 -->
-- KirinX90处理器系列产品，支持half、float。
+
+<!-- npu="310b" id16 -->
+- Atlas 200I/500 A2推理产品，支持half、float。
 <!-- end id16 -->
-<!-- npu="9030" id17 -->
-- Kirin9030处理器系列产品，支持half、float。
+
+<!-- npu="310p" id17 -->
+- Atlas推理系列产品AI Core，支持half、float。
 <!-- end id17 -->
+
+<!-- npu="910" id18 -->
+- Atlas训练系列产品，支持half。
+<!-- end id18 -->
+
+<!-- npu="x90" id19 -->
+- KirinX90处理器系列产品，支持half、float。
+<!-- end id19 -->
+
+<!-- npu="9030" id20 -->
+- Kirin9030处理器系列产品，支持half、float。
+<!-- end id20 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceSum_res.md#id2 -->
 
 ## 返回值说明
@@ -158,46 +172,63 @@ source_headers:
 - 操作数地址重叠约束请参考[通用地址重叠约束](../../../general_description_and_constraints.md#通用地址重叠约束)。
 - 需要使用`sharedTmpBuffer`的情况下，支持`dst`与`sharedTmpBuffer`地址重叠（通常情况下`dst`比`sharedTmpBuffer`所需的空间要小），此时`sharedTmpBuffer`必须满足所需空间要求，详情请参考[关键特性说明](#关键特性说明)。
 
-<!-- npu="950,A3,910b" id18 -->
+<!-- npu="950,960,A3,910b" id21 -->
 - 当参数count或repeatTime取值为0时，该接口的行为如下：
-  <!-- npu="A3,910b" id19 -->
+  <!-- npu="A3,910b" id22 -->
   - 针对如下型号，当参数count或repeatTime取值为0时，不会执行计算操作，不会对目的操作数进行写入，该接口将被视为NOP（空操作）。
-    <!-- npu="A3" id20 -->
+    <!-- npu="A3" id23 -->
     - Atlas A3系列产品
-    <!-- end id20 -->
-    <!-- npu="910b" id21 -->
-    - Atlas A2系列产品
-    <!-- end id21 -->
-  <!-- end id19 -->
+    <!-- end id23 -->
 
-  <!-- npu="950" id22 -->
-  - 针对Ascend 950PR&950DT系列产品，该接口通过VF调用[Reg矢量计算](../../reg_vector_compute/reg_vector_compute.md)API实现兼容，当参数count或repeatTime取值为0时，不保证该接口被视为NOP（空操作）。
+    <!-- npu="910b" id24 -->
+    - Atlas A2系列产品
+    <!-- end id24 -->
   <!-- end id22 -->
-<!-- end id18 -->
+
+  <!-- npu="950,960" id25 -->
+  <!-- npu="960" id26 -->
+  - 针对Ascend 960DT系列产品
+  <!-- end id26 -->
+
+  <!-- npu="950" id27 -->
+  - 针对Ascend 950PR&950DT系列产品
+  <!-- end id27 -->
+  - 该接口通过VF调用[Reg矢量计算](../../reg_vector_compute/reg_vector_compute.md)API实现兼容，当参数count或repeatTime取值为0时，不保证该接口被视为NOP（空操作）。
+  <!-- end id25 -->
+<!-- end id21 -->
 
 - `srcRepStride`取值范围为[0, $2^{16}-1$]，需要结合UB的实际大小避免出现越界。
 
-<!-- npu="950,910,310p,310b,x90,9030" id23 -->
+<!-- npu="950,960,910,310p,310b,x90,9030" id28 -->
 - 针对以下型号，模板参数`isSetMask`不生效，保持默认值即可：
-  <!-- npu="950" id24 -->
-  - Ascend 950PR&950DT系列产品
-  <!-- end id24 -->
-  <!-- npu="310b" id25 -->
-  - Atlas 200I/500 A2推理产品
-  <!-- end id25 -->
-  <!-- npu="310p" id26 -->
-  - Atlas推理系列产品AI Core
-  <!-- end id26 -->
-  <!-- npu="910" id27 -->
-  - Atlas训练系列产品
-  <!-- end id27 -->
-  <!-- npu="x90" id28 -->
-  - KirinX90处理器系列产品
-  <!-- end id28 -->
-  <!-- npu="9030" id29 -->
-  - Kirin9030处理器系列产品
+  <!-- npu="960" id29 -->
+  - Ascend 960DT系列产品
   <!-- end id29 -->
-<!-- end id23 -->
+
+  <!-- npu="950" id30 -->
+  - Ascend 950PR&950DT系列产品
+  <!-- end id30 -->
+
+  <!-- npu="310b" id31 -->
+  - Atlas 200I/500 A2推理产品
+  <!-- end id31 -->
+
+  <!-- npu="310p" id32 -->
+  - Atlas推理系列产品AI Core
+  <!-- end id32 -->
+
+  <!-- npu="910" id33 -->
+  - Atlas训练系列产品
+  <!-- end id33 -->
+
+  <!-- npu="x90" id34 -->
+  - KirinX90处理器系列产品
+  <!-- end id34 -->
+
+  <!-- npu="9030" id35 -->
+  - Kirin9030处理器系列产品
+  <!-- end id35 -->
+<!-- end id28 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceSum_res.md#id3 -->
 
 ## 关键特性说明
@@ -228,33 +259,49 @@ source_headers:
 
 **不同硬件形态对应的`ReduceSum`相加方式如下：**
 
-<!-- npu="950" id30 -->
+<!-- npu="960,950" id36 -->
+<!-- npu="960" id37 -->
+- Ascend 960DT系列产品，按场景采用不同的累加方式：
+  - int64_t、uint64_t采用方式三。
+  - [Counter模式](../SIMD_compute/mask.md#mask-mode)且数据量在256 ~ 1024字节之间采用方式三；否则采用方式二。
+  - [Normal模式](../SIMD_compute/mask.md#mask-mode)采用方式二。
+<!-- end id37 -->
+
+<!-- npu="950" id38 -->
 - Ascend 950PR&950DT系列产品，按场景采用不同的累加方式：
   - int64_t、uint64_t采用方式三。
-  - [Counter模式](../SIMD_compute/mask.md#mask-mode)且数据量在256~1024字节之间采用方式三；否则采用方式二。
+  - [Counter模式](../SIMD_compute/mask.md#mask-mode)且数据量在256 ~ 1024字节之间采用方式三；否则采用方式二。
   - [Normal模式](../SIMD_compute/mask.md#mask-mode)采用方式二。
-<!-- end id30 -->
-<!-- npu="A3" id31 -->
-- Atlas A3系列产品，tensor前n个数据计算接口采用方式一，tensor高维切分计算接口采用方式二。
-<!-- end id31 -->
-<!-- npu="910b" id32 -->
-- Atlas A2系列产品，tensor前n个数据计算接口采用方式一，tensor高维切分计算接口采用方式二。
-<!-- end id32 -->
-<!-- npu="310b" id33 -->
-- Atlas 200I/500 A2推理产品，采用方式二。
-<!-- end id33 -->
-<!-- npu="310p" id34 -->
-- Atlas推理系列产品AI Core，采用方式二。
-<!-- end id34 -->
-<!-- npu="910" id35 -->
-- Atlas训练系列产品，采用方式二。
-<!-- end id35 -->
-<!-- npu="x90" id36 -->
-- KirinX90处理器系列产品，采用方式二。
+<!-- end id38 -->
 <!-- end id36 -->
-<!-- npu="9030" id37 -->
+
+<!-- npu="A3" id39 -->
+- Atlas A3系列产品，tensor前n个数据计算接口采用方式一，tensor高维切分计算接口采用方式二。
+<!-- end id39 -->
+
+<!-- npu="910b" id40 -->
+- Atlas A2系列产品，tensor前n个数据计算接口采用方式一，tensor高维切分计算接口采用方式二。
+<!-- end id40 -->
+
+<!-- npu="310b" id41 -->
+- Atlas 200I/500 A2推理产品，采用方式二。
+<!-- end id41 -->
+
+<!-- npu="310p" id42 -->
+- Atlas推理系列产品AI Core，采用方式二。
+<!-- end id42 -->
+
+<!-- npu="910" id43 -->
+- Atlas训练系列产品，采用方式二。
+<!-- end id43 -->
+
+<!-- npu="x90" id44 -->
+- KirinX90处理器系列产品，采用方式二。
+<!-- end id44 -->
+
+<!-- npu="9030" id45 -->
 - Kirin9030处理器系列产品，采用方式二。
-<!-- end id37 -->
+<!-- end id45 -->
 
 ## 调用示例
 
