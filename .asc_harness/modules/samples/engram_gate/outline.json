@@ -3,8 +3,8 @@
     "CMakeLists.txt": {
       "role": "CMake ASC 独立可执行构建配置"
     },
-    "build-spec.json": {
-      "role": "profile 与 kernels/*.asc 源码、构建目标映射"
+    "README.md": {
+      "role": "样例构建与验证说明"
     },
     "sample_runner.h": {
       "role": "ACL 初始化、文件 I/O 搬运与参数加载辅助头文件"
@@ -18,52 +18,47 @@
     "tests/validate.py": {
       "entries": {
         "engram_gate": 37,
-        "main": 78
+        "main": 80
       },
       "role": "精简纯 CPU Host 编排、可执行程序拉起与精度校验"
     }
   },
-  "fingerprint": "sha256:dd4fbe29788b2012f19c96cb416e0edf8fe969664547feac719e36075f9ea6a7",
+  "fingerprint": "sha256:2c86da43cec1b4769e00ace2fb2f0a6e2bca2e853dd5a068940c6ffac867d39a",
   "kernels": {
-    "b56_maskFalse": {
+    "engram_gate": {
       "entries": [
         {
-          "launch": 1267,
-          "line": 905,
-          "symbol": "kernel_EngramGateKernel___call___0"
-        }
-      ],
-      "path": "kernels/b56_maskFalse.asc"
-    },
-    "b56_maskTrue": {
-      "entries": [
+          "launch": 722,
+          "line": 696,
+          "symbol": "engram_gate_kernel",
+          "template_args": "<HasMask, WeightResident>"
+        },
         {
-          "launch": 1640,
-          "line": 951,
-          "symbol": "kernel_EngramGateKernel___call___0"
+          "launch": 731,
+          "line": 708,
+          "symbol": "engram_gate_chunked_kernel",
+          "template_args": "<HasMask>"
         }
       ],
-      "path": "kernels/b56_maskTrue.asc"
-    },
-    "b64_maskFalse": {
-      "entries": [
-        {
-          "launch": 1841,
-          "line": 1316,
-          "symbol": "kernel_EngramGateKernel___call___0"
-        }
+      "main_line": 734,
+      "path": "kernels/engram_gate.asc",
+      "target": "engram_gate",
+      "tiling_entries": {
+        "ComputeEngramGateTiling": 621
+      },
+      "variants": [
+        "b56_maskFalse",
+        "b56_maskTrue",
+        "b64_maskFalse",
+        "b64_maskTrue"
       ],
-      "path": "kernels/b64_maskFalse.asc"
-    },
-    "b64_maskTrue": {
-      "entries": [
-        {
-          "launch": 2358,
-          "line": 1380,
-          "symbol": "kernel_EngramGateKernel___call___0"
-        }
-      ],
-      "path": "kernels/b64_maskTrue.asc"
+      "vf_entries": {
+        "AccumChunkVf": 267,
+        "EmitChunkVf": 315,
+        "EngramGateRowVf": 225,
+        "FinalizeChunkGateVf": 297,
+        "InitChunkAccVf": 256
+      }
     }
   },
   "sample": "engram_gate",

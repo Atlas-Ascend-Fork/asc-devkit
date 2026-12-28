@@ -22,9 +22,15 @@ VALIDATE_PATH = ROOT / "engram_gate" / "tests" / "validate.py"
 
 
 def test_validate_has_no_assert_statements():
-    tree = ast.parse(VALIDATE_PATH.read_text(encoding="utf-8"), filename=str(VALIDATE_PATH))
-    asserts = [node.lineno for node in ast.walk(tree) if isinstance(node, ast.Assert)]
-    assert asserts == [], f"validate.py must not rely on assert statements: lines {asserts}"
+    validate_files = sorted(ROOT.glob("*/tests/validate.py"))
+    assert len(validate_files) >= 1, f"expected at least 1 validate.py file, found {len(validate_files)}"
+    violations = {}
+    for path in validate_files:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        asserts = [node.lineno for node in ast.walk(tree) if isinstance(node, ast.Assert)]
+        if asserts:
+            violations[path.relative_to(ROOT).as_posix()] = asserts
+    assert violations == {}, f"validate.py must not rely on assert statements: {violations}"
 
 
 def test_validate_rejects_failures_under_python_optimize():

@@ -1,0 +1,56 @@
+{
+  "description": "逐元素、门控、RMSNorm、动态量化与离散 Gather/Scatter",
+  "family": "vector_indexing",
+  "samples": [
+    {
+      "aliases": [
+        "EngramGate",
+        "门控融合",
+        "指数函数 exp 相关融合"
+      ],
+      "best_for": "AIV 上 L2 归一化点积门控与 3-slot 预取旋转流水（含大 D 分块回退与 mask 透传）参考实现。",
+      "card": "engram_gate/SAMPLE_CARD.md",
+      "card_sha256": "sha256:9f00810033418934b9de319b535ee44ce61705db079b7c2eac9387aa20d59d44",
+      "contrast_with": [],
+      "core_type": "aiv",
+      "description": "归一化点积生成门控，将 value 融合到输入，并支持 mask 透传。",
+      "dtypes": [
+        "bfloat16",
+        "float32"
+      ],
+      "id": "engram_gate",
+      "patterns": [
+        "gating",
+        "masking",
+        "elementwise"
+      ],
+      "profiles": 1,
+      "programming_models": [
+        "simd_c_api"
+      ],
+      "similar_to": [],
+      "tags": [
+        "gating",
+        "normalization",
+        "exp",
+        "sigmoid",
+        "mask"
+      ],
+      "target": {
+        "architecture": "dav-3510",
+        "cann_version": ">=9.3.0",
+        "products": [
+          "Ascend950"
+        ]
+      },
+      "title": "Engram Gate 门控融合",
+      "variants": [
+        "b56_maskFalse",
+        "b56_maskTrue",
+        "b64_maskFalse",
+        "b64_maskTrue"
+      ]
+    }
+  ],
+  "schema": "capi-samples-agent-family/1"
+}

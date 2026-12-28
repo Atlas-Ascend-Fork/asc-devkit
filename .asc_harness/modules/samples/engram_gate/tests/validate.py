@@ -34,14 +34,16 @@ set_build_dir = _case_io.set_build_dir
 golden = _golden_mod.golden
 
 
-def engram_gate(x, key, value, weight, image_mask=None, *, blocks: int = 64) -> torch.Tensor:
-    """Invoke one of the four exported Engram Gate profile executables via file I/O."""
-    profile = f"b{blocks}_mask{image_mask is not None}"
+def engram_gate(
+    x, key, value, weight, image_mask=None, *, blocks: int = 64, eps: float = 1e-6, clamp_value: float = 1e-6
+) -> torch.Tensor:
+    """Invoke the unified tiling-driven Engram Gate executable via file I/O."""
     out = torch.empty_like(x)
-    args = [x, key, value, weight, out]
+    has_mask = 1 if image_mask is not None else 0
+    args = [x, key, value, weight, out, int(blocks), float(eps), float(clamp_value), has_mask]
     if image_mask is not None:
         args.append(image_mask)
-    run_profile(_ROOT, profile, *args)
+    run_profile(_ROOT, "engram_gate", *args)
     return out
 
 
@@ -76,19 +78,26 @@ def verify_case_result(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Validate engram_gate CMake ASC executables.")
-    parser.add_argument("--build-dir", help="Directory containing compiled profile executables")
+    parser = argparse.ArgumentParser(description="Validate engram_gate CMake ASC executable.")
+    parser.add_argument("--build-dir", help="Directory containing compiled executable")
     parser.add_argument(
         "--profile",
         action="append",
-        choices=("b56_maskFalse", "b56_maskTrue", "b64_maskFalse", "b64_maskTrue"),
-        help="Validate only specified profile(s); repeatable (default: all 4 profiles)",
+        choices=("engram_gate", "b56_maskFalse", "b56_maskTrue", "b64_maskFalse", "b64_maskTrue"),
+        help="Validate only specified variant(s); repeatable (default: all 4 canonical variants)",
+    )
+    parser.add_argument(
+        "--extended",
+        action="store_true",
+        help="Also run extended dynamic-tiling cases (tail!=0, non-resident weight, chunked huge-D)",
     )
     parser.add_argument("--report", default="precision-results.json", help="Output JSON report filename")
     args = parser.parse_args()
     if args.build_dir:
         set_build_dir(args.build_dir)
-    selected_profiles = set(args.profile) if args.profile else None
+    selected_profiles = None
+    if args.profile and "engram_gate" not in args.profile:
+        selected_profiles = set(args.profile)
 
     torch.set_num_threads(4)
     out_dir = results_dir(_ROOT)
@@ -110,8 +119,8 @@ def main() -> None:
             value.mul_(0.125)
         for blocks in (56, 64):
             for kind in ("none", "partial", "all"):
-                profile = f"b{blocks}_mask{kind != 'none'}"
-                if selected_profiles is not None and profile not in selected_profiles:
+                variant = f"b{blocks}_mask{kind != 'none'}"
+                if selected_profiles is not None and variant not in selected_profiles:
                     continue
                 mask = (
                     None
@@ -140,6 +149,39 @@ def main() -> None:
                 rows.append(row)
                 print(json.dumps(row), flush=True)
                 (out_dir / args.report).write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+
+    if args.extended:
+        extended_specs = [
+            ("tail_dim_non_resident", (19, 3, 211), 10, "partial"),
+            ("chunked_huge_dim", (4, 4, 10240), 16, "partial"),
+            ("chunked_huge_dim_tail", (3, 2, 10275), 6, "none"),
+        ]
+        for label, (t_dim, hc_dim, d_dim), blocks, kind in extended_specs:
+            g = torch.Generator().manual_seed(20261227)
+            x = torch.randn((t_dim, hc_dim, d_dim), generator=g).bfloat16()
+            key = torch.randn((t_dim, hc_dim, d_dim), generator=g).bfloat16()
+            value = torch.randn((t_dim, d_dim), generator=g).bfloat16()
+            weight = torch.randn((hc_dim, d_dim), generator=g)
+            mask = None if kind == "none" else (torch.arange(t_dim) % 2 == 0)
+            work_inputs = [t.clone() for t in (x, key, value, weight)]
+            work_mask = None if mask is None else mask.clone()
+            expected = golden(x, key, value, weight, mask)
+            actual = engram_gate(*work_inputs, work_mask, blocks=blocks)
+            matched, max_error = verify_case_result(
+                x, key, value, weight, work_inputs, mask, work_mask, actual, expected
+            )
+            row = {
+                "case": label,
+                "shape": [t_dim, hc_dim, d_dim],
+                "blocks": blocks,
+                "mask": kind,
+                "precision": "passed",
+                "matched_ratio": matched,
+                "max_abs_error": max_error,
+            }
+            rows.append(row)
+            print(json.dumps(row), flush=True)
+            (out_dir / args.report).write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

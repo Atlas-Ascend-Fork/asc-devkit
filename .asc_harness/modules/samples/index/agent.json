@@ -1,13 +1,19 @@
 {
+  "excluded_domains": [
+    "conv2d",
+    "conv3d",
+    "pooling"
+  ],
   "families": {
-    "engram_gate": {
+    "vector_indexing": {
       "count": 1,
-      "page": "index/families/engram_gate.md",
-      "shard": "index/families/engram_gate.json"
+      "description": "逐元素、门控、RMSNorm、动态量化与离散 Gather/Scatter",
+      "page": "index/families/vector_indexing.md",
+      "shard": "index/families/vector_indexing.json"
     }
   },
-  "fingerprint": "sha256:dee0b390b4ee246e10e7b57b96339837bd3704345489236ec72158c16322bd31",
-  "profile_count": 4,
+  "fingerprint": "sha256:4237a87a0645d570fd10dcf383583c275681d3777b847c6b125095394602353a",
+  "profile_count": 1,
   "routes": {
     "apis": "index/apis.md",
     "glossary": "index/glossary.md",
@@ -17,5 +23,12 @@
   },
   "sample_count": 1,
   "schema": "capi-samples-agent-index/1",
-  "source_fingerprint": "sha256:d48ac8a058aa181ade3934e1e8309877773a45edda8b6ba5f40d8340c08109e2"
+  "source_fingerprint": "sha256:8330b9ba1450f16a15b6966f9cc1cffa40e1f92f029f64789a8e9515aac27eff",
+  "target": {
+    "architecture": "dav-3510",
+    "cann_version": ">=9.3.0",
+    "products": [
+      "Ascend950"
+    ]
+  }
 }

@@ -14,7 +14,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import sys
@@ -54,19 +53,25 @@ def list_samples(root, args):
                 continue
             if args.dtype and not set(args.dtype).issubset(row.get("dtypes", [])):
                 continue
+            if args.core_type and row.get("core_type") not in args.core_type:
+                continue
+            if args.model and not set(args.model).issubset(row.get("programming_models", [])):
+                continue
             rows.append(
                 {
                     "id": row["id"],
                     "title": row["title"],
                     "family": family,
+                    "core_type": row.get("core_type"),
                     "description": row["description"],
                     "patterns": row["patterns"],
                     "profiles": row["profiles"],
+                    "variants": row.get("variants", []),
                     "card": row["card"],
                 }
             )
     rows.sort(key=lambda row: row["id"])
-    return {"count": len(rows), "items": rows[: args.limit]}
+    return {"count": len(rows), "truncated": len(rows) > args.limit, "items": rows[: args.limit]}
 
 
 def show(root, args):
@@ -82,17 +87,18 @@ def show(root, args):
             return {"id": args.id, "card": (sample / "SAMPLE_CARD.md").read_text(encoding="utf-8")}
         if args.section == "identity":
             return {
-                key: meta.get(key) for key in ("schema", "id", "title", "description", "family", "aliases", "target")
+                key: meta.get(key)
+                for key in ("schema", "id", "title", "description", "family", "aliases", "target", "execution")
             }
         if args.section == "limits":
             return {"id": args.id, "limitations": meta.get("limitations", [])}
         if args.section == "profiles":
-            spec = json.loads((sample / "build-spec.json").read_text(encoding="utf-8"))
-            return {"id": args.id, "profiles": [p.get("profile") for p in spec.get("profiles", [])]}
+            profiles = meta.get("build", {}).get("profiles", [])
+            return {"id": args.id, "profiles": [p.get("profile") for p in profiles]}
         return {
-            "identity": {key: meta.get(key) for key in ("id", "title", "description", "family", "target")},
+            "identity": {key: meta.get(key) for key in ("id", "title", "description", "family", "target", "execution")},
             "card": (sample / "SAMPLE_CARD.md").read_text(encoding="utf-8"),
-            "profiles": json.loads((sample / "build-spec.json").read_text()).get("profiles", []),
+            "profiles": meta.get("build", {}).get("profiles", []),
             "limits": meta.get("limitations", []),
         }
     raise RuntimeError("unknown_sample")
@@ -107,6 +113,8 @@ def main(argv=None):
     listing.add_argument("--pattern", action="append", default=[])
     listing.add_argument("--tag", action="append", default=[])
     listing.add_argument("--dtype", action="append", default=[])
+    listing.add_argument("--core-type", action="append", default=[])
+    listing.add_argument("--model", action="append", default=[])
     listing.add_argument("--limit", type=int, default=20)
     listing.add_argument("--format", choices=("json", "human"), default="json")
     showing = sub.add_parser("show")

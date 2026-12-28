@@ -33,13 +33,11 @@ function(add_sample_executable profile source)
     endif()
     add_executable(${profile} ${source})
     target_include_directories(${profile} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(${profile} PRIVATE m)
     target_compile_options(${profile} PRIVATE
         $<$<COMPILE_LANGUAGE:ASC>:--npu-arch=${CMAKE_ASC_ARCHITECTURES}>
         $<$<COMPILE_LANGUAGE:ASC>:-O2>
     )
 endfunction()
 
-add_sample_executable(b56_maskFalse kernels/b56_maskFalse.asc)
-add_sample_executable(b56_maskTrue kernels/b56_maskTrue.asc)
-add_sample_executable(b64_maskFalse kernels/b64_maskFalse.asc)
-add_sample_executable(b64_maskTrue kernels/b64_maskTrue.asc)
+add_sample_executable(engram_gate kernels/engram_gate.asc)

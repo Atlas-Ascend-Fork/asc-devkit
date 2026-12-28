@@ -3,7 +3,7 @@
   "id": "engram_gate",
   "title": "Engram Gate 门控融合",
   "description": "归一化点积生成门控，将 value 融合到输入，并支持 mask 透传。",
-  "family": "engram_gate",
+  "family": "vector_indexing",
   "aliases": [
     "EngramGate",
     "门控融合",
@@ -16,29 +16,57 @@
     "sigmoid",
     "mask"
   ],
+  "dtypes": [
+    "bfloat16",
+    "float32"
+  ],
   "target": {
     "products": [
       "Ascend950"
     ],
-    "architecture": "dav-3510"
+    "architecture": "dav-3510",
+    "cann_version": ">=9.3.0"
+  },
+  "execution": {
+    "core_type": "aiv",
+    "programming_models": [
+      "simd_c_api"
+    ]
+  },
+  "build": {
+    "profiles": [
+      {
+        "profile": "engram_gate",
+        "source": "kernels/engram_gate.asc",
+        "target": "engram_gate",
+        "variants": [
+          "b56_maskFalse",
+          "b56_maskTrue",
+          "b64_maskFalse",
+          "b64_maskTrue"
+        ]
+      }
+    ]
   },
   "limitations": [
-    "T=72、HC=4、D=5120；核数56/64；eps/clamp=1e-6。",
+    "默认校验 T=72、HC=4、D=5120（核数 56/64，eps/clamp=1e-6）；由 Host Tiling 自动区分常驻 3-slot 流水与大 D 分块路径。",
     "包含指数调用，但不是独立 Exp、SwiGLU 或完整 EngramGateFusion。"
   ],
   "retrieval": {
     "golden_entry": "golden",
-    "best_for": "归一化点积生成门控，将 value 融合到输入，并支持 mask 透传。",
+    "best_for": "AIV 上 L2 归一化点积门控与 3-slot 预取旋转流水（含大 D 分块回退与 mask 透传）参考实现。",
     "patterns": [
       "gating",
-      "masking"
+      "masking",
+      "elementwise"
     ],
     "similar_to": [],
     "contrast_with": [],
     "read_order": [
       "SAMPLE_CARD.md",
+      "outline.json",
+      "sample.json",
       "CMakeLists.txt",
-      "build-spec.json",
       "tests/validate.py",
       "tests/golden.py"
     ]
