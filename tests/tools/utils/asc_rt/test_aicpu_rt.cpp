@@ -17,6 +17,7 @@
 #include <stdlib.h>
 #include <cstring>
 #include <cstdint>
+#include <limits>
 #include <mockcpp/mockcpp.hpp>
 
 class TEST_AICPU_RT : public testing::Test {
@@ -59,6 +60,14 @@ int32_t ElfGetSymbolOffsetStubOutOfBounds(
 {
     *offset = elfSize; // Will cause out-of-bounds
     *size = 16;
+    return 0;
+}
+
+int32_t ElfGetSymbolOffsetStubOffsetOverflow(
+    uint8_t* elf, size_t elfSize, const char* symbolName, size_t* offset, size_t* size)
+{
+    *offset = std::numeric_limits<size_t>::max() - (std::numeric_limits<size_t>::max() % sizeof(size_t));
+    *size = sizeof(size_t) * 2;
     return 0;
 }
 
@@ -172,6 +181,21 @@ TEST_F(TEST_AICPU_RT, AicpuSetDumpConfigOffsetOutOfBounds)
 
     MOCKER(ElfGetSymbolOffset).stubs().will(invoke(ElfGetSymbolOffsetStubOutOfBounds));
     MOCKER(AicpuGetDumpConfig).stubs().will(invoke(AicpuGetDumpConfigStub));
+
+    size_t* result = AicpuSetDumpConfig(aicpuFileBuf, fileSize);
+    EXPECT_NE(result, nullptr);
+    free(result);
+    delete[] aicpuFileBuf;
+}
+
+TEST_F(TEST_AICPU_RT, AicpuSetDumpConfigOffsetAdditionOverflow)
+{
+    const size_t fileSize = 1024;
+    unsigned long* aicpuFileBuf = new unsigned long[fileSize / sizeof(unsigned long)];
+    memset(aicpuFileBuf, 0, fileSize);
+
+    MOCKER(ElfGetSymbolOffset).stubs().will(invoke(ElfGetSymbolOffsetStubOffsetOverflow));
+    MOCKER(AicpuGetDumpConfig).expects(never());
 
     size_t* result = AicpuSetDumpConfig(aicpuFileBuf, fileSize);
     EXPECT_NE(result, nullptr);

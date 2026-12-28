@@ -176,8 +176,8 @@ size_t* AicpuSetDumpConfig(const unsigned long* aicpuFileBuf, size_t fileSize)
         return kernelBuf;
     }
     // validate startIndex and symbolSize to avoid out-of-bounds access
-    if (symbolSize < sizeof(size_t) * DUMP_CONFIG_FIELD_COUNT ||
-        startIndex + sizeof(size_t) * DUMP_CONFIG_FIELD_COUNT > fileSize) {
+    if (symbolSize < sizeof(size_t) * DUMP_CONFIG_FIELD_COUNT || startIndex > fileSize ||
+        fileSize - startIndex < sizeof(size_t) * DUMP_CONFIG_FIELD_COUNT) {
         ASCENDLOGE(
             "Invalid symbol offset or size: startIndex=%zu, symbolSize=%zu, fileSize=%zu", startIndex, symbolSize,
             fileSize);
