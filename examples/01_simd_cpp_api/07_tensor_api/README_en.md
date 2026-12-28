@@ -14,7 +14,7 @@ This directory contains samples that directly include `tensor_api/tensor.h` and 
 | [03_data_move](./03_data_move) | Data movement among GM/UB/L1/L0C via `copy`, plus custom Copy Operation samples. |
 | [04_matrix_compute](./04_matrix_compute) | Matrix multiplication via `mmad`, including matmul, batch matmul, quantization, split-k, and convolution. |
 | [05_reg_vector_compute](./05_reg_vector_compute) | Register vector computation based on `reg_tensor`. |
-| [06_best_practices](./06_best_practices) | Performance best practices for matrix, fusion, and memory access. |
+| [06_best_practices](./06_best_practices) | Performance best practices for matrix computation, fusion, and memory access. |
 
 ## Introduction
 
@@ -77,6 +77,7 @@ This directory contains samples that directly include `tensor_api/tensor.h` and 
 | [mull](./05_reg_vector_compute/mull) | Implements element-wise multiplication that outputs the high and low 32 bits of each product. |
 | [reduction_compute](./05_reg_vector_compute/reduction_compute) | Implements reduce_sum/reduce_max/reduce_min reduction computations. |
 | [reg_load_store](./05_reg_vector_compute/reg_load_store) | Demonstrates unaligned copying, block-wise maximum reduction, and aligned mask register transfers. |
+| [rms_norm_tensor_high_performance](./05_reg_vector_compute/rms_norm_tensor_high_performance) | Optimizes RMSNorm in seven stages using multiple cores, double buffering, and pairwise accumulation. |
 | [shift_left](./05_reg_vector_compute/shift_left) | Implements element-wise left shift with a Tensor of shift amounts. |
 | [softmax_tensor_performance_story](./05_reg_vector_compute/softmax_tensor_performance_story) | Compare seven row-wise Softmax scenarios covering reductions, data transfers, and vector function fusion. |
 | [trunc](./05_reg_vector_compute/trunc) | Implements element-wise truncation toward zero on floating-point inputs. |

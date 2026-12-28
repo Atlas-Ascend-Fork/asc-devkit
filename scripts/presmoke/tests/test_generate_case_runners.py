@@ -310,6 +310,23 @@ class GenerateCaseRunnersTest(unittest.TestCase):
         self.assertIn("cmake --build build -j'", script)
         self.assertNotIn("cmake --build build -j -DCMAKE_ASC_ARCHITECTURES", script)
 
+    def test_cmake_build_in_build_dir_runs_from_build_dir(self) -> None:
+        script = render_runner_from_parts(
+            "x", [Command("cmake -DSCENARIO_NUM=0 ..", "cmake"), Command("cmake --build . -j", "cmake")], [], []
+        )
+        self.assertEqual(command_workdir("cmake --build . -j"), "$BUILD_DIR")
+        self.assertEqual(command_workdir("cmake --build build -j"), "$CASE_DIR")
+        self.assertIn("(cd \"$BUILD_DIR\" && soc_version=$SOC_VERSION bash -lc 'cmake --build . -j')", script)
+
+    def test_rms_norm_cmake_build_is_recognized_as_build_step(self) -> None:
+        root = Path(__file__).resolve().parents[3]
+        rel = "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/rms_norm_tensor_high_performance"
+        spec = parse_readme(root / "examples" / rel, root / "examples")
+        cell = cell_for_spec(spec, "dav-3510", "npu")
+        confidence, reasons = runner_confidence(cell, True)
+        self.assertNotIn("no_make_step", reasons)
+        self.assertEqual(confidence, "high")
+
     def test_parallel_ops_package_does_not_pass_unused_arch_to_top_cmake(self) -> None:
         script = render_runner_from_parts(
             "01_simd_cpp_api/02_features/99_acl_based/00_acl_compilation/parallel_ops_package",

@@ -77,6 +77,7 @@
 | [mull](./05_reg_vector_compute/mull) | 逐元素乘法并输出乘积的高32位和低32位。 |
 | [reduction_compute](./05_reg_vector_compute/reduction_compute) | reduce_sum/reduce_max/reduce_min归约计算。 |
 | [reg_load_store](./05_reg_vector_compute/reg_load_store) | 非对齐复制、分块最大值归约和对齐的掩码寄存器搬运。 |
+| [rms_norm_tensor_high_performance](./05_reg_vector_compute/rms_norm_tensor_high_performance) | 基于 Tensor API 展示 RMSNorm 从单核逐行计算到多核、双缓冲和二分累加的七个优化阶段。 |
 | [shift_left](./05_reg_vector_compute/shift_left) | 按照Tensor移位量执行逐元素左移。 |
 | [softmax_tensor_performance_story](./05_reg_vector_compute/softmax_tensor_performance_story) | 通过7个逐行Softmax场景，对比归约、数据搬运和向量函数合并对性能的影响。 |
 | [trunc](./05_reg_vector_compute/trunc) | 对浮点输入执行逐元素向零取整。 |

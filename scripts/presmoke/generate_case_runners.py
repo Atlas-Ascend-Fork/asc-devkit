@@ -891,10 +891,18 @@ def classify_confidence(cell) -> tuple[str, List[str]]:
     if not any(command.startswith("cmake") for command in commands):
         reasons.append("no_cmake_step")
         confidence = downgrade(confidence)
-    if not any(command.startswith("make") for command in commands):
+    if not any(command.startswith("make") or is_cmake_build_command(command) for command in commands):
         reasons.append("no_make_step")
         confidence = downgrade(confidence)
     return confidence, sorted(set(reasons))
+
+
+def is_cmake_build_command(command: str) -> bool:
+    try:
+        parts = shlex.split(command)
+    except ValueError:
+        parts = command.split()
+    return bool(parts) and parts[0] == "cmake" and "--build" in parts[1:]
 
 
 def is_atc_prerequisite_command(command: Command, commands: Iterable[Command]) -> bool:
@@ -1207,6 +1215,13 @@ def command_workdir(command: str, default_cd_build: bool = False) -> str:
     if command.startswith("cmake "):
         if is_cmake_configure(command) and (" .." in command or command.endswith("..")):
             return "$BUILD_DIR"
+        if is_cmake_build_command(command):
+            try:
+                parts = shlex.split(command)
+            except ValueError:
+                parts = command.split()
+            build_dir = parts[2] if len(parts) > 2 and not parts[2].startswith("-") else "."
+            return "$BUILD_DIR" if build_dir == "." else "$CASE_DIR"
         return "$CASE_DIR"
     if command.startswith("make") or command.startswith("atc "):
         return "$BUILD_DIR"
