@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "按掩码逐元素左移，未选中位置置零。Ascend 950PR&950DT 使用有符号矢量移位量，Ascend 960DT 使用无符号矢量移位量，并通过软仿支持 64 位数据。"
+description: "按掩码逐元素左移，未选中位置置零。Ascend 950PR&950DT 使用有符号矢量移位量，Ascend 960DT 对 8、16、32 位数据支持有符号和无符号矢量移位量，推荐使用无符号移位量；对 64 位数据采用软仿实现，仅支持无符号移位量。"
 tag:
   - roles: [compute]
   - operations: [bitwise_shift]
@@ -87,8 +87,17 @@ __simd_callee__ inline void asc_shiftleft(vector_<dtype0>& dst,
 
 ### dtype0与dtype1数据类型支持情况
 
+| `dtype0` | `dtype1` |
+|---|---|
+| `int8_t` | `int8_t` |
+| `uint8_t` | `int8_t` |
+| `int16_t` | `int16_t` |
+| `uint16_t` | `int16_t` |
+| `int32_t` | `int32_t` |
+| `uint32_t` | `int32_t` |
+
 <!-- npu="960" id9 -->
-Ascend 960DT系列产品shift参数为无符号整型。
+Ascend 960DT系列产品额外支持以下`dtype0`和`dtype1`的对应关系：
 
 | `dtype0` | `dtype1` |
 |---|---|
@@ -101,19 +110,6 @@ Ascend 960DT系列产品shift参数为无符号整型。
 | `int64_t` | `uint32_t` |
 | `uint64_t` | `uint32_t` |
 <!-- end id9 -->
-
-<!-- npu="950" id10 -->
-Ascend 950PR&950DT系列产品shift参数为有符号整型。
-
-| `dtype0` | `dtype1` |
-|---|---|
-| `int8_t` | `int8_t` |
-| `uint8_t` | `int8_t` |
-| `int16_t` | `int16_t` |
-| `uint16_t` | `int16_t` |
-| `int32_t` | `int32_t` |
-| `uint32_t` | `int32_t` |
-<!-- end id10 -->
 
 ### 函数原型典型示例
 
@@ -173,22 +169,19 @@ __simd_callee__ inline void asc_shiftleft(vector_uint16_t& dst,
 
 ### 位移约束
 
-<!-- npu="950" id13 -->
-- Ascend 950PR&950DT系列产品，当`位移值`设置为负数时，将对源操作数执行右移操作，右移规则取决于源操作数的数据类型：
+- 当`位移值`设置为负数时，将对源操作数执行右移操作，右移规则取决于源操作数的数据类型：
     - 源操作数为无符号整型：执行逻辑右移，高位补`0`。
     - 源操作数为有符号整型：执行算术右移，高位补符号位。
-- Ascend 950PR&950DT系列产品，当`位移值`为负数，且绝对值大于`src`的数据类型位宽时，输出结果取决于源操作数的数据类型：
+- 当`位移值`为负数，且绝对值大于`src`的数据类型位宽时，输出结果取决于源操作数的数据类型：
     - 源操作数为无符号整型：结果为 `0`；
     - 源操作数为有符号整型：结果收敛至符号位，源操作数为正数或`0`得到 `0`，为负数得到 `-1`。
-<!-- end id13 -->
-
-<!-- npu="960" id14 -->
-- Ascend 960DT系列产品，`shift`中的元素不支持设置为负数，负数行为未定义。
-<!-- end id14 -->
 - 当`位移值`为正数，且值大于`src`的数据类型位宽时，输出结果中的有效元素置`0`。
+<!-- npu="960" id14 -->
+- 针对Ascend 960DT系列产品，`shift`为有符号整型的重载存在性能损耗，推荐使用`shift`为无符号整型的重载。
+<!-- end id14 -->
 
 <!-- npu="960" id15 -->
-### 64bit（B64）形式约束
+### 64bit（B64）形式约束（Ascend 960DT系列产品）
 
 `dtype0`为`int64_t` / `uint64_t`时为软仿实现，除通用约束外还需注意：
 
@@ -197,20 +190,17 @@ __simd_callee__ inline void asc_shiftleft(vector_uint16_t& dst,
 - 掩码仅偶数位生效（第 0、2、4…位依次对应各元素）；全选直接用`asc_create_mask_b32(PAT_ALL)`。
 <!-- end id15 -->
 
-<!-- npu="950" id16 -->
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id17 -->
+<!-- npu="950" id16 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id17 -->
-
-以下调用示例代码仅Ascend 950PR&950DT系列产品支持。
+<!-- end id16 -->
 
 ```cpp
 #include <cstdint>
@@ -330,4 +320,3 @@ int main()
     return passed ? 0 : 1;
 }
 ```
-<!-- end id16 -->
