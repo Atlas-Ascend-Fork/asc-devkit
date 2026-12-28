@@ -33,7 +33,7 @@ public:
     template <const l0c_to_ub_trait& trait, typename... Args>
     __aicore__ inline static void run(const Args&... args)
     {
-        static_assert(Std::is_same_v<Args..., void>, "copy_l0c_to_ub_ignore should not be called");
+        static_assert(sizeof...(Args) != sizeof...(Args), "copy_l0c_to_ub_ignore should not be called");
     }
 };
 
