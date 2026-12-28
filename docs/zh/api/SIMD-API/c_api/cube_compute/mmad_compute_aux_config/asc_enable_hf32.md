@@ -29,27 +29,30 @@ version_changes:
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/cube_compute/mmad_compute_aux_config/asc_enable_hf32_res.md#id1 -->
 
 ## 功能说明
@@ -60,7 +63,7 @@ version_changes:
 
 是否开启HF32对Mmad计算理论性能的影响见下表：
 
-<!-- npu="A3,910b" id8 -->
+<!-- npu="A3,910b" id9 -->
 **表1** HF32对Mmad计算理论性能的影响（[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="table1877123815311"></a>
 
 | 接口 | 左矩阵A | 右矩阵B | $cube_m$ | $cube_n$ | $cube_k$ | $k_0$ |
@@ -68,17 +71,18 @@ version_changes:
 | asc_mmad（不开启HF32） | float | float | 16 | 16 | 4 | 8 |
 | asc_mmad（开启HF32） | float | float | 16 | 16 | 8 | 8 |
 
-<!-- end id8 -->
+<!-- end id9 -->
 
-<!-- npu="950" id9 -->
-**表2** HF32对Mmad计算理论性能的影响（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="table1877123815915"></a>
+<!-- npu="950,960" id10 -->
+
+**表2** HF32对Mmad计算理论性能的影响（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)<!-- npu="960" id14 -->、[NPU架构版本9201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)<!-- end id14 -->）<a id="table1877123815915"></a>
 
 | 接口 | 左矩阵A | 右矩阵B | $cube_m$ | $cube_n$ | $cube_k$ | $k_0$ |
 | --- | --- | --- | --- | --- | --- | --- |
 | asc_mmad（不开启HF32） | float | float | 16 | 16 | 1 | 8 |
 | asc_mmad（开启HF32） | float | float | 16 | 16 | 8 | 8 |
 
-<!-- end id9 -->
+<!-- end id10 -->
 
 性能计算公式如下：
 
@@ -105,17 +109,18 @@ $$
 
 FP32与HF32格式的精度对比如下图所示：
 
-<!-- npu="A3,910b" id10 -->
-**图1** FP32与HF32格式精度示意图（[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="zh_cn_topic_hf32_figure1"></a>
+<!-- npu="960,A3,910b" id11 -->
+**图1** FP32与HF32格式精度示意图（[NPU架构版本2201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)<!-- npu="960" id15 -->、[NPU架构版本9201](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)<!-- end id15 -->）<a id="zh_cn_topic_hf32_figure1"></a>
 
-![FP32与HF32格式精度示意图（NPU架构版本2201）](../../../../figures/mmad_hf32.png "FP32与HF32格式精度示意图（NPU架构版本2201）")
-<!-- end id10 -->
+![FP32与HF32格式精度示意图](../../../../figures/mmad_hf32.png "FP32与HF32格式精度示意图")
+<!-- end id11 -->
 
-<!-- npu="950" id11 -->
+<!-- npu="950" id12 -->
+
 **图2** FP32与HF32格式精度示意图（[NPU架构版本3510](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md)）<a id="zh_cn_topic_hf32_figure2"></a>
 
 ![FP32与HF32格式精度示意图（NPU架构版本3510）](../../../../figures/mmad_hf32_950.png "FP32与HF32格式精度示意图（NPU架构版本3510）")
-<!-- end id11 -->
+<!-- end id12 -->
 
 HF32格式、舍入模式及对计算精度的影响参见[HF32特性说明](../mmad_compute_key_features/HF32.md)。
 
@@ -144,18 +149,17 @@ PIPE_S
 - HF32模式启用后，FP32转换为HF32格式的舍入模式由配套的[asc_set_hf32_round_mode](asc_set_hf32_round_mode.md)接口配置，须在本接口之后调用该配套接口配置舍入模式，否则舍入模式沿用上次配置或默认值。
 - HF32模式仅对输入矩阵数据类型为`float`的矩阵乘加运算场景生效。
 
-<!-- npu="950" id12 -->
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
+<!-- npu="950" id13 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-
-以下调用示例代码仅Ascend 950PR&950DT系列产品支持。
+<!-- end id13 -->
 
 ```cpp
 #include <cmath>
@@ -265,4 +269,3 @@ int main()
     return passed ? 0 : 1;
 }
 ```
-<!-- end id12 -->

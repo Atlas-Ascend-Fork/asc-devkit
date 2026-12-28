@@ -61,10 +61,16 @@ C API针对矩阵计算编程模型提供了数据搬入、矩阵计算和结果
 
 4. 通过[asc_copy_l0c2gm](../cube_datamove/cube_compute_store/asc_copy_l0c2gm.md)搬出结果，配置随路量化、激活和输出格式。也可搬到L1 Buffer，见[搬出总体说明](../cube_datamove/cube_compute_store/cube_compute_store_overall_description.md)。
 
-<!-- npu="950" id4 -->
+<!-- npu="960,950" id4 -->
 #### Mx矩阵计算流程
 
-Mx矩阵计算仅在Ascend 950PR&950DT系列产品型号支持。
+Mx矩阵计算在如下产品上支持：
+<!-- npu="960" id7 -->
+- Ascend 960DT系列产品
+<!-- end id7 -->
+<!-- npu="950" id8 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id8 -->
 
 MX矩阵乘法（Microscaling矩阵乘加）为带有量化系数的矩阵乘法，即左矩阵和右矩阵均有对应的量化系数矩阵，左量化系数矩阵scaleA和右量化系数矩阵scaleB。MX矩阵乘法场景中，左量化系数矩阵与左矩阵乘积，右量化系数矩阵与右矩阵乘积，对两个乘积的结果做矩阵乘法。C API通过asc_mmad_mx及独立的数据/系数搬运接口支持MX矩阵计算，如下图所示：
 
@@ -127,6 +133,8 @@ Conv2D前向计算的本质是将卷积运算转换为矩阵乘：先通过im2co
 | --- | --- | --- |
 | [asc_mmad](mmad_compute/asc_mmad.md) | 完成矩阵乘加操作。 | `c_api/cube_compute/cube_compute.h` |
 | [asc_mmad_mx](mmad_compute/asc_mmad_mx.md) | 完成带有左右矩阵量化系数的矩阵乘加计算。 | `c_api/cube_compute/cube_compute.h` |
+| [asc_mmad_mx（NPU架构版本3510）](mmad_compute/asc_mmad_mx_arch_3510.md) | 完成带有左右矩阵量化系数的矩阵乘加计算。 | `c_api/cube_compute/cube_compute.h` |
+| [asc_mmad_mx（NPU架构版本9201）](mmad_compute/asc_mmad_mx_arch_9201.md) | 完成带有量化系数的矩阵乘加计算，支持显示传入量化矩阵起始地址或使用默认量化矩阵起始地址。 | `c_api/cube_compute/cube_compute.h` |
 | [asc_mmad_sparse](mmad_compute/asc_mmad_sparse.md) | 完成矩阵乘加操作，传入的左矩阵A为稀疏矩阵，右矩阵B为稠密矩阵。 | `c_api/cube_compute/cube_compute.h` |
 
 ### Mmad计算辅助配置接口

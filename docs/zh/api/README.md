@@ -89,6 +89,10 @@
         - [Mmad计算](SIMD-API/c_api/cube_compute/mmad_compute/mmad_compute.md)
           - [asc_mmad](SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md)
           - [asc_mmad_mx](SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md)
+            - [asc_mmad_mx（NPU架构版本3510）](SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx_arch_3510.md)
+            <!-- npu="960" id52 -->
+            - [asc_mmad_mx（NPU架构版本9201）](SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx_arch_9201.md)
+            <!-- end id52 -->
           - [asc_mmad_sparse](SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_sparse.md)
         - [Mmad计算关键特性说明](SIMD-API/c_api/cube_compute/mmad_compute_key_features/mmad_compute_key_features.md)
           - [GEMV](SIMD-API/c_api/cube_compute/mmad_compute_key_features/GEMV.md)

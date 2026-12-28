@@ -22,9 +22,15 @@ description: "详述矩阵分形存储格式如何适配不同产品形态的读
   ![](../../../../figures/fractals_involved_in_matrix_calculation_a2a3.png "矩阵乘法场景涉及的数据格式")
 <!-- end id1 -->
 
-<!-- npu="950" id4 -->
+<!-- npu="950,960" id4 -->
 - Nz × Zn = Nz（A × B = C）组合
-  针对Ascend 950PR&950DT系列产品，矩阵乘法C = A×B要求：左矩阵A使用Nz格式，右矩阵B使用Zn格式，结果矩阵C使用Nz格式，如图2所示：
+  矩阵乘法A × B = C要求：左矩阵A使用Nz格式，右矩阵B使用Zn格式，结果矩阵C使用Nz格式，如图2所示。这种分形格式组合适用于：
+  <!-- npu="960" id9 -->
+  - Ascend 960DT系列产品
+  <!-- end id9 -->
+  <!-- npu="950" id10 -->
+  - Ascend 950PR&950DT系列产品
+  <!-- end id10 -->
 
   **图2** 矩阵乘法场景涉及的数据格式  
   ![](../../../../figures/fractals_involved_in_matrix_calculation_950.png "矩阵乘法场景涉及的数据格式-27")
@@ -60,8 +66,16 @@ description: "详述矩阵分形存储格式如何适配不同产品形态的读
 
     ![列优先排布](../../../../figures/column_major_layout.png)
 - 场景：通常存在于Global Memory（GM）中。若此输入要作为矩阵计算的输入，需要转换成Nz格式。
-<!-- npu="950" id5 -->
-- 转换示例：针对Ascend 950PR&950DT系列产品，可以使用[矩阵搬入数据搬运 DN2Nz接口](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md)将其转换为Nz格式以适配Cube单元。
+<!-- npu="950,960" id5 -->
+- 转换示例：针对如下产品：
+  <!-- npu="960" id11 -->
+  - Ascend 960DT系列产品
+  <!-- end id11 -->
+  <!-- npu="950" id12 -->
+  - Ascend 950PR&950DT系列产品
+  <!-- end id12 -->
+
+  可以使用[矩阵搬入数据搬运DN2Nz接口](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md)将其转换为Nz格式以适配Cube单元。
 <!-- end id5 -->
 
 <!-- npu="910b,A3" id6 -->
@@ -131,8 +145,14 @@ description: "详述矩阵分形存储格式如何适配不同产品形态的读
 - **物理位置：**
     - **L0C Buffer：** 存储矩阵乘法的结果（分形固定为16x16）。
     - **L1 Buffer / GM：** 数据流转的通用中间格式（分形为16xK0，K0的大小取决于数据类型位宽）。
-    <!-- npu="950" id7 -->
-    - **L0A Buffer：** 仅Ascend 950PR&950DT系列产品下使用，用于存储左矩阵（分形为16xK0，K0的大小取决于数据类型位宽）。
+    <!-- npu="950,960" id7 -->
+    - **L0A Buffer：** 以下产品使用L0A Buffer存储左矩阵（分形为16xK0，K0的大小取决于数据类型位宽）：
+      <!-- npu="960" id13 -->
+      - Ascend 960DT系列产品
+      <!-- end id13 -->
+      <!-- npu="950" id14 -->
+      - Ascend 950PR&950DT系列产品
+      <!-- end id14 -->
     <!-- end id7 -->
 - **设计原理：**
     - Nz是芯片架构内部的“中间标准格式”。它是对“线性数据（ND）”和“计算专用数据（Zz/Zn）”的一种折中。
@@ -144,8 +164,14 @@ description: "详述矩阵分形存储格式如何适配不同产品形态的读
 >- 在L0C Buffer中，Nz格式用于存储矩阵乘法的结果。其分形形状为16x16，包含256个元素，这种结构非常适合Cube计算单元进行高效的矩阵乘法运算。
 >- 在L1 Buffer中，Nz格式被采用以便于将数据搬运到L0A Buffer和L0B Buffer时，能够方便地转换为对应的Zz和Zn格式。此时，分形形状为16 x \(32B / sizeof\(Datatype\)\)，大小为512字节。
 >因此，当数据从L0C Buffer搬运到L1 Buffer时，其分形大小可能会发生变化。
-<!-- npu="950" id8 -->
->- 针对Ascend 950PR&950DT系列产品，Nz格式在L0A Buffer中用于存储左矩阵。
+> <!-- npu="950,960" id8 -->
+>- 针对如下产品，Nz格式在L0A Buffer中用于存储左矩阵：
+> <!-- npu="960" id15 -->
+> - Ascend 960DT系列产品
+> <!-- end id15 -->
+> <!-- npu="950" id16 -->
+> - Ascend 950PR&950DT系列产品
+> <!-- end id16 -->
 <!-- end id8 -->
 
 ## Nz格式转换详解与示例

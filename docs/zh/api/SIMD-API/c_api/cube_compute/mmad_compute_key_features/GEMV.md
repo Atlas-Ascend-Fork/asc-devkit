@@ -8,8 +8,16 @@ description: "介绍矩阵乘加在M等于1时自动启用的GEMV特性：把1�
 
 Gemv的核心功能体现为：当矩阵A的维度M取值为1时，接口会自动启用Gemv功能，该操作退化为1×K维度的行向量与K×N维度矩阵之间的乘法运算。
 
-<!-- npu="950" id1 -->
-针对Ascend 950PR&950DT系列产品，可以通过设置asc_mmad的disable_gemv参数为true，将该功能关闭。
+<!-- npu="950,960" id1 -->
+针对如下产品：
+<!-- npu="960" id4 -->
+- Ascend 960DT系列产品
+<!-- end id4 -->
+<!-- npu="950" id5 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id5 -->
+
+可以通过设置asc_mmad的disable_gemv参数为true，将该功能关闭。
 <!-- end id1 -->
 
 计算参数参见[asc_mmad](../mmad_compute/asc_mmad.md)；输入向量的搬入接口参见[asc_copy_l12l0a](../../cube_datamove/cube_compute_load/asc_copy_l12l0a.md)，结果存储空间的组织参见[L0C Buffer内存结构介绍](../../cube_datamove/cube_compute_store/L0C_memory_structure_intro.md)。
@@ -65,8 +73,16 @@ A矩阵为1\*4096的向量，通过asc_copy_l12l0a搬运到L0A Buffer上；C矩�
 asc_mmad(c, a, b, 1, k, n, asc_unit_flag_mode::DISABLE, false, false, true);
 ```
 
-<!-- npu="950" id3 -->
-针对Ascend 950PR&950DT系列产品，可以通过设置asc_mmad的disable_gemv参数为true，将该功能关闭，示例如下：
+<!-- npu="950,960" id3 -->
+针对如下产品：
+<!-- npu="960" id6 -->
+- Ascend 960DT系列产品
+<!-- end id6 -->
+<!-- npu="950" id7 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id7 -->
+
+可以通过设置asc_mmad的disable_gemv参数为true，将该功能关闭，示例如下：
 
 ```cpp
 asc_mmad(c, a, b, 1, k, n, asc_unit_flag_mode::DISABLE, true /* disable_gemv */, false, true);
