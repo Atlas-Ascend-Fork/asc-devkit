@@ -153,6 +153,7 @@ constexpr const char* Ascend950PR_957b = "Ascend950PR_957b";
 constexpr const char* Ascend950PR_957bx = "Ascend950PR_957bx";
 constexpr const char* Ascend950PR_957c = "Ascend950PR_957c";
 constexpr const char* Ascend950PR_957d = "Ascend950PR_957d";
+constexpr const char* Ascend950PR_957dx = "Ascend950PR_957dx";
 constexpr const char* Ascend950PR_950z = "Ascend950PR_950z";
 constexpr const char* Ascend950DT_950x = "Ascend950DT_950x";
 constexpr const char* Ascend950DT_950y = "Ascend950DT_950y";
@@ -162,7 +163,9 @@ constexpr const char* Ascend950DT_9591 = "Ascend950DT_9591";
 constexpr const char* Ascend950DT_9592 = "Ascend950DT_9592";
 constexpr const char* Ascend950DT_959z = "Ascend950DT_959z";
 constexpr const char* Ascend950DT_958z = "Ascend950DT_958z";
+constexpr const char* Ascend950DT_958zx = "Ascend950DT_958zx";
 constexpr const char* Ascend950DT_957y = "Ascend950DT_957y";
+constexpr const char* Ascend950DT_957z = "Ascend950DT_957z";
 constexpr const char* Ascend950DT_9595 = "Ascend950DT_9595";
 constexpr const char* Ascend950DT_9596 = "Ascend950DT_9596";
 constexpr const char* Ascend950DT_9581 = "Ascend950DT_9581";
@@ -172,6 +175,7 @@ constexpr const char* Ascend950DT_9582x = "Ascend950DT_9582x";
 constexpr const char* Ascend950DT_9583 = "Ascend950DT_9583";
 constexpr const char* Ascend950DT_9584 = "Ascend950DT_9584";
 constexpr const char* Ascend950DT_9585 = "Ascend950DT_9585";
+constexpr const char* Ascend950DT_9585x = "Ascend950DT_9585x";
 constexpr const char* Ascend950DT_9586 = "Ascend950DT_9586";
 constexpr const char* Ascend950DT_9587 = "Ascend950DT_9587";
 constexpr const char* Ascend950DT_9588 = "Ascend950DT_9588";
@@ -716,12 +720,13 @@ private:
                                            MC62DM22AB,         KirinX90,          Kirin8020,         Kirin9030,
                                            Kirin9030s,         Ascend950PR_9599,  Ascend950PR_958a,  Ascend950PR_9589,
                                            Ascend950PR_958b,   Ascend950PR_958d,  Ascend950PR_9579,  Ascend950PR_957b,
-                                           Ascend950PR_957bx,  Ascend950PR_957c,  Ascend950PR_957d,  Ascend950PR_950z,
-                                           Ascend950DT_950x,   Ascend950DT_950y,  Ascend950DT_95A1,  Ascend950DT_95A2,
-                                           Ascend950DT_9591,   Ascend950DT_9592,  Ascend950DT_959z,  Ascend950DT_958z,
-                                           Ascend950DT_957y,   Ascend950DT_9595,  Ascend950DT_9596,  Ascend950DT_9581,
-                                           Ascend950DT_9581x,  Ascend950DT_9582,  Ascend950DT_9582x, Ascend950DT_9583,
-                                           Ascend950DT_9584,   Ascend950DT_9585,  Ascend950DT_9586,  Ascend950DT_9587,
+                                           Ascend950PR_957bx,  Ascend950PR_957c,  Ascend950PR_957d,  Ascend950PR_957dx,
+                                           Ascend950PR_950z,   Ascend950DT_950x,  Ascend950DT_950y,  Ascend950DT_95A1,
+                                           Ascend950DT_95A2,   Ascend950DT_9591,  Ascend950DT_9592,  Ascend950DT_959z,
+                                           Ascend950DT_958z,   Ascend950DT_958zx, Ascend950DT_957y,  Ascend950DT_957z,
+                                           Ascend950DT_9595,   Ascend950DT_9596,  Ascend950DT_9581,  Ascend950DT_9581x,
+                                           Ascend950DT_9582,   Ascend950DT_9582x, Ascend950DT_9583,  Ascend950DT_9584,
+                                           Ascend950DT_9585,   Ascend950DT_9585x, Ascend950DT_9586,  Ascend950DT_9587,
                                            Ascend950DT_9588,   Ascend950DT_9571,  Ascend950DT_9572,  Ascend950DT_9573,
                                            Ascend950DT_9574,   Ascend950DT_9575,  Ascend950DT_9576,  Ascend950DT_9577,
                                            Ascend950DT_9578,   MC32DM11AA,        MC32DM11AB,        MC32DM11AC,
