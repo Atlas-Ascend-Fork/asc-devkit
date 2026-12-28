@@ -56,8 +56,35 @@ template <typename T>
 __aicore__ inline void SetFixPipeConfig(
     const LocalTensor<T>& reluPre, const LocalTensor<T>& quantPre, bool isUnitFlag = false);
 
+/*
+ * @ingroup SetFixPipeConfig
+ * @brief Set the fixpipe quant parameter
+ * @param [in] reluPre input raw pointer, in Fixpipe Buffer(TPosition C2PIPE2GM)
+ * @param [in] quantPre input raw pointer, in Fixpipe Buffer(TPosition C2PIPE2GM)
+ * @param [in] isUnitFlag unitFlag clear flag
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void SetFixPipeConfig(__cc__ T* reluPre, __cc__ T* quantPre, bool isUnitFlag = false);
+#endif
+#endif
+
 template <typename T, bool setRelu = false>
 __aicore__ inline void SetFixPipeConfig(const LocalTensor<T>& preData, bool isUnitFlag = false);
+
+/*
+ * @ingroup SetFixPipeConfig
+ * @brief Set the fixpipe quant parameter
+ * @param [in] preData input raw pointer, in Fixpipe Buffer(TPosition C2PIPE2GM)
+ * @param [in] isUnitFlag unitFlag clear flag
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, bool setRelu = false>
+__aicore__ inline void SetFixPipeConfig(__cc__ T* preData, bool isUnitFlag = false);
+#endif
+#endif
 
 #if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5162) || \
     (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
@@ -105,6 +132,40 @@ template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
 __aicore__ inline void Fixpipe(
     const LocalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsV220& intriParams);
 
+/*
+ * @ingroup Fixpipe
+ * @brief After calculation, process the results
+ * @param [out] dst output raw pointer, in L1 Buffer(TPosition C1)
+ * @param [in] src input raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] intriParams.nSize number of elements in n direction
+ * @param [in] intriParams.mSize number of elements in m direction
+ * @param [in] intriParams.srcStride src stride
+ * @param [in] intriParams.dstStride dst stride
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(__cbuf__ T* dst, __cc__ U* src, const FixpipeParamsV220& intriParams);
+#endif
+#endif
+
+/*
+ * @ingroup Fixpipe
+ * @brief After calculation, process the results
+ * @param [out] dst output raw pointer, in UB Buffer(VECIN/VECOUT/VECCALC)
+ * @param [in] src input raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] intriParams.nSize number of elements in n direction
+ * @param [in] intriParams.mSize number of elements in m direction
+ * @param [in] intriParams.srcStride src stride
+ * @param [in] intriParams.dstStride dst stride
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(__ubuf__ T* dst, __cc__ U* src, const FixpipeParamsV220& intriParams);
+#endif
+#endif
+
 // L0C->L1 deq tensor quant
 template <
     typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR, typename S = uint64_t,
@@ -113,10 +174,65 @@ __aicore__ inline void Fixpipe(
     const LocalTensor<T>& dst, const LocalTensor<U>& src, const LocalTensor<S>& cbufWorkspace,
     const FixpipeParamsV220& intriParams);
 
+/*
+ * @ingroup Fixpipe
+ * @brief After calculation, process the results
+ * @param [out] dst output raw pointer, in L1 Buffer(TPosition C1)
+ * @param [in] src input raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] cbufWorkspace input raw pointer to the deq tensor, in L1 Buffer(TPosition C1)
+ * @param [in] intriParams.nSize number of elements in n direction
+ * @param [in] intriParams.mSize number of elements in m direction
+ * @param [in] intriParams.srcStride src stride
+ * @param [in] intriParams.dstStride dst stride
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(
+    __cbuf__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace, const FixpipeParamsV220& intriParams);
+#endif
+#endif
+
+/*
+ * @ingroup Fixpipe
+ * @brief After calculation, process the results
+ * @param [out] dst output raw pointer, in UB Buffer(VECIN/VECOUT/VECCALC)
+ * @param [in] src input raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] cbufWorkspace input raw pointer to the deq tensor, in L1 Buffer(TPosition C1)
+ * @param [in] intriParams.nSize number of elements in n direction
+ * @param [in] intriParams.mSize number of elements in m direction
+ * @param [in] intriParams.srcStride src stride
+ * @param [in] intriParams.dstStride dst stride
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(
+    __ubuf__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace, const FixpipeParamsV220& intriParams);
+#endif
+#endif
+
 // L0C->GM
 template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
 __aicore__ inline void Fixpipe(
     const GlobalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsV220& intriParams);
+
+/*
+ * @ingroup Fixpipe
+ * @brief After calculation, process the results
+ * @param [out] dst output raw pointer, in Global Memory
+ * @param [in] src input raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] intriParams.nSize number of elements in n direction
+ * @param [in] intriParams.mSize number of elements in m direction
+ * @param [in] intriParams.srcStride src stride
+ * @param [in] intriParams.dstStride dst stride
+ */
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(__gm__ T* dst, __cc__ U* src, const FixpipeParamsV220& intriParams);
+#endif
+#endif
 
 // L0C->GM deq tensor quant
 template <
@@ -125,6 +241,25 @@ template <
 __aicore__ inline void Fixpipe(
     const GlobalTensor<T>& dst, const LocalTensor<U>& src, const LocalTensor<S>& cbufWorkspace,
     const FixpipeParamsV220& intriParams);
+
+/*
+ * @ingroup Fixpipe
+ * @brief After calculation, process the results
+ * @param [out] dst output raw pointer, in Global Memory
+ * @param [in] src input raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] cbufWorkspace input raw pointer to the deq tensor, in L1 Buffer(TPosition C1)
+ * @param [in] intriParams.nSize number of elements in n direction
+ * @param [in] intriParams.mSize number of elements in m direction
+ * @param [in] intriParams.srcStride src stride
+ * @param [in] intriParams.dstStride dst stride
+ */
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(
+    __gm__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace, const FixpipeParamsV220& intriParams);
+#endif
+#endif
 #endif
 
 #if defined(__NPU_ARCH__) && __NPU_ARCH__ == 3002
@@ -153,6 +288,7 @@ template <
 __aicore__ inline void Fixpipe(
     const GlobalTensor<T>& dst, const LocalTensor<U>& src, const LocalTensor<S>& cbufWorkspace,
     const FixpipeParamsM300& intriParams);
+
 #elif defined(__NPU_ARCH__) && __NPU_ARCH__ == 3102
 // L0C->L1/UB
 template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
@@ -179,6 +315,7 @@ template <
 __aicore__ inline void Fixpipe(
     const GlobalTensor<T>& dst, const LocalTensor<U>& src, const LocalTensor<S>& cbufWorkspace,
     const FixpipeParamsM310& intriParams);
+
 #elif !defined(__NPU_ARCH__) || (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 5102) || \
     (__NPU_ARCH__ == 9202)
 // L0C->L1
@@ -186,22 +323,133 @@ template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
 __aicore__ inline void Fixpipe(
     const LocalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsArch3510<config.format>& intriParams);
 
+/*
+ * @ingroup Fixpipe
+ * @brief After calculation, process the results
+ * @param [out] dst output raw pointer, in L1 Buffer(TPosition C1)
+ * @param [in] src input raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] intriParams.nSize number of elements in n direction
+ * @param [in] intriParams.mSize number of elements in m direction
+ * @param [in] intriParams.srcStride src stride
+ * @param [in] intriParams.dstStride dst stride
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(__cbuf__ T* dst, __cc__ U* src, const FixpipeParamsArch3510<config.format>& intriParams);
+#endif
+#endif
+
+/*
+ * @ingroup Fixpipe
+ * @brief After calculation, process the results
+ * @param [out] dst output raw pointer, in UB Buffer(VECIN/VECOUT/VECCALC)
+ * @param [in] src input raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] intriParams.nSize number of elements in n direction
+ * @param [in] intriParams.mSize number of elements in m direction
+ * @param [in] intriParams.srcStride src stride
+ * @param [in] intriParams.dstStride dst stride
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(__ubuf__ T* dst, __cc__ U* src, const FixpipeParamsArch3510<config.format>& intriParams);
+#endif
+#endif
+
 // L0C->L1/UB deq tensor quant
 template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
 __aicore__ inline void Fixpipe(
     const LocalTensor<T>& dst, const LocalTensor<U>& src, const LocalTensor<uint64_t>& cbufWorkspace,
     const FixpipeParamsArch3510<config.format>& intriParams);
 
+/*
+ * @ingroup Fixpipe
+ * @brief After calculation, process the results
+ * @param [out] dst output raw pointer, in L1 Buffer(TPosition C1)
+ * @param [in] src input raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] cbufWorkspace input raw pointer to the deq tensor, in L1 Buffer(TPosition C1)
+ * @param [in] intriParams.nSize number of elements in n direction
+ * @param [in] intriParams.mSize number of elements in m direction
+ * @param [in] intriParams.srcStride src stride
+ * @param [in] intriParams.dstStride dst stride
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(
+    __cbuf__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace,
+    const FixpipeParamsArch3510<config.format>& intriParams);
+#endif
+#endif
+
+/*
+ * @ingroup Fixpipe
+ * @brief After calculation, process the results
+ * @param [out] dst output raw pointer, in UB Buffer(VECIN/VECOUT/VECCALC)
+ * @param [in] src input raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] cbufWorkspace input raw pointer to the deq tensor, in L1 Buffer(TPosition C1)
+ * @param [in] intriParams.nSize number of elements in n direction
+ * @param [in] intriParams.mSize number of elements in m direction
+ * @param [in] intriParams.srcStride src stride
+ * @param [in] intriParams.dstStride dst stride
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(
+    __ubuf__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace,
+    const FixpipeParamsArch3510<config.format>& intriParams);
+#endif
+#endif
+
 // L0C->GM
 template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
 __aicore__ inline void Fixpipe(
     const GlobalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsArch3510<config.format>& intriParams);
+
+/*
+ * @ingroup Fixpipe
+ * @brief After calculation, process the results
+ * @param [out] dst output raw pointer, in Global Memory
+ * @param [in] src input raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] intriParams.nSize number of elements in n direction
+ * @param [in] intriParams.mSize number of elements in m direction
+ * @param [in] intriParams.srcStride src stride
+ * @param [in] intriParams.dstStride dst stride
+ */
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(__gm__ T* dst, __cc__ U* src, const FixpipeParamsArch3510<config.format>& intriParams);
+#endif
+#endif
 
 // L0C->GM deq tensor quant
 template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
 __aicore__ inline void Fixpipe(
     const GlobalTensor<T>& dst, const LocalTensor<U>& src, const LocalTensor<uint64_t>& cbufWorkspace,
     const FixpipeParamsArch3510<config.format>& intriParams);
+
+/*
+ * @ingroup Fixpipe
+ * @brief After calculation, process the results
+ * @param [out] dst output raw pointer, in Global Memory
+ * @param [in] src input raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] cbufWorkspace input raw pointer to the deq tensor, in L1 Buffer(TPosition C1)
+ * @param [in] intriParams.nSize number of elements in n direction
+ * @param [in] intriParams.mSize number of elements in m direction
+ * @param [in] intriParams.srcStride src stride
+ * @param [in] intriParams.dstStride dst stride
+ */
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(
+    __gm__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace,
+    const FixpipeParamsArch3510<config.format>& intriParams);
+#endif
+#endif
 #elif (__NPU_ARCH__ == 5162)
 // L1->UB,L1
 template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>

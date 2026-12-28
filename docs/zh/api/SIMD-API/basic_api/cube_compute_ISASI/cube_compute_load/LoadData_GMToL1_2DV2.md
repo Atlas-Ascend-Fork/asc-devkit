@@ -70,8 +70,17 @@ source_headers:
 
 ```cpp
 template <typename T>
-__aicore__ inline void LoadData(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const LoadData2DParamsV2& loadDataParams)
+__aicore__ inline __inout_pipe__(MTE2) void LoadData(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const LoadData2DParamsV2& loadDataParams)
 ```
+
+<!-- npu="950" id19 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T>
+__aicore__ inline __inout_pipe__(MTE2) void LoadData(__cbuf__ T* dst, __gm__ T* src, const LoadData2DParamsV2& loadDataParams)
+```
+<!-- end id19 -->
 
 ## 参数说明<a id="section622mcpsimp"></a>
 
@@ -85,8 +94,8 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const GlobalTensor<T>
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为LocalTensor。支持的物理存储位置为L1 Buffer（TPosition为A1/B1）。<br>数据分形无格式要求，一般情况下为NZ格式。NZ格式下，对应的分形大小为16 \* (32字节 / sizeof(T))。 |
-| src | 输入 | 源操作数，类型为GlobalTensor。数据类型需要与dst保持一致。 |
+| dst | 输出 | 目的操作数，类型为LocalTensor。<br><!-- npu="950" id16 -->硬件指针入参时，dst为__cbuf__ T*。<br><!-- end id16 -->支持的物理存储位置为L1 Buffer（TPosition为A1/B1）。<br>数据分形无格式要求，一般情况下为NZ格式。NZ格式下，对应的分形大小为16 \* (32字节 / sizeof(T))。 |
+| src | 输入 | 源操作数，类型为GlobalTensor。<br><!-- npu="950" id17 -->硬件指针入参时，src为__gm__ T*。<br><!-- end id17 -->数据类型需要与dst保持一致。 |
 | loadDataParams | 输入 | LoadData参数结构体，类型为LoadData2DParamsV2，具体参考[表3](#table49630346128)。 |
 
 **表 3** LoadData2DParamsV2结构体内参数说明<a id="table49630346128"></a>
@@ -134,6 +143,10 @@ Kirin9050处理器系列产品，支持数据类型为：b8、b16、b32。
 无
 
 ## 约束说明<a id="section633mcpsimp"></a>
+
+<!-- npu="950" id18 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id18 -->
 
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 - 本通路场景下不支持转置。

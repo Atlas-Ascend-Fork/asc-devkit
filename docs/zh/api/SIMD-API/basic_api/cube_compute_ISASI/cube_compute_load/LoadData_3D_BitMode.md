@@ -62,9 +62,23 @@ LoadData（BitMode卷积数据搬运）用于完成image to column操作，将�
 ## 函数原型<a id="section620mcpsimp"></a>
 
 ```cpp
-template <TPosition Dst, TPosition Src, typename T>
+template <TPosition DstPos, TPosition SrcPos, typename T>
 __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>& src, const Load3DBitModeParam& loadDataParams)
 ```
+
+<!-- npu="950" id12 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const Load3DBitModeParam& loadDataParams)
+```
+
+```cpp
+template <typename T>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const Load3DBitModeParam& loadDataParams)
+```
+<!-- end id12 -->
 
 ## 参数说明<a id="section622mcpsimp"></a>
 
@@ -73,15 +87,15 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 | 参数名称 | 含义 |
 | ---------- | ---------- |
 | T | 源操作数和目的操作数的数据类型。 |
-| Src | 源操作数存储的逻辑位置（TPosition），仅本接口使用。 |
-| Dst | 目的操作数存储的逻辑位置（TPosition），仅本接口使用。 |
+| SrcPos | 源操作数存储的逻辑位置（TPosition），仅本接口使用。 |
+| DstPos | 目的操作数存储的逻辑位置（TPosition），仅本接口使用。 |
 
 **表2** 通用参数说明<a name="table18368155193919"></a>
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为LocalTensor。<br>数据连续排列顺序由目的操作数所在TPosition决定，具体约束如下：<br>&nbsp;&nbsp;&bull; A2：ZZ格式/NZ格式；<br>&nbsp;&nbsp;&bull; B2：ZN格式；<br>&nbsp;&nbsp;&bull; A1/B1：无格式要求，一般情况下为NZ格式。 |
-| src | 输入 | 源操作数，类型为LocalTensor。<br>数据类型需要与dst保持一致。 |
+| dst | 输出 | 目的操作数，类型为LocalTensor。<br><!-- npu="950" id14 -->硬件指针入参时，dst为__ca__ T*、__cb__ T*。<br><!-- end id14 -->数据连续排列顺序由目的操作数所在TPosition决定，具体约束如下：<br>&nbsp;&nbsp;&bull; A2：ZZ格式/NZ格式；<br>&nbsp;&nbsp;&bull; B2：ZN格式；<br>&nbsp;&nbsp;&bull; A1/B1：无格式要求，一般情况下为NZ格式。 |
+| src | 输入 | 源操作数，类型为LocalTensor。<br><!-- npu="950" id13 -->硬件指针入参时，src为__cbuf__ T*。<br><!-- end id13 -->数据类型需要与dst保持一致。 |
 | loadDataParams | 输入 | LoadData参数结构体，类型为：<br>&nbsp;&nbsp;&bull; Load3DBitModeParam，具体参考[表3](#table106611666584)。<br>上述结构体参数定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_mm.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。 |
 
 **表3** Load3DBitModeParam类参数说明<a name="table106611666584"></a>
@@ -146,6 +160,10 @@ __aicore__ inline Load3DBitModeParam(const LoadData3DParamsV2<T> &loadData3DPara
 无
 
 ## 约束说明<a id="section633mcpsimp"></a>
+
+<!-- npu="950" id15 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id15 -->
 
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 

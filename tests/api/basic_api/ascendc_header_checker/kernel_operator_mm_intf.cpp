@@ -347,3 +347,256 @@ extern "C" __global__ __aicore__ void KernelTestSetMMLayoutTransform1()
     bool mmLayoutMode = true;
     AscendC::SetMMLayoutTransform(mmLayoutMode);
 }
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestLoadDataPtr1()
+{
+    __ca__ float* dst = nullptr;
+    __cbuf__ float* src = nullptr;
+    AscendC::LoadData2DParams loadDataParams;
+    AscendC::LoadData(dst, src, loadDataParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestLoadDataPtr2()
+{
+    __cb__ float* dst = nullptr;
+    __cbuf__ float* src = nullptr;
+    AscendC::LoadData2DParams loadDataParams;
+    AscendC::LoadData(dst, src, loadDataParams);
+}
+
+#if (__NPU_ARCH__ != 5102)
+extern "C" __global__ __aicore__ void KernelTestLoadDataPtr5()
+{
+    __cbuf__ float* dst = nullptr;
+    __gm__ float* src = nullptr;
+    AscendC::LoadData2DParams loadDataParams;
+    AscendC::LoadData(dst, src, loadDataParams);
+}
+#endif
+
+extern "C" __global__ __aicore__ void KernelTestLoadDataPtr6()
+{
+    __ca__ float* dst = nullptr;
+    __cbuf__ float* src = nullptr;
+    AscendC::LoadData2DParamsV2 loadDataParams;
+    AscendC::LoadData(dst, src, loadDataParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestLoadDataPtr7()
+{
+    __cb__ float* dst = nullptr;
+    __cbuf__ float* src = nullptr;
+    AscendC::LoadData2DParamsV2 loadDataParams;
+    AscendC::LoadData(dst, src, loadDataParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestLoadDataPtr10()
+{
+    __cbuf__ float* dst = nullptr;
+    __gm__ float* src = nullptr;
+    AscendC::LoadData2DParamsV2 loadDataParams;
+    AscendC::LoadData(dst, src, loadDataParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestLoadDataPtr14()
+{
+    __ca__ half* dst = nullptr;
+    __cbuf__ half* src = nullptr;
+    AscendC::LoadData3DParamsV2<half> loadDataParams;
+    AscendC::LoadData(dst, src, loadDataParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestLoadDataPtr15()
+{
+    __cb__ half* dst = nullptr;
+    __cbuf__ half* src = nullptr;
+    AscendC::LoadData3DParamsV2<half> loadDataParams;
+    AscendC::LoadData(dst, src, loadDataParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestLoadDataPtr17()
+{
+    __ca__ float* dst = nullptr;
+    __cbuf__ float* src = nullptr;
+    AscendC::LoadData3DParamsV2Pro loadDataParams;
+    AscendC::LoadData(dst, src, loadDataParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestLoadDataPtr18()
+{
+    __cb__ float* dst = nullptr;
+    __cbuf__ float* src = nullptr;
+    AscendC::LoadData3DParamsV2Pro loadDataParams;
+    AscendC::LoadData(dst, src, loadDataParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestLoadDataWithTransposePtr2()
+{
+    __cb__ float* dst = nullptr;
+    __cbuf__ float* src = nullptr;
+    AscendC::LoadData2dTransposeParamsV2 loadDataParams;
+    AscendC::LoadDataWithTranspose(dst, src, loadDataParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestMmadPtr1()
+{
+    __cc__ float* dst = nullptr;
+    __ca__ half* fm = nullptr;
+    __cb__ half* filter = nullptr;
+    AscendC::MmadParams mmadParams;
+    AscendC::Mmad(dst, fm, filter, mmadParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestMmadPtr2()
+{
+    __cc__ float* dst = nullptr;
+    __ca__ half* fm = nullptr;
+    __cb__ half* filter = nullptr;
+    __cc__ half* bias = nullptr;
+    AscendC::MmadParams mmadParams;
+    AscendC::Mmad(dst, fm, filter, bias, mmadParams);
+}
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestLoadImageToLocalPtr1()
+{
+    __cbuf__ int8_t* dst = nullptr;
+    AscendC::LoadImageToLocalParams loadDataParams;
+    AscendC::LoadImageToLocal(dst, loadDataParams);
+}
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestLoadDataMxPtr1()
+{
+    __ca__ fp8_e4m3fn_t* dst = nullptr;
+    __cbuf__ fp8_e4m3fn_t* src = nullptr;
+    __cbuf__ fp8_e8m0_t* srcMx = nullptr;
+    AscendC::LoadData2DParamsV2 loadDataParams;
+    AscendC::LoadData2DMxParams loadMxDataParams;
+    AscendC::LoadData(dst, src, srcMx, loadDataParams, loadMxDataParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestLoadDataMxPtr2()
+{
+    __cb__ fp8_e4m3fn_t* dst = nullptr;
+    __cbuf__ fp8_e4m3fn_t* src = nullptr;
+    __cbuf__ fp8_e8m0_t* srcMx = nullptr;
+    AscendC::LoadData2DParamsV2 loadDataParams;
+    AscendC::LoadData2DMxParams loadMxDataParams;
+    AscendC::LoadData(dst, src, srcMx, loadDataParams, loadMxDataParams);
+}
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestLoadDataBitModePtr1()
+{
+    __ca__ float* dst = nullptr;
+    __cbuf__ float* src = nullptr;
+    AscendC::Load3DBitModeParam loadDataParams;
+    AscendC::LoadData(dst, src, loadDataParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestLoadDataBitModePtr2()
+{
+    __cb__ float* dst = nullptr;
+    __cbuf__ float* src = nullptr;
+    AscendC::Load3DBitModeParam loadDataParams;
+    AscendC::LoadData(dst, src, loadDataParams);
+}
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestLoadDataBitModePtr3()
+{
+    __ca__ float* dst = nullptr;
+    __cbuf__ float* src = nullptr;
+    AscendC::Load2DBitModeParam loadDataParams;
+    AscendC::LoadData(dst, src, loadDataParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestLoadDataBitModePtr4()
+{
+    __cb__ float* dst = nullptr;
+    __cbuf__ float* src = nullptr;
+    AscendC::Load2DBitModeParam loadDataParams;
+    AscendC::LoadData(dst, src, loadDataParams);
+}
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestMmadBitModePtr1()
+{
+    __cc__ float* dst = nullptr;
+    __ca__ float* fm = nullptr;
+    __cb__ float* filter = nullptr;
+    AscendC::MmadBitModeParams mmadParams;
+    AscendC::Mmad(dst, fm, filter, mmadParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestMmadBitModePtr2()
+{
+    __cc__ float* dst = nullptr;
+    __ca__ float* fm = nullptr;
+    __cb__ float* filter = nullptr;
+    __cc__ float* bias = nullptr;
+    AscendC::MmadBitModeParams mmadParams;
+    AscendC::Mmad(dst, fm, filter, bias, mmadParams);
+}
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestMmadMxPtr1()
+{
+    __cc__ float* dst = nullptr;
+    __ca__ fp8_e4m3fn_t* fm = nullptr;
+    __cb__ fp8_e4m3fn_t* filter = nullptr;
+    AscendC::MmadParams mmadParams;
+    AscendC::MmadMx(dst, fm, filter, mmadParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestMmadMxPtr2()
+{
+    __cc__ float* dst = nullptr;
+    __ca__ fp8_e4m3fn_t* fm = nullptr;
+    __cb__ fp8_e4m3fn_t* filter = nullptr;
+    __cc__ float* bias = nullptr;
+    AscendC::MmadParams mmadParams;
+    AscendC::MmadMx(dst, fm, filter, bias, mmadParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestMmadMxPtr3()
+{
+    __cc__ float* dst = nullptr;
+    __ca__ fp8_e4m3fn_t* fm = nullptr;
+    __cb__ fp8_e4m3fn_t* filter = nullptr;
+    AscendC::MmadBitModeParams mmadParams;
+    AscendC::MmadMx(dst, fm, filter, mmadParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestMmadMxPtr4()
+{
+    __cc__ float* dst = nullptr;
+    __ca__ fp8_e4m3fn_t* fm = nullptr;
+    __cb__ fp8_e4m3fn_t* filter = nullptr;
+    __cc__ float* bias = nullptr;
+    AscendC::MmadBitModeParams mmadParams;
+    AscendC::MmadMx(dst, fm, filter, bias, mmadParams);
+}
+#endif
+#endif

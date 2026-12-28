@@ -102,7 +102,7 @@ template <typename T>
 __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData2DParams& loadDataParams)
 
 template <typename T>
-__aicore__ inline void LoadData(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const LoadData2DParams& loadDataParams)
+__aicore__ inline __inout_pipe__(MTE2) void LoadData(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const LoadData2DParams& loadDataParams)
 ```
 
 <!-- npu="950,960" id15 -->
@@ -121,14 +121,28 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 ```
 <!-- end id15 -->
 
+<!-- npu="950" id33 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const LoadData2DParams& loadDataParams)
+```
+
+```cpp
+template <typename T>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const LoadData2DParams& loadDataParams)
+```
+<!-- end id33 -->
+
 ## 参数说明
 
 **表1** 通用参数说明
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ----------- | ------ |
-| dst | 输出 | 目的操作数，类型为LocalTensor。<br>分形约束参考[矩阵计算输入搬运约束](cube_compute_input_move_constraint.md)。<br>起始地址对齐约束参考[对齐约束](cube_compute_input_move_constraint.md)。<br>数据类型和src的数据类型保持一致。<br>支持的物理存储位置为L0A Buffer（TPosition: A2）/L0B Buffer（TPosition: B2）。<br>数据连续排列顺序由目的操作数所在TPosition决定：A2对应ZZ格式/NZ格式，分形大小为16×(32字节/sizeof(T))；B2对应ZN格式，分形大小为(32字节/sizeof(T))×16。 |
-| src | 输入 | 源操作数，类型为LocalTensor或GlobalTensor。<br>分形约束参考[矩阵计算输入搬运约束](cube_compute_input_move_constraint.md)。<br>起始地址对齐约束参考[对齐约束](cube_compute_input_move_constraint.md)。<br>数据类型和dst的数据类型保持一致。<br>位于L1 Buffer（TPosition: A1/B1）时无格式要求，一般情况下为NZ格式，分形大小为16×(32字节/sizeof(T))。 |
+| dst | 输出 | 目的操作数，类型为LocalTensor。<br><!-- npu="950" id31 -->硬件指针入参时，dst为__ca__ T*、__cb__ T*。<br><!-- end id31 -->分形约束参考[矩阵计算输入搬运约束](cube_compute_input_move_constraint.md)。<br>起始地址对齐约束参考[对齐约束](cube_compute_input_move_constraint.md)。<br>数据类型和src的数据类型保持一致。<br>支持的物理存储位置为L0A Buffer（TPosition: A2）/L0B Buffer（TPosition: B2）。<br>数据连续排列顺序由目的操作数所在TPosition决定：A2对应ZZ格式/NZ格式，分形大小为16×(32字节/sizeof(T))；B2对应ZN格式，分形大小为(32字节/sizeof(T))×16。 |
+| src | 输入 | 源操作数，类型为LocalTensor、GlobalTensor。<br><!-- npu="950" id32 -->硬件指针入参时，src为__cbuf__ T*。<br><!-- end id32 -->分形约束参考[矩阵计算输入搬运约束](cube_compute_input_move_constraint.md)。<br>起始地址对齐约束参考[对齐约束](cube_compute_input_move_constraint.md)。<br>数据类型和dst的数据类型保持一致。<br>位于L1 Buffer（TPosition: A1/B1）时无格式要求，一般情况下为NZ格式，分形大小为16×(32字节/sizeof(T))。 |
 | loadDataParams | 输入 | LoadData参数结构体，类型为LoadData2DParams，具体参考[表2](#table_load2d_params)。 |
 
 **表2** LoadData2DParams结构体内参数说明<a id="table_load2d_params"></a>
@@ -184,6 +198,10 @@ KirinX90处理器系列产品，支持数据类型为：int4b_t、uint8_t、int8
 无
 
 ## 约束说明
+
+<!-- npu="950" id34 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id34 -->
 
 - repeatTimes为0时，表示不执行搬运，该接口将被视为NOP（空操作）。
 - 只有L1 Buffer->L0A Buffer/L0B Buffer通路才能开启转置，开启转置功能时，源操作数、目的操作数仅支持b16数据类型。

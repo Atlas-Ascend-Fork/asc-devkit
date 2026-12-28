@@ -134,6 +134,30 @@ template <typename T>
 __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData3DParamsV2Pro& loadDataParams)
 ```
 
+<!-- npu="950" id58 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T, const IsResetLoad3dConfig& defaultConfig = IS_RESER_LOAD3D_DEFAULT_CONFIG, typename U = PrimT<T>, typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2<U>& loadDataParams)
+```
+
+```cpp
+template <typename T, const IsResetLoad3dConfig& defaultConfig = IS_RESER_LOAD3D_DEFAULT_CONFIG, typename U = PrimT<T>, typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2<U>& loadDataParams)
+```
+
+```cpp
+template <typename T>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2Pro& loadDataParams)
+```
+
+```cpp
+template <typename T>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2Pro& loadDataParams)
+```
+<!-- end id58 -->
+
 ## 参数说明<a id="zh-cn_topic_0000002512171652_section16128134420472"></a>
 
 **表1** 模板参数说明
@@ -148,10 +172,9 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ----------- | ------ |
-| dst | 输出 | 目的操作数，类型为LocalTensor。<br>数据连续排列顺序由目的操作数所在物理存储位置决定，不同产品型号的具体格式约束请参考[约束说明](#zh-cn_topic_0000002512171652_dst_layout)。 |
-| src | 输入 | 源操作数，类型为LocalTensor。<br>数据连续排列顺序由目的操作数所在物理存储位置决定：<br>&nbsp;&nbsp;&bull; L1 Buffer（TPosition: A1/B1）：NC1HWC0格式。 |
+| dst | 输出 | 目的操作数，类型为LocalTensor。<br><!-- npu="950" id59 -->硬件指针入参时，dst为__ca__ T*、__cb__ T*。<br><!-- end id59 -->数据连续排列顺序由目的操作数所在物理存储位置决定，不同产品型号的具体格式约束请参考[约束说明](#zh-cn_topic_0000002512171652_dst_layout)。 |
+| src | 输入 | 源操作数，类型为LocalTensor。<br><!-- npu="950" id60 -->硬件指针入参时，src为__cbuf__ T*。<br><!-- end id60 -->数据连续排列顺序由目的操作数所在物理存储位置决定：<br>&nbsp;&nbsp;&bull; L1 Buffer（TPosition: A1/B1）：NC1HWC0格式。 |
 | loadDataParams | 输入 | LoadData参数结构体，类型为：<br>&nbsp;&nbsp;&bull; LoadData3DParamsV1，具体参考[表3](#zh-cn_topic_0000002512171652_table679014222918)。<br>&nbsp;&nbsp;&bull; LoadData3DParamsV2，具体参考[表4](#zh-cn_topic_0000002512171652_table193501032193419)。<br>&nbsp;&nbsp;&bull; LoadData3DParamsV2Pro，具体参考[表5](#zh-cn_topic_0000002512171652_table118027314415)。<br>上述结构体参数定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_mm.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。 |
-
 
 **表3** LoadData3DParamsV1结构体内参数说明<a id="zh-cn_topic_0000002512171652_table679014222918"></a>
 
@@ -176,7 +199,6 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 | repeatTime | 迭代次数，每一次源操作数和目的操作数的地址都会改变。取值范围：repeatTime∈[1, 255]。 |
 | cSize | 配置是否开启cSize = 4（b16） / cSize = 8（b8）优化，取值范围：cSize∈[0, 1]。默认为0。 |
 | padValue | Pad填充值的数值，数据类型需要与src保持一致。默认为0。若不想开启padding，可将padList设为全0。 |
-
 
 **表4** LoadData3DParamsV2结构体内参数说明<a id="zh-cn_topic_0000002512171652_table193501032193419"></a>
 
@@ -217,7 +239,6 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
 | filterConfig | 组合参数（uint64_t类型），默认值为0X10101010101；<br>filterConfig = ((uint64_t)dilationFilterH << 40)<br>    &#124; ((uint64_t)dilationFilterW << 32)<br>    &#124; ((uint64_t)filterH << 24)<br>    &#124; ((uint64_t)filterW << 16)<br>    &#124; ((uint64_t)strideH << 8)<br>    &#124; (uint64_t)strideW; |
 
 ## 数据类型<a id="zh-cn_topic_0000002512171652_section4219135304818"></a>
-
 
 **LoadData（卷积数据搬运） v1接口：**
 
@@ -269,12 +290,15 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>&
     - TPosition为B1/B2时，支持数据类型为：int8_t、half。
 <!-- end id29 -->
 
-
 ## 返回值说明<a id="zh-cn_topic_0000002512171652_section640mcpsimp"></a>
 
 无
 
 ## 约束说明<a id="zh-cn_topic_0000002512171652_section2045914466492"></a>
+
+<!-- npu="950" id61 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id61 -->
 
 - 非转置场景下，L1 Buffer->L0B Buffer通路不支持。L1 Buffer->L0B Buffer通路下会自动进行转置，不需要配置enTranspose，此时enTranspose参数无效。
 

@@ -69,6 +69,20 @@ template <typename T, const IsResetLoad3dConfig& defaultConfig = IS_RESER_LOAD3D
 __aicore__ inline void LoadDataWithStride(const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData3DParamsV2<U>& loadDataParams)
 ```
 
+<!-- npu="950" id11 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T, const IsResetLoad3dConfig& defaultConfig = IS_RESER_LOAD3D_DEFAULT_CONFIG, typename U = PrimT<T>, typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
+__aicore__ inline void LoadDataWithStride(__ca__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2<U>& loadDataParams)
+```
+
+```cpp
+template <typename T, const IsResetLoad3dConfig& defaultConfig = IS_RESER_LOAD3D_DEFAULT_CONFIG, typename U = PrimT<T>, typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
+__aicore__ inline void LoadDataWithStride(__cb__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2<U>& loadDataParams)
+```
+<!-- end id11 -->
+
 ## 参数说明<a id="section19594184564415"></a>
 
 **表1** 模板参数说明
@@ -83,8 +97,8 @@ __aicore__ inline void LoadDataWithStride(const LocalTensor<T>& dst, const Local
 
 | 参数名称 | 输入/输出 | 含义 |
 | -------- | --------- | ---- |
-| dst | 输出 | 目的操作数，类型为LocalTensor。数据连续排列顺序由目的操作数所在物理存储位置决定，具体约束如下：<br>&nbsp;&nbsp;&bull; L0A Buffer(TPosition: A2)：NZ格式。<br>&nbsp;&nbsp;&bull; L0B Buffer(TPosition: B2)：ZN格式。 |
-| src | 输入 | 源操作数，类型为LocalTensor。数据连续排列顺序由目的操作数所在物理存储位置决定：L1 Buffer(TPosition: A1/B1)：NC1HWC0格式。 |
+| dst | 输出 | 目的操作数，类型为LocalTensor。<br><!-- npu="950" id12 -->硬件指针入参时，dst为__ca__ T*、__cb__ T*。<br><!-- end id12 -->数据连续排列顺序由目的操作数所在物理存储位置决定，具体约束如下：<br>&nbsp;&nbsp;&bull; L0A Buffer(TPosition: A2)：NZ格式。<br>&nbsp;&nbsp;&bull; L0B Buffer(TPosition: B2)：ZN格式。 |
+| src | 输入 | 源操作数，类型为LocalTensor。<br><!-- npu="950" id13 -->硬件指针入参时，src为__cbuf__ T*。<br><!-- end id13 -->数据连续排列顺序由目的操作数所在物理存储位置决定：L1 Buffer(TPosition: A1/B1)：NC1HWC0格式。 |
 | loadDataParams | 输入 | LoadData参数结构体，类型为LoadData3DParamsV2，具体参考[表3](#table193501032193419)。 |
 
 **表3** LoadData3DParamsV2结构体内参数说明<a id="table193501032193419"></a>  

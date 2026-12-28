@@ -211,16 +211,30 @@ Atlas A2系列产品
     __aicore__ inline void Mmad(const LocalTensor<T>& dst, const LocalTensor<U>& fm, const LocalTensor<S>& filter, const LocalTensor<V>& bias, const MmadParams& mmadParams)
     ```
 
+<!-- npu="950" id89 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T, typename U, typename S>
+__aicore__ inline void Mmad(__cc__ T* dst, __ca__ U* fm, __cb__ S* filter, const MmadParams& mmadParams)
+```
+
+```cpp
+template <typename T, typename U, typename S, typename V>
+__aicore__ inline void Mmad(__cc__ T* dst, __ca__ U* fm, __cb__ S* filter, __cc__ V* bias, const MmadParams& mmadParams)
+```
+<!-- end id89 -->
+
 ## 参数说明
 
 **表3** 参数说明
 
 | 参数名称 | 输入/输出 | 含义 |
 | --- | --- | --- |
-| dst | 输出 | 目的操作数，结果矩阵C，类型为LocalTensor，支持的物理存储位置为L0C Buffer（TPosition:CO1）。<br>LocalTensor的起始地址需要按照1024字节对齐。 |
-| fm | 输入 | 源操作数，左矩阵A，类型为LocalTensor，支持的物理存储位置为L0A Buffer（TPosition: A2）。<br>LocalTensor的起始地址需要按照512字节对齐。 |
-| filter | 输入 | 源操作数，右矩阵B，类型为LocalTensor，支持的物理存储位置为L0B Buffer（TPosition: B2）。<br>LocalTensor的起始地址需要按照512字节对齐。 |
-| bias | 输入 | 源操作数，Bias矩阵，类型为LocalTensor，支持的物理存储位置为BT Buffer（TPosition:C2）。<br>LocalTensor的起始地址需要按照64字节对齐。 |
+| dst | 输出 | 目的操作数，结果矩阵C，类型为LocalTensor。<br><!-- npu="950" id90 -->硬件指针入参时，dst为__cc__ T*。<br><!-- end id90 -->支持的物理存储位置为L0C Buffer（TPosition:CO1）。<br>LocalTensor的起始地址需要按照1024字节对齐。 |
+| fm | 输入 | 源操作数，左矩阵A，类型为LocalTensor。<br><!-- npu="950" id91 -->硬件指针入参时，fm为__ca__ U*。<br><!-- end id91 -->支持的物理存储位置为L0A Buffer（TPosition: A2）。<br>LocalTensor的起始地址需要按照512字节对齐。 |
+| filter | 输入 | 源操作数，右矩阵B，类型为LocalTensor。<br><!-- npu="950" id92 -->硬件指针入参时，filter为__cb__ S*。<br><!-- end id92 -->支持的物理存储位置为L0B Buffer（TPosition: B2）。<br>LocalTensor的起始地址需要按照512字节对齐。 |
+| bias | 输入 | 源操作数，Bias矩阵，类型为LocalTensor。<br><!-- npu="950" id93 -->硬件指针入参时，bias为__cc__ V*。<br><!-- end id93 -->支持的物理存储位置为BT Buffer（TPosition:C2）。<br>LocalTensor的起始地址需要按照64字节对齐。 |
 | mmadParams | 输入 | 矩阵乘相关参数。<br>该参数类型的具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_mm.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。<br>MmadParams参数说明请参考[表4](#zh_cn_topic_mmad_section4_table4)。 |
 
 **表4** MmadParams结构体内参数说明<a id="zh_cn_topic_mmad_section4_table4"></a>
@@ -416,6 +430,10 @@ Atlas A2系列产品
 无
 
 ## 约束说明
+
+<!-- npu="950" id94 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id94 -->
 
 - 结果矩阵C只支持位于L0C Buffer（CO1），左矩阵A只支持位于L0A Buffer（A2），右矩阵B只支持位于L0B Buffer（B2）。
 - 当M、K、N中的任意一个值为0时，表示指令不会执行，该接口将被视为NOP（空操作）。

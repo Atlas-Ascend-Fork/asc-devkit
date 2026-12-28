@@ -36,6 +36,23 @@ extern "C" __global__ __aicore__ void KernelTestSetFixPipeConfig2()
     AscendC::SetFixPipeConfig(preData, false);
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestSetFixPipeConfigPtr1()
+{
+    __cc__ float* reluPre = nullptr;
+    __cc__ float* quantPre = nullptr;
+    AscendC::SetFixPipeConfig(reluPre, quantPre, false);
+}
+
+extern "C" __global__ __aicore__ void KernelTestSetFixPipeConfigPtr2()
+{
+    __cc__ float* preData = nullptr;
+    AscendC::SetFixPipeConfig(preData, false);
+}
+#endif
+#endif
+
 // __aicore__ inline void SetFixpipeNz2ndFlag(uint16_t ndNum, uint16_t srcNdStride, uint32_t dstNdStride);
 extern "C" __global__ __aicore__ void KernelTestSetFixpipeNz2ndFlag1()
 {
@@ -118,6 +135,63 @@ extern "C" __global__ __aicore__ void KernelTestFixpipe4()
 #endif // __NPU_ARCH__ != 5102
 #endif
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestFixpipePtr1()
+{
+    __cbuf__ float* dst = nullptr;
+    __cc__ float* src = nullptr;
+    AscendC::FixpipeParamsV220 intriParams;
+    AscendC::Fixpipe(dst, src, intriParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestFixpipePtr2()
+{
+    __ubuf__ float* dst = nullptr;
+    __cc__ float* src = nullptr;
+    AscendC::FixpipeParamsV220 intriParams;
+    AscendC::Fixpipe(dst, src, intriParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestFixpipePtr3()
+{
+    __cbuf__ float* dst = nullptr;
+    __cc__ float* src = nullptr;
+    __cbuf__ uint64_t* cbufWorkspace = nullptr;
+    AscendC::FixpipeParamsV220 intriParams;
+    AscendC::Fixpipe(dst, src, cbufWorkspace, intriParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestFixpipePtr4()
+{
+    __ubuf__ float* dst = nullptr;
+    __cc__ float* src = nullptr;
+    __cbuf__ uint64_t* cbufWorkspace = nullptr;
+    AscendC::FixpipeParamsV220 intriParams;
+    AscendC::Fixpipe(dst, src, cbufWorkspace, intriParams);
+}
+#endif
+#endif
+
+#if (!defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1) && defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+extern "C" __global__ __aicore__ void KernelTestFixpipePtr5()
+{
+    __gm__ float* dst = nullptr;
+    __cc__ float* src = nullptr;
+    AscendC::FixpipeParamsV220 intriParams;
+    AscendC::Fixpipe(dst, src, intriParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestFixpipePtr6()
+{
+    __gm__ float* dst = nullptr;
+    __cc__ float* src = nullptr;
+    __cbuf__ uint64_t* cbufWorkspace = nullptr;
+    AscendC::FixpipeParamsV220 intriParams;
+    AscendC::Fixpipe(dst, src, cbufWorkspace, intriParams);
+}
+#endif
+
 #if defined(__NPU_ARCH__) && __NPU_ARCH__ == 3002
 // __aicore__ inline void Fixpipe(const LocalTensor<T>& dst, const LocalTensor<U>& src, const FixpipeParamsM300&
 // intriParams);
@@ -160,6 +234,7 @@ extern "C" __global__ __aicore__ void KernelTestFixpipe8()
     AscendC::FixpipeParamsM300 intriParams;
     AscendC::Fixpipe(dst, src, cbufWorkspace, intriParams);
 }
+
 #endif
 
 #if defined(__NPU_ARCH__) && __NPU_ARCH__ == 3102
@@ -204,6 +279,7 @@ extern "C" __global__ __aicore__ void KernelTestFixpipe12()
     AscendC::FixpipeParamsM310 intriParams;
     AscendC::Fixpipe(dst, src, cbufWorkspace, intriParams);
 }
+
 #endif
 
 #if __NPU_ARCH__ == 3510
@@ -246,6 +322,63 @@ extern "C" __global__ __aicore__ void KernelTestFixpipe16()
     AscendC::LocalTensor<float> src;
     AscendC::LocalTensor<uint64_t> cbufWorkspace;
     AscendC::FixpipeParamsArch3510 intriParams;
+    AscendC::Fixpipe(dst, src, cbufWorkspace, intriParams);
+}
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestFixpipePtr15()
+{
+    __cbuf__ float* dst = nullptr;
+    __cc__ float* src = nullptr;
+    AscendC::FixpipeParamsArch3510<> intriParams;
+    AscendC::Fixpipe(dst, src, intriParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestFixpipePtr16()
+{
+    __ubuf__ float* dst = nullptr;
+    __cc__ float* src = nullptr;
+    AscendC::FixpipeParamsArch3510<> intriParams;
+    AscendC::Fixpipe(dst, src, intriParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestFixpipePtr17()
+{
+    __cbuf__ float* dst = nullptr;
+    __cc__ float* src = nullptr;
+    __cbuf__ uint64_t* cbufWorkspace = nullptr;
+    AscendC::FixpipeParamsArch3510<> intriParams;
+    AscendC::Fixpipe(dst, src, cbufWorkspace, intriParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestFixpipePtr18()
+{
+    __ubuf__ float* dst = nullptr;
+    __cc__ float* src = nullptr;
+    __cbuf__ uint64_t* cbufWorkspace = nullptr;
+    AscendC::FixpipeParamsArch3510<> intriParams;
+    AscendC::Fixpipe(dst, src, cbufWorkspace, intriParams);
+}
+#endif
+#endif
+
+#if (!defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1) && defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+extern "C" __global__ __aicore__ void KernelTestFixpipePtr19()
+{
+    __gm__ float* dst = nullptr;
+    __cc__ float* src = nullptr;
+    AscendC::FixpipeParamsArch3510<> intriParams;
+    AscendC::Fixpipe(dst, src, intriParams);
+}
+
+extern "C" __global__ __aicore__ void KernelTestFixpipePtr20()
+{
+    __gm__ float* dst = nullptr;
+    __cc__ float* src = nullptr;
+    __cbuf__ uint64_t* cbufWorkspace = nullptr;
+    AscendC::FixpipeParamsArch3510<> intriParams;
     AscendC::Fixpipe(dst, src, cbufWorkspace, intriParams);
 }
 #endif

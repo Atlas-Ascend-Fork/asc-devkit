@@ -65,20 +65,32 @@ source_headers:
 __aicore__ inline void NotifyNextBlock(GlobalTensor<int32_t>& gmWorkspace, LocalTensor<int32_t>& ubWorkspace)
 ```
 
+<!-- npu="950" id12 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+__aicore__ inline void NotifyNextBlock(__gm__ int32_t* gmWorkspace, __ubuf__ int32_t* ubWorkspace)
+```
+<!-- end id12 -->
+
 ## 参数说明<a name="section622mcpsimp"></a>
 
 **表1**  接口参数说明
 
 | 参数名称 | 输入/输出 | 含义 |
 | --- | --- | --- |
-| gmWorkspace | 输入 | 多个AIV共享的全局内存，用于存储核间顺序执行的同步状态，位于Global Memory，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor.md)。本接口通过写入该内存通知后序AIV核继续执行。 |
-| ubWorkspace | 输入 | 当前AIV的核内缓存，用于在Unified Buffer中生成和暂存待写入`gmWorkspace`的核间同步状态，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor.md)。 |
+| gmWorkspace | 输入 | 多个AIV共享的全局内存，用于存储核间顺序执行的同步状态，位于Global Memory，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor.md)<!-- npu="950" id9 -->，硬件指针入参时，gmWorkspace为__gm__ int32_t*<!-- end id9 -->。<br>本接口通过写入该内存通知后序AIV核继续执行。 |
+| ubWorkspace | 输入 | 当前AIV的核内缓存，用于在Unified Buffer中生成和暂存待写入`gmWorkspace`的核间同步状态，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor.md)<!-- npu="950" id10 -->，硬件指针入参时，ubWorkspace为__ubuf__ int32_t*<!-- end id10 -->。 |
 
 ## 返回值说明<a name="section640mcpsimp"></a>
 
 无
 
 ## 约束说明<a name="section633mcpsimp"></a>
+
+<!-- npu="950" id11 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id11 -->
 
 - 要实现确定性计算，需要保证每个核调用NotifyNextBlock/WaitPreBlock接口的次数相同。如果调用了NotifyNextBlock没有与之配对的WaitPreBlock，会导致非确定性计算、输出结果可能不符合预期；如果调用了WaitPreBlock没有与之配对的NotifyNextBlock，会导致程序卡死。
 - 使用接口前，请确保已经调用[InitDetermineComputeWorkspace](InitDetermineComputeWorkspace.md)接口，初始化共享内存（`gmWorkspace`）。

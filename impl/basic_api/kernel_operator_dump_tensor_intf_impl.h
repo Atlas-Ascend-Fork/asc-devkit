@@ -132,6 +132,39 @@ __aicore__ inline void DumpTensor(
     return;
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void DumpTensor(__ubuf__ T* tensor, uint32_t desc, uint32_t dumpSize)
+{
+#if !(defined(ASCENDC_DUMP) && ASCENDC_DUMP == 0)
+    __asc_aicore::asc_dump_ubuf(tensor, desc, dumpSize);
+#endif
+}
+template <typename T>
+__aicore__ inline void DumpTensor(__gm__ T* tensor, uint32_t desc, uint32_t dumpSize)
+{
+#if !(defined(ASCENDC_DUMP) && ASCENDC_DUMP == 0)
+    __asc_aicore::asc_dump_gm(tensor, desc, dumpSize);
+#endif
+}
+template <typename T>
+__aicore__ inline void DumpTensor(__ubuf__ T* tensor, uint32_t desc, uint32_t dumpSize, const ShapeInfo& shapeInfo)
+{
+#if !(defined(ASCENDC_DUMP) && ASCENDC_DUMP == 0)
+    __asc_aicore::asc_dump_ubuf(tensor, desc, dumpSize, shapeInfo.shape, shapeInfo.shapeDim);
+#endif
+}
+template <typename T>
+__aicore__ inline void DumpTensor(__gm__ T* tensor, uint32_t desc, uint32_t dumpSize, const ShapeInfo& shapeInfo)
+{
+#if !(defined(ASCENDC_DUMP) && ASCENDC_DUMP == 0)
+    __asc_aicore::asc_dump_gm(tensor, desc, dumpSize, shapeInfo.shape, shapeInfo.shapeDim);
+#endif
+}
+#endif
+#endif
+
 template <typename T>
 __aicore__ inline void DumpAccChkPoint(
     const LocalTensor<T>& input, uint32_t index, uint32_t countOff, uint32_t dumpSize)
@@ -170,6 +203,25 @@ __aicore__ inline void DumpAccChkPoint(
 #endif
     return;
 }
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void DumpAccChkPoint(__ubuf__ T* tensor, uint32_t index, uint32_t countOff, uint32_t dumpSize)
+{
+#if !(defined(ASCENDC_DUMP) && ASCENDC_DUMP == 0)
+    __asc_aicore::asc_dump_ubuf(tensor + countOff, index, dumpSize);
+#endif
+}
+template <typename T>
+__aicore__ inline void DumpAccChkPoint(__gm__ T* tensor, uint32_t index, uint32_t countOff, uint32_t dumpSize)
+{
+#if !(defined(ASCENDC_DUMP) && ASCENDC_DUMP == 0)
+    __asc_aicore::asc_dump_gm(tensor + countOff, index, dumpSize);
+#endif
+}
+#endif
+#endif
 
 // only 51, 71, 82 supports printf/assert. the other code is left to avoid errors in test cases.
 #if __NPU_ARCH__ == 2201 || __NPU_ARCH__ == 3510 || __NPU_ARCH__ == 2002 || __NPU_ARCH__ == 3002 || \

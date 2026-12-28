@@ -63,20 +63,32 @@ InitDetermineComputeWorkspace是基于核间顺序执行的确定性计算的初
 __aicore__ inline void InitDetermineComputeWorkspace(GlobalTensor<int32_t>& gmWorkspace, LocalTensor<int32_t>& ubWorkspace)
 ```
 
+<!-- npu="950" id12 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+__aicore__ inline void InitDetermineComputeWorkspace(__gm__ int32_t* gmWorkspace, __ubuf__ int32_t* ubWorkspace)
+```
+<!-- end id12 -->
+
 ## 参数说明<a name="section622mcpsimp"></a>
 
 **表1** 接口参数说明
 
 | 参数名称 | 输入/输出 | 含义 |
 | :--- | :--- | :--- |
-| gmWorkspace | 输入 | 多个AIV共享的全局内存，用于存储核间顺序执行的同步状态，位于Global Memory，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor.md)。本接口将其中的同步状态初始化为0。 |
-| ubWorkspace | 输入 | 当前AIV的核内缓存，用于在Unified Buffer中暂存待写入`gmWorkspace`的核间同步状态，并保存后续接口使用的同步轮次状态，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor.md)。 |
+| gmWorkspace | 输入 | 多个AIV共享的全局内存，用于存储核间顺序执行的同步状态，位于Global Memory，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor.md)<!-- npu="950" id9 -->，硬件指针入参时，gmWorkspace为__gm__ int32_t*<!-- end id9 -->。<br>本接口将其中的同步状态初始化为0。 |
+| ubWorkspace | 输入 | 当前AIV的核内缓存，用于在Unified Buffer中暂存待写入`gmWorkspace`的核间同步状态，并保存后续接口使用的同步轮次状态，类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor.md)<!-- npu="950" id10 -->，硬件指针入参时，ubWorkspace为__ubuf__ int32_t*<!-- end id10 -->。 |
 
 ## 返回值说明<a name="section640mcpsimp"></a>
 
 无
 
 ## 约束说明<a name="section633mcpsimp"></a>
+
+<!-- npu="950" id11 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id11 -->
 
 - 调用者无需预先初始化`gmWorkspace`和`ubWorkspace`。本接口会将`gmWorkspace`中的核间同步状态初始化为0，并将`ubWorkspace`中的同步轮次状态初始化为1。
 - [InitDetermineComputeWorkspace](InitDetermineComputeWorkspace.md)、[WaitPreBlock](WaitPreBlock.md)和[NotifyNextBlock](NotifyNextBlock.md)组合使用时，三个接口的`gmWorkspace`必须指向同一块Global Memory，`ubWorkspace`必须指向当前AIV上的同一块Unified Buffer，通常应向三个接口传入同一组变量。否则，WaitPreBlock可能无法从`gmWorkspace`读取InitDetermineComputeWorkspace初始化或NotifyNextBlock写入的核间同步状态，NotifyNextBlock也可能无法从`ubWorkspace`读取InitDetermineComputeWorkspace初始化或前一次NotifyNextBlock更新的同步轮次状态，导致执行顺序错误或程序卡死。

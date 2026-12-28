@@ -47,12 +47,81 @@ __aicore__ inline void DumpTensor(
 template <typename T>
 __aicore__ inline void DumpTensor(
     const GlobalTensor<T>& tensor, uint32_t desc, uint32_t dumpSize, const ShapeInfo& shapeInfo);
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup DumpTensor
+ * @brief Dump tensor data
+ * @param [in] tensor raw pointer, in UB Buffer(TPosition VECCALC)
+ * @param [in] desc user-defined tag of the dumped tensor
+ * @param [in] dumpSize number of elements to dump
+ */
+template <typename T>
+__aicore__ inline void DumpTensor(__ubuf__ T* tensor, uint32_t desc, uint32_t dumpSize);
+/*
+ * @ingroup DumpTensor
+ * @brief Dump tensor data
+ * @param [in] tensor raw pointer, in Global Memory
+ * @param [in] desc user-defined tag of the dumped tensor
+ * @param [in] dumpSize number of elements to dump
+ */
+template <typename T>
+__aicore__ inline void DumpTensor(__gm__ T* tensor, uint32_t desc, uint32_t dumpSize);
+/*
+ * @ingroup DumpTensor
+ * @brief Dump tensor data in the given shape
+ * @param [in] tensor raw pointer, in UB Buffer(TPosition VECCALC)
+ * @param [in] desc user-defined tag of the dumped tensor
+ * @param [in] dumpSize number of elements to dump
+ * @param [in] shapeInfo shape of the tensor to dump
+ */
+template <typename T>
+__aicore__ inline void DumpTensor(__ubuf__ T* tensor, uint32_t desc, uint32_t dumpSize, const ShapeInfo& shapeInfo);
+/*
+ * @ingroup DumpTensor
+ * @brief Dump tensor data in the given shape
+ * @param [in] tensor raw pointer, in Global Memory
+ * @param [in] desc user-defined tag of the dumped tensor
+ * @param [in] dumpSize number of elements to dump
+ * @param [in] shapeInfo shape of the tensor to dump
+ */
+template <typename T>
+__aicore__ inline void DumpTensor(__gm__ T* tensor, uint32_t desc, uint32_t dumpSize, const ShapeInfo& shapeInfo);
+#endif
+#endif
+
 template <typename T>
 __aicore__ inline void DumpAccChkPoint(
     const LocalTensor<T>& tensor, uint32_t index, uint32_t countOff, uint32_t dumpSize);
 template <typename T>
 __aicore__ inline void DumpAccChkPoint(
     const GlobalTensor<T>& tensor, uint32_t index, uint32_t countOff, uint32_t dumpSize);
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup DumpAccChkPoint
+ * @brief Dump tensor data at the given offset for accuracy check
+ * @param [in] tensor raw pointer, in UB Buffer(TPosition VECCALC)
+ * @param [in] index user-defined tag of the dumped tensor
+ * @param [in] countOff offset in elements from tensor
+ * @param [in] dumpSize number of elements to dump
+ */
+template <typename T>
+__aicore__ inline void DumpAccChkPoint(__ubuf__ T* tensor, uint32_t index, uint32_t countOff, uint32_t dumpSize);
+/*
+ * @ingroup DumpAccChkPoint
+ * @brief Dump tensor data at the given offset for accuracy check
+ * @param [in] tensor raw pointer, in Global Memory
+ * @param [in] index user-defined tag of the dumped tensor
+ * @param [in] countOff offset in elements from tensor
+ * @param [in] dumpSize number of elements to dump
+ */
+template <typename T>
+__aicore__ inline void DumpAccChkPoint(__gm__ T* tensor, uint32_t index, uint32_t countOff, uint32_t dumpSize);
+#endif
+#endif
 
 using __asc_aicore::printf;
 using __asc_aicore::PRINTF;

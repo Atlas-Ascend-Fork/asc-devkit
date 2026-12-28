@@ -118,6 +118,34 @@ platforms:
     __aicore__ inline void Fixpipe(const LocalTensor<T>& dst, const LocalTensor<U>& src, const LocalTensor<S>& cbufWorkspace, const FixpipeParamsV220& intriParams)
     ```
 
+<!-- npu="950" id35 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(__cbuf__ T* dst, __cc__ U* src, const FixpipeParamsV220& intriParams)
+```
+
+```cpp
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(__cbuf__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace, const FixpipeParamsV220& intriParams)
+```
+<!-- end id35 -->
+
+<!-- npu="950" id36 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(__cbuf__ T* dst, __cc__ U* src, const FixpipeParamsArch3510<config.format>& intriParams)
+```
+
+```cpp
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(__cbuf__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace, const FixpipeParamsArch3510<config.format>& intriParams)
+```
+<!-- end id36 -->
+
 ## 参数说明<a id="zh-cn_topic_0000002511188540_section16128134420472"></a>
 
 **表1** Fixpipe模板参数说明
@@ -132,10 +160,10 @@ platforms:
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为LocalTensor。数据格式为NZ格式。NZ地址需满足32字节对齐。<!-- npu="960" id16 --><br>针对Ascend 960DT系列产品，还支持数据格式为ND、DN，地址需满足32字节对齐。<!-- end id16 --><!-- npu="950" id17 --><br>针对Ascend 950PR&950DT系列产品，还支持数据格式为ND、DN，地址需满足32字节对齐。<!-- end id17 --> |
-| src | 输入 | 源操作数，类型为LocalTensor，支持的物理地址为L0C Buffer（TPosition为CO1），为Mmad接口计算的结果。数据格式为NZ格式，地址需要满足64字节对齐。 |
+| dst | 输出 | 目的操作数，类型为LocalTensor。<!-- npu="950" id37 --><br>硬件指针入参时，dst为__cbuf__ T*。<br><!-- end id37 -->数据格式为NZ格式。NZ地址需满足32字节对齐。<!-- npu="960" id16 --><br>针对Ascend 960DT系列产品，还支持数据格式为ND、DN，地址需满足32字节对齐。<!-- end id16 --><!-- npu="950" id17 --><br>针对Ascend 950PR&950DT系列产品，还支持数据格式为ND、DN，地址需满足32字节对齐。<!-- end id17 --> |
+| src | 输入 | 源操作数，类型为LocalTensor。<!-- npu="950" id38 --><br>硬件指针入参时，src为__cc__ U*。<br><!-- end id38 -->支持的物理地址为L0C Buffer（TPosition为CO1），为Mmad接口计算的结果。数据格式为NZ格式，地址需要满足64字节对齐。 |
 | intriParams | 输入 | Fixpipe搬运参数，具体定义请参考"basic_api/kernel_struct_fixpipe.h"。<br>参数说明请参考Fixpipe搬运参数（FixpipeParamsArch3510、FixpipeParamsV220）结构体说明。 |
-| cbufWorkspace | 输入 | 量化参数，类型为`LocalTensor<uint64_t>`，支持的物理地址为L1 Buffer（TPosition为C1），地址需满足32字节对齐。<br>&nbsp;&nbsp;&bull;当quantPre为VDEQF16、VQF322B8_PRE、VREQ8时支持。<br><!-- npu="960" id18 -->&nbsp;&nbsp;&bull;针对Ascend 960DT系列产品，除上述外还有VQF322FP8_PRE、VQF322HIF8_PRE、VQF322HIF8_PRE_HYBRID、VQS322BF16_PRE、VQF322F16_PRE、VQF322BF16_PRE、VQF322F32_PRE支持。<br><!-- end id18 --><!-- npu="950" id19 -->&nbsp;&nbsp;&bull;针对Ascend 950PR&950DT系列产品，除上述外还有VQF322FP8_PRE、VQF322HIF8_PRE、VQF322HIF8_PRE_HYBRID、VQS322BF16_PRE、VQF322F16_PRE、VQF322BF16_PRE、VQF322F32_PRE支持。<br><!-- end id19 -->quantPre介绍请参考Fixpipe搬运参数结构体中quantPre部分。 |
+| cbufWorkspace | 输入 | 量化参数，类型为`LocalTensor<uint64_t>`。<br><!-- npu="950" id39 -->硬件指针入参时，cbufWorkspace为__cbuf__ uint64_t*。<br><!-- end id39 -->支持的物理地址为L1 Buffer（TPosition为C1），地址需满足32字节对齐。<br>&nbsp;&nbsp;&bull;当quantPre为VDEQF16、VQF322B8_PRE、VREQ8时支持。<br><!-- npu="960" id18 -->&nbsp;&nbsp;&bull;针对Ascend 960DT系列产品，除上述外还有VQF322FP8_PRE、VQF322HIF8_PRE、VQF322HIF8_PRE_HYBRID、VQS322BF16_PRE、VQF322F16_PRE、VQF322BF16_PRE、VQF322F32_PRE支持。<br><!-- end id18 --><!-- npu="950" id19 -->&nbsp;&nbsp;&bull;针对Ascend 950PR&950DT系列产品，除上述外还有VQF322FP8_PRE、VQF322HIF8_PRE、VQF322HIF8_PRE_HYBRID、VQS322BF16_PRE、VQF322F16_PRE、VQF322BF16_PRE、VQF322F32_PRE支持。<br><!-- end id19 -->quantPre介绍请参考Fixpipe搬运参数结构体中quantPre部分。 |
 
 **表3** Fixpipe搬运参数（FixpipeParamsArch3510）结构体说明
 
@@ -237,6 +265,10 @@ platforms:
 无
 
 ## 约束说明<a id="zh-cn_topic_0000002511188540_section2045914466492"></a>
+
+<!-- npu="950" id40 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id40 -->
 
 - 对于量化输入为float32数据类型的说明如下：
     - 标准的IEEE 754 float32格式为：1bit符号位，8bits指数位，23bits尾数位；当前AI处理器支持的float32格式为：1bit符号位，8bits指数位，10bits尾数位。

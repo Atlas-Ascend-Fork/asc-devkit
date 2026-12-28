@@ -23,6 +23,17 @@ extern "C" __global__ __aicore__ void KernelTestInitDetermineComputeWorkspace1()
     AscendC::InitDetermineComputeWorkspace(gmWorkspace, ubWorkspace);
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestInitDetermineComputeWorkspacePtr()
+{
+    __gm__ int32_t* gmWorkspace = nullptr;
+    __ubuf__ int32_t* ubWorkspace = nullptr;
+    AscendC::InitDetermineComputeWorkspace(gmWorkspace, ubWorkspace);
+}
+#endif
+#endif
+
 // __aicore__ inline void WaitPreBlock(GlobalTensor<int32_t>& gmWorkspace, LocalTensor<int32_t>& ubWorkspace);
 extern "C" __global__ __aicore__ void KernelTestWaitPreBlock1()
 {
@@ -31,6 +42,17 @@ extern "C" __global__ __aicore__ void KernelTestWaitPreBlock1()
     AscendC::WaitPreBlock(gmWorkspace, ubWorkspace);
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestWaitPreBlockPtr()
+{
+    __gm__ int32_t* gmWorkspace = nullptr;
+    __ubuf__ int32_t* ubWorkspace = nullptr;
+    AscendC::WaitPreBlock(gmWorkspace, ubWorkspace);
+}
+#endif
+#endif
+
 // __aicore__ inline void NotifyNextBlock(GlobalTensor<int32_t>& gmWorkspace, LocalTensor<int32_t>& ubWorkspace);
 extern "C" __global__ __aicore__ void KernelTestNotifyNextBlock1()
 {
@@ -38,3 +60,14 @@ extern "C" __global__ __aicore__ void KernelTestNotifyNextBlock1()
     AscendC::LocalTensor<int32_t> ubWorkspace;
     AscendC::NotifyNextBlock(gmWorkspace, ubWorkspace);
 }
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestNotifyNextBlockPtr()
+{
+    __gm__ int32_t* gmWorkspace = nullptr;
+    __ubuf__ int32_t* ubWorkspace = nullptr;
+    AscendC::NotifyNextBlock(gmWorkspace, ubWorkspace);
+}
+#endif
+#endif

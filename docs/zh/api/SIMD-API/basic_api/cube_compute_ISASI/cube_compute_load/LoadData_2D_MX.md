@@ -95,9 +95,23 @@ $$
 ## 函数原型<a id="section620mcpsimp"></a>
 
 ```cpp
-template <typename T, typename U>
-__aicore__ inline void LoadData(const LocalTensor<U>& dst, const LocalTensor<T>& src, const LocalTensor<fp8_e8m0_t>& srcMx, const LoadData2DParamsV2& loadDataParams, const LoadData2DMxParams& loadMxDataParams)
+template <typename T, typename U = T, typename V = fp8_e8m0_t>
+__aicore__ inline void LoadData(const LocalTensor<U>& dst, const LocalTensor<T>& src, const LocalTensor<V>& srcMx, const LoadData2DParamsV2& loadDataParams, const LoadData2DMxParams& loadMxDataParams)
 ```
+
+<!-- npu="950" id15 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T, typename U = T, typename V = fp8_e8m0_t>
+__aicore__ inline void LoadData(__ca__ U* dst, __cbuf__ T* src, __cbuf__ V* srcMx, const LoadData2DParamsV2& loadDataParams, const LoadData2DMxParams& loadMxDataParams)
+```
+
+```cpp
+template <typename T, typename U = T, typename V = fp8_e8m0_t>
+__aicore__ inline void LoadData(__cb__ U* dst, __cbuf__ T* src, __cbuf__ V* srcMx, const LoadData2DParamsV2& loadDataParams, const LoadData2DMxParams& loadMxDataParams)
+```
+<!-- end id15 -->
 
 ## 参数说明<a id="section622mcpsimp"></a>
 
@@ -107,14 +121,15 @@ __aicore__ inline void LoadData(const LocalTensor<U>& dst, const LocalTensor<T>&
 | ---------- | ---------- |
 | T | T用来表示src的数据类型。<br>支持数据类型为：fp4x2_e2m1_t/fp4x2_e1m2_t/fp8_e4m3fn_t/fp8_e5m2_t。<!-- npu="960" id13 --><br>Ascend 960DT系列产品还支持hifloat4x2_t。<!-- end id13 --> |
 | U | U用来表示dst的数据类型。<br>U可以与T相同。<br>当T为fp8_e4m3fn_t时，U还可以为mx_fp8_e4m3_t；当T为fp8_e5m2_t时，U还可以为mx_fp8_e5m2_t。 |
+| V | V用来表示srcMx的数据类型。<br>支持数据类型为：fp8_e8m0_t。 |
 
 **表 2** 通用参数说明<a name="table18368155193919"></a>
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为LocalTensor。<br>数据连续排列顺序由目的操作数所在TPosition决定，具体约束如下：<br>&nbsp;&nbsp;&bull; A2：ZZ格式/NZ格式；对应的分形大小为16 \* (32字节 / sizeof(T))。<br>&nbsp;&nbsp;&bull; B2：ZN格式；对应的分形大小为 (32字节 / sizeof(T))  \* 16。 <br>支持的物理存储位置为L0A Buffer（TPosition: A2）/L0B Buffer（TPosition: B2）。<br>**注：L0A_MX Buffer和L0B_MX Buffer的地址和L0A/L0B的地址是固定比例关系，接口中会自行按照L0A/L0B的地址进行推导，用户无需配置。** |
-| src | 输入 | 源操作数，类型为LocalTensor。<br>数据类型需要与dst保持一致。  <br>支持的物理存储位置为L1 Buffer（TPosition: A1/B1）。 |
-| srcMx | 输入 | 源操作数，类型为LocalTensor，仅支持fp8_e8m0_t类型。 |
+| dst | 输出 | 目的操作数，类型为LocalTensor。<br><!-- npu="950" id16 -->硬件指针入参时，dst为__ca__ U*、__cb__ U*。<br><!-- end id16 -->数据连续排列顺序由目的操作数所在TPosition决定，具体约束如下：<br>&nbsp;&nbsp;&bull; A2：ZZ格式/NZ格式；对应的分形大小为16 \* (32字节 / sizeof(T))。<br>&nbsp;&nbsp;&bull; B2：ZN格式；对应的分形大小为 (32字节 / sizeof(T))  \* 16。 <br>支持的物理存储位置为L0A Buffer（TPosition: A2）/L0B Buffer（TPosition: B2）。<br>**注：L0A_MX Buffer和L0B_MX Buffer的地址和L0A/L0B的地址是固定比例关系，接口中会自行按照L0A/L0B的地址进行推导，用户无需配置。** |
+| src | 输入 | 源操作数，类型为LocalTensor。<br><!-- npu="950" id17 -->硬件指针入参时，src为__cbuf__ T*。<br><!-- end id17 -->数据类型需要与dst保持一致。  <br>支持的物理存储位置为L1 Buffer（TPosition: A1/B1）。 |
+| srcMx | 输入 | 源操作数，类型为LocalTensor。<br><!-- npu="950" id18 -->硬件指针入参时，srcMx为__cbuf__ V*。<br><!-- end id18 -->仅支持fp8_e8m0_t类型。 |
 | loadDataParams | 输入 | LoadData参数结构体，类型为LoadData2DParamsV2。具体参考表[LoadData（2D矩阵搬运V2）](LoadData_2D_V2.md)中的LoadData2DParamsV2结构体内参数说明。 <br>**本结构体用于控制左右矩阵数据的搬运。**  <br>|
 | loadMxDataParams | 输入 | LoadData参数结构体，类型为LoadData2DMxParams。具体参考[表3](#table15901153712305)。<br>**本结构体用于控制左右量化系数矩阵的搬运。**  <br>上述结构体参数定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_mm.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。 |
 
@@ -156,6 +171,8 @@ dst与src的数据类型组合请参见表1。
 无
 
 ## 约束说明<a id="section633mcpsimp"></a>
+
+<!-- npu="950" id19 -->- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。<!-- end id19 -->
 
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 

@@ -251,6 +251,16 @@ __aicore__ inline void SyncAll(
 #endif
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <bool isAIVOnly>
+__aicore__ inline void SyncAll(__gm__ int32_t* gmWorkspace, __ubuf__ int32_t* ubWorkspace, const int32_t usedCores)
+{
+    SoftSyncAllImpl<isAIVOnly>(gmWorkspace, ubWorkspace, usedCores);
+}
+#endif
+#endif
+
 #if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || \
     (__NPU_ARCH__ == 9202)
 template <bool isAIVOnly, const SyncAllConfig& config>

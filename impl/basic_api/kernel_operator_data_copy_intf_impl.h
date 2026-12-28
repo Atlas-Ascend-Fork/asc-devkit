@@ -2585,6 +2585,119 @@ __aicore__ inline void DataCopyL12BTByDtype(uint64_t dst, __cbuf__ U* src, const
 }
 
 #include "kernel_operator_data_copy_ptr_impl.h"
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <bool isAIVOnly>
+__aicore__ inline void IBSet(
+    __gm__ int32_t* gmWorkspace, __ubuf__ int32_t* ubWorkspace, int32_t blockIdx, int32_t eventID)
+{
+    int32_t blockNum = GetBlockNum();
+#if (__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || \
+    (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+#if (__NPU_ARCH__ != 5102 && __NPU_ARCH__ != 5162)
+    if ASCEND_IS_AIC {
+        return;
+    }
+#endif
+    if (!isAIVOnly) {
+        blockNum = GetBlockNum() * 2;
+    }
+#endif
+#if __NPU_ARCH__ == 2201 || __NPU_ARCH__ == 2002
+    __ib_set_stub(blockIdx, eventID, isAIVOnly);
+#endif
+    __gm__ int32_t* localSyncGM = gmWorkspace + blockNum * 8 * eventID + blockIdx * 8;
+    pipe_barrier(PIPE_ALL);
+
+    while (true) {
+        struct DataCopyParams repeatParams;
+        DataCopyCheck<int32_t>(ONE_BLK_SIZE / sizeof(int32_t), repeatParams);
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || \
+    (__NPU_ARCH__ == 9202)
+        DataCopyGM2UBImpl(ubWorkspace, localSyncGM, repeatParams, ExtractCacheMode(localSyncGM));
+#else
+        DataCopyGM2UBImpl(ubWorkspace, localSyncGM, repeatParams);
+#endif
+        event_t eventIdMte2ToS = static_cast<event_t>(GetTPipePtr()->FetchEventID(HardEvent::MTE2_S));
+        SetFlag<HardEvent::MTE2_S>(eventIdMte2ToS);
+        WaitFlag<HardEvent::MTE2_S>(eventIdMte2ToS);
+        if (ubWorkspace[0] == 0) {
+            ubWorkspace[0] = 1;
+            event_t eventIdSToMte3 = static_cast<event_t>(GetTPipePtr()->FetchEventID(HardEvent::S_MTE3));
+            SetFlag<HardEvent::S_MTE3>(eventIdSToMte3);
+            WaitFlag<HardEvent::S_MTE3>(eventIdSToMte3);
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || \
+    (__NPU_ARCH__ == 9202)
+            DataCopyUB2GMImpl(localSyncGM, ubWorkspace, repeatParams, ExtractCacheMode(localSyncGM));
+#else
+            DataCopyUB2GMImpl(localSyncGM, ubWorkspace, repeatParams);
+#endif
+            break;
+        }
+    }
+    pipe_barrier(PIPE_ALL);
+#if __NPU_ARCH__ == 2201 || __NPU_ARCH__ == 2002
+    __ib_set_stub(blockIdx, eventID, isAIVOnly);
+#endif
+}
+
+template <bool isAIVOnly>
+__aicore__ inline void IBWait(
+    __gm__ int32_t* gmWorkspace, __ubuf__ int32_t* ubWorkspace, int32_t blockIdx, int32_t eventID)
+{
+    int32_t blockNum = GetBlockNum();
+#if (__NPU_ARCH__ == 2201) || (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || \
+    (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202)
+#if (__NPU_ARCH__ != 5102 && __NPU_ARCH__ != 5162)
+    if ASCEND_IS_AIC {
+        return;
+    }
+#endif
+    if (!isAIVOnly) {
+        blockNum = GetBlockNum() * 2;
+    }
+#endif
+#if __NPU_ARCH__ == 2201 || __NPU_ARCH__ == 2002
+    __ib_wait_stub(blockIdx, eventID, isAIVOnly);
+#endif
+    __gm__ int32_t* localSyncGM = gmWorkspace + blockNum * 8 * eventID + blockIdx * 8;
+    pipe_barrier(PIPE_ALL);
+
+    while (true) {
+        struct DataCopyParams repeatParams;
+        DataCopyCheck<int32_t>(ONE_BLK_SIZE / sizeof(int32_t), repeatParams);
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || \
+    (__NPU_ARCH__ == 9202)
+        DataCopyGM2UBImpl(ubWorkspace, localSyncGM, repeatParams, ExtractCacheMode(localSyncGM));
+#else
+        DataCopyGM2UBImpl(ubWorkspace, localSyncGM, repeatParams);
+#endif
+        event_t eventIdMte2ToS = static_cast<event_t>(GetTPipePtr()->FetchEventID(HardEvent::MTE2_S));
+        SetFlag<HardEvent::MTE2_S>(eventIdMte2ToS);
+        WaitFlag<HardEvent::MTE2_S>(eventIdMte2ToS);
+        if (ubWorkspace[0] == 1) {
+            ubWorkspace[0] = 0;
+            event_t eventIdSToMte3 = static_cast<event_t>(GetTPipePtr()->FetchEventID(HardEvent::S_MTE3));
+            SetFlag<HardEvent::S_MTE3>(eventIdSToMte3);
+            WaitFlag<HardEvent::S_MTE3>(eventIdSToMte3);
+#if (__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || \
+    (__NPU_ARCH__ == 9202)
+            DataCopyUB2GMImpl(localSyncGM, ubWorkspace, repeatParams, ExtractCacheMode(localSyncGM));
+#else
+            DataCopyUB2GMImpl(localSyncGM, ubWorkspace, repeatParams);
+#endif
+            break;
+        }
+    }
+    pipe_barrier(PIPE_ALL);
+#if __NPU_ARCH__ == 2201 || __NPU_ARCH__ == 2002
+    __ib_wait_stub(blockIdx, eventID, isAIVOnly);
+#endif
+}
+
+#endif
+#endif
 } // namespace AscendC
 #endif // ASCENDC_MODULE_OPERATOR_VEC_VCONV_INTERFACE_IMPL_H
 #if defined(__UNDEF_ASCENDC_INCLUDE_INTERNAL_HEADERS_KERNEL_OPERATOR_DATA_COPY_INTF_IMPL_H__)

@@ -41,6 +41,18 @@ namespace AscendC {
  */
 __aicore__ inline void InitDetermineComputeWorkspace(
     GlobalTensor<int32_t>& gmWorkspace, LocalTensor<int32_t>& ubWorkspace);
+
+/*
+ * @ingroup InitDetermineComputeWorkspace Level 0
+ * @brief wait previous compute finish
+ * @param [in] gmWorkspace input raw pointer, in Global Memory
+ * @param [in] ubWorkspace input raw pointer, in Unified Buffer
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+__aicore__ inline void InitDetermineComputeWorkspace(__gm__ int32_t* gmWorkspace, __ubuf__ int32_t* ubWorkspace);
+#endif
+#endif
 /*
  * @ingroup WaitPreBlock
  * @brief wait previous compute finish
@@ -49,11 +61,35 @@ __aicore__ inline void InitDetermineComputeWorkspace(
 __aicore__ inline void WaitPreBlock(GlobalTensor<int32_t>& gmWorkspace, LocalTensor<int32_t>& ubWorkspace);
 
 /*
+ * @ingroup WaitPreBlock Level 0
+ * @brief wait previous compute finish
+ * @param [in] gmWorkspace input raw pointer, in Global Memory
+ * @param [in] ubWorkspace input raw pointer, in Unified Buffer
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+__aicore__ inline void WaitPreBlock(__gm__ int32_t* gmWorkspace, __ubuf__ int32_t* ubWorkspace);
+#endif
+#endif
+
+/*
  * @ingroup NotifyNextBlock
  * @brief wait previous compute finish
  * @param [in] global memory workspace
  */
 __aicore__ inline void NotifyNextBlock(GlobalTensor<int32_t>& gmWorkspace, LocalTensor<int32_t>& ubWorkspace);
+
+/*
+ * @ingroup NotifyNextBlock Level 0
+ * @brief wait previous compute finish
+ * @param [in] gmWorkspace input raw pointer, in Global Memory
+ * @param [in] ubWorkspace input raw pointer, in Unified Buffer
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+__aicore__ inline void NotifyNextBlock(__gm__ int32_t* gmWorkspace, __ubuf__ int32_t* ubWorkspace);
+#endif
+#endif
 } // namespace AscendC
 
 #if defined(__NPU_ARCH__)

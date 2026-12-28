@@ -63,13 +63,22 @@ template <typename T>
 __aicore__ inline void LoadImageToLocal(const LocalTensor<T>& dst, const LoadImageToLocalParams& loadDataParams)
 ```
 
+<!-- npu="950" id18 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T>
+__aicore__ inline __inout_pipe__(MTE2) void LoadImageToLocal(__cbuf__ T* dst, const LoadImageToLocalParams& loadDataParams)
+```
+<!-- end id18 -->
+
 ## 参数说明<a name="section622mcpsimp"></a>
 
 **表1** 参数说明
 
 | 参数名称 | 输入/输出 | 含义 |
 | --- | --- | --- |
-| dst | 输出 | 目的操作数，类型为LocalTensor。<br>LocalTensor的起始地址需要保证32字节对齐。 |
+| dst | 输出 | 目的操作数，类型为LocalTensor。<br><!-- npu="950" id19 -->硬件指针入参时，dst为__cbuf__ T*。<br><!-- end id19 -->LocalTensor的起始地址需要保证32字节对齐。 |
 | loadDataParams | 输入 | LoadData参数结构体，类型为LoadImageToLocalParams。<br>具体定义请参考：`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_mm.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。<br>参数说明参考[表2](#table8955841508)。 |
 
 <a name="table8955841508"></a>
@@ -103,6 +112,10 @@ __aicore__ inline void LoadImageToLocal(const LocalTensor<T>& dst, const LoadIma
 
 ## 约束说明<a name="section633mcpsimp"></a>
 
+<!-- npu="950" id20 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id20 -->
+
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 - 加载到dst的图片的大小加padding的大小必须小于等于所在存储空间的大小。
 - 当通过[SetAippFunctions](SetAippFunctions.md)配置padding模式为块填充模式或者镜像块填充模式时，因为padding的数据来自于抠出的图片，左右padding的长度（leftPadSize、rightPadSize）必须小于或等于抠图的水平长度（horizSize），上下padding的长度（topPadSize、botPadSize）必须小于或等于抠图的垂直长度（vertSize）。
@@ -117,7 +130,7 @@ __aicore__ inline void LoadImageToLocal(const LocalTensor<T>& dst, const LoadIma
 
 ## 调用示例<a name="section22811728184217"></a>
 
-<!-- npu="310p" id17 -->
+<!-- npu="310p" id21 -->
 该调用示例支持的运行平台为Atlas推理系列产品AI Core，示例图片格式为YUV420SP。
 
 ```cpp
@@ -172,4 +185,4 @@ loadParams.sid = 0;
 
 AscendC::LoadImageToLocal(featureMapA1, loadParams);
 ```
-<!-- end id17 -->
+<!-- end id21 -->

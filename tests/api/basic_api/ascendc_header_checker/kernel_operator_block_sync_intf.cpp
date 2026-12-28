@@ -60,6 +60,19 @@ extern "C" __global__ __aicore__ void KernelTestIBSet1()
     AscendC::IBSet(gmWorkspace, ubWorkspace, blockIdx, eventID);
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestIBSetPtr()
+{
+    __gm__ int32_t* gmWorkspace = nullptr;
+    __ubuf__ int32_t* ubWorkspace = nullptr;
+    int32_t blockIdx = 0;
+    int32_t eventID = 0;
+    AscendC::IBSet(gmWorkspace, ubWorkspace, blockIdx, eventID);
+}
+#endif
+#endif
+
 // __aicore__ inline void IBWait(const GlobalTensor<int32_t>& gmWorkspace, const LocalTensor<int32_t>& ubWorkspace,
 // int32_t blockIdx, int32_t eventID);
 extern "C" __global__ __aicore__ void KernelTestIBWait1()
@@ -71,6 +84,19 @@ extern "C" __global__ __aicore__ void KernelTestIBWait1()
     AscendC::IBWait(gmWorkspace, ubWorkspace, blockIdx, eventID);
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestIBWaitPtr()
+{
+    __gm__ int32_t* gmWorkspace = nullptr;
+    __ubuf__ int32_t* ubWorkspace = nullptr;
+    int32_t blockIdx = 0;
+    int32_t eventID = 0;
+    AscendC::IBWait(gmWorkspace, ubWorkspace, blockIdx, eventID);
+}
+#endif
+#endif
+
 // __aicore__ inline void SyncAll(const GlobalTensor<int32_t>& gmWorkspace, const LocalTensor<int32_t>& ubWorkspace,
 // const int32_t usedCores = 0);
 extern "C" __global__ __aicore__ void KernelTestSyncAll1()
@@ -80,6 +106,18 @@ extern "C" __global__ __aicore__ void KernelTestSyncAll1()
     int32_t usedCores = 0;
     AscendC::SyncAll(gmWorkspace, ubWorkspace, usedCores);
 }
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestSyncAllPtr()
+{
+    __gm__ int32_t* gmWorkspace = nullptr;
+    __ubuf__ int32_t* ubWorkspace = nullptr;
+    int32_t usedCores = 0;
+    AscendC::SyncAll(gmWorkspace, ubWorkspace, usedCores);
+}
+#endif
+#endif
 
 // __aicore__ inline void SyncAll();
 extern "C" __global__ __aicore__ void KernelTestSyncAll2() { AscendC::SyncAll(); }

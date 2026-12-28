@@ -58,6 +58,22 @@ __aicore__ inline void LoadData(
     LoadDataImpl(dst, src, loadDataParams);
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const LoadData2DParams& loadDataParams)
+{
+    LoadData2DL12L0ACal((__ca__ PrimT<T>*)dst, (__cbuf__ PrimT<T>*)src, loadDataParams);
+}
+
+template <typename T>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const LoadData2DParams& loadDataParams)
+{
+    LoadData2DL12L0BCal((__cb__ PrimT<T>*)dst, (__cbuf__ PrimT<T>*)src, loadDataParams);
+}
+#endif
+#endif
+
 template <typename T>
 __aicore__ inline __inout_pipe__(MTE2) void LoadData(
     const LocalTensor<T>& dst, const GlobalTensor<T>& src, const LoadData2DParams& loadDataParams)
@@ -72,6 +88,15 @@ __aicore__ inline __inout_pipe__(MTE2) void LoadData(
 #endif
     LoadDataImpl(dst, src, loadDataParams);
 }
+
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline __inout_pipe__(MTE2) void LoadData(
+    __cbuf__ T* dst, __gm__ T* src, const LoadData2DParams& loadDataParams)
+{
+    LoadData2DGM2L1Cal((__cbuf__ PrimT<T>*)dst, (__gm__ PrimT<T>*)src, loadDataParams);
+}
+#endif
 
 template <typename T>
 __aicore__ inline __inout_pipe__(MTE2) void LoadData(
@@ -98,6 +123,24 @@ __aicore__ inline void LoadData(
     CheckLoadData2dDatatype<T>();
     LoadDataImpl<Dst, Src, T>(dst, src, loadDataParams);
 }
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const Load2DBitModeParam& loadDataParams)
+{
+    LoadData2DL12L0ACal((__ca__ PrimT<T>*)dst, (__cbuf__ PrimT<T>*)src, loadDataParams);
+}
+#endif
+
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const Load2DBitModeParam& loadDataParams)
+{
+    LoadData2DL12L0BCal((__cb__ PrimT<T>*)dst, (__cbuf__ PrimT<T>*)src, loadDataParams);
+}
+#endif
 #endif
 /* **************************************************************************************************
  * LoadData 2dV2                                             *
@@ -127,6 +170,23 @@ __aicore__ inline void LoadData(
     LoadDataImpl(dst, src, loadDataParams);
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const LoadData2DParamsV2& loadDataParams)
+{
+    LoadData2DL12L0ACal((__ca__ PrimT<T>*)dst, (__cbuf__ PrimT<T>*)src, loadDataParams);
+}
+
+template <typename T>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const LoadData2DParamsV2& loadDataParams)
+{
+    LoadData2DL12L0BCal((__cb__ PrimT<T>*)dst, (__cbuf__ PrimT<T>*)src, loadDataParams);
+}
+
+#endif
+#endif
+
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5101) || \
                               (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163) || \
                               (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
@@ -137,6 +197,34 @@ __aicore__ inline void LoadData(
 {
     LoadDataImpl(dst, src0, srcMx, loadDataParams, loadMxDataParams);
 }
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, typename V>
+__aicore__ inline void LoadData(
+    __ca__ U* dst, __cbuf__ T* src, __cbuf__ V* srcMx, const LoadData2DParamsV2& loadDataParams,
+    const LoadData2DMxParams& loadMxDataParams)
+{
+#if !(                       \
+    defined(__NPU_ARCH__) && \
+    ((__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163)))
+    LoadData2DL12L0ACal(
+        (__ca__ PrimT<U>*)dst, (__cbuf__ PrimT<T>*)src, (__cbuf__ PrimT<V>*)srcMx, loadDataParams, loadMxDataParams);
+#endif
+}
+#endif
+
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, typename V>
+__aicore__ inline void LoadData(
+    __cb__ U* dst, __cbuf__ T* src, __cbuf__ V* srcMx, const LoadData2DParamsV2& loadDataParams,
+    const LoadData2DMxParams& loadMxDataParams)
+{
+    LoadData2DL12L0BCal(
+        (__cb__ PrimT<U>*)dst, (__cbuf__ PrimT<T>*)src, (__cbuf__ PrimT<V>*)srcMx, loadDataParams, loadMxDataParams);
+}
+#endif
 #endif
 
 template <typename T>
@@ -152,6 +240,15 @@ __aicore__ inline __inout_pipe__(MTE2) void LoadData(
 #endif
     LoadDataImpl(dst, src, loadDataParams);
 }
+
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline __inout_pipe__(MTE2) void LoadData(
+    __cbuf__ T* dst, __gm__ T* src, const LoadData2DParamsV2& loadDataParams)
+{
+    LoadData2DGM2L1Cal((__cbuf__ PrimT<T>*)dst, (__gm__ PrimT<T>*)src, loadDataParams);
+}
+#endif
 
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
 template <typename T, typename U>
@@ -280,6 +377,42 @@ __aicore__ inline void LoadData(
     LoadDataImpl<T, defaultConfig>(dst, src, loadDataParams);
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <
+    typename T, const IsResetLoad3dConfig& defaultConfig, typename U,
+    typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2<U>& loadDataParams)
+{
+    if constexpr (defaultConfig.isSetFMatrix) {
+        Load3DSetFMatrixCal(loadDataParams.l1H, loadDataParams.l1W, loadDataParams.padList);
+    }
+    if constexpr (defaultConfig.isSetPadding) {
+        Load3DSetPaddingCal(loadDataParams.padValue);
+    }
+    LoadData3DV2L12L0ACal((__ca__ PrimT<T>*)dst, (__cbuf__ PrimT<T>*)src, loadDataParams);
+}
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <
+    typename T, const IsResetLoad3dConfig& defaultConfig, typename U,
+    typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2<U>& loadDataParams)
+{
+    if constexpr (defaultConfig.isSetFMatrix) {
+        Load3DSetFMatrixCal(loadDataParams.l1H, loadDataParams.l1W, loadDataParams.padList);
+    }
+    if constexpr (defaultConfig.isSetPadding) {
+        Load3DSetPaddingCal(loadDataParams.padValue);
+    }
+    LoadData3DV2L12L0BCal((__cb__ PrimT<T>*)dst, (__cbuf__ PrimT<T>*)src, loadDataParams);
+}
+#endif
+#endif
+
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || \
                               (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
 template <
@@ -298,6 +431,38 @@ __aicore__ inline void LoadDataWithStride(
 }
 #endif
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <
+    typename T, const IsResetLoad3dConfig& defaultConfig, typename U,
+    typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type>
+__aicore__ inline void LoadDataWithStride(__ca__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2<U>& loadDataParams)
+{
+    if constexpr (defaultConfig.isSetFMatrix) {
+        Load3DSetFMatrixCal(loadDataParams.l1H, loadDataParams.l1W, loadDataParams.padList);
+    }
+    if constexpr (defaultConfig.isSetPadding) {
+        Load3DSetPaddingCal(loadDataParams.padValue);
+    }
+    LoadData3DV2L12L0AWithStrideCal((__ca__ PrimT<T>*)dst, (__cbuf__ PrimT<T>*)src, loadDataParams);
+}
+
+template <
+    typename T, const IsResetLoad3dConfig& defaultConfig, typename U,
+    typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type>
+__aicore__ inline void LoadDataWithStride(__cb__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2<U>& loadDataParams)
+{
+    if constexpr (defaultConfig.isSetFMatrix) {
+        Load3DSetFMatrixCal(loadDataParams.l1H, loadDataParams.l1W, loadDataParams.padList);
+    }
+    if constexpr (defaultConfig.isSetPadding) {
+        Load3DSetPaddingCal(loadDataParams.padValue);
+    }
+    LoadData3DV2L12L0BWithStrideCal((__cb__ PrimT<T>*)dst, (__cbuf__ PrimT<T>*)src, loadDataParams);
+}
+#endif
+#endif
+
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || \
                               (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
 template <TPosition Dst, TPosition Src, typename T>
@@ -306,6 +471,24 @@ __aicore__ inline void LoadData(
 {
     LoadDataImpl<Dst, Src, T>(dst, src, loadDataParams);
 }
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const Load3DBitModeParam& loadDataParams)
+{
+    LoadData3DV2L12L0ACal((__ca__ PrimT<T>*)dst, (__cbuf__ PrimT<T>*)src, loadDataParams);
+}
+#endif
+
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const Load3DBitModeParam& loadDataParams)
+{
+    LoadData3DV2L12L0BCal((__cb__ PrimT<T>*)dst, (__cbuf__ PrimT<T>*)src, loadDataParams);
+}
+#endif
 #endif
 /* **************************************************************************************************
  * LoadData 3dv2Pro                                             *
@@ -349,6 +532,26 @@ __aicore__ inline void LoadData(
 {
     LoadDataImpl(dst, src, loadDataParams);
 }
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2Pro& loadDataParams)
+{
+    LoadData3DV2L12L0ACal((__ca__ PrimT<T>*)dst, (__cbuf__ PrimT<T>*)src, loadDataParams);
+}
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2Pro& loadDataParams)
+{
+    LoadData3DV2L12L0BCal((__cb__ PrimT<T>*)dst, (__cbuf__ PrimT<T>*)src, loadDataParams);
+}
+#endif
 #endif
 
 /* **************************************************************************************************
@@ -405,6 +608,17 @@ __aicore__ inline void LoadDataWithTranspose(
     LoadDataWithTransposeImpl(dst, src, loadDataParams);
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void LoadDataWithTranspose(
+    __cb__ T* dst, __cbuf__ T* src, const LoadData2dTransposeParamsV2& loadDataParams)
+{
+    LoadData2DL12L0BTransposeCal((__cb__ PrimT<T>*)dst, (__cbuf__ PrimT<T>*)src, loadDataParams);
+}
+#endif
+#endif
+
 /* **************************************************************************************************
  * LoadDataWithDecomp                                             *
  * ************************************************************************************************* */
@@ -457,6 +671,31 @@ __aicore__ inline void Mmad(
     MmadImpl(dst, fm, filter, bias, mmadParams);
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, typename S>
+__aicore__ inline void Mmad(__cc__ T* dst, __ca__ U* fm, __cb__ S* filter, const MmadParams& mmadParams)
+{
+    MmadCal(dst, fm, filter, mmadParams);
+}
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, typename S, typename V>
+__aicore__ inline void Mmad(__cc__ T* dst, __ca__ U* fm, __cb__ S* filter, __cc__ V* bias, const MmadParams& mmadParams)
+{
+#if defined(__NPU_ARCH__) && __NPU_ARCH__ == 9202
+    const bool cmatrixSource = mmadParams.cScaleCtrl ? mmadParams.cmatrixSource : false;
+#else
+    const bool cmatrixSource = mmadParams.cmatrixSource;
+#endif
+    MmadCal(dst, fm, filter, static_cast<uint64_t>(reinterpret_cast<uintptr_t>(bias)), mmadParams, cmatrixSource);
+}
+#endif
+#endif
+
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || \
                               (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
 template <typename T, typename U, typename S>
@@ -475,6 +714,28 @@ __aicore__ inline void Mmad(
     MmadImpl(dst, fm, filter, bias, mmadParams);
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, typename S>
+__aicore__ inline void Mmad(__cc__ T* dst, __ca__ U* fm, __cb__ S* filter, const MmadBitModeParams& mmadParams)
+{
+    MmadCal(dst, fm, filter, mmadParams);
+}
+#endif
+
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, typename S, typename V>
+__aicore__ inline void Mmad(
+    __cc__ T* dst, __ca__ U* fm, __cb__ S* filter, __cc__ V* bias, const MmadBitModeParams& mmadParams)
+{
+    MmadBitModeParams localMmadParams = mmadParams;
+    MmadCal(dst, fm, filter, static_cast<uint64_t>(reinterpret_cast<uintptr_t>(bias)), localMmadParams);
+}
+#endif
+#endif
+#endif
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || \
+                              (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
 template <typename T, typename U, typename S>
 __aicore__ inline void MmadMx(
     const LocalTensor<T>& dst, const LocalTensor<U>& fm, const LocalTensor<S>& filter, const MmadParams& mmadParams)
@@ -505,6 +766,46 @@ __aicore__ inline void MmadMx(
 {
     MmadMxImpl(dst, fm, filter, bias, mmadParams);
 }
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, typename S>
+__aicore__ inline void MmadMx(__cc__ T* dst, __ca__ U* fm, __cb__ S* filter, const MmadParams& mmadParams)
+{
+    MmadMxCal(dst, fm, filter, mmadParams);
+}
+#endif
+
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, typename S, typename V>
+__aicore__ inline void MmadMx(
+    __cc__ T* dst, __ca__ U* fm, __cb__ S* filter, __cc__ V* bias, const MmadParams& mmadParams)
+{
+    MmadMxCal(
+        dst, fm, filter, static_cast<uint64_t>(reinterpret_cast<uintptr_t>(bias)), mmadParams,
+        mmadParams.cmatrixSource);
+}
+#endif
+
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, typename S>
+__aicore__ inline void MmadMx(__cc__ T* dst, __ca__ U* fm, __cb__ S* filter, const MmadBitModeParams& mmadParams)
+{
+    MmadBitModeParams localMmadParams = mmadParams;
+    MmadMxCal(dst, fm, filter, localMmadParams);
+}
+#endif
+
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, typename S, typename V>
+__aicore__ inline void MmadMx(
+    __cc__ T* dst, __ca__ U* fm, __cb__ S* filter, __cc__ V* bias, const MmadBitModeParams& mmadParams)
+{
+    MmadBitModeParams localMmadParams = mmadParams;
+    MmadMxCal(dst, fm, filter, static_cast<uint64_t>(reinterpret_cast<uintptr_t>(bias)), localMmadParams);
+}
+#endif
 #endif
 
 #if __NPU_ARCH__ == 2201
@@ -730,6 +1031,15 @@ __aicore__ inline __inout_pipe__(MTE2) void LoadImageToLocal(
             GetPositionDisplay(static_cast<TPosition>(dst.GetPosition())));
     }
 }
+
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline __inout_pipe__(MTE2) void LoadImageToLocal(
+    __cbuf__ T* dst, const LoadImageToLocalParams& loadDataParams)
+{
+    LoadImageToLocalCal((__cbuf__ PrimT<T>*)dst, loadDataParams);
+}
+#endif
 
 /* **************************************************************************************************
  * StoreImageToGlobal

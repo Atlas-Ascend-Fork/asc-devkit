@@ -67,9 +67,46 @@ template <typename T>
 __aicore__ inline void LoadData(
     const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData2DParams& loadDataParams);
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+template <typename T>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const LoadData2DParams& loadDataParams);
+
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+template <typename T>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const LoadData2DParams& loadDataParams);
+#endif
+#endif
+
 template <typename T>
 __aicore__ inline __inout_pipe__(MTE2) void LoadData(
     const LocalTensor<T>& dst, const GlobalTensor<T>& src, const LoadData2DParams& loadDataParams);
+
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L1 Buffer(TPosition A1/B1/C1)
+ * @param [in] src input raw pointer, in Global Memory
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline __inout_pipe__(MTE2) void LoadData(
+    __cbuf__ T* dst, __gm__ T* src, const LoadData2DParams& loadDataParams);
+#endif
 
 /* **************************************************************************************************
  * LoadData 2dV2                                             *
@@ -92,9 +129,47 @@ template <typename T>
 __aicore__ inline void LoadData(
     const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData2DParamsV2& loadDataParams);
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+template <typename T>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const LoadData2DParamsV2& loadDataParams);
+
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+template <typename T>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const LoadData2DParamsV2& loadDataParams);
+
+#endif
+#endif
+
 template <typename T>
 __aicore__ inline __inout_pipe__(MTE2) void LoadData(
     const LocalTensor<T>& dst, const GlobalTensor<T>& src, const LoadData2DParamsV2& loadDataParams);
+
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L1 Buffer(TPosition A1/B1/C1)
+ * @param [in] src input raw pointer, in Global Memory
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline __inout_pipe__(MTE2) void LoadData(
+    __cbuf__ T* dst, __gm__ T* src, const LoadData2DParamsV2& loadDataParams);
+#endif
 
 template <typename T>
 __aicore__ inline __inout_pipe__(MTE2) void LoadData(
@@ -107,6 +182,40 @@ template <typename T, typename U = T, typename V = fp8_e8m0_t>
 __aicore__ inline void LoadData(
     const LocalTensor<U>& dst, const LocalTensor<T>& src, const LocalTensor<V>& srcMx,
     const LoadData2DParamsV2& loadDataParams, const LoadData2DMxParams& loadMxDataParams);
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] srcMx input raw pointer to the scaling matrix, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ * @param [in] loadMxDataParams scaling matrix loading descriptor, same meaning as above
+ */
+template <typename T, typename U = T, typename V = fp8_e8m0_t>
+__aicore__ inline void LoadData(
+    __ca__ U* dst, __cbuf__ T* src, __cbuf__ V* srcMx, const LoadData2DParamsV2& loadDataParams,
+    const LoadData2DMxParams& loadMxDataParams);
+#endif
+
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] srcMx input raw pointer to the scaling matrix, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ * @param [in] loadMxDataParams scaling matrix loading descriptor, same meaning as above
+ */
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U = T, typename V = fp8_e8m0_t>
+__aicore__ inline void LoadData(
+    __cb__ U* dst, __cbuf__ T* src, __cbuf__ V* srcMx, const LoadData2DParamsV2& loadDataParams,
+    const LoadData2DMxParams& loadMxDataParams);
+#endif
 #endif
 
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
@@ -183,17 +292,105 @@ template <
 __aicore__ inline void LoadData(
     const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData3DParamsV2<U>& loadDataParams);
 
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <
+    typename T, const IsResetLoad3dConfig& defaultConfig = IS_RESER_LOAD3D_DEFAULT_CONFIG, typename U = PrimT<T>,
+    typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2<U>& loadDataParams);
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+template <
+    typename T, const IsResetLoad3dConfig& defaultConfig = IS_RESER_LOAD3D_DEFAULT_CONFIG, typename U = PrimT<T>,
+    typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2<U>& loadDataParams);
+#endif
+#endif
+
 template <
     typename T, const IsResetLoad3dConfig& defaultConfig = IS_RESER_LOAD3D_DEFAULT_CONFIG, typename U = PrimT<T>,
     typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
 __aicore__ inline void LoadDataWithStride(
     const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData3DParamsV2<U>& loadDataParams);
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+template <
+    typename T, const IsResetLoad3dConfig& defaultConfig = IS_RESER_LOAD3D_DEFAULT_CONFIG, typename U = PrimT<T>,
+    typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
+__aicore__ inline void LoadDataWithStride(__ca__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2<U>& loadDataParams);
+
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+template <
+    typename T, const IsResetLoad3dConfig& defaultConfig = IS_RESER_LOAD3D_DEFAULT_CONFIG, typename U = PrimT<T>,
+    typename Std::enable_if<Std::is_same<PrimT<T>, U>::value, bool>::type = true>
+__aicore__ inline void LoadDataWithStride(__cb__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2<U>& loadDataParams);
+#endif
+#endif
+
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || \
                               (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
 template <TPosition DstPos, TPosition SrcPos, typename T>
 __aicore__ inline void LoadData(
     const LocalTensor<T>& dst, const LocalTensor<T>& src, const Load3DBitModeParam& loadDataParams);
+
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const Load3DBitModeParam& loadDataParams);
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+template <typename T>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const Load3DBitModeParam& loadDataParams);
+#endif
+#endif
 #endif
 /* **************************************************************************************************
  * LoadData 3dv2Pro                                             *
@@ -226,12 +423,68 @@ template <typename T>
 __aicore__ inline void LoadData(
     const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData3DParamsV2Pro& loadDataParams);
 
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2Pro& loadDataParams);
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+template <typename T>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const LoadData3DParamsV2Pro& loadDataParams);
+#endif
+#endif
+
 #if defined(__NPU_ARCH__) &&                                                                                 \
     ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 3103) || (__NPU_ARCH__ == 3113) || \
      (__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5162) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
 template <TPosition DstPos, TPosition SrcPos, typename T>
 __aicore__ inline void LoadData(
     const LocalTensor<T>& dst, const LocalTensor<T>& src, const Load2DBitModeParam& loadDataParams);
+
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void LoadData(__ca__ T* dst, __cbuf__ T* src, const Load2DBitModeParam& loadDataParams);
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+template <typename T>
+__aicore__ inline void LoadData(__cb__ T* dst, __cbuf__ T* src, const Load2DBitModeParam& loadDataParams);
+#endif
+#endif
 #endif
 /* **************************************************************************************************
  * LoadDataWithTranspose                                             *
@@ -268,6 +521,21 @@ __aicore__ inline void LoadDataWithTranspose(
 template <typename T>
 __aicore__ inline void LoadDataWithTranspose(
     const LocalTensor<T>& dst, const LocalTensor<T>& src, const LoadData2dTransposeParamsV2& loadDataParams);
+
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] src input raw pointer, in L1 Buffer(TPosition A1/B1)
+ * @param [in] loadDataParams cube data loading descriptor, same meaning as above
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void LoadDataWithTranspose(
+    __cb__ T* dst, __cbuf__ T* src, const LoadData2dTransposeParamsV2& loadDataParams);
+#endif
+#endif
 
 /* **************************************************************************************************
  * LoadDataWithDecomp                                             *
@@ -312,6 +580,38 @@ __aicore__ inline void Mmad(
     const LocalTensor<T>& dst, const LocalTensor<U>& fm, const LocalTensor<S>& filter, const LocalTensor<V>& bias,
     const MmadParams& mmadParams);
 
+/*
+ * @ingroup Mmad
+ * @brief Matrix multiplication and addition
+ * @param [out] dst output raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] fm input raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] filter input raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] mmadParams matrix multiplication descriptor, same meaning as above
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, typename S>
+__aicore__ inline void Mmad(__cc__ T* dst, __ca__ U* fm, __cb__ S* filter, const MmadParams& mmadParams);
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup Mmad
+ * @brief Matrix multiplication and addition
+ * @param [out] dst output raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] fm input raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] filter input raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] bias input raw pointer to the bias, in L0C Buffer(TPosition CO1)
+ * @param [in] mmadParams matrix multiplication descriptor, same meaning as above
+ */
+template <typename T, typename U, typename S, typename V>
+__aicore__ inline void Mmad(
+    __cc__ T* dst, __ca__ U* fm, __cb__ S* filter, __cc__ V* bias, const MmadParams& mmadParams);
+#endif
+#endif
+
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 3003) || (__NPU_ARCH__ == 3103) || \
                               (__NPU_ARCH__ == 3113) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
 template <typename T, typename U, typename S>
@@ -323,6 +623,38 @@ template <typename T, typename U, typename S, typename V>
 __aicore__ inline void Mmad(
     const LocalTensor<T>& dst, const LocalTensor<U>& fm, const LocalTensor<S>& filter, const LocalTensor<V>& bias,
     const MmadBitModeParams& mmadParams);
+
+/*
+ * @ingroup Mmad
+ * @brief Matrix multiplication and addition
+ * @param [out] dst output raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] fm input raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] filter input raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] mmadParams bit-mode matrix multiplication descriptor, same meaning as above
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, typename U, typename S>
+__aicore__ inline void Mmad(__cc__ T* dst, __ca__ U* fm, __cb__ S* filter, const MmadBitModeParams& mmadParams);
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup Mmad
+ * @brief Matrix multiplication and addition
+ * @param [out] dst output raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] fm input raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] filter input raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] bias input raw pointer to the bias, in L0C Buffer(TPosition CO1)
+ * @param [in] mmadParams bit-mode matrix multiplication descriptor, same meaning as above
+ */
+template <typename T, typename U, typename S, typename V>
+__aicore__ inline void Mmad(
+    __cc__ T* dst, __ca__ U* fm, __cb__ S* filter, __cc__ V* bias, const MmadBitModeParams& mmadParams);
+#endif
+#endif
 #endif
 
 /* **************************************************************************************************
@@ -348,20 +680,84 @@ template <typename T, typename U, typename S>
 __aicore__ inline void MmadMx(
     const LocalTensor<T>& dst, const LocalTensor<U>& fm, const LocalTensor<S>& filter, const MmadParams& mmadParams);
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup MmadMx
+ * @brief Matrix multiplication and addition in microscaling scenario
+ * @param [out] dst output raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] fm input raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] filter input raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] mmadParams matrix multiplication descriptor, same meaning as above
+ */
+template <typename T, typename U, typename S>
+__aicore__ inline void MmadMx(__cc__ T* dst, __ca__ U* fm, __cb__ S* filter, const MmadParams& mmadParams);
+#endif
+#endif
+
 template <typename T, typename U, typename S, typename V>
 __aicore__ inline void MmadMx(
     const LocalTensor<T>& dst, const LocalTensor<U>& fm, const LocalTensor<S>& filter, const LocalTensor<V>& bias,
     const MmadParams& mmadParams);
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup MmadMx
+ * @brief Matrix multiplication and addition in microscaling scenario
+ * @param [out] dst output raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] fm input raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] filter input raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] bias input raw pointer to the bias, in L0C Buffer(TPosition CO1)
+ * @param [in] mmadParams matrix multiplication descriptor, same meaning as above
+ */
+template <typename T, typename U, typename S, typename V>
+__aicore__ inline void MmadMx(
+    __cc__ T* dst, __ca__ U* fm, __cb__ S* filter, __cc__ V* bias, const MmadParams& mmadParams);
+#endif
+#endif
 
 template <typename T, typename U, typename S>
 __aicore__ inline void MmadMx(
     const LocalTensor<T>& dst, const LocalTensor<U>& fm, const LocalTensor<S>& filter,
     const MmadBitModeParams& mmadParams);
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup MmadMx
+ * @brief Matrix multiplication and addition in microscaling scenario
+ * @param [out] dst output raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] fm input raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] filter input raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] mmadParams bit-mode matrix multiplication descriptor, same meaning as above
+ */
+template <typename T, typename U, typename S>
+__aicore__ inline void MmadMx(__cc__ T* dst, __ca__ U* fm, __cb__ S* filter, const MmadBitModeParams& mmadParams);
+#endif
+#endif
+
 template <typename T, typename U, typename S, typename V>
 __aicore__ inline void MmadMx(
     const LocalTensor<T>& dst, const LocalTensor<U>& fm, const LocalTensor<S>& filter, const LocalTensor<V>& bias,
     const MmadBitModeParams& mmadParams);
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+/*
+ * @ingroup MmadMx
+ * @brief Matrix multiplication and addition in microscaling scenario
+ * @param [out] dst output raw pointer, in L0C Buffer(TPosition CO1)
+ * @param [in] fm input raw pointer, in L0A Buffer(TPosition A2)
+ * @param [in] filter input raw pointer, in L0B Buffer(TPosition B2)
+ * @param [in] bias input raw pointer to the bias, in L0C Buffer(TPosition CO1)
+ * @param [in] mmadParams bit-mode matrix multiplication descriptor, same meaning as above
+ */
+template <typename T, typename U, typename S, typename V>
+__aicore__ inline void MmadMx(
+    __cc__ T* dst, __ca__ U* fm, __cb__ S* filter, __cc__ V* bias, const MmadBitModeParams& mmadParams);
+#endif
+#endif
 
 template <
     typename T = int32_t, typename U = int8_t,
@@ -477,6 +873,18 @@ __aicore__ inline void SetLoadDataRepeatWithStride(const LoadDataRepeatParamWith
  */
 template <typename T>
 __aicore__ inline void LoadImageToLocal(const LocalTensor<T>& dst, const LoadImageToLocalParams& loadDataParams);
+
+/*
+ * @ingroup LoadImageToLocal
+ * @brief loadData image from gm to L1
+ * @param [out] dst output raw pointer, in L1 Buffer(TPosition A1/B1/C1)
+ * @param [in] loadDataParams image loading descriptor, same meaning as above
+ */
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline __inout_pipe__(MTE2) void LoadImageToLocal(
+    __cbuf__ T* dst, const LoadImageToLocalParams& loadDataParams);
+#endif
 
 /* **************************************************************************************************
  * StoreImageToGlobal                                             *

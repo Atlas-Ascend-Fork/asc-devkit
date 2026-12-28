@@ -142,16 +142,34 @@ __aicore__ inline MmadBitModeParams(const MmadBitModeParams &mmadParams_);
   __aicore__ inline void MmadMx(const LocalTensor<T>& dst, const LocalTensor<U>& fm, const LocalTensor<S>& filter, const LocalTensor<V>& bias, const MmadBitModeParams& mmadParams)
   ```
 
+<!-- npu="950" id27 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T, typename U, typename S>
+__aicore__ inline void Mmad(__cc__ T* dst, __ca__ U* fm, __cb__ S* filter, const MmadBitModeParams& mmadParams)
+```
+<!-- end id27 -->
+
+<!-- npu="950" id28 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T, typename U, typename S, typename V>
+__aicore__ inline void Mmad(__cc__ T* dst, __ca__ U* fm, __cb__ S* filter, __cc__ V* bias, const MmadBitModeParams& mmadParams)
+```
+<!-- end id28 -->
+
 ## 参数说明
 
 **表1** 参数说明
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| dst | 输出 | 目的操作数，结果矩阵C，类型为LocalTensor，支持的物理存储位置为L0C Buffer（TPosition:CO1）。<br>LocalTensor的起始地址需要按照1024字节对齐。 |
-| fm | 输入 | 源操作数，左矩阵A，类型为LocalTensor，支持的物理存储位置为L0A Buffer（TPosition:A2）。<br>左矩阵A对应的scale矩阵起始地址为：A矩阵起始对应地址/16。<br>对于fp4场景LocalTensor的起始地址需要按照512字节对齐。对于fp8场景LocalTensor的起始地址需要按照1024字节对齐。 |
-| filter | 输入 | 源操作数，右矩阵B，类型为LocalTensor，支持的物理存储位置为L0B Buffer（TPosition:B2）。<br>右矩阵b对应的scale矩阵起始地址为：B矩阵起始对应地址/16。<br>对于fp4场景LocalTensor的起始地址需要按照512字节对齐。对于fp8场景LocalTensor的起始地址需要按照1024字节对齐。 |
-| bias | 输入 | 源操作数，Bias矩阵，类型为LocalTensor，支持的物理存储位置为BT Buffer（TPosition:C2）。<br>LocalTensor的起始地址需要按照64字节对齐。 |
+| dst | 输出 | 目的操作数，结果矩阵C，类型为LocalTensor。<br><!-- npu="950" id31 -->硬件指针入参时，dst为__cc__ T*。<br><!-- end id31 -->支持的物理存储位置为L0C Buffer（TPosition:CO1）。<br>LocalTensor的起始地址需要按照1024字节对齐。 |
+| fm | 输入 | 源操作数，左矩阵A，类型为LocalTensor。<br><!-- npu="950" id32 -->硬件指针入参时，fm为__ca__ U*。<br><!-- end id32 -->支持的物理存储位置为L0A Buffer（TPosition:A2）。<br>左矩阵A对应的scale矩阵起始地址为：A矩阵起始对应地址/16。<br>对于fp4场景LocalTensor的起始地址需要按照512字节对齐。对于fp8场景LocalTensor的起始地址需要按照1024字节对齐。 |
+| filter | 输入 | 源操作数，右矩阵B，类型为LocalTensor。<br><!-- npu="950" id29 -->硬件指针入参时，filter为__cb__ S*。<br><!-- end id29 -->支持的物理存储位置为L0B Buffer（TPosition:B2）。<br>右矩阵b对应的scale矩阵起始地址为：B矩阵起始对应地址/16。<br>对于fp4场景LocalTensor的起始地址需要按照512字节对齐。对于fp8场景LocalTensor的起始地址需要按照1024字节对齐。 |
+| bias | 输入 | 源操作数，Bias矩阵，类型为LocalTensor。<br><!-- npu="950" id30 -->硬件指针入参时，bias为__cc__ V*。<br><!-- end id30 -->支持的物理存储位置为BT Buffer（TPosition:C2）。<br>LocalTensor的起始地址需要按照64字节对齐。 |
 | mmadParams | 输入 | 矩阵乘相关参数。<br>该参数类型的具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_mm.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。<br>MmadBitModeParams参数说明请参考下表。 |
 
 **表2** MmadBitModeParams类参数说明
@@ -207,6 +225,10 @@ __aicore__ inline MmadBitModeParams(const MmadBitModeParams &mmadParams_);
 无
 
 ## 约束说明
+
+<!-- npu="950" id33 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id33 -->
 
 - 不同矩阵对于存储位置的约束：
   - 结果矩阵C只支持位于物理存储位置为L0C Buffer（TPosition:CO1），大小256KB。

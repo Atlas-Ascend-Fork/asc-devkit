@@ -77,6 +77,18 @@ template <typename T, bool setRelu = false>
 __aicore__ inline void SetFixPipeConfig(const LocalTensor<T>& preData, bool isUnitFlag = false)
 ```
 
+<!-- npu="950" id16 -->
+```cpp
+template <typename T>
+__aicore__ inline void SetFixPipeConfig(__cc__ T* reluPre, __cc__ T* quantPre, bool isUnitFlag = false)
+```
+
+```cpp
+template <typename T, bool setRelu = false>
+__aicore__ inline void SetFixPipeConfig(__cc__ T* preData, bool isUnitFlag = false)
+```
+<!-- end id16 -->
+
 ## 参数说明<a name="zh-cn_topic_0000002547729135_section622mcpsimp"></a>
 
 **表1** 模板参数说明
@@ -90,8 +102,8 @@ __aicore__ inline void SetFixPipeConfig(const LocalTensor<T>& preData, bool isUn
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| reluPre | 输入 | 源操作数，ReLU操作时参与计算的tensor，类型为LocalTensor，支持的物理内存为Fixpipe Buffer（TPosition为C2PIPE2GM），为后续的功能扩展做保留，传入一个空LocalTensor即可。 |
-| quantPre | 输入 | 源操作数，quant tensor，量化操作时参与计算的tensor，类型为LocalTensor，支持的物理内存为Fixpipe Buffer（TPosition为C2PIPE2GM）。 |
+| reluPre | 输入 | 源操作数，ReLU操作时参与计算的tensor，类型为LocalTensor。<br><!-- npu="950" id17 -->硬件指针入参时，reluPre为__cc__ T*。<br><!-- end id17 -->支持的物理内存为Fixpipe Buffer（TPosition为C2PIPE2GM），为后续的功能扩展做保留，传入一个空LocalTensor即可。 |
+| quantPre | 输入 | 源操作数，quant tensor，量化操作时参与计算的tensor，类型为LocalTensor。<br><!-- npu="950" id14 -->硬件指针入参时，quantPre为__cc__ T*。<br><!-- end id14 -->支持的物理内存为Fixpipe Buffer（TPosition为C2PIPE2GM）。 |
 | isUnitFlag | 输入 | unitFlag清空标志位，类型为bool。如果设为true，L0C Buffer中所有内存块的单元标志位都会设为0。旨在消除之前操作中unitFlag产生的多余影响。 |
 | preData | 输入 | 支持设置一个tensor，通过开关控制是ReLU tensor还是Quant tensor，支持的物理内存为Fixpipe Buffer（TPosition为C2PIPE2GM）。当前仅支持传入quant tensor。对于单独设置unitFlag清空标志位isUnitFlag的场景，支持的物理地址为L0C Buffer（TPosition设置为CO1）。 |
 
@@ -104,6 +116,10 @@ __aicore__ inline void SetFixPipeConfig(const LocalTensor<T>& preData, bool isUn
 无
 
 ## 约束说明<a name="zh-cn_topic_0000002547729135_section633mcpsimp"></a>
+
+<!-- npu="950" id15 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id15 -->
 
 量化参数不能为inf/nan和非规格化数。
 

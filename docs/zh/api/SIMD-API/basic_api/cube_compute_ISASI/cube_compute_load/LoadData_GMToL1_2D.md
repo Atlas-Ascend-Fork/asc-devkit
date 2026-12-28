@@ -71,8 +71,17 @@ source_headers:
 
 ```cpp
 template <typename T>
-__aicore__ inline void LoadData(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const LoadData2DParams& loadDataParams)
+__aicore__ inline __inout_pipe__(MTE2) void LoadData(const LocalTensor<T>& dst, const GlobalTensor<T>& src, const LoadData2DParams& loadDataParams)
 ```
+
+<!-- npu="950" id23 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T>
+__aicore__ inline __inout_pipe__(MTE2) void LoadData(__cbuf__ T* dst, __gm__ T* src, const LoadData2DParams& loadDataParams)
+```
+<!-- end id23 -->
 
 ## 参数说明<a id="zh-cn_topic_0000002567745223_section16128134420472"></a>
 
@@ -80,8 +89,8 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const GlobalTensor<T>
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为LocalTensor。<br>分形约束参考[矩阵计算输入搬运约束](cube_compute_input_move_constraint.md)。<br>起始地址对齐约束参考矩阵计算输入搬运约束中的[对齐约束](cube_compute_input_move_constraint.md)。<br>数据类型和src的数据类型保持一致。<br>支持的物理存储位置为L1 Buffer（TPosition为A1/B1）。 |
-| src | 输入 | 源操作数，类型为GlobalTensor。<br>分形约束参考[矩阵计算输入搬运约束](cube_compute_input_move_constraint.md)。<br>起始地址对齐约束参考矩阵计算输入搬运约束中的[对齐约束](cube_compute_input_move_constraint.md)。<br>数据类型和dst的数据类型保持一致。<br>支持的物理存储位置为Global Memory（TPosition为GM）。 |
+| dst | 输出 | 目的操作数，类型为LocalTensor。<br><!-- npu="950" id20 -->硬件指针入参时，dst为__cbuf__ T*。<br><!-- end id20 -->分形约束参考[矩阵计算输入搬运约束](cube_compute_input_move_constraint.md)。<br>起始地址对齐约束参考矩阵计算输入搬运约束中的[对齐约束](cube_compute_input_move_constraint.md)。<br>数据类型和src的数据类型保持一致。<br>支持的物理存储位置为L1 Buffer（TPosition为A1/B1）。 |
+| src | 输入 | 源操作数，类型为GlobalTensor。<br><!-- npu="950" id21 -->硬件指针入参时，src为__gm__ T*。<br><!-- end id21 -->分形约束参考[矩阵计算输入搬运约束](cube_compute_input_move_constraint.md)。<br>起始地址对齐约束参考矩阵计算输入搬运约束中的[对齐约束](cube_compute_input_move_constraint.md)。<br>数据类型和dst的数据类型保持一致。<br>支持的物理存储位置为Global Memory（TPosition为GM）。 |
 | loadDataParams | 输入 | LoadData参数结构体，类型为LoadData2DParams，具体参考[表2](#zh-cn_topic_0000002567745223_table8955841508)。 |
 
 **表2** LoadData2DParams结构体内参数说明<a id="zh-cn_topic_0000002567745223_table8955841508"></a>
@@ -135,6 +144,10 @@ __aicore__ inline void LoadData(const LocalTensor<T>& dst, const GlobalTensor<T>
 无
 
 ## 约束说明<a id="zh-cn_topic_0000002567745223_section2045914466492"></a>
+
+<!-- npu="950" id22 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id22 -->
 
 - 操作数地址对齐要求请参见[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。
 - 本通路搬运过程中不支持转置。

@@ -54,6 +54,44 @@ extern "C" __global__ __aicore__ void KernelTestDumpTensor4()
     AscendC::DumpTensor(tensor, desc, dumpSize, shapeInfo);
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestDumpTensorPtr1()
+{
+    __ubuf__ float* tensor = nullptr;
+    uint32_t desc = 0;
+    uint32_t dumpSize = 0;
+    AscendC::DumpTensor(tensor, desc, dumpSize);
+}
+
+extern "C" __global__ __aicore__ void KernelTestDumpTensorPtr2()
+{
+    __gm__ float* tensor = nullptr;
+    uint32_t desc = 0;
+    uint32_t dumpSize = 0;
+    AscendC::DumpTensor(tensor, desc, dumpSize);
+}
+
+extern "C" __global__ __aicore__ void KernelTestDumpTensorPtr3()
+{
+    __ubuf__ float* tensor = nullptr;
+    uint32_t desc = 0;
+    uint32_t dumpSize = 0;
+    AscendC::ShapeInfo shapeInfo;
+    AscendC::DumpTensor(tensor, desc, dumpSize, shapeInfo);
+}
+
+extern "C" __global__ __aicore__ void KernelTestDumpTensorPtr4()
+{
+    __gm__ float* tensor = nullptr;
+    uint32_t desc = 0;
+    uint32_t dumpSize = 0;
+    AscendC::ShapeInfo shapeInfo;
+    AscendC::DumpTensor(tensor, desc, dumpSize, shapeInfo);
+}
+#endif
+#endif
+
 // __aicore__ inline void DumpAccChkPoint(const LocalTensor<T> &tensor, uint32_t index, uint32_t countOff, uint32_t
 // dumpSize);
 extern "C" __global__ __aicore__ void KernelTestDumpAccChkPoint1()
@@ -75,6 +113,28 @@ extern "C" __global__ __aicore__ void KernelTestDumpAccChkPoint2()
     uint32_t dumpSize = 0;
     AscendC::DumpAccChkPoint(tensor, index, countOff, dumpSize);
 }
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+extern "C" __global__ __aicore__ void KernelTestDumpAccChkPointPtr1()
+{
+    __ubuf__ float* tensor = nullptr;
+    uint32_t index = 0;
+    uint32_t countOff = 0;
+    uint32_t dumpSize = 0;
+    AscendC::DumpAccChkPoint(tensor, index, countOff, dumpSize);
+}
+
+extern "C" __global__ __aicore__ void KernelTestDumpAccChkPointPtr2()
+{
+    __gm__ float* tensor = nullptr;
+    uint32_t index = 0;
+    uint32_t countOff = 0;
+    uint32_t dumpSize = 0;
+    AscendC::DumpAccChkPoint(tensor, index, countOff, dumpSize);
+}
+#endif
+#endif
 #endif
 
 // // __aicore__ inline void PRINTF(__gm__ const char* fmt, Args&&... args);

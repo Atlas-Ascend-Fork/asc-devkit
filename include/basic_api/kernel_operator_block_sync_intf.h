@@ -64,10 +64,42 @@ __aicore__ inline void IBSet(
     const GlobalTensor<int32_t>& gmWorkspace, const LocalTensor<int32_t>& ubWorkspace, int32_t blockIdx,
     int32_t eventID);
 
+/*
+ * @ingroup IBSet Level 0
+ * @brief Set the flag bit of a core
+ * @param [in] gmWorkspace input raw pointer, in Global Memory
+ * @param [in] ubWorkspace input raw pointer, in Unified Buffer
+ * @param [in] blockIdx the idx number waiting for the core
+ * @param [in] eventID Set and wait events
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <bool isAIVOnly = true>
+__aicore__ inline void IBSet(
+    __gm__ int32_t* gmWorkspace, __ubuf__ int32_t* ubWorkspace, int32_t blockIdx, int32_t eventID);
+#endif
+#endif
+
 template <bool isAIVOnly = true>
 __aicore__ inline void IBWait(
     const GlobalTensor<int32_t>& gmWorkspace, const LocalTensor<int32_t>& ubWorkspace, int32_t blockIdx,
     int32_t eventID);
+
+/*
+ * @ingroup IBWait Level 0
+ * @brief Set the flag bit of a core
+ * @param [in] gmWorkspace input raw pointer, in Global Memory
+ * @param [in] ubWorkspace input raw pointer, in Unified Buffer
+ * @param [in] blockIdx the idx number waiting for the core
+ * @param [in] eventID Set and wait events
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <bool isAIVOnly = true>
+__aicore__ inline void IBWait(
+    __gm__ int32_t* gmWorkspace, __ubuf__ int32_t* ubWorkspace, int32_t blockIdx, int32_t eventID);
+#endif
+#endif
 /*
  * @ingroup：SyncALL
  * @brief：Set flag bits of all cores
@@ -77,6 +109,20 @@ __aicore__ inline void IBWait(
 template <bool isAIVOnly = true>
 __aicore__ inline void SyncAll(
     const GlobalTensor<int32_t>& gmWorkspace, const LocalTensor<int32_t>& ubWorkspace, const int32_t usedCores = 0);
+
+/*
+ * @ingroup SyncAll Level 0
+ * @brief Set flag bits of all cores
+ * @param [in] gmWorkspace input raw pointer, in Global Memory
+ * @param [in] ubWorkspace input raw pointer, in Unified Buffer
+ * @param [in] usedCores number of cores to synchronize, 0 means all cores
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <bool isAIVOnly = true>
+__aicore__ inline void SyncAll(__gm__ int32_t* gmWorkspace, __ubuf__ int32_t* ubWorkspace, const int32_t usedCores = 0);
+#endif
+#endif
 
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || \
                               (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))

@@ -84,6 +84,20 @@ template <typename T>
 __aicore__ inline void DumpAccChkPoint(const GlobalTensor<T> &tensor, uint32_t index, uint32_t countOff, uint32_t dumpSize)
 ```
 
+<!-- npu="950" id123 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T>
+__aicore__ inline void DumpAccChkPoint(__ubuf__ T* tensor, uint32_t index, uint32_t countOff, uint32_t dumpSize)
+```
+
+```cpp
+template <typename T>
+__aicore__ inline void DumpAccChkPoint(__gm__ T* tensor, uint32_t index, uint32_t countOff, uint32_t dumpSize)
+```
+<!-- end id123 -->
+
 ## 参数说明<a name="section158061867342"></a>
 
 **表1**  模板参数说明
@@ -96,7 +110,7 @@ __aicore__ inline void DumpAccChkPoint(const GlobalTensor<T> &tensor, uint32_t i
 
 | 参数名称 | 输入/输出 | 描述 |
 | ------ | ------ | ------ |
-| tensor | 输入 | 需要dump的Tensor。<br>•待dump的Tensor位于UB/L1 Buffer/L0C Buffer时使用LocalTensor类型的Tensor参数输入。<br>•待dump的Tensor位于Global Memory时使用GlobalTensor类型的Tensor参数输入。<!-- npu="960" id121 --><br>•针对Ascend 960DT系列产品，待dump的Tensor位于L0A Buffer/L0B Buffer时使用LocalTensor类型的Tensor参数输入。<!-- end id121 -->|
+| tensor | 输入 | 需要dump的Tensor。<br>•待dump的Tensor位于UB/L1 Buffer/L0C Buffer时使用LocalTensor类型的Tensor参数输入。<br>•待dump的Tensor位于Global Memory时使用GlobalTensor类型的Tensor参数输入。<!-- npu="960" id121 --><br>•针对Ascend 960DT系列产品，待dump的Tensor位于L0A Buffer/L0B Buffer时使用LocalTensor类型的Tensor参数输入。<!-- end id121 --><!-- npu="950" id125 --><br>•硬件指针入参时，tensor为__ubuf__ T*或__gm__ T*。<!-- end id125 -->|
 | index | 输入 | 用户自定义附加信息（行号或其他自定义数字）。|
 | countOff | 输入 | 偏移元素个数。偏移后的Tensor地址需要满足所在物理位置的对齐约束。具体参考[通用地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。|
 | dumpSize | 输入 | 需要dump的元素个数。|
@@ -130,6 +144,10 @@ __aicore__ inline void DumpAccChkPoint(const GlobalTensor<T> &tensor, uint32_t i
 无
 
 ## 约束说明<a name="section794123819592"></a>
+
+<!-- npu="950" id126 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id126 -->
 
 - 当前仅支持打印存储位置为Unified Buffer（UB）/L1 Buffer/L0C Buffer/Global Memory的Tensor信息。
 <!-- npu="950" id100 -->

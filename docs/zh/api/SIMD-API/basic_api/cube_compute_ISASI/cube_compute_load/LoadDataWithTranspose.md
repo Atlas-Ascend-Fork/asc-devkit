@@ -112,6 +112,15 @@ __aicore__ inline void LoadDataWithTranspose(const LocalTensor<T>& dst, const Lo
 ```
 <!-- end id15 -->
 
+<!-- npu="950" id33 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T>
+__aicore__ inline void LoadDataWithTranspose(__cb__ T* dst, __cbuf__ T* src, const LoadData2dTransposeParamsV2& loadDataParams)
+```
+<!-- end id33 -->
+
 ## 参数说明<a id="zh-cn_topic_0000002543851571_section16128134420472"></a>
 
 **表1** 模板参数说明
@@ -124,8 +133,8 @@ __aicore__ inline void LoadDataWithTranspose(const LocalTensor<T>& dst, const Lo
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ----------- | ------ |
-| dst | 输出 | 目的操作数，结果矩阵，类型为LocalTensor。<br>分形约束参考[矩阵计算输入搬运约束](cube_compute_input_move_constraint.md)。<br>起始地址对齐约束参考[对齐约束](cube_compute_input_move_constraint.md)。<br>LocalTensor的起始地址需要保证512字节对齐。<br>数据类型和src的数据类型保持一致。 |
-| src | 输入 | 源操作数，类型为LocalTensor。<br>分形约束参考[矩阵计算输入搬运约束](cube_compute_input_move_constraint.md)。<br>起始地址对齐约束参考[对齐约束](cube_compute_input_move_constraint.md)。<br>LocalTensor的起始地址需要保证32字节对齐。<br>数据类型和dst的数据类型保持一致。 |
+| dst | 输出 | 目的操作数，结果矩阵，类型为LocalTensor。<br><!-- npu="950" id34 -->硬件指针入参时，dst为__cb__ T*。<br><!-- end id34 -->分形约束参考[矩阵计算输入搬运约束](cube_compute_input_move_constraint.md)。<br>起始地址对齐约束参考[对齐约束](cube_compute_input_move_constraint.md)。<br>LocalTensor的起始地址需要保证512字节对齐。<br>数据类型和src的数据类型保持一致。 |
+| src | 输入 | 源操作数，类型为LocalTensor。<br><!-- npu="950" id35 -->硬件指针入参时，src为__cbuf__ T*。<br><!-- end id35 -->分形约束参考[矩阵计算输入搬运约束](cube_compute_input_move_constraint.md)。<br>起始地址对齐约束参考[对齐约束](cube_compute_input_move_constraint.md)。<br>LocalTensor的起始地址需要保证32字节对齐。<br>数据类型和dst的数据类型保持一致。 |
 | loadDataParams | 输入 | LoadDataWithTranspose相关参数。不同型号该参数的类型不同，请参考[loadDataParams参数类型说明](#loaddataparams参数类型说明)。<br>具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_mm.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。 |
 
 ### loadDataParams参数类型说明
@@ -235,6 +244,10 @@ Kirin9020处理器系列产品，支持数据类型：int4b_t、int8_t、uint8_t
 无
 
 ## 约束说明<a id="zh-cn_topic_0000002543851571_section2045914466492"></a>
+
+<!-- npu="950" id36 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id36 -->
 
 - repeatTimes为0时，表示不执行搬运，该接口将被视为NOP（空操作）。
 - 当目的地址位于L0A Buffer/L0B Buffer时，地址必须512字节对齐。源地址位于L1 Buffer且地址必须32字节对齐。b4数据类型仅在目的操作数为L0B Buffer的时候支持。指令执行占用的流水为PIPE_MTE1。

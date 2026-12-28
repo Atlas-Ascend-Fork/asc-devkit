@@ -80,11 +80,60 @@ namespace AscendC {
  * @param [in] intriParams.nz2ndParams contains the input params for enable the nz2nd function
  */
 
+constexpr uint32_t FPC_RELU_PRE_ADDR_SHIFT_BIT = 6;
+constexpr uint32_t FPC_QUANT_PRE_ADDR_SHIFT_BIT = 7;
+constexpr uint32_t FPC_QUANT_PRE_ADDR_FIELD_SHIFT_BIT = 8;
+constexpr uint32_t FPC_UNIT_FLAG_SHIFT_BIT = 63;
+
+__aicore__ inline void SetFixPipeConfigCal(uint64_t reluPreAddr, uint64_t quantPreAddr, bool isUnitFlag)
+{
+    uint64_t config = (reluPreAddr >> FPC_RELU_PRE_ADDR_SHIFT_BIT) |
+                      ((quantPreAddr >> FPC_QUANT_PRE_ADDR_SHIFT_BIT) << FPC_QUANT_PRE_ADDR_FIELD_SHIFT_BIT) |
+                      (static_cast<uint64_t>(isUnitFlag) << FPC_UNIT_FLAG_SHIFT_BIT);
+    set_fpc(config);
+}
+
+template <bool setRelu>
+__aicore__ inline void SetFixPipeConfigCal(uint64_t preAddr, bool isUnitFlag)
+{
+    uint64_t config = 0;
+    if constexpr (setRelu) {
+        config = preAddr >> FPC_RELU_PRE_ADDR_SHIFT_BIT;
+    } else {
+        config = (preAddr >> FPC_QUANT_PRE_ADDR_SHIFT_BIT) << FPC_QUANT_PRE_ADDR_FIELD_SHIFT_BIT;
+    }
+    set_fpc(config | (static_cast<uint64_t>(isUnitFlag) << FPC_UNIT_FLAG_SHIFT_BIT));
+}
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T>
+__aicore__ inline void SetFixPipeConfig(__cc__ T* reluPre, __cc__ T* quantPre, bool isUnitFlag)
+{
+    if ASCEND_IS_AIC {
+        SetFixPipeConfigCal(reinterpret_cast<uint64_t>(reluPre), reinterpret_cast<uint64_t>(quantPre), isUnitFlag);
+    }
+}
+#endif
+#endif
+
 template <typename T>
 __aicore__ inline void SetFixPipeConfig(const LocalTensor<T>& reluPre, const LocalTensor<T>& quantPre, bool isUnitFlag)
 {
     SetFixPipeConfigImpl<T>(reluPre, quantPre, isUnitFlag);
 }
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+template <typename T, bool setRelu>
+__aicore__ inline void SetFixPipeConfig(__cc__ T* preData, bool isUnitFlag)
+{
+    if ASCEND_IS_AIC {
+        SetFixPipeConfigCal<setRelu>(reinterpret_cast<uint64_t>(preData), isUnitFlag);
+    }
+}
+#endif
+#endif
 
 template <typename T, bool setRelu>
 __aicore__ inline void SetFixPipeConfig(const LocalTensor<T>& preData, bool isUnitFlag)
@@ -172,6 +221,28 @@ __aicore__ inline void Fixpipe(
     }
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+// L0C->L1
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void Fixpipe(__cbuf__ T* dst, __cc__ U* src, const FixpipeParamsV220& intriParams)
+{
+    FixpipeL0C2L1Impl<T, U, config>(dst, src, intriParams);
+}
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+// L0C->UB
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void Fixpipe(__ubuf__ T* dst, __cc__ U* src, const FixpipeParamsV220& intriParams)
+{
+    FixpipeL0C2UBImpl<T, U, config>(dst, src, intriParams);
+}
+#endif
+#endif
+
 // L0C->L1 deq tensor quant
 template <
     typename T, typename U, const FixpipeConfig& config, typename S,
@@ -193,6 +264,30 @@ __aicore__ inline void Fixpipe(
             (__cbuf__ uint64_t*)cbufWorkspace.GetPhyAddr(), intriParams);
     }
 }
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+// L0C->L1
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void Fixpipe(
+    __cbuf__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace, const FixpipeParamsV220& intriParams)
+{
+    FixpipeL0C2L1Impl<T, U, config>(dst, src, cbufWorkspace, intriParams);
+}
+#endif
+#endif
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+// L0C->UB
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void Fixpipe(
+    __ubuf__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace, const FixpipeParamsV220& intriParams)
+{
+    FixpipeL0C2UBImpl<T, U, config>(dst, src, cbufWorkspace, intriParams);
+}
+#endif
+#endif
 
 // L0C->GM
 template <typename T, typename U, const FixpipeConfig& config>
@@ -219,6 +314,17 @@ __aicore__ inline void Fixpipe(
 #endif // ASCENDC_CPU_DEBUG
 }
 
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+// L0C->GM
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void Fixpipe(__gm__ T* dst, __cc__ U* src, const FixpipeParamsV220& intriParams)
+{
+    FixpipeL0C2GMImpl<T, U, config>(dst, src, intriParams);
+}
+#endif
+#endif
+
 // L0C->GM deq tensor quant
 template <
     typename T, typename U, const FixpipeConfig& config, typename S,
@@ -234,6 +340,18 @@ __aicore__ inline void Fixpipe(
         (__gm__ PrimT<T>*)dst.GetPhyAddr(), (__cc__ PrimT<U>*)src.GetPhyAddr(),
         (__cbuf__ uint64_t*)cbufWorkspace.GetPhyAddr(), intriParams);
 }
+
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+// L0C->GM
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void Fixpipe(
+    __gm__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace, const FixpipeParamsV220& intriParams)
+{
+    FixpipeL0C2GMImpl<T, U, config>(dst, src, cbufWorkspace, intriParams);
+}
+#endif
+#endif
 
 #if defined(__NPU_ARCH__) && \
     ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
@@ -258,6 +376,25 @@ __aicore__ inline void Fixpipe(
             (__cbuf__ DstPrimType*)dst.GetPhyAddr(), (__cc__ SrcPrimType*)src.GetPhyAddr(), intriParams);
     }
 }
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+// L0C->L1
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void Fixpipe(__cbuf__ T* dst, __cc__ U* src, const FixpipeParamsArch3510<config.format>& intriParams)
+{
+    static_assert(!config.isToUB, "dst in L1 requires config.isToUB to be false");
+    FixpipeL0C2L1Impl<T, U, config>(dst, src, intriParams);
+}
+
+// L0C->UB
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void Fixpipe(__ubuf__ T* dst, __cc__ U* src, const FixpipeParamsArch3510<config.format>& intriParams)
+{
+    FixpipeL0C2UBImpl<T, U, config>(dst, src, intriParams);
+}
+#endif
+#endif
 
 // L0C->L1/UB deq tensor quant
 template <typename T, typename U, const FixpipeConfig& config>
@@ -284,6 +421,29 @@ __aicore__ inline void Fixpipe(
             (__cbuf__ uint64_t*)cbufWorkspace.GetPhyAddr(), intriParams);
     }
 }
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+// L0C->L1
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void Fixpipe(
+    __cbuf__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace,
+    const FixpipeParamsArch3510<config.format>& intriParams)
+{
+    static_assert(!config.isToUB, "dst in L1 requires config.isToUB to be false");
+    FixpipeL0C2L1Impl<T, U, config>(dst, src, cbufWorkspace, intriParams);
+}
+
+// L0C->UB
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void Fixpipe(
+    __ubuf__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace,
+    const FixpipeParamsArch3510<config.format>& intriParams)
+{
+    FixpipeL0C2UBImpl<T, U, config>(dst, src, cbufWorkspace, intriParams);
+}
+#endif
+#endif
 
 // L0C->GM
 template <typename T, typename U, const FixpipeConfig& config>
@@ -318,6 +478,17 @@ __aicore__ inline void Fixpipe(
 #endif // ASCENDC_CPU_DEBUG
 }
 
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+// L0C->GM
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void Fixpipe(__gm__ T* dst, __cc__ U* src, const FixpipeParamsArch3510<config.format>& intriParams)
+{
+    FixpipeL0C2GMImpl<T, U, config>(dst, src, intriParams, ExtractCacheMode(dst));
+}
+#endif
+#endif
+
 // L0C->GM deq tensor quant
 template <typename T, typename U, const FixpipeConfig& config>
 __aicore__ inline void Fixpipe(
@@ -340,6 +511,19 @@ __aicore__ inline void Fixpipe(
         (__cbuf__ uint64_t*)cbufWorkspace.GetPhyAddr(), intriParams);
 #endif
 }
+
+#if !defined(ASCENDC_CPU_DEBUG) || ASCENDC_CPU_DEBUG != 1
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+// L0C->GM
+template <typename T, typename U, const FixpipeConfig& config>
+__aicore__ inline void Fixpipe(
+    __gm__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace,
+    const FixpipeParamsArch3510<config.format>& intriParams)
+{
+    FixpipeL0C2GMImpl<T, U, config>(dst, src, cbufWorkspace, intriParams, ExtractCacheMode(dst));
+}
+#endif
+#endif
 #endif
 
 #if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5162)

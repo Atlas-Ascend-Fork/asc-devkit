@@ -170,6 +170,15 @@ SyncAll是核间同步控制接口，根据不同的函数原型介绍其功能�
         __aicore__ inline void SyncAll()
         ```
 
+<!-- npu="950" id32 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <bool isAIVOnly = true>
+__aicore__ inline void SyncAll(__gm__ int32_t* gmWorkspace, __ubuf__ int32_t* ubWorkspace, const int32_t usedCores = 0)
+```
+<!-- end id32 -->
+
 ## 参数说明<a id="section622mcpsimp"></a>
 
 **表1**  模板参数说明
@@ -220,8 +229,8 @@ __aicore__ void Kernel()
 
 | 参数名称 | 输入/输出 | 含义 |
 | --- | --- | --- |
-| gmWorkspace | 输入 | gmWorkspace为用户定义的全局空间，作为所有核共用的缓存，用于保存每个核的状态标记，类型为GlobalTensor，支持的数据类型为int32_t。GlobalTensor数据结构的定义请参考[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor.md)。<br>所需空间大小和使用注意项参见[约束说明](#section633mcpsimp)。<br>硬同步接口不支持该参数。 |
-| ubWorkspace | 输入 | ubWorkspace为用户定义的局部空间，每个核单独自用，用于标记当前核的状态。<br>类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor.md)，支持的TPosition为VECIN、VECCALC、VECOUT，支持的数据类型为int32_t。<br>所需空间大小参见[约束说明](#section633mcpsimp)。<br>硬同步接口不支持该参数。 |
+| gmWorkspace | 输入 | gmWorkspace为用户定义的全局空间，作为所有核共用的缓存，用于保存每个核的状态标记，类型为GlobalTensor<!-- npu="950" id33 -->，硬件指针入参时，gmWorkspace为__gm__ int32_t*<!-- end id33 -->。<br>支持的数据类型为int32_t。GlobalTensor数据结构的定义请参考[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor.md)。<br>所需空间大小和使用注意项参见[约束说明](#section633mcpsimp)。<br>硬同步接口不支持该参数。 |
+| ubWorkspace | 输入 | ubWorkspace为用户定义的局部空间，每个核单独自用，用于标记当前核的状态。<br>类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor.md)<!-- npu="950" id34 -->，硬件指针入参时，ubWorkspace为__ubuf__ int32_t*<!-- end id34 -->。<br>支持的TPosition为VECIN、VECCALC、VECOUT，支持的数据类型为int32_t。<br>所需空间大小参见[约束说明](#section633mcpsimp)。<br>硬同步接口不支持该参数。 |
 | usedCores | 输入 | 指定多少个核之间的同步，传入数值不能超过算子调用时指定的逻辑numBlocks。此参数为默认参数，不传此参数表示全核软同步。<br>仅在软同步接口中支持，硬同步接口不支持该参数。 |
 
 ## 返回值说明<a id="section91032023123812"></a>
@@ -229,6 +238,10 @@ __aicore__ void Kernel()
 无
 
 ## 约束说明<a id="section633mcpsimp"></a>
+
+<!-- npu="950" id35 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id35 -->
 
 SyncAll硬件同步和软件同步接口的内部实现不同，约束条件也有所区别。
 

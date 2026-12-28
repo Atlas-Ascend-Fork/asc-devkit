@@ -67,6 +67,15 @@ template <bool isAIVOnly = true>
 __aicore__ inline void IBSet(const GlobalTensor<int32_t>& gmWorkspace, const LocalTensor<int32_t>& ubWorkspace, int32_t blockIdx, int32_t eventID)
 ```
 
+<!-- npu="950" id12 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <bool isAIVOnly = true>
+__aicore__ inline void IBSet(__gm__ int32_t* gmWorkspace, __ubuf__ int32_t* ubWorkspace, int32_t blockIdx, int32_t eventID)
+```
+<!-- end id12 -->
+
 ## 参数说明<a name="section622mcpsimp"></a>
 
 **表1**  模板参数说明
@@ -79,8 +88,8 @@ __aicore__ inline void IBSet(const GlobalTensor<int32_t>& gmWorkspace, const Loc
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| gmWorkspace | 输入 | 多个AIV共享的全局内存，用于存储核间同步标志，位于Global Memory，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor.md)。首次进行核间同步前，必须将其中的核间同步标志初始化为0。 |
-| ubWorkspace | 输入 | 当前AIV的核内缓存，用于将`gmWorkspace`中的核间同步标志搬运到Unified Buffer后读取和修改，并将修改后的同步标志写回`gmWorkspace`。<br>类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor.md)，支持的[TPosition](../../aux_data_structures/TPosition.md)为VECIN/VECCALC/VECOUT。 |
+| gmWorkspace | 输入 | 多个AIV共享的全局内存，用于存储核间同步标志，位于Global Memory，类型为[GlobalTensor](../../data_structures/GlobalTensor/GlobalTensor.md)<!-- npu="950" id9 -->，硬件指针入参时，gmWorkspace为__gm__ int32_t*<!-- end id9 -->。<br>首次进行核间同步前，必须将其中的核间同步标志初始化为0。 |
+| ubWorkspace | 输入 | 当前AIV的核内缓存，用于将`gmWorkspace`中的核间同步标志搬运到Unified Buffer后读取和修改，并将修改后的同步标志写回`gmWorkspace`。<br>类型为[LocalTensor](../../data_structures/LocalTensor/LocalTensor.md)<!-- npu="950" id10 -->，硬件指针入参时，ubWorkspace为__ubuf__ int32_t*<!-- end id10 -->。<br>支持的[TPosition](../../aux_data_structures/TPosition.md)为VECIN/VECCALC/VECOUT。 |
 | blockIdx | 输入 | 同步标志对应的逻辑AIV索引，即被等待核（生产者，调用IBSet的核）的逻辑AIV索引。取值范围由算子调用时设置的逻辑AI Core核数`numBlocks`和AIV配比决定，例如`__mix__(1, 2)`修饰核函数且`numBlocks`为4时，`blockIdx`取值范围为`[0, 7]`。 |
 | eventID | 输入 | 同步事件的逻辑编号，与`blockIdx`共同确定`gmWorkspace`中的同步标志，用于区分同一对生产者和消费者之间的不同软件同步事件。<br>该参数与[SetFlag/WaitFlag](../intra_core_sync/SetFlag_WaitFlag_ISASI.md)的入参名称相同，但含义不同：本接口的`eventID`用于定位软件同步标志，SetFlag/WaitFlag的`eventID`用于硬件指令中的核内流水同步事件。<br>因此，本接口的`eventID`不适用SetFlag/WaitFlag中0-7的取值限制。取值为非负整数，建议从0开始连续编号。 |
 
@@ -89,6 +98,10 @@ __aicore__ inline void IBSet(const GlobalTensor<int32_t>& gmWorkspace, const Loc
 无
 
 ## 约束说明<a name="section633mcpsimp"></a>
+
+<!-- npu="950" id11 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id11 -->
 
 - 首次调用IBSet和IBWait进行核间同步前，必须将共享的`gmWorkspace`中的核间同步标志初始化为0：
     - 若同步标志的初始值为1，IBWait可能将其误判为生产者已完成操作并提前结束等待，导致同步结果错误；

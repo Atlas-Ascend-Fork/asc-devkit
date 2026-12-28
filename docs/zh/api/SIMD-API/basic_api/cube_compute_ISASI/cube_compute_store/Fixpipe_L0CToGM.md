@@ -143,6 +143,34 @@ platforms:
     __aicore__ inline void Fixpipe(const GlobalTensor<T>& dst, const LocalTensor<U>& src, const LocalTensor<S>& cbufWorkspace, const FixpipeParamsM300& intriParams)
     ```
 
+<!-- npu="950" id45 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(__gm__ T* dst, __cc__ U* src, const FixpipeParamsV220& intriParams)
+```
+
+```cpp
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(__gm__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace, const FixpipeParamsV220& intriParams)
+```
+<!-- end id45 -->
+
+<!-- npu="950" id46 -->
+以下接口仅支持Ascend 950PR&950DT系列产品。
+
+```cpp
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(__gm__ T* dst, __cc__ U* src, const FixpipeParamsArch3510<config.format>& intriParams)
+```
+
+```cpp
+template <typename T, typename U, const FixpipeConfig& config = CFG_ROW_MAJOR>
+__aicore__ inline void Fixpipe(__gm__ T* dst, __cc__ U* src, __cbuf__ uint64_t* cbufWorkspace, const FixpipeParamsArch3510<config.format>& intriParams)
+```
+<!-- end id46 -->
+
 ## 参数说明<a id="zh-cn_topic_0000002542828493_section16128134420472"></a>
 
 **表1** Fixpipe模板参数说明
@@ -157,10 +185,10 @@ platforms:
 
 | 参数名称 | 输入/输出 | 含义 |
 | ---------- | ---------- | ---------- |
-| dst | 输出 | 目的操作数，类型为GlobalTensor。数据格式为NZ、ND格式。ND地址需要满足1字节对齐，NZ地址需满足32字节对齐。<!-- npu="960" id23 --><br>针对Ascend 960DT系列产品，还支持数据格式为DN，地址需满足32字节对齐。<!-- end id23 --><!-- npu="950" id24 --><br>针对Ascend 950PR&950DT系列产品，还支持数据格式为DN，地址需满足32字节对齐。<!-- end id24 --> |
-| src | 输入 | 源操作数，类型为LocalTensor，支持的物理地址为L0C Buffer（TPosition为CO1），为Mmad接口计算的结果。数据格式为NZ格式，地址需要满足64字节对齐。 |
+| dst | 输出 | 目的操作数，类型为GlobalTensor。<!-- npu="950" id48 --><br>硬件指针入参时，dst为__gm__ T*。<br><!-- end id48 -->数据格式为NZ、ND格式。ND地址需要满足1字节对齐，NZ地址需满足32字节对齐。<!-- npu="960" id23 --><br>针对Ascend 960DT系列产品，还支持数据格式为DN，地址需满足32字节对齐。<!-- end id23 --><!-- npu="950" id24 --><br>针对Ascend 950PR&950DT系列产品，还支持数据格式为DN，地址需满足32字节对齐。<!-- end id24 --> |
+| src | 输入 | 源操作数，类型为LocalTensor。<!-- npu="950" id49 --><br>硬件指针入参时，src为__cc__ U*。<br><!-- end id49 -->支持的物理地址为L0C Buffer（TPosition为CO1），为Mmad接口计算的结果。数据格式为NZ格式，地址需要满足64字节对齐。 |
 | intriParams | 输入 | Fixpipe搬运参数，具体定义请参考 "basic_api/kernel_struct_fixpipe.h"。<br>参数说明请参考Fixpipe搬运参数（FixpipeParamsArch3510、FixpipeParamsV220、FixpipeParamsM300）结构体说明。 |
-| cbufWorkspace | 输入 | 量化参数，类型为`LocalTensor<uint64_t>`，支持的物理地址为L1 Buffer（TPosition为C1），地址需满足32字节对齐。<br>&nbsp;&nbsp;&bull; 当quantPre为VDEQF16、VQF322B8_PRE、VREQ8时支持。<br><!-- npu="960" id25 -->&nbsp;&nbsp;&bull; 针对Ascend 960DT系列产品，除上述外还有VQF322FP8_PRE、VQF322HIF8_PRE、VQF322HIF8_PRE_HYBRID、VQS322BF16_PRE、VQF322F16_PRE、VQF322BF16_PRE、VQF322F32_PRE支持。<br><!-- end id25 --><!-- npu="950" id26 -->&nbsp;&nbsp;&bull; 针对Ascend 950PR&950DT系列产品，除上述外还有VQF322FP8_PRE、VQF322HIF8_PRE、VQF322HIF8_PRE_HYBRID、VQS322BF16_PRE、VQF322F16_PRE、VQF322BF16_PRE、VQF322F32_PRE支持。<br><!-- end id26 -->quantPre介绍请参考Fixpipe搬运参数结构体中quantPre部分。 |
+| cbufWorkspace | 输入 | 量化参数，类型为`LocalTensor<uint64_t>`。<br><!-- npu="950" id50 -->硬件指针入参时，cbufWorkspace为__cbuf__ uint64_t*。<br><!-- end id50 -->支持的物理地址为L1 Buffer（TPosition为C1），地址需满足32字节对齐。<br>&nbsp;&nbsp;&bull; 当quantPre为VDEQF16、VQF322B8_PRE、VREQ8时支持。<br><!-- npu="960" id25 -->&nbsp;&nbsp;&bull; 针对Ascend 960DT系列产品，除上述外还有VQF322FP8_PRE、VQF322HIF8_PRE、VQF322HIF8_PRE_HYBRID、VQS322BF16_PRE、VQF322F16_PRE、VQF322BF16_PRE、VQF322F32_PRE支持。<br><!-- end id25 --><!-- npu="950" id26 -->&nbsp;&nbsp;&bull; 针对Ascend 950PR&950DT系列产品，除上述外还有VQF322FP8_PRE、VQF322HIF8_PRE、VQF322HIF8_PRE_HYBRID、VQS322BF16_PRE、VQF322F16_PRE、VQF322BF16_PRE、VQF322F32_PRE支持。<br><!-- end id26 -->quantPre介绍请参考Fixpipe搬运参数结构体中quantPre部分。 |
 
 **表3** Fixpipe搬运参数（FixpipeParamsArch3510）结构体说明
 
@@ -290,6 +318,10 @@ platforms:
 
 ## 约束说明<a id="zh-cn_topic_0000002542828493_section2045914466492"></a>
 
+<!-- npu="950" id51 -->
+- 硬件指针入参在CPU调试（`ASCENDC_CPU_DEBUG`为1）下不可用，Tensor形入参不受此限制。
+<!-- end id51 -->
+
 - 对于量化输入为float32数据类型的说明如下：
     - 标准的IEEE 754 float32格式为：1bit符号位，8bits指数位，23bits尾数位；当前AI处理器支持的float32格式为：1bit符号位，8bits指数位，10bits尾数位。
     - 如果用户提供的是标准的IEEE 754 float32输入，API内部会处理成处理器支持的float32格式进行计算，此时如果golden数据生成过程中使用的是标准的IEEE 754 float32数据，则可能引入精度不匹配问题，需要修正golden数据的生成，将量化参数的23bits尾数位的低13bits数据位清零再参与量化计算。
@@ -349,7 +381,7 @@ platforms:
 
 ## 调用示例<a id="zh-cn_topic_0000002542828493_section088124295117"></a>
 
-<!-- npu="950,A3,910b" id42 -->
+<!-- npu="950,A3,910b" id47 -->
 Fixpipe完整样例请参考[fixpipe\_l0c2gm样例](../../../../../../../examples/01_simd_cpp_api/03_basic_api/03_matrix_compute/fixpipe_l0c2gm)。
 
 - 示例：通路L0C Buffer-\>GM。输入A矩阵和B矩阵的数据类型为half，输出C矩阵为float，配置开启NZ2ND的格式转换。
@@ -372,6 +404,6 @@ Fixpipe完整样例请参考[fixpipe\_l0c2gm样例](../../../../../../../example
         fixpipeParams.dstStride = baseN;
         AscendC::Fixpipe<outputType, l0cType, AscendC::CFG_ROW_MAJOR>(cGM, c, fixpipeParams);
     ```
-<!-- end id42 -->
+<!-- end id47 -->
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/Fixpipe_L0CToGM_res.md#id4 -->
