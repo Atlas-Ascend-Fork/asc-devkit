@@ -25,6 +25,7 @@ if(NOT HCCL_CANN_COMPAT_850)
         ${CMAKE_CURRENT_SOURCE_DIR}/topo_match_two_level.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/topo_match_one_level.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/topo_match_one_level_detour.cc
+        ${CMAKE_CURRENT_SOURCE_DIR}/topo_match_all_gather_concur_mesh_mesh.cc
         ${CMAKE_CURRENT_SOURCE_DIR}/topo_match_concurrent_v2.cc
     )
 endif()

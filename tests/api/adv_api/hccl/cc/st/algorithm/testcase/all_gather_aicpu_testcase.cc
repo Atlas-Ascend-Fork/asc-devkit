@@ -64,6 +64,24 @@ TopoInfoWithNetLayerDetails MakeConcurrentTopo(u32 rankSize = 4U)
     return topo;
 }
 
+TopoInfoWithNetLayerDetails MakeDetourTopo(u32 rankSize = 4U)
+{
+    TopoInfoWithNetLayerDetails topo{};
+    topo.userRank = 0U;
+    topo.userRankSize = rankSize;
+    topo.serverNum = rankSize > 2U ? 2U : 1U;
+    topo.level0Topo = Level0Shape::MESH_1D;
+    topo.topoLevelNums = 1U;
+    topo.level0PcieMix = false;
+    topo.netLayerDetails.netLayerNum = 2U;
+    topo.netLayerDetails.netLayers = {0U, 1U};
+    topo.netLayerDetails.localNetInsSizeOfLayer = {rankSize, 1U};
+    topo.netLayerDetails.instSizeListOfLayer = {{rankSize}};
+    topo.topoInstDetailsOfLayer.resize(2U);
+    topo.topoInstDetailsOfLayer[1].rankNumForTopoType[COMM_TOPO_CLOS] = {rankSize};
+    return topo;
+}
+
 TopoInfoWithNetLayerDetails MakeMultiJettyTopo(u32 userRank = 0U)
 {
     TopoInfoWithNetLayerDetails topo{};
@@ -143,6 +161,7 @@ TEST_F(ST_ALL_GATHER_AICPU_TEST, local_registry_contains_all_gather_algorithms)
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherSoleNHR"), nullptr);
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherSoleNHRMultiLink"), nullptr);
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherConcurMeshMesh"), nullptr);
+    EXPECT_EQ(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherSoleMeshZAxisDetour"), nullptr);
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherConcurMeshNHR"), nullptr);
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherSequenceMeshConcurNHR"), nullptr);
     EXPECT_NE(registry.GetAlgExec(HCCL_CMD_ALLGATHER, "AicpuAllGatherParallelMeshNHRMultiJetty"), nullptr);
@@ -240,6 +259,24 @@ TEST_F(ST_ALL_GATHER_AICPU_TEST, aicpu_selector_obeys_count_and_rank_boundaries)
     EXPECT_EQ(algName, "AicpuAllGatherSoleNHR");
 }
 
+TEST_F(ST_ALL_GATHER_AICPU_TEST, aicpu_selector_maps_two_level_mesh_detour_to_concur_mesh_mesh)
+{
+    AllGatherAutoSelector selector;
+    TopoInfoWithNetLayerDetails topo = MakeDetourTopo(8U);
+    OpParam param = MakeAicpuParam();
+    std::string algName;
+
+    // 单卡16MiB、8P总量128MiB未超过1GiB阈值，仍走裸Mesh1D。
+    param.DataDes.count = (16ULL * 1024ULL * 1024ULL) / sizeof(float);
+    EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
+    EXPECT_EQ(algName, "AicpuAllGatherSoleMesh");
+
+    // 单卡132MiB、8P总量1056MiB超过1GiB阈值，detour形态统一返回ConcurMeshMesh。
+    param.DataDes.count = (132ULL * 1024ULL * 1024ULL) / sizeof(float);
+    EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
+    EXPECT_EQ(algName, "AicpuAllGatherConcurMeshMesh");
+}
+
 TEST_F(ST_ALL_GATHER_AICPU_TEST, concurrent_executor_calculates_resources_with_host_all_gather_param)
 {
     constexpr u32 rankSize = 4U;
@@ -265,6 +302,35 @@ TEST_F(ST_ALL_GATHER_AICPU_TEST, concurrent_executor_calculates_resources_with_h
         request.notifyNumPerThread,
         std::vector<u32>({1U, 1U, 1U, 13U, 1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U}));
     ASSERT_EQ(request.channels.size(), 1U);
+    EXPECT_EQ(request.channels[0].size(), 15U);
+}
+
+TEST_F(ST_ALL_GATHER_AICPU_TEST, concur_mesh_mesh_executor_calculates_detour_topology_resources)
+{
+    constexpr u32 rankSize = 4U;
+    OpParam param = MakeAicpuParam();
+    param.DataDes.count = 513U;
+    param.algName[0] = '\0';
+    ASSERT_GT(std::snprintf(param.algName, sizeof(param.algName), "%s", "AicpuAllGatherConcurMeshMesh"), 0);
+
+    TopoInfoWithNetLayerDetails topo = MakeDetourTopo(rankSize);
+    AlgHierarchyInfoForAllLevel hierarchy;
+    hierarchy.infos = {{{0U, 1U, 2U, 3U}, {0U, 1U, 2U, 3U}}};
+    std::unique_ptr<InsCollAlgBase> executor =
+        CollAlgExecRegistryV2::Instance().GetAlgExec(HCCL_CMD_ALLGATHER, param.algName);
+    ASSERT_NE(executor, nullptr);
+
+    AlgResourceRequest request;
+    ASSERT_EQ(executor->CalcRes(nullptr, param, &topo, hierarchy, request), HCCL_SUCCESS);
+    // 两轴均为Concurrent Mesh模板：轴0每peer 1条通道（3条从流），轴1每peer 4条jetty（12条从流），
+    // 加上两轴之间的1条同步流，共16条从流。
+    EXPECT_EQ(request.slaveThreadNum, 16U);
+    EXPECT_EQ(request.notifyNumOnMainThread, 4U);
+    EXPECT_EQ(
+        request.notifyNumPerThread,
+        std::vector<u32>({1U, 1U, 1U, 13U, 1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U, 1U}));
+    ASSERT_EQ(request.channels.size(), 1U);
+    // 轴0每peer 1条Mesh通道，轴1每peer 4条CLOS MultiJetty通道，共15条。
     EXPECT_EQ(request.channels[0].size(), 15U);
 }
 

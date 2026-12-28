@@ -1113,7 +1113,7 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     EXPECT_PATTERN_COUNT(kAicpuAllGatherSequenceMeshConcurNHRPatterns, 1);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherSoleNHRMultiLinkPatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherSoleMeshPatterns, 3);
-    EXPECT_PATTERN_COUNT(kAicpuAllGatherConcurMeshMeshPatterns, 1);
+    EXPECT_PATTERN_COUNT(kAicpuAllGatherConcurMeshMeshPatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherConcurMeshNHRPatterns, 1);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherParallelMeshNHRMultiJettyPatterns, 1);
     EXPECT_PATTERN_COUNT(kAicpuAllGatherPipeLineMeshNHRPatterns, 1);

@@ -312,7 +312,7 @@ SelectorStatus AllGatherAutoSelector::SelectAicpuAlgo(
             if (IsTwoLevelNetLayer(topoInfo) &&
                 (dataSize * topoInfo->userRankSize > AG_AICPU_1D_TWO_LEVEL_DATA_SIZE_THRESHOLD ||
                  (topoInfo->userRankSize == 2 && dataSize >= AG_2P_DETOUR_DATA_SIZE))) {
-                selectAlgName = "AicpuAllGatherSoleMeshZAxisDetour";
+                selectAlgName = "AicpuAllGatherConcurMeshMesh";
                 HCCL_INFO(
                     "[AllGatherAutoSelector][SelectAicpuAlgo] two level net layer matched, userRankSize[%u], "
                     "dataSize[%llu], select [%s].",

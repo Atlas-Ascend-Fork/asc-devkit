@@ -161,8 +161,8 @@ TEST(ExtAlgV2Registry, EnumerateRegisteredTags)
 {
     auto& registry = CollAlgExecRegistryV2::Instance();
     const std::vector<std::string> agTags = registry.GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLGATHER);
-    // 本目标全量编译（-DMC2_CLIENT_ENABLE_CCU=1，无 AICPU_COMPILE 守卫裁剪），AG 应为 19 条：
-    // 12 条 AICPU 注册 + 1 条 DPU 注册（DpuAllGatherSequenceMeshNHR）+ 6 条 CCU 注册
+    // 本目标全量编译（-DMC2_CLIENT_ENABLE_CCU=1，无 AICPU_COMPILE 守卫裁剪），AG 应为 18 条：
+    // 11 条 AICPU 注册 + 1 条 DPU 注册（DpuAllGatherSequenceMeshNHR）+ 6 条 CCU 注册
     // （CcuSchedAllGatherSoleMesh / CcuSchedAllGatherSoleNHR / CcuSchedAllGatherParallelMeshNHRMultiLink /
     // CcuSchedAllGatherConcurMeshNHRMultiLink / CcuSchedAllGatherParallelMeshNHR（缺口②，本迁移）/
     // CcuSchedAllGatherSequenceMeshNHR）；InsAllGatherParallelMesh1DNHRUBX 注册已删除；
@@ -217,8 +217,8 @@ const HcclCMDType COLL_CMDS[] = {
 
 // 不变量：V2 注册表 ↔ AlgMetaRegistry 双向满射。本目标全量编译所有注册现场
 // （18 个 executor 文件，-DMC2_CLIENT_ENABLE_CCU=1 且无 AICPU_COMPILE 守卫裁剪），可见全部
-// 66 行 sidecar（COLL_CMDS 域内 65 行 + HALF_ALLTOALLV 域外 1 行）——COLL_CMDS 按 cmd 分布：
-// AG 19 / RS 20 / AR 12 / A2A 7 / A2AV 7（含 AG/RS 各一条 ZAxisDetour 行、AG concur[mesh,nhr] 行、
+// 65 行 sidecar（COLL_CMDS 域内 64 行 + HALF_ALLTOALLV 域外 1 行）——COLL_CMDS 按 cmd 分布：
+// AG 18 / RS 20 / AR 12 / A2A 7 / A2AV 7（含 RS 一条 ZAxisDetour 行、AG concur[mesh,nhr] 行、
 // upstream 新迁 CcuSchedAllToAllVSoleMeshMultiJetty、AG parallel[mesh,nhr] 与 AG/RS 的 sequence[mesh,nhr]）。
 // Mc2GetSupportAlgList
 // TopoPattern 化
@@ -236,14 +236,14 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
         std::sort(metaNames.begin(), metaNames.end());
         EXPECT_EQ(v2Tags, metaNames) << "cmd=" << static_cast<u32>(cmd);
     }
-    // 精确分布锚：AG 19 / RS 20 / AR 12 / A2A 7 / A2AV 7（AG 含 parallel/sequence[mesh,nhr]，RS 含
+    // 精确分布锚：AG 18 / RS 20 / AR 12 / A2A 7 / A2AV 7（AG 含 parallel/sequence[mesh,nhr]，RS 含
     // sequence[mesh,nhr]，AR 含 MultiLink）。
-    EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLGATHER).size(), 19U);
+    EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLGATHER).size(), 18U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_REDUCE_SCATTER).size(), 20U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLREDUCE).size(), 12U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLTOALL).size(), 7U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLTOALLV).size(), 7U);
-    // 本目标全量编译（MC2_CLIENT_ENABLE_CCU=1，无 AICPU_COMPILE）：COLL_CMDS 域内 65 行精确锚
+    // 本目标全量编译（MC2_CLIENT_ENABLE_CCU=1，无 AICPU_COMPILE）：COLL_CMDS 域内 64 行精确锚
     size_t total = 0;
     for (HcclCMDType cmd : COLL_CMDS) {
         for (const AlgMetaRow& row : AlgMetaRegistry::Instance().GetAll()) {
@@ -252,7 +252,7 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
             }
         }
     }
-    EXPECT_EQ(total, 65U);
+    EXPECT_EQ(total, 64U);
     // 域外行（HALF_ALLTOALLV）双射锚：该 cmd 是 AllToAllvWrite 的辅助 cmd（Mc2AllToAllvWrite
     // 内部派生下发），非用户外部名域——COLL_CMDS 循环与 64 锚有意不含；其单注册行的
     // V2 tags ↔ meta registeredName 双射同样钉住（sidecar 与主注册脱离同生共死时先于计数漂移暴露）
@@ -268,7 +268,7 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
 TEST(ExtAlgSurjectivity, ExternalNameLiteralsAreCanonical)
 {
     const std::vector<AlgMetaRow> rows = AlgMetaRegistry::Instance().GetAll();
-    ASSERT_FALSE(rows.empty()); // 全量编译目标：64 行产品 sidecar（COLL_CMDS 63 + HALF_ALLTOALLV 1）+ 测试夹具
+    ASSERT_FALSE(rows.empty()); // 全量编译目标：65 行产品 sidecar（COLL_CMDS 64 + HALF_ALLTOALLV 1）+ 测试夹具
     for (const AlgMetaRow& row : rows) {
         ExternalAlgSpec spec;
         std::string errMsg;
@@ -704,8 +704,8 @@ TEST(ExtAlgResolver, GoldenAllEngines)
          "AicpuAllGatherSoleNHRMultiLink"},
         {HcclCMDType::HCCL_CMD_ALLGATHER, "parallel[mesh,nhr.multi_channel]", &ubx, CommEngine::COMM_ENGINE_AICPU_TS,
          "AicpuAllGatherParallelMeshNHRMultiJetty"},
-        // AG concur[mesh,mesh]：UBX mesh == clos 形态命中 AicpuAllGatherConcurMeshMesh（同键
-        // MESH_1D 两层网候选 AicpuAllGatherSoleMeshZAxisDetour 见 VariantPairDisambiguation）
+        // AG concur[mesh,mesh]：UBX mesh == clos 形态命中 AicpuAllGatherConcurMeshMesh；
+        // 单层 MESH_1D 两层网形态同样命中该算法，见 VariantPairDisambiguation
         {HcclCMDType::HCCL_CMD_ALLGATHER, "concur[mesh,mesh]", &ubxEqual, CommEngine::COMM_ENGINE_AICPU_TS,
          "AicpuAllGatherConcurMeshMesh"},
         // AG concur[mesh,nhr]：Mesh+NHR 并发（性能优化前的实现），拓扑面同 concur[mesh,mesh]，
@@ -909,7 +909,7 @@ TEST(ExtAlgResolver, VariantPairDisambiguation)
     // 迁移前大数据定名 ZAxisDetour——行为对照与裁决记录见 pattern 头注释（spec §16 勘误）。
     // 旧用例以 2 级 twoLevel 夹具走 ZAxis 是旧机型 flag 无拓扑闸的误命中（真实 selector 2 级走多级路径）
     TopoInfoWithNetLayerDetails twoRankTwoLevel = MakeSingleLevelTwoLevelNetTopo(2U);
-    // AG 侧同理：AicpuAllGatherSoleMeshZAxisDetour 与裸名 AicpuAllGatherSoleMesh 的 pattern 均为
+    // AG 侧：AicpuAllGatherConcurMeshMesh 的两层网 pattern 与裸名 AicpuAllGatherSoleMesh 的 pattern 均为
     // level={1,1}（MatchOne 按 topoLevelNums 校验），2 级夹具 twoLevel 不命中，须用单层两层网夹具
     TopoInfoWithNetLayerDetails agTwoLevel = MakeSingleLevelTwoLevelNetTopo();
 
@@ -926,20 +926,20 @@ TEST(ExtAlgResolver, VariantPairDisambiguation)
     EXPECT_EQ(ResolveExternalAlg(small, &twoRankTwoLevel, spec, algName, errMsg), ResolveStatus::RESOLVED);
     EXPECT_EQ(algName, "AicpuReduceScatterSoleMesh");
 
-    // AG concur[mesh,mesh] 显式外部名：本形态（单层 MESH_1D + 两层网）-> AicpuAllGatherSoleMeshZAxisDetour
-    // （COND_NONE，数据量无关；同键 AicpuAllGatherConcurMeshMesh 要求 MESH_1D_CLOS，不命中）；
+    // AG concur[mesh,mesh] 显式外部名：本形态（单层 MESH_1D + 两层网）-> AicpuAllGatherConcurMeshMesh
+    // （两层网 pattern 不做数据量限制，定名路径数据量无关）；
     // 裸名 sole[mesh] -> AicpuAllGatherSoleMesh（注册名，不再按数据量自动切 detour）
     ASSERT_TRUE(ParseExternalAlg("concur[mesh,mesh]", spec, errMsg));
     OpParam agBig = MakeResolveParam(HcclCMDType::HCCL_CMD_ALLGATHER, CommEngine::COMM_ENGINE_AICPU_TS);
     agBig.DataDes.dataType = HCCL_DATA_TYPE_FP32;
     agBig.DataDes.count = 24U * 1024 * 1024 + 1U; // 96MB+4B，x16 rank > 1536MB
     EXPECT_EQ(ResolveExternalAlg(agBig, &agTwoLevel, spec, algName, errMsg), ResolveStatus::RESOLVED);
-    EXPECT_EQ(algName, "AicpuAllGatherSoleMeshZAxisDetour");
+    EXPECT_EQ(algName, "AicpuAllGatherConcurMeshMesh");
 
     OpParam agSmall = agBig;
     agSmall.DataDes.count = 1024U;
     EXPECT_EQ(ResolveExternalAlg(agSmall, &agTwoLevel, spec, algName, errMsg), ResolveStatus::RESOLVED);
-    EXPECT_EQ(algName, "AicpuAllGatherSoleMeshZAxisDetour");
+    EXPECT_EQ(algName, "AicpuAllGatherConcurMeshMesh");
 
     ASSERT_TRUE(ParseExternalAlg("sole[mesh]", spec, errMsg));
     EXPECT_EQ(ResolveExternalAlg(agBig, &agTwoLevel, spec, algName, errMsg), ResolveStatus::RESOLVED);
@@ -1121,8 +1121,8 @@ TEST(ExtAlgResolver, CandidateTableIsDeterministic)
             }
         }
     }
-    // 覆盖数锚（限 5 个集合通信 CMD）：37 个 (op,外部名) 键（64 行归并，含 AG/RS 各一条 ZAxisDetour 行；
-    // AG AicpuAllGatherConcurMeshMesh 对外名改为 concur[mesh,mesh] 后与 AicpuAllGatherSoleMeshZAxisDetour 同键，
+    // 覆盖数锚（限 5 个集合通信 CMD）：37 个 (op,外部名) 键（64 行归并，含 RS 一条 ZAxisDetour 行；
+    // AG AicpuAllGatherConcurMeshMesh 单行以双 pattern 覆盖 UBX 与两层网两种形态，对外名均为 concur[mesh,mesh]，
     // AG concur[mesh,nhr] 键为 AicpuAllGatherConcurMeshNHR；AR CCU 版 MultiLink 并入既有 sole[nhr] 键——
     // CCU 引擎该键已存在，不增组合，multi_channel 键退为 AICPU 单引擎；AG parallel[mesh,nhr] 键由
     // AICPU 版与 CCU 版双引擎共享（只增组合不增键）；AG sequence[mesh,nhr] 键含 AICPU/DPU/CCU

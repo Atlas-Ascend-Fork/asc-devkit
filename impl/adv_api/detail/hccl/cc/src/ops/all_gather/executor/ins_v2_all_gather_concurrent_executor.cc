@@ -12,13 +12,11 @@
 #include "alg_data_trans_wrapper.h"
 #include "hccl_res.h"
 #include "ccu_alg_template_base.h"
-#include "template_utils.h"
 
 // AICPU template 头文件
 #include "ins_temp_all_gather_mesh_1D.h"
-#include "ins_temp_all_gather_mesh_1D_on_clos.h"
 #include "ins_temp_all_gather_nhr.h"
-#include "topo_match_one_level_detour.h"
+#include "topo_match_all_gather_concur_mesh_mesh.h"
 #if !defined(AICPU_COMPILE) && MC2_CLIENT_ENABLE_CCU
 #include "ccu_temp_kfc_all_gather_mesh_1D_mem2mem.h"
 #include "ccu_temp_kfc_all_gather_nhr_1d_multi_jetty_mem2mem.h"
@@ -32,7 +30,7 @@ namespace mc2_ops_hccl {
 constexpr u32 CLOS_BW = 10;
 constexpr u32 MESH_BW = 11;
 constexpr u32 CLOS_JETTY = 4;
-// AicpuAllGatherConcurMeshMesh 的 Mesh/CLOS 数据切分权重，分别用于非对称和对称内存路径。
+// 并发双 Mesh 轴算法的 Mesh/CLOS 数据切分权重，分别用于非对称和对称内存路径。
 constexpr u32 MESH_BW_AICPU = 5;
 constexpr u32 CLOS_BW_AICPU = 6;
 constexpr u32 MESH_BW_AICPU_SYMMETRIC = 8;
@@ -42,7 +40,23 @@ constexpr u32 MESH_BW_AICPU_MESH_NHR = 37;
 constexpr u32 CLOS_BW_AICPU_MESH_NHR = 25;
 
 namespace {
+// 并发双 Mesh 轴算法：轴0走 Mesh 直连，轴1走 CLOS。
+bool IsConcurMeshMesh(const OpParam& param) { return std::string(param.algName) == "AicpuAllGatherConcurMeshMesh"; }
+
 // AICPU两轴模板才支持Concurrent轴设置与多jetty线程规划，CCU模板走KFC下发，这里做编译期探测。
+template <typename T>
+auto SetConcurrentTopoForMeshImpl(T& algTemplate, int)
+    -> decltype(algTemplate.SetConcurrentTopo(COMM_TOPO_1DMESH), void())
+{
+    algTemplate.SetConcurrentTopo(COMM_TOPO_1DMESH);
+}
+
+template <typename T>
+void SetConcurrentTopoForMeshImpl(T& algTemplate, long)
+{
+    (void)algTemplate;
+}
+
 template <typename T>
 auto SetConcurrentTopoForClosImpl(T& algTemplate, int)
     -> decltype(algTemplate.SetConcurrentTopo(COMM_TOPO_CLOS), void())
@@ -75,6 +89,12 @@ template <typename T>
 void SetConcurrentTopoForClos(T& algTemplate)
 {
     SetConcurrentTopoForClosImpl(algTemplate, 0);
+}
+
+template <typename T>
+void SetConcurrentTopoForMesh(T& algTemplate)
+{
+    SetConcurrentTopoForMeshImpl(algTemplate, 0);
 }
 
 template <typename T>
@@ -141,6 +161,10 @@ HcclResult InsV2AllGatherConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAl
     // 构建template
     std::shared_ptr<InsAlgTemplate0> temp0Alg = std::make_shared<InsAlgTemplate0>(param, myRank_, temp0HierarchyInfo);
     std::shared_ptr<InsAlgTemplate1> temp1Alg = std::make_shared<InsAlgTemplate1>(param, myRank_, temp1HierarchyInfo);
+    // 双 Mesh 轴算法显式启用 Concurrent：轴0走 Mesh 直连，轴1走 CLOS。
+    if (IsConcurMeshMesh(param)) {
+        SetConcurrentTopoForMesh(*temp0Alg);
+    }
     // 为第二个Mesh模板申请CLOS物理轴上的通信资源。
     SetConcurrentTopoForClos(*temp1Alg);
     // 调用计算资源的函数
@@ -244,12 +268,6 @@ void InsV2AllGatherConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTempl
     tempAlgParams.inputRepeatStride = 0;
     tempAlgParams.outputRepeatStride = 0;
 
-    // Z 轴 detour 的 Mesh 轴复用非并发模板：OFFLOAD 下该模板不落 CCL 暂存，
-    // 必须与旧 sole 执行器一致地打开远端直接读，否则会与 CLOS 轴的 scratch 争用。
-    if (param.opMode == OpMode::OFFLOAD && std::string(param.algName) == "AicpuAllGatherSoleMeshZAxisDetour") {
-        tempAlgParams.enableRemoteMemAccess = true;
-    }
-
     HCCL_DEBUG(
         "[InsV2AllGatherConcurrentExecutor][GenTemplateAlgParams] rank[%d] inBuffBaseOff[%llu] "
         "outBuffBaseOff[%llu] hcclBuffBaseOff[%llu] sliceSize[%llu] inputSliceStride[%llu] outputSliceStride[%llu]",
@@ -268,16 +286,6 @@ void InsV2AllGatherConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTempl
     if (param.engine == CommEngine::COMM_ENGINE_CCU) {
         portNum0 = MESH_BW;
         portNum1 = CLOS_BW;
-    } else if (std::string(param.algName) == "AicpuAllGatherSoleMeshZAxisDetour") {
-        // Z 轴 detour 的两轴权重由拓扑推导，与源仓单模板实现一致：Mesh 取直连链路数，
-        // CLOS 取单 peer 的 port group 带宽系数之和，避免把过多数据压到较慢的 Mesh 轴。
-        portNum0 = rankSize_ - 1;
-        uint64_t closWeight = 0;
-        if (!GetPortGroupSize(tmp1LinkMap_, closWeight)) {
-            HCCL_WARNING(
-                "[InsV2AllGatherConcurrentExecutor][GetParallelDataSplit] no clos channel, all data go through mesh.");
-        }
-        portNum1 = static_cast<u32>(closWeight);
     } else if (IsConcurMeshNhr(param)) {
         // concur[mesh,nhr] 沿用 Mesh+NHR 并发实现的固定两轴带宽权重，与对称内存无关。
         if (param.opExecuteConfig == OpExecuteConfig::AICPU_TS) {
@@ -361,7 +369,10 @@ HcclResult InsV2AllGatherConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAl
     // 构建template
     InsAlgTemplate0 algTemplate0(param, myRank_, temp0HierarchyInfo);
     InsAlgTemplate1 algTemplate1(param, myRank_, temp1HierarchyInfo);
-    // 使第二轴的Mesh模板通过CLOS链路提交Read任务。
+    // 双 Mesh 轴算法显式启用 Concurrent：轴0走 Mesh 直连，轴1走 CLOS。
+    if (IsConcurMeshMesh(param)) {
+        SetConcurrentTopoForMesh(algTemplate0);
+    }
     SetConcurrentTopoForClos(algTemplate1);
 
     // 分配channels或者ccuKernels
@@ -522,10 +533,10 @@ HcclResult InsV2AllGatherConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAl
     return HCCL_SUCCESS;
 }
 
-// 算法注册
+// 算法注册：同时覆盖一层 UBX MESH_1D_CLOS 与单层 MESH_1D 两层网两种拓扑。
 REGISTER_EXECUTOR_BY_TWO_TEMPS(
-    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherConcurMeshMesh, InsV2AllGatherConcurrentExecutor, TopoMatchUBX,
-    InsTempAllGatherMesh1D, InsTempAllGatherMesh1D);
+    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherConcurMeshMesh, InsV2AllGatherConcurrentExecutor,
+    TopoMatchAllGatherConcurMeshMesh, InsTempAllGatherMesh1D, InsTempAllGatherMesh1D);
 REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherConcurMeshMesh, AlgEngine::AICPU, "concur[mesh,mesh]", COND_NONE,
     kAicpuAllGatherConcurMeshMeshPatterns, 0);
@@ -537,14 +548,6 @@ REGISTER_EXECUTOR_BY_TWO_TEMPS(
 REGISTER_ALG_META(
     HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherConcurMeshNHR, AlgEngine::AICPU, "concur[mesh,nhr]", COND_NONE,
     kAicpuAllGatherConcurMeshNHRPatterns, 0);
-
-// Z 轴 detour：level0 复用 Mesh1D 模板，level1 由 CLOS 上跑 Mesh 的模板承载。
-REGISTER_EXECUTOR_BY_TWO_TEMPS(
-    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherSoleMeshZAxisDetour, InsV2AllGatherConcurrentExecutor,
-    TopoMatchOneLevelDetour, InsTempAllGatherMesh1D, InsTempAllGatherMesh1DOnClos);
-REGISTER_ALG_META(
-    HcclCMDType::HCCL_CMD_ALLGATHER, AicpuAllGatherSoleMeshZAxisDetour, AlgEngine::AICPU, "concur[mesh,mesh]",
-    COND_NONE, kAicpuAllGatherSoleMeshZAxisDetourPatterns, 0);
 
 #if !defined(AICPU_COMPILE) && MC2_CLIENT_ENABLE_CCU
 REGISTER_EXECUTOR_BY_TWO_TEMPS(

@@ -183,8 +183,10 @@ static const TopoPattern kAicpuAllGatherConcurMeshMeshPatterns[] = {
         .SetClosMultipleOfMesh(Tri::No)
         .SetRankSize({0, 4})
         .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k512KB}),
+    // 单层 MESH_1D + 两层网（Z 轴 detour）：由统一拓扑匹配器把单层全量组复制成两轴。
+    TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::MESH_1D).SetTwoLevelNet(Tri::Yes),
 };
-constexpr size_t PATTERN_NUM_AICPU_ALL_GATHER_CONCUR_MESH_MESH = 1;
+constexpr size_t PATTERN_NUM_AICPU_ALL_GATHER_CONCUR_MESH_MESH = 2;
 static_assert(
     sizeof(kAicpuAllGatherConcurMeshMeshPatterns) / sizeof(TopoPattern) ==
         PATTERN_NUM_AICPU_ALL_GATHER_CONCUR_MESH_MESH,
@@ -207,16 +209,6 @@ constexpr size_t PATTERN_NUM_AICPU_ALL_GATHER_CONCUR_MESH_NHR = 1;
 static_assert(
     sizeof(kAicpuAllGatherConcurMeshNHRPatterns) / sizeof(TopoPattern) == PATTERN_NUM_AICPU_ALL_GATHER_CONCUR_MESH_NHR,
     "AG ConcurMeshNHR count drift");
-
-// 两层网络下的 Z 轴绕行：level0 为 1D Mesh，twoLevelNet 打开（与 selector 的 IsTwoLevelNetLayer 对齐）
-static const TopoPattern kAicpuAllGatherSoleMeshZAxisDetourPatterns[] = {
-    TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::MESH_1D).SetTwoLevelNet(Tri::Yes),
-};
-constexpr size_t PATTERN_NUM_AICPU_ALL_GATHER_SOLE_MESH_Z_AXIS_DETOUR = 1;
-static_assert(
-    sizeof(kAicpuAllGatherSoleMeshZAxisDetourPatterns) / sizeof(TopoPattern) ==
-        PATTERN_NUM_AICPU_ALL_GATHER_SOLE_MESH_Z_AXIS_DETOUR,
-    "AG ZAxisDetour count drift");
 
 static const TopoPattern kAicpuAllGatherParallelMeshNHRMultiJettyPatterns[] = {
     // 一层 UBX，clos 是 mesh 的倍数，单卡 > 512KB 且 < 16MB
