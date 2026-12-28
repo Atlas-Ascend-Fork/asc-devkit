@@ -4,13 +4,14 @@
 
 This sample uses the Cube-programmed `QuantMatmulHifp8` computation as context. It uses `DumpTensor` to print
 the HiFloat8 matrix A, bias, and scale from L1 Buffer, Bias Table Buffer, and Fixpipe Buffer, demonstrating
-Cube Buffer data printing on dav-3510.
+Cube Buffer data printing on dav-3510 or dav-9201
 
 ## Supported Products and CANN Software Versions
 
 | Product | CANN Software Version | HDK Version |
 |---------|-----------------------|-------------|
 | Ascend 950PR&950DT products | >= CANN 9.1.0 | >= 25.7.RC1.6 |
+| Ascend 960DT products | >= CANN 9.3.0 | >= 25.7.RC1.6 |
 
 ## Directory Structure
 
