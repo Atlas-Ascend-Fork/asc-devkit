@@ -31,6 +31,12 @@ GroupSync提供多核之间的分组同步能力。在多核并行计算中，�
 <!-- npu="910" id8 -->
 - Atlas训练系列产品：不支持
 <!-- end id8 -->
+<!-- npu="x90" id9 -->
+- KirinX90处理器系列产品：不支持
+<!-- end id9 -->
+<!-- npu="9030" id10 -->
+- Kirin9030处理器系列产品：不支持
+<!-- end id10 -->
 
 ## 需要包含的头文件
 
@@ -117,8 +123,13 @@ if(blockIdx % GROUP_SIZE == 0) {
 }
 AscendC::SyncAll();
 
-VectorComputeBeforeSync();
-CopyVectorResultToGm();
+// Vector Core计算逻辑
+// VectorComputeBeforeSync();
+// 同步
+// AscendC::SetFlag<AscendC::HardEvent::V_MTE3>(EVENT_ID0);
+// AscendC::WaitFlag<AscendC::HardEvent::V_MTE3>(EVENT_ID0);
+// 搬运计算结果到GM
+// CopyVectorResultToGm();
 
 // 使MTE2等待MTE3搬出完成。
 AscendC::SetFlag<AscendC::HardEvent::MTE3_MTE2>(EVENT_ID0);
