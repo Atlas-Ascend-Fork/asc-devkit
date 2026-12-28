@@ -1440,7 +1440,7 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline float __internal_norm_sqrt(float x)
     if (!use_slowpath) {
         // Fast path: rsqrt approximation followed by the same residual
         // correction sequence used by the reciprocal-square-root refinement.
-        float inverse_sqrt = 1.0f / __sqrtf(x);
+        float inverse_sqrt = 1.0f / __internal_sqrtf(x);
         const float product = x * inverse_sqrt;
         inverse_sqrt = inverse_sqrt * 0.5f; // Halve the reciprocal square root.
         const float residual = fmaf(-product, product, x);
@@ -1468,7 +1468,7 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline float __internal_norm_sqrt(float x)
             constexpr float scale_up = 1.84467440737095516160e+19f;  // 2^64, lifts small inputs.
             constexpr float scale_down = 2.3283064365386962891e-10f; // 2^-32, restores the sqrt scale.
             const float scaled_x = fmaf(x, scale_up, 0.0f);          // Zero addend keeps the multiply exact.
-            float inverse_sqrt = 1.0f / __sqrtf(scaled_x);
+            float inverse_sqrt = 1.0f / __internal_sqrtf(scaled_x);
             const float product = scaled_x * inverse_sqrt;
             inverse_sqrt = inverse_sqrt * 0.5f; // Halve the reciprocal square root.
             const float residual = fmaf(product, -product, scaled_x);
@@ -4706,7 +4706,7 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline float rhypotf(float x, float y)
     const float scaled_max = max_abs * scale;
     // Evaluate the scaled square sum and take the reciprocal square root.
     const float square_sum = fmaf(scaled_max, scaled_max, scaled_min * scaled_min);
-    const float result = 1.0f / __sqrtf(square_sum) * scale;
+    const float result = 1.0f / __internal_sqrtf(square_sum) * scale;
 
     // If the smaller magnitude is infinite, the reciprocal hypotenuse collapses to zero.
     return min_abs == ASCRT_INF_F ? 0.0f : result;
@@ -4760,7 +4760,7 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline float rnorm3df(float a, float b, float c)
     float square_sum = fmaf(scaled_min, scaled_min, fmaf(scaled_mid, scaled_mid, scaled_max * scaled_max));
 
     // Compute an approximate reciprocal norm and refine it with one Newton step.
-    float inv_norm = 1.0f / __sqrtf(square_sum);
+    float inv_norm = 1.0f / __internal_sqrtf(square_sum);
     inv_norm = inv_norm * fmaf(-0.5f * square_sum, inv_norm * inv_norm, 1.5f);
     // Restore the outer scale factor.
     float result = scale * inv_norm;
@@ -4819,7 +4819,7 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline float rnorm4df(float a, float b, float c, 
     float square_sum = fmaf(t_a, t_a, fmaf(t_b, t_b, fmaf(t_c, t_c, t_d * t_d)));
 
     // Compute an approximate reciprocal norm and refine it with one Newton step.
-    float inv_norm = 1.0f / __sqrtf(square_sum);
+    float inv_norm = 1.0f / __internal_sqrtf(square_sum);
     inv_norm = inv_norm * fmaf(-0.5f * square_sum, inv_norm * inv_norm, 1.5f);
     // Restore the outer scale factor.
     float result = scale * inv_norm;
@@ -5230,7 +5230,7 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline float __internal_asin_acos_reduced_arg(flo
     float reduced = 0.0f;
     if (abs_x != 1.0f) {
         const float half_one_minus_abs = fmaf(0.5f, -abs_x, 0.5f);
-        const float inv_sqrt = 1.0f / __sqrtf(half_one_minus_abs);
+        const float inv_sqrt = 1.0f / __internal_sqrtf(half_one_minus_abs);
         float sqrt_term = half_one_minus_abs * inv_sqrt;
         const float correction = fmaf(-sqrt_term, inv_sqrt * 0.5f, 0.5f);
         reduced = fmaf(sqrt_term, correction, sqrt_term);
@@ -5812,7 +5812,7 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline float acoshf(float x)
     float t = x - 1.0f;
     // Mid range: substitute x^2 - 1 = (x - 1)(x + 1) = t * (x + 1) into the defining formula, which
     // avoids the cancellation of the direct x * x - 1 form while staying exact for the argument here.
-    float result = __logf(1.0f + t + __sqrtf(t * (x + 1.0f)));
+    float result = __logf(1.0f + t + __internal_sqrtf(t * (x + 1.0f)));
 
     // For large x, sqrt(x^2 - 1) rounds to x in float, so acosh(x) collapses to ln(2x) = ln(x) + ln(2).
     // The threshold 2^23 + 1 is conservative and also keeps t * (x + 1) below the overflow limit.
@@ -5836,7 +5836,7 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline float acoshf(float x)
         factor = __fma(factor, t, 0.018750000745058059692f);
         factor = __fma(factor, t, -0.083333335816860198975f);
         factor = __fma(factor, t, 1.0f);
-        result = __sqrtf(2.0f * t) * factor;
+        result = __internal_sqrtf(2.0f * t) * factor;
     }
 
     // acosh(x) = ln(x + sqrt(x^2 - 1)), defined on [1, +inf). Inputs below 1 are out of domain and
@@ -5875,7 +5875,7 @@ __SIMT_DEVICE_FUNCTIONS_DECL__ inline float asinhf(float x)
         // Mid range: rewrite ax + s as 1 + u with u = ax + ax^2 / (1 + s). Since ax^2 = s^2 - 1, the
         // quotient is exactly s - 1, so 1 + u is algebraically ax + s but recovers the low-order bits that
         // the rounded s alone would drop, which measurably tightens the error of the following log.
-        float s = __sqrtf(__fma(ax, ax, 1.0f));
+        float s = __internal_sqrtf(__fma(ax, ax, 1.0f));
         float u = ax + ax * ax / (1.0f + s);
         y = __logf(1.0f + u);
     }
