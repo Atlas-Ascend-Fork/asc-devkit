@@ -4,7 +4,7 @@ description: "A no-parameter cache maintenance API used to flush the NDDMA DataC
 tag:
   - roles: [control]
 dependencies:
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_ndim_copy_gm2ub.md
+  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md
     kind: requires
     condition: "When multiple cores may read the same GM address and the data may be updated by other cores, call this movement API after this API"
 version: ">=9.1.0"

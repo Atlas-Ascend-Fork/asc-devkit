@@ -73,7 +73,7 @@ Table 2 Overview table of memory access optimization suggestions
 | [Using Unified Buffer to Improve Memory Access Efficiency](./memory_access/ub_memory_access.md) | [simd_simt_high_performance](../../../../../examples/05_simd_simt_hybrid/02_best_practices/simd_simt_high_performance) |
 | [Memory Access Merging](../simt_operator_optimization/memory_access/memory_access_merge.md) | [simd_simt_matrix_transpose](../../../../../examples/05_simd_simt_hybrid/02_best_practices/simd_simt_matrix_transpose) |
 | [Avoiding UB Bank Conflicts](../simt_operator_optimization/memory_access/avoid_ub_bank_conflict_simt.md) | [matrix_transpose_practice](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/matrix_transpose_practice) |
-| [DCache Access Optimization](../simt_operator_optimization/memory_access/dcache_access.md) | [cache_hint](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/cache_hint) |
+| [DCache Access Optimization](../simt_operator_optimization/memory_access/dcache_access.md) | — |
 | [Using Short Vector Types to Improve Efficiency](../simt_operator_optimization/memory_access/short_vector_efficiency.md) | [short_vector_add](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/short_vector_add) |
 | [Improving Transfer Efficiency Through Type Alignment](../simt_operator_optimization/memory_access/type_alignment_transfer.md) | [aligned_types](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/aligned_types) |
 

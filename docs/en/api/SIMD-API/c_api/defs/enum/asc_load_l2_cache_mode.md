@@ -25,7 +25,7 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md
     kind: related
     condition: "This vector copy interface uses this enum to configure the L2 cache policy"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_ndim_copy_gm2ub.md
+  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md
     kind: related
     condition: "This vector copy interface uses this enum to configure the L2 cache policy"
 version: ">=9.2.0"

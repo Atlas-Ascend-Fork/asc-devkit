@@ -34,8 +34,8 @@ AI Core上的存储单元用于存储矢量计算、矩阵计算的源操作数�
 > [!NOTE]说明
 > 上表所述地址对齐要求适用于一般情况，具体接口可能有不同要求。下面列举部分特殊情况（涉及的接口以C API为例）：
 >
-> - Global Memory：[asc_ndim_copy_gm2ub](c_api/vector_datamove/asc_ndim_copy_gm2ub.md)的数据类型为b16、b32时，GM源地址分别要求2Byte、4Byte对齐。
-> - UB：[asc_ndim_copy_gm2ub](c_api/vector_datamove/asc_ndim_copy_gm2ub.md)的UB目的地址仅要求1Byte对齐。
+> - Global Memory：[asc_ndim_copy_gm2ub](c_api/vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md)的数据类型为b16、b32时，GM源地址分别要求2Byte、4Byte对齐。
+> - UB：[asc_ndim_copy_gm2ub](c_api/vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md)的UB目的地址仅要求1Byte对齐。
 > - L0C Buffer：NPU架构版本3510的[asc_mmad](c_api/cube_compute/mmad_compute/asc_mmad.md)要求L0C结果地址1024Byte对齐。
 > - Fixpipe Buffer：NPU架构版本3510的[asc_copy_l12fb](c_api/cube_datamove/cube_compute_load/asc_copy_l12fb_arch_3510_9201.md)要求随路Vector量化参数地址128Byte对齐。
 

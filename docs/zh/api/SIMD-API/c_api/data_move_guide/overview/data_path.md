@@ -61,8 +61,8 @@ AI Core采用分层存储架构。计算单元包括Cube、Vector和Scalar；存
 | GM | UB | PIPE_MTE2 | 高维切分搬运 | [asc_copy_gm2ub](../../vector_datamove/asc_copy_gm2ub/asc_copy_gm2ub_arch_3510.md) |
 | GM | UB | PIPE_MTE2 | 非对齐连续搬运，目的端补齐到32字节边界 | [asc_copy_gm2ub_align](../../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md) |
 | GM | UB | PIPE_MTE2 | 非对齐高维切分搬运，支持Compact、Normal和左右Padding | [asc_copy_gm2ub_align](../../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md) |
-| GM | UB | PIPE_MTE2 | 最多五维的Padding或多维数据搬运 | [asc_ndim_copy_gm2ub](../../vector_datamove/asc_ndim_copy_gm2ub.md) |
-| GM | UB | PIPE_MTE2 | 通过多维步长组合实现Transpose、Broadcast或Slice | [asc_ndim_copy_gm2ub](../../vector_datamove/asc_ndim_copy_gm2ub.md) |
+| GM | UB | PIPE_MTE2 | 最多五维的Padding或多维数据搬运 | [asc_ndim_copy_gm2ub](../../vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md) |
+| GM | UB | PIPE_MTE2 | 通过多维步长组合实现Transpose、Broadcast或Slice | [asc_ndim_copy_gm2ub](../../vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md) |
 | UB | GM | PIPE_MTE3 | 连续搬运 | [asc_copy_ub2gm](../../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md) |
 | UB | GM | PIPE_MTE3 | 高维切分搬运 | [asc_copy_ub2gm](../../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md) |
 | UB | GM | PIPE_MTE3 | 非对齐连续搬运，写入GM时丢弃补齐数据 | [asc_copy_ub2gm_align](../../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md) |

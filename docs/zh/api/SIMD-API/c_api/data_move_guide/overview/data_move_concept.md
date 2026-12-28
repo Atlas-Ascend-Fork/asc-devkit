@@ -12,7 +12,7 @@ description: "按连续、高维切分、多维切片、随路格式转换、随
 | --- | --- | --- |
 | 连续数据搬运 | 搬运一段连续数据，格式和内容保持不变 | [asc_copy_gm2ub](../../vector_datamove/asc_copy_gm2ub/asc_copy_gm2ub_arch_3510.md)、[asc_copy_ub2gm](../../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md) |
 | 高维切分数据搬运 | 按固定块数、块长和步长搬运非连续数据 | [asc_copy_gm2l1](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md)、[asc_copy_ub2ub](../../vector_datamove/asc_copy_ub2ub.md) |
-| 多维切片及重排 | 按1至5维循环、步长和Padding搬运数据 | [asc_ndim_copy_gm2ub](../../vector_datamove/asc_ndim_copy_gm2ub.md) |
+| 多维切片及重排 | 按1至5维循环、步长和Padding搬运数据 | [asc_ndim_copy_gm2ub](../../vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md) |
 | 随路格式转换 | 搬运时完成ND、DN、Nz等格式转换 | [asc_copy_gm2l1_nd2nz](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md)、[asc_copy_l0c2gm](../../cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md) |
 | 随路量化激活 | 搬出L0C结果时完成类型转换、量化或激活 | [asc_copy_l0c2gm](../../cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md)、[asc_copy_l0c2ub](../../cube_datamove/cube_compute_store/asc_copy_l0c2ub.md) |
 | 非对齐数据搬运 | 显式控制非32字节块长的片上补齐布局或Padding | [asc_copy_gm2ub_align](../../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md)、[asc_copy_gm2l1_align](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md) |
@@ -53,7 +53,7 @@ description: "按连续、高维切分、多维切片、随路格式转换、随
 
 ## 多维切片数据搬运
 
-[asc_ndim_copy_gm2ub](../../vector_datamove/asc_ndim_copy_gm2ub.md)通过最多五层循环描述GM到UB的数据搬运。每一维分别配置处理元素数、源步长、目的步长以及左右Padding元素数，因此可以从多维Tensor中提取子区域，也可以实现Transpose、Broadcast和Padding。
+[asc_ndim_copy_gm2ub](../../vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md)通过最多五层循环描述GM到UB的数据搬运。每一维分别配置处理元素数、源步长、目的步长以及左右Padding元素数，因此可以从多维Tensor中提取子区域，也可以实现Transpose、Broadcast和Padding。
 
 多维切片适用于从特征图提取ROI、选取Tiling子块或跳过边界无效区域。各维源、目的步长通过[asc_set_ndim_loop_stride](../../vector_datamove/asc_set_ndim_loop_stride.md)设置，1至4维的Padding数量通过[asc_set_ndim_pad_count](../../vector_datamove/asc_set_ndim_pad_count.md)设置。
 

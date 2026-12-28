@@ -1,6 +1,6 @@
 ---
 okftype: reference.api
-description: "设置asc_ndim_copy_gm2ub常数填充模式填充值的配置接口，支持int8_t到float共9种dtype且须与搬运数据类型一致，仅当padding_mode为true时被取用，最近值填充模式下不生效。"
+description: "设置asc_ndim_copy_gm2ub常数填充模式填充值的配置接口，填充值的数据类型须与搬运数据类型一致，仅当padding_mode为true时被取用，最近值填充模式下不生效。"
 tag:
   - roles: [configuration]
   - traits: [padding]
@@ -9,40 +9,48 @@ dependencies:
     kind: requires
     condition: "常数填充模式还需配置loop1至loop4各维填充元素数"
 version: ">=9.0.0"
-version_changes: []
+version_changes:
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增对 Ascend 960DT 系列产品（NPU 架构版本 9201）的支持。"
 ---
 # asc_set_ndim_pad_value
 
 ## 产品支持情况
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/c_api/vector_datamove/asc_set_ndim_pad_value_res.md#id1 -->
 
 ## 功能说明
 
 头文件路径为：`"c_api/vector_datamove/vector_datamove.h"`。
 
-本接口用于设置[asc_ndim_copy_gm2ub](asc_ndim_copy_gm2ub.md)在常数填充模式下使用的填充值。当`padding_mode`设置为`true`时，后续调用`asc_ndim_copy_gm2ub`将使用该值填充搬运数据的边界区域。
+本接口用于设置[asc_ndim_copy_gm2ub](asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md)在常数填充模式下使用的填充值。当`padding_mode`设置为`true`时，后续调用`asc_ndim_copy_gm2ub`将使用该值填充搬运数据的边界区域。
 
 填充值的数据类型应为本接口支持的数据类型，并与`asc_ndim_copy_gm2ub`搬运的数据类型一致。
 
@@ -93,13 +101,13 @@ PIPE_S
 
 将以下代码保存为`example.asc`后，执行对应的编译运行命令。
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id9 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510 && ./main
 ```
-<!-- end id8 -->
+<!-- end id9 -->
 
 ```cpp
 #include <cstdint>

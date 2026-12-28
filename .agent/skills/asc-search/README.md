@@ -128,7 +128,7 @@ L1→L0A/L0B、L1→Fixpipe Buffer、L1→UB 分别为 `asc_copy_l12l0a/l12l0b`�
 | --- | --- |
 | [asc_copy_gm2ub](../../../docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_gm2ub/asc_copy_gm2ub_arch_3510.md) | GM→UB，连续搬运与高维切分搬运；有效长度非 32 字节对齐时在 UB 侧补齐。 |
 | [asc_copy_gm2ub_align](../../../docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md) | GM→UB，长度非 32 字节整数倍时补齐，支持 Compact/Normal 切分与常量填充。 |
-| [asc_ndim_copy_gm2ub](../../../docs/zh/api/SIMD-API/c_api/vector_datamove/asc_ndim_copy_gm2ub.md) | GM→UB，最多 5 维、各维独立步长，支持随路 Padding。 |
+| [asc_ndim_copy_gm2ub](../../../docs/zh/api/SIMD-API/c_api/vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md) | GM→UB，最多 5 维、各维独立步长，支持随路 Padding。 |
 | [asc_copy_gm2l1_nd2nz](../../../docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md) | GM→L1，ND→Nz 分形转换，支持 12 种数据类型与 SmallC0。 |
 | [asc_copy_gm2l1_align](../../../docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align_arch_3510.md) | GM→L1，长度非 32 字节对齐时补齐，支持左右/循环填充。 |
 | [asc_copy_l12l0a](../../../docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0a_2d_arch_3510_9201.md)、[asc_copy_l12l0b](../../../docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_l12l0b_2d_arch_3510_9201.md) | L1→L0A/L0B，2D 分形搬运与转置，另有 3D im2col 形式。 |
@@ -172,7 +172,7 @@ L1→L0A/L0B、L1→Fixpipe Buffer、L1→UB 分别为 `asc_copy_l12l0a/l12l0b`�
 | --- | --- |
 | [asc_set_scalar_cache_mode](../../../docs/zh/api/SIMD-API/c_api/cache_ctrl/asc_set_scalar_cache_mode.md) | 设置标量访问 Global Memory 的 L2 Cache 管理策略。 |
 | [asc_copy_gm2ub_align](../../../docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md) | GM→UB 非对齐搬运，可按枚举配置 L2 策略。 |
-| [asc_ndim_copy_gm2ub](../../../docs/zh/api/SIMD-API/c_api/vector_datamove/asc_ndim_copy_gm2ub.md) | GM→UB 多维搬运，末参为 L2 策略枚举。 |
+| [asc_ndim_copy_gm2ub](../../../docs/zh/api/SIMD-API/c_api/vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md) | GM→UB 多维搬运，末参为 L2 策略枚举。 |
 | [asc_copy_gm2l1_align](../../../docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align_arch_3510.md) | GM→L1 非对齐搬运，支持 L2 策略枚举。 |
 | [asc_copy_gm2l1_nd2nz](../../../docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md) | GM→L1 的 ND→Nz 转换搬运，支持 L2 策略枚举。 |
 | [asc_copy_gm2l1_dn2nz](../../../docs/zh/api/SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz_arch_3510.md) | GM→L1 的 DN→Nz 转换搬运，支持 L2 策略枚举。 |

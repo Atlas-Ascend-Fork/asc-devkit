@@ -38,7 +38,7 @@ Cache（缓存）的主要作用是在搬运单元或Scalar单元与外部存储
 | DCache | DCache用于缓存Scalar单元近期可能被重复访问的数据段。<br>通过Scalar单元读取GM时，优先从DCache中读取数据；当DCache未命中时，再从L2 Cache中读取数据。当L2 Cache也未命中时，再从GM加载数据并更新到L2 Cache和DCache中。 |
 | ICache | ICache用于缓存Scalar单元最近使用或频繁使用的指令。<br>通过Scalar单元读取GM指令时，优先从ICache中读取指令；当ICache未命中时，再从L2 Cache中读取指令。当L2 Cache也未命中时，再从GM加载指令并更新到L2 Cache和ICache中。 |
 | SIMT DCache | SIMT访问GM需要经过SIMT DCache中转。数据流经由GM到SIMT DCache，再从SIMT DCache到SIMT寄存器，SIMT DCache充当中间缓冲层，减少对GM的直接访问次数。 |
-| NDDMA Cache | NDDMA Cache用于缓存最近或即将被[asc_ndim_copy_gm2ub](../vector_datamove/asc_ndim_copy_gm2ub.md)接口搬运的数据。 |
+| NDDMA Cache | NDDMA Cache用于缓存最近或即将被[asc_ndim_copy_gm2ub](../vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md)接口搬运的数据。 |
 
 关于各Cache的Cache Line大小、Cache大小、所在位置等硬件规格，请参考[缓存一致性Cache单元信息](../../../../guide/programming_guide/advanced_programming/memory_model/cache_coherence.md#cache_unit_info)文档。
 

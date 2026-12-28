@@ -69,34 +69,34 @@ version_changes:
 | 参数 | 传入接口 | 描述 |
 |---|---|---|
 | loopi_size | 本接口 | 每个维度内处理的元素个数，不包含Padding元素。<br>单位为元素个数，取值范围为[1, 2^20-1]。 |
-| loopi_src_stride | [asc_set_ndim_loopi_stride](asc_set_ndim_loop_stride.md) | 每个维度内，当前源操作数元素与下一个元素间的间隔。<br>单位为元素个数，取值范围为[0, 2^40-1]。 |
-| loopi_dst_stride | [asc_set_ndim_loopi_stride](asc_set_ndim_loop_stride.md) | 每个维度内，当前目的操作数元素与下一个元素间的间隔。<br>单位为元素个数，取值范围为[0, 2^20-1]。 |
+| loopi_src_stride | [asc_set_ndim_loopi_stride](../asc_set_ndim_loop_stride.md) | 每个维度内，当前源操作数元素与下一个元素间的间隔。<br>单位为元素个数，取值范围为[0, 2^40-1]。 |
+| loopi_dst_stride | [asc_set_ndim_loopi_stride](../asc_set_ndim_loop_stride.md) | 每个维度内，当前目的操作数元素与下一个元素间的间隔。<br>单位为元素个数，取值范围为[0, 2^20-1]。 |
 
 **表2** Padding配置参数及其传入接口，其中`i`表示第`i`维，取值范围为[0, 4]
 
 | 参数 | 传入接口 | 描述 |
 |---|---|---|
 | padding_mode | 本接口 | Padding值的填充方式，类型为`bool`。<br>&bull; `true`：使用常数填充，所有Padding值均为固定值`pad_value`。<br>&bull; `false`：使用最近值填充，左右Padding值选取当前维度最左侧或最右侧的值。 |
-| pad_value | [asc_set_ndim_pad_value](asc_set_ndim_pad_value.md) | 当`padding_mode`为`true`时，该值作为Padding的固定填充值；当`padding_mode`为`false`时，该值不生效。 |
-| loopi_lp_count | <br>&bull; 0维：本接口<br>&bull; 1至4维：[asc_set_ndim_pad_count](asc_set_ndim_pad_count.md) | 每个维度左侧需要补齐的元素个数。<br>单位为元素个数，取值范围为[0, 255]。 |
-| loopi_rp_count | <br>&bull; 0维：本接口<br>&bull; 1至4维：[asc_set_ndim_pad_count](asc_set_ndim_pad_count.md) | 每个维度右侧需要补齐的元素个数。<br>单位为元素个数，取值范围为[0, 255]。 |
+| pad_value | [asc_set_ndim_pad_value](../asc_set_ndim_pad_value.md) | 当`padding_mode`为`true`时，该值作为Padding的固定填充值；当`padding_mode`为`false`时，该值不生效。 |
+| loopi_lp_count | <br>&bull; 0维：本接口<br>&bull; 1至4维：[asc_set_ndim_pad_count](../asc_set_ndim_pad_count.md) | 每个维度左侧需要补齐的元素个数。<br>单位为元素个数，取值范围为[0, 255]。 |
+| loopi_rp_count | <br>&bull; 0维：本接口<br>&bull; 1至4维：[asc_set_ndim_pad_count](../asc_set_ndim_pad_count.md) | 每个维度右侧需要补齐的元素个数。<br>单位为元素个数，取值范围为[0, 255]。 |
 
 以下以2维的例子，介绍几个典型使用场景。
 
 - 2D Padding场景，使用固定值填充方式
-![](../../../figures/asc_ndim_copy_gm2ub_2d_padding_constant.png "2D Padding场景，使用固定值填充方式")
+![](../../../../figures/asc_ndim_copy_gm2ub_2d_padding_constant.png "2D Padding场景，使用固定值填充方式")
 
 - 2D Padding场景，使用最近值填充方式
-![](../../../figures/asc_ndim_copy_gm2ub_2d_padding_nearest.png "2D Padding场景，使用最近值填充方式")
+![](../../../../figures/asc_ndim_copy_gm2ub_2d_padding_nearest.png "2D Padding场景，使用最近值填充方式")
 
 - 2D Transpose场景
-![](../../../figures/asc_ndim_copy_gm2ub_2d_transpose.png "2D Transpose场景")
+![](../../../../figures/asc_ndim_copy_gm2ub_2d_transpose.png "2D Transpose场景")
 
 - 2D Slice场景
-![](../../../figures/asc_ndim_copy_gm2ub_2d_slice.png "2D Slice场景")
+![](../../../../figures/asc_ndim_copy_gm2ub_2d_slice.png "2D Slice场景")
 
 - 2D Broadcast场景
-![](../../../figures/asc_ndim_copy_gm2ub_2d_broadcast.png "2D Broadcast场景")
+![](../../../../figures/asc_ndim_copy_gm2ub_2d_broadcast.png "2D Broadcast场景")
 
 本接口仅在AIV上生效。
 
@@ -154,7 +154,7 @@ __aicore__ inline void asc_ndim_copy_gm2ub(__ubuf__ half* dst,
 | loop0_lp_count | 输入 | 0维左侧需要补齐的元素个数。<br>单位为元素个数，取值范围为[0, 255]。 |
 | loop0_rp_count | 输入 | 0维右侧需要补齐的元素个数。<br>单位为元素个数，取值范围为[0, 255]。 |
 | padding_mode | 输入 | Padding值的填充方式。<br>&bull; `true`：使用常数填充，所有Padding值均为固定值`pad_value`。<br>&bull; `false`：使用最近值填充，左右Padding值选取当前维度最左侧或最右侧的值。 |
-| l2_cache_mode | 输入 | [asc_load_l2_cache_mode](../defs/enum/asc_load_l2_cache_mode.md)类型的枚举值，用于配置数据在L2 Cache中的管理策略。 |
+| l2_cache_mode | 输入 | [asc_load_l2_cache_mode](../../defs/enum/asc_load_l2_cache_mode.md)类型的枚举值，用于配置数据在L2 Cache中的管理策略。 |
 | cache_mode | 输入 | 已废弃的L2 Cache管理策略配置参数，请改用`l2_cache_mode`。 |
 
 ## 返回值说明
@@ -168,13 +168,13 @@ PIPE_MTE2
 ## 约束说明
 
 - 本接口在非AIV上调用直接返回。
-- 各存储单元的空间大小和对齐要求请参考[存储单元说明](../general_description_and_constraints.md#存储单元说明)。
-- 如果本指令与其他指令存在数据依赖，需要插入[同步指令](../sync/overview.md#同步控制概述)，保证多个指令串行化，防止出现异常数据。
-- 多核场景下，如果多个AI Core可能读取同一块GM地址，且该GM地址中的数据可能被其他核更新，应在调用本接口前调用[asc_ndim_copy_dci](asc_ndim_copy_dci.md)刷新NDDMA DataCache，保证多核间数据一致性。
+- 各存储单元的空间大小和对齐要求请参考[存储单元说明](../../general_description_and_constraints.md#存储单元说明)。
+- 如果本指令与其他指令存在数据依赖，需要插入[同步指令](../../sync/overview.md#同步控制概述)，保证多个指令串行化，防止出现异常数据。
+- 多核场景下，如果多个AI Core可能读取同一块GM地址，且该GM地址中的数据可能被其他核更新，应在调用本接口前调用[asc_ndim_copy_dci](../asc_ndim_copy_dci.md)刷新NDDMA DataCache，保证多核间数据一致性。
 - 一条指令所能获取的所有数据的地址范围宽度不能超过40位（1TB），即：源操作数的i维大小为（loopi_lp_size + loopi_size + loopi_rp_size - 1） \* loop0_src_stride，目的操作数的i维大小为：（loopi_lp_size + loopi_size + loopi_rp_size - 1）\* loop0_dst_stride，所有维度的大小加起来不超过2^40位。
 - 当每维的loopi_dst_stride为升序序列，则不同循环间的地址空间不能交织或重叠。
-- 各维源/目的步长须通过配套接口（[asc_set_ndim_loop_stride](asc_set_ndim_loop_stride.md)）预先配置，单位为元素个数。各维目的步长需保证不发生写覆盖：若某维实际迭代次数大于1，则该维目的步长需大于低维累计写入元素字节数，否则触发写覆盖异常。
-- loop1~loop4维度的左右填充元素数须通过配套接口（[asc_set_ndim_pad_count](asc_set_ndim_pad_count.md)）预先配置，本接口不设置这四个维度的填充。
+- 各维源/目的步长须通过配套接口（[asc_set_ndim_loop_stride](../asc_set_ndim_loop_stride.md)）预先配置，单位为元素个数。各维目的步长需保证不发生写覆盖：若某维实际迭代次数大于1，则该维目的步长需大于低维累计写入元素字节数，否则触发写覆盖异常。
+- loop1~loop4维度的左右填充元素数须通过配套接口（[asc_set_ndim_pad_count](../asc_set_ndim_pad_count.md)）预先配置，本接口不设置这四个维度的填充。
 
 <!-- npu="950" id9 -->
 - 针对Ascend 950PR&950DT系列产品，本接口不支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。
@@ -183,9 +183,9 @@ PIPE_MTE2
 ## 调用示例
 
 2D Padding场景，使用固定值填充方式
-![](../../../figures/asc_ndim_copy_gm2ub_2d_padding_constant.png "2D Padding场景，使用固定值填充方式")
+![](../../../../figures/asc_ndim_copy_gm2ub_2d_padding_constant.png "2D Padding场景，使用固定值填充方式")
 
-将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
+将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
 <!-- npu="950" id8 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：

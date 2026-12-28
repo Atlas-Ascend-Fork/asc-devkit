@@ -14,7 +14,7 @@ GM与UB数据搬运是Vector侧加载输入和回写结果的主要通路。GM�
 | GM到UB | 高维切分 | [asc_copy_gm2ub](../vector_datamove/asc_copy_gm2ub/asc_copy_gm2ub_arch_3510.md) | 块长、源/目的步长：字节 |
 | GM到UB | 非对齐连续 | [asc_copy_gm2ub_align](../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md) | `size`：字节 |
 | GM到UB | 非对齐高维切分 | [asc_copy_gm2ub_align](../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md) | 有效长度、源/目的步长：字节；左右Padding：元素 |
-| GM到UB | 最多五维的Padding、Transpose、Broadcast或Slice | [asc_ndim_copy_gm2ub](../vector_datamove/asc_ndim_copy_gm2ub.md) | 循环大小、步长、Padding：元素 |
+| GM到UB | 最多五维的Padding、Transpose、Broadcast或Slice | [asc_ndim_copy_gm2ub](../vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md) | 循环大小、步长、Padding：元素 |
 | UB到GM | 连续 | [asc_copy_ub2gm](../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md) | `size`：字节 |
 | UB到GM | 高维切分 | [asc_copy_ub2gm](../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md) | 块长、源/目的步长：字节 |
 | UB到GM | 非对齐连续 | [asc_copy_ub2gm_align](../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md) | `size`：字节 |

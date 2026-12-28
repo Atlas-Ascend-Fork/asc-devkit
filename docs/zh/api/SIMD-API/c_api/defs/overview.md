@@ -15,7 +15,7 @@ description: "汇总C API的联合体、枚举、寄存器类型、宏和常量�
 | [asc_fill_value_config](union/asc_fill_value_config.md) | `fill_value`的初始化参数结构体，包含[asc_fill_l0a](../cube_datamove/cube_load_aux_config/asc_fill_l0a.md)/[asc_fill_l0b](../cube_datamove/cube_load_aux_config/asc_fill_l0b.md)/[asc_fill_l1](../cube_datamove/cube_load_aux_config/asc_fill_l1.md)接口需要配置的各种初始化参数。 | `c_api/defs/union.h` |
 | [asc_l13d_fmatrix_config](union/asc_l13d_fmatrix_config.md) | 用于设置[asc_copy_l12l0a](../cube_datamove/cube_compute_load/asc_copy_l12l0a.md)/[asc_copy_l12l0b](../cube_datamove/cube_compute_load/asc_copy_l12l0b.md)3D格式搬运接口的Feature map属性参数。 | `c_api/defs/union.h` |
 | [asc_load3d_v2_config](union/asc_load3d_v2_config.md) | Load3Dv2接口的`repeat`参数。 | `c_api/defs/union.h` |
-| [asc_ndim_pad_count_config](union/asc_ndim_pad_count_config.md) | 用于[asc_set_ndim_pad_count](../vector_datamove/asc_set_ndim_pad_count.md)接口中，设置[asc_ndim_copy_gm2ub](../vector_datamove/asc_ndim_copy_gm2ub.md)接口的各个维度左右侧的padding元素个数。 | `c_api/defs/union.h` |
+| [asc_ndim_pad_count_config](union/asc_ndim_pad_count_config.md) | 用于[asc_set_ndim_pad_count](../vector_datamove/asc_set_ndim_pad_count.md)接口中，设置[asc_ndim_copy_gm2ub](../vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md)接口的各个维度左右侧的padding元素个数。 | `c_api/defs/union.h` |
 | [asc_store_atomic_config](union/asc_store_atomic_config.md) | 原子操作启用位与原子操作类型的值。 | `c_api/defs/union.h` |
 
 ### 枚举

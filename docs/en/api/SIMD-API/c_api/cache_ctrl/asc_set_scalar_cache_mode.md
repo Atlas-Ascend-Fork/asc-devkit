@@ -31,7 +31,7 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md
     kind: related
     condition: "The input parameter of this API carries l2_cache_mode and is mutually independent from this API"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_ndim_copy_gm2ub.md
+  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md
     kind: related
     condition: "The input parameter of this API carries l2_cache_mode and is mutually independent from this API"
 version: ">=9.2.0"

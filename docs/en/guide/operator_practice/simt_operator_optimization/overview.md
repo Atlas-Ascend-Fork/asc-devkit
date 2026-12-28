@@ -86,7 +86,7 @@ Table 2 Maximizing storage throughput (memory access)
 | [Avoiding UB Bank Conflicts](./memory_access/avoid_ub_bank_conflict_simt.md) | High | [matrix_transpose_practice](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/matrix_transpose_practice) |
 | [Improving Efficiency with Short Vector Types](./memory_access/short_vector_efficiency.md) | Medium | [short_vector_add](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/short_vector_add) |
 | [Improving Transfer Efficiency Through Type Alignment](./memory_access/type_alignment_transfer.md) | Medium | [aligned_types](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/aligned_types) |
-| [DCache Access Optimization](./memory_access/dcache_access.md) | Medium | [cache_hint](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/cache_hint) |
+| [DCache Access Optimization](./memory_access/dcache_access.md) | Medium | — |
 | [Improving Hash Table Lookup Efficiency with SoA Layout](./memory_access/soa_layout_efficiency.md) | Medium | [hashtable_lookup](../../../../../examples/03_simt_api/03_best_practices/00_memory_optimizations/hashtable_lookup) |
 
 Table 3 Maximizing instruction throughput (control flow)
