@@ -54,8 +54,8 @@ AI Core采用分层存储架构。计算单元包括Cube、Vector和Scalar；存
 | GM | L1 Buffer | PIPE_MTE2 | 高维切分搬运；通过数据块个数、块长和源/目的步长描述排布 | [asc_copy_gm2l1](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md) |
 | GM | L1 Buffer | PIPE_MTE2 | 以512字节分形为单位执行二维矩阵搬运 | [asc_copy_gm2l1](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_2d_arch_3510.md) |
 | GM | L1 Buffer | PIPE_MTE2 | 搬运时将ND数据转换为Nz排布 | [asc_copy_gm2l1_nd2nz](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md) |
-| GM | L1 Buffer | PIPE_MTE2 | 搬运时将DN数据转换为Nz排布 | [asc_copy_gm2l1_dn2nz](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md) |
-| GM | L1 Buffer | PIPE_MTE2 | 非对齐搬运，支持Compact、Normal、左右Padding和循环填充 | [asc_copy_gm2l1_align](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md) |
+| GM | L1 Buffer | PIPE_MTE2 | 搬运时将DN数据转换为Nz排布 | [asc_copy_gm2l1_dn2nz](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz_arch_3510.md) |
+| GM | L1 Buffer | PIPE_MTE2 | 非对齐搬运，支持Compact、Normal、左右Padding和循环填充 | [asc_copy_gm2l1_align](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_align_arch_3510.md) |
 | L0C Buffer | GM | PIPE_FIX | 搬出矩阵结果，可组合量化、激活、Nz2ND/Nz2DN和通道处理 | [asc_copy_l0c2gm](../../cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md) |
 | GM | UB | PIPE_MTE2 | 连续搬运 | [asc_copy_gm2ub](../../vector_datamove/asc_copy_gm2ub/asc_copy_gm2ub_arch_3510.md) |
 | GM | UB | PIPE_MTE2 | 高维切分搬运 | [asc_copy_gm2ub](../../vector_datamove/asc_copy_gm2ub/asc_copy_gm2ub_arch_3510.md) |
@@ -63,10 +63,10 @@ AI Core采用分层存储架构。计算单元包括Cube、Vector和Scalar；存
 | GM | UB | PIPE_MTE2 | 非对齐高维切分搬运，支持Compact、Normal和左右Padding | [asc_copy_gm2ub_align](../../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md) |
 | GM | UB | PIPE_MTE2 | 最多五维的Padding或多维数据搬运 | [asc_ndim_copy_gm2ub](../../vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md) |
 | GM | UB | PIPE_MTE2 | 通过多维步长组合实现Transpose、Broadcast或Slice | [asc_ndim_copy_gm2ub](../../vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md) |
-| UB | GM | PIPE_MTE3 | 连续搬运 | [asc_copy_ub2gm](../../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md) |
-| UB | GM | PIPE_MTE3 | 高维切分搬运 | [asc_copy_ub2gm](../../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md) |
-| UB | GM | PIPE_MTE3 | 非对齐连续搬运，写入GM时丢弃补齐数据 | [asc_copy_ub2gm_align](../../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md) |
-| UB | GM | PIPE_MTE3 | 非对齐高维切分搬运，支持Compact和Normal源排布 | [asc_copy_ub2gm_align](../../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md) |
+| UB | GM | PIPE_MTE3 | 连续搬运 | [asc_copy_ub2gm](../../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510_9201.md) |
+| UB | GM | PIPE_MTE3 | 高维切分搬运 | [asc_copy_ub2gm](../../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510_9201.md) |
+| UB | GM | PIPE_MTE3 | 非对齐连续搬运，写入GM时丢弃补齐数据 | [asc_copy_ub2gm_align](../../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510_9201.md) |
+| UB | GM | PIPE_MTE3 | 非对齐高维切分搬运，支持Compact和Normal源排布 | [asc_copy_ub2gm_align](../../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510_9201.md) |
 | UB | L1 Buffer | PIPE_MTE3 | 连续搬运 | [asc_copy_ub2l1](../../vector_datamove/asc_copy_ub2l1.md) |
 | UB | L1 Buffer | PIPE_MTE3 | 高维切分搬运 | [asc_copy_ub2l1](../../vector_datamove/asc_copy_ub2l1.md) |
 | L1 Buffer | UB | PIPE_MTE1 | 连续搬运，可指定目的AIV | [asc_copy_l12ub](../../cube_datamove/cube_compute_store/asc_copy_l12ub.md) |

@@ -387,10 +387,10 @@
           <!-- end id404 -->
         - [asc_copy_ub2gm](SIMD-API/c_api/vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm.md)
           - [asc_copy_ub2gm（NPU架构版本2201）](SIMD-API/c_api/vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_2201.md)
-          - [asc_copy_ub2gm（NPU架构版本3510）](SIMD-API/c_api/vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md)
+          - [asc_copy_ub2gm（NPU架构版本3510<!-- npu="960" id311 -->、9201<!-- end id311 -->）](SIMD-API/c_api/vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510_9201.md)
         - [asc_copy_ub2gm_align](SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align.md)
           - [asc_copy_ub2gm_align（NPU架构版本2201）](SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_2201.md)
-          - [asc_copy_ub2gm_align（NPU架构版本3510）](SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md)
+          - [asc_copy_ub2gm_align（NPU架构版本3510<!-- npu="960" id310 -->、9201<!-- end id310 -->）](SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510_9201.md)
         <!-- npu="960" id21 -->
         - [asc_remote_copy_ub2gm](SIMD-API/c_api/vector_datamove/asc_remote_copy_ub2gm.md)
         - [asc_remote_copy_ub2gm_align](SIMD-API/c_api/vector_datamove/asc_remote_copy_ub2gm_align.md)

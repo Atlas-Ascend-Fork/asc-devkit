@@ -32,11 +32,19 @@ version_changes:
     scope: "page"
     scope_basis: kind_default
     note: "修复 n_burst 参数位宽不足：CANN 9.2.0 Release Notes 记载修复3510架构下 asc_copy_ub2gm_align 等对齐搬运接口的 n_burst 位宽问题并扩展为 uint32_t，与正文 burst_count 为 uint32_t、取值[1, 2^21−1]一致。"
+  - since: "9.3.0"
+    kind: arch_support_extended
+    scope: "page"
+    scope_basis: kind_default
+    note: "新增 Ascend 960DT（NPU架构9201）支持：include/c_api/vector_datamove/vector_datamove.h 的 __NPU_ARCH__==3510/9201 分支含同名重载声明，产品支持情况新增 960 行；本页自 9.3.0 起由 3510 变体页并入主页面维护。"
 ---
-# asc_copy_ub2gm_align（NPU架构版本3510）
+# asc_copy_ub2gm_align（NPU架构版本3510<!-- npu="960" id10 -->、9201<!-- end id10 -->）
 
 ## 产品支持情况
 
+<!-- npu="960" id11 -->
+- Ascend 960DT系列产品：支持
+<!-- end id11 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -108,7 +116,13 @@ __aicore__ inline void asc_copy_ub2gm_align(__gm__ <dtype>* dst,
 
 #### dtype支持数据类型
 
+<!-- npu="960" id12 -->
+Ascend 960DT系列产品支持的数据类型如下：
+`dtype`取值为：`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e8m0_t`、`fp8_e6m2_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`。
+<!-- end id12 -->
+<!-- npu="950" id13 -->
 `dtype`取值为：`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e8m0_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`。
+<!-- end id13 -->
 
 #### 函数原型典型示例
 
@@ -134,7 +148,13 @@ __aicore__ inline void asc_copy_ub2gm_align(__gm__ <dtype>* dst,
 
 #### dtype支持数据类型
 
+<!-- npu="960" id14 -->
+Ascend 960DT系列产品支持的数据类型如下：
+`dtype`取值为：`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e8m0_t`、`fp8_e6m2_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`。
+<!-- end id14 -->
+<!-- npu="950" id15 -->
 `dtype`取值为：`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e8m0_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`。
+<!-- end id15 -->
 
 #### 函数原型典型示例
 
@@ -191,10 +211,9 @@ PIPE_MTE3
 - 各存储单元的空间大小和对齐要求请参考[存储单元说明](../../general_description_and_constraints.md#存储单元说明)。
 - 如果本指令与其他指令存在数据依赖，需要插入[同步指令](../../sync/overview.md#同步控制概述)，保证多个指令串行化，防止出现异常数据。
 
-<!-- npu="950" id9 -->
-- 针对Ascend 950PR&950DT系列产品，本接口支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。启用PCIe through时，[asc_store_l2_cache_mode](../../defs/enum/asc_store_l2_cache_mode.md)设置的L2 Cache模式将被忽略。
-
-- 针对Ascend 950PR&950DT系列产品，通过UB->GM通路写入经PCIe访问的Host端内存时，仅支持普通写入，不支持原子写入，因此本接口不能与数据搬运随路原子操作接口（如[asc_set_atomic_add](../../atomic/datamove_atomic/asc_set_atomic_add.md), [asc_set_atomic_max](../../atomic/datamove_atomic/asc_set_atomic_max.md), [asc_set_atomic_min](../../atomic/datamove_atomic/asc_set_atomic_min.md)）配合使用。
+<!-- npu="950,960" id9 -->
+- 本接口支持通过PCIe（Peripheral Component Interconnect Express，快捷外围部件互连标准）访问Host端内存。启用PCIe through时，[asc_store_l2_cache_mode](../../defs/enum/asc_store_l2_cache_mode.md)设置的L2 Cache模式将被忽略。
+- 通过UB->GM通路写入经PCIe访问的Host端内存时，仅支持普通写入，不支持原子写入，因此本接口不能与数据搬运随路原子操作接口（如[asc_set_atomic_add](../../atomic/datamove_atomic/asc_set_atomic_add.md), [asc_set_atomic_max](../../atomic/datamove_atomic/asc_set_atomic_max.md), [asc_set_atomic_min](../../atomic/datamove_atomic/asc_set_atomic_min.md)）配合使用。
 <!-- end id9 -->
 
 ### 连续数据搬运约束

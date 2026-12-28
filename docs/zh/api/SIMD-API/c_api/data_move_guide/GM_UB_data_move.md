@@ -15,10 +15,10 @@ GM与UB数据搬运是Vector侧加载输入和回写结果的主要通路。GM�
 | GM到UB | 非对齐连续 | [asc_copy_gm2ub_align](../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md) | `size`：字节 |
 | GM到UB | 非对齐高维切分 | [asc_copy_gm2ub_align](../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md) | 有效长度、源/目的步长：字节；左右Padding：元素 |
 | GM到UB | 最多五维的Padding、Transpose、Broadcast或Slice | [asc_ndim_copy_gm2ub](../vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md) | 循环大小、步长、Padding：元素 |
-| UB到GM | 连续 | [asc_copy_ub2gm](../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md) | `size`：字节 |
-| UB到GM | 高维切分 | [asc_copy_ub2gm](../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md) | 块长、源/目的步长：字节 |
-| UB到GM | 非对齐连续 | [asc_copy_ub2gm_align](../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md) | `size`：字节 |
-| UB到GM | 非对齐高维切分 | [asc_copy_ub2gm_align](../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md) | 有效长度、源/目的步长：字节 |
+| UB到GM | 连续 | [asc_copy_ub2gm](../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510_9201.md) | `size`：字节 |
+| UB到GM | 高维切分 | [asc_copy_ub2gm](../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510_9201.md) | 块长、源/目的步长：字节 |
+| UB到GM | 非对齐连续 | [asc_copy_ub2gm_align](../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510_9201.md) | `size`：字节 |
+| UB到GM | 非对齐高维切分 | [asc_copy_ub2gm_align](../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510_9201.md) | 有效长度、源/目的步长：字节 |
 
 普通接口以字节表示有效长度，只需满足数据类型字节对齐，有效长度可以不是32字节的整数倍。非32字节有效长度仍会在UB一侧产生对齐补齐访问，容量计算需包含该范围。需要显式控制片上补齐布局、GM到UB左右Padding、L2 Cache策略或更大的高维切分参数范围时，选择对应的`*_align`高维切分原型；需要描述三维及以上排布或实现多维重排时，选择NDDMA。
 

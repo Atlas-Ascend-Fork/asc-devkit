@@ -174,7 +174,7 @@
 | 接口 | 接口原型 |
 | --- | --- |
 | [`asc_copy_gm2ub`](../../SIMD-API/c_api/vector_datamove/asc_copy_gm2ub/asc_copy_gm2ub_arch_3510.md) | `__aicore__ inline void asc_copy_gm2ub(__ubuf__ void* dst, __gm__ void* src, uint32_t burst_count, uint32_t burst_len, uint64_t src_stride, uint32_t dst_stride)` |
-| [`asc_copy_ub2gm`](../../SIMD-API/c_api/vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md) | `__aicore__ inline void asc_copy_ub2gm(__gm__ void* dst, __ubuf__ void* src, uint32_t burst_count, uint32_t burst_len, uint64_t dst_stride, uint32_t src_stride)` |
+| [`asc_copy_ub2gm`](../../SIMD-API/c_api/vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510_9201.md) | `__aicore__ inline void asc_copy_ub2gm(__gm__ void* dst, __ubuf__ void* src, uint32_t burst_count, uint32_t burst_len, uint64_t dst_stride, uint32_t src_stride)` |
 
 ## 三、接口废弃
 

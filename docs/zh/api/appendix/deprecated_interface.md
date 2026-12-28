@@ -490,8 +490,8 @@
 - [asc_set_l13d_padding（废弃）](../SIMD-API/c_api/deprecated_interface/asc_set_l13d_padding_deprecated.md)接口：请使用[asc_set_l12l0a_3d_padding](../SIMD-API/c_api/cube_datamove/cube_load_aux_config/asc_set_l12l0a_3d_padding.md)接口。
 - [asc_set_l0c2gm_relu_alpha（废弃）](../SIMD-API/c_api/deprecated_interface/asc_set_l0c2gm_relu_alpha_deprecated.md)接口：请使用[asc_set_l0c_copy_relu_alpha](../SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_relu_alpha.md)接口。
 - [asc_set_l0c2gm_lrelu_alpha（废弃）](../SIMD-API/c_api/deprecated_interface/asc_set_l0c2gm_lrelu_alpha_deprecated.md)接口：请使用[asc_set_l0c_copy_lrelu_alpha](../SIMD-API/c_api/cube_datamove/cube_store_aux_config/asc_set_l0c_copy_lrelu_alpha.md)接口。
-- [asc_copy_gm2l1_align（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_align_deprecated.md)接口（旧常规重载和同步接口）：请使用[asc_copy_gm2l1_align](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md)接口和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
-- [asc_copy_gm2l1_dn2nz（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_dn2nz_deprecated.md)接口：旧常规重载及`asc_copy_gm2l1_dn2nz_sync`已废弃，请使用[asc_copy_gm2l1_dn2nz](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md)接口和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
+- [asc_copy_gm2l1_align（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_align_deprecated.md)接口（旧常规重载和同步接口）：请使用[asc_copy_gm2l1_align](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align_arch_3510.md)接口和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
+- [asc_copy_gm2l1_dn2nz（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_dn2nz_deprecated.md)接口：旧常规重载及`asc_copy_gm2l1_dn2nz_sync`已废弃，请使用[asc_copy_gm2l1_dn2nz](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz_arch_3510.md)接口和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
 - [asc_copy_gm2l1_nd2nz（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_nd2nz_deprecated.md)接口：旧常规重载及`asc_copy_gm2l1_nd2nz_sync`已废弃，请使用[asc_copy_gm2l1_nd2nz](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md)接口和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
 - [asc_copy_gm2l1（高维切分旧形式，废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_highdim_deprecated.md)接口：请使用带[asc_channel_pad_mode](../SIMD-API/c_api/defs/enum/asc_channel_pad_mode.md)参数的[asc_copy_gm2l1_arch_3510（高维切分数据搬运）](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md)接口和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
 - [asc_copy_gm2l1（2D矩阵搬运旧形式，废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_2d_deprecated.md)接口：请使用带[asc_load_l2_cache_mode](../SIMD-API/c_api/defs/enum/asc_load_l2_cache_mode.md)参数的[asc_copy_gm2l1_arch_3510（2D矩阵搬运模式）](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_2d_arch_3510.md)接口和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
@@ -528,11 +528,11 @@
 
 - [asc_copy_gm2l1_align_sync（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_align_sync_deprecated.md)接口
 
-    `asc_copy_gm2l1_align_sync()`已废弃，请使用[对应的非同步接口](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md)和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
+    `asc_copy_gm2l1_align_sync()`已废弃，请使用[对应的非同步接口](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align_arch_3510.md)和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
 
 - [asc_copy_gm2l1_dn2nz_sync（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_dn2nz_sync_deprecated.md)接口
 
-    `asc_copy_gm2l1_dn2nz_sync()`已废弃，请使用[对应的非同步接口](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md)和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
+    `asc_copy_gm2l1_dn2nz_sync()`已废弃，请使用[对应的非同步接口](../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz_arch_3510.md)和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
 
 - [asc_copy_gm2l1_nd2nz_sync_arch_2201（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2l1_nd2nz_sync_arch_2201_deprecated.md)接口
 
@@ -710,7 +710,7 @@
 
 - [asc_copy_ub2gm_align_sync_arch_3510（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_ub2gm_align_sync_arch_3510_deprecated.md)接口
 
-    `asc_copy_ub2gm_align_sync()`已废弃，请使用[对应的非同步接口](../SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md)和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
+    `asc_copy_ub2gm_align_sync()`已废弃，请使用[对应的非同步接口](../SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510_9201.md)和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
 
 - [asc_copy_ub2gm_sync_arch_2201（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_ub2gm_sync_arch_2201_deprecated.md)接口
 
@@ -718,7 +718,7 @@
 
 - [asc_copy_ub2gm_sync_arch_3510（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_ub2gm_sync_arch_3510_deprecated.md)接口
 
-    `asc_copy_ub2gm_sync()`已废弃，请使用[对应的非同步接口](../SIMD-API/c_api/vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md)和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
+    `asc_copy_ub2gm_sync()`已废弃，请使用[对应的非同步接口](../SIMD-API/c_api/vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510_9201.md)和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口替代。
 
 - [asc_copy_ub2l1_sync（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_ub2l1_sync_deprecated.md)接口
 

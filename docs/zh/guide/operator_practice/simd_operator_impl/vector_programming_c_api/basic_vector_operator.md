@@ -47,7 +47,7 @@
 
 4. 确定算子实现所需接口。
 
-   - 实现涉及外部存储和内部存储间的数据搬运，查看Ascend C  API参考中的数据搬运接口，需要使用[asc_copy_gm2ub_align](../../../../api/SIMD-API/c_api/vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md)和[asc_copy_ub2gm_align](../../../../api/SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md)来实现数据搬运。
+   - 实现涉及外部存储和内部存储间的数据搬运，查看Ascend C  API参考中的数据搬运接口，需要使用[asc_copy_gm2ub_align](../../../../api/SIMD-API/c_api/vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md)和[asc_copy_ub2gm_align](../../../../api/SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510_9201.md)来实现数据搬运。
 
    - 本样例只涉及矢量计算的加法操作，查看Ascend C  API参考中的[矢量计算](../../../../api/SIMD-API/c_api/reg_compute/reg_compute.md)接口，初步分析可使用基础算术Add接口[asc_add](../../../../api/SIMD-API/c_api/reg_compute/reg_arith/asc_add.md)实现x+y。
 
@@ -256,7 +256,7 @@ __aicore__ inline void KernelAdd::Init(
 3. Stage3：CopyOut实现。
 
    1. 使用已完成计算的UB输出数组。
-   2. 使用[asc_copy_ub2gm_align](../../../../api/SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md)接口将UB数据拷贝到GM上。
+   2. 使用[asc_copy_ub2gm_align](../../../../api/SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510_9201.md)接口将UB数据拷贝到GM上。
    3. 核函数退出前使用asc_sync等待搬出完成，再结束UB数组的使用。
 
     ```cpp

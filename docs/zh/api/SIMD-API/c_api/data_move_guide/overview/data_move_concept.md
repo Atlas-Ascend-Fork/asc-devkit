@@ -10,7 +10,7 @@ description: "按连续、高维切分、多维切片、随路格式转换、随
 
 | 功能类别 | 主要用途 | 代表接口 |
 | --- | --- | --- |
-| 连续数据搬运 | 搬运一段连续数据，格式和内容保持不变 | [asc_copy_gm2ub](../../vector_datamove/asc_copy_gm2ub/asc_copy_gm2ub_arch_3510.md)、[asc_copy_ub2gm](../../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md) |
+| 连续数据搬运 | 搬运一段连续数据，格式和内容保持不变 | [asc_copy_gm2ub](../../vector_datamove/asc_copy_gm2ub/asc_copy_gm2ub_arch_3510.md)、[asc_copy_ub2gm](../../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510_9201.md) |
 | 高维切分数据搬运 | 按固定块数、块长和步长搬运非连续数据 | [asc_copy_gm2l1](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_highdim_split_arch_3510.md)、[asc_copy_ub2ub](../../vector_datamove/asc_copy_ub2ub.md) |
 | 多维切片及重排 | 按1至5维循环、步长和Padding搬运数据 | [asc_ndim_copy_gm2ub](../../vector_datamove/asc_ndim_copy_gm2ub/asc_ndim_copy_gm2ub.md) |
 | 随路格式转换 | 搬运时完成ND、DN、Nz等格式转换 | [asc_copy_gm2l1_nd2nz](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md)、[asc_copy_l0c2gm](../../cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md) |
@@ -62,7 +62,7 @@ description: "按连续、高维切分、多维切片、随路格式转换、随
 矩阵计算输入通常需要采用Nz分形排布，输出也可能需要恢复为ND或DN排布。随路格式转换可在数据搬运的同时完成排布变化，减少额外的重排操作：
 
 - [asc_copy_gm2l1_nd2nz](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz_arch_3510.md)将GM中的ND数据搬到L1并转换为Nz；调用前通过[asc_set_gm2l1_nz_para](../../cube_datamove/cube_load_aux_config/asc_set_gm2l1_nz_para.md)配置目的Nz矩阵步长和矩阵个数。
-- [asc_copy_gm2l1_dn2nz](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md)将GM中的DN数据搬到L1并转换为Nz。
+- [asc_copy_gm2l1_dn2nz](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz_arch_3510.md)将GM中的DN数据搬到L1并转换为Nz。
 - [asc_copy_l0c2gm](../../cube_datamove/cube_compute_store/asc_copy_l0c2gm_arch_3510.md)、[asc_copy_l0c2l1](../../cube_datamove/cube_compute_store/asc_copy_l0c2l1_arch_3510.md)和[asc_copy_l0c2ub](../../cube_datamove/cube_compute_store/asc_copy_l0c2ub.md)可在搬出L0C结果时执行Nz2ND或Nz2DN转换。
 
 随路转换会改变目的端的数据排布和实际占用空间，目的步长和边界应按转换后的格式计算。
@@ -82,8 +82,8 @@ description: "按连续、高维切分、多维切片、随路格式转换、随
 搬运接口通常要求UB或L1起始地址满足32字节对齐，但有效长度约束因接口而异。`asc_copy_gm2ub`和`asc_copy_ub2gm`以字节表示有效长度，长度只需满足数据类型字节对齐，可以不是32字节的整数倍。普通接口的GM到UB仍会在UB端补齐写入，UB到GM也会补齐读取UB，容量计算不能只使用有效长度。需要显式控制非32字节数据的片上补齐布局、左右Padding、L2 Cache策略或更大的高维切分参数范围时，使用专用非对齐接口：
 
 - GM到UB使用[asc_copy_gm2ub_align](../../vector_datamove/asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md)。高维切分原型的目的端可选择Compact或Normal模式，并支持常量或首元素填充。
-- UB到GM使用[asc_copy_ub2gm_align](../../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md)。硬件读取UB时补充dummy数据，写入GM时丢弃补充部分。
-- GM到L1使用[asc_copy_gm2l1_align](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md)，支持Compact、Normal、左右Padding和循环填充模式。
+- UB到GM使用[asc_copy_ub2gm_align](../../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510_9201.md)。硬件读取UB时补充dummy数据，写入GM时丢弃补充部分。
+- GM到L1使用[asc_copy_gm2l1_align](../../cube_datamove/cube_compute_load/asc_copy_gm2l1_align_arch_3510.md)，支持Compact、Normal、左右Padding和循环填充模式。
 
 非对齐接口可能访问对齐补齐后的片上空间。即使只有少量有效数据，也必须为补齐后的范围预留足够容量，不能通过普通接口扩大搬运范围访问未分配地址。
 

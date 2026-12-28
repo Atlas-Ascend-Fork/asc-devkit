@@ -12,7 +12,7 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md
     kind: replaced_by
     condition: "替代方案中的同步部分"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510_9201.md
     kind: replaced_by
     condition: "正文声明的替代非同步接口"
 version: ">=9.1.0"
@@ -54,7 +54,7 @@ version_changes:
 
 头文件路径为：`"c_api/composite/vector_compute_composite.h"`。
 
-**`asc_copy_ub2gm_align_sync`接口已废弃，请使用[asc_copy_ub2gm_align连续数据搬运](../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md#连续数据搬运)和同步接口[asc_sync](../sync/intra_core_sync/asc_sync.md)替代。**
+**`asc_copy_ub2gm_align_sync`接口已废弃，请使用[asc_copy_ub2gm_align连续数据搬运](../vector_datamove/asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510_9201.md#连续数据搬运)和同步接口[asc_sync](../sync/intra_core_sync/asc_sync.md)替代。**
 
 提供数据非对齐搬运的功能，将数据从Unified Buffer（UB）搬运到Global Memory (GM)，并支持8位/16位/32位数据类型搬运。
 

@@ -26,16 +26,22 @@ okftype: reference.index
 - **[asc_copy_gm2ub](asc_copy_gm2ub/asc_copy_gm2ub.md)**
 - **[asc_copy_gm2ub（NPU架构版本2201）](asc_copy_gm2ub/asc_copy_gm2ub_arch_2201.md)**
 - **[asc_copy_gm2ub（NPU架构版本3510）](asc_copy_gm2ub/asc_copy_gm2ub_arch_3510.md)**
+<!-- npu="960" id3 -->
+- **[asc_copy_gm2ub（NPU架构版本9201）](asc_copy_gm2ub/asc_copy_gm2ub_arch_9201.md)**
+<!-- end id3 -->
 - **[asc_copy_gm2ub_align](asc_copy_gm2ub_align/asc_copy_gm2ub_align.md)**
 - **[asc_copy_gm2ub_align（NPU架构版本2201）](asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_2201.md)**
 - **[asc_copy_gm2ub_align（NPU架构版本3510）](asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_3510.md)**
+<!-- npu="960" id4 -->
+- **[asc_copy_gm2ub_align（NPU架构版本9201）](asc_copy_gm2ub_align/asc_copy_gm2ub_align_arch_9201.md)**
+<!-- end id4 -->
 - **[asc_copy_ub2gm](asc_copy_ub2gm/asc_copy_ub2gm.md)**
 - **[asc_copy_ub2gm（NPU架构版本2201）](asc_copy_ub2gm/asc_copy_ub2gm_arch_2201.md)**
-- **[asc_copy_ub2gm（NPU架构版本3510）](asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md)**
+- **[asc_copy_ub2gm（NPU架构版本3510、9201）](asc_copy_ub2gm/asc_copy_ub2gm_arch_3510_9201.md)**
 - **[asc_copy_ub2gm_align](asc_copy_ub2gm_align/asc_copy_ub2gm_align.md)**
 - **[asc_copy_ub2gm_align（NPU架构版本2201）](asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_2201.md)**
-- **[asc_copy_ub2gm_align（NPU架构版本3510）](asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510.md)**
-<!-- npu="960" id1 -->
+- **[asc_copy_ub2gm_align（NPU架构版本3510、9201）](asc_copy_ub2gm_align/asc_copy_ub2gm_align_arch_3510_9201.md)**
+<!-- npu="960" id5 -->
 - **[asc_remote_copy_ub2gm](asc_remote_copy_ub2gm.md)**
 - **[asc_remote_copy_ub2gm_align](asc_remote_copy_ub2gm_align.md)**
-<!-- end id1 -->
+<!-- end id5 -->

@@ -17,7 +17,7 @@ dependencies:
   - path: docs/zh/api/SIMD-API/c_api/sync/intra_core_sync/asc_sync_wait.md
     kind: requires
     condition: "与其他指令存在 UB 地址重叠时需插入的同步指令"
-  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md
+  - path: docs/zh/api/SIMD-API/c_api/vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510_9201.md
     kind: replaced_by
     condition: "正文声明的替代非同步接口"
 version: ">=9.1.0"
@@ -59,7 +59,7 @@ version_changes:
 
 头文件路径为：`"c_api/composite/vector_compute_composite.h"`。
 
-**`asc_copy_ub2gm_sync`接口已废弃，请使用[对应的非同步接口](../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510.md)和同步接口[asc_sync](../sync/intra_core_sync/asc_sync.md)替代。**
+**`asc_copy_ub2gm_sync`接口已废弃，请使用[对应的非同步接口](../vector_datamove/asc_copy_ub2gm/asc_copy_ub2gm_arch_3510_9201.md)和同步接口[asc_sync](../sync/intra_core_sync/asc_sync.md)替代。**
 
 将数据从Unified Buffer（UB）搬运到Global Memory (GM)。
 
