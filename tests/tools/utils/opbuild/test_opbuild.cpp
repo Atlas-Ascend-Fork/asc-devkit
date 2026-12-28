@@ -1439,6 +1439,34 @@ TEST_F(TEST_OPBUILD, AclnnGenScalarFailed02)
     EXPECT_TRUE(hasErrorMessage);
 }
 
+TEST_F(TEST_OPBUILD, AclnnOptionalEmptyIntListAttrUsesZeroLength)
+{
+    std::string fileName = "aclnn_empty_list_attr_" + std::to_string(getpid()) + ".txt";
+    std::ofstream outfile(fileName);
+    ASSERT_TRUE(outfile.is_open());
+
+    OpDef opDef("EmptyIntListAttr");
+    opDef.Attr("restore_shape").AttrType(OPTIONAL).ListInt({});
+    EXPECT_STREQ(opDef.GetAttrs()[0].GetAttrDefaultVal("[]").GetString(), "[]");
+    std::vector<std::string> opsvec({"EmptyIntListAttr"});
+    AclnnOpGenerator opGen(opsvec);
+    std::string attrName = "restoreShapeOptional";
+    opGen.AclnnOpGenCodeOptionalIntAttr(opDef.GetAttrs()[0], attrName, 1U, outfile);
+    outfile.close();
+
+    std::ifstream generatedFile(fileName);
+    ASSERT_TRUE(generatedFile.is_open());
+    std::stringstream generatedText;
+    generatedText << generatedFile.rdbuf();
+    generatedFile.close();
+    ASSERT_EQ(std::remove(fileName.c_str()), 0);
+
+    const std::string code = generatedText.str();
+    EXPECT_NE(code.find("static int64_t restoreShapeOptionalDef[] = {0};"), std::string::npos);
+    EXPECT_NE(code.find("static size_t restoreShapeOptionalLen = 0;"), std::string::npos);
+    EXPECT_EQ(code.find("static size_t restoreShapeOptionalLen = 1;"), std::string::npos);
+}
+
 TEST_F(TEST_OPBUILD, AclnnGenAttrFailed01)
 {
     std::string fileName = "attr_failed_" + std::to_string(getpid()) + ".txt";

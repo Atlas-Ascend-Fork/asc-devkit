@@ -831,7 +831,15 @@ void AclnnOpGenerator::AclnnoOpGenCodeAttrValue(OpAttrDef& attr, size_t* len, of
 {
     const char* val = attr.GetAttrDefaultVal("[]").GetString();
     size_t strSize = strlen(val);
-    *len = 1;
+    if (strSize <= 2U) {
+        // Keep a non-null backing address for NnopbaseAddArrayAttrWithDtype while
+        // passing a zero length, so an empty list default does not read an
+        // unrelated static object as one element.
+        *len = 0U;
+        outfile << "0};\n";
+        return;
+    }
+    *len = 1U;
     for (size_t i = 1U; i < strSize - 1U; i++) {
         outfile << val[i];
         if (val[i] == ',') {
