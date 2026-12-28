@@ -106,7 +106,7 @@ CrossCoreSetFlag的模板参数`modeId`和`pipe`均**没有默认值**，其取�
 
 不同产品对同步模式的支持情况如下：
 <!-- npu="960" id10 -->
-- 针对Ascend 960DT系列产品，支持模式0、模式1和模式4。**模式2已废弃**，建议改用模式4。迁移时，将CrossCoreSetFlag和CrossCoreWaitFlag的`modeId`均改为`4`，两端使用相同的`flagId`（0~15）。
+- Ascend 960DT系列产品已废弃模式2。请按参与同步的AIV分别配置模式4的置位和等待，两端均显式指定 `modeId=4`，并按产品的模式4规则匹配 `flagId`，按各端依赖选择 `pipe`。 Ascend 960DT系列产品的AIC和AIV使用相同的 `flagId`（0～15）。
 <!-- end id10 -->
 
 <!-- npu="950" id11 -->

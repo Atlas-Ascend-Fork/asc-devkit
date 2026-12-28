@@ -21,7 +21,7 @@ platforms:
 ## 产品支持情况
 
 <!-- npu="960" id1 -->
-- Ascend 960DT系列产品：支持
+- Ascend 960DT系列产品：不支持
 <!-- end id1 -->
 <!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
@@ -62,6 +62,10 @@ platforms:
 
 提供从L1 Buffer搬运数据到Unified Buffer（UB）的基础能力，数据在传输过程中保持原始格式和内容不变，支持连续和非连续的数据搬运。
 
+<!-- npu="960" id13 -->
+Ascend 960DT系列产品已废弃该接口，调用时编译器会发出废弃告警。
+<!-- end id13 -->
+
 ## 函数原型
 
 ```cpp
@@ -74,7 +78,7 @@ template <typename T, uint8_t subBlockId = 0>
 __aicore__ inline void DataCopyL1ToUB(const LocalTensor<T>& dst, const LocalTensor<T>& src, const DataCopyParams& repeatParams)
 ```
 
-<!-- npu="950" id13 -->
+<!-- npu="950" id14 -->
 以下接口仅支持Ascend 950PR&950DT系列产品。
 
 ```cpp
@@ -86,7 +90,7 @@ __aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const ui
 template <typename T, uint8_t subBlockId = 0>
 __aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const DataCopyParams& repeatParams)
 ```
-<!-- end id13 -->
+<!-- end id14 -->
 
 ## 参数说明
 
@@ -95,14 +99,14 @@ __aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const Da
 | 参数名 | 描述 |
 | :--- | :--- |
 | T | 操作数的数据类型。 |
-| subBlockId | AI Core上的Vector核ID。<!-- npu="960" id14 --><br>针对Ascend 960DT系列产品，Tensor入参时该参数不用于选择目标Vector核。<!-- end id14 --><!-- npu="950" id15 --><br>针对Ascend 950PR&950DT系列产品，按该ID选择目标UB。<!-- end id15 --> |
+| subBlockId | AI Core上的Vector核ID。<!-- npu="960" id15 --><br>针对Ascend 960DT系列产品，Tensor入参时该参数不用于选择目标Vector核。<!-- end id15 --><!-- npu="950" id16 --><br>针对Ascend 950PR&950DT系列产品，按该ID选择目标UB。<!-- end id16 --> |
 
 **表2** 参数说明
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :--- | :--- |
-| dst | 输出 | 目的操作数，类型为LocalTensor。起始地址要求32字节对齐。<!-- npu="950" id16 -->硬件指针入参时，dst为__ubuf__ T*，对齐要求与LocalTensor相同。<!-- end id16 --> |
-| src | 输入 | 源操作数，类型为LocalTensor。起始地址要求32字节对齐。<!-- npu="950" id17 -->硬件指针入参时，src为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id17 --> |
+| dst | 输出 | 目的操作数，类型为LocalTensor。起始地址要求32字节对齐。<!-- npu="950" id17 -->硬件指针入参时，dst为__ubuf__ T*，对齐要求与LocalTensor相同。<!-- end id17 --> |
+| src | 输入 | 源操作数，类型为LocalTensor。起始地址要求32字节对齐。<!-- npu="950" id18 -->硬件指针入参时，src为__cbuf__ T*，对齐要求与LocalTensor相同。<!-- end id18 --> |
 | repeatParams | 输入 | 搬运参数，[DataCopyParams](#参数说明)类型。通过该参数可配置搬运的数据块大小、个数、间隔等信息，同时支持非连续和连续搬运。具体定义请参考`${INSTALL_DIR}/asc/include/basic_api/kernel_struct_data_copy.h`，`${INSTALL_DIR}`请替换为CANN软件安装后文件存储路径。 |
 | count | 输入 | 参与搬运的元素个数。<br>**注：count * sizeof(T)需要32字节对齐，若未对齐，搬运量会向下取整到32字节对齐。** |
 
@@ -117,9 +121,9 @@ __aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const Da
 
 ## 数据类型
 
-<!-- npu="9050" id18 -->
+<!-- npu="9050" id19 -->
 Kirin9050处理器系列产品，支持数据类型为：b8、b16。
-<!-- end id18 -->
+<!-- end id19 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopyL1ToUB_res.md#id2 -->
 ## 返回值说明
 

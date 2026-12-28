@@ -21,30 +21,30 @@ source_headers:
 
 ## 产品支持情况
 
-<!-- npu="960" id8 -->
+<!-- npu="960" id1 -->
 - Ascend 960DT系列产品：不支持
-<!-- end id8 -->
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品：不支持
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品：不支持
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品：不支持
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2推理产品：不支持
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品：不支持
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas推理系列产品AI Core：不支持
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2推理产品：不支持
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas推理系列产品Vector Core：不支持
+- Atlas推理系列产品AI Core：不支持
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas训练系列产品：不支持
+<!-- npu="310p" id7 -->
+- Atlas推理系列产品Vector Core：不支持
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas训练系列产品：不支持
+<!-- end id8 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetSsbufBaseAddr_res.md#id1 -->
 
 ## 功能说明
@@ -52,6 +52,13 @@ source_headers:
 头文件路径为：`"basic_api/kernel_operator_sys_var_intf.h"`。
 
 该接口用于获取SSBuffer的基地址。
+
+<!-- npu="960" id9 -->
+对于Ascend 960DT系列产品：
+
+- 9201架构在原生模式下调用该接口会编译报错。
+- 9201架构在`ASCEND_OP_COMPATIBILITY_MODE=1`兼容模式下，接口调用返回空指针，但该接口仍已废弃，请勿继续使用。
+<!-- end id9 -->
 
 ## 函数原型
 

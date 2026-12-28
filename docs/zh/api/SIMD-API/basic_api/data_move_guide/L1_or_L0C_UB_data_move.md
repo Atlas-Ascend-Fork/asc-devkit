@@ -265,7 +265,14 @@ src和dst分别为源操作数和目的操作数；intriParams为搬运参数，
     ```
 <!-- end id17 -->
 
-<!-- npu="950,960" id20 -->
+<!-- npu="960" id20 -->
+
+## DataCopyL1ToUB（L1ToUB连续数据搬运）
+
+该接口不支持Ascend 960DT系列产品。
+<!-- end id20 -->
+
+<!-- npu="950" id21 -->
 
 ## DataCopyL1ToUB（L1ToUB连续数据搬运）
 
@@ -279,10 +286,6 @@ DataCopyL1ToUB能够实现L1 Buffer到UB的连续数据搬运，数据搬运时�
 搬运的数据用于[矩阵计算](../cube_compute_ISASI/cube_compute_ISASI.md)，接口具体介绍请参考：[DataCopyL1ToUB（L1到UB数据搬运）](../cube_compute_ISASI/cube_compute_store/DataCopyL1ToUB.md)。
 
 以下接口支持如下产品：
-<!-- npu="960" id21 -->
-- Ascend 960DT系列产品
-<!-- end id21 -->
-
 <!-- npu="950" id22 -->
 - Ascend 950PR&950DT系列产品
 <!-- end id22 -->
@@ -295,12 +298,13 @@ __aicore__ inline void DataCopyL1ToUB(const LocalTensor<T>& dst, const LocalTens
 template <typename T, uint8_t subBlockId = 0>
 __aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const uint32_t count)
 ```
-<!-- end id20 -->
-
-<!-- npu="950,960" id23 -->
+<!-- end id21 -->
 
 ## DataCopyL1ToUB（L1ToUB高维切分数据搬运）
 
+<!-- npu="960" id23 -->该接口不支持Ascend 960DT系列产品。<!-- end id23 -->
+
+<!-- npu="950" id24 -->
 DataCopyL1ToUB能够实现L1 Buffer到UB的连续数据搬运和非连续数据搬运，数据搬运时格式和内容保持不变。
 
 高维切分是指能够通过配置数据块个数、单个数据块长度、地址偏移等搬运参数实现非连续搬运。
@@ -313,10 +317,6 @@ DataCopyL1ToUB能够实现L1 Buffer到UB的连续数据搬运和非连续数据�
 搬运的数据用于[矩阵计算](../cube_compute_ISASI/cube_compute_ISASI.md)，接口具体介绍请参考：[DataCopyL1ToUB（L1到UB数据搬运）](../cube_compute_ISASI/cube_compute_store/DataCopyL1ToUB.md)。
 
 以下接口支持如下产品：
-<!-- npu="960" id24 -->
-- Ascend 960DT系列产品
-<!-- end id24 -->
-
 <!-- npu="950" id25 -->
 - Ascend 950PR&950DT系列产品
 <!-- end id25 -->
@@ -329,4 +329,4 @@ __aicore__ inline void DataCopyL1ToUB(const LocalTensor<T>& dst, const LocalTens
 template <typename T, uint8_t subBlockId = 0>
 __aicore__ inline void DataCopyL1ToUB(__ubuf__ T* dst, __cbuf__ T* src, const DataCopyParams& repeatParams)
 ```
-<!-- end id23 -->
+<!-- end id24 -->

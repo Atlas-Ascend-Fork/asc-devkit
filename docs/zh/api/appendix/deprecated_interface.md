@@ -10,11 +10,19 @@
 
     此接口后续版本会废弃，请使用[ReadGmBypassDCache\(ISASI\)](../SIMD-API/basic_api/scalar_compute/ReadGmBypassDCache_ISASI.md)接口。
 
+<!-- npu="960" id1 -->
+以下废弃变更适用于Ascend 960系列产品。
+
+- [DataCopyL1ToUB](../SIMD-API/basic_api/cube_compute_ISASI/cube_compute_store/DataCopyL1ToUB.md) 的四个重载均已废弃，调用会触发编译器的废弃诊断。
+- [GetSsbufBaseAddr](../SIMD-API/basic_api/tool_interface/system_resources_and_variables/GetSsbufBaseAddr.md) 已废弃。9201架构原生模式调用会编译失败，`ASCEND_OP_COMPATIBILITY_MODE=1`兼容模式下返回空指针。
+- [CrossCoreSetFlag](../SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreSetFlag_ISASI.md) / [CrossCoreWaitFlag](../SIMD-API/basic_api/sync_control/inter_core_sync/CrossCoreWaitFlag_ISASI.md) 的模式2已废弃。请按参与同步的AIV分别配置模式4的置位与等待。
+<!-- end id1 -->
+
 ## C API
 
 ### 原子操作
 
-<!-- npu="950" id1 -->
+<!-- npu="950" id2 -->
 - [asc_set_store_atomic_config_v2](../SIMD-API/c_api/deprecated_interface/asc_set_store_atomic_config_v2_deprecated.md)接口
 
     此接口后续版本会废弃，请使用[asc_atomic_add](../SIMD-API/c_api/atomic/scalar_atomic/asc_atomic_add.md)接口。
@@ -22,7 +30,7 @@
 - [asc_get_store_atomic_config](../SIMD-API/c_api/atomic/scalar_atomic/asc_get_store_atomic_config.md)接口（仅Ascend 950PR&950DT系列产品）
 
     Ascend 950PR&950DT系列产品上该接口已废弃，请使用[asc_atomic_add](../SIMD-API/c_api/atomic/scalar_atomic/asc_atomic_add.md)接口。
-<!-- end id1 -->
+<!-- end id2 -->
 
 - [asc_set_atomic_none](../SIMD-API/c_api/deprecated_interface/asc_set_atomic_none_deprecated.md)接口
 
@@ -39,7 +47,7 @@
 
     此接口后续版本会废弃，请使用[asc_set_atomic_min_int32](../SIMD-API/c_api/atomic/datamove_atomic/asc_set_atomic_min.md)接口。
 
-<!-- npu="950" id2 -->
+<!-- npu="950" id3 -->
 
 ### 系统变量
 
@@ -57,9 +65,9 @@
 
     此接口后续版本会废弃，请使用[asc_get_squeeze_status](../SIMD-API/c_api/spr/asc_get_squeeze_status.md)接口。
 
-<!-- end id2 -->
+<!-- end id3 -->
 
-<!-- npu="950" id3 -->
+<!-- npu="950" id4 -->
 
 ### Reg矢量计算
 
@@ -211,9 +219,9 @@
 
     此接口后续版本会废弃，请使用b16或b32数据类型原型。
 
-<!-- end id3 -->
+<!-- end id4 -->
 
-<!-- npu="950" id4 -->
+<!-- npu="950" id5 -->
 
 #### 逻辑计算
 
@@ -457,7 +465,7 @@
 
     此接口后续版本会废弃，请使用[asc_update_addr_reg](../SIMD-API/c_api/reg_compute/reg_addr_reg/asc_update_addr_reg.md)接口。
 
-<!-- end id4 -->
+<!-- end id5 -->
 
 ### 同步控制
 
@@ -504,17 +512,17 @@
 
     使用`uint8_t unit_flag`或`uint8_t feat_offset`入参的`asc_mmad()`和`asc_mmad_s4()`接口已废弃，请使用[asc_mmad](../SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md)接口。`asc_mmad_sync()`和`asc_mmad_s4_sync()`接口已废弃，请使用[asc_mmad](../SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad.md)接口和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口。
 
-<!-- npu="950" id5 -->
+<!-- npu="950" id6 -->
 - [asc_mmad_mx（废弃）](../SIMD-API/c_api/deprecated_interface/asc_mmad_mx_deprecated.md)接口
 
     使用`uint8_t unit_flag`入参的`asc_mmad_mx()`接口已废弃，请使用[asc_mmad_mx](../SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md)接口。`asc_mmad_mx_sync()`接口已废弃，请使用[asc_mmad_mx](../SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_mx.md)接口和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口。
-<!-- end id5 -->
+<!-- end id6 -->
 
-<!-- npu="A3,910b" id6 -->
+<!-- npu="A3,910b" id7 -->
 - [asc_mmad_sparse（废弃）](../SIMD-API/c_api/deprecated_interface/asc_mmad_sparse_deprecated.md)接口
 
     使用`uint8_t unit_flag`入参的`asc_mmad_sparse()`接口已废弃，请使用[asc_mmad_sparse](../SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_sparse.md)接口。`asc_mmad_sparse_sync()`接口已废弃，请使用[asc_mmad_sparse](../SIMD-API/c_api/cube_compute/mmad_compute/asc_mmad_sparse.md)接口和[asc_sync](../SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)接口。
-<!-- end id6 -->
+<!-- end id7 -->
 
 ### 矩阵计算搬运
 
@@ -660,29 +668,29 @@
 
 ### 矢量数据搬运
 
-<!-- npu="950" id7 -->
+<!-- npu="950" id8 -->
 - [asc_set_gm2ub_pad](../SIMD-API/c_api/deprecated_interface/asc_set_gm2ub_pad_deprecated.md)接口
 
     此接口后续版本会废弃，请使用[asc_set_copy_pad_val](../SIMD-API/c_api/vector_datamove/asc_set_copy_pad_val.md)接口。
-<!-- end id7 -->
-
-<!-- npu="950" id8 -->
-- [asc_copy_gm2ub_align](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2ub_align_arch_3510_deprecated.md)接口（仅Ascend 950PR&950DT系列产品上原高维切分搬运形式函数原型）
-
-    Ascend 950PR&950DT系列产品上此接口的原高维切分搬运形式函数原型已废弃，请使用[asc_load_l2_cache_mode](../SIMD-API/c_api/defs/enum/asc_load_l2_cache_mode.md)类型枚举值进行L2 Cache管理策略配置。
 <!-- end id8 -->
 
 <!-- npu="950" id9 -->
-- [asc_copy_ub2gm_align](../SIMD-API/c_api/deprecated_interface/asc_copy_ub2gm_align_arch_3510_deprecated.md)接口（仅Ascend 950PR&950DT系列产品上原高维切分搬运形式函数原型）
+- [asc_copy_gm2ub_align](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2ub_align_arch_3510_deprecated.md)接口（仅Ascend 950PR&950DT系列产品上原高维切分搬运形式函数原型）
 
-    Ascend 950PR&950DT系列产品上此接口的原高维切分搬运形式函数原型已废弃，请使用[asc_store_l2_cache_mode](../SIMD-API/c_api/defs/enum/asc_store_l2_cache_mode.md)类型枚举值进行L2 Cache管理策略配置。
+    Ascend 950PR&950DT系列产品上此接口的原高维切分搬运形式函数原型已废弃，请使用[asc_load_l2_cache_mode](../SIMD-API/c_api/defs/enum/asc_load_l2_cache_mode.md)类型枚举值进行L2 Cache管理策略配置。
 <!-- end id9 -->
 
 <!-- npu="950" id10 -->
+- [asc_copy_ub2gm_align](../SIMD-API/c_api/deprecated_interface/asc_copy_ub2gm_align_arch_3510_deprecated.md)接口（仅Ascend 950PR&950DT系列产品上原高维切分搬运形式函数原型）
+
+    Ascend 950PR&950DT系列产品上此接口的原高维切分搬运形式函数原型已废弃，请使用[asc_store_l2_cache_mode](../SIMD-API/c_api/defs/enum/asc_store_l2_cache_mode.md)类型枚举值进行L2 Cache管理策略配置。
+<!-- end id10 -->
+
+<!-- npu="950" id11 -->
 - [asc_ndim_copy_gm2ub](../SIMD-API/c_api/deprecated_interface/asc_ndim_copy_gm2ub_deprecated.md)接口
 
     此接口的原函数原型已废弃，请使用[asc_load_l2_cache_mode](../SIMD-API/c_api/defs/enum/asc_load_l2_cache_mode.md)类型枚举值进行L2 Cache管理策略配置。
-<!-- end id10 -->
+<!-- end id11 -->
 
 - [asc_copy_gm2ub_align_sync_arch_2201（废弃）](../SIMD-API/c_api/deprecated_interface/asc_copy_gm2ub_align_sync_arch_2201_deprecated.md)接口
 
