@@ -378,6 +378,7 @@ const static std::map<std::string, std::string> convertMapInAicpu = {
     {"Ascend950DT_959z", "Ascend950"},
     {"Ascend950DT_958z", "Ascend950"},
     {"Ascend950DT_957y", "Ascend950"},
+    {"Ascend950DT_957z", "Ascend950"},
     {"Ascend950DT_9595", "Ascend950"},
     {"Ascend950DT_9596", "Ascend950"},
     {"Ascend950DT_9581", "Ascend950"},
