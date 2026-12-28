@@ -115,6 +115,10 @@ constexpr uint64_t COMPATIBLE_FIXPIPE_ODD_REGION_OFFSET =
     COMPATIBLE_BLOCK_PEER_SYNC_COUNTER_SLOT_SIZE * COMPATIBLE_MAX_SQ_NUM;
 constexpr uint32_t COMPATIBLE_FIXPIPE_ODD_SLOT_SIZE = 64;
 
+constexpr uint64_t COMPATIBLE_CUBE_GROUP_SYNC_COUNTER_REGION_OFFSET =
+    COMPATIBLE_FIXPIPE_ODD_REGION_OFFSET + COMPATIBLE_FIXPIPE_ODD_SLOT_SIZE * COMPATIBLE_MAX_PHY_CORE_NUM;
+constexpr uint32_t COMPATIBLE_CUBE_GROUP_SYNC_COUNTER_SLOT_SIZE = 1152;
+
 // used to init compatible workspace
 // cube and vec must be separately init and inject into the beginning of every kernel
 // every core only init own region, no need to init the whole workspace

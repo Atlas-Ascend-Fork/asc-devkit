@@ -21,7 +21,34 @@
 #ifndef ASCENDC_MODULE_OPERATOR_CUBE_GROUP_HANDLE_IMPL_H
 #define ASCENDC_MODULE_OPERATOR_CUBE_GROUP_HANDLE_IMPL_H
 #include "../../../../../include/basic_api/core_mng/roc/kernel_operator_cube_group_intf.h"
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201) && defined(ASCEND_OP_COMPATIBILITY_MODE) && \
+    ASCEND_OP_COMPATIBILITY_MODE == 1
+#include "../../../kernel_utils.h"
+#include "../../../../utils/base/compat_utils.h"
+#endif
+
 namespace AscendC {
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201) && defined(ASCEND_OP_COMPATIBILITY_MODE) && \
+    ASCEND_OP_COMPATIBILITY_MODE == 1
+namespace Internal {
+// In 9201 compatibility mode, two physical AIC blocks emulate one logical AIC and share the same KFC
+// message table. Use the dedicated per-stream/per-pair cube group sync counters as a master/slave handshake:
+// word 0: slave consumed count, word 2: master released count (FREE published),
+// word 1: master done count, word 3: slave done count.
+// The counter region is defined in compat_utils.h at the compatible workspace tail right after the
+// fixpipe odd region; it is zero-initialized by the runtime together with the whole compatible
+// workspace, which the block peer sync counters already rely on.
+__aicore__ inline __gm__ uint32_t* GetCubeResGroupSyncCounter()
+{
+    uint8_t streamId = get_acsqid();
+    uint32_t pairIdx = (static_cast<uint32_t>(get_block_idx()) % COMPATIBLE_MAX_PHY_CORE_NUM) / 2;
+    return reinterpret_cast<__gm__ uint32_t*>(
+        g_sysCV11CompatCV12WorkSpace + COMPATIBLE_CUBE_GROUP_SYNC_COUNTER_REGION_OFFSET +
+        COMPATIBLE_CUBE_GROUP_SYNC_COUNTER_SLOT_SIZE * streamId + pairIdx * sizeof(PeerCounterStruct));
+}
+} // namespace Internal
+#endif
+
 __aicore__ inline KfcWorkspace::KfcWorkspace(GM_ADDR workspace)
 {
     msgStart = workspace;
@@ -161,6 +188,29 @@ template <typename CubeMsgType>
 __aicore__ inline uint16_t CubeResGroupHandle<CubeMsgType>::FreeMessage(__gm__ CubeMsgType* msg)
 {
     if ASCEND_IS_AIC {
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201) && defined(ASCEND_OP_COMPATIBILITY_MODE) && \
+    ASCEND_OP_COMPATIBILITY_MODE == 1
+        if (IsCompatibleTo3510()) {
+            // Both physical AIC blocks run the callback in compatibility mode. The slave publishes its
+            // consumed count and waits for the master's released count to catch up before returning, so the
+            // slot cannot be re-read on cyclic wrap-around before the master has published FREE for it; the
+            // master waits for the slave's consumption before marking the shared message FREE.
+            __gm__ uint32_t* syncCounter = Internal::GetCubeResGroupSyncCounter();
+            if ((get_block_idx() & 1) == 1) {
+                uint32_t round = ld_dev(syncCounter, 0) + 1;
+                atomicAdd(syncCounter, static_cast<uint32_t>(1));
+                while (ld_dev(syncCounter + 2, 0) < round) {
+                }
+                return msg - msgHead;
+            }
+            uint32_t consumed = ld_dev(syncCounter + 2, 0);
+            while (ld_dev(syncCounter, 0) <= consumed) {
+            }
+            __WriteGmStateByScalar(msg, CubeMsgState::FREE);
+            atomicAdd(syncCounter + 2, static_cast<uint32_t>(1));
+            return msg - msgHead;
+        }
+#endif
         __WriteGmStateByScalar(msg, CubeMsgState::FREE);
     }
     return msg - msgHead;
@@ -175,6 +225,27 @@ __aicore__ inline uint16_t CubeResGroupHandle<CubeMsgType>::FreeMessage(__gm__ C
         while ((msg->head).msgState != waitState) {
             dcci(reinterpret_cast<__gm__ int64_t*>(msg), cache_line_t::SINGLE_CACHE_LINE, dcci_dst_t::CACHELINE_OUT);
         }
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201) && defined(ASCEND_OP_COMPATIBILITY_MODE) && \
+    ASCEND_OP_COMPATIBILITY_MODE == 1
+        if (IsCompatibleTo3510()) {
+            __gm__ uint32_t* syncCounter = Internal::GetCubeResGroupSyncCounter();
+            if ((get_block_idx() & 1) == 1) {
+                // Publish this round's consumption, then wait for the master to publish FREE for it
+                // before returning, preventing a wrap-around re-read of the still unreleased slot.
+                uint32_t round = ld_dev(syncCounter, 0) + 1;
+                atomicAdd(syncCounter, static_cast<uint32_t>(1));
+                while (ld_dev(syncCounter + 2, 0) < round) {
+                }
+                return msg - msgHead;
+            }
+            uint32_t consumed = ld_dev(syncCounter + 2, 0);
+            while (ld_dev(syncCounter, 0) <= consumed) {
+            }
+            __WriteGmStateByScalar(msg, CubeMsgState::FREE);
+            atomicAdd(syncCounter + 2, static_cast<uint32_t>(1));
+            return msg - msgHead;
+        }
+#endif
         __WriteGmStateByScalar(msg, CubeMsgState::FREE);
     }
     return msg - msgHead;
@@ -432,6 +503,23 @@ __aicore__ inline CubeResGroupHandle<CubeMsgType> CreateCubeResGroup(
         }
         __ReleaseMessage(&handle);
     }
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 9201) && defined(ASCEND_OP_COMPATIBILITY_MODE) && \
+    ASCEND_OP_COMPATIBILITY_MODE == 1
+    if (IsCompatibleTo3510()) {
+        // In compatibility mode both physical AIC blocks execute the service loop; the slave must confirm
+        // it drained all QUIT messages before the pair returns to kernel-side post-processing.
+        __gm__ uint32_t* syncCounter = Internal::GetCubeResGroupSyncCounter();
+        if ((get_block_idx() & 1) == 1) {
+            atomicAdd(syncCounter + 3, static_cast<uint32_t>(1));
+            while (ld_dev(syncCounter + 1, 0) < ld_dev(syncCounter + 3, 0)) {
+            }
+        } else {
+            atomicAdd(syncCounter + 1, static_cast<uint32_t>(1));
+            while (ld_dev(syncCounter + 3, 0) < ld_dev(syncCounter + 1, 0)) {
+            }
+        }
+    }
+#endif
     return handle;
 }
 

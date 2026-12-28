@@ -108,6 +108,7 @@ asc-devkit:
       - impl/basic_api/dav_3510/core_mng/roc/kernel_operator_cube_group_info.h
       - impl/basic_api/kernel_operator_list_tensor_intf_impl.h
       - impl/basic_api/dav_3510/kernel_operator_determine_compute_sync_impl.h
+      - impl/basic_api/dav_9201/core_mng/roc/kernel_operator_cube_group_handle_impl.h
       - impl/basic_api/utils/kernel_utils_mode.h
       - impl/basic_api/utils/kernel_check_vec_select_util.h
       - impl/basic_api/utils/kernel_utils_dump_constants.h
