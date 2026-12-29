@@ -23,8 +23,14 @@ source_headers:
 
 设置是否开启HF32模式。**当前版本暂不支持。**
 
-<!-- npu="950" id1 -->
-对于Ascend 950PR&950DT系列产品，本接口可用于设置是否开启HF32模式（**当前版本暂不支持**）、设置是否开启MxMatmul场景。在MxMatmul场景，必须调用该接口并配置为开启MxMatmul场景，从而保证该场景下正确计算并返回Tiling参数。
+<!-- npu="950,960" id1 -->
+对于以下产品，本接口可用于设置是否开启HF32模式（**当前版本暂不支持**）、设置是否开启MxMatmul场景。在MxMatmul场景，必须调用该接口并配置为开启MxMatmul场景，从而保证该场景下正确计算并返回Tiling参数。
+<!-- npu="960" id5 -->
+- Ascend 960DT系列产品
+<!-- end id5 -->
+<!-- npu="950" id4 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id4 -->
 <!-- end id1 -->
 
 ## 函数原型
@@ -39,7 +45,7 @@ int32_t SetMadType(MatrixMadType madType)
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| madType | 输入 | 设置Matmul模式。MatrixMadType类型，定义如下方代码所示，其中参数的含义为：<br><br>MatrixMadType::NORMAL：普通模式，即非HF32模式、非MxMatmul场景。<br><br>MatrixMadType::HF32：开启HF32模式。<!-- npu="950" id2 --><br><br>MatrixMadType::MXMODE：开启MxMatmul场景。<!-- end id2 --> |
+| madType | 输入 | 设置Matmul模式。MatrixMadType类型，定义如下方代码所示，其中参数的含义为：<br><br>MatrixMadType::NORMAL：普通模式，即非HF32模式、非MxMatmul场景。<br><br>MatrixMadType::HF32：开启HF32模式。<!-- npu="950,960" id2 --><br><br>MatrixMadType::MXMODE：开启MxMatmul场景。<!-- end id2 --> |
 
 ```cpp
 enum class MatrixMadType : int32_t {

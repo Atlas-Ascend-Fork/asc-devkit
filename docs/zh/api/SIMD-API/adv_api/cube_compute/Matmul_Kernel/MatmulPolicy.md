@@ -27,6 +27,9 @@ platforms:
 
 ### MatmulPolicy
 
+<!-- npu="960" id41 -->
+- Ascend 960DT系列产品：支持
+<!-- end id41 -->
 <!-- npu="950" id5 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id5 -->
@@ -53,6 +56,9 @@ platforms:
 
 ### TrianUpperMatmulPolicy/TrianLowerMatmulPolicy
 
+<!-- npu="960" id30 -->
+- Ascend 960DT系列产品：支持
+<!-- end id30 -->
 <!-- npu="950" id11 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id11 -->
@@ -79,6 +85,9 @@ platforms:
 
 ### NBuffer33MatmulPolicy
 
+<!-- npu="960" id42 -->
+- Ascend 960DT系列产品：支持
+<!-- end id42 -->
 <!-- npu="950" id17 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id17 -->
@@ -103,8 +112,39 @@ platforms:
 <!-- end id3 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulPolicy_res.md#id4 -->
 
+### MatmulWithOnlyScaleBPolicy
+
+<!-- npu="960" id31 -->
+- Ascend 960DT系列产品：支持
+<!-- end id31 -->
+<!-- npu="950" id34 -->
+- Ascend 950PR&950DT系列产品：不支持
+<!-- end id34 -->
+<!-- npu="A3" id35 -->
+- Atlas A3系列产品：不支持
+<!-- end id35 -->
+<!-- npu="910b" id36 -->
+- Atlas A2系列产品：不支持
+<!-- end id36 -->
+<!-- npu="310b" id37 -->
+- Atlas 200I/500 A2推理产品：不支持
+<!-- end id37 -->
+<!-- npu="310p" id38 -->
+- Atlas推理系列产品AI Core：不支持
+- Atlas推理系列产品Vector Core：不支持
+<!-- end id38 -->
+<!-- npu="910" id39 -->
+- Atlas训练系列产品：不支持
+<!-- end id39 -->
+<!-- npu="x90" id40 -->
+- KirinX90处理器系列产品：不支持
+<!-- end id40 -->
+
 ### MatmulWithScalePolicy/SplitMMatmulPolicy/SplitNMatmulPolicy
 
+<!-- npu="960" id43 -->
+- Ascend 960DT系列产品：支持
+<!-- end id43 -->
 <!-- npu="950" id23 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id23 -->
@@ -167,6 +207,10 @@ platforms:
 
     ![](../../../../figures/matmulmx_formula.png)
 
+- MatmulWithOnlyScaleBPolicy（仅右矩阵带量化系数的MxMatmul模板策略）
+
+    实现仅右矩阵带有量化系数矩阵的矩阵乘法，即左矩阵无对应的量化系数矩阵scaleA，右矩阵有对应的量化系数矩阵scaleB。该场景下，右量化系数矩阵scaleB与右矩阵相乘，左矩阵直接参与矩阵乘法。
+
 - SplitMMatmulPolicy（SplitM模板策略）
 
     Matmul一次[Iterate](Iterate.md)的计算结果从L0C Buffer搬到Unified Buffer（UB）时，采用双输出模式，即在分离模式下，AIC核与AIV核的核数比为1：2时，在调用[GetTensorC](GetTensorC.md)接口后，Matmul一次Iterate的计算结果在矩阵的M方向一分为二，将被切分后的两块结果数据分别搬运到两个AIV核的UB。模板策略示意图如下所示。
@@ -195,6 +239,9 @@ platforms:
   - 在使用[GetTiling](../Matmul_Tiling/GetTiling.md)接口生成Tiling参数前，必须通过[SetMatmulConfigParams](../Matmul_Tiling/SetMatmulConfigParams.md)接口将scheduleTypeIn参数设置为ScheduleType::N\_BUFFER\_33，以启用NBuffer33模板策略的Tiling生成逻辑。
 
 - MatmulWithScalePolicy：
+  - 当前只支持[Norm模板](MatmulConfig.md)和[MDL模板](MatmulConfig.md)。
+
+- MatmulWithOnlyScaleBPolicy：
   - 当前只支持[Norm模板](MatmulConfig.md)和[MDL模板](MatmulConfig.md)。
 
 - SplitMMatmulPolicy：

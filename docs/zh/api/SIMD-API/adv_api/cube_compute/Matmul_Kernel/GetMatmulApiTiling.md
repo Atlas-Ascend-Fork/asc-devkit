@@ -25,6 +25,9 @@ source_headers:
 
 ## 产品支持情况
 
+<!-- npu="960" id12 -->
+- Ascend 960DT系列产品：支持
+<!-- end id12 -->
 <!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
@@ -81,7 +84,7 @@ __aicore__ constexpr MatmulApiStaticTiling GetMatmulApiTiling(const MatmulConfig
 
 | 参数名 | 输入/输出 | 描述 |
 | --- | --- | --- |
-| mmCFG | 输入 | 获取的[MatmulConfig](MatmulConfig.md#matmulconfig-params)模板。<!-- npu="950" id8 --><br><br>对于Ascend 950PR&950DT系列产品，支持常量化的为全部模板：Norm, IBShare, MDL模板。<!-- end id8 --><!-- npu="A3" id9 --><br><br>对于Atlas A3系列产品，支持常量化的模板有：Norm, MDL模板。<!-- end id9 --><!-- npu="910b" id10 --><br><br>对于Atlas A2系列产品，支持常量化的模板有：Norm, MDL模板。<!-- end id10 --><!-- npu="x90" id11 --><br><br>对于KirinX90处理器系列产品，支持常量化的模板有：Norm, MDL模板。<!-- end id11 --> |
+| mmCFG | 输入 | 获取的[MatmulConfig](MatmulConfig.md#matmulconfig-params)模板。<!-- npu="960" id13 --><br><br>对于Ascend 960DT系列产品，支持常量化的为全部模板：Norm, IBShare, MDL模板。<!-- end id13 --><!-- npu="950" id8 --><br><br>对于Ascend 950PR&950DT系列产品，支持常量化的为全部模板：Norm, IBShare, MDL模板。<!-- end id8 --><!-- npu="A3" id9 --><br><br>对于Atlas A3系列产品，支持常量化的模板有：Norm, MDL模板。<!-- end id9 --><!-- npu="910b" id10 --><br><br>对于Atlas A2系列产品，支持常量化的模板有：Norm, MDL模板。<!-- end id10 --><!-- npu="x90" id11 --><br><br>对于KirinX90处理器系列产品，支持常量化的模板有：Norm, MDL模板。<!-- end id11 --> |
 | l1Size | 输入 | 可用的L1大小，默认值L1_SIZE。 |
 
 ## 返回值说明

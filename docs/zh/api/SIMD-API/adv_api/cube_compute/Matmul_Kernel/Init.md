@@ -28,6 +28,9 @@ platforms:
 
 ### Tiling参数传入栈地址的接口
 
+<!-- npu="960" id17 -->
+- Ascend 960DT系列产品：支持
+<!-- end id17 -->
 <!-- npu="950" id5 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id5 -->
@@ -57,6 +60,9 @@ platforms:
 
 ### Tiling参数传入GM地址的接口
 
+<!-- npu="960" id18 -->
+- Ascend 960DT系列产品：支持
+<!-- end id18 -->
 <!-- npu="950" id11 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id11 -->

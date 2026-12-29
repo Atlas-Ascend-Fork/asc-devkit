@@ -26,6 +26,9 @@ platforms:
 
 ## 产品支持情况
 
+<!-- npu="960" id29 -->
+- Ascend 960DT系列产品：支持
+<!-- end id29 -->
 <!-- npu="950" id3 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id3 -->
@@ -97,9 +100,12 @@ Atlas 200I/500 A2推理产品，不支持SetTensorA\(SrcAT aScalar\)接口原型
 ## 约束说明
 
 - 传入的TensorA地址空间大小需要保证不小于singleM \* singleK。
-<!-- npu="950,A3,910b,310p,310b,x90,9030" id24 -->
+<!-- npu="950,A3,910b,310p,310b,x90,9030,960" id24 -->
 - gm和leftMatrix支持的数据类型<a id="li12616155731720"></a>
 
+    <!-- npu="960" id30 -->
+    Ascend 960DT系列产品，支持的数据类型为：half、bfloat16_t、int8_t、float、fp8_e4m3fn_t、fp8_e5m2_t、hifloat8_t、hifloat4x2_t。
+    <!-- end id30 -->
     <!-- npu="950" id9 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：half、bfloat16_t、int8_t、float、fp8_e4m3fn_t、fp8_e5m2_t、hifloat8_t。
     <!-- end id9 -->
@@ -130,6 +136,9 @@ Atlas 200I/500 A2推理产品，不支持SetTensorA\(SrcAT aScalar\)接口原型
 
 - aScalar支持的数据类型<a id="li12616155731723"></a>
 
+    <!-- npu="960" id31 -->
+    Ascend 960DT系列产品，支持的数据类型为：half、float。
+    <!-- end id31 -->
     <!-- npu="950" id14 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：half、float。
     <!-- end id14 -->

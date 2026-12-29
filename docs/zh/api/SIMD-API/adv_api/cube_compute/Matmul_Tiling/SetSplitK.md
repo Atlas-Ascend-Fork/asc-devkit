@@ -51,8 +51,8 @@ void SetSplitK(bool flag)
 ## 调用示例
 
 ```cpp
-auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo())
-    matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
+auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
+matmul_tiling::MultiCoreMatmulTiling tiling(ascendcPlatform);
 tiling.SetDim(useCoreNums);
 tiling.SetAType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);
 tiling.SetBType(matmul_tiling::TPosition::GM, matmul_tiling::CubeFormat::ND, matmul_tiling::DataType::DT_FLOAT16);

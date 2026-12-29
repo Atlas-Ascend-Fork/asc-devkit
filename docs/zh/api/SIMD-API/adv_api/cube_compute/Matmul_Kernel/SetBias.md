@@ -25,6 +25,9 @@ platforms:
 
 ## 产品支持情况
 
+<!-- npu="960" id16 -->
+- Ascend 960DT系列产品：支持
+<!-- end id16 -->
 <!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id2 -->
@@ -80,11 +83,24 @@ __aicore__ inline void SetBias(const LocalTensor<BiasT>& inputBias)
 
 - 在Matmul Tiling计算中，必须配置TCubeTiling结构中的[isBias](../Matmul_Tiling/TCubeTiling_struct.md#p2051215216314)参数为1，即启用Bias后，才能调用本接口设置Bias矩阵。
 - 传入的Bias地址空间大小需要保证不小于singleN。
-<!-- npu="950" id13 -->
-- 对于Ascend 950PR&950DT系列产品，Bias矩阵的内存逻辑位置为TSCM且数据类型为float或int32\_t时，Bias矩阵的LocalTensor空间必须64字节对齐。
-<!-- end id13 -->
-<!-- npu="950,A3,910b,310p,310b,x90" id14 -->
+<!-- npu="950,960" id17 -->
+- 对于以下产品，Bias矩阵的内存逻辑位置为TSCM且数据类型为float或int32\_t时，Bias矩阵的LocalTensor空间必须64字节对齐。
+
+    <!-- npu="960" id142 -->
+    - Ascend 960DT系列产品
+    <!-- end id142 -->
+
+    <!-- npu="950" id13 -->
+    - Ascend 950PR&950DT系列产品
+    <!-- end id13 -->
+
+<!-- end id17 -->
+<!-- npu="950,A3,910b,310p,310b,x90,960" id14 -->
 - 支持的数据类型<a id="li12616155731720"></a>
+
+    <!-- npu="960" id18 -->
+    Ascend 960DT系列产品，支持的数据类型为：half、bfloat16_t、float、int32_t，其中仅在A、B的数据类型为int8_t时，Bias的数据类型可以设置为int32_t。
+    <!-- end id18 -->
 
     <!-- npu="950" id8 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：half、bfloat16_t、float、int32_t，其中仅在A、B的数据类型为int8_t时，Bias的数据类型可以设置为int32_t。

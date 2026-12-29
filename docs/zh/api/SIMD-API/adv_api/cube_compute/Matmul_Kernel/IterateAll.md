@@ -25,6 +25,9 @@ platforms:
 
 ## 产品支持情况
 
+<!-- npu="960" id20 -->
+- Ascend 960DT系列产品：支持
+<!-- end id20 -->
 <!-- npu="950" id3 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id3 -->
@@ -89,9 +92,12 @@ template <bool sync = true> __aicore__ inline void IterateAll(const LocalTensor<
 ## 约束说明
 
 - 传入的C矩阵地址空间大小需要保证不小于singleCoreM \* singleCoreN个元素。
-<!-- npu="950,A3,910b,310p,310b,x90" id18 -->
+<!-- npu="950,A3,910b,310p,310b,x90,960" id18 -->
 - 支持的数据类型<a id="li12616155731720"></a>
 
+    <!-- npu="960" id19 -->
+    Ascend 960DT系列产品，支持的数据类型为：half、float、bfloat16_t、int32_t、int8_t、fp8_e4m3fn_t、hifloat8_t。
+    <!-- end id19 -->
     <!-- npu="950" id9 -->
     Ascend 950PR&950DT系列产品，支持的数据类型为：half、float、bfloat16_t、int32_t、int8_t、fp8_e4m3fn_t、hifloat8_t。
     <!-- end id9 -->

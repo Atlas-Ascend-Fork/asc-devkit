@@ -114,7 +114,7 @@ private:
          true, true},
         /*920R1*/
         {true, false, false, true, FixpipeParamsType::V310, true, false, true, false, true, true, true, true, true,
-         false, true},
+         true, true},
         /*510R2*/
         {true, false, true, false, FixpipeParamsType::V510, true, true, true, false, true, false, false, true, true,
          false, true},
