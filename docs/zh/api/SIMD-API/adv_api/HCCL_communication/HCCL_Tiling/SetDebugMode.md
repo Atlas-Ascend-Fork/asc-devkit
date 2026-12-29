@@ -44,9 +44,17 @@ uint32_t SetDebugMode(uint8_t debugMode)
 
 ## 约束说明
 
+<!-- npu="950,960" id3 -->
+对于以下产品，当前仅支持通信服务端为AI CPU、且单通信任务场景下使用debugMode=4（打印各阶段时间戳和耗时），其他调测模式暂不支持。
+
+<!-- npu="960" id2 -->
+- Ascend 960DT系列产品
+<!-- end id2 -->
+
 <!-- npu="950" id1 -->
-对于Ascend 950PR&950DT系列产品，当前仅支持通信服务端为AI CPU、且单通信任务场景下使用debugMode=4（打印各阶段时间戳和耗时），其他调测模式暂不支持。
+- Ascend 950PR&950DT系列产品
 <!-- end id1 -->
+<!-- end id3 -->
 
 ## 调用示例
 

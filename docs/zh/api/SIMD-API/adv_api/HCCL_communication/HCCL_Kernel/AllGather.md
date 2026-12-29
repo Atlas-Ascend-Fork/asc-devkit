@@ -25,6 +25,9 @@ source_headers:
 
 ## 产品支持情况
 
+<!-- npu="960" id10 -->
+- Ascend 960DT系列产品：支持
+<!-- end id10 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -96,10 +99,20 @@ __aicore__ inline HcclHandle AllGather(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
 <!-- npu="A3" id8 -->
 - 对于Atlas A3系列产品，一个通信域内，所有Prepare接口和InterHcclGroupSync接口的总调用次数不能超过63。
 <!-- end id8 -->
-<!-- npu="950" id9 -->
-- 对于Ascend 950PR&950DT系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
-- 对于Ascend 950PR&950DT系列产品，在通信服务端为CCU的场景下，单次通信任务中任意两卡之间的最大通信数据量不能超过256M。
-<!-- end id9 -->
+<!-- npu="950,960" id12 -->
+- 对于以下产品，须满足以下约束：
+
+  <!-- npu="960" id11 -->
+  Ascend 960DT系列产品
+  <!-- end id11 -->
+
+  <!-- npu="950" id9 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id9 -->
+
+  - 一个通信域内，所有Prepare接口的总调用次数不能超过63。
+  - 在通信服务端为CCU的场景下，单次通信任务中任意两卡之间的最大通信数据量不能超过256M。
+<!-- end id12 -->
 
 ## 调用示例
 

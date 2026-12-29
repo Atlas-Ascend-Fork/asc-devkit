@@ -19,7 +19,7 @@ platforms: []
 
 Ascend C提供一组HCCL通信类高阶API，方便算子核函数（Kernel）开发用户在AI Core侧灵活管理通算融合算子中计算与通信任务的执行顺序。
 
-HCCL为**集合通信任务客户端**，主要对外提供了集合通信原语接口（以下统称为Prepare接口），对标[集合通信C++接口](https://gitcode.com/cann/hccl/blob/master/docs/zh/api_ref/comm_op_interface/README.md)，当前支持[AllReduce](AllReduce.md)、[AllGather](AllGather.md)、[ReduceScatter](ReduceScatter.md)、[AlltoAll](AlltoAll.md)、[AlltoAllV](AlltoAllV.md)、[AlltoAllvWrite](AlltoAllvWrite.md)、[BatchWrite](BatchWrite.md)接口。本章的所有接口运行在AI Core上，且不执行通信任务，而是由用户调用Prepare接口将对应类型的通信任务信息发送给AI CPU或CCU服务端，并在合适的时机通过[Commit](Commit.md)接口通知AI CPU或CCU上的服务端执行对应的通信任务。<!-- npu="950" id1 -->Ascend 950PR&950DT系列产品支持AI CPU和CCU服务端，具体通信任务的数据类型、归约操作及算法约束请参见对应接口。<!-- end id1 -->
+HCCL为**集合通信任务客户端**，主要对外提供了集合通信原语接口（以下统称为Prepare接口），对标[集合通信C++接口](https://gitcode.com/cann/hccl/blob/master/docs/zh/api_ref/comm_op_interface/README.md)，当前支持[AllReduce](AllReduce.md)、[AllGather](AllGather.md)、[ReduceScatter](ReduceScatter.md)、[AlltoAll](AlltoAll.md)、[AlltoAllV](AlltoAllV.md)、[AlltoAllvWrite](AlltoAllvWrite.md)、[BatchWrite](BatchWrite.md)接口。本章的所有接口运行在AI Core上，且不执行通信任务，而是由用户调用Prepare接口将对应类型的通信任务信息发送给AI CPU或CCU服务端，并在合适的时机通过[Commit](Commit.md)接口通知AI CPU或CCU上的服务端执行对应的通信任务。以下产品支持AI CPU和CCU服务端，具体通信任务的数据类型、归约操作及算法约束请参见对应接口：<!-- npu="960" id4 --><br>&bull; Ascend 960DT系列产品<!-- end id4 --><!-- npu="950" id1 --><br>&bull; Ascend 950PR&950DT系列产品<!-- end id1 -->
 
 所谓合适的时机，取决于用户编排的是先通信后计算的任务，还是先计算后通信的任务。对于这两种场景，简述如下：
 
@@ -31,8 +31,17 @@ HCCL为**集合通信任务客户端**，主要对外提供了集合通信原语
 **图1**  AI Core下发HCCL通信任务机制  
 ![](../../../../figures/ai_core_hccl_dispatch.png "AI-Core下发HCCL通信任务机制")
 
-<!-- npu="950" id3 -->
-**图2** Ascend 950PR&950DT系列产品  AI Core下发HCCL通信任务机制  
+<!-- npu="950,960" id3 -->
+- 对于以下产品，AI Core下发HCCL通信任务机制：
+
+  <!-- npu="960" id11 -->
+  Ascend 960DT系列产品
+  <!-- end id11 -->
+
+  <!-- npu="950" id9 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id9 -->
+
 ![](../../../../figures/ascend950pr_950dt_ai_core_hccl_dispatch.png "Ascend-950PR-Ascend-950DT-AI-Core下发HCCL通信任务机制")
 <!-- end id3 -->
 
@@ -175,7 +184,7 @@ if (g_coreType == AIV) {
 }
 ```
 
-基于以上对单个通信任务下发的了解，介绍Prepare接口中repeat参数的灵活使用方式。一次Prepare接口的调用对应一个handleId，Prepare接口中的参数repeat代表这次Prepare的通信任务次数，该值必须和针对该handleId调用Commit接口的次数、Wait接口的次数一致。以[图3 ReduceScatter通信示例](#fig19780192164210)进行说明，假设共4张卡，每张卡上源数据首先按照rankId均匀分成4份，每份数据被切分成3份，最终被切分后的每份数据的个数为TileLen，每次ReduceScatter通信仅通信一组切分数据（如图中数据0-0、1-0、2-0、3-0为一组切分数据），因此需要做3次ReduceScatter操作，全部数据才能通信完。
+基于以上对单个通信任务下发的了解，介绍Prepare接口中repeat参数的灵活使用方式。一次Prepare接口的调用对应一个handleId，Prepare接口中的参数repeat代表这次Prepare的通信任务次数，该值必须和针对该handleId调用Commit接口的次数、Wait接口的次数一致。以[图2 ReduceScatter通信示例](#fig19780192164210)进行说明，假设共4张卡，每张卡上源数据首先按照rankId均匀分成4份，每份数据被切分成3份，最终被切分后的每份数据的个数为TileLen，每次ReduceScatter通信仅通信一组切分数据（如图中数据0-0、1-0、2-0、3-0为一组切分数据），因此需要做3次ReduceScatter操作，全部数据才能通信完。
 
 这种场景下，可以调用3次repeat参数为1的ReduceScatter接口，下发3个通信任务，同时更新每个ReduceScatter任务的收发地址，得到3个任务的handleId，每个handleId任务调用1次Commit和Wait接口，对应代码片段如下。
 
@@ -259,7 +268,7 @@ extern "C" __global__ __aicore__ void reduce_scatter_custom(
 }
 ```
 
-**图3**  ReduceScatter通信示例<a name="fig19780192164210"></a>  
+**图2**  ReduceScatter通信示例<a name="fig19780192164210"></a>  
 ![](../../../../figures/reducescatter_example.png "ReduceScatter通信示例")
 
 **表3**  MC2\_BUFFER\_LOCATION参数说明

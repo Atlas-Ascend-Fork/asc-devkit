@@ -25,6 +25,9 @@ source_headers:
 
 ## 产品支持情况
 
+<!-- npu="960" id16 -->
+- Ascend 960DT系列产品：支持
+<!-- end id16 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -82,12 +85,20 @@ __aicore__ inline HcclHandle AllReduce(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
 
 不同产品和通信服务端支持的数据类型如下。
 
-<!-- npu="950" id10 -->
-- 对于Ascend 950PR&950DT系列产品：
+<!-- npu="950,960" id20 -->
+- 对于以下产品，不同通信服务端支持的数据类型如下：
+
+  <!-- npu="960" id17 -->
+  Ascend 960DT系列产品
+  <!-- end id17 -->
+
+  <!-- npu="950" id10 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id10 -->
 
   - 通信服务端为AI CPU时，支持int8_t、int16_t、half、bfloat16_t、int32_t、float、int64_t、uint64_t、double。
   - 通信服务端为CCU时，支持int16_t、half、bfloat16_t、int32_t、float；int8_t的使用须满足[op说明](#op说明)中的操作类型和算法约束。
-<!-- end id10 -->
+<!-- end id20 -->
 
 <!-- npu="A3" id11 -->
 - 对于Atlas A3系列产品，支持int8_t、int16_t、half、bfloat16_t、int32_t、float、int64_t。
@@ -99,12 +110,20 @@ __aicore__ inline HcclHandle AllReduce(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
 
 ### op说明
 
-<!-- npu="950" id13 -->
-- 对于Ascend 950PR&950DT系列产品：
+<!-- npu="950,960" id21 -->
+- 对于以下产品，不同通信服务端支持的操作类型如下：
+
+  <!-- npu="960" id18 -->
+  Ascend 960DT系列产品
+  <!-- end id18 -->
+
+  <!-- npu="950" id13 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id13 -->
 
   - AI CPU服务端：支持sum、prod、max、min操作，其中prod操作不支持int16_t、bfloat16_t数据类型。
   - CCU服务端：仅支持sum、max、min操作。其中int8_t仅适用于max、min操作，是否支持取决于所选通信算法，可通过[asccomm_api_bench](https://gitcode.com/cann/asc-comm/tree/master/tools/asccomm_api_bench)工具查询当前环境支持的算法，具体用法请参见[使用说明](https://gitcode.com/cann/asc-comm/blob/master/tools/asccomm_api_bench/docs/zh/usage.md)。
-<!-- end id13 -->
+<!-- end id21 -->
 
 <!-- npu="A3" id14 -->
 - 对于Atlas A3系列产品，通信服务端为AI CPU，支持sum、prod、max、min操作，其中prod操作不支持int16_t、bfloat16_t数据类型。
@@ -133,10 +152,20 @@ __aicore__ inline HcclHandle AllReduce(GM_ADDR sendBuf, GM_ADDR recvBuf, uint64_
 <!-- npu="A3" id8 -->
 - 对于Atlas A3系列产品，一个通信域内，所有Prepare接口和InterHcclGroupSync接口的总调用次数不能超过63。
 <!-- end id8 -->
-<!-- npu="950" id9 -->
-- 对于Ascend 950PR&950DT系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
-- 对于Ascend 950PR&950DT系列产品，通信服务端为CCU时，通信规模和组网拓扑须满足所选通信算法及通信资源的要求，算法配置请参见[SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md)。每个rank单轮参与AllReduce的数据量不得超过256MiB（268435456字节）。
-<!-- end id9 -->
+<!-- npu="950,960" id22 -->
+- 对于以下产品，须满足以下约束：
+
+  <!-- npu="960" id19 -->
+  Ascend 960DT系列产品
+  <!-- end id19 -->
+
+  <!-- npu="950" id9 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id9 -->
+
+  - 一个通信域内，所有Prepare接口的总调用次数不能超过63。
+  - 通信服务端为CCU时，通信规模和组网拓扑须满足所选通信算法及通信资源的要求，算法配置请参见[SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md)。每个rank单轮参与AllReduce的数据量不得超过256MiB（268435456字节）。
+<!-- end id22 -->
 
 ## 调用示例
 

@@ -24,6 +24,9 @@ source_headers:
 
 ## 产品支持情况
 
+<!-- npu="960" id8 -->
+- Ascend 960DT系列产品：支持
+<!-- end id8 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -74,9 +77,17 @@ __aicore__ inline int32_t SetCcTilingV2(uint64_t offset)
 - Tiling参数相同的同一种通信算法在调用Prepare接口前，只需要调用一次本接口，请参考调用示例：[类型不同、Tiling参数不同的通信](#li71505119260)。
 - 对于同一种通信算法，如果Tiling参数不同，重复调用本接口会覆盖之前的Tiling参数地址，因此需要在调用Prepare接口后再调用本接口设置新的Tiling参数。请参考调用示例：[类型相同、Tiling参数不同的通信](#li1163031215116)。
 - 若调用本接口，必须使用标准C++语法定义TilingData结构体的开发方式。
-<!-- npu="950" id7 -->
-- 对于Ascend 950PR&950DT系列产品：使用CCU通信引擎时，若通过多次调用本接口配置多组Tiling参数，则不允许配置多域的通信算法，目前只支持sole编排方式的算法。
-<!-- end id7 -->
+<!-- npu="950,960" id10 -->
+- 对于以下产品：使用CCU通信引擎时，若通过多次调用本接口配置多组Tiling参数，最多支持配置2组Tiling。
+
+  <!-- npu="960" id9 -->
+  - Ascend 960DT系列产品
+  <!-- end id9 -->
+
+  <!-- npu="950" id7 -->
+  - Ascend 950PR&950DT系列产品
+  <!-- end id7 -->
+<!-- end id10 -->
 
 ## 调用示例
 

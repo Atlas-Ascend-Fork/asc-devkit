@@ -23,6 +23,9 @@ source_headers:
 
 ## 产品支持情况
 
+<!-- npu="960" id9 -->
+- Ascend 960DT系列产品：支持
+<!-- end id9 -->
 <!-- npu="950" id1 -->
 - Ascend 950PR&950DT系列产品：支持
 <!-- end id1 -->
@@ -95,11 +98,21 @@ __aicore__ inline HcclHandle AlltoAllV(GM_ADDR sendBuf, void* sendCounts, void* 
 <!-- npu="A3" id7 -->
 - 对于Atlas A3系列产品，一个通信域内，最大支持128卡通信。
 <!-- end id7 -->
-<!-- npu="950" id8 -->
-- 对于Ascend 950PR&950DT系列产品，通信服务端为CCU时，通信域内的rank数不得超过64。使用默认算法配置时，单层一维Mesh（MESH_1D）组网最多支持16卡，单层纯CLOS组网最多支持64卡。通信规模和组网拓扑还须满足所选通信算法的要求。算法配置请参见[SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md)。
-- 对于Ascend 950PR&950DT系列产品，一个通信域内，所有Prepare接口的总调用次数不能超过63。
-- 对于Ascend 950PR&950DT系列产品，在通信服务端为CCU的场景下，单次通信任务中任意两卡之间的最大通信数据量不能超过256M。
-<!-- end id8 -->
+<!-- npu="950,960" id13 -->
+- 对于以下产品，须满足以下约束：
+
+  <!-- npu="960" id12 -->
+  Ascend 960DT系列产品
+  <!-- end id12 -->
+
+  <!-- npu="950" id14 -->
+  Ascend 950PR&950DT系列产品
+  <!-- end id14 -->
+
+  - 通信服务端为CCU且使用默认算法配置时，单层一维Mesh（MESH_1D）组网最多支持16卡，单层纯CLOS组网最多支持64卡。通信规模和组网拓扑还须满足所选通信算法的要求。算法配置请参见[SetAlgConfig](../HCCL_Tiling/SetAlgConfig.md)。
+  - 在通信服务端为CCU的场景下，单次通信任务中任意两卡之间的最大通信数据量不能超过256M。
+  - 一个通信域内，所有Prepare接口的总调用次数不能超过63。
+<!-- end id13 -->
 
 ## 调用示例
 
