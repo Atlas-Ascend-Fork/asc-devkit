@@ -138,10 +138,12 @@ AscendC::WaitFlag<AscendC::HardEvent::MTE3_MTE2>(EVENT_ID0);
 // 组同步期间阻塞后续MTE2流水。
 groupSync.Sync<PIPE_MTE2>();
 
-CopyGroupDataFromGm();
+// 搬运GM数据
+// CopyGroupDataFromGm();
 AscendC::SetFlag<AscendC::HardEvent::MTE2_S>(EVENT_ID0);
 AscendC::WaitFlag<AscendC::HardEvent::MTE2_S>(EVENT_ID0);
-ScalarComputeAfterSync();
+// 搬运后Scalar计算
+// ScalarComputeAfterSync();
 ```
 
 ## 约束说明
