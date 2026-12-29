@@ -1046,7 +1046,14 @@ html.dark .home-layout .VPContent {
 .home-layout .VPContent {
   background: #f9f9f9;
   height: auto;
+  margin-top: 0 !important;
+  padding-top: 0 !important;
   overflow: visible;
+}
+
+.home-layout .VPNav,
+.home-layout .VPFooter {
+  display: none !important;
 }
 
 .home-layout .VPHome {

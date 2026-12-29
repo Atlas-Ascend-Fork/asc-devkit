@@ -9,14 +9,17 @@
 -->
 
 <script setup>
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useData } from 'vitepress'
+import Search from './Search.vue'
 import heroLight from './home-assets/asc-harness-rim.png'
 import heroDark from './home-assets/asc-harness-rim-dark.png'
+import cannLogo from './home-assets/nav/cann-logo.png'
 
 const { isDark } = useData()
 
 const AGENT_FEATURES_ENABLED = false
+const KNOWLEDGE_QA_ENABLED = true
 const readme = 'https://asc.gitcode.com/README.md'
 const command = `阅读 ${readme}，接入 Ascend C 能力，帮我开发验证算子。`
 
@@ -34,6 +37,9 @@ const iconPaths = {
   library: '<path d="M3 4h4v16H3zm4 0h4v16H7zm6.5 1L17 4l4 15-3.5 1zM3 15h8M3 8h4"/>',
   code: '<rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="m9 9-3 3 3 3m6-6 3 3-3 3"/>',
   tools: '<path d="m11 14-6.3 6.3a1.9 1.9 0 1 1-2.7-2.7l6.3-6.3A6.5 6.5 0 0 1 16 3l-4 4 1 3 3 1 4-4a6.5 6.5 0 0 1-9 7Z"/>',
+  moon: '<path d="M20.8 14a9 9 0 0 1-10.9-11A9.1 9.1 0 1 0 20.8 14Z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
 }
 
 function iconSvg(name, size = 18) {
@@ -132,13 +138,49 @@ const resources = [
   { title: 'Ascend C API', desc: '查阅 SIMD、SIMT、AI CPU、Utils 等完整接口参考。', path: '/api/README' },
 ]
 
+const navOpen = ref(false)
+const scrolled = ref(false)
+
+function closeNav() {
+  navOpen.value = false
+}
+
+function toggleTheme() {
+  isDark.value = !isDark.value
+}
+
+function handleScroll() {
+  scrolled.value = window.scrollY > 0
+}
+
+function handleDocumentClick(event) {
+  if (!navOpen.value) return
+  if (event.target instanceof Element && event.target.closest('.cann-nav')) return
+  closeNav()
+}
+
+const mobileQuery = typeof window !== 'undefined' ? window.matchMedia('(max-width: 900px)') : null
+
+onMounted(() => {
+  handleScroll()
+  window.addEventListener('scroll', handleScroll, { passive: true })
+  document.addEventListener('click', handleDocumentClick)
+  mobileQuery?.addEventListener('change', closeNav)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+  document.removeEventListener('click', handleDocumentClick)
+  mobileQuery?.removeEventListener('change', closeNav)
+})
+
 const detailEl = ref(null)
 const detailItem = ref(null)
 const detailStatus = ref('')
 const detailExample = ref(false)
 
 function openDetail(index) {
-  if (index !== 0 || !AGENT_FEATURES_ENABLED) return
+  if (index !== 0 || !KNOWLEDGE_QA_ENABLED) return
   detailItem.value = capabilities[index]
   detailExample.value = index > 0
   detailStatus.value = ''
@@ -193,7 +235,32 @@ const detailPromptLabel = computed(() => detailExample.value ? '使用首页指�
 </script>
 
 <template>
-  <div class="asc-home">
+  <div id="top" class="asc-home">
+    <a class="skip" href="#main">跳到正文</a>
+    <header class="cann-nav" :class="{ 'is-scrolled': scrolled }">
+      <div class="nav-shell">
+        <a class="brand" href="#top">
+          <img :src="cannLogo" width="58" height="21" alt="CANN">
+          <span class="brand-name">Ascend C</span>
+        </a>
+        <nav id="home-nav" class="primary-nav" :class="{ open: navOpen }" aria-label="主导航">
+          <a data-nav="home" href="#top" aria-current="page">首页</a>
+          <a data-nav="guide" href="/guide/getting_started/ascend_c_overview_and_learning_path">Ascend C 算子开发指南</a>
+          <a data-nav="api" href="/api/README">Ascend C API</a>
+          <a class="mobile-source" href="https://gitcode.com/cann/asc-devkit/" target="_blank" rel="noopener">GitCode · asc-devkit</a>
+        </nav>
+        <div class="nav-tools">
+          <div class="nav-search"><Search /></div>
+          <button class="icon-btn theme" type="button" :aria-label="isDark ? '切换浅色模式' : '切换深色模式'" :title="isDark ? '切换浅色模式' : '切换深色模式'" @click="toggleTheme">
+            <span v-html="iconSvg(isDark ? 'sun' : 'moon', 19)" />
+          </button>
+          <button class="icon-btn mobile-menu-trigger" type="button" :aria-expanded="navOpen" aria-label="展开导航" aria-controls="home-nav" @click="navOpen = !navOpen">
+            <span v-html="iconSvg(navOpen ? 'close' : 'menu', 19)" />
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="main">
     <div class="intro">
       <div class="container">
         <section id="home-prompt" class="hero" aria-labelledby="page-title">
@@ -228,8 +295,8 @@ const detailPromptLabel = computed(() => detailExample.value ? '使用首页指�
               :key="item.title"
               class="cap"
               type="button"
-              :disabled="index !== 0 || !AGENT_FEATURES_ENABLED"
-              :aria-disabled="index !== 0 || !AGENT_FEATURES_ENABLED"
+              :disabled="index !== 0 || !KNOWLEDGE_QA_ENABLED"
+              :aria-disabled="index !== 0 || !KNOWLEDGE_QA_ENABLED"
               aria-haspopup="dialog"
               @click="openDetail(index)"
             >
@@ -300,6 +367,13 @@ const detailPromptLabel = computed(() => detailExample.value ? '使用首页指�
         </a>
       </div>
     </section>
+    </main>
+
+    <footer class="asc-footer">
+      <div class="container footer-wrap">
+        <p>文档源自 <a href="https://gitcode.com/cann/asc-devkit/" target="_blank" rel="noopener">asc-devkit</a> 的 master 分支，持续更新，仅供预览和参考。稳定及商用资料请查阅 <a href="https://www.hiascend.com/zh/document" target="_blank" rel="noopener">昇腾社区</a>。</p>
+      </div>
+    </footer>
 
     <dialog ref="detailEl" class="detail" aria-labelledby="detail-title" @cancel.prevent="closeDetail" @click.self="closeDetail">
       <div class="detail-head">
@@ -314,7 +388,6 @@ const detailPromptLabel = computed(() => detailExample.value ? '使用首页指�
         <textarea id="prompt" rows="3" readonly spellcheck="false" :value="detailPrompt" />
       </div>
       <div class="detail-actions">
-        <a class="link" :href="readme" target="_blank" rel="noopener">查看接入说明<span class="icon-slot" v-html="iconSvg('diagonal', 14)" /></a>
         <button class="btn primary" type="button" @click="copyDetailPrompt">
           <span class="icon-slot" v-html="iconSvg('copy', 16)" />{{ detailExample ? '复制示例' : '复制指令' }}
         </button>
@@ -386,18 +459,11 @@ html.dark .asc-home {
   box-sizing: border-box;
 }
 
-.asc-home :deep(h1),
-.asc-home :deep(h2),
-.asc-home :deep(h3),
-.asc-home :deep(h4),
-.asc-home :deep(p),
-.asc-home :deep(figure) {
+.asc-home :deep(:where(h1, h2, h3, h4, p, figure)) {
   margin: 0;
 }
 
-.asc-home :deep(button),
-.asc-home :deep(input),
-.asc-home :deep(textarea) {
+.asc-home :deep(:where(button, input, textarea)) {
   color: inherit;
   font: inherit;
   border: 0;
@@ -405,26 +471,24 @@ html.dark .asc-home {
   background: none;
 }
 
-.asc-home :deep(a) {
+.asc-home :deep(:where(a)) {
   color: inherit;
   text-decoration: none;
 }
 
-.asc-home :deep(a),
-.asc-home :deep(button) {
+.asc-home :deep(:where(a, button)) {
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
 }
 
-.asc-home :deep(button:active) {
+.asc-home :deep(:where(button:active)) {
   transform: translateY(1px);
 }
 
-.asc-home :deep(h1) { font: 700 var(--page) / 32px var(--font); }
-.asc-home :deep(h2) { font: 700 var(--section) / 1.55 var(--font); }
-.asc-home :deep(h3),
-.asc-home :deep(h4) { font: 600 var(--card) / 24px var(--font); }
-.asc-home :deep(p) { color: var(--text); text-wrap: pretty; }
+.asc-home :deep(:where(h1)) { font: 700 var(--page) / 32px var(--font); }
+.asc-home :deep(:where(h2)) { font: 700 var(--section) / 1.55 var(--font); }
+.asc-home :deep(:where(h3, h4)) { font: 600 var(--card) / 24px var(--font); }
+.asc-home :deep(:where(p)) { color: var(--text); text-wrap: pretty; }
 
 .asc-home :deep(.icon-slot) {
   display: inline-flex;
@@ -436,6 +500,300 @@ html.dark .asc-home {
 
 .asc-home :deep(.icon-slot svg) {
   display: block;
+}
+
+
+.asc-home {
+  --nav-height: 48px;
+  --nav-name-size: 18px;
+  --nav-icon-size: 16px;
+  --nav-icon-gap: 6px;
+  --nav-ink: #3b3e55;
+  --nav-ink-strong: #252b3a;
+  --nav-title: #000;
+  --nav-surface: #fff;
+  --nav-divider: rgb(0 0 0 / 10%);
+  --nav-border: rgb(0 0 0 / 25%);
+  --nav-muted: rgb(0 0 0 / 40%);
+  --nav-line: #e0e3ea;
+}
+
+html.dark .asc-home {
+  --nav-ink: #e6e8f7;
+  --nav-ink-strong: var(--nav-ink);
+  --nav-title: #fff;
+  --nav-surface: #20232b;
+  --nav-divider: #ffffff38;
+  --nav-border: #ffffff52;
+  --nav-muted: #bac0cf;
+  --nav-line: #ffffff24;
+}
+
+@media (min-width: 1920px) {
+  .asc-home {
+    --nav-height: 64px;
+    --nav-name-size: 20px;
+    --nav-icon-size: 18px;
+    --nav-icon-gap: 8px;
+  }
+}
+
+.skip {
+  position: fixed;
+  z-index: 90;
+  left: 15px;
+  top: -120px;
+  background: var(--surface);
+  padding: 10px 16px;
+}
+
+.skip:focus {
+  top: 12px;
+}
+
+.cann-nav {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 80;
+  height: var(--nav-height);
+  background: transparent;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.cann-nav.is-scrolled,
+.cann-nav:has(.primary-nav.open) {
+  background: var(--nav-surface);
+}
+
+.cann-nav.is-scrolled {
+  box-shadow: 0 1px 0 var(--nav-line);
+}
+
+.cann-nav .nav-shell {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding-inline: 60px;
+  column-gap: 48px;
+}
+
+.cann-nav .brand {
+  display: flex;
+  align-items: center;
+  color: var(--nav-title);
+  font: 550 var(--nav-name-size) / 28px var(--font);
+}
+
+.cann-nav .brand img {
+  display: block;
+  width: 54px;
+  height: auto;
+  margin-inline: 2px;
+}
+
+.cann-nav .brand-name {
+  display: flex;
+  align-items: center;
+}
+
+.cann-nav .brand-name::before {
+  display: block;
+  content: "";
+  width: 1px;
+  height: 16px;
+  margin: 0 16px 0 14px;
+  background: var(--nav-divider);
+}
+
+.cann-nav .primary-nav {
+  display: flex;
+  align-self: stretch;
+  gap: clamp(14px, 6vw - 54px, 30px);
+}
+
+.cann-nav .primary-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nav-icon-gap);
+  color: var(--nav-ink);
+  font: 600 14px / 22px var(--font);
+}
+
+.cann-nav .primary-nav a[aria-current] {
+  color: var(--nav-ink-strong);
+}
+
+@media (hover: hover) {
+  .cann-nav .primary-nav a[data-nav]:hover {
+    color: var(--nav-ink-strong);
+  }
+}
+
+.cann-nav [data-nav]::before {
+  content: "";
+  flex: none;
+  width: var(--nav-icon-size);
+  height: var(--nav-icon-size);
+  background: center / contain no-repeat;
+}
+
+.cann-nav [data-nav="home"]::before { background-image: url("./home-assets/nav/home.svg"); }
+.cann-nav [data-nav="home"]:is(:hover, :focus-visible, [aria-current])::before { background-image: url("./home-assets/nav/home-active.svg"); }
+.cann-nav [data-nav="guide"]::before { background-image: url("./home-assets/nav/guide.svg"); }
+.cann-nav [data-nav="guide"]:is(:hover, :focus-visible, [aria-current])::before { background-image: url("./home-assets/nav/guide-active.svg"); }
+.cann-nav [data-nav="api"]::before { background-image: url("./home-assets/nav/api.svg"); }
+.cann-nav [data-nav="api"]:is(:hover, :focus-visible, [aria-current])::before { background-image: url("./home-assets/nav/api-active.svg"); }
+
+.cann-nav [data-nav][aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  border-radius: 0;
+  background: currentColor;
+}
+
+.cann-nav .nav-tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.cann-nav .nav-tools .icon-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--nav-title);
+  background: none;
+}
+
+.cann-nav .nav-tools .icon-btn:hover {
+  background: var(--nav-divider);
+}
+
+.cann-nav .nav-tools .icon-slot svg {
+  width: 19px;
+  height: 19px;
+}
+
+.cann-nav .nav-tools .mobile-menu-trigger,
+.cann-nav .primary-nav .mobile-source {
+  display: none;
+}
+
+.nav-search {
+  display: flex;
+  align-items: center;
+}
+
+.nav-search :deep(.blog-search) {
+  display: flex;
+}
+
+.nav-search :deep(.blog-search .nav-search-btn-wait) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  min-width: 148px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--soft-bg);
+  color: var(--ink);
+  font: 500 13px / 1 var(--font);
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+}
+
+.nav-search :deep(.blog-search .nav-search-btn-wait > span:first-child) {
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav-search :deep(.blog-search .nav-search-btn-wait svg) {
+  width: 15px;
+  height: 15px;
+}
+
+.nav-search :deep(.blog-search .nav-search-btn-wait:hover) {
+  background: var(--surface);
+  color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
+
+.nav-search :deep(.blog-search .search-tip) {
+  color: currentColor;
+}
+
+.nav-search :deep(.blog-search .metaKey) {
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--soft);
+  font: 400 11.5px / 1.4 var(--font);
+}
+
+@media (max-width: 1759px) {
+  .cann-nav .nav-shell { padding-inline: 40px; }
+}
+
+@media (max-width: 1279px) {
+  .cann-nav .nav-shell { padding-inline: 20px; }
+}
+
+@media (max-width: 1080px) {
+  .cann-nav .nav-tools { gap: 10px; }
+  .nav-search :deep(.blog-search .search-tip),
+  .nav-search :deep(.blog-search .metaKey) { display: none; }
+  .nav-search :deep(.blog-search .nav-search-btn-wait) {
+    width: 34px;
+    min-width: 0;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+  .nav-search :deep(.blog-search .nav-search-btn-wait svg) { width: 19px; height: 19px; }
+}
+
+@media (max-width: 900px) {
+  .cann-nav .nav-shell { padding-inline: 16px; gap: 8px; }
+  .cann-nav .nav-tools .mobile-menu-trigger { display: inline-flex; }
+  .cann-nav .primary-nav {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 6px 16px 14px;
+    background: var(--nav-surface);
+    box-shadow: 0 10px 18px #2027420a;
+    max-height: calc(100dvh - var(--nav-height));
+    overflow-y: auto;
+  }
+  .cann-nav .primary-nav.open { display: block; }
+  .cann-nav .primary-nav a,
+  .cann-nav .primary-nav .mobile-source {
+    display: flex;
+    width: fit-content;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 540px) {
+  .cann-nav .nav-shell { padding-inline: 12px 4px; }
+  .cann-nav .brand img { width: 46px; }
+  .cann-nav .brand-name::before { margin-inline: 8px; }
+  .cann-nav .nav-tools { gap: clamp(0px, 10vw - 32px, 6px); }
 }
 
 .container {
@@ -487,6 +845,19 @@ html.dark .asc-home {
   background-image: radial-gradient(circle, rgb(255 255 255 / 94%) 1px, transparent 1.3px);
   background-size: 18px 18px;
   mask-image: radial-gradient(ellipse 49% 70% at 74% 30%, #000, transparent);
+}
+
+.cann-nav + main .intro::before {
+  top: calc(-1 * var(--nav-height));
+  height: calc(610px + var(--nav-height));
+  background-position-y: calc(-420px + var(--nav-height));
+  mask-image: linear-gradient(#000 calc(189px + var(--nav-height)), transparent calc(561px + var(--nav-height)));
+}
+
+.cann-nav + main .intro::after {
+  top: calc(-1 * var(--nav-height));
+  height: calc(375px + var(--nav-height));
+  background-position-y: var(--nav-height);
 }
 
 .hero {
@@ -866,6 +1237,47 @@ html.dark .cap-icon {
   color: color-mix(in srgb, var(--tint) 55%, white);
 }
 
+.asc-footer {
+  margin-top: 72px;
+  border-top: 1px solid var(--line);
+}
+
+.footer-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 27px;
+  font-size: 12px;
+}
+
+.footer-wrap a {
+  color: var(--link);
+  font-weight: 500;
+  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.footer-wrap a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .footer-wrap {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 720px) {
+  .asc-footer {
+    margin-top: 40px;
+  }
+}
+
 .detail {
   width: 510px;
   max-width: calc(100vw - 28px);
@@ -926,7 +1338,7 @@ html.dark .cap-icon {
 
 .detail-actions {
   margin-top: 22px;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   flex-wrap: wrap;
 }
@@ -1062,6 +1474,9 @@ html.dark .cap-icon {
   .intro::before {
     background-size: 1550px auto;
     background-position: center -195px;
+  }
+  .cann-nav + main .intro::before {
+    background-position-y: calc(-195px + var(--nav-height));
   }
   #capabilities {
     grid-template-columns: repeat(2, minmax(0, 1fr));
