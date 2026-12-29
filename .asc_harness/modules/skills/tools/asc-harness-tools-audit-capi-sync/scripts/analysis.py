@@ -15,8 +15,10 @@ from __future__ import annotations
 import ast
 import re
 from collections import defaultdict
+from functools import lru_cache
 
 from frontend import CONTROL, DIRECTIVE, calls
+from frontend import functions as frontend_functions
 from regions import regional_checks
 
 PAIR = {"asc_sync_notify", "asc_sync_wait"}
@@ -663,6 +665,181 @@ def _strip_cpp_comments(text: str) -> str:
     return re.sub(r"//[^\n]*|/\*[\s\S]*?\*/", " ", text or "")
 
 
+ASSIGNMENT_RE = re.compile(r"\b([A-Za-z_]\w*)\s*=\s*([^;]+);")
+
+
+def _block_derived_names(body: str, seeds: set[str] | None = None) -> set[str]:
+    """Resolve local variables that depend on a block id through a fixed point."""
+    derived = set(seeds or ())
+    derived.add("block_idx")
+    assignments = list(ASSIGNMENT_RE.finditer(body))
+    for match in assignments:
+        if BLOCK_ID_RE.search(match.group(2)):
+            derived.add(match.group(1))
+    for _ in range(len(assignments) + 1):
+        added = set()
+        for match in assignments:
+            lhs, rhs = match.group(1), match.group(2)
+            if lhs not in derived and any(re.search(r"\b" + re.escape(name) + r"\b", rhs) for name in derived):
+                added.add(lhs)
+        if not added:
+            break
+        derived.update(added)
+    return derived
+
+
+def _gm_params_for_function(function, full_source: str) -> set[str]:
+    all_gm_symbols = set(re.findall(r"__gm__\s+(?:const\s+)?[\w:]+\s*\*\s*([A-Za-z_]\w*)", full_source))
+    return {
+        name
+        for name in all_gm_symbols
+        if name in function.params or re.search(r"\b" + re.escape(name) + r"\b", function.body)
+    }
+
+
+@lru_cache(maxsize=32)
+def _parsed_functions(full_source: str):
+    parsed, _ = frontend_functions(full_source)
+    return tuple(parsed)
+
+
+def _gm_pointer_expressions(body: str, gm_param: str):
+    """Yield only the offset or subscript expression immediately after a GM pointer."""
+    for match in re.finditer(r"\b" + re.escape(gm_param) + r"\b", body):
+        index = match.end()
+        while index < len(body) and body[index].isspace():
+            index += 1
+        if index >= len(body) or body[index] not in "+[":
+            continue
+        if body[index] == "[":
+            depth = 1
+            end = index + 1
+            while end < len(body) and depth:
+                if body[end] == "[":
+                    depth += 1
+                elif body[end] == "]":
+                    depth -= 1
+                end += 1
+            if depth == 0:
+                start_index = index + 1
+                end_index = end - 1
+                yield body[start_index:end_index]
+            continue
+        start = index + 1
+        end = start
+        depth = 0
+        while end < len(body):
+            char = body[end]
+            if char in "([":
+                depth += 1
+            elif char in ")]":
+                if depth == 0:
+                    break
+                depth -= 1
+            elif char in ",;" and depth == 0:
+                break
+            end += 1
+        yield body[start:end]
+
+
+def _gm_use_with_derived(body: str, gm_params: set[str], derived: set[str]) -> bool:
+    if not gm_params:
+        return False
+    for gm_param in gm_params:
+        for expression in _gm_pointer_expressions(body, gm_param):
+            if BLOCK_ID_RE.search(expression) or any(
+                re.search(r"\b" + re.escape(name) + r"\b", expression) for name in derived
+            ):
+                return True
+    return False
+
+
+def _called_helper_spans(body: str, helper_name: str) -> list[str]:
+    pattern = re.compile(r"\b" + re.escape(helper_name) + r"\b\s*(?:<[^;{}()]*>)?\s*\(")
+    result = []
+    for match in pattern.finditer(body):
+        open_pos = match.end() - 1
+        depth = 0
+        end = None
+        for offset in range(open_pos, len(body)):
+            char = body[offset]
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+                if depth == 0:
+                    end = offset
+                    break
+        if end is not None:
+            start_index = open_pos + 1
+            result.append(body[start_index:end])
+    return result
+
+
+def _helper_partitions_gm(
+    helper,
+    call_args: str,
+    caller_derived: set[str],
+    caller_gm_params: set[str],
+    full_source: str,
+    visited: set[tuple[str, int]],
+) -> bool:
+    helper_gm_params = _gm_params_for_function(helper, full_source)
+    if not helper_gm_params:
+        return False
+    args = _split_top_level_commas(call_args)
+    if args and re.search(r"(?:^|::)Dim3\s*\(", args[0].strip()):
+        args = args[1:]
+    helper_param_gm_params = set(helper.params) & helper_gm_params
+    if helper_param_gm_params and not any(
+        re.search(r"\b" + re.escape(name) + r"\b", call_args) for name in caller_gm_params
+    ):
+        return False
+    seeds = set()
+    for index, arg in enumerate(args):
+        if index >= len(helper.params):
+            break
+        if BLOCK_ID_RE.search(arg) or any(re.search(r"\b" + re.escape(name) + r"\b", arg) for name in caller_derived):
+            seeds.add(helper.params[index])
+    helper_derived = _block_derived_names(helper.body, seeds)
+    if _gm_use_with_derived(helper.body, helper_gm_params, helper_derived):
+        return True
+    return _called_helper_partitions_gm(helper, full_source, helper_derived, visited)
+
+
+def _called_helper_partitions_gm(
+    function, full_source: str, caller_derived: set[str], visited: set[tuple[str, int]] | None = None
+) -> bool:
+    visited = set() if visited is None else set(visited)
+    key = (function.name, function.start_line)
+    if key in visited:
+        return False
+    visited.add(key)
+    helpers = defaultdict(list)
+    for item in _parsed_functions(full_source):
+        if item.name != function.name:
+            helpers[item.name].append(item)
+    for helper_name, candidates in helpers.items():
+        for call_args in _called_helper_spans(function.body, helper_name):
+            args = _split_top_level_commas(call_args)
+            if args and re.search(r"(?:^|::)Dim3\s*\(", args[0].strip()):
+                args = args[1:]
+            matching = [candidate for candidate in candidates if len(candidate.params) == len(args)]
+            if matching and all(
+                _helper_partitions_gm(
+                    candidate,
+                    call_args,
+                    caller_derived,
+                    _gm_params_for_function(function, full_source),
+                    full_source,
+                    visited,
+                )
+                for candidate in matching
+            ):
+                return True
+    return False
+
+
 def _check_block_partition(path: str, function, full_source: str, env: dict[str, int]) -> list[dict]:
     """CAPI-SYNC-019: verify multi-block kernel partitions GM addresses with block index."""
     base = {"file": path, "function": function.name}
@@ -670,7 +847,8 @@ def _check_block_partition(path: str, function, full_source: str, env: dict[str,
         return []
     mix_ratio = _mix_ratio_for_function(full_source, function.name)
     has_launcher, multi_possible, grids = _launcher_grid_info(full_source, function.name, env)
-    has_gm_param = bool(re.search(r"\b__gm__\b", full_source)) and bool(function.params)
+    gm_params = _gm_params_for_function(function, full_source)
+    has_gm_param = bool(gm_params)
     is_smoke_fixture = "SINGLE_BLOCK_SMOKE_FIXTURE" in full_source
 
     # Only enforce when explicitly multi-block launched, or standalone __mix__ kernel
@@ -691,25 +869,13 @@ def _check_block_partition(path: str, function, full_source: str, env: dict[str,
         return []
 
     body = function.body
+    derived = _block_derived_names(body)
     has_block_id = bool(BLOCK_ID_RE.search(body))
     if not has_block_id:
         # Allow standard Ascend C kernels whose __global__ entry delegates to a device class/helper
         # (e.g. `op.Init(...); op.Process();` or `ComputeKernel(...)`) in the same translation unit
         # that performs block_idx / GetBlockIdx() / asc_get_block_idx() partitioning.
-        code_only = _strip_cpp_comments(full_source)
-        delegates_to_helper = bool(
-            BLOCK_ID_RE.search(code_only)
-            and (
-                re.search(r"\.\s*(?:Init|Process|Run|Compute)\s*\(", body)
-                or any(
-                    re.search(
-                        r"\b(?!asc_|MIX12_)[A-Za-z_]\w*\s*(?:<[^>]*>)?\s*\([^;{}]*\b" + re.escape(gp) + r"\b", body
-                    )
-                    for gp in re.findall(r"__gm__\s+(?:const\s+)?[\w:]+\s*\*\s*([A-Za-z_]\w*)", code_only)
-                )
-            )
-        )
-        if delegates_to_helper:
+        if _called_helper_partitions_gm(function, full_source, derived):
             return []
         return [
             {
@@ -724,46 +890,11 @@ def _check_block_partition(path: str, function, full_source: str, env: dict[str,
         ]
 
     # Verify block id propagates into at least one GM address or tile-index expression.
-    derived = {"block_idx"}
-    for m in re.finditer(
-        r"\b([A-Za-z_]\w*)\s*=\s*[^;]*(?:asc_get_block_idx\s*\(|MIX12_BLOCK_ID\s*\(|block_idx\b|GetBlockIdx\s*\()", body
-    ):
-        derived.add(m.group(1))
-    # Propagate two hops of local derived variables (e.g., bid -> m_tile -> a_off)
-    for _ in range(3):
-        added = set()
-        for m in re.finditer(r"\b([A-Za-z_]\w*)\s*=\s*([^;]+);", body):
-            lhs, rhs = m.group(1), m.group(2)
-            if lhs not in derived and any(re.search(r"\b" + re.escape(v) + r"\b", rhs) for v in derived):
-                added.add(lhs)
-        if not added:
-            break
-        derived.update(added)
+    derived = _block_derived_names(body)
 
-    gm_params = set(re.findall(r"__gm__\s+(?:const\s+)?[\w:]+\s*\*\s*([A-Za-z_]\w*)", full_source))
-    used_in_gm = False
-    if gm_params:
-        for gp in gm_params:
-            for m in re.finditer(r"\b" + re.escape(gp) + r"\s*(?:\+[^,;)]*|\[[^\]]+\])", body):
-                expr = m.group(0)
-                if any(re.search(r"\b" + re.escape(v) + r"\b", expr) for v in derived) or BLOCK_ID_RE.search(expr):
-                    used_in_gm = True
-                    break
-            if used_in_gm:
-                break
-        if not used_in_gm:
-            # Also recognize block-derived variables passed alongside a GM pointer into a helper call
-            for m in re.finditer(r"\b[A-Za-z_]\w*(?:\s*\.\s*[A-Za-z_]\w*)?\s*(?:<[^>]*>)?\s*\(([^;{}]*)\)", body):
-                call_args = m.group(1)
-                has_gm_arg = any(re.search(r"\b" + re.escape(gp) + r"\b", call_args) for gp in gm_params)
-                has_blk_arg = any(re.search(r"\b" + re.escape(v) + r"\b", call_args) for v in derived) or bool(
-                    BLOCK_ID_RE.search(call_args)
-                )
-                if has_gm_arg and has_blk_arg:
-                    used_in_gm = True
-                    break
-    else:
-        used_in_gm = True
+    used_in_gm = _gm_use_with_derived(body, gm_params, derived)
+    if not used_in_gm:
+        used_in_gm = _called_helper_partitions_gm(function, full_source, derived)
 
     if not used_in_gm:
         return [

@@ -281,6 +281,133 @@ class CapiSyncAuditTest(unittest.TestCase):
                     self.assertEqual(report["findings"][0]["line"], 13)
                     self.assertEqual(report["would_decide"], "block")
 
+    def test_block_partition_tracks_nested_simt_and_deep_derived_offsets(self):
+        fixtures = ["s38_nested_simt_block.asc", "s38_block_begin_simt.asc", "s60_grouped_derived_offsets.asc"]
+        for filename in fixtures:
+            with self.subTest(filename=filename):
+                result = self.invoke(SKILL / "tests/fixtures" / filename, "--target", "950PR", "--mode", "gate")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                report = json.loads(result.stdout)
+                self.assertNotIn("CAPI-SYNC-019", {item["rule"] for item in report["findings"]}, report)
+                self.assertTrue(report["static_checks"]["block_partition_ok"], report)
+
+        missing = self.workspace / "missing_block_partition.asc"
+        missing.write_text(
+            "__global__ __vector__ void bad_kernel(__gm__ float* x, __gm__ float* y) {\n"
+            "    y[0] = x[0];\n"
+            "}\n"
+            "void launch(float* x, float* y, uint32_t blocks) {\n"
+            "    bad_kernel<<<blocks, nullptr, nullptr>>>(x, y);\n"
+            "}\n",
+            encoding="utf-8",
+        )
+        result = self.invoke(missing, "--target", "950PR", "--mode", "gate")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertIn("CAPI-SYNC-019", {item["rule"] for item in report["findings"]}, report)
+
+    def test_block_partition_helper_and_expression_boundaries(self):
+        def run_source(source):
+            self.source.write_text(source, encoding="utf-8")
+            result = self.invoke(self.source, "--target", "950PR", "--mode", "gate")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            return json.loads(result.stdout)
+
+        thread_only_vf = """
+        template <typename T>
+        __simt_vf__ __aicore__ void vf(uint32_t count, __gm__ T* x, __gm__ T* y) {
+            uint32_t i = GetThreadIdx();
+            if (i < count) { y[i] = x[i]; }
+        }
+        template <typename T>
+        __vector__ __global__ __aicore__ void kernel(__gm__ T* x, __gm__ T* y, uint32_t count) {
+            AscendC::Simt::VF_CALL<vf<T>>(AscendC::Simt::Dim3(512), count, x, y);
+        }
+        void launch(float* x, float* y, uint32_t blocks) {
+            kernel<float><<<blocks, nullptr, nullptr>>>(x, y, 4096);
+        }
+        """
+        thread_only_report = run_source(thread_only_vf)
+        self.assertIn("CAPI-SYNC-019", {item["rule"] for item in thread_only_report["findings"]})
+
+        local_only_block_use = """
+        __vector__ __global__ __aicore__ void kernel(__gm__ float* x, __gm__ float* y) {
+            uint32_t block_idx = asc_get_block_idx();
+            float tmp[4];
+            y[0] = tmp[block_idx];
+        }
+        void launch(float* x, float* y, uint32_t blocks) {
+            kernel<<<blocks, nullptr, nullptr>>>(x, y);
+        }
+        """
+        local_only_report = run_source(local_only_block_use)
+        self.assertIn("CAPI-SYNC-019", {item["rule"] for item in local_only_report["findings"]})
+
+        nested_helpers = """
+        __aicore__ inline void leaf(__gm__ float* y, uint32_t bid) { y[bid] = 1.0f; }
+        __aicore__ inline void middle(__gm__ float* y, uint32_t bid) { leaf(y, bid); }
+        __vector__ __global__ __aicore__ void kernel(__gm__ float* x, __gm__ float* y) {
+            uint32_t bid = asc_get_block_idx();
+            middle(y, bid);
+        }
+        void launch(float* x, float* y, uint32_t blocks) {
+            kernel<<<blocks, nullptr, nullptr>>>(x, y);
+        }
+        """
+        nested_report = run_source(nested_helpers)
+        self.assertNotIn("CAPI-SYNC-019", {item["rule"] for item in nested_report["findings"]})
+
+        overloads = """
+        __aicore__ inline void store(__gm__ float* y) { y[0] = 1.0f; }
+        __aicore__ inline void store(__gm__ float* y, uint32_t bid) { y[bid] = 1.0f; }
+        __vector__ __global__ __aicore__ void kernel(__gm__ float* x, __gm__ float* y) {
+            uint32_t bid = asc_get_block_idx();
+            store(y);
+        }
+        void launch(float* x, float* y, uint32_t blocks) {
+            kernel<<<blocks, nullptr, nullptr>>>(x, y);
+        }
+        """
+        overload_report = run_source(overloads)
+        self.assertIn("CAPI-SYNC-019", {item["rule"] for item in overload_report["findings"]})
+
+        delegated = """
+        class MyOp {
+        public:
+            __aicore__ inline void Init(__gm__ float* x, __gm__ float* y) {
+                uint32_t bid = GetBlockIdx();
+                gx = x + bid * 64;
+                gy = y + bid * 64;
+            }
+            __aicore__ inline void Process() { gy[0] = gx[0]; }
+            __gm__ float* gx;
+            __gm__ float* gy;
+        };
+        __vector__ __global__ __aicore__ void kernel(__gm__ float* x, __gm__ float* y) {
+            MyOp op;
+            op.Init(x, y);
+            op.Process();
+        }
+        void launch(float* x, float* y, uint32_t blocks) {
+            kernel<<<blocks, nullptr, nullptr>>>(x, y);
+        }
+        """
+        delegated_report = run_source(delegated)
+        self.assertNotIn("CAPI-SYNC-019", {item["rule"] for item in delegated_report["findings"]})
+
+        macro_gm = """
+        #define GM_ADDR __gm__ float*
+        __vector__ __global__ __aicore__ void kernel(GM_ADDR x, GM_ADDR y) {
+            uint32_t bid = asc_get_block_idx();
+            y[bid] = x[bid];
+        }
+        void launch(float* x, float* y, uint32_t blocks) {
+            kernel<<<blocks, nullptr, nullptr>>>(x, y);
+        }
+        """
+        macro_report = run_source(macro_gm)
+        self.assertNotIn("CAPI-SYNC-019", {item["rule"] for item in macro_report["findings"]})
+
     def test_nonblocking_lock_preserves_missing_dependency(self):
         body = (
             "asc_lock(PIPE_MTE2,0);asc_copy_gm2ub_align(buf,src,n);asc_unlock(PIPE_MTE2,0);"
