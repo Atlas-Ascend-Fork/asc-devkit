@@ -1,8 +1,14 @@
 # TensorFlow框架<a name="ZH-CN_TOPIC_0000001615270505"></a>
 
-<!-- npu="950" id1 -->
->[!NOTE]说明 
+<!-- npu="960,950" id1 -->
+>[!NOTE]说明
+><!-- npu="950" id2 -->
 >针对Ascend 950PR&950DT系列产品，暂不支持TensorFlow框架算子调用。
+><!-- end id2 -->
+>
+><!-- npu="960" id3 -->
+>针对Ascend 960DT系列产品，暂不支持TensorFlow框架算子调用。
+><!-- end id3 -->
 <!-- end id1 -->
 
 本章节介绍TensorFlow框架算子适配的流程，用于将TensorFlow框架的算子映射成CANN算子（开发者基于CANN框架自定义开发的算子），从而完成从TensorFlow框架调用到CANN算子的过程。同时给出TensorFlow框架侧算子调用的示例，便于开发者了解完整流程。

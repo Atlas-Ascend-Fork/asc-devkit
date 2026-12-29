@@ -1,6 +1,6 @@
 # 适配插件开发<a name="ZH-CN_TOPIC_0000001741610328"></a>
 
-<!-- npu="950,A3" id1 -->
+<!-- npu="960,950,A3" id1 -->
 >[!NOTE]说明 
 ><!-- npu="A3" id2 -->
 >针对Atlas A3系列产品，暂不支持ONNX框架算子调用。
@@ -9,6 +9,10 @@
 ><!-- npu="950" id3 -->
 >针对Ascend 950PR&950DT系列产品，暂不支持ONNX框架算子调用。
 ><!-- end id3 -->
+>
+><!-- npu="960" id4 -->
+>针对Ascend 960DT系列产品，暂不支持ONNX框架算子调用。
+><!-- end id4 -->
 <!-- end id1 -->
 
 您可以参考本章节进行算子适配插件的开发，将ONNX框架的算子映射成适配AI处理器的算子（下文简称CANN算子），从而完成从ONNX框架调用Ascend C自定义算子的过程。如果只涉及插件开发，也可以不依赖自定义算子工程，参考[LINK](https://gitcode.com/cann/cann-samples/tree/master/Samples/0_Introduction)中的custom_op_in_graph样例生成算子插件so后，通过ASCEND_CUSTOM_OPP_PATH指定so所在路径进行使用。

@@ -8,7 +8,7 @@ C++ Tensor编程是Ascend C SIMD编程路径的基础编程接口，基于Tensor
 
 ## 内存层级
 
-AI Core采用分级存储架构，Cube矩阵计算采用「Global Memory（以下简称为GM） → L1/L0系列Buffer」两级层级服务于矩阵计算，Vector矢量计算传统架构为「Global Memory → UB」两级层级，而[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)引入寄存器后构建「GM → UB → Register」三级层级，其中GM存放输入输出数据、Unified Buffer（UB）作为矢量计算中间缓存、Register位于Vector计算单元最内层直接与执行单元交互。
+AI Core采用分级存储架构，Cube矩阵计算采用「Global Memory（以下简称为GM） → L1/L0系列Buffer」两级层级服务于矩阵计算，Vector矢量计算传统架构为「Global Memory → UB」两级层级，而[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id1 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id1 -->引入寄存器后构建「GM → UB → Register」三级层级，其中GM存放输入输出数据、Unified Buffer（UB）作为矢量计算中间缓存、Register位于Vector计算单元最内层直接与执行单元交互。
 
 ![AI Core存储层次结构](../../../../figures/aicore_mem_2.png)
 
@@ -16,7 +16,7 @@ AI Core采用分级存储架构，Cube矩阵计算采用「Global Memory（以�
 
 Tensor本质是基于数组的编程抽象，而非简单的内存地址封装，通过数组方式管理内存并执行计算，更匹配SIMD硬件执行模型。其核心思想是将原始内存地址抽象为Tensor对象，实现从“地址操作”到“对象管理”的编程层次提升。
 
-根据芯片分级存储架构，Tensor分为三类：**GlobalTensor**对应GM，存放算子输入/输出数据；**LocalTensor**对应片上内存（UB、L1 Buffer、L0A Buffer/L0B Buffer/L0C Buffer等缓冲区），承载计算过程数据；**RegTensor**对应寄存器，用于寄存器级矢量计算（[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)引入）。基础Tensor仅携带数据指针和大小信息，需手动传递操作参数。
+根据芯片分级存储架构，Tensor分为三类：**GlobalTensor**对应GM，存放算子输入/输出数据；**LocalTensor**对应片上内存（UB、L1 Buffer、L0A Buffer/L0B Buffer/L0C Buffer等缓冲区），承载计算过程数据；**RegTensor**对应寄存器，用于寄存器级矢量计算（[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id2 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id2 -->引入）。基础Tensor仅携带数据指针和大小信息，需手动传递操作参数。
 
 #### 基础Tensor抽象定义
 
@@ -143,7 +143,7 @@ __global__ __vector__ void add_custom(__gm__ uint8_t* x, __gm__ uint8_t* y, __gm
 
 #### AIV内部存储之Register File
 
-[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)引入寄存器可编程能力，Vector计算单元的所有计算均需经「GM → UB → Register」三级数据流转，在寄存器上完成矢量计算。C++ Tensor编程通过定义RegTensor方式进行寄存器编程。详见[Reg矢量计算编程](./reg_vector_computation.md)。
+[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id3 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id3 -->引入寄存器可编程能力，Vector计算单元的所有计算均需经「GM → UB → Register」三级数据流转，在寄存器上完成矢量计算。C++ Tensor编程通过定义RegTensor方式进行寄存器编程。详见[Reg矢量计算编程](./reg_vector_computation.md)。
 
 > 📌 寄存器可编程能力从[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)引入。
 
@@ -171,12 +171,49 @@ Cube计算单元专用的缓存为：L0A Buffer存储左矩阵，L0B Buffer存�
 | L0B Buffer | Zn | Zn |
 | L0C Buffer | Nz | Nz |
 
+<!-- npu="960" id4 -->
+
+针对Ascend 960DT系列产品：
+
+| 存储单元 | [NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md) |
+|---------|--------|
+| L1 Buffer | Nz |
+| L0A Buffer | Nz |
+| L0B Buffer | Zn |
+| L0C Buffer | Nz |
+
+<!-- end id4 -->
+
 以`FRACTAL_Nz`为例，内存排布采用大N外部column major（列主序）+ 小z内部row major（行主序）存放：
 
 <img src="../../../../figures/nz_layout.png" alt="FRACTAL_Nz内存排布示意图" width="300px" height="314px">
 
+<!-- npu="950,960" id5 -->
 #### Bank冲突
 
+<!-- npu="960" id6 -->
+为了提高数据访问的效率和吞吐量，内部存储采用了bank（大小相等的内存模块）结构设计。以UB为例，[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)产品上，UB总大小为384KB（384 × 1024字节），包含8个bank group，每个bank group包含4个bank。每个bank大小为12KB，由384行组成，每行长度为32B，采用低位地址交织。[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)的UB容量规格请参考[UB bank结构](../../../../operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_2201.md)；[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)的UB容量规格请参考[UB bank结构](../../../../operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_3510.md)。
+
+![UB Bank冲突示意图](../../../../figures/9201_ub_layout.png)
+
+该架构地址使用低位编址，地址排布如下图所示，每个bank可以独立地进行数据的读写操作，允许多个数据请求同时进行。然而，当多个读写操作试图同时访问同一个bank时，由于硬件资源的限制，这些操作必须排队等待，会导致bank冲突，引起性能下降。
+
+![低位交织地址排布](../../../../figures/9201_ub_addr.png)
+
+每个bank一拍只能完成一读或者一写，每个bank group最多只允许2读0写、0读2写或者1读1写。根据内存结构，bank冲突主要可以分为以下三种类型：
+
+- 读写冲突：读操作和写操作同时尝试访问同一个bank，或者两个读操作和一个写操作同时尝试访问同一个bank group。
+- 写写冲突：两个写操作同时尝试访问同一个bank，或者两个以上写操作同时尝试访问同一个bank group。
+- 读读冲突：两个读操作同时尝试访问同一个bank，或者两个以上读操作同时尝试访问同一个bank group。
+
+以读写冲突为例，当进行一组`dst = src0 + src1`的矢量加法计算时，如果`src0`的起始地址在0x0000，`dst`的起始地址为0x1000，结合Bank的排布，可以看到当前`src0`和`dst`的地址分别属于同一个bank和同一个bank group，则存在读写冲突。
+
+当遇到Bank冲突时，会引起算子性能的下降，通常可以通过优化计算逻辑和优化分配地址方式来避免冲突的产生，详情请参考[9201架构的存储单元访问冲突](../../../advanced_programming/hardware_implementation/architecture_spec/npu_arch_9201.md#ub_bank_conflict)。
+
+合理规划内存地址可规避Bank冲突、提升访存吞吐，但AI Core内DMA、Vector、Cube多流水异步执行，数据读写存在强依赖。需要配套同步机制管控多流水线执行时序，避免脏读、计算错乱。
+
+<!-- end id6 -->
+<!-- npu="950" id7 -->
 为了提高数据访问的效率和吞吐量，内部存储采用了bank（大小相等的内存模块）结构设计。以UB为例，[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)产品上，UB总大小为256KB（256 × 1024字节），包含8个bank group，每个bank group包含2个bank。每个bank大小为16KB，由512行组成，每行长度为32B，采用低位地址交织。[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)的UB容量规格请参考[UB bank结构](../../../../operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_2201.md)。
 
 ![UB Bank冲突示意图](../../../../figures/ub_conflict.png)
@@ -196,6 +233,8 @@ Cube计算单元专用的缓存为：L0A Buffer存储左矩阵，L0B Buffer存�
 当遇到Bank冲突时，会引起算子性能的下降，通常可以通过优化计算逻辑和优化分配地址方式来避免冲突的产生，详情请参考[避免Bank冲突](../../../../operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_3510.md)。
 
 合理规划内存地址可规避Bank冲突、提升访存吞吐，但AI Core内DMA、Vector、Cube多流水异步执行，数据读写存在强依赖。需要配套同步机制管控多流水线执行时序，避免脏读、计算错乱。
+<!-- end id7 -->
+<!-- end id5 -->
 
 ## 同步机制
 
@@ -237,7 +276,7 @@ AI Core上的执行单元分别属于不同的执行流水，同步即是保证�
 
 | 同步类型 | 核心作用及场景说明 | 关键接口 | 实现代码示例 |
 |---------|-------------------|----------|-------------|
-| **多流水同步（机制一）** | Mutex互斥锁用于核内异步流水间的同步，功能类似传统CPU锁机制。[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)新引入，比SetFlag/WaitFlag更简便。关于`Mutex::Lock`/`Mutex::Unlock`与`SetFlag`/`WaitFlag`的同步方式差异，以及双缓冲场景下的`MutexID`规划和使用约束，请参考[基于Mutex实现多流水同步](../../../advanced_programming/advanced_kernel_programming/intra_core_sync/mutex_multi_pipeline_sync.md)。 | `Mutex::Lock` & `Mutex::Unlock` | `AscendC::Mutex::Lock<PIPE_MTE2>(mutexId);`<br>`AscendC::DataCopy(srcLocal, srcGlobal, dataSize);`<br>`AscendC::Mutex::Unlock<PIPE_MTE2>(mutexId);`<br>`AscendC::Mutex::Lock<PIPE_V>(mutexId);`<br>`AscendC::Add(dstLocal, src0Local, src1Local, dataSize);`<br>`AscendC::Mutex::Unlock<PIPE_V>(mutexId);` |
+| **多流水同步（机制一）** | Mutex互斥锁用于核内异步流水间的同步，功能类似传统CPU锁机制。[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id8 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id8 -->新引入，比SetFlag/WaitFlag更简便。关于`Mutex::Lock`/`Mutex::Unlock`与`SetFlag`/`WaitFlag`的同步方式差异，以及双缓冲场景下的`MutexID`规划和使用约束，请参考[基于Mutex实现多流水同步](../../../advanced_programming/advanced_kernel_programming/intra_core_sync/mutex_multi_pipeline_sync.md)。 | `Mutex::Lock` & `Mutex::Unlock` | `AscendC::Mutex::Lock<PIPE_MTE2>(mutexId);`<br>`AscendC::DataCopy(srcLocal, srcGlobal, dataSize);`<br>`AscendC::Mutex::Unlock<PIPE_MTE2>(mutexId);`<br>`AscendC::Mutex::Lock<PIPE_V>(mutexId);`<br>`AscendC::Add(dstLocal, src0Local, src1Local, dataSize);`<br>`AscendC::Mutex::Unlock<PIPE_V>(mutexId);` |
 | **多流水同步（机制二）** | SetFlag与WaitFlag实现两条流水间同步等待。引入Mutex后仍保持兼容，但优先推荐Mutex机制。 | `SetFlag` & `WaitFlag` | `AscendC::DataCopy(srcLocal, srcGlobal, dataSize);`<br>`AscendC::SetFlag<HardEvent::MTE2_V>(eventId);`<br>`AscendC::WaitFlag<HardEvent::MTE2_V>(eventId);`<br>`AscendC::Add(dstLocal, src0Local, src1Local, count);` |
 | **单流水同步** | PipeBarrier等待同一流水内前序指令完成，用于同一流水内的前后数据依赖。 | `PipeBarrier` | `AscendC::Add(dstLocal, src0Local, src1Local, count);`<br>`AscendC::PipeBarrier<PIPE_V>();`<br>`AscendC::Sub(dstLocal, dstLocal, src0Local, count);` |
 | **内存访问顺序控制** | 等待所有前序内存访问完成，用于存在数据依赖或内存依赖的场景。 | `DataSyncBarrier` | `AscendC::DataSyncBarrier<AscendC::MemDsbT::DDR>();` |
@@ -296,7 +335,7 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
 }
 ```
 
-[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)新一代架构，引入寄存器可编程能力，在传统UB缓存体系的基础上，开放寄存器（Register）可编程能力，构建出「GM → UB → Register」的三级内存层级。新一代架构下的矢量计算都需要从UB加载到Register寄存器后，再利用Register寄存器进行计算操作。可参考[Reg矢量计算编程](./reg_vector_computation.md)中有关Reg矢量计算编程的描述。
+[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id9 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id9 -->新一代架构，引入寄存器可编程能力，在传统UB缓存体系的基础上，开放寄存器（Register）可编程能力，构建出「GM → UB → Register」的三级内存层级。新一代架构下的矢量计算都需要从UB加载到Register寄存器后，再利用Register寄存器进行计算操作。可参考[Reg矢量计算编程](./reg_vector_computation.md)中有关Reg矢量计算编程的描述。
 
 > 📌 寄存器可编程能力从[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)引入。
 
@@ -373,13 +412,50 @@ __global__ __mix__ void mix_kernel(__gm__ float* x, __gm__ float* y, __gm__ floa
 - 同步事件由开发者使用`SetFlag/WaitFlag(ISASI)`和`PipeBarrier(ISASI)`手动插入，事件的类型和事件ID由开发者自行管理，但需要注意事件ID不能使用6和7（可能与内部使用的事件ID出现冲突，进而出现未定义行为）。
 - 核函数（Kernel）入口处需要完成全局状态寄存器初始化：CANN 9.3.0之前版本需由开发者手动调用[InitSocState](../../../../../api/SIMD-API/basic_api/tool_interface/system_init/InitSocState.md)接口，CANN 9.3.0及以后版本由编译器在核函数入口托管初始化，无需手动调用。因为全局状态寄存器处于不确定状态，若未进行初始化，可能导致算子执行过程中出现未定义行为。在TPipe框架编程中，初始化过程由TPipe完成，无需开发者关注。
 - 核函数（Kernel）结束前需要开发者手动调用[PipeBarrier<PIPE_ALL>()](../../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/PipeBarrier_ISASI.md)。
-- 部分API内部通过软仿真实现，需占用Ascend C预留的UB空间，开发者使用时需关注目标API是否依赖该预留空间（针对[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)，Select等API内部使用了8KB的预留UB空间，用于存储中间数据；针对[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)，Exp等API内部使用了2KB的预留UB空间，用于指令兼容或存储中间数据）。若开启--cce-disable-asc-reserved-ubuf编译选项，在对应产品版本下调用相关API会触发编译期报错。具体API范围见[使用预留UB空间的API列表](#section_reserved_ubuf_api)。
+- 部分API内部通过软仿真实现，需占用Ascend C预留的UB空间，开发者使用时需关注目标API是否依赖该预留空间（针对[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)，Select等API内部使用了8KB的预留UB空间，用于存储中间数据；针对[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id10 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id10 -->，Exp等API内部使用了2KB的预留UB空间，用于指令兼容或存储中间数据）。若开启--cce-disable-asc-reserved-ubuf编译选项，在对应产品版本下调用相关API会触发编译期报错。具体API范围见[使用预留UB空间的API列表](#section_reserved_ubuf_api)。
 - 同时另外一些软仿实现接口内部会占用系统分配的事件ID，如果开发者手动调用`SetFlag/WaitFlag(ISASI)`插入自定义事件ID时会跟接口内部的事件ID产生冲突，所以用户自定义事件ID时，只能支持部分API。具体支持的API列表见[支持的API范围](#section2633193623711)。
 
 ## 支持的API范围<a name="section2633193623711"></a>
 
-<!-- npu="310p" id1 -->
-**表1**  针对Atlas推理系列产品AI Core，支持的API范围<a name="table56285428438"></a>
+<!-- npu="960" id11 -->
+**表**  针对Ascend 960DT系列产品，支持的API范围
+
+| 接口分类 | 接口名称 | 备注 |
+| --- | --- | --- |
+| 基础API > 标量计算 | GetBitCount、CountLeadingZero、CountBitsCntSameAsSignBit、GetSFFValue、Cast（float转half、int32_t）、Cast（float转bfloat16_t）、Cast（多类型转float）、Nop、GetUintDivMagicAndShift、WriteGmByPassDCache、ReadGmByPassDCache | - |
+| 基础API > 矢量计算 > 基础算术 | Exp、Ln、Abs、Reciprocal、Sqrt、Rsqrt、Relu、Neg、Add、Sub、Mul、Div、Max、Min、BilinearInterpolation、Prelu、Mull、Adds、Adds（灵活标量位置）、Muls、Muls（灵活标量位置）、Maxs、Maxs（灵活标量位置）、Mins、Mins（灵活标量位置）、Subs、Divs、LeakyRelu | - |
+| 基础API > 矢量计算 > 逻辑计算 | Not、And、Or、ShiftLeft（左移位数为Tensor）、ShiftRight（右移位数为Tensor）、Ands、Ors、ShiftLeft、ShiftRight | - |
+| 基础API > 矢量计算 > 复合计算 | Axpy、CastDequant、AddRelu、AddReluCast、AddDeqRelu、SubRelu、SubReluCast、MulAddDst、MulCast、FusedMulAdd、MulAddRelu、AbsSub、FusedExpSub、MulsCast、FusedNegMulAddDst、FusedNegMulSubDst、FusedMulSubDst、NegMulDstAdd、NegMulDstSub、MulDstSub | - |
+| 基础API > 矢量计算 > 比较与选择 | Compare、Compares、Compares（灵活标量位置）、GetCmpMask、SetCmpMask、GatherMask、Select、Select（灵活标量位置） | Select不支持：tensor高位切分计算->Select模式0和模式2->不传入mask参数接口中的模式0。 |
+| 基础API > 矢量计算 > 类型转换 | Cast、Truncate | - |
+| 基础API > 矢量计算 > 归约计算 | ReduceMax、ReduceMin、ReduceRepeat、ReduceDataBlock、ReducePairElem | - |
+| 基础API > 矢量计算 > 数据转换 | Transpose | - |
+| 基础API > 矢量计算 > 数据填充 | Duplicate、Brcb、CreateVecIndex | - |
+| 基础API > 矢量计算 > 排序组合 | Sort32、MrgSort、GetMrgSortResult | - |
+| 基础API > 矢量计算 > 离散与聚合 | Gather、Gatherb、Scatter | - |
+| 基础API > 矢量计算 > 掩码操作 | SetMaskCount、SetMaskNorm、SetVectorMask、ResetMask | - |
+| 基础API > 矢量计算 > 量化设置 | SetDeqScale | - |
+| 基础API > 矢量计算 > 数据重排 | Interleave、DeInterleave、PackDataBlock | - |
+| 基础API > 数据搬运 > DataCopy | 基础数据搬运 | 不支持UB（VECIN/VECCALC/VECOUT）->L1 Buffer（TSCM）通路的数据搬运。 |
+|  | 增强数据搬运 | 不支持UB（VECIN/VECCALC/VECOUT）->L1 Buffer（TSCM）通路的数据搬运。 |
+|  | 切片数据搬运 | - |
+|  | 随路转换ND2NZ搬运 | 不支持UB（VECIN/VECCALC/VECOUT）->L1 Buffer（TSCM）通路的数据搬运。 |
+|  | 随路转换NZ2ND搬运 | - |
+|  | 随路量化激活搬运 | - |
+| 基础API > 数据搬运 | Copy、DataCopyPad、SetPadValue、GatherDataCopy、ScatterDataCopy、RemoteDataCopy | DataCopyPad不支持UB（VECIN/VECCALC/VECOUT）->L1 Buffer（TSCM）通路的数据搬运。 |
+| 基础API > 同步控制 > 核内同步 | SetFlag/WaitFlag、PipeBarrier、DataSyncBarrier | - |
+| 基础API > 同步控制 > 核间同步 | CrossCoreSetFlag、CrossCoreWaitFlag、SyncAll | - |
+| 基础API > 缓存控制 | DataCachePreload、DataCacheCleanAndInvalid、ICachePreLoad、GetICachePreloadStatus、MultiDataCachelinePreload、Prefetch、PrefetchStop | - |
+| 基础API > 系统变量访问 | GetBlockNum、GetBlockIdx、GetDataBlockSizeInBytes、GetArchVersion、InitSocState、GetSpr、ClearSpr、GetProgramCounter、GetSubBlockNum、GetSubBlockIdx、GetSystemCycle、SetCtrlSpr、GetCtrlSpr、ResetCtrlSpr | - |
+| 基础API > 原子操作 | SetAtomicAdd、SetAtomicType、DisableDmaAtomic、SetAtomicMax、SetAtomicMin、AtomicAdd、AtomicMin、AtomicMax、AtomicCas、AtomicExch | - |
+| 基础API > 矩阵计算 | Fill、LoadData、LoadDataWithTranspose、LoadDataWithSparse、SetFmatrix、SetLoadDataBoundary、SetLoadDataRepeat、SetLoadDataPaddingValue、Fixpipe、SetFixPipeConfig、SetFixpipeNz2ndFlag、SetFixpipePreQuantFlag、SetAippFunctions、LoadImageToLocal、Mmad、SetHF32Mode、SetHF32TransMode | - |
+| Utils API > C++标准库 > 算法 | max、min、index_sequence | - |
+| Utils API > C++标准库 > 容器函数 | tuple、get、make_tuple | - |
+| Utils API > C++标准库 > 类型特性 | is_convertible、is_same、enable_if、conditional | - |
+<!-- end id11 -->
+
+<!-- npu="310p" id12 -->
+**表**  针对Atlas推理系列产品AI Core，支持的API范围<a name="table56285428438"></a>
 
 <table><thead align="left"><tr id="row46697425436"><th class="cellrowborder" valign="top" width="30.28%" id="mcps1.2.3.1.1"><p id="p866911429430"><a name="p866911429430"></a><a name="p866911429430"></a>接口分类</p>
 </th>
@@ -485,10 +561,10 @@ __global__ __mix__ void mix_kernel(__gm__ float* x, __gm__ float* y, __gm__ floa
 </tr>
 </tbody>
 </table>
-<!-- end id1 -->
+<!-- end id12 -->
 
-<!-- npu="910b" id2 -->
-**表2**  针对Atlas A2系列产品，支持的API范围<a name="table1842818536431"></a>
+<!-- npu="910b" id13 -->
+**表**  针对Atlas A2系列产品，支持的API范围<a name="table1842818536431"></a>
 
 <table><thead align="left"><tr id="row104742531436"><th class="cellrowborder" valign="top" width="29.9%" id="mcps1.2.4.1.1"><p id="p10474205364319"><a name="p10474205364319"></a><a name="p10474205364319"></a>接口分类</p>
 </th>
@@ -687,10 +763,10 @@ __global__ __mix__ void mix_kernel(__gm__ float* x, __gm__ float* y, __gm__ floa
 </tr>
 </tbody>
 </table>
-<!-- end id2 -->
+<!-- end id13 -->
 
-<!-- npu="A3" id3 -->
-**表3**  针对Atlas A3系列产品，支持的API范围<a name="table167051848128"></a>
+<!-- npu="A3" id14 -->
+**表**  针对Atlas A3系列产品，支持的API范围<a name="table167051848128"></a>
 
 <table><thead align="left"><tr id="row07054481922"><th class="cellrowborder" valign="top" width="29.630000000000003%" id="mcps1.2.4.1.1"><p id="p135155581014"><a name="p135155581014"></a><a name="p135155581014"></a>接口分类</p>
 </th>
@@ -902,10 +978,10 @@ __global__ __mix__ void mix_kernel(__gm__ float* x, __gm__ float* y, __gm__ floa
 </tr>
 </tbody>
 </table>
-<!-- end id3 -->
+<!-- end id14 -->
 
-<!-- npu="950" id4 -->
-**表4**  针对Ascend 950PR&950DT系列产品，支持的API范围<a name="table1798673512413"></a>
+<!-- npu="950" id15 -->
+**表**  针对Ascend 950PR&950DT系列产品，支持的API范围<a name="table1798673512413"></a>
 
 <table><thead align="left"><tr id="row109864353413"><th class="cellrowborder" valign="top" width="29.630000000000003%" id="mcps1.2.4.1.1"><p id="p1098613524117"><a name="p1098613524117"></a><a name="p1098613524117"></a>接口分类</p>
 </th>
@@ -1117,7 +1193,7 @@ __global__ __mix__ void mix_kernel(__gm__ float* x, __gm__ float* y, __gm__ floa
 </tr>
 </tbody>
 </table>
-<!-- end id4 -->
+<!-- end id15 -->
 
 ## 使用预留UB空间的API范围<a name="section_reserved_ubuf_api"></a>
 
@@ -1126,18 +1202,18 @@ __global__ __mix__ void mix_kernel(__gm__ float* x, __gm__ float* y, __gm__ floa
 >[!CAUTION]注意
 > 同一接口若提供多个重载原型，可能只有部分原型会使用UB预留空间。
 
-<!-- npu="A3,910b" id5 -->
-**表5**  针对 [NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md#npu-arch)，使用预留UB空间的API范围
+<!-- npu="A3,910b" id16 -->
+**表**  针对 [NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md#npu-arch)，使用预留UB空间的API范围
 
 | API类别 | API名 |
 | --- | --- |
 | 基础API | AddDeqRelu、Select |
 | 高阶API | Digamma、Lgamma、Power、Sign、LayerNorm、DropOut、SelectWithBytesMask |
 
-<!-- end id5 -->
+<!-- end id16 -->
 
-<!-- npu="950" id6 -->
-**表6**  针对 [NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md#npu-arch)，使用预留UB空间的API范围
+<!-- npu="950,960" id17 -->
+**表**  针对 [NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md#npu-arch)<!-- npu="960" id18 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md#npu-arch)<!-- end id18 -->，使用预留UB空间的API范围
 
 | API类别 | API名 |
 | --- | --- |
@@ -1153,4 +1229,4 @@ __global__ __mix__ void mix_kernel(__gm__ float* x, __gm__ float* y, __gm__ floa
 | Utils API > 调测接口（SIMD VF） | printf、asc_dump_reg、asc_dump、asc_dump_ubuf |
 | 高阶API | AscendAntiQuant、AdjustSoftMaxRes、TopK |
 
-<!-- end id6 -->
+<!-- end id17 -->

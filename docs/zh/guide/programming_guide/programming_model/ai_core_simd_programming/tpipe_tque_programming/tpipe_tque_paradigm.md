@@ -42,8 +42,8 @@
 
 ```cpp
 AscendC::TPipe pipe;                                // 创建全局资源管理器
-AscendC::TQue<AscendC::TPosition::VecIn, 1> queIn;  // 创建CopyIn阶段队列
-AscendC::TQue<AscendC::TPosition::VecOut, 1> queOut;// 创建CopyOut阶段队列
+AscendC::TQue<AscendC::TPosition::VECIN, 1> queIn;  // 创建CopyIn阶段队列
+AscendC::TQue<AscendC::TPosition::VECOUT, 1> queOut;// 创建CopyOut阶段队列
 // Init阶段
 pipe.InitBuffer(queIn, 2, 1024);                    // 开启DoubleBuffer，将待处理数据一分为二，实现流水并行
 pipe.InitBuffer(queOut, 2, 1024);
@@ -183,7 +183,7 @@ __aicore__ inline void MatmulLeakyKernel<aType, bType, cType, biasType>::Process
         AscendC::LeakyRelu(reluOutLocal, reluOutLocal, (cType)alpha, tiling.baseM * tiling.baseN);
         reluOutQueue_.EnQue(reluOutLocal);
         // 步骤5：将输出结果搬运回Global Memory
-        reluOutQueue_.DeQue<cType>();
+        reluOutLocal = reluOutQueue_.DeQue<cType>();
         ...
         AscendC::DataCopy(cGlobal[startOffset], reluOutLocal, copyParam);
         reluOutQueue_.FreeTensor(reluOutLocal);

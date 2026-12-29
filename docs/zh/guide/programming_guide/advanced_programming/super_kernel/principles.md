@@ -19,6 +19,9 @@ SuperKernel是一种算子的二进制融合技术。与源码融合不同，它
 > <!-- npu="950" id3 -->
 > - Ascend 950PR&950DT系列产品：仅支持通过npugraph_ex后端开启SuperKernel，不支持GE图模式。
 > <!-- end id3 -->
+> <!-- npu="960" id4 -->
+> - Ascend 960DT系列产品：不支持。
+> <!-- end id4 -->
 
 ## 性能收益来源
 

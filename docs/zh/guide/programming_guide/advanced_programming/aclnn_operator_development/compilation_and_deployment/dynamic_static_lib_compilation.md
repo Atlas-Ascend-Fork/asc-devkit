@@ -15,15 +15,18 @@
 | 静态库 | `TYPE STATIC` | `lib${vendor_name}.a` | 应用工程静态链接，通过aclnn方式执行算子。 |
 
 算子动态库和静态库编译支持以下产品范围：
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品
 <!-- end id3 -->
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品
+<!-- end id4 -->
 
 开始前需完成以下准备：
 

@@ -12,7 +12,7 @@ AI Core采用分级存储架构，不同计算单元的编程视角有所差异�
 
 **Cube矩阵计算**：采用「Global Memory → L1/L0系列Buffer」两级层级，其中L1 Buffer、L0A/L0B Buffer、L0C Buffer均服务于矩阵计算。
 
-**Vector矢量计算**：传统架构采用「Global Memory → UB」两级层级；[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)引入寄存器后构建「Global Memory → UB → Register」三级层级。Global Memory存放输入输出数据，Unified Buffer（UB）作为矢量计算数据中间缓存，Register位于Vector计算单元最内层，直接与矢量计算执行单元交互。
+**Vector矢量计算**：传统架构采用「Global Memory → UB」两级层级；[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id1 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id1 -->引入寄存器后构建「Global Memory → UB → Register」三级层级。Global Memory存放输入输出数据，Unified Buffer（UB）作为矢量计算数据中间缓存，Register位于Vector计算单元最内层，直接与矢量计算执行单元交互。
 
 ![AI Core存储层次结构](../../../../figures/aicore_mem_2.drawio.svg)
 
@@ -117,7 +117,7 @@ __global__ __vector__ void add_custom(...)
 
 #### AIV内部存储之Register File
 
-[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)引入寄存器可编程能力，Vector计算单元的所有计算均需经「GM → UB → Register」三级数据流转，在寄存器上完成矢量计算。C语言编程通过直接定义寄存器变量方式进行寄存器编程。可参考[Reg矢量计算编程](./reg_vector_computation.md)中，有关寄存器类型等描述。
+[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id2 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id2 -->引入寄存器可编程能力，Vector计算单元的所有计算均需经「GM → UB → Register」三级数据流转，在寄存器上完成矢量计算。C语言编程通过直接定义寄存器变量方式进行寄存器编程。可参考[Reg矢量计算编程](./reg_vector_computation.md)中，有关寄存器类型等描述。
 
 #### AIC内部存储L1 Buffer & L0 Buffer
 
@@ -152,7 +152,7 @@ __cc__ half l0c_buffer[m_size * n_size]; // L0C Buffer, 64 bytes aligned
 
 同时为优化矩阵乘法等计算密集型任务、提升Cube计算效率，AI Core的L1、L0 Buffer均采用分形内存排布格式（硬件定制化内存布局，适配矩阵计算访存特征）。不同硬件产品的分形格式存在差异，对比如下表：
 
-**表 1** 不同产品型号的分形格式对比
+**表** 不同产品型号的分形格式对比
 
 | 存储单元 | [NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md) | [NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md) |
 |---------|----------------------------|---------------------------|
@@ -161,12 +161,49 @@ __cc__ half l0c_buffer[m_size * n_size]; // L0C Buffer, 64 bytes aligned
 | L0B Buffer | Zn | Zn |
 | L0C Buffer | Nz | Nz |
 
+<!-- npu="960" id3 -->
+
+针对Ascend 960DT系列产品：
+
+**表** 存储单元分形格式
+
+| 存储单元 | [NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md) |
+|---------|-------|
+| L1 Buffer | Nz |
+| L0A Buffer | Nz |
+| L0B Buffer | Zn |
+| L0C Buffer | Nz |
+
+<!-- end id3 -->
+
 以`Nz`为例，内存排布如下图所示，整块内存通过大N外部column major（列主序）+ 小z内部row major（行主序）存放。
 
 ![Nz内存排布示意图](../../../../figures/nz_layout.drawio.svg)
 
+<!-- npu="950,960" id4 -->
 #### Bank冲突
 
+<!-- npu="960" id5 -->
+上文介绍了各类内部存储的定义、排布格式。由于AI Core内部存储采用Bank分组架构，不当的内存访问会引发Bank冲突，进而降低算子性能。下面以Unified Buffer为例，介绍Bank冲突的相关原理，在[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)产品上，Unified Buffer总大小为384KB（384 × 1024字节），包含8个bank group，每个bank group包含4个bank。每个bank大小为12KB，由384行组成，每行长度为32B，采用低位地址交织。[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)、[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)的UB容量规格请参考相应硬件架构文档。
+
+<img src="../../../../figures/9201_ub_layout.png" alt="9201 UB Bank冲突示意图" width="800" />
+
+该架构地址使用低位编址，地址排布如下图所示，每个bank可以独立地进行数据的读写操作，允许多个数据请求同时进行。然而，当多个读写操作试图同时访问同一个bank，由于硬件资源的限制，这些操作必须排队等待，会导致bank冲突，引起性能下降。
+
+![低位交织地址排布](../../../../figures/9201_ub_addr.png)
+
+每个bank一拍只能完成一读或者一写，每个bank group最多只允许2读0写、0读2写或者1读1写。根据内存结构，bank冲突主要可以分为以下三种类型：
+
+- 读写冲突：读操作和写操作同时尝试访问同一个bank，或者两个读操作和一个写操作同时尝试访问同一个bank group。
+- 写写冲突：两个写操作同时尝试访问同一个bank，或者两个以上写操作同时尝试访问同一个bank group。
+- 读读冲突：两个读操作同时尝试访问同一个bank，或者两个以上读操作同时尝试访问同一个bank group。
+
+以读写冲突为例，当进行一组`dst = src0 + src1`的矢量加法计算时，如果`src0`的起始地址在0x0000，`dst`的起始地址为0x1000，结合Bank的排布，可以看到当前`src0`和`dst`的地址分别属于同一个bank和同一个bank group，则存在读写冲突。
+
+当遇到Bank冲突的时候，会引起算子性能的下降，通常可以通过优化计算逻辑和优化分配地址方式来避免冲突的产生。详情请参考[9201架构的存储单元访问冲突](../../../advanced_programming/hardware_implementation/architecture_spec/npu_arch_9201.md#ub_bank_conflict)。
+
+<!-- end id5 -->
+<!-- npu="950" id6 -->
 上文介绍了各类内部存储的定义、排布格式。由于AI Core内部存储采用Bank分组架构，不当的内存访问会引发Bank冲突，进而降低算子性能。下面以UB为例，介绍Bank冲突的相关原理，在[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)产品上，UB总大小为256KB（256 × 1024字节），包含8个bank group，每个bank group包含2个bank。每个bank大小为16KB，由512行组成，每行长度为32B，采用低位地址交织。[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)的UB容量规格请参考相应硬件架构文档。
 
 ![UB Bank冲突示意图](../../../../figures/ub_conflict.drawio.svg)
@@ -185,6 +222,8 @@ __cc__ half l0c_buffer[m_size * n_size]; // L0C Buffer, 64 bytes aligned
 
 当遇到Bank冲突的时候，会引起算子性能的下降，通常可以通过优化计算逻辑和优化分配地址方式来避免冲突的产生。详情请参考[避免Bank冲突](../../../../operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_3510.md)。
 
+<!-- end id6 -->
+<!-- end id4 -->
 ## 同步机制
 
 前文介绍了AI Core的多级存储与计算单元架构。由于DMA搬运、矢量计算、矩阵计算等单元均为异步并行执行，数据读写、计算操作存在强依赖，因此必须依靠同步机制管控执行时序，保证程序逻辑正确。在编程场景中，同步是指协调多个执行单元（如线程、进程等）对共享资源的访问顺序和时机，以保障程序执行结果的正确性。若未通过同步机制严格控制执行顺序，会导致计算结果不一致、程序行为不可预测等问题。
@@ -227,8 +266,8 @@ AI Core上的执行单元分别属于不同的执行流水，同步即是保证�
 
 | 同步类型 | 核心作用及场景说明 | 关键接口 | 实现代码示例 |
 |---------|-------------------|---------|-------------|
-| 多流水同步（机制一） | 通过"锁定-释放"指定流水的方式，解决核内异步流水间的同步依赖问题；该机制功能类似于传统CPU的锁机制，是[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)新引入的同步方式，相较于notify/wait更易使用。同步原理及双缓冲场景中的数据依赖和Buffer复用，请参考[基于Mutex实现多流水同步](../../../advanced_programming/advanced_kernel_programming/intra_core_sync/mutex_multi_pipeline_sync.md)。 | `asc_lock` & `asc_unlock` | `uint8_t mutex_id = 1;`<br>`asc_lock(PIPE_MTE2, mutex_id);`<br>`asc_copy_gm2ub((__ubuf__ void*)src0, ...);`<br>`asc_unlock(PIPE_MTE2, mutex_id);`<br>`asc_lock(PIPE_V, mutex_id);`<br>`asc_add(shared_buffer, x_local, y_local);`<br>`asc_unlock(PIPE_V, mutex_id);` |
-| 多流水同步（机制二） | 通过notify与wait机制实现两条流水间的同步等待，用于核内异步流水的同步协调。[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)引入mutex机制后，仍保持对该接口的兼容支持，但优先推荐使用mutex机制进行多流水同步。 | `asc_sync_notify` & `asc_sync_wait` | `asc_copy_gm2ub((__ubuf__ void*)src0, ...);`<br>`asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);`<br>`asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);`<br>`asc_add(dst, src1, src0, total_length);` |
+| 多流水同步（机制一） | 通过"锁定-释放"指定流水的方式，解决核内异步流水间的同步依赖问题；该机制功能类似于传统CPU的锁机制，是[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id7 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id7 -->新引入的同步方式，相较于notify/wait更易使用。同步原理及双缓冲场景中的数据依赖和Buffer复用，请参考[基于Mutex实现多流水同步](../../../advanced_programming/advanced_kernel_programming/intra_core_sync/mutex_multi_pipeline_sync.md)。 | `asc_lock` & `asc_unlock` | `uint8_t mutex_id = 1;`<br>`asc_lock(PIPE_MTE2, mutex_id);`<br>`asc_copy_gm2ub((__ubuf__ void*)src0, ...);`<br>`asc_unlock(PIPE_MTE2, mutex_id);`<br>`asc_lock(PIPE_V, mutex_id);`<br>`asc_add(shared_buffer, x_local, y_local);`<br>`asc_unlock(PIPE_V, mutex_id);` |
+| 多流水同步（机制二） | 通过notify与wait机制实现两条流水间的同步等待，用于核内异步流水的同步协调。[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id8 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id8 -->引入mutex机制后，仍保持对该接口的兼容支持，但优先推荐使用mutex机制进行多流水同步。 | `asc_sync_notify` & `asc_sync_wait` | `asc_copy_gm2ub((__ubuf__ void*)src0, ...);`<br>`asc_sync_notify(PIPE_MTE2, PIPE_V, EVENT_ID0);`<br>`asc_sync_wait(PIPE_MTE2, PIPE_V, EVENT_ID0);`<br>`asc_add(dst, src1, src0, total_length);` |
 | 单流水同步 | 等待同一流水内前序指令完成，用于同一流水内存在前后数据依赖。 | `asc_sync_pipe` & `asc_sync_mte2等` | `asc_add(dst, src1, src0, total_length);`<br>`asc_sync_pipe(PIPE_V);`<br>`asc_sub(dst, dst, src0, total_length);` |
 | 内存访问顺序控制 | 等待所有前序内存访问完成，用于存在数据依赖或内存依赖的场景。 | `asc_sync_data_barrier` | `asc_sync_data_barrier(mem_dsb_t::DSB_ALL);` |
 
@@ -339,7 +378,7 @@ __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ f
 }
 ```
 
-以上为传统架构的矢量计算编程方式；[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)新增寄存器能力，编程模式有所变化：在传统UB缓存体系的基础上，开放寄存器（Register）可编程能力，构建出「Global Memory → UB → Register」的三级内存层级。新一代架构下的矢量计算都需要从UB加载到Register寄存器后，再利用Register寄存器进行计算操作。可参考[Reg矢量计算编程](./reg_vector_computation.md)中有关Reg矢量计算编程的描述。
+以上为传统架构的矢量计算编程方式；[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id9 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id9 -->新增寄存器能力，编程模式有所变化：在传统UB缓存体系的基础上，开放寄存器（Register）可编程能力，构建出「Global Memory → UB → Register」的三级内存层级。新一代架构下的矢量计算都需要从UB加载到Register寄存器后，再利用Register寄存器进行计算操作。可参考[Reg矢量计算编程](./reg_vector_computation.md)中有关Reg矢量计算编程的描述。
 
 ### Cube矩阵计算
 

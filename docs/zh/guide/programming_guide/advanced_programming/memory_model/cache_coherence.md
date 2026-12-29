@@ -8,9 +8,23 @@
 
 Cache用于缓存后续可能重复访问的数据或指令，降低访问GM的开销。一次Cache加载通常不是只加载被访问的单个字节或单个变量，而是把该地址所在的一段连续数据作为一个整体加载到Cache中，这个整体称为Cache Line。
 
-Cache Line是Cache加载、失效、写回的最小操作粒度。例如访问GM内存时，会将GM里一个Cache Line长度内相邻的数据加载到L2 Cache缓存，利用空间局部性提高访问效率。Cache Line是硬件真正搬入、标记、替换和写回缓存数据的最小粒度，直接影响性能和一致性。<!-- npu="950" id1 -->[NPU架构版本3510](../../language_extension/simd_builtin_keywords.md)支持L2 Cache、DCache、ICache、SIMT DCache、NDDMA Cache；<!-- end id1 -->[NPU架构版本2201](../../language_extension/simd_builtin_keywords.md)支持L2 Cache、DCache和ICache。本文讨论的通用Cache单元信息如下：<a name="cache_unit_info"></a>
+Cache Line是Cache加载、失效、写回的最小操作粒度。例如访问GM内存时，会将GM里一个Cache Line长度内相邻的数据加载到L2 Cache缓存，利用空间局部性提高访问效率。Cache Line是硬件真正搬入、标记、替换和写回缓存数据的最小粒度，直接影响性能和一致性。<!-- npu="960" id1 -->[NPU架构版本9201](../../language_extension/simd_builtin_keywords.md)支持L2 Cache、DCache、ICache、SIMT DCache、NDDMA Cache；<!-- end id1 --><!-- npu="950" id2 -->[NPU架构版本3510](../../language_extension/simd_builtin_keywords.md)支持L2 Cache、DCache、ICache、SIMT DCache、NDDMA Cache；<!-- end id2 -->[NPU架构版本2201](../../language_extension/simd_builtin_keywords.md)支持L2 Cache、DCache和ICache。本文讨论的通用Cache单元信息如下：<a name="cache_unit_info"></a>
 
-<!-- npu="950" id15 -->
+<!-- npu="960" id3 -->
+**NPU架构版本9201Cache单元信息**
+
+| 存储单元 | 位置 | 数据一致性说明 | [NPU架构版本9201](../../language_extension/simd_builtin_keywords.md)Cache Line大小 | [NPU架构版本9201](../../language_extension/simd_builtin_keywords.md)Cache大小 |
+| --- | --- | --- | --- | --- |
+| L2 Cache | 核外共享缓存 | 多个核共享，不考虑多个核之间的Cache副本不一致问题 | 128B/512B | 160MB |
+| AIC ICache | Scalar取指缓存 | 只读，不考虑多个核之间的数据不一致问题 | 128B | 32KB |
+| AIV ICache | Scalar取指缓存 | 只读，不考虑多个核之间的数据不一致问题 | 128B | 16KB |
+| AIC DCache | Scalar数据缓存 | 每个核独立缓存，需要考虑多个核之间的数据一致性问题 | 64B | 32KB |
+| AIV DCache | Scalar数据缓存 | 每个核独立缓存，需要考虑多个核之间的数据一致性问题 | 64B | 32KB |
+| SIMT DCache | SIMT数据缓存 | 每个核独立缓存，需要考虑多个核之间的数据一致性问题 | 128B | 32KB~128KB |
+
+<!-- end id3 -->
+
+<!-- npu="950" id4 -->
 **NPU架构版本3510Cache单元信息**
 
 | 存储单元 | 位置 | 数据一致性说明 | [NPU架构版本3510](../../language_extension/simd_builtin_keywords.md)Cache Line大小 | [NPU架构版本3510](../../language_extension/simd_builtin_keywords.md)Cache大小 |
@@ -22,9 +36,9 @@ Cache Line是Cache加载、失效、写回的最小操作粒度。例如访问GM
 | AIV DCache | Scalar数据缓存 | 每个核独立缓存，需要考虑多个核之间的数据一致性问题 | 64B | 32KB |
 | SIMT DCache | SIMT数据缓存 | 每个核独立缓存，需要考虑多个核之间的数据一致性问题 | 128B | 32KB~128KB |
 
-<!-- end id15 -->
+<!-- end id4 -->
 
-<!-- npu="A3,910b" id20 -->
+<!-- npu="A3,910b" id5 -->
 **NPU架构版本2201Cache单元信息**
 
 | 存储单元 | 位置 | 数据一致性说明 | [NPU架构版本2201](../../language_extension/simd_builtin_keywords.md)Cache Line大小 | [NPU架构版本2201](../../language_extension/simd_builtin_keywords.md)Cache大小 |
@@ -35,9 +49,9 @@ Cache Line是Cache加载、失效、写回的最小操作粒度。例如访问GM
 | AIC DCache | Scalar数据缓存 | 每个核独立缓存，需要考虑多个核之间的数据一致性问题 | 64B | 16KB |
 | AIV DCache | Scalar数据缓存 | 每个核独立缓存，需要考虑多个核之间的数据一致性问题 | 64B | 32KB |
 
-<!-- end id20 -->
+<!-- end id5 -->
 
-同一份数据可能同时存在于GM、L2 Cache、DCache<!-- npu="950" id2 -->、SIMT DCache<!-- end id2 -->等多个位置。对于每个核独立维护的Cache，同一地址或同一Cache Line可能在不同核内形成不同副本：
+同一份数据可能同时存在于GM、L2 Cache、DCache<!-- npu="950,960" id6 -->、SIMT DCache<!-- end id6 -->等多个位置。对于每个核独立维护的Cache，同一地址或同一Cache Line可能在不同核内形成不同副本：
 
 - 某个核已经在本核Cache中修改了数据，但GM或其他核的Cache中仍保留旧值；
 - 某个核读取前已经缓存过旧值，即使GM后来被其他路径更新，后续读取仍可能继续命中旧副本。
@@ -219,11 +233,11 @@ T6                                                Scalar.LOAD A -> 1
 
 还有一类问题来自Cache Line粒度。普通Scalar写后续以64B Cache Line为单位写回；多个核即使写的是同一条Cache Line中的不同字段，也可能在各自写回整条Cache Line时覆盖对方结果。此类场景可以通过让不同核操作的地址至少相隔Cache Line大小，或使用ReadGmBypassDCache和WriteGmBypassDCache降低风险。
 
-<!-- npu="950" id3 -->
+<!-- npu="950,960" id7 -->
 
 #### Atomic访问导致的DCache缓存一致性
 
-[NPU架构版本3510](../../language_extension/simd_builtin_keywords.md)支持Scalar原子操作，Scalar原子操作可以看成对某个GM地址执行的读-改-写事件，但是Scalar原子操作会绕过DCache，因此会导致缓存一致性。例如C API [asc_atomic_add](../../../../api/SIMD-API/c_api/atomic/scalar_atomic/asc_atomic_add.md)，该接口在指定GM地址上执行原子加操作。原子操作保证的是这一次读-改-写不会被其他原子更新打断，但它不会自动清理同一地址在DCache中的旧副本或Dirty副本。
+[NPU架构版本3510](../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id8 -->，[NPU架构版本9201](../../language_extension/simd_builtin_keywords.md)<!-- end id8 -->支持Scalar原子操作，Scalar原子操作可以看成对某个GM地址执行的读-改-写事件，但是Scalar原子操作会绕过DCache，因此会导致缓存一致性。例如C API [asc_atomic_add](../../../../api/SIMD-API/c_api/atomic/scalar_atomic/asc_atomic_add.md)，该接口在指定GM地址上执行原子加操作。原子操作保证的是这一次读-改-写不会被其他原子更新打断，但它不会自动清理同一地址在DCache中的旧副本或Dirty副本。
 
 因此，如果同一GM地址此前被普通Scalar路径访问过，就需要分析原子事件和DCache事件的一致性问题：
 
@@ -325,7 +339,7 @@ T3        Scalar.DCCI A
 T4        Scalar.LOAD A -> 1
           // 重新从GM获取Atomic更新后的新值
 ```
-<!-- end id3 -->
+<!-- end id7 -->
 
 #### 软件维护Scalar访问GM的DCache一致性
 
@@ -450,13 +464,13 @@ ICache用于缓存Scalar单元最近使用或频繁使用的指令。Scalar读�
 
 从缓存一致性角度看，ICache缓存的是指令而不是普通数据，并且是只读Cache，因此一般不涉及普通数据路径上的Cache副本不一致问题。
 
-<!-- npu="950" id4 -->
+<!-- npu="950,960" id9 -->
 
 ### SIMT DCache与GM的缓存一致性
 
 #### SIMT DCache访问路径
 
-[NPU架构版本3510](../../language_extension/simd_builtin_keywords.md)新增SIMT相关硬件单元。SIMT访存会涉及SIMT DCache：SIMT DCache复用UB中的一部分空间，用于缓存SIMT线程访问GM时的数据。SIMT DCache空间可配置范围为32KB到128KB，实际大小由UB总大小扣除静态内存、动态内存和预留空间后确定，若剩余空间超过128KB，SIMT DCache大小固定为128KB。SIMT也提供[`asc_ldcg`](../../../../api/SIMT-API/memory_access_functions/asc_ldcg.md)、[`asc_stcg`](../../../../api/SIMT-API/memory_access_functions/asc_stcg.md)等接口表达不占用或绕过SIMT DCache的访问意图，因此本节按带Cache路径和no cache路径分别分析。
+[NPU架构版本3510](../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id10 -->，[NPU架构版本9201](../../language_extension/simd_builtin_keywords.md)<!-- end id10 -->新增SIMT相关硬件单元。SIMT访存会涉及SIMT DCache：SIMT DCache复用UB中的一部分空间，用于缓存SIMT线程访问GM时的数据。SIMT DCache空间可配置范围为32KB到128KB，实际大小由UB总大小扣除静态内存、动态内存和预留空间后确定，若剩余空间超过128KB，SIMT DCache大小固定为128KB。SIMT也提供[`asc_ldcg`](../../../../api/SIMT-API/memory_access_functions/asc_ldcg.md)、[`asc_stcg`](../../../../api/SIMT-API/memory_access_functions/asc_stcg.md)等接口表达不占用或绕过SIMT DCache的访问意图，因此本节按带Cache路径和no cache路径分别分析。
 
 SIMT读GM的底层实现：先从SIMT DCache读取，未命中再访问L2 Cache或GM，并把数据缓存到L2 Cache和SIMT DCache中。L2 Cache与GM之间的数据一致性由硬件保证，但SIMT DCache与GM之间不保证一致性。因此，如果同一GM地址已经被其他核、Scalar路径或MTE路径更新，而当前SIMT DCache中仍有旧副本，后续SIMT读可能继续命中旧值。
 
@@ -530,7 +544,7 @@ WAR场景要求前序读操作读取到后续写操作发生之前的旧值。�
 | VF_SIMT<br>（cache/no cache） | 前读VF_SIMT.LOAD<br>sync V/VF→S<br>后写Scalar.STORE | 前读VF_SIMT.LOAD<br>sync V/VF→S<br>后写Scalar.STORE | 前读VF_SIMT.LOAD<br>sync SIMT->SIMT（同线程内无需同步）<br>后写VF_SIMT.STORE | 前读VF_SIMT.LOAD<br>sync SIMT->SIMT（同线程内无需同步）<br>后写VF_SIMT.STORE | 前读VF_SIMT.LOAD<br>sync V/VF→MTE3<br>后写MTE3.STORE | 前读VF_SIMT.LOAD<br>sync V/VF→FixPipe<br>后写FixPipe.STORE |
 
 WAR表不要求读端失效Cache副本，因为目标是读取写前旧值；维护重点是等待前序读完成并建立到后续写路径的顺序。若前序访问和后续访问位于不同AI Core，表中的`sync V/VF→S`、`sync V/VF→MTE3`和`sync V/VF→FixPipe`不能跨核生效，应先在前序访问所在核完成读取之后发送核间通知；后序访问所在核收到通知后，再处理本核读端或写端可能存在的Cache副本。
-<!-- end id4 -->
+<!-- end id9 -->
 
 ### UB与DCache的缓存一致性
 
@@ -606,16 +620,16 @@ C API中提供了[`asc_ub_dcci_single`](../../../../api/SIMD-API/c_api/cache_ctr
 
 ## 原子操作与一致性
 
-原子操作用于多个执行单元、多个线程或多个核并发更新同一地址时，将一次读-改-写过程作为不可被其他更新打断的事件。原子操作可以避免同一地址上的更新丢失，但不等价于缓存一致性处理，也不等价于同步屏障。判断atomic操作下的缓存一致性，需要同时看两个问题：atomic操作实际更新的是GM还是UB，以及同一地址是否还被普通DCache<!-- npu="950" id5 -->、SIMT DCache<!-- end id5 -->或MTE等其他路径访问。
+原子操作用于多个执行单元、多个线程或多个核并发更新同一地址时，将一次读-改-写过程作为不可被其他更新打断的事件。原子操作可以避免同一地址上的更新丢失，但不等价于缓存一致性处理，也不等价于同步屏障。判断atomic操作下的缓存一致性，需要同时看两个问题：atomic操作实际更新的是GM还是UB，以及同一地址是否还被普通DCache<!-- npu="950,960" id11 -->、SIMT DCache<!-- end id11 -->或MTE等其他路径访问。
 
-下面按atomic事件发起路径分类说明：<!-- npu="950" id6 -->Scalar原子、<!-- end id6 -->MTE3随路原子、FixPipe随路原子<!-- npu="950" id7 -->和SIMT原子<!-- end id7 -->。本节只说明这些atomic事件放入一致性分析时需要关注的Cache行为，接口细节可参考对应API文档。
+下面按atomic事件发起路径分类说明：<!-- npu="950,960" id12 -->Scalar原子、<!-- end id12 -->MTE3随路原子、FixPipe随路原子<!-- npu="950,960" id13 -->和SIMT原子<!-- end id13 -->。本节只说明这些atomic事件放入一致性分析时需要关注的Cache行为，接口细节可参考对应API文档。
 
-<!-- npu="950" id8 -->
+<!-- npu="950,960" id14 -->
 
 ### Scalar原子操作与DCache一致性
 
-[NPU架构版本3510](../../language_extension/simd_builtin_keywords.md)支持Scalar原子操作，Scalar原子操作和普通Scalar读写GM混用时，需要按DCache与GM的一致性来分析，详细处理方式参考[Atomic访问导致的DCache缓存一致性](#atomic访问导致的dcache缓存一致性)。
-<!-- end id8 -->
+[NPU架构版本3510](../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id15 -->，[NPU架构版本9201](../../language_extension/simd_builtin_keywords.md)<!-- end id15 -->支持Scalar原子操作，Scalar原子操作和普通Scalar读写GM混用时，需要按DCache与GM的一致性来分析，详细处理方式参考[Atomic访问导致的DCache缓存一致性](#atomic访问导致的dcache缓存一致性)。
+<!-- end id14 -->
 
 ### MTE3随路原子操作与DCache一致性
 
@@ -637,18 +651,18 @@ FixPipe常用于`L0C Buffer -> GM`或相关矩阵搬出路径。对一致性分�
 - 如果FixPipe随路原子后，消费者通过Scalar普通路径读取GM，需要等待FixPipe写GM完成，并在读端处理DCache旧副本。
 - 如果多个流水或多个核都对同一GM地址做随路原子，原子操作只保证每次GM读-改-写不被打断；不同流水、不同核之间的启动顺序仍应由同步或算法协议保证。
 
-<!-- npu="950" id9 -->
+<!-- npu="950,960" id16 -->
 
 ### SIMT原子操作与缓存一致性
 
-[NPU架构版本3510](../../language_extension/simd_builtin_keywords.md)支持SIMT原子操作，SIMT原子操作可能作用于UB，也可能作用于GM；接口例子可参考[asc_atomic_add](../../../../api/SIMT-API/atomic_operations/asc_atomic_add.md)。它保证的是同一地址上这一次读-改-写具有原子性，不保证多个线程之间的执行顺序。
+[NPU架构版本3510](../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id17 -->，[NPU架构版本9201](../../language_extension/simd_builtin_keywords.md)<!-- end id17 -->支持SIMT原子操作，SIMT原子操作可能作用于UB，也可能作用于GM；接口例子可参考[asc_atomic_add](../../../../api/SIMT-API/atomic_operations/asc_atomic_add.md)。它保证的是同一地址上这一次读-改-写具有原子性，不保证多个线程之间的执行顺序。
 
 分析缓存一致性时，需要先区分目标地址：
 
 - 目标是UB时，主要关注同一Thread Block内线程之间对共享UB数据的可见性和执行顺序；如果同一段UB数据还被Scalar以DCache模式读取，需要结合处理[DCache与UB的一致性](#ub与dcache的缓存一致性)。
 - 目标是GM时，需要把SIMT原子更新GM、SIMT普通读写GM、Scalar普通读写GM、MTE搬运GM放在同一张可见性图里分析。原子操作本身不能替代SIMT DCache或Scalar DCache的旧副本处理；若后续通过默认SIMT读或Scalar普通读读取同一GM地址，仍需要按[SIMT缓存一致性](#simt-dcache与gm的缓存一致性)或[DCache缓存一致性](#dcache与gm的缓存一致性)处理读端可能存在的旧Cache副本。
 - 如果不同Thread Block或不同AI Core通过GM标志位配合SIMT原子操作通信，仍需要结合内存栅栏、原子操作、轮询协议以及必要的Cache处理建立完整同步关系，不能只依赖原子操作本身。
-<!-- end id9 -->
+<!-- end id16 -->
 
 ## 预取
 
@@ -670,7 +684,7 @@ DCache是每个核内独立的缓存，因此DCache预取会在当前核DCache�
 
 ## 总结
 
-缓存一致性问题的核心是同一份数据可能同时存在于GM、DCache、<!-- npu="950" id10 -->SIMT DCache、<!-- end id10 -->UB等不同位置。软件需要根据访问路径和RAW、WAW、WAR依赖关系，显式处理Cache副本和执行顺序。
+缓存一致性问题的核心是同一份数据可能同时存在于GM、DCache、<!-- npu="950,960" id18 -->SIMT DCache、<!-- end id18 -->UB等不同位置。软件需要根据访问路径和RAW、WAW、WAR依赖关系，显式处理Cache副本和执行顺序。
 
 实际编程时重点关注以下规则：
 

@@ -72,12 +72,15 @@ AI Core负责执行矩阵、矢量计算密集的任务，其包括以下组成�
 ><!-- npu="A3" id4 -->
 >- Atlas A3系列产品：分离模式
 ><!-- end id4 -->
-><!-- npu="950" id5 -->
->- Ascend 950PR&950DT系列产品：分离模式
+><!-- npu="960" id5 -->
+>- Ascend 960DT系列产品：分离模式
 ><!-- end id5 -->
-><!-- npu="310b" id6 -->
->- Atlas 200I/500 A2推理产品：耦合模式
+><!-- npu="950" id6 -->
+>- Ascend 950PR&950DT系列产品：分离模式
 ><!-- end id6 -->
+><!-- npu="310b" id7 -->
+>- Atlas 200I/500 A2推理产品：耦合模式
+><!-- end id7 -->
 >注意：针对Atlas 200I/500 A2推理产品，硬件的工作模式既可以支持耦合模式，又可以支持分离模式。耦合模式下，开发者仅需关注AI Core数量，无需关注Vector Core和Cube Core数量；分离模式下，需要关注AI Core、Vector Core、Cube Core的数量。Ascend C编程场景下，仅支持耦合模式。
 
 ## 计算单元<a name="section2853918419"></a>
@@ -229,7 +232,7 @@ AI处理器中的计算资源要想发挥强劲算力，必要条件是保证输
 **图7**  指令分类处理机制<a name="fig1993349810"></a>  
 ![](../../../figures/instr_class.png "指令分类处理机制")
 
-各指令队列存在队列深度限制。队列深度表示同一指令队列中可缓存的待执行指令数量。当其中任一待执行指令（Vector指令队列、Cube指令队列、MTE1/MTE2/MTE3指令队列等）数量达到队列深度时，对应的Scalar单元如果再次向该指令队列发射指令会被阻塞，导致Scalar单元无法继续顺序发射后续指令，可能影响整体流水并行效率，[NPU架构版本2201](../../language_extension/simd_builtin_keywords.md)各指令队列深度参数参考[指令队列深度](./architecture_spec/npu_arch_2201.md#指令队列深度)，[NPU架构版本3510](../../language_extension/simd_builtin_keywords.md)各指令队列深度参数参考[指令队列深度](./architecture_spec/npu_arch_3510.md#指令队列深度)。其中各待执行指令队列一般包含三类指令：流水线待执行指令、流水线同步指令、搭配指令使用的寄存器设置指令。若待执行指令队列满影响到后续流水并行效率，可尝试减少对应指令队列里的指令数，缓解Scalar单元发射指令的阻塞状态；或者尝试重新编排受影响的并行流水线，将受影响的流水线指令发射提前。
+各指令队列存在队列深度限制。队列深度表示同一指令队列中可缓存的待执行指令数量。当其中任一待执行指令（Vector指令队列、Cube指令队列、MTE1/MTE2/MTE3指令队列等）数量达到队列深度时，对应的Scalar单元如果再次向该指令队列发射指令会被阻塞，导致Scalar单元无法继续顺序发射后续指令，可能影响整体流水并行效率，[NPU架构版本2201](../../language_extension/simd_builtin_keywords.md)各指令队列深度参数参考[指令队列深度](./architecture_spec/npu_arch_2201.md#指令队列深度)，[NPU架构版本3510](../../language_extension/simd_builtin_keywords.md)各指令队列深度参数参考[指令队列深度](./architecture_spec/npu_arch_3510.md#指令队列深度)<!-- npu="960" id8 -->，[NPU架构版本9201](../../language_extension/simd_builtin_keywords.md)各指令队列深度参数参考[指令队列深度](./architecture_spec/npu_arch_9201.md#指令队列深度)<!-- end id8 -->。其中各待执行指令队列一般包含三类指令：流水线待执行指令、流水线同步指令、搭配指令使用的寄存器设置指令。若待执行指令队列满影响到后续流水并行效率，可尝试减少对应指令队列里的指令数，缓解Scalar单元发射指令的阻塞状态；或者尝试重新编排受影响的并行流水线，将受影响的流水线指令发射提前。
 
 同一个指令队列中的指令是按照进入指令队列的顺序执行的，不同指令队列之间可以并行执行，通过多个指令队列的并行执行可以提升整体执行效率。对于并行执行过程中可能出现的数据依赖，通过事件同步模块插入同步指令来控制流水线的同步，提供PipeBarrier、SetFlag/WaitFlag两种API，保证队列内部以及队列之间按照逻辑关系执行。
 

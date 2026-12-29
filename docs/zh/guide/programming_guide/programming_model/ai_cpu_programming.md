@@ -7,15 +7,18 @@ AI CPU是位于Device侧ARM64架构的处理器，其具备与AI Core相同的�
 
 本节介绍的AI CPU编程仅支持如下产品型号：
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT系列产品
+<!-- npu="960" id1 -->
+- Ascend 960DT系列产品
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3系列产品
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT系列产品
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2系列产品
+<!-- npu="A3" id3 -->
+- Atlas A3系列产品
 <!-- end id3 -->
+<!-- npu="910b" id4 -->
+- Atlas A2系列产品
+<!-- end id4 -->
 
 ## AI CPU核函数（Kernel）定义<a name="section4987175618443"></a>
 

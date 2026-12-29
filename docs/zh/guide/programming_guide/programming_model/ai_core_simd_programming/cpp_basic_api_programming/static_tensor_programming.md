@@ -177,7 +177,7 @@ AscendC::WaitFlag<AscendC::HardEvent::MTE3_V>(EVENT_ID1);
 
 - 开发者不能使用TPipe/TQue/TQueBind/TBufPool等框架接口，和上述框架接口混用可能会出现未定义行为。
 - 只能使用部分API。具体支持的API列表见[支持的API范围](#section2633193623711)。因为不在列表范围内的API内部依赖TPipe分配事件ID，可能会和开发者定义的事件ID产生冲突。
-- 对于支持的API，仍需关注其内部是否依赖Ascend C预留的UB空间（针对 [NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md#npu-arch)，Select等API内部使用了8KB的预留UB空间，用于存储中间数据；针对 [NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md#npu-arch)，Exp等API内部使用了2KB的预留UB空间，用于指令兼容或存储中间数据）。若开启[--cce-disable-asc-reserved-ubuf](../../../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#常用的编译选项)编译选项，在对应产品版本下调用相关API会触发编译期报错。具体API范围见[使用预留UB空间的API列表](#section_reserved_ubuf_api)。
+- 对于支持的API，仍需关注其内部是否依赖Ascend C预留的UB空间（针对 [NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md#npu-arch)，Select等API内部使用了8KB的预留UB空间，用于存储中间数据；针对 [NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md#npu-arch)<!-- npu="960" id1 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md#npu-arch)<!-- end id1 -->，Exp等API内部使用了2KB的预留UB空间，用于指令兼容或存储中间数据）。若开启[--cce-disable-asc-reserved-ubuf](../../../compilation_and_execution/operator_compilation/ai_core_operator_compilation.md#常用的编译选项)编译选项，在对应产品版本下调用相关API会触发编译期报错。具体API范围见[使用预留UB空间的API列表](#section_reserved_ubuf_api)。
 - 同步事件需要由开发者使用[SetFlag/WaitFlag\(ISASI\)](../../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/SetFlag_WaitFlag_ISASI.md)和[PipeBarrier\(ISASI\)](../../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/PipeBarrier_ISASI.md)手动插入，事件的类型和事件ID由开发者自行管理，但需要注意事件ID不能使用6和7（可能与内部使用的事件ID出现冲突，进而出现未定义行为）。
 - 由于需要使用SetFlag/WaitFlag/PipeBarrier底层同步接口（属于ISASI硬件体系结构相关的接口），无法保证算子跨硬件版本兼容。
 - 核函数（Kernel）入口处需要完成全局状态寄存器初始化：CANN 9.3.0之前版本需由开发者手动调用[InitSocState](../../../../../api/SIMD-API/basic_api/tool_interface/system_init/InitSocState.md)接口，CANN 9.3.0及以后版本由编译器在核函数入口托管初始化，无需手动调用。因为全局状态寄存器处于不确定状态，若未进行初始化，可能导致算子执行过程中出现未定义行为。在TPipe框架编程中，初始化过程由TPipe完成，无需开发者关注。
@@ -185,8 +185,45 @@ AscendC::WaitFlag<AscendC::HardEvent::MTE3_V>(EVENT_ID1);
 
 ## 支持的API范围<a name="section2633193623711"></a>
 
-<!-- npu="310p" id1 -->
-**表1**  针对Atlas推理系列产品AI Core，支持的API范围<a name="table56285428438"></a>
+<!-- npu="960" id2 -->
+**表**  针对Ascend 960DT系列产品，支持的API范围
+
+| 接口分类 | 接口名称 | 备注 |
+| --- | --- | --- |
+| 基础API > 标量计算 | GetBitCount、CountLeadingZero、CountBitsCntSameAsSignBit、GetSFFValue、Cast（float转half、int32_t）、Cast（float转bfloat16_t）、Cast（多类型转float）、Nop、GetUintDivMagicAndShift、WriteGmByPassDCache、ReadGmByPassDCache | - |
+| 基础API > 矢量计算 > 基础算术 | Exp、Ln、Abs、Reciprocal、Sqrt、Rsqrt、Relu、Neg、Add、Sub、Mul、Div、Max、Min、BilinearInterpolation、Prelu、Mull、Adds、Adds（灵活标量位置）、Muls、Muls（灵活标量位置）、Maxs、Maxs（灵活标量位置）、Mins、Mins（灵活标量位置）、Subs、Divs、LeakyRelu | - |
+| 基础API > 矢量计算 > 逻辑计算 | Not、And、Or、ShiftLeft（左移位数为Tensor）、ShiftRight（右移位数为Tensor）、Ands、Ors、ShiftLeft、ShiftRight | - |
+| 基础API > 矢量计算 > 复合计算 | Axpy、CastDequant、AddRelu、AddReluCast、AddDeqRelu、SubRelu、SubReluCast、MulAddDst、MulCast、FusedMulAdd、MulAddRelu、AbsSub、FusedExpSub、MulsCast、FusedNegMulAddDst、FusedNegMulSubDst、FusedMulSubDst、NegMulDstAdd、NegMulDstSub、MulDstSub | - |
+| 基础API > 矢量计算 > 比较与选择 | Compare、Compares、Compares（灵活标量位置）、GetCmpMask、SetCmpMask、GatherMask、Select、Select（灵活标量位置） | Select不支持：tensor高位切分计算->Select模式0和模式2->不传入mask参数接口中的模式0。 |
+| 基础API > 矢量计算 > 类型转换 | Cast、Truncate | - |
+| 基础API > 矢量计算 > 归约计算 | ReduceMax、ReduceMin、ReduceRepeat、ReduceDataBlock、ReducePairElem | - |
+| 基础API > 矢量计算 > 数据转换 | Transpose | - |
+| 基础API > 矢量计算 > 数据填充 | Duplicate、Brcb、CreateVecIndex | - |
+| 基础API > 矢量计算 > 排序组合 | Sort32、MrgSort、GetMrgSortResult | - |
+| 基础API > 矢量计算 > 离散与聚合 | Gather、Gatherb、Scatter | - |
+| 基础API > 矢量计算 > 掩码操作 | SetMaskCount、SetMaskNorm、SetVectorMask、ResetMask | - |
+| 基础API > 矢量计算 > 量化设置 | SetDeqScale | - |
+| 基础API > 矢量计算 > 数据重排 | Interleave、DeInterleave、PackDataBlock | - |
+| 基础API > 数据搬运 > DataCopy | 基础数据搬运 | 不支持UB（VECIN/VECCALC/VECOUT）->L1 Buffer（TSCM）通路的数据搬运。 |
+|  | 增强数据搬运 | 不支持UB（VECIN/VECCALC/VECOUT）->L1 Buffer（TSCM）通路的数据搬运。 |
+|  | 切片数据搬运 | - |
+|  | 随路转换ND2NZ搬运 | 不支持UB（VECIN/VECCALC/VECOUT）->L1 Buffer（TSCM）通路的数据搬运。 |
+|  | 随路转换NZ2ND搬运 | - |
+|  | 随路量化激活搬运 | - |
+| 基础API > 数据搬运 | Copy、DataCopyPad、SetPadValue、GatherDataCopy、ScatterDataCopy、RemoteDataCopy | DataCopyPad不支持UB（VECIN/VECCALC/VECOUT）->L1 Buffer（TSCM）通路的数据搬运。 |
+| 基础API > 同步控制 > 核内同步 | SetFlag/WaitFlag、PipeBarrier、DataSyncBarrier | - |
+| 基础API > 同步控制 > 核间同步 | CrossCoreSetFlag、CrossCoreWaitFlag、SyncAll | - |
+| 基础API > 缓存控制 | DataCachePreload、DataCacheCleanAndInvalid、ICachePreLoad、GetICachePreloadStatus、MultiDataCachelinePreload、Prefetch、PrefetchStop | - |
+| 基础API > 系统变量访问 | GetBlockNum、GetBlockIdx、GetDataBlockSizeInBytes、GetArchVersion、InitSocState、GetSpr、ClearSpr、GetProgramCounter、GetSubBlockNum、GetSubBlockIdx、GetSystemCycle、SetCtrlSpr、GetCtrlSpr、ResetCtrlSpr | - |
+| 基础API > 原子操作 | SetAtomicAdd、SetAtomicType、DisableDmaAtomic、SetAtomicMax、SetAtomicMin、AtomicAdd、AtomicMin、AtomicMax、AtomicCas、AtomicExch | - |
+| 基础API > 矩阵计算 | Fill、LoadData、LoadDataWithTranspose、LoadDataWithSparse、SetFmatrix、SetLoadDataBoundary、SetLoadDataRepeat、SetLoadDataPaddingValue、Fixpipe、SetFixPipeConfig、SetFixpipeNz2ndFlag、SetFixpipePreQuantFlag、SetAippFunctions、LoadImageToLocal、Mmad、SetHF32Mode、SetHF32TransMode | - |
+| Utils API > C++标准库 > 算法 | max、min、index_sequence | - |
+| Utils API > C++标准库 > 容器函数 | tuple、get、make_tuple | - |
+| Utils API > C++标准库 > 类型特性 | is_convertible、is_same、enable_if、conditional | - |
+<!-- end id2 -->
+
+<!-- npu="310p" id3 -->
+**表**  针对Atlas推理系列产品AI Core，支持的API范围<a name="table56285428438"></a>
 
 <table><thead align="left"><tr id="row46697425436"><th class="cellrowborder" valign="top" width="30.28%" id="mcps1.2.3.1.1"><p id="p866911429430"><a name="p866911429430"></a><a name="p866911429430"></a>接口分类</p>
 </th>
@@ -292,10 +329,10 @@ AscendC::WaitFlag<AscendC::HardEvent::MTE3_V>(EVENT_ID1);
 </tr>
 </tbody>
 </table>
-<!-- end id1 -->
+<!-- end id3 -->
 
-<!-- npu="910b" id2 -->
-**表2**  针对Atlas A2系列产品，支持的API范围<a name="table1842818536431"></a>
+<!-- npu="910b" id4 -->
+**表**  针对Atlas A2系列产品，支持的API范围<a name="table1842818536431"></a>
 
 <table><thead align="left"><tr id="row104742531436"><th class="cellrowborder" valign="top" width="29.9%" id="mcps1.2.4.1.1"><p id="p10474205364319"><a name="p10474205364319"></a><a name="p10474205364319"></a>接口分类</p>
 </th>
@@ -494,10 +531,10 @@ AscendC::WaitFlag<AscendC::HardEvent::MTE3_V>(EVENT_ID1);
 </tr>
 </tbody>
 </table>
-<!-- end id2 -->
+<!-- end id4 -->
 
-<!-- npu="A3" id3 -->
-**表3**  针对Atlas A3系列产品，支持的API范围<a name="table167051848128"></a>
+<!-- npu="A3" id5 -->
+**表**  针对Atlas A3系列产品，支持的API范围<a name="table167051848128"></a>
 
 <table><thead align="left"><tr id="row07054481922"><th class="cellrowborder" valign="top" width="29.630000000000003%" id="mcps1.2.4.1.1"><p id="p135155581014"><a name="p135155581014"></a><a name="p135155581014"></a>接口分类</p>
 </th>
@@ -709,10 +746,10 @@ AscendC::WaitFlag<AscendC::HardEvent::MTE3_V>(EVENT_ID1);
 </tr>
 </tbody>
 </table>
-<!-- end id3 -->
+<!-- end id5 -->
 
-<!-- npu="950" id4 -->
-**表4**  针对Ascend 950PR&950DT系列产品，支持的API范围<a name="table1798673512413"></a>
+<!-- npu="950" id6 -->
+**表**  针对Ascend 950PR&950DT系列产品，支持的API范围<a name="table1798673512413"></a>
 
 <table><thead align="left"><tr id="row109864353413"><th class="cellrowborder" valign="top" width="29.630000000000003%" id="mcps1.2.4.1.1"><p id="p1098613524117"><a name="p1098613524117"></a><a name="p1098613524117"></a>接口分类</p>
 </th>
@@ -861,7 +898,7 @@ AscendC::WaitFlag<AscendC::HardEvent::MTE3_V>(EVENT_ID1);
 </tr>
 <tr id="row6778713162710"><td class="cellrowborder" valign="top" width="29.630000000000003%" headers="mcps1.2.4.1.1 "><p id="p20882139162713"><a name="p20882139162713"></a><a name="p20882139162713"></a>基础API &gt; 同步控制 &gt; 核内同步</p>
 </td>
-<td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p2882133915277"><a name="p2882133915277"></a><a name="p2882133915277"></a>SetFlag/WaitFlag、PipeBarrier、DataSyncBarrier、Mutex::Lock、Mutex::Unlock</p>
+<td class="cellrowborder" valign="top" width="44.519999999999996%" headers="mcps1.2.4.1.2 "><p id="p2882133915277"><a name="p2882133915277"></a><a name="p2882133915277"></a>SetFlag/WaitFlag、PipeBarrier、DataSyncBarrier、Mutex::Lock、Mutex::Unlock、AllocMutexID、ReleaseMutexID</p>
 </td>
 <td class="cellrowborder" valign="top" width="25.85%" headers="mcps1.2.4.1.3 "><p id="p8882133922716"><a name="p8882133922716"></a><a name="p8882133922716"></a>-</p>
 </td>
@@ -924,7 +961,7 @@ AscendC::WaitFlag<AscendC::HardEvent::MTE3_V>(EVENT_ID1);
 </tr>
 </tbody>
 </table>
-<!-- end id4 -->
+<!-- end id6 -->
 
 ## 使用预留UB空间的API范围<a name="section_reserved_ubuf_api"></a>
 
@@ -933,18 +970,18 @@ AscendC::WaitFlag<AscendC::HardEvent::MTE3_V>(EVENT_ID1);
 >[!CAUTION]注意
 > 同一接口若提供多个重载原型，可能只有部分原型会使用UB预留空间。
 
-<!-- npu="A3,910b" id5 -->
-**表5**  针对 [NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md#npu-arch)，使用预留UB空间的API范围
+<!-- npu="A3,910b" id7 -->
+**表**  针对 [NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md#npu-arch)，使用预留UB空间的API范围
 
 | API类别 | API名 |
 | --- | --- |
 | 基础API | AddDeqRelu、Select |
 | 高阶API | Digamma、Lgamma、Power、Sign、LayerNorm、DropOut、SelectWithBytesMask |
 
-<!-- end id5 -->
+<!-- end id7 -->
 
-<!-- npu="950" id6 -->
-**表6**  针对 [NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md#npu-arch)，使用预留UB空间的API范围
+<!-- npu="950" id8 -->
+**表**  针对 [NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md#npu-arch)，使用预留UB空间的API范围
 
 | API类别 | API名 |
 | --- | --- |
@@ -960,4 +997,4 @@ AscendC::WaitFlag<AscendC::HardEvent::MTE3_V>(EVENT_ID1);
 | Utils API > 调测接口（SIMD VF） | printf、asc_dump_reg、asc_dump、asc_dump_ubuf |
 | 高阶API | AscendAntiQuant、AdjustSoftMaxRes、TopK |
 
-<!-- end id6 -->
+<!-- end id8 -->

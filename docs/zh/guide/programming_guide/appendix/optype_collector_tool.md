@@ -58,28 +58,31 @@ optype_collector工具用于采集内置/自定义算子包中指定AI处理器�
     >[!NOTE]说明 
     ><!-- npu="910b,910,310p,310b" id1 -->
     >- 针对如下产品：在安装AI处理器的服务器执行`npu-smi info`命令进行查询，获取Name信息。实际配置值为AscendName，例如Name取值为xxxyy，实际配置值为Ascendxxxyy。<br><br>
-    >    <!-- npu="910b" id4 -->
+    >    <!-- npu="910b" id2 -->
     >    Atlas A2系列产品  
+    >    <!-- end id2 -->
+    >
+    >    <!-- npu="310b" id3 -->
+    >    Atlas 200I/500 A2推理产品  
+    >    <!-- end id3 -->
+    >
+    >    <!-- npu="310p" id4 -->
+    >    Atlas推理系列产品  
     >    <!-- end id4 -->
     >
-    >    <!-- npu="310b" id5 -->
-    >    Atlas 200I/500 A2推理产品  
-    >    <!-- end id5 -->
-    >
-    >    <!-- npu="310p" id6 -->
-    >    Atlas推理系列产品  
-    >    <!-- end id6 -->
-    >
-    >    <!-- npu="910" id7 -->
+    >    <!-- npu="910" id5 -->
     >    Atlas训练系列产品<br><br> 
-    >    <!-- end id7 -->
+    >    <!-- end id5 -->
     ><!-- end id1 -->
-    ><!-- npu="A3" id2 -->
+    ><!-- npu="A3" id6 -->
     >- 针对Atlas A3系列产品，在安装AI处理器的服务器执行`npu-smi info -t board -i <id> -c <chip_id>`命令进行查询，获取Chip Name和NPU Name信息，实际配置值为`Chip Name_NPU Name`。例如Chip Name取值为Ascendxxx，NPU Name取值为1234，实际配置值为Ascendxxx_1234。其中：<br>`id`：设备id，通过`npu-smi info -l`命令查出的NPU ID即为设备id，命令中表示为`<id>`。<br>`chip_id`：芯片id，通过`npu-smi info -m`命令查出的Chip ID即为芯片id，命令中表示为`<chip_id>`。<br><br>
-    ><!-- end id2 -->
-    ><!-- npu="950" id3 -->
+    ><!-- end id6 -->
+    ><!-- npu="950" id7 -->
     >- 针对Ascend 950PR&950DT系列产品，在安装AI处理器的服务器执行`npu-smi info -t board -i <id>`命令进行查询，获取Chip Name和NPU Name信息，实际配置值为`Chip Name_NPU Name`。例如Chip Name取值为Ascendxxx，NPU Name取值为1234，实际配置值为Ascendxxx_1234。<br>其中：`id`为设备id，通过`npu-smi info -l`命令查出的NPU ID即为设备id，命令中表示为`<id>`。
-    ><!-- end id3 -->
+    ><!-- end id7 -->
+    ><!-- npu="960" id8 -->
+    >- 针对Ascend 960DT系列产品，在安装AI处理器的服务器执行`npu-smi info -t board -i <id>`命令进行查询，获取Chip Name和NPU Name信息，实际配置值为`Chip Name_NPU Name`。例如Chip Name取值为Ascendxxx，NPU Name取值为1234，实际配置值为Ascendxxx_1234。<br>其中：`id`为设备id，通过`npu-smi info -l`命令查出的NPU ID即为设备id，命令中表示为`<id>`。
+    ><!-- end id8 -->
 
 - **输出内置算子OpType清单的命令**
 

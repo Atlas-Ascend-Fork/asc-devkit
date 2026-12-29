@@ -46,7 +46,7 @@ __global__ __cube__ void matmul_custom(...)
 ### 矩阵计算内存布局
 
 矩阵计算单元采用分块计算逻辑，其中16×16是矩阵计算单元分形的基本粒度（对于half数据类型；int8类型为16×32或32×16；fp32类型分形为16×8），硬件可以并行处理多个矩阵计算单元。在传统的线性存储布局（如行主序或列主序）中，数据按行或列连续存放。当需要读取一个16×16的矩形数据块时，若直接从内存中获取，则需访问不连续的多个内存地址以逐行“收集”数据，这种非连续访问会导致内存效率显著下降。
-为解决上述问题，引入了矩阵分形存储格式。该格式通过软件层对数据进行重排，使每个16×16计算块在物理内存中连续存放。硬件仅需发起一次连续读取，即可将整个数据块加载至片上寄存器，避免了多地址寻址开销，从而大幅提升矩阵计算单元的数据吞吐率。对于half数据类型，16×16是矩阵计算单元的基本分形粒度，当前支持Cube计算的产品型号包括[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)和[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)。
+为解决上述问题，引入了矩阵分形存储格式。该格式通过软件层对数据进行重排，使每个16×16计算块在物理内存中连续存放。硬件仅需发起一次连续读取，即可将整个数据块加载至片上寄存器，避免了多地址寻址开销，从而大幅提升矩阵计算单元的数据吞吐率。对于half数据类型，16×16是矩阵计算单元的基本分形粒度，当前支持Cube计算的产品型号包括[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)和[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id1 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id1 -->。
 昇腾AI处理器的矩阵计算单元为追求极高的数据吞吐率与计算密度，采用了专有的硬件架构设计。与通用CPU常用的连续线性存储不同，该单元要求输入输出数据必须符合特定的分形存储格式。在使用Ascend C的Mmad类接口进行算子开发时，深入理解这些数据格式对于实现正确的数据搬运、分块及性能优化至关重要。
 为便于理解与记忆，文档采用“大Y小x”的直观命名法：
 
@@ -61,7 +61,7 @@ __global__ __cube__ void matmul_custom(...)
 
 <img src="../../../../figures/matmul_data_2.png" alt="矩阵乘法场景涉及的数据格式" width="920px" height="334px">
 
-针对[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)，矩阵乘法C = A × B要求：左矩阵A使用Nz格式，右矩阵B使用Zn格式，结果矩阵C使用Nz格式，如下图所示：
+针对[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id2 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id2 -->，矩阵乘法C = A × B要求：左矩阵A使用Nz格式，右矩阵B使用Zn格式，结果矩阵C使用Nz格式，如下图所示：
 
 <img src="../../../../figures/matmul_data_1.png" alt="矩阵乘法场景涉及的数据格式" width="920px" height="334px">
 
@@ -71,7 +71,7 @@ ND格式是通用的N维张量格式，数据在内存中连续线性存放，�
 
 #### Nz格式
 
-Nz格式主要用于L1 Buffer和L0C Buffer中存放数据。针对[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)，L0A Buffer也采用Nz分形格式。该格式采用大N（外部列主序）+ 小z（内部行主序）的方式排布。
+Nz格式主要用于L1 Buffer和L0C Buffer中存放数据。针对[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id3 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id3 -->，L0A Buffer也采用Nz分形格式。该格式采用大N（外部列主序）+ 小z（内部行主序）的方式排布。
 
 ![Nz数据排布格式](../../../../figures/nz_format.png)
 
@@ -81,11 +81,11 @@ Nz是Ascend架构的中间格式，介于线性数据(ND)和计算专用数据(Z
 >
 > - **L0C Buffer**: 存储矩阵乘法结果。分形形状为16×16（对于half数据类型，256元素），适合Cube计算单元高效运算。
 > - **L1 Buffer**: 存储中间数据。分形形状为16×(32B/sizeof(DataType))，大小512字节，便于转换为Zz和Zn格式。
-> - **L0A Buffer（仅[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)）**: 存储左矩阵。
+> - **L0A Buffer（仅[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id4 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id4 -->）**: 存储左矩阵。
 
 #### Zz格式
 
-针对[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)，L0A Buffer使用此格式（[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)使用Nz格式）。该格式采用大Z（外部行主序）+ 小z（内部行主序）。
+针对[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)，L0A Buffer使用此格式（[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id5 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id5 -->使用Nz格式）。该格式采用大Z（外部行主序）+ 小z（内部行主序）。
 
 ![Zz格式(以half类型为例)](../../../../figures/zz_half.png)
 
@@ -126,7 +126,7 @@ Zn格式主要用于L0B Buffer中存放数据，如果离线处理好的右矩�
 | 数据通路 | 功能    | C++ Tensor编程接口  | 分形支持情况 |
 |---------|---------|---------------|-------------|
 | Global Memory → L1 Buffer   | 随路转换ND2NZ搬运  | `DataCopy(dst, src, nd2nzParams)` | <img src="../../../../figures/ND_Nz.png" alt="ND-&gt;Nz" width="300px" height="180px"> |
-| L1 Buffer → L0A Buffer  | 将L1 Buffer数据搬运到L0A Buffer中  | `LoadData(dst, src, l12l0Params)` | <img src="../../../../figures/Nz_Zz.png" alt="Nz-&gt;Zz" width="300px" height="173px"><br>[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)上L0A分形为Nz，搬运时为Nz-Nz |
+| L1 Buffer → L0A Buffer  | 将L1 Buffer数据搬运到L0A Buffer中  | `LoadData(dst, src, l12l0Params)` | <img src="../../../../figures/Nz_Zz.png" alt="Nz-&gt;Zz" width="300px" height="173px"><br>[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id6 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id6 -->上L0A分形为Nz，搬运时为Nz-Nz |
 | L1 Buffer → L0B Buffer  | 将L1 Buffer数据搬运到L0B Buffer中  | `LoadData(dst, src, l12l0Params)` | <img src="../../../../figures/Nz_Zn.png" alt="Nz-&gt;Zn" width="300px" height="156px"> |
 
 #### GM2L1 随路转换ND2NZ搬运
@@ -160,7 +160,7 @@ AscendC::DataCopy(dst, srcGlobal, intriParams);
 
 #### L12L0 数据搬运
 
-该能力主要实现将矩阵从L1 Buffer搬运至L0A/L0B Buffer，并支持从Nz分形转换到Zz或Zn格式。针对[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)，C++ Tensor编程提供了`LoadData`接口配合`LoadData2DParamsV2`参数，以512B数据分形为基本单位完成L1 Buffer到L0A/L0B Buffer的2D搬运，并可通过`ifTranspose`配置分形转置。对于3D搬运场景，需要使用`LoadData`接口配合`LoadData3DParamsV1`或`LoadData3DParamsV2`参数；其中NPU架构版本3510不支持`LoadData3DParamsV1`，需使用`LoadData3DParamsV2`。
+该能力主要实现将矩阵从L1 Buffer搬运至L0A/L0B Buffer，并支持从Nz分形转换到Zz或Zn格式。针对[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id7 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id7 -->，C++ Tensor编程提供了`LoadData`接口配合`LoadData2DParamsV2`参数，以512B数据分形为基本单位完成L1 Buffer到L0A/L0B Buffer的2D搬运，并可通过`ifTranspose`配置分形转置。对于3D搬运场景，需要使用`LoadData`接口配合`LoadData3DParamsV1`或`LoadData3DParamsV2`参数；其中[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id8 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id8 -->不支持`LoadData3DParamsV1`，需使用`LoadData3DParamsV2`。
 
 <img src="../../../../figures/l1_l0a_copy.png" alt="L12L0A非转置搬运" width="920px" height="433px">
 
@@ -211,7 +211,7 @@ for (int i = 0; i < CeilDivision(m, fractalShape[1]); ++i) {
 }
 ```
 
-针对[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)，`LoadDataWithTranspose`仅支持L1 Buffer到L0B Buffer通路，推荐使用`LoadData2dTransposeParamsV2`作为搬运参数，不支持本节所述的L1 Buffer到L0A Buffer转置场景。该场景需要改用`LoadData`接口配合`LoadData2DParamsV2`参数，并将`ifTranspose`设置为`true`。
+针对[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id9 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id9 -->，`LoadDataWithTranspose`仅支持L1 Buffer到L0B Buffer通路，推荐使用`LoadData2dTransposeParamsV2`作为搬运参数，不支持本节所述的L1 Buffer到L0A Buffer转置场景。该场景需要改用`LoadData`接口配合`LoadData2DParamsV2`参数，并将`ifTranspose`设置为`true`。
 
 以`half`数据类型为例，A矩阵在L1 Buffer上为（K×M）的Nz分形，在L0A Buffer上需要转换为（M×K）的Nz分形，可按如下方式配置：
 
@@ -241,7 +241,7 @@ AscendC::LoadData(l0aTensor, l1aTensor, loadDataParams);
 
 ![矩阵搬出流程](../../../../figures/mat_copy_out_a2a3.png)
 
-[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)下的矩阵搬出流程为：
+[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id10 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id10 -->下的矩阵搬出流程为：
 
 <img src="../../../../figures/mat_copy_out_950.png" alt="矩阵搬出流程" width="920px" height="313px">
 
@@ -251,7 +251,7 @@ AscendC::LoadData(l0aTensor, l1aTensor, loadDataParams);
 
 ![L0C2GM搬运](../../../../figures/l0c_gm_a2a3.png)
 
-[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)下的矩阵搬出能力为：
+[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id11 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id11 -->下的矩阵搬出能力为：
 
 <img src="../../../../figures/l0c_gm_950.png" alt="L0C2GM搬运" width="920px" height="676px">
 
@@ -305,11 +305,11 @@ AscendC::SetFixpipePreQuantFlag(deqScalar);
 
 ### 矩阵计算
 
-[Mmad](../../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md)是Ascend C封装NPU硬件计算能力的矩阵乘加核心接口，用于全连接层、卷积层等算子开发，实现C = A × B + C的矩阵乘加计算（输入为L0A Buffer和L0B Buffer，输出为L0C Buffer），其中针对[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)，L0A Buffer分形为Zz、L0B Buffer分形为Zn、L0C Buffer分形为Nz，而[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)产品L0A Buffer分形为Nz。
+[Mmad](../../../../../api/SIMD-API/basic_api/cube_compute_ISASI/mmad_compute/Mmad.md)是Ascend C封装NPU硬件计算能力的矩阵乘加核心接口，用于全连接层、卷积层等算子开发，实现C = A × B + C的矩阵乘加计算（输入为L0A Buffer和L0B Buffer，输出为L0C Buffer），其中针对[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)，L0A Buffer分形为Zz、L0B Buffer分形为Zn、L0C Buffer分形为Nz，而[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id12 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id12 -->产品L0A Buffer分形为Nz。
 
-![NPU架构版本3510 `Mmad`计算](../../../../figures/mmad_950.png)
+![NPU架构版本3510<!-- npu="960" id13 -->、9201<!-- end id13 --> `Mmad`计算](../../../../figures/mmad_950.png)
 
-**表 矩阵乘计算A、B、C矩阵说明（[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)）**
+**表 矩阵乘计算A、B、C矩阵说明（[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id14 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id14 -->）**
 
 | 矩阵 | 存储位置 | 维度 | 数据格式 | 数据类型 |
 |---|---|---|---|---|
@@ -359,7 +359,7 @@ AscendC::Mmad(c_matrix, a_matrix, b_matrix, mmadParams);
 
 AI Core内部执行单元（如MTE2搬运单元、Vector计算单元等）以异步并行方式运行，读写同一存储资源时可能存在数据依赖关系。因此，Cube计算需通过流水同步接口确保正确执行。Cube矩阵计算主要包含四步：数据搬入（Global Memory → L1 Buffer）、数据加载（L1 Buffer → L0A/B Buffer）、矩阵计算（L0A/B Buffer → L0C Buffer）、数据搬出（L0C Buffer → Global Memory）。四个步骤分别对应PIPE_MTE2、PIPE_MTE1、PIPE_M、PIPE_FIX流水线，需通过核内同步接口协调执行顺序，确保各步骤按序完成。
 
-当开发者进行一个矩阵乘法计算时（[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)产品），可通过`Mutex::Lock`&`Mutex::Unlock`的方式完成对这四个步骤的同步。[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)产品可使用`SetFlag`&`WaitFlag`实现相同同步效果，详见[同步机制](../cpp_basic_api_programming/cpp_basic_api_programming_overview.md#同步机制)。
+当开发者进行一个矩阵乘法计算时（[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id15 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id15 -->产品），可通过`Mutex::Lock`&`Mutex::Unlock`的方式完成对这四个步骤的同步。[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)产品可使用`SetFlag`&`WaitFlag`实现相同同步效果，详见[同步机制](../cpp_basic_api_programming/cpp_basic_api_programming_overview.md#同步机制)。
 
 以下示例中，核函数（Kernel）入参`x`、`y`、`z`的指针类型与对应`GlobalTensor`的模板类型一致，因此调用`SetGlobalBuffer`时可省略显式类型转换。若实参指针类型与`GlobalTensor`的模板类型不一致，需要先将其显式转换为对应的`__gm__ PrimType*`类型。
 

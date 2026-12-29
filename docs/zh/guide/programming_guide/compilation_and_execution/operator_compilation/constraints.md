@@ -2,12 +2,15 @@
 
 - 在同一个编译单元，若存在多个核函数（Kernel），暂不支持自动推导核函数（Kernel）类型，需要开发者手动设置核函数（Kernel）类型。
   - 特别地，针对如下型号，无论是否为同一个编译单元多个核函数（Kernel）的场景，均不支持在开发者未设置核函数（Kernel）类型时进行自动推导。建议开发者手动设置核函数（Kernel）类型。
-    <!-- npu="950" id1 -->
+    <!-- npu="960" id1 -->
+        - Ascend 960DT系列产品
+        <!-- end id1 -->
+    <!-- npu="950" id2 -->
     - Ascend 950PR&950DT系列产品
-    <!-- end id1 -->
-    <!-- npu="310p" id2 -->
-    - Atlas推理系列产品
     <!-- end id2 -->
+    <!-- npu="310p" id3 -->
+    - Atlas推理系列产品
+    <!-- end id3 -->
 
 - 核函数（Kernel）使用 \_\_cube\_\_ / \_\_vector\_\_ / \_\_mix\_\_(cube, vec)进行标记。
 
@@ -27,7 +30,7 @@
     |  类别   |  数据类型  | 支持情况 |
     |  ----  | ----  | ----  |
     | 基本数据类型  | int4b_t、bool、int8_t、uint8_t、int16_t、uint16_t、half（gcc>=12.0.0时支持）、int32_t、uint32_t、float、int64_t、uint64_t、double。 | 支持声明和使用 |
-    | 向量数据类型  | vector_bool、vector_int8_t、vector_uint8_t、vector_int16_t、vector_uint16_t、vector_half、vector_int32_t、vector_uint32_t、vector_float、vector_int64_t、vector_uint64_t、addr_reg。| 支持声明和使用 |
+    | 向量数据类型  | vector_bool、vector_int8_t、vector_uint8_t、vector_int16_t、vector_uint16_t、vector_half、vector_int32_t、vector_uint32_t、vector_float、vector_int64_t、vector_uint64_t、addr_reg、vector_store_unalign、vector_load_unalign。| 支持声明和使用 |
     | 复数 | complex32、complex64。| 仅支持声明 |
     
     使用示例如下：
@@ -50,8 +53,8 @@
   - 支持以指针方式声明的数据类型。
     |  类别  |  数据类型  |
     |  ----  | ----  |
-    | 扩展数据类型  | int4x2_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat8_t、fp8_e4m3fn_t、fp8_e5m2_t、fp8_e8m0_t、bfloat16_t。 |
-    | 扩展向量数据类型  | vector_int4x2_t、vector_hifloat8_t、vector_fp8_e4m3fn_t、vector_fp8_e5m2_t、vector_fp8_e8m0_t、vector_bfloat16_t、vector_store_unalign、vector_load_unalign。|
+    | 扩展数据类型  | int4x2_t、fp4x2_e2m1_t、fp4x2_e1m2_t、hifloat4x2_t、hifloat8_t、fp8_e4m3fn_t、fp8_e5m2_t、fp8_e8m0_t、bfloat16_t。 |
+    | 扩展向量数据类型  | vector_int4x2_t、vector_hifloat8_t、vector_fp8_e4m3fn_t、vector_fp8_e5m2_t、vector_fp8_e8m0_t、vector_bfloat16_t。|
 
     使用示例如下：
 

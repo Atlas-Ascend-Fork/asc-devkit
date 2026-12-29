@@ -1,6 +1,6 @@
 # Memory矢量计算编程<a name="ZH-CN_TOPIC_0000002600000004"></a>
 
-本文介绍如何在Ascend C中使用C++ Tensor编程API编写基于Unified Buffer（UB）的矢量计算代码，该能力是Ascend C最基础、最通用的矢量编程方式。这种基于UB内存的编程方式被称为Memory矢量计算编程。[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)产品支持完整的Memory矢量计算UB直接编程能力；而[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)虽也支持UB操作，但推荐使用Reg矢量计算编程以获得更高性能。
+本文介绍如何在Ascend C中使用C++ Tensor编程API编写基于Unified Buffer（UB）的矢量计算代码，该能力是Ascend C最基础、最通用的矢量编程方式。这种基于UB内存的编程方式被称为Memory矢量计算编程。[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)产品支持完整的Memory矢量计算UB直接编程能力；而[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id1 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id1 -->虽也支持UB操作，但推荐使用Reg矢量计算编程以获得更高性能。
 
 ## Memory矢量编程的基本步骤
 
@@ -12,7 +12,7 @@ Memory矢量计算的数据流为：数据搬入 → 计算 → 数据搬出。�
 
 ## Memory矢量计算内存管理
 
-Memory矢量编程的核心是基于UB完成矢量计算，要求开发者先将输入数据从Global Memory（以下简称GM）搬入UB，再通过Vector计算指令执行运算。UB的管理依赖LocalTensor对象实现，开发者可通过LocalMemAllocator分配器申请UB空间，为后续矢量计算提供存储载体。
+Memory矢量编程的核心是基于UB完成矢量计算，要求开发者先将输入数据从Global Memory（以下简称GM）搬入UB，再通过Vector计算指令执行运算。UB的管理依赖LocalTensor对象实现，开发者可通过LocalMemAllocator分配器或基于BMU段的LocalMemPool内存池申请UB空间，为后续矢量计算提供存储载体。前者使用便捷，适合快速申请指定大小的UB空间；后者更偏底层，提供按BMU段为粒度的物理内存池管理，适合对物理内存进行精细划分与复用的场景。
 
 ### 基础Tensor(不带Layout)定义
 
@@ -275,7 +275,7 @@ AscendC::Add(dstLocal, src0Local, src1Local, 4096);
 
 AI Core内部执行单元（如MTE2搬运单元、Vector计算单元等）采用异步并行方式运行，当不同单元读写同一存储资源时，易产生数据依赖问题。因此，Memory矢量计算需通过流水同步接口协调执行顺序，确保计算流程正确。Memory矢量计算流程较Cube矩阵计算更为简洁，主要包含三步：数据搬入（Global Memory → UB）、计算（UB）、数据搬出（UB → Global Memory）。三个步骤分别对应PIPE_MTE2、PIPE_V、PIPE_MTE3流水线，需通过核内同步接口协调执行顺序，确保各步骤按序完成。
 
-当开发者进行一个矢量加法计算时（[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)产品），可通过`Mutex::Lock`&`Mutex::Unlock`的方式完成对这三个步骤的同步。关于以上三个步骤流水间的数据依赖、双缓冲资源复用和`MutexID`规划，请参考[基于Mutex实现多流水同步](../../../advanced_programming/advanced_kernel_programming/intra_core_sync/mutex_multi_pipeline_sync.md)。[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)产品可使用`SetFlag`&`WaitFlag`实现相同同步效果，详见[同步机制](../cpp_basic_api_programming/cpp_basic_api_programming_overview.md#同步机制)。
+当开发者进行一个矢量加法计算时（[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id2 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id2 -->产品），可通过`Mutex::Lock`&`Mutex::Unlock`的方式完成对这三个步骤的同步。关于以上三个步骤流水间的数据依赖、双缓冲资源复用和`MutexID`规划，请参考[基于Mutex实现多流水同步](../../../advanced_programming/advanced_kernel_programming/intra_core_sync/mutex_multi_pipeline_sync.md)。[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)产品可使用`SetFlag`&`WaitFlag`实现相同同步效果，详见[同步机制](../cpp_basic_api_programming/cpp_basic_api_programming_overview.md#同步机制)。
 
 ```cpp
 __global__ __vector__ void add_kernel(__gm__ float* x, __gm__ float* y, __gm__ float* z)

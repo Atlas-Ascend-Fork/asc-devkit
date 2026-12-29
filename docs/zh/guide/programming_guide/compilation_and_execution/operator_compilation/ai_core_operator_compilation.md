@@ -21,11 +21,13 @@ AI Core SIMD的基本编译流程如下：Host代码使用Host编译器编译成
 
 - 异构编译，完整样例请参考[LINK](../../../../../../examples/01_simd_cpp_api/02_features/04_compile/00_basic_compile/README.md)。
 
-  ```shell
+  ```cpp
   // ----- add_kernel.asc -----
   //  指定核函数（Kernel）在AI Core上执行
-  __global__ __vector__ add_custom(__gm__ float* x, __gm__ float* y, __gm__ float* z)
+  __global__ __vector__ void add_custom(__gm__ float* x, __gm__ float* y, __gm__ float* z)
+  ```
 
+  ```shell
   bisheng -c add_kernel.asc -o add_kernel.o --npu-arch=dav-xxxx
   bisheng -c main.cpp -o main.o -I${INSTALL_DIR}/include
   bisheng add_kernel.o main.o -o main
@@ -113,7 +115,7 @@ AI Core SIMT的基本编译流程如下：Host代码使用Host编译器编译成
 | -help | 否 | 查看帮助。 |
 | --npu-arch | 是 | 编译时指定的AI处理器架构，取值为dav-&lt;arch-version&gt;，其中&lt;arch-version&gt;为NPU架构版本号，各产品型号对应的架构版本号请通过[对应关系表](../../language_extension/simd_builtin_keywords.md#npu-arch)进行查询。 |
 | --npu-soc | 否 | 编译时指定的AI处理器型号，npu-soc和npu-arch同时配置时，优先采用npu-arch的配置。AI处理器型号的获取方式请参考[下方说明](#note-reference)。 |
-| -x | 否 | 指定编译语言,如：-x asc,表示指定为Ascend C编程语言。 |
+| -x | 否 | 指定编译语言，如：-x asc，表示指定为Ascend C编程语言。 |
 | -o &lt;file&gt; | 否 | 指定输出文件的名称和位置。 |
 | -c | 否 | 编译生成目标文件。 |
 | -dc | 否 | 编译生成relocatable目标文件。 |
@@ -126,68 +128,73 @@ AI Core SIMT的基本编译流程如下：Host代码使用Host编译器编译成
 | --run-mode=sim | 否 | sim模式：链接时用户添加仿真模式对应的实现库，实现代码在仿真模式下运行，可以查看仿真相关日志，方便用户性能调试。 |
 | --enable-simt | 否 | SIMT编程场景，指定SIMT方式编译。设置编译选项`--enable-simt`时，若包含[SIMD API](../../../../api/SIMD-API/SIMD-API.md)的头文件会导致编译失败。 |
 | --cce-disable-asc-reserved-ubuf | 否 | 禁用Ascend C接口使用预留Unified Buffer（UB）空间。开启后，依赖预留UB空间的Ascend C接口在对应芯片架构下不可用，使用时编译报错。使用预留UB空间的API列表参考：[使用预留UB空间的API](../../programming_model/ai_core_simd_programming/cpp_basic_api_programming/static_tensor_programming.md#使用预留ub空间的api范围)。由于同一API使用预留UB空间的情况在不同NPU架构下有差异，开启该编译选项后，需要手动调整API调用方式或替换为不依赖预留UB空间的实现，才能完成兼容性迁移。 |
-| --cce-disable-vf-stack-reserved-ubuf | 否 | 禁用SIMD VF栈预留的UB空间。开启后，编译器不再预留该部分UB空间，该空间可作为普通UB空间使用。针对 [NPU架构版本2201](../../language_extension/simd_builtin_keywords.md#npu-arch)，此编译选项无实际效果；针对 [NPU架构版本3510](../../language_extension/simd_builtin_keywords.md#npu-arch)，此编译选项生效，当用户使用此编译选项后，编译器将无法使用预留的UB空间进行寄存器溢出的缓存，需要用户保证寄存器不溢出。 |
+| --cce-disable-vf-stack-reserved-ubuf | 否 | 禁用SIMD VF栈预留的UB空间。开启后，编译器不再预留该部分UB空间，该空间可作为普通UB空间使用。针对 [NPU架构版本2201](../../language_extension/simd_builtin_keywords.md#npu-arch)，此编译选项无实际效果；针对 [NPU架构版本3510](../../language_extension/simd_builtin_keywords.md#npu-arch)<!-- npu="960" id1 -->、[NPU架构版本9201](../../language_extension/simd_builtin_keywords.md#npu-arch)<!-- end id1 -->，此编译选项生效，当用户使用此编译选项后，编译器将无法使用预留的UB空间进行寄存器溢出的缓存，需要用户保证寄存器不溢出。 |
 | --cce-auto-sync | 否 | 开启毕昇编译器自动同步。AI Core内部的执行单元是异步并行的，Tensor的读写可能存在数据依赖，开启后可由毕昇编译器自动插入部分同步。详细内容请参考[关键特性说明](../../../../api/SIMD-API/basic_api/sync_control/intra_core_sync/key_features.md)。 |
 | --cce-auto-sync-log=&lt;file&gt; | 否 | 输出毕昇编译器自动同步插入信息到&lt;file&gt;文件中。 |
 | --cce-ftz=false/true | 否 | 控制非规格化数（极小数）的处理方式。true表示将非规格化数直接刷新为0，可提升性能；false表示保留非规格化数，精度更高但性能可能较低，默认值为true。当前支持SIMD和SIMT，其中SIMD仅支持NPU架构版本3510。 |
 | --cce-prec-div=false/true | 否 | 是否使用精确的除法计算，默认为false。当前只支持SIMT。 |
 | --cce-prec-sqrt=false/true | 否 | 是否使用精确的平方根函数，默认false。当前只支持SIMT。 |
 | --cce-use-fast-math=false/true | 否 | 是否开启快速计算模式，默认true。开启时相当于--cce-ftz=true --cce-prec-div=false --cce-prec-sqrt=false（若有冲突，以--cce-ftz，--cce-prec-div，--cce-prec-sqrt设置的为准）。当前只支持SIMT。 |
+| --early-start-enable | 否 | 针对[NPU架构版本2201](../../language_extension/simd_builtin_keywords.md#npu-arch)、针对 [NPU架构版本3510](../../language_extension/simd_builtin_keywords.md#npu-arch)，此编译选项无实际效果<!-- npu="960" id2 -->；针对[NPU架构版本9201](../../language_extension/simd_builtin_keywords.md#npu-arch)EarlyStart 特性开关，默认值为true，即开启EarlyStart特性。 EarlyStart 特性可以降低多算子调度过程中的算子头开销，详细内容请参考[EarlyStart特性说明](../../advanced_programming/early_start_feature_description.md)。<!-- end id2 -->|
+| --cce-aicore-scalar-init-stack-enable | 否 | 针对[NPU架构版本2201](../../language_extension/simd_builtin_keywords.md#npu-arch)、针对 [NPU架构版本3510](../../language_extension/simd_builtin_keywords.md#npu-arch)，此编译选项无实际效果<!-- npu="960" id3 -->；针对[NPU架构版本9201](../../language_extension/simd_builtin_keywords.md#npu-arch)增加初始化堆栈代码开关。设置为true或不设置时，编译器默认添加堆栈初始化代码；设置为false时，编译器不添加堆栈初始化代码，用于降低算子的头开销。<!-- end id3 -->|
 
 >[!NOTE]说明
-><!-- npu="A3,910b,910,310p,310b" id13 -->
+><!-- npu="A3,910b,910,310p,310b" id4 -->
 >- 针对如下产品：不支持使用编译选项：--cce-ftz，--cce-prec-div，--cce-prec-sqrt，--cce-use-fast-math。<br><br>
->    <!-- npu="A3" id18 -->
+>    <!-- npu="A3" id5 -->
 >    Atlas A3系列产品
->    <!-- end id18 -->
+>    <!-- end id5 -->
 >
->    <!-- npu="910b" id14 -->
+>    <!-- npu="910b" id6 -->
 >    Atlas A2系列产品  
->    <!-- end id14 -->
+>    <!-- end id6 -->
 >
->    <!-- npu="310b" id15 -->
+>    <!-- npu="310b" id7 -->
 >    Atlas 200I/500 A2推理产品  
->    <!-- end id15 -->
+>    <!-- end id7 -->
 >
->    <!-- npu="310p" id16 -->
+>    <!-- npu="310p" id8 -->
 >    Atlas推理系列产品  
->    <!-- end id16 -->
+>    <!-- end id8 -->
 >
->    <!-- npu="910" id17 -->
+>    <!-- npu="910" id9 -->
 >    Atlas训练系列产品<br><br> 
->    <!-- end id17 -->
-><!-- end id13 -->
-><!-- npu="950" id19 -->
+>    <!-- end id9 -->
+><!-- end id4 -->
+><!-- npu="950" id10 -->
 >- 针对Ascend 950PR&950DT系列产品，支持使用编译选项：--cce-ftz，--cce-prec-div，--cce-prec-sqrt，--cce-use-fast-math。
-><!-- end id19 -->
+><!-- end id10 -->
 
 更多的编译命令和用法可以参见[《毕昇编译器》](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/latest/compiler/BishengCompiler/atlas_bisheng_10_0001.html)。
 
 >[!NOTE]说明<a id="note-reference"></a>
-><!-- npu="910b,910,310p,310b" id1 -->
+><!-- npu="910b,910,310p,310b" id11 -->
 >- 针对如下产品：在安装AI处理器的服务器执行`npu-smi info`命令进行查询，获取Name信息。实际配置值为AscendName，例如Name取值为xxxyy，实际配置值为Ascendxxxyy。<br><br>
->    <!-- npu="910b" id2 -->
+>    <!-- npu="910b" id12 -->
 >    Atlas A2系列产品  
->    <!-- end id2 -->
+>    <!-- end id12 -->
 >
->    <!-- npu="310b" id3 -->
+>    <!-- npu="310b" id13 -->
 >    Atlas 200I/500 A2推理产品  
->    <!-- end id3 -->
+>    <!-- end id13 -->
 >
->    <!-- npu="310p" id4 -->
+>    <!-- npu="310p" id14 -->
 >    Atlas推理系列产品  
->    <!-- end id4 -->
+>    <!-- end id14 -->
 >
->    <!-- npu="910" id5 -->
+>    <!-- npu="910" id15 -->
 >    Atlas训练系列产品<br><br> 
->    <!-- end id5 -->
-><!-- end id1 -->
-><!-- npu="A3" id6 -->
+>    <!-- end id15 -->
+><!-- end id11 -->
+><!-- npu="A3" id16 -->
 >- 针对Atlas A3系列产品，在安装AI处理器的服务器执行`npu-smi info -t board -i <id> -c <chip_id>`命令进行查询，获取Chip Name和NPU Name信息，实际配置值为`Chip Name_NPU Name`。例如Chip Name取值为Ascendxxx，NPU Name取值为1234，实际配置值为Ascendxxx_1234。其中：<br>`id`：设备id，通过`npu-smi info -l`命令查出的NPU ID即为设备id，命令中表示为`<id>`。<br>`chip_id`：芯片id，通过`npu-smi info -m`命令查出的Chip ID即为芯片id，命令中表示为`<chip_id>`。<br><br>
-><!-- end id6 -->
-><!-- npu="950" id7 -->
+><!-- end id16 -->
+><!-- npu="950" id17 -->
 >- 针对Ascend 950PR&950DT系列产品，在安装AI处理器的服务器执行`npu-smi info -t board -i <id>`命令进行查询，获取Chip Name和NPU Name信息，实际配置值为`Chip Name_NPU Name`。例如Chip Name取值为Ascendxxx，NPU Name取值为1234，实际配置值为Ascendxxx_1234。<br>其中：`id`为设备id，通过`npu-smi info -l`命令查出的NPU ID即为设备id，命令中表示为`<id>`。
-><!-- end id7 -->
+><!-- end id17 -->
+><!-- npu="960" id18 -->
+>- 针对Ascend 960DT系列产品，在安装AI处理器的服务器执行`npu-smi info -t board -i <id>`命令进行查询，获取Chip Name和NPU Name信息，实际配置值为`Chip Name_NPU Name`。例如Chip Name取值为Ascendxxx，NPU Name取值为1234，实际配置值为Ascendxxx_1234。<br>其中：`id`为设备id，通过`npu-smi info -l`命令查出的NPU ID即为设备id，命令中表示为`<id>`。
+><!-- end id18 -->
 
 ## CMake方式编译<a name="ZH-CN_TOPIC_0000002428982142"></a>
 
@@ -290,7 +297,7 @@ add_executable(demo
     # 关闭所有算子的printf打印功能
     bisheng <source_file>.asc -o <output_file> --npu-arch=dav-<npu architecture> -DASCENDC_DUMP=0
     ```
-<!-- npu="910b,310p" id8 -->
+<!-- npu="910b,310p" id19 -->
 - **ASCENDC\_DEBUG** 用于控制Ascend C API的调测开关，默认开关关闭；增加该编译宏后，表示开关打开，此时接口内部的assert校验生效，校验不通过会有assert日志打屏。开启该功能会对算子实际运行的性能带来一定影响，通常在调测阶段使用。示例如下：
 
     ```shell
@@ -298,15 +305,15 @@ add_executable(demo
     ```
 
     当前ASCENDC\_DEBUG功能支持的产品型号为：
-    <!-- npu="310p" id9 -->
+    <!-- npu="310p" id20 -->
     Atlas推理系列产品
-    <!-- end id9 -->
-    <!-- npu="910b" id10 -->
+    <!-- end id20 -->
+    <!-- npu="910b" id21 -->
     Atlas A2系列产品
-    <!-- end id10 -->
-<!-- end id8 -->
+    <!-- end id21 -->
+<!-- end id19 -->
 
-<!-- npu="950" id11 -->
+<!-- npu="950" id22 -->
 - **ENABLE\_CV\_COMM\_VIA\_SSBUF** 用于控制是否使用SSBuffer以及UB到L1 Buffer的硬通道，在涉及CV通信（AIC和AIV）或使用数据搬运API时需关注此选项。开启该选项可以提高相关API的性能或拓展使用更多功能。默认开关关闭；设置为true后，表示开关打开。示例如下：
 
     ```shell
@@ -314,16 +321,16 @@ add_executable(demo
     ```
 
     仅在Ascend 950PR&950DT系列产品支持该选项。
-  - 从其它硬件平台移植到此平台的算子，开关默认关闭以保持兼容性。
+- 从其它硬件平台移植到此平台的算子，开关默认关闭以保持兼容性。
   - 在该平台新开发的算子，以下场景需要打开：使用矩阵计算Matmul高阶API，且使用SetTensorScaleA等接口，这些接口属于Ascend 950PR&950DT系列产品新增的功能，其内部实现使用了SSBuffer；使用DataCopy接口从UB拷贝数据到L1 Buffer。
-<!-- end id11 -->
+<!-- end id22 -->
 
-<!-- npu="950" id12 -->
+<!-- npu="950,960" id23 -->
 - **NO\_OVERLAP\_IN\_MULTI\_REPEAT**
- 该编译选项用于在没有地址重叠的情况下移除不必要的内存同步指令，以提升性能。针对Ascend 950PR&950DT系列产品，使用基础API的高维切分计算API时，默认会插入内存同步指令以确保在地址重叠等复杂场景下的数据正确性，但这些同步指令会带来性能开销。在追求极致性能的场景下，如果您可以确定代码在任何情况下都不会发生内存重叠，可以使用此选项。
-<!-- end id12 -->
+ 该编译选项用于在没有地址重叠的情况下移除不必要的内存同步指令，以提升性能。针对<!-- npu="960" id24 -->Ascend 960DT系列产品、<!-- end id24 -->Ascend 950PR&950DT系列产品，使用基础API的高维切分计算API时，默认会插入内存同步指令以确保在地址重叠等复杂场景下的数据正确性，但这些同步指令会带来性能开销。在追求极致性能的场景下，如果您可以确定代码在任何情况下都不会发生内存重叠，可以使用此选项。
+<!-- end id23 -->
 
-<!-- npu="950" id20 -->
+<!-- npu="950" id25 -->
 - **ASCENDC\_USE\_LEGACY\_PRECISION** 用于控制SIMT API的实现版本，默认开关关闭。针对Ascend 950PR&950DT系列产品，CANN 9.2.0版本对部分SIMT API的实现做了精度提升。如果您的算子对精度不敏感且发现性能发生劣化，可以开启此宏，让相关SIMT API回退到旧版本实现，以恢复原有性能水平，示例如下：
 
     ```shell
@@ -331,9 +338,9 @@ add_executable(demo
     ```
 
     该选项仅在Ascend 950PR&950DT系列产品上支持，且用于保证CANN 9.2.0之前版本开发的算子在SIMT API实现变更后仍保持兼容；在CANN 9.2.0版本之后开发的算子不推荐使用该选项。
-<!-- end id20 -->
+<!-- end id25 -->
 
-<!-- npu="950" id21 -->
+<!-- npu="950" id26 -->
 - **ASC_SIMT_SIMULATION_CHECK** 用于开启SIMT软仿接口提示，默认开关关闭。开启后，编译器会在软仿接口定义处输出提示信息，帮助开发者识别当前接口是否直接映射到单条硬件指令。提示格式如下：
 
     ```text
@@ -347,8 +354,8 @@ add_executable(demo
     ```
 
     该选项仅在Ascend 950PR&950DT系列产品上支持，且在CANN 9.3.0后该选项才生效。
-     
-<!-- end id21 -->
+
+<!-- end id26 -->
 
 ### 内置链接库<a name="section57020345148"></a>
 

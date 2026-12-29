@@ -7,10 +7,16 @@
     - [NPU架构版本2201](./hardware_implementation/architecture_spec/npu_arch_2201.md)
     - [NPU架构版本3002](./hardware_implementation/architecture_spec/npu_arch_3002.md)
     - [NPU架构版本3510](./hardware_implementation/architecture_spec/npu_arch_3510.md)
+    <!-- npu="960" id1 -->
+    - [NPU架构版本9201](./hardware_implementation/architecture_spec/npu_arch_9201.md)
+    <!-- end id1 -->
   - [硬件约束](./hardware_implementation/hardware_constraints/hardware_constraints.md)
     - [NPU架构版本2002](./hardware_implementation/hardware_constraints/npu_arch_2002.md)
     - [NPU架构版本2201](./hardware_implementation/hardware_constraints/npu_arch_2201.md)
     - [NPU架构版本3510](./hardware_implementation/hardware_constraints/npu_arch_3510.md)
+    <!-- npu="960" id2 -->
+    - [NPU架构版本9201](./hardware_implementation/hardware_constraints/npu_arch_9201.md)
+    <!-- end id2 -->
 - [内存模型](./memory_model/memory_model.md)
   - [缓存一致性](./memory_model/cache_coherence.md)
   - [内存一致性](./memory_model/memory_consistency.md)
@@ -19,6 +25,9 @@
 - [高级核函数编程](./advanced_kernel_programming/advanced_kernel_programming.md)
   - [核内同步](./advanced_kernel_programming/intra_core_sync/intra_core_sync.md)
     - [基于Mutex实现多流水同步](./advanced_kernel_programming/intra_core_sync/mutex_multi_pipeline_sync.md)
+  <!-- npu="960" id3 -->
+  - [分组同步](./advanced_kernel_programming/group_sync/group_sync.md)
+  <!-- end id3 -->
 - [高级AI Core编程模型](./advanced_ai_core_programming_model/advanced_ai_core_programming_model.md)
   - [SIMD与SIMT混合编程](./advanced_ai_core_programming_model/simd_simt_hybrid_programming/simd_simt_hybrid_programming.md)
     - [概述](./advanced_ai_core_programming_model/simd_simt_hybrid_programming/overview.md)
@@ -75,6 +84,8 @@
   - [TensorFlow框架](./ai_framework_adaptation/tensorflow_framework.md)
 - [SIMT协作组](./simt_cooperative_groups.md)
 - [AOT编译优化](./aot_compilation_optimization.md)
-<!-- npu="960" id1 -->
+<!-- npu="960" id4 -->
+- [EarlyStart特性说明](./early_start_feature_description.md)
+- [Prefetch预取GM数据到L2 Cache](./l2_cache_prefetch.md)
 - [MTE2支持Pre-Allocation](./mte2_pre_allocation.md)
-<!-- end id1 -->
+<!-- end id4 -->

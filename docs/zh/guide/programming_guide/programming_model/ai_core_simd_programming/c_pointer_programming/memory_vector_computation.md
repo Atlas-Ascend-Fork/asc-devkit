@@ -1,6 +1,6 @@
 # Memory矢量计算编程<a name="ZH-CN_TOPIC_0000002600000002"></a>
 
-本文介绍基于Unified Buffer（UB）的Ascend C矢量计算开发方法，该计算能力简称Memory矢量计算编程，是Ascend C中最基础、应用最广泛的矢量编程方式。[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)原生支持完整的UB直接编程能力；[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)引入寄存器计算能力，推荐使用Reg矢量计算编程以获得更高性能。
+本文介绍基于Unified Buffer（UB）的Ascend C矢量计算开发方法，该计算能力简称Memory矢量计算编程，是Ascend C中最基础、应用最广泛的矢量编程方式。[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)原生支持完整的UB直接编程能力；[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id1 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id1 -->引入寄存器计算能力，推荐使用Reg矢量计算编程以获得更高性能。
 
 ## Memory矢量编程的基本步骤
 
@@ -49,7 +49,7 @@ Memory矢量计算依托本地内存中的UB完成运算，开发者需先将输
 昇腾NPU提供多组专用接口，实现全局内存（GM）与UB之间的数据搬运，适配各类业务场景。为保障矢量计算效率，标准流程为：数据从GM搬运至UB完成计算，计算结果再从UB回写至GM，形成完整数据链路。
 开发者可灵活配置参数，精准控制数据块数量、长度、地址间隔等属性，实现连续数据搬运与非连续（高维切分）数据搬运，充分发挥硬件搬运与计算的协同能力，提升矢量算子整体执行效率。
 
-<!-- npu="950" id1 -->
+<!-- npu="950" id2 -->
 本节以[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)为例介绍数据搬运接口。
 
 <table>
@@ -153,7 +153,7 @@ asc_copy_gm2ub_align(
 
 以上为GM向UB的数据搬入逻辑，UB向GM的数据搬出可使用同系列接口实现。更多搬运接口说明可参考[矢量数据搬运](../../../../../api/SIMD-API/c_api/vector_datamove/vector_datamove.md)。
 
-<!-- end id1 -->
+<!-- end id2 -->
 
 ## Memory数据计算
 
@@ -174,7 +174,7 @@ Memory矢量计算包含连续计算和高维切分计算两种模式，同时�
 
 若设置repeat_time（迭代次数）为2，单元将执行两轮迭代，总处理数据量为2 × 8 × 32字节 = 512字节；若数据类型为half（2字节 / 元素），则对应处理256个元素。
 
-> 📌 硬件约束：repeat_time取值范围为1~255，该约束对[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)、[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)全系列产品生效。
+> 📌 硬件约束：repeat_time取值范围为1~255，该约束对[NPU架构版本2201](../../../language_extension/simd_builtin_keywords.md)、[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id3 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id3 -->全系列产品生效。
 
 <img src="../../../../figures/iter2_exp_c.png" alt="2次迭代Exp计算" width="800"/>
 
@@ -314,7 +314,7 @@ asc_add(z, x, y, 4096); // 4096: number of consecutive elements involved in addi
 
 同步计算是指在计算调用中同时安排流水同步，使后续依赖操作在结果就绪后执行。对普通异步计算接口，可在计算后调用[asc_sync](../../../../../api/SIMD-API/c_api/sync/intra_core_sync/asc_sync.md)，让本核各条流水等待调用点之前的工作完成。只需协调搬入、计算和搬出之间的特定依赖时，可按实际读写顺序使用成对的流水同步接口。
 
-AI Core内部的MTE2搬运单元、矢量计算单元等均为异步并行运行，多个单元读写同一块存储资源时会产生数据依赖。因此Memory矢量计算必须借助流水同步接口，保障流程正常执行。Memory矢量计算流程比矩阵计算更简洁，分为数据搬入、计算、数据搬出三个阶段，分别对应流水线PIPE_MTE2、PIPE_V、PIPE_MTE3，需通过核内同步接口约束执行顺序，保证流程串行执行。在[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)产品中，可使用`asc_lock`与`asc_unlock`接口实现三阶段的同步控制。
+AI Core内部的MTE2搬运单元、矢量计算单元等均为异步并行运行，多个单元读写同一块存储资源时会产生数据依赖。因此Memory矢量计算必须借助流水同步接口，保障流程正常执行。Memory矢量计算流程比矩阵计算更简洁，分为数据搬入、计算、数据搬出三个阶段，分别对应流水线PIPE_MTE2、PIPE_V、PIPE_MTE3，需通过核内同步接口约束执行顺序，保证流程串行执行。在[NPU架构版本3510](../../../language_extension/simd_builtin_keywords.md)<!-- npu="960" id4 -->、[NPU架构版本9201](../../../language_extension/simd_builtin_keywords.md)<!-- end id4 -->产品中，可使用`asc_lock`与`asc_unlock`接口实现三阶段的同步控制。
 
 关于`asc_lock`/`asc_unlock`的同步原理，以及双缓冲场景中的数据依赖和Buffer复用，请参考[基于Mutex实现多流水同步](../../../advanced_programming/advanced_kernel_programming/intra_core_sync/mutex_multi_pipeline_sync.md)。
 
