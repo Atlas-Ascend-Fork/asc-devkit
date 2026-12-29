@@ -127,16 +127,21 @@ def discover_external_checkout(
 
     if workspace is not None:
         ws = workspace.expanduser().resolve()
-        cfg_path = ws / ".asc_harness" / "config" / "providers.json"
-        if cfg_path.is_file():
-            try:
-                prior = load_json(cfg_path)
-                prov_entry = (prior.get("providers") or {}).get(repo_name) or {}
-                prior_root = prov_entry.get("repo_root")
+        try:
+            prior = _load_prior_providers_config(ws)
+        except (OSError, ValueError):
+            prior = None
+        if isinstance(prior, dict):
+            providers = prior.get("providers")
+            if isinstance(providers, dict):
+                prov_entry = providers.get(repo_name)
+                prior_root: Any = None
+                if isinstance(prov_entry, dict):
+                    prior_root = prov_entry.get("repo_root")
+                elif isinstance(prov_entry, str):
+                    prior_root = prov_entry
                 if isinstance(prior_root, str) and prior_root.strip():
                     candidates.append(Path(prior_root).expanduser())
-            except (OSError, ValueError):
-                pass
         ws_trees = ws / ".asc_harness" / "repos" / repo_name
         candidates.extend(_iter_valid_worktrees(ws_trees, ext_spec))
 
@@ -150,7 +155,7 @@ def discover_external_checkout(
     for cand in candidates:
         try:
             resolved = cand.resolve()
-        except OSError:
+        except (OSError, RuntimeError):
             continue
         if resolved in seen:
             continue
@@ -210,6 +215,8 @@ def bootstrap_external_repo(
         raise RuntimeError(f"unable to resolve HEAD commit from bare repo {bare}")
 
     wt_dir = trees / commit
+    if wt_dir.is_symlink() and not wt_dir.exists():
+        wt_dir.unlink()
     if not (wt_dir / ".git").exists():
         proc = subprocess.run(
             ["git", "-C", str(bare), "worktree", "add", "--detach", str(wt_dir), commit],
@@ -695,20 +702,48 @@ def _is_under_any(path: Path, roots: tuple[Path, ...]) -> bool:
     return False
 
 
-def _load_prior_managed_state(ws: Path) -> tuple[set[Path], set[Path]]:
-    """Read existing providers.json (only if safely inside ws) to discover prior managed roots/links."""
+def _safe_resolve_path(raw: Any) -> Path | None:
+    if not isinstance(raw, str) or not raw.strip():
+        return None
+    try:
+        return Path(raw).expanduser().resolve()
+    except (OSError, RuntimeError, ValueError):
+        return None
+
+
+def _is_safe_child_name(name: Any) -> bool:
+    return (
+        isinstance(name, str)
+        and bool(name)
+        and name not in (".", "..")
+        and "/" not in name
+        and "\\" not in name
+        and Path(name).name == name
+    )
+
+
+def _load_prior_providers_config(ws: Path) -> dict[str, Any] | None:
+    """Read existing providers.json (only if safely inside ws)."""
     cfg_path = ws / ".asc_harness" / "config" / "providers.json"
     _ensure_destination_parent(ws, cfg_path, create=False)
     if cfg_path.is_symlink():
-        resolved_cfg = cfg_path.resolve()
+        try:
+            resolved_cfg = cfg_path.resolve()
+        except (OSError, RuntimeError):
+            raise ValueError(f"providers.json symlink cannot be resolved safely: {cfg_path}") from None
         if not resolved_cfg.is_relative_to(ws):
             raise ValueError(f"providers.json symlink escapes workspace ({ws}): {cfg_path} -> {resolved_cfg}")
     if not cfg_path.is_file():
-        return set(), set()
+        return None
     try:
         prior = json.loads(cfg_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return set(), set()
+        return None
+    return prior if isinstance(prior, dict) else None
+
+
+def _extract_prior_managed_state(ws: Path, prior: dict[str, Any] | None) -> tuple[set[Path], set[Path]]:
+    """Extract previously managed roots and link destinations from a loaded providers.json."""
     if not isinstance(prior, dict):
         return set(), set()
 
@@ -721,31 +756,91 @@ def _load_prior_managed_state(ws: Path) -> tuple[set[Path], set[Path]]:
             if not isinstance(p_cfg, dict):
                 continue
             for key in ("harness_root", "repo_root"):
-                val = p_cfg.get(key)
-                if isinstance(val, str) and val.strip():
-                    extra_roots.add(Path(val).expanduser().resolve())
-            for b_cfg in (p_cfg.get("bundles") or {}).values():
-                if isinstance(b_cfg, dict) and isinstance(b_cfg.get("bundle_dir"), str):
-                    extra_roots.add(Path(b_cfg["bundle_dir"]).expanduser().resolve())
+                resolved = _safe_resolve_path(p_cfg.get(key))
+                if resolved is not None:
+                    extra_roots.add(resolved)
+            bundles = p_cfg.get("bundles") or {}
+            if isinstance(bundles, dict):
+                for b_cfg in bundles.values():
+                    if isinstance(b_cfg, dict):
+                        resolved = _safe_resolve_path(b_cfg.get("bundle_dir"))
+                        if resolved is not None:
+                            extra_roots.add(resolved)
 
     resources = prior.get("resources") or {}
     if isinstance(resources, dict):
         for mount_name, target in resources.items():
-            if isinstance(mount_name, str) and mount_name:
+            if _is_safe_child_name(mount_name):
                 managed_dests.add(ws / ".asc_harness" / "resources" / mount_name)
-            if isinstance(target, str) and target:
-                extra_roots.add(Path(target).expanduser().resolve())
+            resolved = _safe_resolve_path(target)
+            if resolved is not None:
+                extra_roots.add(resolved)
 
     mounted_skills = prior.get("mounted_skills") or {}
     if isinstance(mounted_skills, dict):
         for skill_id, s_cfg in mounted_skills.items():
-            if isinstance(skill_id, str) and skill_id:
+            if _is_safe_child_name(skill_id):
                 managed_dests.add(ws / ".agents" / "skills" / skill_id)
                 managed_dests.add(ws / ".agent" / "skills" / skill_id)
-            if isinstance(s_cfg, dict) and isinstance(s_cfg.get("target"), str):
-                extra_roots.add(Path(s_cfg["target"]).expanduser().resolve())
+            if isinstance(s_cfg, dict):
+                resolved = _safe_resolve_path(s_cfg.get("target"))
+                if resolved is not None:
+                    extra_roots.add(resolved)
 
     return extra_roots, managed_dests
+
+
+def _load_prior_managed_state(ws: Path) -> tuple[set[Path], set[Path]]:
+    """Read existing providers.json (only if safely inside ws) to discover prior managed roots/links."""
+    return _extract_prior_managed_state(ws, _load_prior_providers_config(ws))
+
+
+def _prior_provider_roots(prior: dict[str, Any] | None, provider_id: str) -> tuple[Path, ...]:
+    if not isinstance(prior, dict):
+        return ()
+    providers = prior.get("providers")
+    if not isinstance(providers, dict):
+        return ()
+    p_cfg = providers.get(provider_id)
+    roots: set[Path] = set()
+    if isinstance(p_cfg, dict):
+        for key in ("harness_root", "repo_root"):
+            resolved = _safe_resolve_path(p_cfg.get(key))
+            if resolved is not None:
+                roots.add(resolved)
+        bundles = p_cfg.get("bundles")
+        if isinstance(bundles, dict):
+            for b_cfg in bundles.values():
+                if isinstance(b_cfg, dict):
+                    resolved = _safe_resolve_path(b_cfg.get("bundle_dir"))
+                    if resolved is not None:
+                        roots.add(resolved)
+    elif isinstance(p_cfg, str):
+        resolved = _safe_resolve_path(p_cfg)
+        if resolved is not None:
+            roots.add(resolved)
+    return tuple(sorted(roots))
+
+
+def _prior_external_bundle_dirs(prior: dict[str, Any] | None, external_provider_id: str) -> tuple[Path, ...]:
+    if not isinstance(prior, dict):
+        return ()
+    providers = prior.get("providers")
+    if not isinstance(providers, dict):
+        return ()
+    p_cfg = providers.get(external_provider_id)
+    if not isinstance(p_cfg, dict):
+        return ()
+    bundles = p_cfg.get("bundles")
+    if not isinstance(bundles, dict):
+        return ()
+    dirs: set[Path] = set()
+    for b_cfg in bundles.values():
+        if isinstance(b_cfg, dict):
+            resolved = _safe_resolve_path(b_cfg.get("bundle_dir"))
+            if resolved is not None:
+                dirs.add(resolved)
+    return tuple(sorted(dirs))
 
 
 def _plan_link(
@@ -763,13 +858,19 @@ def _plan_link(
     actual_link_value = link_value if link_value is not None else resolved_target
 
     if dest.is_symlink():
-        existing_resolved = dest.resolve()
+        try:
+            existing_resolved: Path | None = dest.resolve()
+        except (OSError, RuntimeError):
+            existing_resolved = None
         if existing_resolved == resolved_target:
             return ("noop", dest, actual_link_value)
-        if dest in prior_managed_dests or _is_under_any(existing_resolved, managed_roots):
+        if dest in prior_managed_dests or (
+            existing_resolved is not None and _is_under_any(existing_resolved, managed_roots)
+        ):
             return ("replace", dest, actual_link_value)
+        display_existing = existing_resolved if existing_resolved is not None else os.readlink(dest)
         raise ValueError(
-            f"refusing to overwrite user-owned symlink: {dest} -> {existing_resolved} (wanted {resolved_target})"
+            f"refusing to overwrite user-owned symlink: {dest} -> {display_existing} (wanted {resolved_target})"
         )
     if dest.exists():
         kind = "directory" if dest.is_dir() else "file"
@@ -777,30 +878,148 @@ def _plan_link(
     return ("create", dest, actual_link_value)
 
 
-def _apply_planned_links(ws: Path, plan: list[tuple[str, Path, Path]]) -> None:
-    """Apply pre-validated link operations, rolling back newly created links on unexpected error."""
+def _plan_remove_managed_link(
+    ws: Path, dest: Path, expected_target: Path | None, provider_roots: tuple[Path, ...]
+) -> tuple[str, Path, Path] | None:
+    """Plan removal of a stale managed symlink only if it still points into its prior managed target/roots."""
+    _ensure_destination_parent(ws, dest, create=False)
+    if not dest.is_symlink():
+        return None
+    try:
+        existing_resolved = dest.resolve()
+    except (OSError, RuntimeError):
+        return None
+    if (expected_target is not None and existing_resolved == expected_target) or _is_under_any(
+        existing_resolved, provider_roots
+    ):
+        return ("remove", dest, Path())
+    return None
+
+
+def _rollback_applied_links(applied: list[tuple[str, Path, str | None]]) -> None:
+    for action, dest, prev_target in reversed(applied):
+        try:
+            if dest.is_symlink():
+                dest.unlink()
+            if action in ("replace", "remove") and prev_target is not None:
+                dest.symlink_to(prev_target, target_is_directory=True)
+        except OSError:
+            pass
+
+
+def _apply_planned_links(ws: Path, plan: list[tuple[str, Path, Path]]) -> list[tuple[str, Path, str | None]]:
+    """Apply pre-validated link operations, rolling back newly created/replaced/removed links on error."""
     applied: list[tuple[str, Path, str | None]] = []
     try:
         for action, dest, link_value in plan:
             if action == "noop":
                 continue
+            if action == "remove":
+                if dest.is_symlink():
+                    prev_target = os.readlink(dest)
+                    dest.unlink()
+                    applied.append((action, dest, prev_target))
+                continue
             _ensure_destination_parent(ws, dest, create=True)
-            prev_target: str | None = None
+            prev_target = None
             if action == "replace":
                 prev_target = os.readlink(dest)
                 dest.unlink()
             dest.symlink_to(link_value, target_is_directory=True)
             applied.append((action, dest, prev_target))
     except BaseException:
-        for action, dest, prev_target in reversed(applied):
-            try:
-                if dest.is_symlink():
-                    dest.unlink()
-                if action == "replace" and prev_target is not None:
-                    dest.symlink_to(prev_target, target_is_directory=True)
-            except OSError:
-                pass
+        _rollback_applied_links(applied)
         raise
+    return applied
+
+
+STANDARD_RECORD_KEYS = frozenset({"schema_version", "mode", "cache_root", "resources", "providers", "mounted_skills"})
+
+
+def _preserve_extra_record_fields(prior: dict[str, Any] | None) -> dict[str, Any]:
+    if not isinstance(prior, dict):
+        return {}
+    return {k: v for k, v in prior.items() if isinstance(k, str) and k not in STANDARD_RECORD_KEYS}
+
+
+def _merge_attach_record(
+    prior: dict[str, Any] | None,
+    *,
+    local_provider_id: str,
+    external_provider_id: str,
+    external_provider_entry: dict[str, Any],
+    external_resources: dict[str, str],
+    external_skills: dict[str, dict[str, Any]],
+    cache_root: Path,
+) -> dict[str, Any]:
+    """Merge refreshed external bindings into prior providers.json without losing local mounts or foreign metadata."""
+    merged_providers: dict[str, Any] = {}
+    if isinstance(prior, dict) and isinstance(prior.get("providers"), dict):
+        for prov_id, prov_cfg in prior["providers"].items():
+            if not isinstance(prov_id, str) or not prov_id or prov_id == external_provider_id:
+                continue
+            if prov_id == local_provider_id:
+                if (
+                    isinstance(prov_cfg, dict)
+                    and isinstance(prov_cfg.get("harness_root"), str)
+                    and prov_cfg["harness_root"].strip()
+                ):
+                    merged_providers[prov_id] = dict(prov_cfg)
+            elif isinstance(prov_cfg, dict):
+                merged_providers[prov_id] = dict(prov_cfg)
+            elif isinstance(prov_cfg, str) or prov_cfg is None:
+                merged_providers[prov_id] = prov_cfg
+    merged_providers[external_provider_id] = external_provider_entry
+
+    prior_ext_bundle_dirs = _prior_external_bundle_dirs(prior, external_provider_id)
+    merged_resources: dict[str, str] = {}
+    if isinstance(prior, dict) and isinstance(prior.get("resources"), dict):
+        for mount_name, target in prior["resources"].items():
+            if not _is_safe_child_name(mount_name) or not isinstance(target, str) or not target.strip():
+                continue
+            if mount_name in external_resources:
+                continue
+            resolved = _safe_resolve_path(target)
+            if resolved is not None and _is_under_any(resolved, prior_ext_bundle_dirs):
+                continue
+            merged_resources[mount_name] = target
+    merged_resources.update(external_resources)
+
+    merged_skills: dict[str, dict[str, Any]] = {}
+    if isinstance(prior, dict) and isinstance(prior.get("mounted_skills"), dict):
+        for skill_id, s_cfg in prior["mounted_skills"].items():
+            if not _is_safe_child_name(skill_id) or not isinstance(s_cfg, dict):
+                continue
+            src = s_cfg.get("source")
+            tgt = s_cfg.get("target")
+            if not isinstance(src, str) or not src.strip() or not isinstance(tgt, str) or not tgt.strip():
+                continue
+            if src == external_provider_id or skill_id in external_skills:
+                continue
+            merged_skills[skill_id] = dict(s_cfg)
+    merged_skills.update(external_skills)
+
+    has_preserved_local = local_provider_id in merged_providers or any(
+        s.get("source") == local_provider_id for s in merged_skills.values()
+    )
+    effective_mode = (
+        "standalone"
+        if isinstance(prior, dict) and prior.get("mode") == "standalone" and has_preserved_local
+        else "attach"
+    )
+
+    record = _preserve_extra_record_fields(prior)
+    record.update(
+        {
+            "schema_version": 1,
+            "mode": effective_mode,
+            "cache_root": str(cache_root),
+            "resources": merged_resources,
+            "providers": merged_providers,
+            "mounted_skills": merged_skills,
+        }
+    )
+    return record
 
 
 def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
@@ -853,7 +1072,8 @@ def mount_workspace(
     if cfg_path.exists() and cfg_path.is_dir():
         raise ValueError(f"providers.json target is a directory: {cfg_path}")
 
-    extra_roots, prior_managed_dests = _load_prior_managed_state(ws)
+    prior_cfg = _load_prior_providers_config(ws)
+    extra_roots, prior_managed_dests = _extract_prior_managed_state(ws, prior_cfg)
     managed_roots_set: set[Path] = {
         HARNESS_ROOT.resolve(),
         Path(external_provider["repo_root"]).resolve(),
@@ -862,6 +1082,12 @@ def mount_workspace(
     for b_info in (external_provider.get("bundles") or {}).values():
         managed_roots_set.add(Path(b_info["bundle_dir"]).resolve())
     managed_roots = tuple(sorted(managed_roots_set))
+
+    local_provider_id = local_provider["provider_id"]
+    external_provider_id = external_provider["provider_id"]
+    prior_local_roots = _prior_provider_roots(prior_cfg, local_provider_id)
+    prior_ext_roots = _prior_provider_roots(prior_cfg, external_provider_id)
+    prior_ext_bundle_dirs = _prior_external_bundle_dirs(prior_cfg, external_provider_id)
 
     resources = ws / ".asc_harness" / "resources"
     pending_links: list[tuple[str, Path, Path]] = []
@@ -879,6 +1105,17 @@ def mount_workspace(
             if mod_path.is_dir():
                 pending_links.append(_plan_link(ws, resources / name, mod_path, managed_roots, prior_managed_dests))
                 mounted_resources[name] = str(mod_path)
+
+    # Prune stale external resource mounts (e.g., if a bundle renamed its resource_mount)
+    if isinstance(prior_cfg, dict) and isinstance(prior_cfg.get("resources"), dict) and prior_ext_bundle_dirs:
+        for mount_name, target in prior_cfg["resources"].items():
+            if not _is_safe_child_name(mount_name) or mount_name in mounted_resources:
+                continue
+            resolved_prior = _safe_resolve_path(target)
+            if resolved_prior is not None and _is_under_any(resolved_prior, prior_ext_bundle_dirs):
+                removal = _plan_remove_managed_link(ws, resources / mount_name, resolved_prior, prior_ext_bundle_dirs)
+                if removal is not None:
+                    pending_links.append(removal)
 
     primary_skill_root = ws / ".agents" / "skills"
     _ensure_destination_parent(ws, primary_skill_root / "_probe", create=False)
@@ -914,52 +1151,85 @@ def mount_workspace(
             if (target / "SKILL.md").is_file():
                 for sroot in skill_roots:
                     pending_links.append(_plan_link(ws, sroot / skill_id, target, managed_roots, prior_managed_dests))
-                linked[skill_id] = {"source": local_provider["provider_id"], "category": cat, "target": str(target)}
+                linked[skill_id] = {"source": local_provider_id, "category": cat, "target": str(target)}
 
     for skill_id, s_cfg in sorted((external_provider.get("skills") or {}).items()):
         target = Path(s_cfg["target"]).resolve()
         for sroot in skill_roots:
             pending_links.append(_plan_link(ws, sroot / skill_id, target, managed_roots, prior_managed_dests))
         linked[skill_id] = {
-            "source": external_provider["provider_id"],
+            "source": external_provider_id,
             "category": s_cfg["category"],
             "contract_version": s_cfg["contract_version"],
             "target": str(target),
         }
+
+    # Prune deselected/retired managed skills so disk and providers.json never diverge across category/checkout changes
+    if isinstance(prior_cfg, dict) and isinstance(prior_cfg.get("mounted_skills"), dict):
+        for skill_id, s_cfg in sorted(prior_cfg["mounted_skills"].items()):
+            if not _is_safe_child_name(skill_id) or skill_id in linked or not isinstance(s_cfg, dict):
+                continue
+            src = s_cfg.get("source")
+            if src == external_provider_id:
+                owner_roots = prior_ext_roots
+            elif mode == "standalone" and src == local_provider_id:
+                owner_roots = prior_local_roots
+            else:
+                continue
+            prior_target = _safe_resolve_path(s_cfg.get("target"))
+            for sroot in skill_roots:
+                removal = _plan_remove_managed_link(ws, sroot / skill_id, prior_target, owner_roots)
+                if removal is not None:
+                    pending_links.append(removal)
+
+    external_provider_entry = {
+        "repo_root": external_provider["repo_root"],
+        "bundles": {
+            m: {"bundle_id": b["bundle_id"], "bundle_dir": b["bundle_dir"], "contract_version": b["contract_version"]}
+            for m, b in sorted((external_provider.get("bundles") or {}).items())
+        },
+    }
+    if mode == "attach":
+        record = _merge_attach_record(
+            prior_cfg,
+            local_provider_id=local_provider_id,
+            external_provider_id=external_provider_id,
+            external_provider_entry=external_provider_entry,
+            external_resources=mounted_resources,
+            external_skills=linked,
+            cache_root=cache_root,
+        )
+    else:
+        record = _preserve_extra_record_fields(prior_cfg)
+        record.update(
+            {
+                "schema_version": 1,
+                "mode": mode,
+                "cache_root": str(cache_root),
+                "resources": mounted_resources,
+                "providers": {
+                    local_provider_id: {
+                        "harness_root": str(HARNESS_ROOT),
+                        "modules": {m: c["contract_version"] for m, c in (local_provider.get("modules") or {}).items()},
+                    },
+                    external_provider_id: external_provider_entry,
+                },
+                "mounted_skills": linked,
+            }
+        )
 
     # Phase 2: All pre-flight checks passed -> apply workspace mutations & atomic config publish
     ws.mkdir(parents=True, exist_ok=True)
     _ensure_destination_parent(ws, resources / "_probe", create=True)
     for sroot in skill_roots:
         _ensure_destination_parent(ws, sroot / "_probe", create=True)
-    _apply_planned_links(ws, pending_links)
-
-    _ensure_destination_parent(ws, cfg_path, create=True)
-    record = {
-        "schema_version": 1,
-        "mode": mode,
-        "cache_root": str(cache_root),
-        "resources": mounted_resources,
-        "providers": {
-            local_provider["provider_id"]: {
-                "harness_root": str(HARNESS_ROOT),
-                "modules": {m: c["contract_version"] for m, c in (local_provider.get("modules") or {}).items()},
-            },
-            external_provider["provider_id"]: {
-                "repo_root": external_provider["repo_root"],
-                "bundles": {
-                    m: {
-                        "bundle_id": b["bundle_id"],
-                        "bundle_dir": b["bundle_dir"],
-                        "contract_version": b["contract_version"],
-                    }
-                    for m, b in sorted((external_provider.get("bundles") or {}).items())
-                },
-            },
-        },
-        "mounted_skills": linked,
-    }
-    _atomic_write_json(cfg_path, record)
+    applied = _apply_planned_links(ws, pending_links)
+    try:
+        _ensure_destination_parent(ws, cfg_path, create=True)
+        _atomic_write_json(cfg_path, record)
+    except BaseException:
+        _rollback_applied_links(applied)
+        raise
     return record
 
 

@@ -628,6 +628,636 @@ class ProviderBridgeSecurityTests(unittest.TestCase):
         self.assertTrue((ws / ".agents" / "skills" / "asc-harness-query-find-wikis" / "SKILL.md").is_file())
         self.assertTrue((ws / ".agent" / "skills" / "asc-harness-query-find-hardware-facts" / "SKILL.md").is_file())
 
+    def _make_checkout_harness(self, name: str) -> tuple[Path, Path, Path]:
+        """Create an independent asc-devkit/.asc_harness checkout with distinct real module/skill paths."""
+        checkout_root = self.tmp / name
+        harness_dir = checkout_root / ".asc_harness"
+        scripts_dir = harness_dir / "scripts"
+        scripts_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(HARNESS_ROOT / "provider.json", harness_dir / "provider.json")
+        shutil.copy2(SCRIPTS_DIR / "provider_bridge.py", scripts_dir / "provider_bridge.py")
+        shutil.copy2(SCRIPTS_DIR / "init_workspace.py", scripts_dir / "init_workspace.py")
+        local_provider = provider_bridge.load_json(HARNESS_ROOT / "provider.json")
+        for mod_name in ("apis", "samples", "tools", "skills"):
+            (harness_dir / "modules" / mod_name).mkdir(parents=True, exist_ok=True)
+        for skill_id, s_cfg in (local_provider.get("skills") or {}).items():
+            sdir = harness_dir / s_cfg["path"]
+            sdir.mkdir(parents=True, exist_ok=True)
+            (sdir / "SKILL.md").write_text(f"---\nname: {skill_id}\ndescription: {name}\n---\n", encoding="utf-8")
+        return harness_dir, scripts_dir / "provider_bridge.py", scripts_dir / "init_workspace.py"
+
+    def test_attach_preserves_local_state_across_checkout_switch_and_standalone_migration(self) -> None:
+        harness_a, bridge_a, _ = self._make_checkout_harness("checkout_a")
+        harness_b, bridge_b, _ = self._make_checkout_harness("checkout_b")
+        ck1 = _make_fake_cannbot(self.tmp / "ck1_root")
+        ck2 = _make_fake_cannbot(self.tmp / "ck2_root")
+        ws = self.tmp / "ws_attach_migrate"
+
+        p1 = subprocess.run(
+            [
+                sys.executable,
+                str(bridge_a),
+                "--cannbot-knowledge",
+                str(ck1),
+                "--workspace",
+                str(ws),
+                "--mode",
+                "standalone",
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(p1.returncode, 0, p1.stdout + p1.stderr)
+        self.assertEqual(
+            (ws / ".asc_harness" / "resources" / "apis").resolve(), (harness_a / "modules" / "apis").resolve()
+        )
+
+        # Refresh external bundles from checkout_b in attach mode
+        p2 = subprocess.run(
+            [
+                sys.executable,
+                str(bridge_b),
+                "--cannbot-knowledge",
+                str(ck2),
+                "--workspace",
+                str(ws),
+                "--mode",
+                "attach",
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(p2.returncode, 0, p2.stdout + p2.stderr)
+        cfg_after_attach = json.loads((ws / ".asc_harness" / "config" / "providers.json").read_text(encoding="utf-8"))
+        self.assertEqual(cfg_after_attach["mode"], "standalone")
+        self.assertEqual(
+            Path(cfg_after_attach["providers"]["asc-devkit-harness"]["harness_root"]).resolve(), harness_a.resolve()
+        )
+        self.assertEqual(Path(cfg_after_attach["providers"]["cannbot-knowledge"]["repo_root"]).resolve(), ck2.resolve())
+        for res_name in ("apis", "samples", "tools", "skills"):
+            self.assertEqual(
+                Path(cfg_after_attach["resources"][res_name]).resolve(), (harness_a / "modules" / res_name).resolve()
+            )
+            self.assertEqual(
+                (ws / ".asc_harness" / "resources" / res_name).resolve(), (harness_a / "modules" / res_name).resolve()
+            )
+        self.assertEqual(
+            (ws / ".asc_harness" / "resources" / "facts").resolve(),
+            (ck2 / "knowledge" / "common" / "hardware_bundle").resolve(),
+        )
+        self.assertEqual(len(cfg_after_attach["mounted_skills"]), self.expected_total_skills)
+
+        # Now migrate the workspace to checkout_b in standalone mode
+        p3 = subprocess.run(
+            [
+                sys.executable,
+                str(bridge_b),
+                "--cannbot-knowledge",
+                str(ck2),
+                "--workspace",
+                str(ws),
+                "--mode",
+                "standalone",
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(p3.returncode, 0, p3.stdout + p3.stderr)
+        cfg_after_migrate = json.loads((ws / ".asc_harness" / "config" / "providers.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            Path(cfg_after_migrate["providers"]["asc-devkit-harness"]["harness_root"]).resolve(), harness_b.resolve()
+        )
+        for res_name in ("apis", "samples", "tools", "skills"):
+            self.assertEqual(
+                (ws / ".asc_harness" / "resources" / res_name).resolve(), (harness_b / "modules" / res_name).resolve()
+            )
+        self.assertEqual(len(cfg_after_migrate["mounted_skills"]), self.expected_total_skills)
+
+    def test_attach_does_not_weaken_user_symlink_protection_or_fabricate_local_provider(self) -> None:
+        _, bridge_a, _ = self._make_checkout_harness("checkout_neg_a")
+        _, bridge_b, _ = self._make_checkout_harness("checkout_neg_b")
+        ck1 = _make_fake_cannbot(self.tmp / "ck_neg_1")
+        ck2 = _make_fake_cannbot(self.tmp / "ck_neg_2")
+
+        # 1. Pure attach on an empty workspace must NOT record asc-devkit-harness or allow overwriting user apis symlink
+        ws_attach_only = self.tmp / "ws_attach_only"
+        p_att = subprocess.run(
+            [
+                sys.executable,
+                str(bridge_a),
+                "--cannbot-knowledge",
+                str(ck1),
+                "--workspace",
+                str(ws_attach_only),
+                "--mode",
+                "attach",
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(p_att.returncode, 0, p_att.stdout + p_att.stderr)
+        cfg_only = json.loads(
+            (ws_attach_only / ".asc_harness" / "config" / "providers.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(cfg_only["mode"], "attach")
+        self.assertNotIn("asc-devkit-harness", cfg_only["providers"])
+
+        user_apis = self.tmp / "user_custom_apis"
+        user_apis.mkdir()
+        (ws_attach_only / ".asc_harness" / "resources" / "apis").symlink_to(user_apis, target_is_directory=True)
+        p_fail1 = subprocess.run(
+            [
+                sys.executable,
+                str(bridge_b),
+                "--cannbot-knowledge",
+                str(ck1),
+                "--workspace",
+                str(ws_attach_only),
+                "--mode",
+                "standalone",
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(p_fail1.returncode, 0)
+        self.assertFalse(json.loads(p_fail1.stdout)["ok"])
+        self.assertEqual((ws_attach_only / ".asc_harness" / "resources" / "apis").resolve(), user_apis.resolve())
+
+        # 2. standalone(base) + user symlink on unmounted upper skill -> attach -> standalone(all) must still refuse
+        ws_partial = self.tmp / "ws_partial_protect"
+        p_base = subprocess.run(
+            [
+                sys.executable,
+                str(bridge_a),
+                "--cannbot-knowledge",
+                str(ck1),
+                "--workspace",
+                str(ws_partial),
+                "--mode",
+                "standalone",
+                "--categories",
+                "base",
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(p_base.returncode, 0, p_base.stdout + p_base.stderr)
+        user_skill_target = self.tmp / "user_custom_tiling"
+        user_skill_target.mkdir()
+        custom_link = ws_partial / ".agents" / "skills" / "asc-harness-design-plan-tiling"
+        custom_link.symlink_to(user_skill_target, target_is_directory=True)
+
+        p_att2 = subprocess.run(
+            [
+                sys.executable,
+                str(bridge_b),
+                "--cannbot-knowledge",
+                str(ck2),
+                "--workspace",
+                str(ws_partial),
+                "--mode",
+                "attach",
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(p_att2.returncode, 0, p_att2.stdout + p_att2.stderr)
+
+        p_all_fail = subprocess.run(
+            [
+                sys.executable,
+                str(bridge_b),
+                "--cannbot-knowledge",
+                str(ck2),
+                "--workspace",
+                str(ws_partial),
+                "--mode",
+                "standalone",
+                "--categories",
+                "all",
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(p_all_fail.returncode, 0)
+        self.assertFalse(json.loads(p_all_fail.stdout)["ok"])
+        self.assertEqual(custom_link.resolve(), user_skill_target.resolve())
+
+    def test_standalone_category_narrowing_prunes_managed_skills_and_preserves_user_override(self) -> None:
+        harness_a, bridge_a, _ = self._make_checkout_harness("checkout_cat_a")
+        harness_b, bridge_b, _ = self._make_checkout_harness("checkout_cat_b")
+        ck1 = _make_fake_cannbot(self.tmp / "ck_cat_1")
+        ck2 = _make_fake_cannbot(self.tmp / "ck_cat_2")
+        ws = self.tmp / "ws_category_switch"
+
+        # 1. Mount all from checkout_a
+        p1 = subprocess.run(
+            [
+                sys.executable,
+                str(bridge_a),
+                "--cannbot-knowledge",
+                str(ck1),
+                "--workspace",
+                str(ws),
+                "--mode",
+                "standalone",
+                "--categories",
+                "all",
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(p1.returncode, 0, p1.stdout + p1.stderr)
+        tiling_link = ws / ".agents" / "skills" / "asc-harness-design-plan-tiling"
+        self.assertTrue(tiling_link.is_symlink())
+
+        # Replace one upper skill with a user-owned symlink before narrowing to base
+        user_override = self.tmp / "my_custom_validate"
+        user_override.mkdir()
+        validate_link = ws / ".agents" / "skills" / "asc-harness-test-validate-operator"
+        validate_link.unlink()
+        validate_link.symlink_to(user_override, target_is_directory=True)
+
+        # 2. Switch to checkout_b with --categories base: managed upper skills must be pruned, user override untouched
+        p2 = subprocess.run(
+            [
+                sys.executable,
+                str(bridge_b),
+                "--cannbot-knowledge",
+                str(ck2),
+                "--workspace",
+                str(ws),
+                "--mode",
+                "standalone",
+                "--categories",
+                "base",
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(p2.returncode, 0, p2.stdout + p2.stderr)
+        self.assertFalse(tiling_link.exists() or tiling_link.is_symlink())
+        self.assertEqual(validate_link.resolve(), user_override.resolve())
+
+        # 3. Re-enabling --categories design succeeds cleanly (no orphaned checkout_a symlink!)
+        p3 = subprocess.run(
+            [
+                sys.executable,
+                str(bridge_b),
+                "--cannbot-knowledge",
+                str(ck2),
+                "--workspace",
+                str(ws),
+                "--mode",
+                "standalone",
+                "--categories",
+                "design",
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(p3.returncode, 0, p3.stdout + p3.stderr)
+        self.assertTrue(tiling_link.is_symlink())
+        self.assertTrue(tiling_link.resolve().is_relative_to(harness_b.resolve()))
+        # User override for test skill still blocks --categories all
+        p4 = subprocess.run(
+            [
+                sys.executable,
+                str(bridge_b),
+                "--cannbot-knowledge",
+                str(ck2),
+                "--workspace",
+                str(ws),
+                "--mode",
+                "standalone",
+                "--categories",
+                "all",
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(p4.returncode, 0)
+        self.assertEqual(validate_link.resolve(), user_override.resolve())
+
+    def test_status_and_attach_handle_asc_harness_style_providers_json(self) -> None:
+        ck1 = _make_fake_cannbot(self.tmp / "ck_ah_1")
+        ck2 = _make_fake_cannbot(self.tmp / "ck_ah_2")
+        ws = self.tmp / "ws_asc_harness_schema"
+        (ws / ".asc_harness" / "config").mkdir(parents=True)
+        (ws / ".asc_harness" / "resources").mkdir(parents=True)
+        (ws / ".agents" / "skills").mkdir(parents=True)
+
+        fake_install_root = self.tmp / "fake_asc_harness_install"
+        fake_workflow = fake_install_root / "modules" / "workflow"
+        fake_workflow.mkdir(parents=True)
+        (ws / ".asc_harness" / "resources" / "workflow").symlink_to(fake_workflow, target_is_directory=True)
+        (ws / ".asc_harness" / "resources" / "facts").symlink_to(
+            ck1 / "knowledge" / "common" / "hardware_bundle", target_is_directory=True
+        )
+        (ws / ".asc_harness" / "resources" / "wikis").symlink_to(
+            ck1 / "knowledge" / "ops" / "ascendc" / "wiki_bundle", target_is_directory=True
+        )
+        (ws / ".agents" / "skills" / "asc-harness-query-find-hardware-facts").symlink_to(
+            Path("../../.asc_harness/resources/facts/skills/asc-harness-query-find-hardware-facts"),
+            target_is_directory=True,
+        )
+        (ws / ".agents" / "skills" / "asc-harness-query-find-wikis").symlink_to(
+            Path("../../.asc_harness/resources/wikis/skills/asc-harness-query-find-wikis"), target_is_directory=True
+        )
+        asc_harness_cfg = {
+            "schema_version": 1,
+            "install_root": str(fake_install_root),
+            "cache_root": str(self.cache),
+            "resources": {
+                "workflow": str(fake_workflow),
+                "facts": str(ck1 / "knowledge" / "common" / "hardware_bundle"),
+                "wikis": str(ck1 / "knowledge" / "ops" / "ascendc" / "wiki_bundle"),
+            },
+            "providers": {
+                "asc-harness": str(fake_install_root / "harness"),
+                "asc-devkit": str(HARNESS_ROOT.parent),
+                "cannbot-knowledge": str(ck1),
+            },
+        }
+        cfg_path = ws / ".asc_harness" / "config" / "providers.json"
+        cfg_path.write_text(json.dumps(asc_harness_cfg, indent=2) + "\n", encoding="utf-8")
+
+        empty_shared = self.tmp / "empty_shared_ah"
+        empty_shared.mkdir()
+        env_clean = {
+            k: v
+            for k, v in os.environ.items()
+            if k not in ("ASC_CANNBOT_KNOWLEDGE_ROOT", "CANNBOT_KNOWLEDGE_ROOT", "ASC_HARNESS_SHARED")
+        }
+        p_st = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPTS_DIR / "provider_bridge.py"),
+                "--status",
+                "--workspace",
+                str(ws),
+                "--shared-root",
+                str(empty_shared),
+                "--cache-dir",
+                str(self.cache),
+                "--json",
+            ],
+            env=env_clean,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(p_st.returncode, 0, p_st.stdout + p_st.stderr)
+        st = json.loads(p_st.stdout)
+        self.assertTrue(st["ok"])
+        self.assertEqual(
+            Path(st["external_providers"]["cannbot-knowledge"]["detected_checkout"]).resolve(), ck1.resolve()
+        )
+
+        p_att = self._run_bridge(
+            "--cannbot-knowledge",
+            str(ck2),
+            "--workspace",
+            str(ws),
+            "--mode",
+            "attach",
+            "--cache-dir",
+            str(self.cache),
+            "--skip-caches",
+            "--json",
+        )
+        self.assertEqual(p_att.returncode, 0, p_att.stdout + p_att.stderr)
+        merged = json.loads(cfg_path.read_text(encoding="utf-8"))
+        self.assertEqual(merged["install_root"], str(fake_install_root))
+        self.assertEqual(merged["providers"]["asc-harness"], str(fake_install_root / "harness"))
+        self.assertEqual(merged["providers"]["asc-devkit"], str(HARNESS_ROOT.parent))
+        self.assertEqual(Path(merged["providers"]["cannbot-knowledge"]["repo_root"]).resolve(), ck2.resolve())
+        self.assertEqual(merged["resources"]["workflow"], str(fake_workflow))
+        self.assertEqual(
+            (ws / ".asc_harness" / "resources" / "facts").resolve(),
+            (ck2 / "knowledge" / "common" / "hardware_bundle").resolve(),
+        )
+
+    def test_init_workspace_handles_checkout_switch_shared_root_migration_and_repo_conflict_preflight(self) -> None:
+        harness_a, bridge_a, init_a = self._make_checkout_harness("checkout_init_a")
+        harness_b, bridge_b, init_b = self._make_checkout_harness("checkout_init_b")
+        ck1 = _make_fake_cannbot(self.tmp / "ck_init_1")
+        ck2 = _make_fake_cannbot(self.tmp / "ck_init_2")
+        shared_a = self.tmp / "shared_mig_a"
+        shared_b = self.tmp / "shared_mig_b"
+        ws = self.tmp / "ws_init_mig"
+
+        # 1. minimal with shared_a -> attach(ck2) -> minimal with shared_b from checkout_b
+        p1 = subprocess.run(
+            [
+                sys.executable,
+                str(init_a),
+                "--workspace",
+                str(ws),
+                "--mode",
+                "minimal",
+                "--cannbot-knowledge",
+                str(ck1),
+                "--shared-root",
+                str(shared_a),
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(p1.returncode, 0, p1.stdout + p1.stderr)
+        self.assertEqual(
+            (ws / ".asc_harness" / "repos" / "asc-devkit").resolve(),
+            (shared_a / "repos" / "asc-devkit" / "worktrees").resolve(),
+        )
+
+        p2 = subprocess.run(
+            [
+                sys.executable,
+                str(bridge_b),
+                "--cannbot-knowledge",
+                str(ck2),
+                "--workspace",
+                str(ws),
+                "--mode",
+                "attach",
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(p2.returncode, 0, p2.stdout + p2.stderr)
+
+        p3 = subprocess.run(
+            [
+                sys.executable,
+                str(init_b),
+                "--workspace",
+                str(ws),
+                "--mode",
+                "minimal",
+                "--cannbot-knowledge",
+                str(ck2),
+                "--shared-root",
+                str(shared_b),
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(p3.returncode, 0, p3.stdout + p3.stderr)
+        self.assertEqual(
+            (ws / ".asc_harness" / "repos" / "asc-devkit").resolve(),
+            (shared_b / "repos" / "asc-devkit" / "worktrees").resolve(),
+        )
+        self.assertEqual(
+            (ws / ".asc_harness" / "resources" / "apis").resolve(), (harness_b / "modules" / "apis").resolve()
+        )
+
+        # 2. full mode across checkout_a -> checkout_b sharing the same shared_root updates shared/modules cleanly
+        shared_full = self.tmp / "shared_full_switch"
+        scan_home = self.tmp / "scan_home_switch"
+        scan_home.mkdir()
+        for name in init_workspace.FULL_REPOS:
+            if name == "cannbot-knowledge":
+                continue
+            tmp_repo = self.tmp / f"seed_sw_{name}"
+            sha = _init_git_repo(tmp_repo)
+            wt_dir = shared_full / "repos" / name / "worktrees" / sha
+            wt_dir.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(tmp_repo), str(wt_dir))
+        _init_git_repo(ck2)
+        env = dict(os.environ, ASC_HARNESS_HOME=str(scan_home), GIT_TERMINAL_PROMPT="0")
+        for init_script, expected_harness, ws_name in (
+            (init_a, harness_a, "ws_full_sw_1"),
+            (init_b, harness_b, "ws_full_sw_2"),
+        ):
+            pf = subprocess.run(
+                [
+                    sys.executable,
+                    str(init_script),
+                    "--workspace",
+                    str(self.tmp / ws_name),
+                    "--mode",
+                    "full",
+                    "--cannbot-knowledge",
+                    str(ck2),
+                    "--shared-root",
+                    str(shared_full),
+                    "--cache-dir",
+                    str(self.cache),
+                    "--skip-caches",
+                    "--json",
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(pf.returncode, 0, pf.stdout + pf.stderr)
+            self.assertEqual((shared_full / "modules").resolve(), (expected_harness / "modules").resolve())
+
+        # 3. Conflicting real dir under ws/.asc_harness/repos/ fails BEFORE touching shared_root
+        ws_conflict = self.tmp / "ws_repo_conflict"
+        (ws_conflict / ".asc_harness" / "repos" / "asc-devkit").mkdir(parents=True)
+        untouched_shared = self.tmp / "shared_must_stay_absent"
+        pc = subprocess.run(
+            [
+                sys.executable,
+                str(init_a),
+                "--workspace",
+                str(ws_conflict),
+                "--mode",
+                "minimal",
+                "--cannbot-knowledge",
+                str(ck1),
+                "--shared-root",
+                str(untouched_shared),
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(pc.returncode, 0)
+        self.assertFalse(json.loads(pc.stdout)["ok"])
+        self.assertFalse(untouched_shared.exists())
+
     def test_self_contained_discovery_docs_exist(self) -> None:
         for rel in (
             "README.md",

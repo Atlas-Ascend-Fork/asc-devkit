@@ -62,25 +62,118 @@ def _git_value(path: Path, *args: str) -> str:
     return proc.stdout.strip() if proc.returncode == 0 else ""
 
 
-def _check_link_dir(dest: Path, target: Path, *, boundary_root: Path) -> None:
+def _is_managed_harness_modules_target(resolved: Path) -> bool:
+    return len(resolved.parts) >= 2 and resolved.parts[-2:] == (".asc_harness", "modules")
+
+
+def _extract_prior_managed_repos(prior: dict[str, Any] | None) -> dict[str, Path]:
+    if not isinstance(prior, dict) or not isinstance(prior.get("repos"), dict):
+        return {}
+    managed: dict[str, Path] = {}
+    for repo_name, raw_target in prior["repos"].items():
+        if not pb._is_safe_child_name(repo_name):
+            continue
+        resolved = pb._safe_resolve_path(raw_target)
+        if resolved is not None:
+            managed[repo_name] = resolved
+    return managed
+
+
+def _plan_link_dir(
+    dest: Path,
+    target: Path,
+    *,
+    boundary_root: Path,
+    prior_managed_target: Path | None = None,
+    allow_replace_managed_modules: bool = False,
+) -> str:
     pb._ensure_destination_parent(boundary_root, dest, create=False)
     if not target.is_dir():
         raise FileNotFoundError(f"missing target directory: {target}")
     resolved_target = target.resolve()
-    if dest.is_symlink() and dest.resolve() == resolved_target:
-        return
-    if dest.exists() or dest.is_symlink():
+    if dest.is_symlink():
+        try:
+            existing_resolved: Path | None = dest.resolve()
+        except (OSError, RuntimeError):
+            existing_resolved = None
+        if existing_resolved == resolved_target:
+            return "noop"
+        if prior_managed_target is not None and existing_resolved == prior_managed_target:
+            return "replace"
+        if (
+            allow_replace_managed_modules
+            and existing_resolved is not None
+            and _is_managed_harness_modules_target(existing_resolved)
+        ):
+            return "replace"
         raise ValueError(f"refusing to overwrite existing path: {dest}")
+    if dest.exists():
+        raise ValueError(f"refusing to overwrite existing path: {dest}")
+    return "create"
 
 
-def _safe_link_dir(dest: Path, target: Path, *, boundary_root: Path, relative: bool = False) -> None:
-    _check_link_dir(dest, target, boundary_root=boundary_root)
-    resolved_target = target.resolve()
-    if dest.is_symlink() and dest.resolve() == resolved_target:
+def _check_link_dir(
+    dest: Path,
+    target: Path,
+    *,
+    boundary_root: Path,
+    prior_managed_target: Path | None = None,
+    allow_replace_managed_modules: bool = False,
+) -> None:
+    _plan_link_dir(
+        dest,
+        target,
+        boundary_root=boundary_root,
+        prior_managed_target=prior_managed_target,
+        allow_replace_managed_modules=allow_replace_managed_modules,
+    )
+
+
+def _safe_link_dir(
+    dest: Path,
+    target: Path,
+    *,
+    boundary_root: Path,
+    relative: bool = False,
+    prior_managed_target: Path | None = None,
+    allow_replace_managed_modules: bool = False,
+) -> None:
+    action = _plan_link_dir(
+        dest,
+        target,
+        boundary_root=boundary_root,
+        prior_managed_target=prior_managed_target,
+        allow_replace_managed_modules=allow_replace_managed_modules,
+    )
+    if action == "noop":
         return
+    resolved_target = target.resolve()
     pb._ensure_destination_parent(boundary_root, dest, create=True)
+    if action == "replace":
+        dest.unlink()
     link_val = Path(os.path.relpath(resolved_target, dest.parent)) if relative else resolved_target
     dest.symlink_to(link_val, target_is_directory=True)
+
+
+def _preflight_workspace_repo_links(
+    ws: Path, shared: Path, repo_names: tuple[str, ...], prior_managed_repos: dict[str, Path]
+) -> None:
+    """Reject conflicting files/directories or user-owned symlinks in ws/.asc_harness/repos before mutating shared."""
+    for name in repo_names:
+        dest = ws / ".asc_harness" / "repos" / name
+        pb._ensure_destination_parent(ws, dest, create=False)
+        expected_trees = (shared / "repos" / name / "worktrees").resolve()
+        if dest.is_symlink():
+            try:
+                existing_resolved: Path | None = dest.resolve()
+            except (OSError, RuntimeError):
+                existing_resolved = None
+            prior_target = prior_managed_repos.get(name)
+            if existing_resolved == expected_trees or (prior_target is not None and existing_resolved == prior_target):
+                continue
+            raise ValueError(f"refusing to overwrite existing path: {dest}")
+        if dest.exists():
+            raise ValueError(f"refusing to overwrite existing path: {dest}")
 
 
 def _validate_workspace_boundaries(ws: Path) -> None:
@@ -180,6 +273,8 @@ def _prepare_shared_repos(shared: Path, scan_home: Path, names: tuple[str, ...])
         if not commit:
             raise RuntimeError(f"failed to resolve HEAD commit in {bare}")
         wt = trees / commit
+        if wt.is_symlink() and not wt.exists():
+            wt.unlink()
         proc = subprocess.run(
             ["git", "-C", str(bare), "worktree", "add", "--detach", str(wt), commit],
             capture_output=True,
@@ -217,6 +312,11 @@ def init_workspace(
     shared = (shared_root or pb.default_shared_root()).expanduser().resolve()
     cache = (cache_root or pb.default_cache_root()).expanduser().resolve()
 
+    prior_cfg = pb._load_prior_providers_config(ws)
+    prior_managed_repos = _extract_prior_managed_repos(prior_cfg)
+    expected_repo_names = FULL_REPOS if mode == "full" else ("asc-devkit", "cannbot-knowledge")
+    _preflight_workspace_repo_links(ws, shared, expected_repo_names, prior_managed_repos)
+
     local_provider = pb.load_json(pb.LOCAL_PROVIDER_PATH)
     ext_spec = (local_provider.get("external_providers") or {}).get("cannbot-knowledge")
     if not isinstance(ext_spec, dict):
@@ -238,7 +338,9 @@ def init_workspace(
             repos_to_prepare = FULL_REPOS
 
         shared.mkdir(parents=True, exist_ok=True)
-        _safe_link_dir(shared / "modules", HARNESS_ROOT / "modules", boundary_root=shared)
+        _safe_link_dir(
+            shared / "modules", HARNESS_ROOT / "modules", boundary_root=shared, allow_replace_managed_modules=True
+        )
         worktrees = _prepare_shared_repos(shared, scan_home, repos_to_prepare)
 
         if cannbot_knowledge is not None:
@@ -262,7 +364,12 @@ def init_workspace(
         repo_targets.extend([("asc-devkit", devkit_trees), ("cannbot-knowledge", ck_trees)])
 
     for name, target_trees in repo_targets:
-        _check_link_dir(ws / ".asc_harness" / "repos" / name, target_trees, boundary_root=ws)
+        _check_link_dir(
+            ws / ".asc_harness" / "repos" / name,
+            target_trees,
+            boundary_root=ws,
+            prior_managed_target=prior_managed_repos.get(name),
+        )
 
     caches = [] if skip_caches else pb.build_caches(local_provider, external_provider, cache)
     mounted = pb.mount_workspace(
@@ -273,9 +380,19 @@ def init_workspace(
         categories=pb.parse_categories(categories),
         cache_root=cache,
     )
+    merged_repos: dict[str, str] = {name: str(path) for name, path in prior_managed_repos.items()}
     for name, target_trees in repo_targets:
-        _safe_link_dir(ws / ".asc_harness" / "repos" / name, target_trees, boundary_root=ws)
+        _safe_link_dir(
+            ws / ".asc_harness" / "repos" / name,
+            target_trees,
+            boundary_root=ws,
+            prior_managed_target=prior_managed_repos.get(name),
+        )
+        merged_repos[name] = str(target_trees.resolve())
         linked_repos.append(name)
+
+    mounted["repos"] = merged_repos
+    pb._atomic_write_json(ws / ".asc_harness" / "config" / "providers.json", mounted)
 
     return {
         "ok": True,

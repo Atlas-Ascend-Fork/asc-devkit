@@ -26,12 +26,12 @@
       ],
       "brief": "AIV register-vector operations executed inside __simd_vf__ free functions via asc_vf_call<vf_fn>(args...).",
       "fields": {
-        "call_scope": "All simd_c_api.reg_compute APIs are __simd_callee__ running on outer PIPE_V inside __simd_vf__ free functions (not class methods) invoked via asc_vf_call<vf_fn>(args...) (never directly in __aicore__/__global__ kernel scope; device-qualified __aicore__/__simd_callee__ constexpr functions like asc_get_vf_len() are callable inside VF). Pure register-compute APIs have no UB sub-pipeline (hardware-ordered on same register); VL = asc_get_vf_len() = 256B (64 FP32 / 128 FP16 / 256 B8); avoid scalar if/else branches inside VF loops.",
+        "call_scope": "All simd_c_api.reg_compute APIs are __simd_callee__ running on outer PIPE_V inside __simd_vf__ free functions (not class methods) invoked via asc_vf_call<vf_fn>(args...) (never directly in __aicore__/__global__ kernel scope; device-qualified __aicore__/__simd_callee__ constexpr functions like asc_get_vf_len() are callable inside VF). Loop induction variables inside __simd_vf__ MUST have type uint16_t (for (uint16_t i = 0; i < repeat_times; ++i); int/uint32_t fails compilation with 'Induction variable must have a type uint16_t'). Pure register-compute APIs have no UB sub-pipeline (hardware-ordered on same register); VL = asc_get_vf_len() = 256B (64 FP32 / 128 FP16 / 256 B8); avoid scalar if/else branches inside VF loops.",
         "alignment": "Stage GM data into 1D fixed-size __ubuf__ arrays (default 248 KiB usable UB capacity; per-API alignment varies across load/store APIs) via vector_datamove.h before loading into 256-byte vector registers.",
         "sync": "Insert asc_mem_bar(VST_VST|VST_VLD|VLD_VST|VV_ALL) between overlapping UB accesses using distinct registers across VEC_LOAD/VEC_STORE/SCALAR_* sub-pipelines inside the same __simd_vf__."
       },
       "leaf_fields": {
-        "call_scope": "Group simd_c_api.reg_compute (__simd_callee__, outer PIPE_V): call only inside __simd_vf__ free functions via asc_vf_call<vf_fn>(args...); VL = asc_get_vf_len() / sizeof(T) (64 FP32 / 128 FP16 / 256 B8)."
+        "call_scope": "Group simd_c_api.reg_compute (__simd_callee__, outer PIPE_V): call only inside __simd_vf__ free functions via asc_vf_call<vf_fn>(args...); VF for-loop induction variables must be uint16_t; VL = asc_get_vf_len() / sizeof(T) (64 FP32 / 128 FP16 / 256 B8)."
       }
     },
     {
@@ -185,7 +185,7 @@
       "brief": "AIC kernel-scope asynchronous GM<->L1<->L0A/L0B and L0C->GM/L1/UB matrix transfers (each API declares its own PIPE_MTE2/PIPE_MTE1/PIPE_FIX/PIPE_S pipeline).",
       "fields": {
         "call_scope": "All simd_c_api.cube_datamove APIs are __aicore__ and execute in AIC kernel scope.",
-        "alignment": "GM requires 1-byte alignment; L1 (__cbuf__) requires 32-byte alignment; L0A (__ca__, 64 KiB) and L0B (__cb__, 64 KiB) require 512-byte alignment; L0C (__cc__, 256 KiB) requires 1024-byte alignment. Direct L1->GM path does not exist on dav-3510.",
+        "alignment": "GM requires 1-byte alignment; L1 (__cbuf__) requires 32-byte alignment; L0A (__ca__, 64 KiB) and L0B (__cb__, 64 KiB) require 512-byte alignment; L0C (__cc__, 256 KiB) requires 1024-byte alignment. Direct L1->GM path does not exist on dav-3510. Only __ubuf__, __gm__, and local memory pointers can be dereferenced; never scalar-dereference or index-read __cbuf__/__ca__/__cb__/__cc__ pointers (use pointer arithmetic like base + offset and pass directly to DMA/Cube APIs).",
         "sync": "Synchronize PIPE_MTE2 -> PIPE_MTE1 between GM->L1 and L1->L0 loads, PIPE_MTE1 -> PIPE_M before Cube compute, and PIPE_M -> PIPE_FIX (or matching UnitFlag) before L0C copy-out."
       },
       "leaf_fields": {
@@ -201,7 +201,7 @@
       "brief": "AIC kernel-scope Cube matrix multiply-accumulate (mmad_compute on PIPE_M) and auxiliary config APIs (mmad_compute_aux_config on PIPE_S).",
       "fields": {
         "call_scope": "All simd_c_api.cube_compute APIs are __aicore__ for AIC Cube (calling on AIV returns immediately as no-op); compute instructions execute asynchronously.",
-        "alignment": "L0A (__ca__, 64 KiB) and L0B (__cb__, 64 KiB) require 512-byte alignment; L0C (__cc__, 256 KiB) requires 1024-byte alignment; BiasTable is 4 KiB; accesses must stay within buffer capacity.",
+        "alignment": "L0A (__ca__, 64 KiB) and L0B (__cb__, 64 KiB) require 512-byte alignment; L0C (__cc__, 256 KiB) requires 1024-byte alignment; BiasTable is 4 KiB; accesses must stay within buffer capacity. Never dereference __ca__/__cb__/__cc__/__cbuf__ pointers (only __ubuf__/__gm__/local pointers can be dereferenced; pass computed pointer offsets directly to asc_mmad/DMA APIs).",
         "sync": "Synchronize L1->L0A/L0B loads (PIPE_MTE1) before Cube compute and synchronize PIPE_M (or matching UnitFlag mode) before L0C->GM Fixpipe copy-out."
       },
       "leaf_fields": {

@@ -57,17 +57,25 @@ HEADER_CATEGORIES: dict[str, str] = {
 
 DTYPE_ALIASES: dict[str, tuple[str, ...]] = {
     "fp16": ("half", "half2", "fp16"),
+    "f16": ("half", "half2", "fp16"),
+    "float16": ("half", "half2", "fp16"),
     "half": ("half", "half2", "fp16"),
     "half2": ("half2",),
     "bf16": ("bfloat16", "bfloat16_t", "bfloat16x2_t", "bf16"),
     "bfloat16": ("bfloat16", "bfloat16_t", "bfloat16x2_t", "bf16"),
     "bfloat16_t": ("bfloat16_t", "bfloat16x2_t", "bfloat16", "bf16"),
     "fp32": ("float", "float2", "float3", "float4", "fp32"),
+    "f32": ("float", "float2", "float3", "float4", "fp32"),
+    "float32": ("float", "float2", "float3", "float4", "fp32"),
     "float": ("float", "float2", "float3", "float4", "fp32"),
     "fp64": ("double", "fp64"),
+    "f64": ("double", "fp64"),
+    "float64": ("double", "fp64"),
     "double": ("double", "fp64"),
     "fp8": ("fp8", "hifloat8", "hifloat8x2_t", "float8_e4m3x2_t", "float8_e5m2x2_t", "hif8", "e4m3", "e5m2"),
+    "f8": ("fp8", "hifloat8", "hifloat8x2_t", "float8_e4m3x2_t", "float8_e5m2x2_t", "hif8", "e4m3", "e5m2"),
     "i32": ("int32_t", "int"),
+    "s32": ("int32_t", "int"),
     "int": ("int32_t", "int"),
     "int32": ("int32_t", "int"),
     "int32_t": ("int32_t", "int"),
@@ -75,18 +83,21 @@ DTYPE_ALIASES: dict[str, tuple[str, ...]] = {
     "uint32": ("uint32_t",),
     "uint32_t": ("uint32_t",),
     "i64": ("int64_t",),
+    "s64": ("int64_t",),
     "int64": ("int64_t",),
     "int64_t": ("int64_t",),
     "u64": ("uint64_t",),
     "uint64": ("uint64_t",),
     "uint64_t": ("uint64_t",),
     "i16": ("int16_t",),
+    "s16": ("int16_t",),
     "int16": ("int16_t",),
     "int16_t": ("int16_t",),
     "u16": ("uint16_t",),
     "uint16": ("uint16_t",),
     "uint16_t": ("uint16_t",),
     "i8": ("int8_t",),
+    "s8": ("int8_t",),
     "int8": ("int8_t",),
     "int8_t": ("int8_t",),
     "u8": ("uint8_t",),
@@ -96,6 +107,27 @@ DTYPE_ALIASES: dict[str, tuple[str, ...]] = {
     "slongtype": ("long", "slongtype"),
     "ulongtype": ("ulongtype",),
     "bool": ("bool",),
+    "b1": ("bool",),
+}
+_SIMT_QUERY_STOPWORDS = frozenset({"to", "for", "of", "the", "a", "an", "in", "on", "with", "from", "and"})
+_SIMT_QUERY_SYNONYMS: dict[str, tuple[str, ...]] = {
+    "syncthreads": ("sync", "barrier", "threads"),
+    "__syncthreads": ("sync", "barrier", "threads"),
+    "barrier": ("sync", "fence"),
+    "float32": ("float",),
+    "fp32": ("float",),
+    "f32": ("float",),
+    "float16": ("half",),
+    "fp16": ("half",),
+    "f16": ("half",),
+    "bf16": ("bfloat16",),
+    "s8": ("int8",),
+    "i8": ("int8",),
+    "s32": ("int32",),
+    "i32": ("int32",),
+    "reduction": ("reduce",),
+    "multiply": ("mul",),
+    "cache": ("ldcg", "ldca", "stcg", "ldcs", "stcs"),
 }
 
 _C_TYPE_NORMALIZERS: tuple[tuple[re.Pattern[str], str], ...] = (
@@ -993,6 +1025,68 @@ def _score_record(record: dict, query: str, q_tokens: list[str]) -> float:
     return score
 
 
+def _score_record_relaxed(record: dict, raw_idents: set[str], term_groups: list[list[str]]) -> tuple[int, float]:
+    """Score a SIMT record under relaxed OR matching (distinct term groups matched + relevance score)."""
+    api_low = record["api_name"].lower()
+    qual_low = record["qualified_name"].lower()
+    hdr_low = record["header"].lower()
+    cat_low = record["category"].lower()
+    sig_low = record["signature"].lower()
+    cmt_low = record["comment_text"].lower()
+
+    api_words = set(_split_subwords(record["api_name"]))
+    qual_words = set(_split_subwords(record["qualified_name"]))
+    all_words = (
+        api_words
+        | qual_words
+        | set(_split_subwords(hdr_low))
+        | set(_split_subwords(cat_low))
+        | set(_split_subwords(sig_low))
+        | set(_split_subwords(cmt_low))
+    )
+    combined = f"{qual_low} {hdr_low} {cat_low} {sig_low} {cmt_low}"
+
+    score = 0.0
+    matched_groups = 0
+    if api_low in raw_idents or qual_low in raw_idents:
+        score += 700.0
+        matched_groups += 2
+
+    for grp in term_groups:
+        best_term_score = 0.0
+        for idx_t, tok in enumerate(grp):
+            if tok == "asc":
+                continue
+            discount = 1.0 if idx_t == 0 else 0.75
+            if tok in api_words:
+                cand = 95.0 * discount
+            elif tok in api_low:
+                cand = 70.0 * discount
+            elif tok in qual_words:
+                cand = 60.0 * discount
+            elif tok in cat_low or tok in hdr_low:
+                cand = 45.0 * discount
+            elif tok in cmt_low:
+                cand = 40.0 * discount
+            elif tok in all_words or tok in combined:
+                cand = 20.0 * discount
+            else:
+                cand = 0.0
+            if cand > best_term_score:
+                best_term_score = cand
+        if best_term_score > 0.0:
+            matched_groups += 1
+            score += best_term_score
+
+    if score <= 0.0:
+        return 0, 0.0
+    if record["has_comment"]:
+        score += 5.0
+    if not record["class_name"]:
+        score += 3.0
+    return matched_groups, score
+
+
 def search_simt(
     sdk_root: Path,
     *,
@@ -1024,8 +1118,12 @@ def search_simt(
             continue
         filtered.append(rec)
 
+    relaxed_match = False
+    match_mode = "filter_only"
+
     if query and query.strip():
-        q_tokens = _split_subwords(query)
+        q_tokens = [t for t in _split_subwords(query) if t not in _SIMT_QUERY_STOPWORDS] or _split_subwords(query)
+        match_mode = "strict_and"
         scored: list[tuple[float, dict]] = []
         for rec in filtered:
             sc = _score_record(rec, query, q_tokens)
@@ -1033,6 +1131,48 @@ def search_simt(
                 scored.append((sc, rec))
         scored.sort(key=lambda item: (-item[0], item[1]["header"], item[1]["decl_start_line"]))
         matched = [rec for _, rec in scored]
+
+        if not matched:
+            raw_idents: set[str] = set()
+            for tok in re.findall(r"[A-Za-z0-9_]+", query):
+                low_tok = tok.lower()
+                if low_tok not in _SIMT_QUERY_STOPWORDS:
+                    raw_idents.add(low_tok)
+            term_groups: list[list[str]] = []
+            seen_g: set[str] = set()
+            for tok in raw_idents | set(q_tokens):
+                if tok in seen_g or tok == "asc":
+                    continue
+                seen_g.add(tok)
+                grp = [tok]
+                for sub_t in _split_subwords(tok):
+                    if sub_t != "asc" and sub_t not in grp:
+                        grp.append(sub_t)
+                for syn in _SIMT_QUERY_SYNONYMS.get(tok, ()):
+                    if syn not in grp:
+                        grp.append(syn)
+                term_groups.append(grp)
+            relaxed_scored: list[tuple[int, float, dict]] = []
+            for rec in filtered:
+                m_cnt, sc = _score_record_relaxed(rec, raw_idents, term_groups)
+                if sc > 0:
+                    relaxed_scored.append((m_cnt, sc, rec))
+            relaxed_scored.sort(key=lambda item: (-item[0], -item[1], item[2]["header"], item[2]["decl_start_line"]))
+            if relaxed_scored:
+                # Diversify distinct api_name first so multi-symbol queries surface all matching families.
+                picked: list[dict] = []
+                overflow: list[dict] = []
+                seen_apis: set[str] = set()
+                for _, _, rec in relaxed_scored:
+                    an = rec["api_name"]
+                    if an not in seen_apis:
+                        seen_apis.add(an)
+                        picked.append(rec)
+                    else:
+                        overflow.append(rec)
+                matched = picked + overflow
+                relaxed_match = True
+                match_mode = "relaxed_or"
     else:
         matched = filtered
 
@@ -1041,6 +1181,8 @@ def search_simt(
         "scope": "simt",
         "mode": "live_native_header_scan",
         "query": query,
+        "match_mode": match_mode,
+        "relaxed_match": relaxed_match,
         "filters": {"api": api, "dtype": dtype, "header": header, "arity": arity},
         "total_matches": len(matched),
         "hit_count": len(hits),
@@ -1057,6 +1199,7 @@ def lookup_simt(
     header: str | None = None,
     limit: int = 20,
     include_slice: bool = False,
+    summary_threshold: int = 3,
 ) -> dict:
     sdk_root = Path(sdk_root).resolve()
     _, records = scan_simt_headers(sdk_root, header_filter=header)
@@ -1095,6 +1238,31 @@ def lookup_simt(
     if not matched:
         return {"scope": "simt", "mode": "not_found", "target": target, "count": 0, "overloads": []}
 
+    available_headers = sorted({r["header"] for r in matched})
+    available_arities = sorted({r["arity"] for r in matched if r.get("arity") is not None})
+    is_narrowed = bool(dtype) or (arity is not None) or bool(header)
+    use_summary = (summary_threshold > 0) and (not is_narrowed) and (len(matched) > summary_threshold)
+
+    if use_summary:
+        summary_limit = max(limit, 24) if limit == 20 else limit
+        overloads = [_public_record(r, sdk_root=sdk_root, include_slice=False) for r in matched[:summary_limit]]
+        return {
+            "scope": "simt",
+            "mode": "symbol_summary",
+            "target": target,
+            "count": len(matched),
+            "returned": len(overloads),
+            "available_headers": available_headers,
+            "available_arities": available_arities,
+            "read_deferred": bool(include_slice),
+            "overloads": overloads,
+            "next_step": (
+                f"Matched {len(matched)} SIMT declarations (>{summary_threshold}); "
+                f"narrow with `--dtype <type>`, `--arity <n>`, or `--header <subpath>` with `--read`, "
+                f"or read a specific location via `read <header> --offset <N> --limit <M>`."
+            ),
+        }
+
     overloads = [_public_record(r, sdk_root=sdk_root, include_slice=include_slice) for r in matched[:limit]]
     return {
         "scope": "simt",
@@ -1102,6 +1270,8 @@ def lookup_simt(
         "target": target,
         "count": len(matched),
         "returned": len(overloads),
+        "available_headers": available_headers,
+        "available_arities": available_arities,
         "overloads": overloads,
     }
 
@@ -1110,8 +1280,12 @@ def format_simt_hits_text(data: dict) -> str:
     hits = data.get("hits") or []
     if not hits:
         return f"No SIMT hits (query={data.get('query')!r})."
+    relaxed_tag = (
+        " [relaxed_match=true: strict AND returned 0 hits; ranked by OR relevance]" if data.get("relaxed_match") else ""
+    )
     lines = [
-        f"SIMT native header search: {data['hit_count']}/{data['total_matches']} hits (query={data.get('query')!r}):"
+        f"SIMT native header search: {data['hit_count']}/{data['total_matches']} hits "
+        f"(query={data.get('query')!r}){relaxed_tag}:"
     ]
     for h in hits:
         loc = f"{h['header']}:{h['slice_start_line']}-{h['slice_end_line']}"

@@ -24,11 +24,13 @@ description: 只读查询 Ascend C Kernel API 的精确声明、重载、参数�
 
 先确认目标架构（Ascend 950 / `dav-3510` 为默认）与 SDK 版本，再按由粗到精的顺序检索（在 Skill 目录下运行 `python3 scripts/api_query.py`，在其他目录调用时替换为脚本实际路径 `$ASC_WORKSPACE/.agent/skills/asc-harness-query-find-kernel-apis/scripts/api_query.py`；也可直接调用 `python3 "$ASC_WORKSPACE/.asc_harness/resources/apis/access.py" <子命令>`）：
 
-1. **读常驻不变量与分组契约**：首次接触某类接口时运行 `python3 scripts/api_query.py rules [--profile <id>]`，掌握 VF 恒属 `PIPE_V`、全量 `PAT_*` 与 `MEM_TYPE` 常量、256B 无掩码加载读宽、清零掩码与地址空间强转规则。
+1. **读常驻不变量与分组契约**：首次接触某类接口时运行 `python3 scripts/api_query.py rules [--profile <id>]`，掌握 VF 恒属 `PIPE_V`、`__simd_vf__` 循环 `uint16_t` 归纳变量、仅 `__ubuf__`/`__gm__`/local 指针可解引用、全量 `PAT_*` 与 `MEM_TYPE` 常量、256B 无掩码加载读宽、清零掩码与地址空间强转规则。
 2. **浏览目录或组合检索**：
    - 按 3 支柱 × 16 类纯执行域浏览：`python3 scripts/api_query.py catalog [--profile <id>] [--domain VF|AIV|AIC|Scalar|Core] [--format text]`
    - 按关键词与 L2 结构化字段过滤：`python3 scripts/api_query.py search "<关键词>" [--dtype float] [--profile <id>] [--pipeline PIPE_MTE2] [--vf-pipeline VEC_LOAD] [--paired-api <api>] [--num-mode <mode>] [--limit 5]`
-3. **直读带注释声明切片**：命中符号名或 `override_id` 后运行 `python3 scripts/api_query.py lookup <符号或override_id> --read`，直接获取已注入 L0（`@ingroup`/`@brief`/`@override_id`/`@archs`/`@param`/`@return`）与 Schema v1 必填 L2 字段的完整 `.h` 切片。
+3. **两段式查重载与批量精读声明切片**：
+   - 先查符号族摘要：`python3 scripts/api_query.py lookup <符号名>`（当重载数 >3 且未指定 `--dtype`/`--arity`/`--override-id` 时，即使带 `--read` 也会自动输出共享 L2 契约、可用筛选维度与紧凑重载签名 + `override_id` 表，默认 `--format text` 且受 `--max-chars 8000` 预算保护，防止超长输出被截断）。
+   - 精读精确切片：传 `--dtype <类型>`（支持 `half`/`fp16`/`bf16`/`float`/`fp32`/`int32`/`int8` 等别名）或单次传多个 `--override-id` 批量精读：`python3 scripts/api_query.py lookup --override-id <id1> --override-id <id2> --read`（需机器结构化解析时可加 `--format json`，放开字符上限传 `--max-chars 0`）。
 4. **检索 SIMT 原生头文件或按白名单补读**：
    - 查询 SIMT API（不依赖 C API 4 级索引，直接只读扫描原生 `include/simt_api/**/*.h`，自动提取原型、行号切片及随附注释）：
      - `python3 scripts/api_query.py catalog --scope simt [--header <片段>]`
@@ -40,6 +42,7 @@ description: 只读查询 Ascend C Kernel API 的精确声明、重载、参数�
 
 ## 回答与边界
 
+- **统一 JSON 契约**：所有子命令（`rules`/`catalog`/`search`/`lookup`/`read`/`discover`/`status`）在传入 `--format json`（及默认 JSON 的 `read`/`discover`/`status`）时，均保证向 `stdout` 输出严格合法 JSON，顶层统一包含 `ok`（布尔）、`command`、`count`（等于 `len(items)`）与 `items`（数组），并同步保留 `hits`/`overloads`/`hit` 向后兼容别名；异常或非法参数时输出 `{"ok": false, "command": ..., "count": 0, "items": [], "error": {...}}` 并返回非 0 退出码。注意 `--profile` 仅接受 16 类功能 Profile ID（架构请传 `--arch`，如 `--arch dav-3510`）；管道接 `json.load` / `jq` 时务必显式带 `--format json`。
 - 回答具名接口问题时必须以实际查得的声明切片、参数顺序、类型、作用域与 L0/L2 字段为准，附带 `override_id`、头文件路径与行号；禁止凭记忆编造接口名、重载或参数单位。
 - 头文件注释与常驻规则已明确给出的精度、非规格化数处理、对齐、同步或 `@alt_impl` 契约可直接采用，无需反复翻查私有实现文件。
 - 只读入口拒绝 `build` / `index-build` / `prepare` 等显式维护子命令；正常查询命令（`catalog` / `search` / `lookup`）在缓存缺失或过期时会自动按需构建/刷新用户缓存目录中的索引。如需手动全量重建，运行 `python3 "$ASC_WORKSPACE/.asc_harness/resources/apis/comments/scripts/header_index.py" build --force`。

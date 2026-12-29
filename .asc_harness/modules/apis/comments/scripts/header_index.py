@@ -58,6 +58,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import comment_schema as cs
+from filter_validator import InvalidFilterError, validate_arch, validate_domain, validate_profile
 
 INDEX_SCHEMA_VERSION = 1
 L2_FIELDS = (
@@ -111,15 +112,113 @@ _DTYPE_SYNONYMS: dict[str, tuple[str, ...]] = {
     "bfloat16_t": ("bfloat16", "bf16"),
     "bfloat16": ("bf16",),
     "float": ("fp32", "f32", "float32"),
-    "int32_t": ("int32", "i32"),
+    "double": ("fp64", "f64", "float64"),
+    "int32_t": ("int32", "i32", "s32"),
     "uint32_t": ("uint32", "u32"),
-    "int16_t": ("int16", "i16"),
+    "int16_t": ("int16", "i16", "s16"),
     "uint16_t": ("uint16", "u16"),
-    "int8_t": ("int8", "i8"),
+    "int8_t": ("int8", "i8", "s8"),
     "uint8_t": ("uint8", "u8"),
-    "int64_t": ("int64", "i64"),
+    "int64_t": ("int64", "i64", "s64"),
     "uint64_t": ("uint64", "u64"),
+    "int4b_t": ("int4b", "int4", "i4", "s4"),
+    "fp8_e4m3fn_t": ("fp8_e4m3fn", "e4m3", "fp8", "f8"),
+    "fp8_e5m2_t": ("fp8_e5m2", "e5m2", "fp8", "f8"),
+    "hifloat8_t": ("hifloat8", "hifp8", "hf8", "hif8"),
+    "bool": ("b1",),
 }
+_QUERY_TERM_SYNONYMS: dict[str, tuple[str, ...]] = {
+    "vexp": ("exp",),
+    "vmax": ("max",),
+    "vmin": ("min",),
+    "vln": ("ln",),
+    "vdiv": ("div",),
+    "vsqrt": ("sqrt",),
+    "vadd": ("add",),
+    "vmul": ("mul",),
+    "vsub": ("sub",),
+    "reduction": ("reduce",),
+    "multiply": ("mul",),
+    "divide": ("div",),
+    "syncthreads": ("sync", "barrier"),
+    "__syncthreads": ("sync", "barrier"),
+    "shift": ("shl", "shr", "sflbits"),
+    "slide": ("permute", "gather", "select"),
+    "extract": ("select", "gather", "unpack"),
+    "float32": ("float",),
+    "fp32": ("float",),
+    "f32": ("float",),
+    "float16": ("half",),
+    "fp16": ("half",),
+    "f16": ("half",),
+    "bf16": ("bfloat16",),
+    "s8": ("int8",),
+    "i8": ("int8",),
+    "s16": ("int16",),
+    "i16": ("int16",),
+    "s32": ("int32",),
+    "i32": ("int32",),
+    "s64": ("int64",),
+    "i64": ("int64",),
+    "s4": ("int4b", "int4"),
+    "i4": ("int4b", "int4"),
+}
+_DTYPE_ALIAS_TO_CANONICAL: dict[str, tuple[str, ...]] = {}
+for _canon, _syns in _DTYPE_SYNONYMS.items():
+    for _tok in (_canon, *_syns):
+        _low = _tok.lower()
+        _prev = _DTYPE_ALIAS_TO_CANONICAL.get(_low, ())
+        if _canon not in _prev:
+            _DTYPE_ALIAS_TO_CANONICAL[_low] = (*_prev, _canon)
+
+
+def _expand_dtype_terms(dtype: str) -> list[str]:
+    """Expand common dtype shorthands (fp16/bf16/fp32/i32/u32/fp8) to canonical C types."""
+    raw = dtype.strip().lower()
+    if not raw:
+        return []
+    canonicals = _DTYPE_ALIAS_TO_CANONICAL.get(raw)
+    if canonicals:
+        out: list[str] = []
+        for c in canonicals:
+            if c not in out:
+                out.append(c)
+        if raw not in out:
+            out.append(raw)
+        return out
+    return [raw]
+
+
+def _dtype_matches_row(row: sqlite3.Row, dtype: str) -> bool:
+    """Match dtype against src_dtype, dst_dtype, or word-bounded C type tokens in signature."""
+    terms = _expand_dtype_terms(dtype)
+    if not terms:
+        return True
+    src = (row["src_dtype"] or "").lower()
+    dst = (row["dst_dtype"] or "").lower()
+    if src in terms or dst in terms:
+        return True
+    sig = (row["signature"] or "").lower()
+    for term in terms:
+        if re.search(rf"(?<![a-z0-9_])(?:vector_)?{re.escape(term)}(?![a-z0-9_])", sig):
+            return True
+    return False
+
+
+def _dtype_sql_filter(dtype: str, col_prefix: str = "") -> tuple[str, list[Any]]:
+    """Build a broad SQL pre-filter for dtype aliases (refined by _dtype_matches_row when needed)."""
+    terms = _expand_dtype_terms(dtype)
+    clauses: list[str] = []
+    params: list[Any] = []
+    for term in terms:
+        clauses.append(
+            f"(LOWER({col_prefix}src_dtype) = ? OR LOWER({col_prefix}dst_dtype) = ? "
+            f"OR LOWER({col_prefix}signature) LIKE ?)"
+        )
+        params.extend([term, term, f"%{term}%"])
+    return "(" + " OR ".join(clauses) + ")", params
+
+
 _PROFILE_SYNONYMS: dict[str, tuple[str, ...]] = {
     "reg_convert": ("convert", "conversion", "cast"),
     "scalar_convert": ("convert", "conversion", "cast"),
@@ -1402,34 +1501,129 @@ def _row_to_overload_dict(row: sqlite3.Row) -> dict[str, Any]:
     }
 
 
-def _sanitize_fts_query(query: str) -> str:
-    """Build an FTS5 MATCH expression supporting underscore, camelCase, and subword recall."""
+def _query_token_groups(query: str, *, expand_synonyms: bool = False) -> list[list[str]]:
+    """Extract normalized token groups (each group = [primary, *synonyms]) for strict/relaxed search."""
     raw_tokens = re.findall(r"[A-Za-z0-9_]+", query)
     if not raw_tokens:
-        return ""
+        return []
     filtered = [tok for tok in raw_tokens if tok.lower() not in _QUERY_STOPWORDS]
     tokens = filtered if filtered else raw_tokens
 
-    clauses: list[str] = []
+    groups: list[list[str]] = []
+    seen_primary: set[str] = set()
     for tok in tokens:
-        if "_" in tok:
-            subparts = [p for p in tok.split("_") if p]
-            if not subparts:
-                continue
-            phrase = " ".join(subparts)
-            # Match consecutive underscore-split tokens (e.g. "storealign_pack" -> "storealign pack"*)
-            clauses.append(f'"{phrase}"*' if len(subparts[-1]) >= 3 else f'"{phrase}"')
+        low = tok.lower()
+        if low in seen_primary:
             continue
+        seen_primary.add(low)
+        group = [tok]
+        if expand_synonyms:
+            for syn in _QUERY_TERM_SYNONYMS.get(low, ()):
+                if syn not in group:
+                    group.append(syn)
+        groups.append(group)
+    return groups
 
-        camel_parts = _split_camel(tok)
-        if len(camel_parts) > 1:
-            phrase = " ".join(camel_parts)
-            whole_clause = f'"{tok}"*' if len(tok) >= 3 else f'"{tok}"'
-            split_clause = f'"{phrase}"*' if len(camel_parts[-1]) >= 3 else f'"{phrase}"'
-            clauses.append(f"({whole_clause} OR {split_clause})")
+
+def _fts_clause_for_token(tok: str) -> str:
+    if "_" in tok:
+        subparts = [p for p in tok.split("_") if p]
+        if not subparts:
+            return ""
+        phrase = " ".join(subparts)
+        return f'"{phrase}"*' if len(subparts[-1]) >= 3 else f'"{phrase}"'
+    camel_parts = _split_camel(tok)
+    if len(camel_parts) > 1:
+        phrase = " ".join(camel_parts)
+        whole_clause = f'"{tok}"*' if len(tok) >= 3 else f'"{tok}"'
+        split_clause = f'"{phrase}"*' if len(camel_parts[-1]) >= 3 else f'"{phrase}"'
+        return f"({whole_clause} OR {split_clause})"
+    return f'"{tok}"*' if len(tok) >= 3 else f'"{tok}"'
+
+
+def _sanitize_fts_query(query: str, *, operator: str = "AND", expand_synonyms: bool = False) -> str:
+    """Build an FTS5 MATCH expression supporting underscore, camelCase, subword, and optional OR/synonym recall."""
+    groups = _query_token_groups(query, expand_synonyms=expand_synonyms)
+    if not groups:
+        return ""
+    clauses: list[str] = []
+    for grp in groups:
+        sub_clauses = [c for c in (_fts_clause_for_token(t) for t in grp) if c]
+        if not sub_clauses:
+            continue
+        clauses.append(sub_clauses[0] if len(sub_clauses) == 1 else "(" + " OR ".join(sub_clauses) + ")")
+    return f" {operator} ".join(clauses)
+
+
+def _rank_and_diversify_relaxed_rows(
+    rows: list[sqlite3.Row], token_groups: list[list[str]], *, limit: int
+) -> list[sqlite3.Row]:
+    """Rank relaxed candidates by API-name token hits + distinct query-term coverage, diversifying api_name."""
+    if not rows:
+        return []
+    scored: list[tuple[int, int, int, sqlite3.Row]] = []
+    for idx, row in enumerate(rows):
+        api_low = (row["api_name"] or "").lower()
+        oid_low = (row["override_id"] or "").lower()
+        api_tokens = set(_expand_identifier_tokens(api_low))
+        haystack = " ".join(
+            (
+                oid_low,
+                api_low,
+                (row["header_relpath"] or "").lower(),
+                (row["profile_id"] or "").lower(),
+                (row["signature"] or "").lower(),
+                (row["brief"] or "").lower(),
+                (row["params_json"] or "").lower(),
+                (row["rounding"] or "").lower(),
+                (row["sync"] or "").lower(),
+                (row["alignment"] or "").lower(),
+            )
+        )
+        matched_groups = 0
+        api_action_hits = 0
+        api_dtype_hits = 0
+        for grp in token_groups:
+            group_matched = False
+            group_in_api = False
+            is_dtype_group = any(term.lower() in _DTYPE_ALIAS_TO_CANONICAL for term in grp)
+            for term in grp:
+                tl = term.lower()
+                if tl in haystack:
+                    group_matched = True
+                if tl == oid_low or tl in api_tokens or (len(tl) >= 3 and any(t.startswith(tl) for t in api_tokens)):
+                    group_in_api = True
+            if group_matched:
+                matched_groups += 1
+            if group_in_api:
+                if is_dtype_group:
+                    api_dtype_hits += 1
+                else:
+                    api_action_hits += 1
+        # Prioritize operation/action symbol hits over dtype-name hits so queries like
+        # "load store float half bfloat16 int8" surface load/store APIs above half2bfloat16 casts.
+        composite = api_action_hits * 5 + api_dtype_hits * 1 + matched_groups * 2 + (1 if row["local_annotated"] else 0)
+        scored.append((-composite, -matched_groups, idx, row))
+    scored.sort(key=lambda item: (item[0], item[1], item[2]))
+
+    # Diversify across distinct api_name first so multi-intent queries surface multiple candidate APIs.
+    picked: list[sqlite3.Row] = []
+    overflow: list[sqlite3.Row] = []
+    seen_apis: set[str] = set()
+    for _, _, _, row in scored:
+        api_name = row["api_name"]
+        if api_name not in seen_apis:
+            seen_apis.add(api_name)
+            picked.append(row)
+            if len(picked) >= limit:
+                return picked
         else:
-            clauses.append(f'"{tok}"*' if len(tok) >= 3 else f'"{tok}"')
-    return " AND ".join(clauses)
+            overflow.append(row)
+    for row in overflow:
+        if len(picked) >= limit:
+            break
+        picked.append(row)
+    return picked
 
 
 _FTS_BM25_WEIGHTS = (
@@ -1454,7 +1648,9 @@ def search_index(
     arity: int | None = None,
     limit: int = 20,
 ) -> dict[str, Any]:
-    """Run combined SQL structured filtering and optional FTS5 full-text search."""
+    """Run combined SQL structured filtering and two-stage (strict AND -> relaxed OR/BM25) search."""
+    profile = validate_profile(profile)
+    domain = validate_domain(domain)
     db_path = Path(index_dir).expanduser().resolve() / "overloads.sqlite"
     if not db_path.is_file():
         raise ValueError(f"header index not found at {db_path}; run build first")
@@ -1482,10 +1678,9 @@ def search_index(
             where.append("LOWER(o.domain) = LOWER(?)")
             params.append(domain)
         if dtype:
-            where.append(
-                "(LOWER(o.src_dtype) = LOWER(?) OR LOWER(o.dst_dtype) = LOWER(?) OR LOWER(o.signature) LIKE LOWER(?))"
-            )
-            params.extend([dtype, dtype, f"%{dtype}%"])
+            d_sql, d_params = _dtype_sql_filter(dtype, "o.")
+            where.append(d_sql)
+            params.extend(d_params)
         if pipeline:
             where.append("LOWER(o.pipeline) LIKE LOWER(?)")
             params.append(f"%{pipeline}%")
@@ -1508,8 +1703,18 @@ def search_index(
             where.append("o.arity = ?")
             params.append(int(arity))
 
-        fts_expr = _sanitize_fts_query(query) if query else ""
-        if fts_expr and use_fts5:
+        capped_limit = max(1, min(limit, 200))
+        fetch_limit = max(capped_limit * 4, 80) if dtype else capped_limit
+        relaxed_match = False
+        match_mode = "filter_only"
+
+        def _post_filter_dtype(raw_rows: list[sqlite3.Row]) -> list[sqlite3.Row]:
+            if not dtype:
+                return raw_rows
+            return [r for r in raw_rows if _dtype_matches_row(r, dtype)]
+
+        fts_strict = _sanitize_fts_query(query, operator="AND", expand_synonyms=False) if query else ""
+        if fts_strict and use_fts5:
             q_clean = (query or "").strip().lower()
             where_sql = (" AND " + " AND ".join(where)) if where else ""
             sql = (
@@ -1531,35 +1736,83 @@ def search_index(
                 "  o.local_annotated DESC, o.api_name, o.start_line "
                 "LIMIT ?"
             )
-            rows = conn.execute(
-                sql, [fts_expr, *params, q_clean, q_clean, q_clean, q_clean, q_clean, max(1, min(limit, 200))]
-            ).fetchall()
+
+            def _run_fts(expr: str, row_cap: int) -> list[sqlite3.Row]:
+                raw_rows = conn.execute(
+                    sql, [expr, *params, q_clean, q_clean, q_clean, q_clean, q_clean, row_cap]
+                ).fetchall()
+                return _post_filter_dtype(raw_rows)
+
+            match_mode = "strict_and"
+            rows = _run_fts(fts_strict, fetch_limit)[:capped_limit]
+            if not rows:
+                fts_syn_and = _sanitize_fts_query(query or "", operator="AND", expand_synonyms=True)
+                if fts_syn_and and fts_syn_and != fts_strict:
+                    syn_candidates = _run_fts(fts_syn_and, max(fetch_limit, 40))
+                    if syn_candidates:
+                        token_groups = _query_token_groups(query or "", expand_synonyms=True)
+                        rows = _rank_and_diversify_relaxed_rows(syn_candidates, token_groups, limit=capped_limit)
+                        relaxed_match = True
+                        match_mode = "relaxed_synonym_and"
+            if not rows:
+                token_groups = _query_token_groups(query or "", expand_synonyms=True)
+                fts_relaxed = _sanitize_fts_query(query or "", operator="OR", expand_synonyms=True)
+                if fts_relaxed and (len(token_groups) > 1 or fts_relaxed != fts_strict):
+                    candidate_cap = max(capped_limit * 8, 120)
+                    candidates = _run_fts(fts_relaxed, candidate_cap)
+                    if candidates:
+                        rows = _rank_and_diversify_relaxed_rows(candidates, token_groups, limit=capped_limit)
+                        relaxed_match = True
+                        match_mode = "relaxed_or"
         else:
-            if query:
-                raw_tokens = re.findall(r"[A-Za-z0-9_]+", query)
-                filtered = [t for t in raw_tokens if t.lower() not in _QUERY_STOPWORDS]
-                for tok in filtered if filtered else raw_tokens:
-                    like = f"%{tok}%"
-                    where.append(
-                        "(o.override_id LIKE ? OR o.api_name LIKE ? OR o.signature LIKE ? OR o.brief LIKE ? "
-                        "OR o.params_json LIKE ? OR o.return_desc LIKE ? OR o.vf_pipeline LIKE ? "
-                        "OR o.rounding LIKE ? OR o.sync LIKE ? OR o.num_mode LIKE ? OR o.paired_api LIKE ? "
-                        "OR o.call_scope LIKE ? OR o.boundary LIKE ? OR o.alt_impl LIKE ? OR o.alignment LIKE ?)"
-                    )
-                    params.extend([like] * 15)
-            where_sql = ("WHERE " + " AND ".join(where)) if where else ""
-            sql = (
-                f"SELECT o.* FROM overloads o {where_sql} "
-                "ORDER BY o.local_annotated DESC, o.api_name, o.arity, o.start_line "
-                "LIMIT ?"
-            )
-            rows = conn.execute(sql, [*params, max(1, min(limit, 200))]).fetchall()
+
+            def _run_like(token_groups: list[list[str]], *, relaxed_or: bool, row_cap: int) -> list[sqlite3.Row]:
+                w = list(where)
+                p = list(params)
+                if token_groups:
+                    group_sqls: list[str] = []
+                    for grp in token_groups:
+                        term_sqls: list[str] = []
+                        for term in grp:
+                            like = f"%{term}%"
+                            term_sqls.append(
+                                "(o.override_id LIKE ? OR o.api_name LIKE ? OR o.signature LIKE ? OR o.brief LIKE ? "
+                                "OR o.params_json LIKE ? OR o.return_desc LIKE ? OR o.vf_pipeline LIKE ? "
+                                "OR o.rounding LIKE ? OR o.sync LIKE ? OR o.num_mode LIKE ? OR o.paired_api LIKE ? "
+                                "OR o.call_scope LIKE ? OR o.boundary LIKE ? OR o.alt_impl LIKE ? "
+                                "OR o.alignment LIKE ?)"
+                            )
+                            p.extend([like] * 15)
+                        group_sqls.append("(" + " OR ".join(term_sqls) + ")")
+                    joiner = " OR " if relaxed_or else " AND "
+                    w.append("(" + joiner.join(group_sqls) + ")")
+                where_sql = ("WHERE " + " AND ".join(w)) if w else ""
+                sql_like = (
+                    f"SELECT o.* FROM overloads o {where_sql} "
+                    "ORDER BY o.local_annotated DESC, o.api_name, o.arity, o.start_line "
+                    "LIMIT ?"
+                )
+                return _post_filter_dtype(conn.execute(sql_like, [*p, row_cap]).fetchall())
+
+            groups_strict = _query_token_groups(query, expand_synonyms=False) if query else []
+            match_mode = "strict_and" if groups_strict else "filter_only"
+            rows = _run_like(groups_strict, relaxed_or=False, row_cap=fetch_limit)[:capped_limit]
+            if not rows and query:
+                groups_syn = _query_token_groups(query, expand_synonyms=True)
+                if len(groups_syn) > 1 or any(len(g) > 1 for g in groups_syn):
+                    candidates = _run_like(groups_syn, relaxed_or=True, row_cap=max(capped_limit * 8, 120))
+                    if candidates:
+                        rows = _rank_and_diversify_relaxed_rows(candidates, groups_syn, limit=capped_limit)
+                        relaxed_match = True
+                        match_mode = "relaxed_or"
 
         results = [_row_to_overload_dict(r) for r in rows]
         return {
             "architecture": meta.get("arch", ""),
             "index_dir": str(db_path.parent),
             "query": query,
+            "match_mode": match_mode,
+            "relaxed_match": relaxed_match,
             "filters": {
                 k: v
                 for k, v in {
@@ -1592,21 +1845,160 @@ def read_overload_slice(
     *,
     arch: str = "dav-3510",
     comment_mode: str = "upstream_plus_local",
+    _header_lines_cache: dict[str, list[str]] | None = None,
 ) -> str:
     """Render the comment-injected header in memory and return only the requested slice."""
-    sdk_path = Path(sdk_root).resolve(strict=True)
-    header_path = (sdk_path / header_relpath).resolve(strict=True)
-    if not header_path.is_relative_to(sdk_path / "include" / "c_api"):
-        raise ValueError(f"path outside include/c_api: {header_relpath}")
-    raw = header_path.read_text(encoding="utf-8", errors="replace")
-    bundle, eff_mode = _load_optional_bundle(arch, comment_mode)
-    if bundle is not None and hasattr(cs, "inject_header_annotations") and eff_mode != "upstream_only":
-        rendered, _ = cs.inject_header_annotations(raw, bundle, header_relpath=header_relpath, comment_mode=eff_mode)
-    else:
-        rendered = raw
-    lines = rendered.splitlines()
+    cache_key = f"{header_relpath}|{arch}|{comment_mode}"
+    lines = _header_lines_cache.get(cache_key) if _header_lines_cache is not None else None
+    if lines is None:
+        sdk_path = Path(sdk_root).resolve(strict=True)
+        header_path = (sdk_path / header_relpath).resolve(strict=True)
+        if not header_path.is_relative_to(sdk_path / "include" / "c_api"):
+            raise ValueError(f"path outside include/c_api: {header_relpath}")
+        raw = header_path.read_text(encoding="utf-8", errors="replace")
+        bundle, eff_mode = _load_optional_bundle(arch, comment_mode)
+        if bundle is not None and hasattr(cs, "inject_header_annotations") and eff_mode != "upstream_only":
+            rendered, _ = cs.inject_header_annotations(
+                raw, bundle, header_relpath=header_relpath, comment_mode=eff_mode
+            )
+        else:
+            rendered = raw
+        lines = rendered.splitlines()
+        if _header_lines_cache is not None:
+            _header_lines_cache[cache_key] = lines
     read_end = read_offset + read_limit
     return "\n".join(lines[read_offset:read_end])
+
+
+def _extract_shared_fields(rows: list[sqlite3.Row]) -> dict[str, str]:
+    """Return dominant L2 contract fields shared by >= 60% of matched overloads."""
+    if not rows:
+        return {}
+    n = len(rows)
+    min_count = max(2, (n * 3 + 4) // 5) if n > 1 else 1
+    shared: dict[str, str] = {}
+    for field in L2_FIELDS:
+        counts: dict[str, int] = {}
+        for r in rows:
+            val = r[field]
+            if val:
+                counts[val] = counts.get(val, 0) + 1
+        if not counts:
+            continue
+        best_val, best_cnt = max(counts.items(), key=lambda kv: (kv[1], kv[0]))
+        if best_cnt >= min_count:
+            shared[field] = best_val
+    return shared
+
+
+def _row_to_compact_overload(row: sqlite3.Row, shared_fields: dict[str, str]) -> dict[str, Any]:
+    """Build a lightweight L4 overload summary row without repeating shared docs/params."""
+    diff = {k: row[k] for k in L2_FIELDS if row[k] and shared_fields.get(k) != row[k]}
+    entry: dict[str, Any] = {
+        "override_id": row["override_id"],
+        "signature": row["signature"],
+        "arity": row["arity"],
+        "src_dtype": row["src_dtype"] or None,
+        "dst_dtype": row["dst_dtype"] or None,
+        "location": f"{row['header_relpath']}:{row['start_line']}-{row['end_line']}",
+        "header": row["header_relpath"],
+        "read_offset": row["read_offset"],
+        "read_limit": row["read_limit"],
+    }
+    if diff:
+        entry["diff_fields"] = diff
+    return entry
+
+
+def _attach_slice(
+    hit: dict[str, Any],
+    sdk_root: str | Path,
+    *,
+    arch: str,
+    comment_mode: str,
+    omit_redundant_params: bool,
+    header_cache: dict[str, list[str]],
+) -> dict[str, Any]:
+    hit["header_slice"] = read_overload_slice(
+        sdk_root,
+        hit["header"],
+        hit["read_offset"],
+        hit["read_limit"],
+        arch=arch,
+        comment_mode=comment_mode,
+        _header_lines_cache=header_cache,
+    )
+    if omit_redundant_params:
+        # The verbatim header_slice already includes @param and @return comments; drop duplicated prose.
+        hit.pop("params", None)
+        hit.pop("return", None)
+    return hit
+
+
+def lookup_override_ids(
+    index_dir: str | Path,
+    override_ids: list[str],
+    *,
+    include_slice_from_sdk: str | Path | None = None,
+    arch: str = "dav-3510",
+    comment_mode: str = "upstream_plus_local",
+    omit_redundant_params: bool = True,
+) -> dict[str, Any]:
+    """Batch-lookup one or more exact override_ids, attaching each overload's real header slice."""
+    db_path = Path(index_dir).expanduser().resolve() / "overloads.sqlite"
+    if not db_path.is_file():
+        raise ValueError(f"header index not found at {db_path}; run build first")
+
+    ordered: list[str] = []
+    seen: set[str] = set()
+    for raw in override_ids:
+        oid = raw.strip()
+        if oid and oid not in seen:
+            seen.add(oid)
+            ordered.append(oid)
+    if not ordered:
+        return {"mode": "not_found", "targets": [], "matched_count": 0, "missing_ids": [], "hits": []}
+
+    conn = _connect_readonly(db_path)
+    conn.row_factory = sqlite3.Row
+    try:
+        placeholders = ",".join("?" for _ in ordered)
+        rows = conn.execute(f"SELECT * FROM overloads WHERE override_id IN ({placeholders})", ordered).fetchall()
+        by_id = {r["override_id"]: r for r in rows}
+        header_cache: dict[str, list[str]] = {}
+        hits: list[dict[str, Any]] = []
+        missing: list[str] = []
+        for oid in ordered:
+            row = by_id.get(oid)
+            if row is None:
+                missing.append(oid)
+                continue
+            hit = _row_to_overload_dict(row)
+            if include_slice_from_sdk is not None:
+                _attach_slice(
+                    hit,
+                    include_slice_from_sdk,
+                    arch=arch,
+                    comment_mode=comment_mode,
+                    omit_redundant_params=omit_redundant_params,
+                    header_cache=header_cache,
+                )
+            hits.append(hit)
+
+        if len(ordered) == 1:
+            if not hits:
+                return {"mode": "not_found", "target": ordered[0], "missing_ids": missing, "hits": []}
+            return {"mode": "override_id", "target": ordered[0], "hit": hits[0]}
+
+        return {
+            "mode": "override_ids" if hits else "not_found",
+            "targets": ordered,
+            "matched_count": len(hits),
+            "missing_ids": missing,
+            "hits": hits,
+        }
+    finally:
+        conn.close()
 
 
 def lookup_symbol_or_override(
@@ -1619,8 +2011,10 @@ def lookup_symbol_or_override(
     include_slice_from_sdk: str | Path | None = None,
     arch: str = "dav-3510",
     comment_mode: str = "upstream_plus_local",
+    summary_threshold: int = 3,
+    omit_redundant_params: bool = True,
 ) -> dict[str, Any]:
-    """Lookup an exact override_id or all overloads of an api_name (L3 + L4)."""
+    """Lookup an exact override_id or an api_name (L3 + L4) with automatic two-stage summary."""
     db_path = Path(index_dir).expanduser().resolve() / "overloads.sqlite"
     if not db_path.is_file():
         raise ValueError(f"header index not found at {db_path}; run build first")
@@ -1628,17 +2022,18 @@ def lookup_symbol_or_override(
     conn = _connect_readonly(db_path)
     conn.row_factory = sqlite3.Row
     try:
+        header_cache: dict[str, list[str]] = {}
         exact = conn.execute("SELECT * FROM overloads WHERE override_id = ?", (target,)).fetchone()
         if exact is not None:
             hit = _row_to_overload_dict(exact)
             if include_slice_from_sdk is not None:
-                hit["header_slice"] = read_overload_slice(
+                _attach_slice(
+                    hit,
                     include_slice_from_sdk,
-                    hit["header"],
-                    hit["read_offset"],
-                    hit["read_limit"],
                     arch=arch,
                     comment_mode=comment_mode,
+                    omit_redundant_params=omit_redundant_params,
+                    header_cache=header_cache,
                 )
             return {"mode": "override_id", "target": target, "hit": hit}
 
@@ -1675,38 +2070,77 @@ def lookup_symbol_or_override(
         where = ["api_name = ?"]
         params: list[Any] = [target]
         if dtype:
-            where.append(
-                "(LOWER(src_dtype) = LOWER(?) OR LOWER(dst_dtype) = LOWER(?) OR LOWER(signature) LIKE LOWER(?))"
-            )
-            params.extend([dtype, dtype, f"%{dtype}%"])
+            d_sql, d_params = _dtype_sql_filter(dtype)
+            where.append(d_sql)
+            params.extend(d_params)
         if arity is not None:
             where.append("arity = ?")
             params.append(int(arity))
 
-        rows = conn.execute(
-            f"SELECT * FROM overloads WHERE {' AND '.join(where)} "
-            "ORDER BY local_annotated DESC, arity, start_line LIMIT ?",
-            [*params, max(1, min(limit, 200))],
+        all_rows = conn.execute(
+            f"SELECT * FROM overloads WHERE {' AND '.join(where)} ORDER BY local_annotated DESC, arity, start_line",
+            params,
         ).fetchall()
-        overloads = [_row_to_overload_dict(r) for r in rows]
+        if dtype:
+            all_rows = [r for r in all_rows if _dtype_matches_row(r, dtype)]
+
+        total_overloads = len(all_rows)
+        capped_limit = max(1, min(limit, 200))
+        is_narrowed = bool(dtype) or (arity is not None)
+        use_summary = (summary_threshold > 0) and (not is_narrowed) and (total_overloads > summary_threshold)
+
+        if use_summary:
+            # Show up to max(limit, 24) compact signature entries so typical multi-overload families
+            # (e.g. 14-26 overloads) list all override_ids while huge families (90-445) stay bounded.
+            summary_limit = max(capped_limit, 24) if limit == 20 else capped_limit
+            selected_rows = all_rows[:summary_limit]
+            shared_fields = _extract_shared_fields(all_rows)
+            compact_overloads = [_row_to_compact_overload(r, shared_fields) for r in selected_rows]
+            sample_ids = [ov["override_id"] for ov in compact_overloads[:2]]
+            id_flags = " ".join(f"--override-id {oid}" for oid in sample_ids)
+            sample_dtype = (symbol_summary.get("src_dtypes") or symbol_summary.get("dst_dtypes") or ["float"])[0]
+            result: dict[str, Any] = {
+                "mode": "symbol_summary",
+                "target": target,
+                "symbol": symbol_summary,
+                "total_overloads": total_overloads,
+                "matched_overloads": len(compact_overloads),
+                "shared_fields": shared_fields,
+                "read_deferred": include_slice_from_sdk is not None,
+                "overloads": compact_overloads,
+                "next_step": (
+                    f"Matched {total_overloads} overloads (>{summary_threshold}); "
+                    f"narrow with `--dtype {sample_dtype}` (or `--arity`) or read exact slices via "
+                    f"`lookup {id_flags} --read`."
+                ),
+            }
+            if len(symbol_summaries) > 1:
+                result["symbols"] = symbol_summaries
+            return result
+
+        selected_rows = all_rows[:capped_limit]
+        overloads = [_row_to_overload_dict(r) for r in selected_rows]
         if include_slice_from_sdk is not None and overloads:
-            first = overloads[0]
-            first["header_slice"] = read_overload_slice(
-                include_slice_from_sdk,
-                first["header"],
-                first["read_offset"],
-                first["read_limit"],
-                arch=arch,
-                comment_mode=comment_mode,
-            )
-        return {
+            for item in overloads:
+                _attach_slice(
+                    item,
+                    include_slice_from_sdk,
+                    arch=arch,
+                    comment_mode=comment_mode,
+                    omit_redundant_params=omit_redundant_params,
+                    header_cache=header_cache,
+                )
+        result = {
             "mode": "symbol",
             "target": target,
             "symbol": symbol_summary,
-            "symbols": symbol_summaries,
+            "total_overloads": total_overloads,
             "matched_overloads": len(overloads),
             "overloads": overloads,
         }
+        if len(symbol_summaries) > 1:
+            result["symbols"] = symbol_summaries
+        return result
     finally:
         conn.close()
 
@@ -1714,6 +2148,8 @@ def lookup_symbol_or_override(
 def read_catalog(
     index_dir: str | Path, *, profile: str | None = None, domain: str | None = None, output_format: str = "md"
 ) -> str | dict[str, Any]:
+    profile = validate_profile(profile)
+    domain = validate_domain(domain)
     base = Path(index_dir).expanduser().resolve()
     cat_json = base / "catalog.json"
     cat_md = base / "catalog.md"
@@ -1757,19 +2193,38 @@ def read_catalog(
     return "\n".join(lines) + "\n"
 
 
+def _group_applies_to_profile(
+    group_id: str | None, group_profile: str | None, profile: str, schema: dict[str, Any]
+) -> bool:
+    """Return True if a group contract belongs directly to `profile` or is an umbrella ancestor of `profile`."""
+    if group_profile == profile:
+        return True
+    if not group_id:
+        return False
+    if cs.resolve_profile_for_ingroup(group_id, schema) == profile:
+        return True
+    if group_profile is None and "." in group_id:
+        prefix = f"{group_id}."
+        for rule in schema.get("ingroup_profile_rules") or ():
+            rule_prefix = str(rule.get("prefix") or "")
+            if rule.get("profile") == profile and rule_prefix.startswith(prefix):
+                return True
+    return False
+
+
 def read_rules(profile: str | None = None, arch: str = "dav-3510") -> dict[str, Any]:
     """Return rule.md full text or a profile-scoped view with matching group contracts."""
-    rule_text = RULE_PATH.read_text(encoding="utf-8")
-    if not profile:
-        return {"rule_path": ".asc_harness/modules/apis/comments/rule.md", "profile": None, "content": rule_text}
     schema = cs.load_schema()
-    pspec = schema["profiles"].get(profile)
-    if pspec is None:
-        raise ValueError(f"unknown profile {profile!r}; valid profiles: {', '.join(sorted(schema['profiles']))}")
+    arch = validate_arch(arch, schema=schema)
+    rule_text = RULE_PATH.read_text(encoding="utf-8")
+    if profile is None:
+        return {"rule_path": ".asc_harness/modules/apis/comments/rule.md", "profile": None, "content": rule_text}
+    profile = validate_profile(profile, schema=schema)
+    pspec = schema["profiles"][profile]
     contracts = [
         g
         for g in _load_group_contracts(arch)
-        if g.get("profile") == profile or cs.resolve_profile_for_ingroup(g.get("group_id"), schema) == profile
+        if _group_applies_to_profile(g.get("group_id"), g.get("profile"), profile, schema)
     ]
     return {
         "rule_path": f".asc_harness/modules/apis/comments/rule.md#{profile}",
@@ -1783,7 +2238,12 @@ def read_rules(profile: str | None = None, arch: str = "dav-3510") -> dict[str, 
 
 def _format_hits_text(payload: dict[str, Any]) -> str:
     hits = payload.get("hits") or []
-    lines = [f"Found {len(hits)} matching overload(s) in {payload.get('architecture', '')}:"]
+    relaxed_tag = (
+        " [relaxed_match=true: strict AND returned 0 hits; ranked by OR/BM25 relevance]"
+        if payload.get("relaxed_match")
+        else ""
+    )
+    lines = [f"Found {len(hits)} matching overload(s) in {payload.get('architecture', '')}{relaxed_tag}:"]
     for h in hits:
         lines.append(f"- [{h['profile']} | {h['domain']}] {h['override_id']}")
         lines.append(
@@ -1825,15 +2285,23 @@ def main(argv: list[str] | None = None) -> int:
 
     p_cat = sub.add_parser("catalog", help="print lightweight L1->L3 directory (auto-builds if --sdk-root given)")
     _add_common(p_cat, need_sdk=False)
-    p_cat.add_argument("--profile", default=None)
-    p_cat.add_argument("--domain", default=None)
+    p_cat.add_argument(
+        "--profile",
+        default=None,
+        help="API functional profile ID (NOT --arch; e.g. arith_basic, vf_ub_mem, vector_dma, cube_dma)",
+    )
+    p_cat.add_argument("--domain", default=None, help="execution domain (VF, AIV, AIC, Scalar, Core)")
 
     p_search = sub.add_parser("search", help="filter by structured fields and/or FTS5 full-text query")
     _add_common(p_search, need_sdk=False)
     p_search.add_argument("query", nargs="?", default=None, help="optional FTS5 keyword query")
     p_search.add_argument("--api", default=None)
-    p_search.add_argument("--profile", default=None)
-    p_search.add_argument("--domain", default=None)
+    p_search.add_argument(
+        "--profile",
+        default=None,
+        help="API functional profile ID (NOT --arch; e.g. arith_basic, vf_ub_mem, vector_dma, cube_dma)",
+    )
+    p_search.add_argument("--domain", default=None, help="execution domain (VF, AIV, AIC, Scalar, Core)")
     p_search.add_argument("--dtype", default=None)
     p_search.add_argument("--pipeline", default=None)
     p_search.add_argument("--vf-pipeline", dest="vf_pipeline", default=None)
@@ -1853,86 +2321,147 @@ def main(argv: list[str] | None = None) -> int:
     p_lookup.add_argument("--read", action="store_true", help="include the comment-injected header slice")
 
     p_rules = sub.add_parser("rules", help="read rule.md global invariants or a profile-specific group contract")
-    p_rules.add_argument("--profile", default=None)
+    p_rules.add_argument(
+        "--profile",
+        default=None,
+        help="API functional profile ID (NOT --arch; e.g. arith_basic, vf_ub_mem, vector_dma, cube_dma)",
+    )
     p_rules.add_argument("--arch", default=os.environ.get("ASC_HARNESS_TARGET_ARCH", "dav-3510"))
     p_rules.add_argument("--format", choices=("json", "text"), default="text")
 
     args = parser.parse_args(argv)
 
-    if args.cmd == "rules":
-        data = read_rules(profile=args.profile, arch=args.arch)
-        if args.format == "text" and not args.profile:
-            print(data["content"])
+    try:
+        if args.cmd == "rules":
+            data = read_rules(profile=args.profile, arch=args.arch)
+            if args.format == "text" and args.profile is None:
+                print(data["content"])
+            else:
+                print(json.dumps(data, ensure_ascii=False, indent=2))
+            return 0
+
+        if args.cmd in ("catalog", "search"):
+            validate_arch(args.arch)
+            validate_profile(args.profile)
+            validate_domain(args.domain)
         else:
+            validate_arch(args.arch)
+
+        if args.cmd == "build":
+            if not args.sdk_root:
+                parser.error("--sdk-root (or ASC_DEVKIT_ROOT) is required for build")
+            data = build_index(
+                args.sdk_root,
+                arch=args.arch,
+                index_dir=args.index_dir,
+                comment_mode=args.comment_mode,
+                force=args.force,
+            )
             print(json.dumps(data, ensure_ascii=False, indent=2))
-        return 0
+            return 0
 
-    if args.cmd == "build":
-        if not args.sdk_root:
-            parser.error("--sdk-root (or ASC_DEVKIT_ROOT) is required for build")
-        data = build_index(
-            args.sdk_root, arch=args.arch, index_dir=args.index_dir, comment_mode=args.comment_mode, force=args.force
-        )
-        print(json.dumps(data, ensure_ascii=False, indent=2))
-        return 0
+        if args.cmd == "status":
+            if not args.sdk_root:
+                parser.error("--sdk-root (or ASC_DEVKIT_ROOT) is required for status")
+            data = index_status(args.sdk_root, arch=args.arch, index_dir=args.index_dir, comment_mode=args.comment_mode)
+            print(json.dumps(data, ensure_ascii=False, indent=2))
+            return 0
 
-    if args.cmd == "status":
-        if not args.sdk_root:
-            parser.error("--sdk-root (or ASC_DEVKIT_ROOT) is required for status")
-        data = index_status(args.sdk_root, arch=args.arch, index_dir=args.index_dir, comment_mode=args.comment_mode)
-        print(json.dumps(data, ensure_ascii=False, indent=2))
-        return 0
+        # For catalog / search / lookup: auto-build incrementally if sdk_root provided
+        if args.index_dir and (Path(args.index_dir).expanduser() / "overloads.sqlite").is_file() and not args.sdk_root:
+            idx_dir = Path(args.index_dir).expanduser().resolve()
+        elif args.sdk_root:
+            idx_dir = ensure_index(
+                args.sdk_root, arch=args.arch, index_dir=args.index_dir, comment_mode=args.comment_mode
+            )
+        else:
+            parser.error("provide --index-dir (existing index) or --sdk-root (or ASC_DEVKIT_ROOT)")
 
-    # For catalog / search / lookup: auto-build incrementally if sdk_root provided
-    if args.index_dir and (Path(args.index_dir).expanduser() / "overloads.sqlite").is_file() and not args.sdk_root:
-        idx_dir = Path(args.index_dir).expanduser().resolve()
-    elif args.sdk_root:
-        idx_dir = ensure_index(args.sdk_root, arch=args.arch, index_dir=args.index_dir, comment_mode=args.comment_mode)
-    else:
-        parser.error("provide --index-dir (existing index) or --sdk-root (or ASC_DEVKIT_ROOT)")
+        if args.cmd == "catalog":
+            out = read_catalog(
+                idx_dir,
+                profile=args.profile,
+                domain=args.domain,
+                output_format="md" if args.format == "text" else "json",
+            )
+            print(out if isinstance(out, str) else json.dumps(out, ensure_ascii=False, indent=2))
+            return 0
 
-    if args.cmd == "catalog":
-        out = read_catalog(
-            idx_dir, profile=args.profile, domain=args.domain, output_format="md" if args.format == "text" else "json"
-        )
-        print(out if isinstance(out, str) else json.dumps(out, ensure_ascii=False, indent=2))
-        return 0
+        if args.cmd == "search":
+            data = search_index(
+                idx_dir,
+                query=args.query,
+                api=args.api,
+                profile=args.profile,
+                domain=args.domain,
+                dtype=args.dtype,
+                pipeline=args.pipeline,
+                vf_pipeline=args.vf_pipeline,
+                num_mode=args.num_mode,
+                paired_api=args.paired_api,
+                call_scope=args.call_scope,
+                header=args.header,
+                arity=args.arity,
+                limit=args.limit,
+            )
+            print(_format_hits_text(data) if args.format == "text" else json.dumps(data, ensure_ascii=False, indent=2))
+            return 0
 
-    if args.cmd == "search":
-        data = search_index(
-            idx_dir,
-            query=args.query,
-            api=args.api,
-            profile=args.profile,
-            domain=args.domain,
-            dtype=args.dtype,
-            pipeline=args.pipeline,
-            vf_pipeline=args.vf_pipeline,
-            num_mode=args.num_mode,
-            paired_api=args.paired_api,
-            call_scope=args.call_scope,
-            header=args.header,
-            arity=args.arity,
-            limit=args.limit,
-        )
-        print(_format_hits_text(data) if args.format == "text" else json.dumps(data, ensure_ascii=False, indent=2))
-        return 0
-
-    if args.cmd == "lookup":
-        if args.read and not args.sdk_root:
-            parser.error("--read requires --sdk-root (or ASC_DEVKIT_ROOT)")
-        data = lookup_symbol_or_override(
-            idx_dir,
-            args.target,
-            dtype=args.dtype,
-            arity=args.arity,
-            limit=args.limit,
-            include_slice_from_sdk=args.sdk_root if args.read else None,
-            arch=args.arch,
-            comment_mode=args.comment_mode,
-        )
-        print(json.dumps(data, ensure_ascii=False, indent=2))
-        return 0
+        if args.cmd == "lookup":
+            if args.read and not args.sdk_root:
+                parser.error("--read requires --sdk-root (or ASC_DEVKIT_ROOT)")
+            data = lookup_symbol_or_override(
+                idx_dir,
+                args.target,
+                dtype=args.dtype,
+                arity=args.arity,
+                limit=args.limit,
+                include_slice_from_sdk=args.sdk_root if args.read else None,
+                arch=args.arch,
+                comment_mode=args.comment_mode,
+            )
+            print(json.dumps(data, ensure_ascii=False, indent=2))
+            return 0
+    except InvalidFilterError as err:
+        if getattr(args, "format", "text") == "json":
+            print(
+                json.dumps(
+                    {
+                        "ok": False,
+                        "command": getattr(args, "cmd", None),
+                        "count": 0,
+                        "items": [],
+                        "hits": [],
+                        "overloads": [],
+                        "error": err.to_dict(),
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+        else:
+            print(f"header_index.py: {err}", file=sys.stderr)
+        return 2
+    except ValueError as err:
+        if getattr(args, "format", "text") == "json":
+            print(
+                json.dumps(
+                    {
+                        "ok": False,
+                        "command": getattr(args, "cmd", None),
+                        "count": 0,
+                        "items": [],
+                        "hits": [],
+                        "overloads": [],
+                        "error": {"code": "invalid_argument", "message": str(err)},
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                )
+            )
+        else:
+            print(f"header_index.py: error: {err}", file=sys.stderr)
+        return 2
 
     return 2
 

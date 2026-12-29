@@ -11,10 +11,14 @@
 | 检查索引与原生 SIMT 头文件状态 | `status [--scope c_api\|simt\|all] [--format text\|json]` |
 | 读取常驻全局不变量与分组契约 | `rules [--profile PROFILE_ID]` |
 | 查看 C API 16 类目录或 SIMT 头文件目录 | `catalog [--scope c_api\|simt\|all] [--profile ID] [--domain VF\|AIV\|AIC\|Scalar\|Core] [--header SUB] [--format text\|json]` |
-| 关键词/子词 + 结构化字段联合检索 | `search [QUERY] [--scope c_api\|simt\|all] [--api PAT] [--profile ID] [--domain DOM] [--dtype T] [--pipeline P] [--vf-pipeline VP] [--num-mode SUB] [--paired-api SUB] [--call-scope SUB] [--header SUB] [--arity N] [--limit N] [--format text\|json]` |
-| 精确查符号族或 `override_id`（加 `--read` 直出切片） | `lookup <api_name\|override_id> [--scope c_api\|simt\|all] [--dtype T] [--arity N] [--header SUB] [--read]` |
-| 读取白名单内 SDK 文件指定行区间 | `read <仓内相对路径> --offset N --limit M` |
-| 查看允许读取的 SDK 白名单目录 | `discover` |
+| 关键词/子词 + 结构化字段联合检索 | `search [QUERY] [--scope c_api\|simt\|all] [--api PAT] [--profile ID] [--domain DOM] [--dtype T] [--pipeline P] [--vf-pipeline VP] [--num-mode SUB] [--paired-api SUB] [--call-scope SUB] [--header SUB] [--arity N] [--limit N] [--max-chars N] [--format text\|json]` |
+| 两段式查符号族或批量 `override_id` 精读切片 | `lookup [api_name\|override_id] [--override-id ID ...] [--scope c_api\|simt\|all] [--dtype T] [--arity N] [--header SUB] [--read] [--max-chars 8000] [--format text\|json]` |
+| 读取白名单内 SDK 文件指定行区间 | `read <仓内相对路径> --offset N --limit M [--format json\|text]` |
+| 查看允许读取的 SDK 白名单目录 | `discover [--format json\|text]` |
+
+> **统一 `--format json` 契约与参数提示**：
+> - 管道接 `json.load` / `jq` 时请显式传入 `--format json`。所有子命令的 JSON 输出顶层均固定包含 `ok`、`command`、`count`、`items`（数组），并同步保留 `hits` / `overloads` / `hit` 旧字段向后兼容；错误时同样向 `stdout` 输出合法 JSON（`ok: false` + `error`）并返回非 0 退出码。
+> - `--profile` 仅接受下表 16 类功能 Profile ID（目标架构请用 `--arch`，默认 `dav-3510`；执行域请用 `--domain`）。
 
 ### 常用检索组合示例
 
@@ -33,9 +37,11 @@ python3 scripts/api_query.py search --vf-pipeline VEC_LOAD --paired-api asc_load
 python3 scripts/api_query.py search --profile cube_dma --pipeline PIPE_MTE2 --paired-api asc_set_gm2l1_nz_para
 python3 scripts/api_query.py search --num-mode FLOAT --profile arith_basic
 
-# 4. 精确查重载并直出带 Schema v1 注释的头文件声明切片
+# 4. 两段式查重载与批量精读声明切片（默认 --format text 与 --max-chars 8000；>3 重载自动输出共享契约 + override_id 签名表）
+python3 scripts/api_query.py lookup asc_copy_ub2gm_align --read
+python3 scripts/api_query.py lookup asc_copy_ub2gm_align --dtype fp16 --read
+python3 scripts/api_query.py lookup --override-id asc_exp__vf32_vb --override-id asc_fma__vf32_vf32_vf32_vb --read
 python3 scripts/api_query.py lookup asc_fma --read
-python3 scripts/api_query.py lookup asc_exp__vf32_vb --read
 python3 scripts/api_query.py lookup asc_sync_block_wait --read
 
 # 5. 轻量只读检索原生 SIMT 头文件（不依赖 C API 索引，自动提取原型、行号与随附注释）
