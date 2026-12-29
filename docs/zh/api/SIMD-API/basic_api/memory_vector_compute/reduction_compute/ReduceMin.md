@@ -165,7 +165,6 @@ source_headers:
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceMin_res.md#id2 -->
 
-
 ## 返回值说明
 
 无

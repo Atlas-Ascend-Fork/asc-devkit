@@ -165,7 +165,6 @@ source_headers:
 
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceMax_res.md#id2 -->
 
-
 ## 返回值说明
 
 无
@@ -251,8 +250,6 @@ source_headers:
   <!-- end id38 -->
 <!-- end id31 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute/ReduceMax_res.md#id3 -->
-
-
 
 ## 关键特性说明
 

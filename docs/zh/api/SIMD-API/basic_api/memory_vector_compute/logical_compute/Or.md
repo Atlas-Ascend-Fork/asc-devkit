@@ -157,7 +157,6 @@ $dst_i = src0_i | src1_i$
 <!-- end id21 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/logical_compute/Or_res.md#id2 -->
 
-
 ## 返回值说明<a name="section640mcpsimp"></a>
 
 无

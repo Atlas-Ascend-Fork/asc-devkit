@@ -29,7 +29,6 @@
 | 基础算术 | Exp | AIV | PIPE_V |
 | 基础算术 | Ln | AIV | PIPE_V |
 | 基础算术 | Abs | AIV | PIPE_V |
-| 基础算术 | Reciprocal | AIV | PIPE_V |
 | 基础算术 | Sqrt | AIV | PIPE_V |
 | 基础算术 | Rsqrt | AIV | PIPE_V |
 | 基础算术 | Relu | AIV | PIPE_V |

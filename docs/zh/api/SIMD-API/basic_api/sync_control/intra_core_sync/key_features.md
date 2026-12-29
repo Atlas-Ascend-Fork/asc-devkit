@@ -34,9 +34,9 @@ Ascend C提供了[三层梯度化SIMD编程接口](../../../../../../zh/guide/pr
 
 - [基于TPipe-TQue框架编程-同步机制](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/tpipe_tque_programming/tpipe_tque_principles.md#数据依赖与同步机制双api的协同工作)。
 - [基于指针的C语言编程-同步机制](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/c_pointer_programming/c_programming_overview.md#同步机制)。
-- [基于Tensor的CPP编程-同步机制](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_basic_api_programming/cpp_basic_api_programming_overview.md#同步机制)。
+- [基于Tensor的C++编程-同步机制](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_basic_api_programming/cpp_basic_api_programming_overview.md#同步机制)。
 
-基于Tensor的CPP编程通过GlobalTensor和LocalTensor管理数据，具体可参考[Tensor内存抽象](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_basic_api_programming/cpp_basic_api_programming_overview.md#tensor内存抽象)。
+基于Tensor的C++编程通过GlobalTensor和LocalTensor管理数据，具体可参考[Tensor内存抽象](../../../../../../zh/guide/programming_guide/programming_model/ai_core_simd_programming/cpp_basic_api_programming/cpp_basic_api_programming_overview.md#tensor内存抽象)。
 
 TPipe-TQue框架编程范式和开启cce-auto-sync编译选项两种自动同步方式的使用约束和支持的同步类型分别在后续章节展开：[TPipe-TQue框架编程范式自动同步](#tpipe-tque-auto-sync)和[开启cce-auto-sync编译选项自动同步](#cce-compiler-auto-sync)。
 

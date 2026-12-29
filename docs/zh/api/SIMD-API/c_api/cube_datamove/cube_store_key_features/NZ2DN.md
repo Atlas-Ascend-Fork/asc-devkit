@@ -6,9 +6,9 @@ description: "说明Nz2DN格式转换：将Nz格式矩阵转换为DN格式，给
 
 ## 特性说明
 
-矩阵计算的搬出过程中Nz2DN的核心功能体现为，将Nz格式矩阵转化为DN格式矩阵。
+矩阵计算的搬出过程中Nz2DN的核心功能体现为，将Nz格式矩阵转换为DN格式矩阵。
 
-Nz2DN转化过程可以参考以下伪代码：
+Nz2DN转换过程可以参考以下伪代码：
 
 ```cpp
 for (int h = 0; h < matrix_num; h++) {
@@ -57,7 +57,7 @@ for (int h = 0; h < matrix_num; h++) {
 以下参数为Nz2DN用户可配置参数，含义取值范围参见[asc_copy_l0c2gm](../cube_compute_store/asc_copy_l0c2gm.md)：
 <!-- end id1 -->
 
-- matrix_num表示需要做Nz2DN转化的矩阵个数。
+- matrix_num表示需要做Nz2DN转换的矩阵个数。
 - m_size与n_size分别表示矩阵m方向和n方向上的维度。
 - src_stride表示源Nz矩阵中相邻Z排布的起始地址之间的间隔，单位为C0\_Size。
 - dst_stride表示目的DN矩阵每一行中的元素个数，单位为element。
@@ -101,7 +101,7 @@ Ascend 950PR&950DT系列产品的双目标模式限制见[L0C Buffer到UB双目�
 
 对于该场景，图中参数与C API配置的对应关系如下：
 
-- matrix_num = 2，表示需要做Nz2DN转化的矩阵个数为2。
+- matrix_num = 2，表示需要做Nz2DN转换的矩阵个数为2。
 - n_size = 32，表示源Nz矩阵在N方向上的大小为32个元素。
 - m_size = 48，表示源Nz矩阵在M方向上的大小为48个元素。
 - src_stride = 80，表示源Nz矩阵中相邻Z排布的起始地址之间的间隔为80 \* C0\_Size\(C0\_Size = 16\*sizeof\(T\)，T为操作数的数据类型\)字节。

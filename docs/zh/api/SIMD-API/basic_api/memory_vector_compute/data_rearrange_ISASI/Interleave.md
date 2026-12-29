@@ -107,7 +107,6 @@ __aicore__ inline void Interleave(const LocalTensor<T>& dst0, const LocalTensor<
 <!-- end id12 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/data_rearrange_ISASI/Interleave_res.md#id3 -->
 
-
 ## 调用示例<a name="section176061616102911"></a>
 
 ```

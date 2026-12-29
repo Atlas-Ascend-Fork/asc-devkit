@@ -45,7 +45,7 @@ ContextBuilder &CompileInfo(void *compileInfo)
 void AddCompileInfo(TilingParseContext *tilingParseContext)
 {
     ......
-    void *compilerInfo = *tilingParseContext->GetOutputPointer<void **>(0);
+    void *compileInfo = *tilingParseContext->GetOutputPointer<void **>(0);
     auto kernelContextHolder = context_ascendc::ContextBuilder()
                                     ...... // 增加算子输入输出接口的调用
                                     .CompileInfo(compileInfo)

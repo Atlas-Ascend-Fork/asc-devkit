@@ -223,7 +223,6 @@ source_headers:
 <!-- end id28 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/compare_and_select/Compares_res.md#id2 -->
 
-
 ## 返回值说明<a name="section128671456102513"></a>
 
 无

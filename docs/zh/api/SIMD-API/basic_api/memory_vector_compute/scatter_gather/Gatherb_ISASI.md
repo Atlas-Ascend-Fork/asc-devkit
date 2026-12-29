@@ -154,7 +154,6 @@ Kirin9030处理器系列产品，支持的数据类型为：int8_t、uint8_t、i
 <!-- end id17 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/scatter_gather/Gatherb_ISASI_res.md#id2 -->
 
-
 ## 约束说明<a name="section633mcpsimp"></a>
 
 - 操作数地址对齐要求请参见[Unified Buffer地址对齐约束](../../../general_description_and_constraints.md#alignment_requirements)。

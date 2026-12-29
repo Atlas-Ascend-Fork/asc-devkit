@@ -51,7 +51,7 @@ version_changes:
 
 头文件路径为：`"c_api/vector_compute/compute/vector_convert.h"`。
 
-将int4_t类型数据转换为half类型。
+将int4b_t类型数据转换为half类型。
 
 ## 函数原型
 

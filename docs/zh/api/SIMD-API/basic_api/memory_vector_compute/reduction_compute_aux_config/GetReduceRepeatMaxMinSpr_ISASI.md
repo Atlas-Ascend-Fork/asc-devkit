@@ -138,7 +138,6 @@ source_headers:
 <!-- end id17 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute_aux_config/GetReduceRepeatMaxMinSpr_ISASI_res.md#id3 -->
 
-
 ## 调用示例
 
 具体可参考[ReduceRepeat系列归约指令样例](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/reduce_repeat)。

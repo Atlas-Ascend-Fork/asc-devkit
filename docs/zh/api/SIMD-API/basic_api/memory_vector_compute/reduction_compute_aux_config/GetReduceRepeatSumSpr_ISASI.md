@@ -102,7 +102,6 @@ __aicore__ inline T GetReduceRepeatSumSpr()
 <!-- end id13 -->
 <!-- @ref: asc-devkit/res/docs/zh/api/SIMD-API/basic_api/memory_vector_compute/reduction_compute_aux_config/GetReduceRepeatSumSpr_ISASI_res.md#id3 -->
 
-
 ## 调用示例
 
 具体可参考[GetReduceRepeatSumSpr样例](../../../../../../../examples/01_simd_cpp_api/03_basic_api/01_memory_vector_compute/reduce_computation)。
