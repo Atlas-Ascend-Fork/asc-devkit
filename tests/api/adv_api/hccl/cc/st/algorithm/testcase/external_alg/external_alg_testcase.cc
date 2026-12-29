@@ -217,11 +217,11 @@ const HcclCMDType COLL_CMDS[] = {
 
 // 不变量：V2 注册表 ↔ AlgMetaRegistry 双向满射。本目标全量编译所有注册现场
 // （18 个 executor 文件，-DMC2_CLIENT_ENABLE_CCU=1 且无 AICPU_COMPILE 守卫裁剪），可见全部
-// 67 行 sidecar（COLL_CMDS 域内 66 行 + HALF_ALLTOALLV 域外 1 行）——COLL_CMDS 按 cmd 分布：
-// AG 18 / RS 20 / AR 12 / A2A 8 / A2AV 8（含 RS 一条 ZAxisDetour 行、AG concur[mesh,nhr] 行、
+// 68 行 sidecar（COLL_CMDS 域内 67 行 + HALF_ALLTOALLV 域外 1 行）——COLL_CMDS 按 cmd 分布：
+// AG 18 / RS 21 / AR 12 / A2A 8 / A2AV 8（含 RS 一条 ZAxisDetour 行、AG concur[mesh,nhr] 行、
 // upstream 新迁 CcuSchedAllToAllVSoleMeshMultiJetty、AG parallel[mesh,nhr] 与 AG/RS 的 sequence[mesh,nhr]、
-// A2A/A2AV MultiLink 各一行）。 Mc2GetSupportAlgList
-// TopoPattern 化
+// A2A/A2AV MultiLink 各一行、本仓 RS SoleMesh2Die 行）。
+// Mc2GetSupportAlgList TopoPattern 化
 TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
 {
     for (HcclCMDType cmd : COLL_CMDS) {
@@ -236,14 +236,14 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
         std::sort(metaNames.begin(), metaNames.end());
         EXPECT_EQ(v2Tags, metaNames) << "cmd=" << static_cast<u32>(cmd);
     }
-    // 精确分布锚：AG 18 / RS 20 / AR 12 / A2A 8 / A2AV 8（AG 含 parallel/sequence[mesh,nhr]，RS 含
-    // sequence[mesh,nhr]，AR 含 MultiLink，A2A/A2AV 含 MultiLink）。
+    // 精确分布锚：AG 18 / RS 21 / AR 12 / A2A 8 / A2AV 8（AG 含 parallel/sequence[mesh,nhr]，RS 含
+    // sequence[mesh,nhr] 与 sole[mesh.multi_channel]，AR/A2A/A2AV 含 MultiLink）。
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLGATHER).size(), 18U);
-    EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_REDUCE_SCATTER).size(), 20U);
+    EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_REDUCE_SCATTER).size(), 21U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLREDUCE).size(), 12U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLTOALL).size(), 8U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLTOALLV).size(), 8U);
-    // 本目标全量编译（MC2_CLIENT_ENABLE_CCU=1，无 AICPU_COMPILE）：66 行精确锚（COLL_CMDS 66 + HALF 1 域外）
+    // 本目标全量编译（MC2_CLIENT_ENABLE_CCU=1，无 AICPU_COMPILE）：67 行精确锚（COLL_CMDS 67 + HALF 1 域外）
     size_t total = 0;
     for (HcclCMDType cmd : COLL_CMDS) {
         for (const AlgMetaRow& row : AlgMetaRegistry::Instance().GetAll()) {
@@ -252,7 +252,7 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
             }
         }
     }
-    EXPECT_EQ(total, 66U);
+    EXPECT_EQ(total, 67U);
     // 域外行（HALF_ALLTOALLV）双射锚：该 cmd 是 AllToAllvWrite 的辅助 cmd（Mc2AllToAllvWrite
     // 内部派生下发），非用户外部名域——COLL_CMDS 循环与 67 锚有意不含；其单注册行的
     // V2 tags ↔ meta registeredName 双射同样钉住（sidecar 与主注册脱离同生共死时先于计数漂移暴露）
@@ -268,7 +268,7 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
 TEST(ExtAlgSurjectivity, ExternalNameLiteralsAreCanonical)
 {
     const std::vector<AlgMetaRow> rows = AlgMetaRegistry::Instance().GetAll();
-    ASSERT_FALSE(rows.empty()); // 全量编译目标：67 行产品 sidecar（COLL_CMDS 66 + HALF_ALLTOALLV 1）+ 测试夹具
+    ASSERT_FALSE(rows.empty()); // 全量编译目标：68 行产品 sidecar（COLL_CMDS 67 + HALF_ALLTOALLV 1）+ 测试夹具
     for (const AlgMetaRow& row : rows) {
         ExternalAlgSpec spec;
         std::string errMsg;
@@ -692,6 +692,17 @@ TEST(ExtAlgResolver, GoldenAllEngines)
     // A2AV Pairwise 形态：多级 MESH_1D + 对称 + 每框 8 卡 + 16 倍数 rank
     // （真实 selector 由 IsSupportedTopology 前置守卫）
     TopoInfoWithNetLayerDetails pairwise = MakePairwiseTopo();
+    // 两级 MESH_1D 两 die 形态（SoleMesh2Die 两级条目）：2 框 16 卡，每框 8 卡
+    // （instSizeListOfLayer[0] GCD 推 frameNum=2），Level1Nhr 离开、2die 全互联离开
+    // （selector 两级路径 :236 早退，触达 2*8p 门时恒 false）
+    TopoInfoWithNetLayerDetails twoDie = MakeFlatMesh1DTopo(16U);
+    twoDie.topoLevelNums = 2U;
+    twoDie.serverNum = 2U;
+    twoDie.netLayerDetails.instSizeListOfLayer = {{8U, 8U}};
+    // 两框 16 卡且 level0 多实例（每框 8 卡）：SoleMesh 两级条目的 Level0Inst GT 1 命中，
+    // sole[mesh] 键内由 SoleMesh 接棒；2Die 独占 sole[mesh.multi_channel] 键，不再与 SoleMesh 同键
+    TopoInfoWithNetLayerDetails twoDieMultiInst = twoDie;
+    twoDieMultiInst.netLayerDetails.localNetInsSizeOfLayer = {8U};
 
     const Case cases[] = {
         // ---- 纯查表组合（AICPU/DPU）。AG 行模式化后拓扑须命中对应 TopoPattern
@@ -811,6 +822,14 @@ TEST(ExtAlgResolver, GoldenAllEngines)
         // CCU·RS·sole[mesh]：UT 无真实 comm，COND_PEER_ONLY 保守不命中 -> 裸名兜底
         {HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "sole[mesh]", &flat, CommEngine::COMM_ENGINE_CCU,
          "CcuSchedReduceScatterSoleMesh"},
+        // CCU·RS·sole[mesh] 两框多实例：SoleMesh 两级条目 Level0Inst GT 1 命中
+        {HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "sole[mesh]", &twoDieMultiInst, CommEngine::COMM_ENGINE_CCU,
+         "CcuSchedReduceScatterSoleMesh"},
+        // CCU·RS·sole[mesh.multi_channel] 两 die：2Die 独占该键；[4M,16M] 子句在 (0,0) 定名口径跳过
+        {HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "sole[mesh.multi_channel]", &twoDie, CommEngine::COMM_ENGINE_CCU,
+         "CcuSchedReduceScatterSoleMesh2Die"},
+        {HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "sole[mesh.multi_channel]", &twoDieMultiInst,
+         CommEngine::COMM_ENGINE_CCU, "CcuSchedReduceScatterSoleMesh2Die"},
         // AICPU·AG·parallel[mesh,nhr] 拓扑分流（模式化后；UBX 变体注册已删除，
         // 其单层形态不再有候选命中）。两层 Mesh 需 level0 本实例卡数 > 1（NE 1）
         {HcclCMDType::HCCL_CMD_ALLGATHER, "parallel[mesh,nhr]", &twoLevel, CommEngine::COMM_ENGINE_AICPU_TS,
@@ -1138,13 +1157,14 @@ TEST(ExtAlgResolver, CandidateTableIsDeterministic)
             }
         }
     }
-    // 覆盖数锚（限 5 个集合通信 CMD）：37 个 (op,外部名) 键（66 行归并，含 RS 一条 ZAxisDetour 行；
+    // 覆盖数锚（限 5 个集合通信 CMD）：38 个 (op,外部名) 键（67 行归并，含 RS 一条 ZAxisDetour 行；
     // AG AicpuAllGatherConcurMeshMesh 单行以双 pattern 覆盖 UBX 与两层网两种形态，对外名均为 concur[mesh,mesh]，
     // AG concur[mesh,nhr] 键为 AicpuAllGatherConcurMeshNHR；AR CCU 版 MultiLink 并入既有 sole[nhr] 键——
     // CCU 引擎该键已存在，不增组合，multi_channel 键退为 AICPU 单引擎；AG parallel[mesh,nhr] 键由
     // AICPU 版与 CCU 版双引擎共享（只增组合不增键）；AG sequence[mesh,nhr] 键含 AICPU/DPU/CCU
-    // 三引擎；RS sequence[mesh,nhr] 键由 AICPU 版与 CCU 版双引擎共享，只增组合不增键）；
-    // 53 个 (引擎,op,外部名) 组合（键内引擎去重求和）。 限定 COLL_CMDS 范围使锚不受测试内注册行（如
+    // 三引擎；RS sequence[mesh,nhr] 键由 AICPU 版与 CCU 版双引擎共享，只增组合不增键；
+    // RS SoleMesh2Die 行独占 sole[mesh.multi_channel] 键的 CCU 引擎，增一键与一组合）；
+    // 54 个 (引擎,op,外部名) 组合（键内引擎去重求和）。 限定 COLL_CMDS 范围使锚不受测试内注册行（如
     // KFC cmd 的宏验证行）影响。
     const std::set<HcclCMDType> collCmds(std::begin(COLL_CMDS), std::end(COLL_CMDS));
     size_t keyCount = 0;
@@ -1162,17 +1182,17 @@ TEST(ExtAlgResolver, CandidateTableIsDeterministic)
         }
         comboCount += engines.size();
     }
-    EXPECT_EQ(keyCount, 37U);
-    EXPECT_EQ(comboCount, 53U);
+    EXPECT_EQ(keyCount, 38U);
+    EXPECT_EQ(comboCount, 54U);
 }
 
 TEST(ExtAlgResolver, SpecificityOrdering)
 {
-    // 特异性排序：特化候选(带 cond)在前，裸名(无 cond)在后；同特异性内字典序。
-    // COND_Z_AXIS 已删（spec D22）→ 键内唯一带 cond 候选只剩 PeerOnly，ZAxisDetour
-    // 降入裸名档且字典序居末（定名路径被裸名遮蔽，见 VariantPairDisambiguation 注释）
+    // 排序键镜像：特异性降序（带 cond 在前）→ priority 降序 → 名字字典序。
+    // COND_Z_AXIS 已删（spec D22）→ 键内唯一带 cond 候选只剩 PeerOnly；裸名档 3 个候选 priority 全 0，
+    // 按字典序（A < C < I）。SoleMesh2Die 独占 sole[mesh.multi_channel] 键，不在此键内
     const std::vector<AlgCandidate>& cands = GetExternalCandidates(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "sole[mesh]");
-    // 本目标全量：4 候选 = CcuSchedReduceScatterSoleMeshPeerOnly(COND) + 3 裸名（字典序）
+    // 本目标全量：4 候选 = CcuSchedReduceScatterSoleMeshPeerOnly(COND) + 3 裸名
     ASSERT_EQ(cands.size(), 4U);
     int lastSpecificity = 1;
     for (const AlgCandidate& cand : cands) {
@@ -1181,9 +1201,22 @@ TEST(ExtAlgResolver, SpecificityOrdering)
         lastSpecificity = specificity;
     }
     EXPECT_EQ(cands[0].registeredName, "CcuSchedReduceScatterSoleMeshPeerOnly"); // 特化档
-    EXPECT_EQ(cands[1].registeredName, "AicpuReduceScatterSoleMesh");            // 裸名字典序（A < C < I）
+    EXPECT_EQ(cands[0].priority, 0);
+    EXPECT_EQ(cands[1].registeredName, "AicpuReduceScatterSoleMesh"); // 裸名档 priority 全 0，字典序（A < C < I）
     EXPECT_EQ(cands[2].registeredName, "CcuSchedReduceScatterSoleMesh");
     EXPECT_EQ(cands[3].registeredName, "InsReduceScatterMesh1DZAxisDetour");
+}
+
+// SoleMesh2Die 独占 sole[mesh.multi_channel] 键：键内唯一候选，priority 取默认 0，定名不依赖优先级
+TEST(ExtAlgResolver, SoleMesh2DieOwnsMultiChannelKey)
+{
+    const std::vector<AlgCandidate>& cands =
+        GetExternalCandidates(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, "sole[mesh.multi_channel]");
+    ASSERT_EQ(cands.size(), 1U);
+    EXPECT_EQ(cands[0].registeredName, "CcuSchedReduceScatterSoleMesh2Die");
+    EXPECT_EQ(cands[0].engine, AlgEngine::CCU);
+    EXPECT_EQ(cands[0].priority, 0);
+    EXPECT_EQ(cands[0].variantCondId, COND_NONE);
 }
 
 // 显式 priority 注册可用性：REGISTER_ALG_META 第 7 参落库（KFC cmd 不触碰满射断言的 5 个

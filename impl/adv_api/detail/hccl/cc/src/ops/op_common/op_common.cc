@@ -953,11 +953,13 @@ HcclResult HcclGetAlgRes(
         // SoleNHR 动态 mission（RS 2Die / AG SoleNHR D4）：mission 数由 dieNum（模板 CalcRes 通道探测）
         // 决定，AcquireAlgResources 构造 kfcServerArgs 时按静态 GetKfcServerMissionNum（=1）生成——
         // 双 die 时此处按源 kernel 数修正 missionNum 与 dieNum（ccuKernelNum 尾值即模板 push 的
-        // kernelNum=dieNum）。A2A/A2AV MultiLink 同款（mission 数=kernelCount，die 分桶动态决定）
+        // kernelNum=dieNum）。A2A/A2AV MultiLink 同款（mission 数=kernelCount，die 分桶动态决定），
+        // RS SoleMesh2Die 亦同（两 mission 按 die 分桶）。
         const bool isSoleNhrDynMission =
             param.algName != nullptr && (std::strcmp(param.algName, KFC_RS_SOLE_NHR_2DIE_ALG_NAME) == 0 ||
                                          std::strcmp(param.algName, KFC_AG_SOLE_NHR_ALG_NAME) == 0 ||
-                                         std::strcmp(param.algName, KFC_AR_SOLE_NHR_ALG_NAME) == 0);
+                                         std::strcmp(param.algName, KFC_AR_SOLE_NHR_ALG_NAME) == 0 ||
+                                         std::strcmp(param.algName, KFC_RS_SOLE_MESH_2DIE_ALG_NAME) == 0);
         const bool isMultilinkDynMission =
             param.algName != nullptr && (std::strcmp(param.algName, KFC_A2A_MULTILINK_ALG_NAME) == 0 ||
                                          std::strcmp(param.algName, KFC_A2AV_MULTILINK_ALG_NAME) == 0);
@@ -967,7 +969,7 @@ HcclResult HcclGetAlgRes(
             const uint32_t staticMissionNum = GetKfcServerMissionNum(param.algName);
             if (dieNum != staticMissionNum) {
                 HCCL_INFO(
-                    "[asc][AlgoResource][HcclGetAlgRes] SoleNHR 2Die regen kfcServerArgs, dieNum[%u] -> "
+                    "[asc][AlgoResource][HcclGetAlgRes] dyn-mission regen kfcServerArgs, dieNum[%u] -> "
                     "missionNum[%u] (static[%u])",
                     dieNum, dieNum, staticMissionNum);
                 const uint64_t xnAddr = resCtxHost->kfcServerArgs[0];

@@ -412,6 +412,107 @@ TEST_F(CcuStReduceScatter, Selector_2LevelMesh_2Server8Rank_Fp16)
 }
 
 // ============================================================================
+// CcuSchedReduceScatterSoleMesh2Die（KFC Mesh1D 2Die，成员划分双 mission）
+// ============================================================================
+
+namespace {
+
+CcuStScenario MakeSoleMesh2DieScenario(
+    const TopoMeta& topoMeta, HcclDataType dataType, uint64_t count, HcclReduceOp reduceType = HCCL_REDUCE_SUM)
+{
+    const uint32_t rankSize = CcuStFixture::CountRanks(topoMeta);
+    const uint64_t typeSize = DATATYPE_SIZE_TABLE[dataType];
+    const uint64_t sliceSize = count * typeSize;
+    CcuStScenario scenario;
+    scenario.topoMeta = topoMeta;
+    scenario.dataType = dataType;
+    scenario.opType = HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
+    scenario.expectedAlgName = "CcuSchedReduceScatterSoleMesh2Die";
+    scenario.algConfig = scenario.expectedAlgName;
+    scenario.count = count;
+    scenario.reduceType = reduceType;
+    scenario.sizes.assign(rankSize, std::vector<uint64_t>(rankSize, sliceSize));
+    scenario.twoDieLink = true; // L1 双 die 链路：跨 server 对端各两条（die0/die1）
+    return scenario;
+}
+
+} // namespace
+
+// 两级 2框16卡（selector 2*8p 门形态）：总量 4MB 恰落 [4M,16M] 下沿；rank0-7 中段槽成员（8）
+// 在 clos 组、rank8-15 在 mesh 组——双侧职责翻转全覆盖
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSoleMesh2Die_2Frame16Rank_Fp16_256KB)
+{
+    VerifyScenario(MakeSoleMesh2DieScenario(
+        TopoMeta{{{{0, 1, 2, 3, 4, 5, 6, 7}}, {{0, 1, 2, 3, 4, 5, 6, 7}}}}, HCCL_DATA_TYPE_FP16, 128U * 1024U));
+}
+
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSoleMesh2Die_2Frame16Rank_Fp16_512KB)
+{
+    VerifyScenario(MakeSoleMesh2DieScenario(
+        TopoMeta{{{{0, 1, 2, 3, 4, 5, 6, 7}}, {{0, 1, 2, 3, 4, 5, 6, 7}}}}, HCCL_DATA_TYPE_FP16, 256U * 1024U));
+}
+
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSoleMesh2Die_2Frame16Rank_Fp32_Max)
+{
+    VerifyScenario(MakeSoleMesh2DieScenario(
+        TopoMeta{{{{0, 1, 2, 3, 4, 5, 6, 7}}, {{0, 1, 2, 3, 4, 5, 6, 7}}}}, HCCL_DATA_TYPE_FP32, 64U * 1024U,
+        HCCL_REDUCE_MAX));
+}
+
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSoleMesh2Die_2Frame16Rank_Int32_Min)
+{
+    VerifyScenario(MakeSoleMesh2DieScenario(
+        TopoMeta{{{{0, 1, 2, 3, 4, 5, 6, 7}}, {{0, 1, 2, 3, 4, 5, 6, 7}}}}, HCCL_DATA_TYPE_INT32, 64U * 1024U,
+        HCCL_REDUCE_MIN));
+}
+
+// 非对称中段槽归属组网（2框8卡）：mid-slot rank（4）为 server1 首卡，rank4 自身 mesh 组含该成员
+// （自身分量零拷贝不占槽）、rank5-7 的 mesh 组以组员身份含该成员——中段槽写侧按组归属翻转
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSoleMesh2Die_2Frame8Rank_Fp16_32KB)
+{
+    VerifyScenario(
+        MakeSoleMesh2DieScenario(TopoMeta{{{{0, 1, 2, 3}}, {{0, 1, 2, 3}}}}, HCCL_DATA_TYPE_FP16, 16U * 1024U));
+}
+
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSoleMesh2Die_2Frame8Rank_Fp32_Sum)
+{
+    VerifyScenario(
+        MakeSoleMesh2DieScenario(TopoMeta{{{{0, 1, 2, 3}}, {{0, 1, 2, 3}}}}, HCCL_DATA_TYPE_FP32, 8U * 1024U));
+}
+
+// 带间距输入布局（strideCount > count，元素口径）：钉 AIV prepare 段偏移修复
+// （currentRankSliceInputOffset = sliceStride × rankId，原 sliceSize × rankId 在带间距下取错分片）。
+// 每 rank 段 8 元素 + gap 4 元素（FP16 即 16B 段 + 8B 间距），gap 填 0x5a 垃圾——
+// 偏移错即读到 gap 垃圾，gold 对拍出红；紧凑布局（strideCount=0）测不出该 bug。
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSoleMesh2Die_2Frame16Rank_Fp16_StrideLayout_Recv8Stride12)
+{
+    CcuStScenario scenario = MakeSoleMesh2DieScenario(
+        TopoMeta{{{{0, 1, 2, 3, 4, 5, 6, 7}}, {{0, 1, 2, 3, 4, 5, 6, 7}}}}, HCCL_DATA_TYPE_FP16, 8U);
+    scenario.strideCount = 12U;
+    VerifyScenario(scenario);
+}
+
+// 单级 TWO_DIE_REGULAR（8 卡单 server，每对端单链，本卡两 die 链路数 3/4）：模板走 PartitionByTwoDieRegular，
+// 中段槽 rank4 恒在上半区组，下半区 rank 由 mesh 组合并、上半区 rank 由 mesh 组中转——职责相对桶序翻转
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSoleMesh2Die_1Level8Rank_Fp16_32KB)
+{
+    CcuStScenario scenario =
+        MakeSoleMesh2DieScenario(TopoMeta{{{{0, 1, 2, 3, 4, 5, 6, 7}}}}, HCCL_DATA_TYPE_FP16, 16U * 1024U);
+    scenario.twoDieLink = false; // 单级无跨框链路，不启用 L1 双 die
+    scenario.twoDieRegularL0Link = true;
+    VerifyScenario(scenario);
+}
+
+TEST_F(CcuStReduceScatter, CcuSchedReduceScatterSoleMesh2Die_1Level8Rank_Fp32_Max)
+{
+    CcuStScenario scenario = MakeSoleMesh2DieScenario(
+        TopoMeta{{{{0, 1, 2, 3, 4, 5, 6, 7}}}}, HCCL_DATA_TYPE_FP32, 8U * 1024U, HCCL_REDUCE_MAX);
+    scenario.twoDieLink = false;
+    scenario.twoDieRegularL0Link = true;
+    VerifyScenario(scenario);
+}
+
+// ============================================================================
 // 外部名 sole[mesh] 强制定名 true-path（SRS2 §19.1 #1 留档）：COND_PEER_ONLY 与模板
 // 资源期守卫同口径（TP2 且 CalcChannelRequestMesh1D 恰建 1 条对端通道）→ PeerOnly。
 // 走生产强制路径 TryForcedAlgAndPrepareEngine（解析→真 topo→候选定名→模板守卫 CalcRes），

@@ -106,9 +106,10 @@ enum class AlgorithmType {
     CcuReduceScatterMesh2D = 52,
     // 53 号成员名沿用旧名（algorithmMap 键/设备镜像 hccl_ccu_v0_def.h/test_ccu_mc2.cpp 均已固化，勿改名）
     CcuReduceScatterMeshMem2Mem1DPeerOnly = 53,
-    // RS 组 54/55 预留（钉位，避免并行迁移批次追加冲突；算法未注册、algorithmMap 暂不登记）：
-    // 54 预留 RS SequenceMeshMesh（缺口⑤）、55 预留 RS SoleMesh2Die（缺口⑥）
+    // RS 组 54 预留（钉位，避免并行迁移批次追加冲突；算法未注册、algorithmMap 暂不登记）：
+    // 54 预留 RS SequenceMeshMesh（缺口⑤）
     CcuSchedReduceScatterSequenceMeshMesh = 54,
+    // 与设备侧 hccl_ccu_v0_def.h 的 AlgorithmType 同值（55，ReduceScatter SoleMesh2Die，已注册）
     CcuSchedReduceScatterSoleMesh2Die = 55,
     CcuAllReduceMesh1D = 100,
     CcuAllReduceMeshMem2Mem1D = 101,
@@ -169,7 +170,8 @@ static const std::unordered_map<std::string, AlgorithmType> algorithmMap = {
     {"CcuSchedAllToAllSoleMeshMultiLink", AlgorithmType::CcuSchedAllToAllSoleMeshMultiLink},
     {"CcuSchedAllToAllVSoleMeshMultiLink", AlgorithmType::CcuSchedAllToAllVSoleMeshMultiLink},
     {"CcuSchedReduceScatterSequenceMeshNHR", AlgorithmType::CcuSchedReduceScatterSequenceMeshNHR},
-    {"CcuHalfAll2AllVMesh1D", AlgorithmType::CcuHalfAll2AllVMesh1D}};
+    {"CcuHalfAll2AllVMesh1D", AlgorithmType::CcuHalfAll2AllVMesh1D},
+    {"CcuSchedReduceScatterSoleMesh2Die", AlgorithmType::CcuSchedReduceScatterSoleMesh2Die}};
 
 typedef HcclResult (*OpParamPrepareFunc)(
     HcclComm comm, const std::string& tag, const Mc2CcTilingInner* ccTiling, OpParam& param);

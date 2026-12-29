@@ -32,7 +32,7 @@ enum class AlgorithmType : uint8_t {
     CcuReduceScatterMeshMem2Mem1D,
     CcuReduceScatterMesh2D,
     CcuReduceScatterMeshMem2Mem1DPeerOnly = 53,
-    // 与宿主侧同值钉位预留（未迁移，仅占号）：54=RS SequenceMeshMesh（缺口⑤）、55=RS SoleMesh2Die（缺口⑥）
+    // 与宿主侧同值：54=RS SequenceMeshMesh 预留占号（缺口⑤）、55=RS SoleMesh2Die（已注册）
     CcuSchedReduceScatterSequenceMeshMesh = 54,
     CcuSchedReduceScatterSoleMesh2Die = 55,
     CcuAllReduceMesh1D = 100,
@@ -141,6 +141,8 @@ private:
     __aicore__ inline uint8_t GetKfcMissionNumByType(uint32_t algorithmType) const;
 
     __aicore__ inline uint32_t GetAlgorithmType(HcclHandle handleId) const;
+    // 单轮且整份数据经 scratch 中转的算法，输入超过 scratch 容量时在 prepare 入口拒绝
+    __aicore__ inline bool IsCcuScratchOverflow(const CommonPrepareParam& param) const;
 
     __aicore__ inline bool IsFinish(uint8_t reqId);
 
@@ -174,6 +176,7 @@ private:
     __aicore__ inline void CcuPrepareForReduceScatterPeerOnlyM2M(__gm__ CommonPrepareParamCcu* commParam);
     __aicore__ inline void CcuPrepareForReduceScatterSoleNhrM2M(__gm__ CommonPrepareParamCcu* commParam);
     __aicore__ inline void CcuPrepareForReduceScatterSoleNhr2DieM2M(__gm__ CommonPrepareParamCcu* commParam);
+    __aicore__ inline void CcuPrepareForReduceScatterMesh1D2DieM2M(__gm__ CommonPrepareParamCcu* commParam);
     __aicore__ inline void CcuPrepareForAllGatherSoleNhrM2M(__gm__ CommonPrepareParamCcu* commParam);
     __aicore__ inline void CcuPrepareForAllReduceSoleNhrM2M(__gm__ CommonPrepareParamCcu* commParam);
     __aicore__ inline void CcuPrepareForAllReduceSoleNhrMultiLinkM2M(__gm__ CommonPrepareParamCcu* commParam);

@@ -46,7 +46,9 @@ struct CcuStScenario {
     // 强制 chunk 大小（字节，128 对齐）：0 = 单趟（chunk=slice）；非 0 强制多 chunk 路径
     uint64_t chunkBytes = 0;
 
-    // 输入 rank 分片步长（元素数，sequence 用）：0 = 紧凑布局（块 q 偏移 q×count）；非 0 时块 q 偏移 q×strideCount
+    // 输入 rank 分片步长（元素数）：0 = 紧凑布局，ReduceScatter 块 r 偏移 r×sliceSize，sequence 块 q 偏移 q×count；
+    // 非 0 时 ReduceScatter 的 slice pitch = strideCount × DataTypeSizeGet(dataType)，sequence 的块 q 偏移
+    // q×strideCount
     uint64_t strideCount = 0;
 
     // Reduce operation type (ReduceScatter/AllReduce)
@@ -68,6 +70,10 @@ struct CcuStScenario {
     // 双 die L1 链路 opt-in：两级拓扑下同 pod 跨 server 的每对 rank 生成 die0/die1 各一条链路，
     // 触发 SoleNHR2die 的 dieNum=2 探测（双 mission）。默认关闭（单链路 → dieNum=1）。
     bool twoDieLink = false;
+    // 单级两 die 规则布局 opt-in：同 server 每对 rank 仅一条 L0 链路，本端 die 按对端位置对半划分
+    // （本卡两 die 链路数相差 1 → level0MeshType=TWO_DIE_REGULAR，每对端单链 → 模板走
+    // PartitionByTwoDieRegular）。默认关闭。
+    bool twoDieRegularL0Link = false;
     // 大禹纯 CLOS 拓扑模式：L0 建模为单实例覆盖全部 rank 的 CLOS（无 mesh 实例），
     // L0 链路协议给 UBC_CTP，供 CCU SoleMesh 的 DIE 过滤建链（CalcChannelRequestMesh1DOnDie）
     // 与 selector 纯 CLOS 分支在 sim 下可端到端验证。默认关闭。

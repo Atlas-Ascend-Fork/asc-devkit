@@ -37,7 +37,7 @@ void CcuStReduceScatter::PrepareOpParam(OpParam& opParam, uint32_t rankSize, con
     opParam.DataDes.dataType = scenario.dataType;
     opParam.DataDes.outputType =
         scenario.outputType == HCCL_DATA_TYPE_RESERVED ? scenario.dataType : scenario.outputType;
-    opParam.DataDes.strideCount = 0;
+    opParam.DataDes.strideCount = scenario.strideCount;
     opParam.reduceType = scenario.reduceType;
 }
 

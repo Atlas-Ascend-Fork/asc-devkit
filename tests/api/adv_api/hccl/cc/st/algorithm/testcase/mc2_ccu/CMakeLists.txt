@@ -20,6 +20,7 @@ set(HCCL_MC2_CCU_ALL_REDUCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/all_reduce)
 set(HCCL_MC2_CCU_ALL_GATHER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/all_gather)
 set(HCCL_MC2_CCU_EVENT_GROUP_TESTCASE ${CMAKE_CURRENT_SOURCE_DIR}/ccu_event_group_testcase.cpp)
 set(HCCL_MC2_CCU_KFC_SEQUENCE_REGISTRATION_TESTCASE ${CMAKE_CURRENT_SOURCE_DIR}/kfc_sequence_registration_testcase.cpp)
+set(HCCL_MC2_CCU_KFC_MESH2DIE_HANDSHAKE_TESTCASE ${CMAKE_CURRENT_SOURCE_DIR}/kfc_mesh2die_handshake_testcase.cpp)
 set(HCCL_MC2_CCU_REDUCE_DTYPE_GUARD_TESTCASE ${CMAKE_CURRENT_SOURCE_DIR}/ccu_reduce_dtype_guard_testcase.cpp)
 
 set(HCCL_SELECTOR_PRODUCT_SOURCES
@@ -66,6 +67,7 @@ set(HCCL_SELECTOR_PRODUCT_SOURCES
     ${HCCL_CC_SRC_DIR}/ops/reduce_scatter/template/ccu/ccu_temp_kfc_reduce_scatter_mesh_1D_mem2mem_peer_only.cc
     ${HCCL_CC_SRC_DIR}/ops/reduce_scatter/template/ccu/ccu_temp_kfc_reduce_scatter_nhr_1D_multi_jetty_mem2mem.cc
     ${HCCL_CC_SRC_DIR}/ops/reduce_scatter/template/ccu/ccu_temp_kfc_reduce_scatter_nhr_1D_2die_mem2mem.cc
+    ${HCCL_CC_SRC_DIR}/ops/reduce_scatter/template/ccu/ccu_temp_kfc_reduce_scatter_mesh1d_2die_mem2mem.cc
     ${HCCL_CC_SRC_DIR}/ops/reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_mesh1d_mem2mem.cc
     ${HCCL_CC_SRC_DIR}/ops/reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_nhr1d_multi_jetty_mem2mem.cc
     ${HCCL_CC_SRC_DIR}/ops/reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_mesh1d_mem2mem_peer_only.cc
@@ -73,6 +75,8 @@ set(HCCL_SELECTOR_PRODUCT_SOURCES
     ${HCCL_CC_SRC_DIR}/ops/reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_nhr1d_2die_mem2mem.cc
     # kfc_server 的 Sequence 分支引用该 kernel 符号，须一并编入
     ${HCCL_CC_SRC_DIR}/ops/reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_sequence_nhr1d_mem2mem.cc
+    # ST 桩世界 A5/A6 dispatch 落同一 mangled 符号（peer_only 同款），仅编 A5 版即可
+    ${HCCL_CC_SRC_DIR}/ops/reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_mesh1d_2die_mem2mem.cc
     ${HCCL_CC_SRC_DIR}/ops/all_to_all_v/template/ccu/kernel/ccu_kernel_all_to_all_mesh1d_multi_jetty.cc
     # A2A/A2AV MultiLink（2Die 壳）：kfc_server dispatch 的 MultiLink 分支引用这两个 kernel，
     # sole executor 注册项引用两个 2Die 模板，须一并编入
@@ -161,9 +165,12 @@ add_executable(
     ${HCCL_MC2_CCU_ALL_TO_ALL_DIR}/ccu_all_to_all.cc
     ${HCCL_MC2_CCU_REDUCE_SCATTER_DIR}/reduce_scatter_testcase.cpp
     ${HCCL_MC2_CCU_REDUCE_SCATTER_DIR}/peer_only_local_copy_testcase.cpp
+    ${HCCL_MC2_CCU_REDUCE_SCATTER_DIR}/ccu_reduce_scatter_2die_calcres_testcase.cpp
+    ${HCCL_MC2_CCU_REDUCE_SCATTER_DIR}/ccu_reduce_scatter_selector_testcase.cc
     ${HCCL_MC2_CCU_REDUCE_SCATTER_DIR}/ccu_reduce_scatter.cc
     ${HCCL_MC2_CCU_REDUCE_SCATTER_DIR}/ccu_reduce_scatter_sequence_adapter.cc
     ${HCCL_MC2_CCU_REDUCE_SCATTER_DIR}/ccu_reduce_scatter_mesh1d_adapter.cc
+    ${HCCL_MC2_CCU_REDUCE_SCATTER_DIR}/ccu_reduce_scatter_mesh1d_2die_adapter.cc
     ${HCCL_MC2_CCU_REDUCE_SCATTER_DIR}/ccu_reduce_scatter_nhr_multilink_adapter.cc
     ${HCCL_MC2_CCU_REDUCE_SCATTER_DIR}/ccu_reduce_scatter_nhr_2die_adapter.cc
     ${HCCL_MC2_CCU_ALL_REDUCE_DIR}/all_reduce_testcase.cpp
@@ -180,6 +187,7 @@ add_executable(
     ${HCCL_MC2_CCU_ALL_GATHER_DIR}/ccu_all_gather.cc
     ${HCCL_MC2_CCU_EVENT_GROUP_TESTCASE}
     ${HCCL_MC2_CCU_KFC_SEQUENCE_REGISTRATION_TESTCASE}
+    ${HCCL_MC2_CCU_KFC_MESH2DIE_HANDSHAKE_TESTCASE}
     ${HCCL_MC2_CCU_REDUCE_DTYPE_GUARD_TESTCASE}
     ${UTILS_DIR}/ccu_scenario/ccu_fixture.cc
     ${HCCL_SELECTOR_PRODUCT_SOURCES}

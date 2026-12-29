@@ -177,7 +177,8 @@ constexpr uint64_t ALIGN_64_BYTE = 64;
 constexpr uint64_t CCU_MEMSLICE_SIZE = 4096; // CCU MS size, MC2 is not aware of it
 constexpr uint64_t CCU_MSG_CKE_INIT_VALUE = 0;
 constexpr uint64_t CCU_MSG_CKE_SET_VALUE = 1;
-constexpr uint64_t CCU_MAX_COMM_DATA = 268435456; // 256 * 1024 * 1024
+constexpr uint64_t CCU_MAX_COMM_DATA = 268435456;           // 256 * 1024 * 1024
+constexpr uint64_t CCU_SCRATCH_SIZE = 256ULL * 1024 * 1024; // ccu scratch 容量，与 host AllocCcuOpResCtx 申请大小一致
 constexpr uint8_t HCCL_CCU_DEV_TYPE_A5 = 6U;
 constexpr uint8_t HCCL_CCU_DEV_TYPE_A6 = 8U;
 

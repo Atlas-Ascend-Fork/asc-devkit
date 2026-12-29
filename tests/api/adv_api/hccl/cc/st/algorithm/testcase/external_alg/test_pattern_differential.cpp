@@ -822,6 +822,17 @@ TEST(PatternDifferential, RankSizeBoundaryScanTwoLevelMesh)
     }
 }
 
+// RS CCU SoleMesh2Die 单级 TWO_DIE_REGULAR 面：meshType 与 is2DieFullMesh 由真实 comm 查询
+// 填充（CalcLevel0MeshType / Is2DieFullMesh 同源），harness 手填两字段对拍 selector :416 门
+// 与 pattern 单级条目；两级 2*8p 门由 RankScan r16 档覆盖
+TEST(PatternDifferential, SoleMesh2DieOneLevelRegular)
+{
+    TopoInfoWithNetLayerDetails topo = MakeFlatMesh1DTopo(16U);
+    topo.level0MeshType = Level0MeshType::TWO_DIE_REGULAR;
+    topo.is2DieFullMesh = true;
+    ExpectDifferential(HcclCMDType::HCCL_CMD_REDUCE_SCATTER, AlgEngine::CCU, topo, k256KB, "RS·CCU·r16·1L2die·256KB");
+}
+
 // [0]==0 形状（退化实例卡数）：RS 多层 MESH_1D 的 [0]==0 落 selector 最终 else NOT_MATCH
 // （:465-468），普通点（FP32+SUM）空集；特殊点（INT64+SUM）在多层第一支改选 AicpuReduceNHR，
 // 恰只剩该名——Mesh 分档条目的 GT 例外（spec §7.1 规则 2）使 NHR 分档（AicpuReduceScatterSoleNHR
@@ -1633,6 +1644,7 @@ TEST(PatternDifferential, RegisteredLenConjunctionsSatisfiableSomewhere)
 //   RankScan=RankSizeBoundaryScanTwoLevelMesh  ZeroInst=ZeroInstNumDegenerateShapes
 //   A2A边界=AllToAllElementByteBoundaries       ShapeD+=ShapeDMoreDegenerateCheckShapes
 //   ClosEF=MultiLevelClosExcludeEFPaths         NhrFaces/MeshBands/UbxFaces/ClosA2A=补充 TEST
+//   2Die1L=SoleMesh2DieOneLevelRegular
 //
 // 末列图例（账本统一）：义务行与豁免行同轨——凡被差分向量路过（定向或顺带）一律
 // 行内列出向量短名；"-" = 无任何向量覆盖（gcov 隔离运行逐 TEST 归因实证），豁免 "-"
@@ -1645,7 +1657,7 @@ TEST(PatternDifferential, RegisteredLenConjunctionsSatisfiableSomewhere)
 //     CcuSchedAllToAllSoleMeshMultiLink/2Die/Concur、A2AV 的 CcuSchedAllToAllV* 未注册四名
 //     ——selector 设名后 NOT_MATCH，ExecutorPicks 过滤后无模式义务（部分行被路过向量
 //     覆盖属顺带，非义务）；
-//   ② AlgoNotMigrated 未迁移名：RS 的 SoleMesh2Die/ParallelMeshNHR/
+//   ② AlgoNotMigrated 未迁移名：RS 的 ParallelMeshNHR/
 //     ParallelMeshNHRMultiLink/PipeLineMeshNHR×3/StrictOrderedMesh/SequenceMeshConcurNHRNHR/
 //     SoleMeshConcur/SequenceMeshNHRAicpuReduce（hccl 有分支、devkit 无注册面）；
 //     SequenceMeshNHR 已由 selector 自动选中（承接 hccl meshmesh 槽位），
@@ -1676,56 +1688,57 @@ TEST(PatternDifferential, RegisteredLenConjunctionsSatisfiableSomewhere)
 // 豁免|L130 | CcuReduceScatterConcurrentMeshNHRMs(未注册)                   | UbxFaces
 // 豁免|L136 | CcuReduceScatterMesh1D(未注册)                                | UbxFaces
 // 义务|L212 | CcuSchedReduceScatterSoleNHR                               | NhrFaces
-// 豁免|L231 | CcuSchedReduceScatterSoleMesh2Die(未迁移)                     | RankScan
-// 义务|L235 | CcuSchedReduceScatterSoleMesh                              | RankScan
-// 义务|L262 | CcuSchedReduceScatterSequenceMeshNHR（承接 hccl meshmesh 槽位）| RankScan
-// 义务|L268 | CcuSchedReduceScatterSequenceMeshNHR（满配 64P 槽位）        | RankScan
+// 义务|L251 | CcuSchedReduceScatterSoleMesh2Die                            | RankScan
+// 义务|L257 | CcuSchedReduceScatterSoleMesh                              | RankScan
+// 义务|L264 | CcuSchedReduceScatterSequenceMeshNHR（承接 hccl meshmesh 槽位）| RankScan
+// 义务|L270 | CcuSchedReduceScatterSequenceMeshNHR（满配 64P 槽位）        | RankScan
 // 豁免|L248 | CcuSchedReduceScatterParallelMeshNHR(未迁移)                  | -
 // 义务|L254 | CcuSchedReduceScatterSoleNHR                               | RankScan
-// 义务|L264 | CcuSchedReduceScatterSoleNHR                               | NhrFaces
-// 义务|L268 | CcuSchedReduceScatterSoleNHR                               | ClosEF
-// 义务|L303 | CcuSchedReduceScatterSoleMesh                              | UbxFaces
-// 义务|L307 | CcuSchedReduceScatterConcurMeshNHRMultiLink                | UbxFaces
-// 义务|L319 | CcuSchedReduceScatterSoleNHRMultiLink                      | UbxFaces
-// 义务|L359 | CcuSchedReduceScatterSoleNHR                               | ClosA2A
-// 义务|L399 | CcuSchedReduceScatterSoleMesh                              | ErrataCcu,UbxFaces
-// 义务|L422 | AicpuReduceScatterSoleNHRAicpuReduce | ClosEF,MeshBands,NhrFaces,RankScan,ShapeA,ShapeB,ZeroInst
-// 豁免|L427 | AicpuReduceScatterPipeLineMeshNHR(未迁移)                    | ClosEF
-// 豁免|L429 | AicpuReduceScatterPipeLineMeshNHRMesh(未迁移)                 | ClosEF
-// 义务|L432 | AicpuReduceScatterParallelMeshNHR                          | ClosEF,ShapeA
-// 义务|L434 | AicpuReduceScatterSoleNHR                                        | ShapeA
-// 义务|L437 | AicpuReduceScatterSoleNHR                                        | NhrFaces
-// 豁免|L445 | AicpuReduceScatterSequenceMeshConcurNHRNHR(未迁移)            | -
-// 义务|L447 | AicpuReduceScatterSoleNHR                                        | MeshBands
-// 义务|L452 | AicpuReduceScatterParallelMeshNHR                          | MeshBands,ShapeB
-// 义务|L454 | AicpuReduceScatterSequenceMeshConcurNHR|InsReduceScatterParallel | MeshBands
-// 义务|L455 | AicpuReduceScatterSequenceMeshConcurNHR                          | MeshBands
-// 义务|L456 | AicpuReduceScatterParallelMeshNHR                          | MeshBands,RankScan
-// 义务|L458 | AicpuReduceScatterSoleNHR                                        | RankScan
-// 义务|L461 | AicpuReduceScatterSoleNHR                                        | ClosEF,NhrFaces
-// 义务|L463 | AicpuReduceScatterSoleNHRMultiLink                         | ClosEF
-// 义务|L493 | AicpuReduceScatterSoleNHRAicpuReduce                             | ClosA2A
-// 义务|L495 | AicpuReduceScatterSoleNHRMultiLink                         | ClosA2A
-// 豁免|L529 | AivReduceScatterMesh1D(AIV,未注册)                            | -
-// 义务|L542 | DpuReduceScatterSequenceMeshMesh                        | RankScan,ShapeA,ZeroInst
-// 义务|L555 | AicpuReduceScatterSoleMesh                                     | EngineLenCombos,ErrataRs,UbxFaces
-// 豁免|L560 | AicpuReduceScatterSoleMeshConcur(未迁移)                      | ErrataRs
-// 义务|L562 | AicpuReduceScatterSoleMeshChunk                            | ErrataRs
-// 义务|L564 | AicpuReduceScatterSoleMeshChunk                            | ErrataRs
-// 义务|L566 | AicpuReduceScatterSoleMesh                                     | ErrataRs
-// 义务|L570 | AicpuReduceScatterSoleMeshChunk                            | EngineLenCombos,ErrataRs,UbxFaces
-// 义务|L572 | AicpuReduceScatterSoleMesh                                     | EngineLenCombos,ErrataRs,UbxFaces
-// 豁免|L590 | AicpuReduceScatterSequenceMeshNHRAicpuReduce(未迁移)          | UbxFaces
-// 义务|L593 | InsReduceScatterParallelMesh1DNHRPcie                      | UbxFaces
-// 义务|L595 | AicpuReduceScatterPipeLinePcie                             | UbxFaces
-// 义务|L600 | AicpuReduceScatterSoleMesh                                     | UbxFaces
-// 义务|L602 | AicpuReduceScatterConcurMeshNHR                            | UbxFaces
-// 义务|L604 | AicpuReduceScatterSoleMeshChunk                            | UbxFaces
-// 义务|L606 | AicpuReduceScatterSoleMesh                                     | UbxFaces
-// 义务|L609 | AicpuReduceScatterSoleNHRAicpuReduce                             | UbxFaces
-// 豁免|L613 | AicpuReduceScatterPipeLineMeshNHR(未迁移)                     | -
-// 义务|L615 | AicpuReduceScatterParallelMeshNHRMultiJetty                       | UbxFaces
-// 义务|L618 | AicpuReduceScatterSoleNHR                                        | UbxFaces
+// 义务|L267 | CcuSchedReduceScatterSoleNHR                               | NhrFaces
+// 义务|L273 | CcuSchedReduceScatterSoleNHR                               | ClosEF
+// 义务|L308 | CcuSchedReduceScatterSoleMesh                              | UbxFaces
+// 义务|L312 | CcuSchedReduceScatterConcurMeshNHRMultiLink                | UbxFaces
+// 义务|L324 | CcuSchedReduceScatterSoleNHRMultiLink                      | UbxFaces
+// 义务|L364 | CcuSchedReduceScatterSoleNHR                               | ClosA2A
+// 义务|L404 | CcuSchedReduceScatterSoleMesh                              | ErrataCcu,UbxFaces
+// 义务|L422 | CcuSchedReduceScatterSoleMesh2Die                            | 2Die1L
+// 义务|L427 | AicpuReduceScatterSoleNHRAicpuReduce | ClosEF,MeshBands,NhrFaces,RankScan,ShapeA,ShapeB,ZeroInst
+// 豁免|L432 | AicpuReduceScatterPipeLineMeshNHR(未迁移)                    | ClosEF
+// 豁免|L434 | AicpuReduceScatterPipeLineMeshNHRMesh(未迁移)                 | ClosEF
+// 义务|L437 | AicpuReduceScatterParallelMeshNHR                          | ClosEF,ShapeA
+// 义务|L439 | AicpuReduceScatterSoleNHR                                        | ShapeA
+// 义务|L442 | AicpuReduceScatterSoleNHR                                        | NhrFaces
+// 豁免|L450 | AicpuReduceScatterSequenceMeshConcurNHRNHR(未迁移)            | -
+// 义务|L452 | AicpuReduceScatterSoleNHR                                        | MeshBands
+// 义务|L457 | AicpuReduceScatterParallelMeshNHR                          | MeshBands,ShapeB
+// 义务|L459 | AicpuReduceScatterSequenceMeshConcurNHR|InsReduceScatterParallel | MeshBands
+// 义务|L460 | AicpuReduceScatterSequenceMeshConcurNHR                          | MeshBands
+// 义务|L461 | AicpuReduceScatterParallelMeshNHR                          | MeshBands,RankScan
+// 义务|L463 | AicpuReduceScatterSoleNHR                                        | RankScan
+// 义务|L466 | AicpuReduceScatterSoleNHR                                        | ClosEF,NhrFaces
+// 义务|L468 | AicpuReduceScatterSoleNHRMultiLink                         | ClosEF
+// 义务|L498 | AicpuReduceScatterSoleNHRAicpuReduce                             | ClosA2A
+// 义务|L500 | AicpuReduceScatterSoleNHRMultiLink                         | ClosA2A
+// 豁免|L534 | AivReduceScatterMesh1D(AIV,未注册)                            | -
+// 义务|L547 | DpuReduceScatterSequenceMeshMesh                        | RankScan,ShapeA,ZeroInst
+// 义务|L560 | AicpuReduceScatterSoleMesh                                     | EngineLenCombos,ErrataRs,UbxFaces
+// 豁免|L565 | AicpuReduceScatterSoleMeshConcur(未迁移)                      | ErrataRs
+// 义务|L567 | AicpuReduceScatterSoleMeshChunk                            | ErrataRs
+// 义务|L569 | AicpuReduceScatterSoleMeshChunk                            | ErrataRs
+// 义务|L571 | AicpuReduceScatterSoleMesh                                     | ErrataRs
+// 义务|L575 | AicpuReduceScatterSoleMeshChunk                            | EngineLenCombos,ErrataRs,UbxFaces
+// 义务|L577 | AicpuReduceScatterSoleMesh                                     | EngineLenCombos,ErrataRs,UbxFaces
+// 豁免|L595 | AicpuReduceScatterSequenceMeshNHRAicpuReduce(未迁移)          | UbxFaces
+// 义务|L598 | InsReduceScatterParallelMesh1DNHRPcie                      | UbxFaces
+// 义务|L600 | AicpuReduceScatterPipeLinePcie                             | UbxFaces
+// 义务|L605 | AicpuReduceScatterSoleMesh                                     | UbxFaces
+// 义务|L607 | AicpuReduceScatterConcurMeshNHR                            | UbxFaces
+// 义务|L609 | AicpuReduceScatterSoleMeshChunk                            | UbxFaces
+// 义务|L611 | AicpuReduceScatterSoleMesh                                     | UbxFaces
+// 义务|L614 | AicpuReduceScatterSoleNHRAicpuReduce                             | UbxFaces
+// 豁免|L618 | AicpuReduceScatterPipeLineMeshNHR(未迁移)                     | -
+// 义务|L620 | AicpuReduceScatterParallelMeshNHRMultiJetty                       | UbxFaces
+// 义务|L623 | AicpuReduceScatterSoleNHR                                        | UbxFaces
 // ---- AG（all_gather_auto_selector.cc）----
 // 义务|L46  | CcuSchedAllGatherSoleMesh                                  | ClosA2A,EngineLenCombos
 // 豁免|L66  | CcuSchedAllGatherSoleMesh(死方法)                             | -

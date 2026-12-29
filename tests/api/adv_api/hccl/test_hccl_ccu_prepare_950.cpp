@@ -15,6 +15,7 @@
 #include <vector>
 #define private public
 #include "include/adv_api/hccl/hccl.h"
+#include "include/adv_api/hccl/internal/hcomm/types/mc2_type.h"
 #undef private
 
 using namespace AscendC;
@@ -316,6 +317,78 @@ TEST_F(CommonPrepareCheckTest, PrepareRejectsBatchWriteWithZeroSizedDtype)
     EXPECT_EQ(impl.CommonPrepareImpl<false>(param), INVALID_HANDLE_ID);
     EXPECT_EQ(impl.curHandleId_, 0);
 }
+
+// 单轮经 scratch 中转的算法（SoleMesh2Die）：rankSize × count × 元素大小超过 CCU_SCRATCH_SIZE 时 prepare 拒绝，不占
+// handle
+class ScratchOverflowPrepareTest : public ::testing::Test {
+protected:
+    using Impl = HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, DEFAULT_CFG>;
+    Impl impl;
+    HcclApi::OpResCtx context{};
+    HcclCombineOpParam legacyContext{}; // newCcuFlag_ 为假时的上下文，与同文件旧路径夹具一致
+    CommonPrepareParamCcu handles[HCCL_MAX_HANDLE_ID]{};
+
+    CommonPrepareParam MakeParam(uint64_t count, HcclDataType dataType)
+    {
+        CommonPrepareParam param{};
+        param.commType.prepareType = HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
+        param.sendBuf = reinterpret_cast<GM_ADDR>(0x100000);
+        param.recvBuf = reinterpret_cast<GM_ADDR>(0x200000);
+        param.count = count;
+        param.dataType = dataType;
+        param.dstDataType = dataType;
+        param.op = HCCL_REDUCE_SUM;
+        param.strideCount = 0;
+        param.repeat = 1;
+        return param;
+    }
+
+    void SetUp() override
+    {
+        context.rankSize = 16;
+        context.opType[0] = static_cast<uint32_t>(HcclCMDType::HCCL_CMD_REDUCE_SCATTER);
+        context.algorithmType[0] = static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSoleMesh2Die);
+        impl.isInited_ = true;
+        impl.curHandleId_ = 0;
+        impl.workingFlag_ = false;
+        impl.newCcuFlag_ = true;
+        impl.hcclNewContext_ = &context;
+        impl.handleParamGM_ = handles;
+    }
+};
+
+TEST_F(ScratchOverflowPrepareTest, RejectsInputBeyondScratchCapacity)
+{
+    // count 为每 rank 输出份，scratch 占用 = rankSize × count × 元素大小
+    const uint64_t maxCount = CCU_SCRATCH_SIZE / GetHcclDataTypeSize(HCCL_DATA_TYPE_FP16) / context.rankSize;
+    EXPECT_EQ(impl.CommonPrepareImpl<false>(MakeParam(maxCount, HCCL_DATA_TYPE_FP16)), 0);
+    EXPECT_EQ(impl.CommonPrepareImpl<false>(MakeParam(maxCount + 1, HCCL_DATA_TYPE_FP16)), INVALID_HANDLE_ID);
+    EXPECT_EQ(impl.curHandleId_, 1);
+}
+
+// host 侧 AllocCcuOpResCtx 按 16 × MC2_WORKSPACE_SIZE 申请 scratch，AIV 侧按 CCU_SCRATCH_SIZE 拒绝超量输入；
+// 两个常量分属不同头文件，在这里钉住相等
+TEST_F(ScratchOverflowPrepareTest, ScratchSizeMatchesHostAllocation)
+{
+    EXPECT_EQ(CCU_SCRATCH_SIZE, 16ULL * ::Hccl::MC2_WORKSPACE_SIZE);
+}
+
+TEST_F(ScratchOverflowPrepareTest, OtherAlgorithmNotLimitedByScratch)
+{
+    // 多轮算法按容量分块，不受单轮容量约束：整份输入到 CCU_MAX_COMM_DATA 仍放行
+    context.algorithmType[0] = static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSoleNHR);
+    const uint64_t maxCount = CCU_MAX_COMM_DATA / GetHcclDataTypeSize(HCCL_DATA_TYPE_FP16);
+    EXPECT_EQ(impl.CommonPrepareImpl<false>(MakeParam(maxCount, HCCL_DATA_TYPE_FP16)), 0);
+}
+
+TEST_F(ScratchOverflowPrepareTest, LegacyContextSkipsScratchCheck)
+{
+    // 容量口径是全部 rank 的输入总量；单 rank 的 count 仍须在 CCU_MAX_COMM_DATA 以内
+    impl.newCcuFlag_ = false;
+    impl.hcclContext_ = &legacyContext;
+    const uint64_t overflowCount = CCU_SCRATCH_SIZE / GetHcclDataTypeSize(HCCL_DATA_TYPE_FP16) / context.rankSize + 1U;
+    EXPECT_EQ(impl.CommonPrepareImpl<false>(MakeParam(overflowCount, HCCL_DATA_TYPE_FP16)), 0);
+}
 class CcuMultiTilingTest : public ::testing::Test {
 protected:
     using Impl = HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, DEFAULT_CFG>;
@@ -515,6 +588,105 @@ TEST_F(CcuMultiTilingTest, MergedFinalizePublishesToAllServers)
     }
 }
 
+// SoleMesh2Die prepare 帧槽契约：段偏移 = sliceStride × rankId（带间距布局下不等于 rankId × sliceSize）
+class Mesh2DiePrepareTest : public ::testing::Test {
+protected:
+    using Impl = HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, DEFAULT_CFG>;
+    using Slot = HcclKfcProtocol::KfcRsSoleMesh2DieParamIndex;
+    Impl impl;
+    CommonPrepareParamCcu handle{};
+    HcclCombineOpParam context{};
+    Mc2CcTilingInner tiling{};
+    static constexpr uint64_t SEND_BUF = 0x100000U;
+    static constexpr uint64_t RECV_BUF = 0x2000000U;
+    static constexpr uint64_t SCRATCH = 0x3000000U;
+
+    void SetUp() override
+    {
+        context.rankNum = 16;
+        context.rankId = 5;
+        context.windowsOut[0] = SCRATCH;
+        impl.newCcuFlag_ = false;
+        impl.hcclContext_ = &context;
+        impl.handleParamGM_ = &handle;
+        impl.curVersion_ = HcclTilingVersion::NEW_TILING_VERSION;
+        tiling.opType = static_cast<uint32_t>(HcclCMDType::HCCL_CMD_REDUCE_SCATTER);
+        tiling.srcDataType = static_cast<uint8_t>(HCCL_DATA_TYPE_FP16);
+        tiling.dstDataType = tiling.srcDataType;
+        tiling.reduceType = static_cast<uint32_t>(HCCL_REDUCE_SUM);
+        impl.ccOpTilingDataTable_[tiling.opType] = reinterpret_cast<uint64_t>(&tiling);
+        handle.commType.prepareType = HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
+        handle.sendBuf = reinterpret_cast<GM_ADDR>(SEND_BUF);
+        handle.recvBuf = reinterpret_cast<GM_ADDR>(RECV_BUF);
+    }
+
+    void Prepare(uint64_t count, uint64_t strideCount, uint32_t repeatIndex)
+    {
+        handle.count = count;
+        handle.strideCount = strideCount;
+        impl.InitCcuParam(0);
+        impl.ccuParam_.repeatIndex = repeatIndex;
+        impl.CcuPrepareForReduceScatterMesh1D2DieM2M(&handle);
+    }
+};
+
+TEST_F(Mesh2DiePrepareTest, CompactLayoutOffsetIsRankTimesSliceSize)
+{
+    const uint64_t count = 32768U;
+    const uint64_t sliceSize = count * 2U;
+    Prepare(count, 0U, 0U);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_INPUT], SEND_BUF);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_OUTPUT], RECV_BUF);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_SCRATCH], SCRATCH);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_SLICE_SIZE], sliceSize);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_INPUT_SLICE_STRIDE], sliceSize);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_CURRANK_SLICE_INPUT_OFFSET], 5U * sliceSize);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_IS_INPUT_OUTPUT_EQUAL], 0U);
+}
+
+TEST_F(Mesh2DiePrepareTest, StridedLayoutOffsetUsesStrideNotSliceSize)
+{
+    constexpr uint64_t count = 257U;
+    constexpr uint64_t strideCount = 1024U;
+    constexpr uint64_t dataTypeSize = 2U;
+    constexpr uint64_t sliceStride = strideCount * dataTypeSize;
+    Prepare(count, strideCount, 0U);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_SLICE_SIZE], count * dataTypeSize);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_INPUT_SLICE_STRIDE], sliceStride);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_CURRANK_SLICE_INPUT_OFFSET], 5U * sliceStride);
+}
+
+TEST_F(Mesh2DiePrepareTest, RepeatAdvancesBaseBySliceSize)
+{
+    const uint64_t count = 32768U;
+    const uint64_t sliceSize = count * 2U;
+    const uint32_t repeatIndex = 3U;
+    Prepare(count, 0U, repeatIndex);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_INPUT], SEND_BUF + repeatIndex * sliceSize);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_OUTPUT], RECV_BUF + repeatIndex * sliceSize);
+}
+
+TEST_F(Mesh2DiePrepareTest, SingleRoundSemanticsAndGoSizeMirror)
+{
+    Prepare(65536U, 0U, 0U);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_REPEAT_NUM_VAR], UINT64_MAX - 1U);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_INPUT_REPEAT_STRIDE], 0U);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_OUTPUT_REPEAT_STRIDE], 0U);
+    EXPECT_NE(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_OP_ID], UINT64_MAX);
+    for (uint32_t i = 0; i < 4U; ++i) {
+        const uint32_t normalSlot = Slot::KFC_RS_SOLE_MESH_2DIE_GO_SIZE_NORMAL_0 + i;
+        const uint32_t lastSlot = Slot::KFC_RS_SOLE_MESH_2DIE_GO_SIZE_LAST_0 + i;
+        EXPECT_EQ(impl.xnData_[normalSlot], impl.xnData_[lastSlot]);
+    }
+    // 同址判定比较的是本 rank 输入分片地址与输出基址：基址相同但段偏移非零（rank 5）为 0，段偏移为 0 的 rank 0 才为 1
+    handle.recvBuf = handle.sendBuf;
+    Prepare(65536U, 0U, 0U);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_IS_INPUT_OUTPUT_EQUAL], 0U);
+    context.rankId = 0U;
+    Prepare(65536U, 0U, 0U);
+    EXPECT_EQ(impl.xnData_[Slot::KFC_RS_SOLE_MESH_2DIE_IS_INPUT_OUTPUT_EQUAL], 1U);
+}
+
 // Regression for sequence[mesh,nhr] prepare routing: its missionNum is KFC_MAX_MISSION_NUM, so the
 // algorithmType check must precede the concurrent-RS catch-all (ST direct-call bypasses CcuPrepareForOp).
 class SequencePrepareRoutingTest : public ::testing::Test {
@@ -619,6 +791,63 @@ TEST_F(SequencePrepareRoutingTest, StridedInputCarriesStrideNotCount)
     impl.CcuPrepareForOp(0);
     EXPECT_EQ(impl.xnData_[4], 50U * 2U);  // slice 仍按 count（输出/transit/分块口径）
     EXPECT_EQ(impl.xnData_[18], 64U * 2U); // 输入步长按 strideCount
+}
+
+// SoleMesh2Die 的路由分支须先于 missionNum 兜底，并把 ccuUsedXnNum_ 置为 19：CcuSendMsg 只拷贝并刷缓存前
+// ccuUsedXnNum_ 个字，取默认值 8 时 goSize 槽不下发
+class Mesh2DiePrepareRoutingTest : public SequencePrepareRoutingTest {
+protected:
+    static uint64_t LoadSignal64(uint64_t* address) { return 1U; } // 轮次完成信号恒为已置位
+
+    void SetUp() override
+    {
+        SequencePrepareRoutingTest::SetUp();
+        MOCKER(AscendC::ReadGmBypassDCache<uint64_t>).stubs().will(invoke(LoadSignal64));
+        context.rankSize = 16;
+        context.res[2] = 2U; // 与 host 注册的两个 mission 一致
+        context.algorithmType[0] = static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSoleMesh2Die);
+    }
+
+    CommonPrepareParam MakeParam(uint8_t repeat = 1U)
+    {
+        CommonPrepareParam param{};
+        param.commType.prepareType = HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
+        param.dataType = HCCL_DATA_TYPE_FP16;
+        param.dstDataType = HCCL_DATA_TYPE_FP16;
+        param.count = 1024;
+        param.repeat = repeat;
+        return param;
+    }
+};
+
+// 帧可连续提交：算子常把多个任务全部下发后再逐个 Wait，入口不得拒绝在途帧
+TEST_F(Mesh2DiePrepareRoutingTest, AcceptsConsecutiveFramesWhileInFlight)
+{
+    ASSERT_EQ(impl.SetCcTilingV2(context.algInfo[0].offset), HCCL_SUCCESS);
+    impl.curHandleId_ = 0U;
+    EXPECT_EQ(impl.CommonPrepareImpl<false>(MakeParam()), 0);
+    impl.Commit(0);
+    EXPECT_EQ(impl.CommonPrepareImpl<false>(MakeParam()), 1);
+    impl.Commit(1);
+    EXPECT_EQ(impl.Wait(0), HCCL_SUCCESS);
+    EXPECT_EQ(impl.Wait(1), HCCL_SUCCESS);
+}
+
+TEST_F(Mesh2DiePrepareRoutingTest, RoutesToMesh2DiePrepareWithFullFrameCopy)
+{
+    impl.curHandleId_ = 0;
+    CommonPrepareParam param{};
+    param.commType.prepareType = HcclCMDType::HCCL_CMD_REDUCE_SCATTER;
+    param.dataType = HCCL_DATA_TYPE_FP16;
+    param.dstDataType = HCCL_DATA_TYPE_FP16;
+    param.count = 1024;
+    ASSERT_EQ(impl.SetCcTilingV2(context.algInfo[0].offset), HCCL_SUCCESS);
+    ASSERT_EQ(impl.CommonPrepareImpl<false>(param), 0);
+    EXPECT_EQ(impl.GetAlgorithmType(0), static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSoleMesh2Die));
+    EXPECT_EQ(impl.GetKfcMissionNumByType(static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSoleMesh2Die)), 2U);
+    impl.CcuPrepareForOp(0);
+    EXPECT_EQ(impl.ccuUsedXnNum_, 19U);
+    EXPECT_EQ(impl.xnData_[HcclKfcProtocol::KFC_RS_SOLE_MESH_2DIE_REPEAT_NUM_VAR], UINT64_MAX - 1U);
 }
 
 } // namespace

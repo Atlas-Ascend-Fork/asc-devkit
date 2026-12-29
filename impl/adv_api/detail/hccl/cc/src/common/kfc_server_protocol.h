@@ -50,6 +50,7 @@ constexpr char KFC_AG_SOLE_NHR_ALG_NAME[] = "CcuSchedAllGatherSoleNHR";
 constexpr char KFC_HALF_ALLTOALLV_ALG_NAME[] = "CcuHalfAll2AllVMesh1D";
 constexpr char KFC_AR_SOLE_NHR_ALG_NAME[] = "CcuSchedAllReduceSoleNHR";
 constexpr char KFC_AR_SOLE_NHR_MULTI_LINK_ALG_NAME[] = "CcuSchedAllReduceSoleNHRMultiLink";
+constexpr char KFC_RS_SOLE_MESH_2DIE_ALG_NAME[] = "CcuSchedReduceScatterSoleMesh2Die";
 constexpr char KFC_A2A_MULTILINK_ALG_NAME[] = "CcuSchedAllToAllSoleMeshMultiLink";
 constexpr char KFC_A2AV_MULTILINK_ALG_NAME[] = "CcuSchedAllToAllVSoleMeshMultiLink";
 constexpr char KFC_SEQUENCE_ALL_GATHER_ALG_NAME[] = "CcuSchedAllGatherSequenceMeshNHR";
@@ -112,7 +113,10 @@ enum class KfcServerRole : uint32_t {
     // mission 名单，由 CcuTempKfcServer::CalcRes 按源 kernel 数修正——同 SoleNHR 2Die 先例）。
     // 既有 Sequence role 保持 15-18，新增 MultiLink role 追加到 19/20。
     ALL_TO_ALL_MULTILINK = 19,
-    ALL_TO_ALL_V_MULTILINK = 20
+    ALL_TO_ALL_V_MULTILINK = 20,
+    // RS SoleMesh2Die：两个 mission 按 die 分桶（mesh die 合并、clos die 置位，由 kernelArg 区分），
+    // 置位侧在 MissionPostSync 等合并完成事件
+    REDUCE_SCATTER_SOLE_MESH_2DIE = 21
 };
 
 inline KfcServerRole GetKfcServerRole(const char* algName, uint32_t missionIndex)
@@ -175,6 +179,11 @@ inline KfcServerRole GetKfcServerRole(const char* algName, uint32_t missionIndex
     // SoleNHRMultiLink（CcuSchedAllReduceSoleNHRMultiLink）：单 mission，role 不随 missionIndex 分叉
     if (std::strcmp(algName, KFC_AR_SOLE_NHR_MULTI_LINK_ALG_NAME) == 0) {
         return KfcServerRole::ALL_REDUCE_SOLE_NHR_MULTI_LINK;
+    }
+    // SoleMesh2Die（CcuSchedReduceScatterSoleMesh2Die）：成员划分双 mission（中段槽组中转 / 另一
+    // 组合并），role 不随 missionIndex 分叉（对齐 NHR2die）；mission 数恒 2，走尾计数动态路径
+    if (std::strcmp(algName, KFC_RS_SOLE_MESH_2DIE_ALG_NAME) == 0) {
+        return KfcServerRole::REDUCE_SCATTER_SOLE_MESH_2DIE;
     }
     return KfcServerRole::DEFAULT;
 }

@@ -367,6 +367,16 @@ bool RuntimeWorld::ExecuteOne(std::vector<RankState>& states, size_t rankIndex, 
             break;
         }
         case OpCode::NOTIFY_WAIT: {
+            // tag 事件（channel==0，immediate=tag 标识）：跨 mission 合并信号，record/wait 在同一
+            // program 内按序消费（ccu_primitives_stub 的 EventRecord/EventWait(const char*) 路径）
+            if (operation.channel == 0U) {
+                uint16_t& tagValue = tagNotifies_[{operation.immediate, static_cast<uint32_t>(rankIndex)}];
+                if ((tagValue & operation.mask) != operation.mask) {
+                    return false;
+                }
+                tagValue &= static_cast<uint16_t>(~operation.mask);
+                break;
+            }
             const uint32_t peer = ChannelRemoteRank(operation.channel);
             uint16_t& value = state.notifies[{peer, operation.index}];
             if ((value & operation.mask) != operation.mask) {
@@ -376,6 +386,10 @@ bool RuntimeWorld::ExecuteOne(std::vector<RankState>& states, size_t rankIndex, 
             break;
         }
         case OpCode::NOTIFY_RECORD: {
+            if (operation.channel == 0U) {
+                tagNotifies_[{operation.immediate, static_cast<uint32_t>(rankIndex)}] |= operation.mask;
+                break;
+            }
             const uint32_t remoteRank = ChannelRemoteRank(operation.channel);
             states[remoteRank].notifies[{static_cast<uint32_t>(rankIndex), operation.index}] |= operation.mask;
             break;
@@ -717,6 +731,7 @@ Result RuntimeWorld::Launch(const std::vector<RankLaunch>& launches)
     lastExecutionStats_.assign(launches.size(), RankExecutionStats{});
     executionLog_.programs.assign(launches.size(), nullptr);
     executionLog_.rankEntries.assign(launches.size(), {});
+    tagNotifies_.clear();
     if (launches.empty()) {
         SetError("no ranks were provided");
         return Result::PARAM_ERROR;

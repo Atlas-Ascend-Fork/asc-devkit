@@ -26,6 +26,8 @@ constexpr uint32_t SERVER_CLOS_INSTID = 16;
 // CLOS 分支要求 src/dst 端口字节相等且为非隔离口）。
 constexpr uint32_t UBX_PORT_IDX = 5U;
 constexpr uint8_t UBX_NON_ISOLATED_PORT = 127U;
+// 每 die 的 devPhyId 跨度；stub 端 HcclRankGraphGetEndpointInfo 按 devPhyId >= DIE_DEVPHYID_SPAN 判 die1
+constexpr uint32_t DIE_DEVPHYID_SPAN = 4U;
 
 TopoModel::TopoModel(const TopoMeta& topoMeta)
 {
@@ -98,6 +100,13 @@ TopoModel::TopoModel(const TopoMeta& topoMeta)
     char* twoDieEnv = getenv("ENABLE_2DIE_L1_LINK_FOR_LLT");
     if (twoDieEnv != nullptr && std::string(twoDieEnv) == "1") {
         is2DieL1Link_ = true;
+    }
+
+    // 单级两 die 规则布局 opt-in：默认关闭。开启后同 server 每对 rank 仅一条 L0 链路，本端 die 按对端在
+    // server 内的位置对半划分（本卡两 die 链路数相差 1 → CalcLevel0MeshType 判 TWO_DIE_REGULAR）
+    char* twoDieRegularEnv = getenv("ENABLE_2DIE_REGULAR_L0_LINK_FOR_LLT");
+    if (twoDieRegularEnv != nullptr && std::string(twoDieRegularEnv) == "1") {
+        is2DieRegularL0Link_ = true;
     }
 
     // 大禹纯 CLOS opt-in：默认关闭。开启后 L0 只保留一个覆盖全 server rank 的 CLOS 实例
@@ -786,6 +795,22 @@ void TopoModel::Create910DLinks(uint32_t srcRank, uint32_t dstRank)
 
     uint32_t srcPhyId = rankId2PhyId_[srcRank];
     uint32_t dstPhyId = rankId2PhyId_[dstRank];
+
+    // 单级两 die 规则布局：每对 rank 仅一条 UBC_CTP L0 链路（不走 link910d_/is2D 的常规建链，避免
+    // 同 pair 出现 mesh+CLOS 双链被识别为多链对端）。对端在 server rank 列表前半 → 本端 die0，
+    // 后半 → die1；本卡位于前半时 die0 少一条、位于后半时 die1 少一条，两 die 链路数恒相差 1
+    if (is2DieRegularL0Link_) {
+        const std::vector<uint32_t>& serverRanks = serverId2RankList_[rankId2ServerId_[srcRank]];
+        const auto dstIt = std::find(serverRanks.begin(), serverRanks.end(), dstRank);
+        const uint32_t dstIdx = dstIt == serverRanks.end() ? 0U : static_cast<uint32_t>(dstIt - serverRanks.begin());
+        const uint32_t dieBase = dstIdx < serverRanks.size() / 2U ? 0U : DIE_DEVPHYID_SPAN;
+        CommLink regularLink = link;
+        regularLink.linkAttr.linkProtocol = CommProtocol::COMM_PROTOCOL_UBC_CTP;
+        regularLink.srcEndpointDesc.loc.device.devPhyId = srcPhyId % DIE_DEVPHYID_SPAN + dieBase;
+        regularLink.dstEndpointDesc.loc.device.devPhyId = dstPhyId % DIE_DEVPHYID_SPAN + dieBase;
+        allLinkMap_[rankPair][NetLayerL0].push_back(regularLink);
+        return;
+    }
 
     // 大禹纯 CLOS：每对 rank 生成 die0/die1 各一条 UBC_CTP 链路（模拟 12 出口 = DIE0×4 + DIE1×8，
     // 每个 die 对全部 peer 可达；stub 端 HcclRankGraphGetEndpointInfo 按 devPhyId>=4 判 die1）。

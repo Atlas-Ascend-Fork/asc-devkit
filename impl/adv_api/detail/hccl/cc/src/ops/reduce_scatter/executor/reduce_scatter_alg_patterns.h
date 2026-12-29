@@ -2339,6 +2339,40 @@ static_assert(
         PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_SOLE_MESH_PEER_ONLY,
     "RS PeerOnly count drift");
 
+static const TopoPattern kCcuSchedReduceScatterSoleMesh2DiePatterns[] = {
+    // 两级 MESH_1D 2框16卡：selector 两级路径对 is2DieFullMesh=true 早退，触达 2*8p 门时该值恒为
+    // false；INT8 在同支前置拒绝。PC16 两框机型真机验证通过
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetLevel1Nhr(Tri::No)
+        .SetTwoDieFullMesh(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetRankSize({16, 16})
+        .SetFrameNum({2, 2})
+        .AddLenClause({LenMetric::TOTAL, LenCmp::GE, LenScale::NONE, k4MB})
+        .AddLenClause({LenMetric::TOTAL, LenCmp::LE, LenScale::NONE, k16MB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
+    // 单级 MESH_1D 两 die 规则布局：selector 按 level0MeshType==TWO_DIE_REGULAR 选中；
+    // 该形态两 die 链路计数均非零故 is2DieFullMesh=true，Level1Nhr 单级恒 false；单级入口 INT8 前置拒绝。
+    // 该形态只有仿真覆盖，未做真机验证
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetRankSize({2, 16})
+        .SetMeshType(Level0MeshType::TWO_DIE_REGULAR)
+        .SetTwoDieFullMesh(Tri::Yes)
+        .SetLevel2UbRtp(Tri::No)
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
+};
+constexpr size_t PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_SOLE_MESH_2DIE = 2;
+static_assert(
+    sizeof(kCcuSchedReduceScatterSoleMesh2DiePatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_SOLE_MESH_2DIE,
+    "RS SoleMesh2Die count drift");
+
 // Sequence Mesh+NHR（承接 hccl meshmesh 的两个 selector 槽位，框间以 NHR 变体实现）：
 // 槽位一（非满配 <64P）总量 [512KB,16M)；槽位二（满配 64P）总量 <=16M；
 // frameNum∈[2,16] 对齐 selector 条件与模板 L1 域（L1=1 或 >16 由 selector 拒绝）。

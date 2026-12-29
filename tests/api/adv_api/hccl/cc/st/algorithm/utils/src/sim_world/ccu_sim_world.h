@@ -63,6 +63,9 @@ private:
     std::string lastError_;
     std::vector<RankExecutionStats> lastExecutionStats_;
     ExecutionLog executionLog_;
+    // tag 事件（ccu_primitives_stub 的 EventRecord/EventWait(const char*) → channel==0）：跨 mission
+    // 合并信号，record/wait 在同一 program 内按序消费；每次 Launch 复位
+    std::map<std::pair<uint64_t, uint32_t>, uint16_t> tagNotifies_;
 };
 
 } // namespace CcuSt

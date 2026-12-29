@@ -34,6 +34,8 @@ static_assert(KFC_RS_SEQ_PARAM_NUM <= CCU_USED_XN_NUM, "Sequence MeshMesh Reduce
 static_assert(KFC_CONCURRENT_A2A_PARAM_NUM <= CCU_USED_XN_NUM, "Concurrent AllToAll parameters exceed XN capacity");
 static_assert(KFC_CONCURRENT_A2AV_PARAM_NUM <= CCU_USED_XN_NUM, "Concurrent AllToAllV parameters exceed XN capacity");
 static_assert(KFC_CONCURRENT_RS_PARAM_NUM <= CCU_USED_XN_NUM, "Concurrent ReduceScatter parameters exceed XN capacity");
+static_assert(
+    KFC_RS_SOLE_MESH_2DIE_PARAM_NUM <= CCU_USED_XN_NUM, "SoleMesh2Die ReduceScatter parameters exceed XN capacity");
 static_assert(KFC_PARALLEL_AG_STORAGE_NUM <= CCU_USED_XN_NUM, "Parallel AllGather parameters exceed XN capacity");
 static_assert(KFC_SEQUENCE_AG_STORAGE_NUM <= CCU_USED_XN_NUM, "Sequence AllGather parameters exceed XN capacity");
 static_assert(CCU_USED_XN_NUM <= CCU_MSG_XN_NUM, "KFC loaded parameters exceed the message slot");
@@ -1128,6 +1130,56 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     KERNEL_LOG(
         KERNEL_INFO, "RS sole-NHR-2die prepare: slice=0x%llx, stride=0x%llx, die0=0x%llx, die1=0x%llx, eq=%llu\n",
         sliceSize, sliceStride, die0Size, die1Size, isInputOutputEqual);
+}
+
+// SoleMesh2Die（CcuSchedReduceScatterSoleMesh2Die）的 AIV prepare：
+// 将 hccl InsV2ReduceScatterSoleExecutor::OrchestrateLoop（repeatNum=1 单趟、双 stride=0、
+// outputSliceStride=0）+ CcuKernelReduceScatterMesh1D2DieMem2Mem::GeneArgs 的 host 侧参数计算
+// 搬到设备侧。布局见 KfcRsSoleMesh2DieParamIndex，与 KFC dispatch、kernel 形参逐槽一致；
+// 双 mission 共享同一区间（kernelArg.isReduceToOutput/subRankGroup 区分实例）。
+// goSize 为 reduce 管线（GroupLocalReduce）口径：loopCount/memSlice 与
+// CcuPrepareForReduceScatterM2M 一致（CCU_LOOP_COUNT_M2M_RE / CCU_MEMSLICE_SIZE）。
+// repeatNumVar=UINT64_MAX-1 为单轮约束：每帧只承载一轮，与 hccl 母本 repeatNum=1 一致。
+// 输入超过 scratch 容量在入口拒绝。
+template <const auto& config>
+__aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::CcuPrepareForReduceScatterMesh1D2DieM2M(
+    __gm__ CommonPrepareParamCcu* commParam)
+{
+    const uint64_t dataTypeSize = GetHcclDataTypeSize(commParam->dataType);
+    const uint64_t sliceSize = commParam->count * dataTypeSize; // 每 rank 输出份
+    const uint64_t repeatOffset = sliceSize * ccuParam_.repeatIndex;
+    const uint64_t sliceStride = commParam->strideCount == 0U ? sliceSize : commParam->strideCount * dataTypeSize;
+    const uint64_t inputBase = reinterpret_cast<uint64_t>(commParam->sendBuf) + repeatOffset;
+    const uint64_t outputBase = reinterpret_cast<uint64_t>(commParam->recvBuf) + repeatOffset;
+    // hccl GeneArgs 口径：currentRankSliceInputOffset = inputSliceStride * rankId
+    // （strideCount==0 时 sliceStride==sliceSize，紧凑布局等价）
+    const uint64_t currentRankSliceInputOffset = sliceStride * ccuParam_.rankId;
+    // hccl executor：outputSliceStride = 0 → currentRankSliceOutputOffset 恒 0
+    const uint64_t currentRankSliceOutputOffset = 0U;
+    const uint64_t isInputOutputEqual =
+        (inputBase + currentRankSliceInputOffset == outputBase + currentRankSliceOutputOffset) ? 1U : 0U;
+
+    xnData_[KFC_RS_SOLE_MESH_2DIE_OP_ID] = GetOpId(commParam);
+    xnData_[KFC_RS_SOLE_MESH_2DIE_INPUT] = inputBase;
+    xnData_[KFC_RS_SOLE_MESH_2DIE_OUTPUT] = outputBase;
+    xnData_[KFC_RS_SOLE_MESH_2DIE_SCRATCH] = ccuParam_.scratchAddr;
+    xnData_[KFC_RS_SOLE_MESH_2DIE_CURRANK_SLICE_INPUT_OFFSET] = currentRankSliceInputOffset;
+    xnData_[KFC_RS_SOLE_MESH_2DIE_INPUT_SLICE_STRIDE] = sliceStride;
+    xnData_[KFC_RS_SOLE_MESH_2DIE_SLICE_SIZE] = sliceSize;
+    xnData_[KFC_RS_SOLE_MESH_2DIE_INPUT_REPEAT_STRIDE] = 0U; // sole executor repeatNum=1 双 stride=0
+    xnData_[KFC_RS_SOLE_MESH_2DIE_OUTPUT_REPEAT_STRIDE] = 0U;
+    xnData_[KFC_RS_SOLE_MESH_2DIE_REPEAT_NUM_VAR] = UINT64_MAX - 1U;
+    xnData_[KFC_RS_SOLE_MESH_2DIE_IS_INPUT_OUTPUT_EQUAL] = isInputOutputEqual;
+    // 单轮语义 normal=last：两组各写一份，槽位保留以兼容多轮扩展
+    CalcGoSize(
+        sliceSize, CCU_LOOP_COUNT_M2M_RE, CCU_MEMSLICE_SIZE, &xnData_[KFC_RS_SOLE_MESH_2DIE_GO_SIZE_NORMAL_0],
+        ccuProtocolVersion_);
+    CalcGoSize(
+        sliceSize, CCU_LOOP_COUNT_M2M_RE, CCU_MEMSLICE_SIZE, &xnData_[KFC_RS_SOLE_MESH_2DIE_GO_SIZE_LAST_0],
+        ccuProtocolVersion_);
+    KERNEL_LOG(
+        KERNEL_INFO, "RS sole-Mesh-2die prepare: slice=0x%llx, stride=0x%llx, rankOffset=0x%llx, eq=%llu\n", sliceSize,
+        sliceStride, currentRankSliceInputOffset, isInputOutputEqual);
 }
 } // namespace AscendC
 

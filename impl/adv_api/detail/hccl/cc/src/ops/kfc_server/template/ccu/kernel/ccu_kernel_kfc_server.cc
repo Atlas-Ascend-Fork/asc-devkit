@@ -20,6 +20,7 @@
 #include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_mesh1d_mem2mem.h"
 #include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_nhr1d_multi_jetty_mem2mem.h"
 #include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_nhr1d_2die_mem2mem.h"
+#include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_mesh1d_2die_mem2mem.h"
 #include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_mesh1d_mem2mem_peer_only.h"
 #include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_nhr1d_multi_jetty_mem2mem.h"
 #include "../../../../reduce_scatter/template/ccu/kernel/ccu_kernel_kfc_reduce_scatter_sequence_nhr1d_mem2mem.h"
@@ -177,6 +178,9 @@ static_assert(
 static_assert(
     KFC_RS_SEQ_PARAM_NUM <= CCU_PARAM_NUM_PER_DIE,
     "Sequence MeshNHR ReduceScatter parameters exceed the KFC server load width");
+static_assert(
+    KFC_RS_SOLE_MESH_2DIE_PARAM_NUM <= CCU_PARAM_NUM_PER_DIE,
+    "SoleMesh2Die ReduceScatter parameters exceed the KFC server load width");
 static_assert(KFC_MAX_MISSION_NUM == 2U, "KFC server CKE partitioning expects two missions");
 static_assert(KFC_SIGNAL_REGIONS_PER_MISSION == 2U, "Each KFC mission requires commit and done regions");
 
@@ -339,6 +343,13 @@ CcuResult MissionPreSync(const ccu::variable& func, KfcServerContext& ctx)
 
 CcuResult MissionPostSync(KfcServerContext& ctx)
 {
+    // SoleMesh2Die 走动态 mission 数，hostMissionNum 为 1，须在单 mission 短路之前按 mission 身份处理
+    if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SOLE_MESH_2DIE && !ctx.arg->rsMesh2DieIsMerger) {
+        // 置位侧等到合并完成（合并侧 kernel 内 record）才结束本轮，server 才派发下一帧，中段槽不被覆盖
+        CCU_CHK_RET(ccu::event_wait(RS_2DIE_MERGE_DONE_TAG, 1U << 0));
+        return CCU_SUCCESS;
+    }
+
     // 单 mission 时短路；双 mission 下远程 Post 由算子 kernel 的 PostSync 实现。
     const uint32_t hostMissionNum = GetKfcServerMissionNum(ctx.arg->opParam.algName);
     if (hostMissionNum == 1) {
@@ -586,6 +597,25 @@ static CcuResult DispatchKfcSubKernel(
                 ctx.arg->axisId, ctx.arg->axisSize, ctx.arg->opParam.DataDes.dataType,
                 ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType, ctx.arg->nhrStepInfoVector,
                 ctx.arg->nhrRank2ChannelIdx));
+        } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SOLE_MESH_2DIE) {
+            // SoleMesh2Die 单帧布局见 KfcRsSoleMesh2DieParamIndex（[0]=opId 哨兵，[1..18] 共 19 槽）；
+            // token 走 ctx.token；双 mission 共帧，
+            // rsMesh2DieIsReduceToOutput/rsMesh2DieIsMerger/subRankGroup/rankSize 来自 kernelArg 按 mission 身份区分。
+            // goSize 数组实参按 braced-init-list 构造临时 variable[4] 绑定数组引用形参。
+            CcuKfcReduceScatterMesh1D2DieMem2MemKernel(
+                param[KFC_RS_SOLE_MESH_2DIE_INPUT], param[KFC_RS_SOLE_MESH_2DIE_OUTPUT], ctx.token,
+                param[KFC_RS_SOLE_MESH_2DIE_SCRATCH], param[KFC_RS_SOLE_MESH_2DIE_CURRANK_SLICE_INPUT_OFFSET],
+                param[KFC_RS_SOLE_MESH_2DIE_INPUT_SLICE_STRIDE], param[KFC_RS_SOLE_MESH_2DIE_SLICE_SIZE],
+                param[KFC_RS_SOLE_MESH_2DIE_INPUT_REPEAT_STRIDE], param[KFC_RS_SOLE_MESH_2DIE_OUTPUT_REPEAT_STRIDE],
+                param[KFC_RS_SOLE_MESH_2DIE_REPEAT_NUM_VAR], param[KFC_RS_SOLE_MESH_2DIE_IS_INPUT_OUTPUT_EQUAL],
+                {param[KFC_RS_SOLE_MESH_2DIE_GO_SIZE_NORMAL_0], param[KFC_RS_SOLE_MESH_2DIE_GO_SIZE_NORMAL_1],
+                 param[KFC_RS_SOLE_MESH_2DIE_GO_SIZE_NORMAL_2], param[KFC_RS_SOLE_MESH_2DIE_GO_SIZE_NORMAL_3]},
+                {param[KFC_RS_SOLE_MESH_2DIE_GO_SIZE_LAST_0], param[KFC_RS_SOLE_MESH_2DIE_GO_SIZE_LAST_1],
+                 param[KFC_RS_SOLE_MESH_2DIE_GO_SIZE_LAST_2], param[KFC_RS_SOLE_MESH_2DIE_GO_SIZE_LAST_3]},
+                ctx.arg->channels, ctx.arg->channelCount, static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId,
+                ctx.arg->opParam.DataDes.dataType, ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType,
+                ctx.arg->subRankGroup.data(), static_cast<uint32_t>(ctx.arg->subRankGroup.size()),
+                ctx.arg->rsMesh2DieIsReduceToOutput, ctx.arg->rsMesh2DieIsMerger);
         } else if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SEQ_MESH) {
             // Sequence 框内 mission：复用共享 mesh kernel，窗口参数按 kernelArg 维度（L0/idx0/L1）
             // 发射期派生（窗口数=L1、input 步进=L0*slice、transit 槽步进=slice、landing 槽步进=L0*chunk）

@@ -224,6 +224,7 @@ void CcuStFixture::VerifyScenario(const CcuStScenario& scenario)
         unsetenv("ASCEND_ENABLE_CCU_KFC_BRANCH");
         unsetenv("ENABLE_UBX_TOPO_FOR_LLT");
         unsetenv("ENABLE_2DIE_L1_LINK_FOR_LLT");
+        unsetenv("ENABLE_2DIE_REGULAR_L0_LINK_FOR_LLT");
         unsetenv("ENABLE_PURE_CLOS_TOPO_FOR_LLT");
         unsetenv("ENABLE_MESH_CLOS_DUAL_LINK_FOR_LLT");
     }};
@@ -237,6 +238,10 @@ void CcuStFixture::VerifyScenario(const CcuStScenario& scenario)
     if (scenario.twoDieLink) {
         // 须在 SimWorld init（各 rank TopoModel 构造）前设置，TopoModel 构造期读取
         setenv("ENABLE_2DIE_L1_LINK_FOR_LLT", "1", 1);
+    }
+    if (scenario.twoDieRegularL0Link) {
+        // 须在 SimWorld init（各 rank TopoModel 构造）前设置，TopoModel 构造期读取
+        setenv("ENABLE_2DIE_REGULAR_L0_LINK_FOR_LLT", "1", 1);
     }
     if (scenario.pureClosTopo) {
         // 须在 SimWorld init（各 rank TopoModel 构造）前设置，TopoModel 构造期读取

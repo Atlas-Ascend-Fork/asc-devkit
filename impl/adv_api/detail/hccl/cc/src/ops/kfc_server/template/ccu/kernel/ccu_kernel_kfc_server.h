@@ -36,6 +36,11 @@ struct CcuKernelArgKfcServer : CcuKernelArgBase {
     // SoleNHR 2Die：die 维编号/总数（双 die 时每 mission 一个 die 实例，dispatch 转发给 kernel）
     uint32_t axisId = 0;
     uint32_t axisSize = 1;
+    // RS SoleMesh2Die：本 die 组成员表（全局 rank 号）、部分和落点与合并职责（双 mission 同 kernel 按 mission
+    // 身份区分）
+    std::vector<u32> subRankGroup;
+    bool rsMesh2DieIsReduceToOutput = false;
+    bool rsMesh2DieIsMerger = false;
     OpParam opParam;
     std::vector<std::vector<uint32_t>> subCommRanks;
     std::vector<KfcNhrStepInfo> nhrStepInfoVector;

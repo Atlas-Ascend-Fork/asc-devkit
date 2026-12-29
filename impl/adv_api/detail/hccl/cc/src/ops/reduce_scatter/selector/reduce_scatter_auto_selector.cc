@@ -248,7 +248,9 @@ SelectorStatus ReduceScatterAutoSelector::SelectCcuScheduleAlgo(
                 if (topoInfo->userRankSize == RS_CCU_2DIE_RANK_SIZE && frameNum == RS_CCU_2DIE_FRAME_NUM &&
                     dataSize * topoInfo->userRankSize >= RS_CCU_2DIE_MIN_DATA_SIZE &&
                     dataSize * topoInfo->userRankSize <= RS_CCU_2DIE_MAX_DATA_SIZE) {
-                    return AlgoNotMigrated("CcuSchedReduceScatterSoleMesh2Die", "2*8p two-level [4M,16M]");
+                    selectAlgName = "CcuSchedReduceScatterSoleMesh2Die";
+                    HCCL_INFO("[ReduceScatterAutoSelector][%s] Algo match [%s]", __func__, selectAlgName.c_str());
+                    return SelectorStatus::MATCH;
                 } else if (
                     (dataSize * topoInfo->userRankSize) < RS_FLATTEN_MAX_DATA_SIZE &&
                     topoInfo->userRankSize < ccuSize) {
@@ -392,7 +394,7 @@ SelectorStatus ReduceScatterAutoSelector::SelectMeshAlgoCcuSchedule(
     return SelectorStatus::MATCH;
 }
 
-// 单层 MESH_1D 算法选择，与 hccl SelectMeshAlgoCcuScheduleMesh1D 对齐（SoleMesh2Die 未迁移）
+// 单层 MESH_1D 算法选择，与 hccl SelectMeshAlgoCcuScheduleMesh1D 对齐（TWO_DIE_REGULAR 选 SoleMesh2Die）
 SelectorStatus ReduceScatterAutoSelector::SelectMeshAlgoCcuScheduleMesh1D(
     const TopoInfoWithNetLayerDetails* topoInfo, const OpParam& opParam, std::string& selectAlgName) const
 {
@@ -417,7 +419,15 @@ SelectorStatus ReduceScatterAutoSelector::SelectMeshAlgoCcuScheduleMesh1D(
         return SelectorStatus::NOT_MATCH;
     }
     if (topoInfo->level0MeshType == Level0MeshType::TWO_DIE_REGULAR) {
-        return AlgoNotMigrated("CcuSchedReduceScatterSoleMesh2Die", "1-level TWO_DIE_REGULAR");
+        // 与 pattern 的 rankSize 子句一致，模板按 die 分桶时每组不超过 8 个成员
+        if (topoInfo->userRankSize < 2U || topoInfo->userRankSize > RS_CCU_2DIE_RANK_SIZE) {
+            HCCL_DEBUG(
+                "[ReduceScatterAutoSelector] TWO_DIE_REGULAR rankSize[%u] out of range.", topoInfo->userRankSize);
+            return SelectorStatus::NOT_MATCH;
+        }
+        selectAlgName = "CcuSchedReduceScatterSoleMesh2Die";
+        HCCL_INFO("[ReduceScatterAutoSelector][%s] Algo match [%s]", __func__, selectAlgName.c_str());
+        return SelectorStatus::MATCH;
     } else if (topoInfo->level0MeshType == Level0MeshType::TWO_DIE_NOT_REGULAR) {
         HCCL_DEBUG("[ReduceScatterAutoSelector] TWO_DIE_NOT_REGULAR not match.");
         return SelectorStatus::NOT_MATCH;

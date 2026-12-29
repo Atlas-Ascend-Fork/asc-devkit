@@ -64,6 +64,8 @@ private:
     bool isDpuEnable{false};
     bool isUbxTopo_{false};
     bool is2DieL1Link_{false};
+    // 单级两 die 规则布局：同 server 每对 rank 仅一条 L0 链路，本端 die 按对端在 server 内的位置对半划分
+    bool is2DieRegularL0Link_{false};
     bool isPureClosTopo_{false};
     // MESH_1D_CLOS 双链路模式：标记拓扑的每对 rank 追加一条非隔离端口 CLOS 链路
     // （SERVER_CLOS 实例的 endpoint 描述同步用非隔离端口），使 mesh 链路按 src endpoint

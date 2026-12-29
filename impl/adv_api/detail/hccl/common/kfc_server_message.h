@@ -255,6 +255,35 @@ enum KfcReduceScatterSoleNhr2DieParamIndex : uint32_t {
     KFC_RS_SOLE_NHR_2DIE_PARAM_NUM = 29,
 };
 
+// SoleMesh2Die（CcuSchedReduceScatterSoleMesh2Die，成员划分双 mission）单帧 xnData 布局：
+//  [0]=opId 哨兵，[1..10] 标量参数（形参顺序），[11..14]=goSizeNormal，[15..18]=goSizeLast（共 19 个参数槽）。
+//  token 走 dispatch 的 ctx.token，不占槽。双 mission 共帧、kernelArg 按 mission 身份区分实例。
+//  单轮语义（repeatNumVar=UINT64_MAX-1）下 last 与 normal 同值；goSize 两组由 AIV prepare 各写一份，
+//  保留槽位以兼容多轮扩展。AIV prepare（CcuPrepareForReduceScatterMesh1D2DieM2M）写入、
+//  KFC dispatch 逐槽转发、kernel 形参三处索引必须一致。
+enum KfcRsSoleMesh2DieParamIndex : uint32_t {
+    KFC_RS_SOLE_MESH_2DIE_OP_ID = 0,
+    KFC_RS_SOLE_MESH_2DIE_INPUT = 1,
+    KFC_RS_SOLE_MESH_2DIE_OUTPUT = 2,
+    KFC_RS_SOLE_MESH_2DIE_SCRATCH = 3,
+    KFC_RS_SOLE_MESH_2DIE_CURRANK_SLICE_INPUT_OFFSET = 4,
+    KFC_RS_SOLE_MESH_2DIE_INPUT_SLICE_STRIDE = 5,
+    KFC_RS_SOLE_MESH_2DIE_SLICE_SIZE = 6,
+    KFC_RS_SOLE_MESH_2DIE_INPUT_REPEAT_STRIDE = 7,
+    KFC_RS_SOLE_MESH_2DIE_OUTPUT_REPEAT_STRIDE = 8,
+    KFC_RS_SOLE_MESH_2DIE_REPEAT_NUM_VAR = 9,
+    KFC_RS_SOLE_MESH_2DIE_IS_INPUT_OUTPUT_EQUAL = 10,
+    KFC_RS_SOLE_MESH_2DIE_GO_SIZE_NORMAL_0 = 11,
+    KFC_RS_SOLE_MESH_2DIE_GO_SIZE_NORMAL_1 = 12,
+    KFC_RS_SOLE_MESH_2DIE_GO_SIZE_NORMAL_2 = 13,
+    KFC_RS_SOLE_MESH_2DIE_GO_SIZE_NORMAL_3 = 14,
+    KFC_RS_SOLE_MESH_2DIE_GO_SIZE_LAST_0 = 15,
+    KFC_RS_SOLE_MESH_2DIE_GO_SIZE_LAST_1 = 16,
+    KFC_RS_SOLE_MESH_2DIE_GO_SIZE_LAST_2 = 17,
+    KFC_RS_SOLE_MESH_2DIE_GO_SIZE_LAST_3 = 18,
+    KFC_RS_SOLE_MESH_2DIE_PARAM_NUM = 19,
+};
+
 // SoleNHR（CcuSchedAllGatherSoleNHR）单帧 xnData 布局（N2 常量内联 + D4 双 die，14 槽）：
 //  [0]=opId 哨兵，参数从 1 顺排（RS SoleNHR 2Die 同口径）——server 仅检查 param[0] !=
 //  INVALID_U64 判定轮次有效（opId 为类型位域值必不等于；终止帧由 AIV Finalize 直接写

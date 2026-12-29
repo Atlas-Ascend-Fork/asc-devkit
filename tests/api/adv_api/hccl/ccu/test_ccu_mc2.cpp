@@ -960,9 +960,10 @@ TEST_F(CcuMc2TestSuite, algorithmMap_AllEntries)
     // 新增 A2A/A2AV MultiLink 使用 166/167。
     EXPECT_EQ(algorithmMap.at("CcuSchedAllToAllSoleMeshMultiLink"), AlgorithmType::CcuSchedAllToAllSoleMeshMultiLink);
     EXPECT_EQ(algorithmMap.at("CcuSchedAllToAllVSoleMeshMultiLink"), AlgorithmType::CcuSchedAllToAllVSoleMeshMultiLink);
+    EXPECT_EQ(algorithmMap.at("CcuSchedReduceScatterSoleMesh2Die"), AlgorithmType::CcuSchedReduceScatterSoleMesh2Die);
     // CCU·AG·sequence[mesh,nhr]（两级序列，PC16 缺口①承接件）
     EXPECT_EQ(algorithmMap.at("CcuSchedAllGatherSequenceMeshNHR"), AlgorithmType::CcuSchedAllGatherSequenceMeshNHR);
-    EXPECT_EQ(algorithmMap.size(), 27U);
+    EXPECT_EQ(algorithmMap.size(), 28U);
 }
 
 TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
@@ -971,12 +972,11 @@ TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuAllGatherMeshMem2Mem1D), 1U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuAllGatherMesh2D), 2U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherConcurMeshNHRMultiLink), 3U);
-    // 缺口②（PC16 两层 Mesh plain 档）落 5；6/54/55 为并行迁移批次钉位预留
-    // （AG SequenceMeshMesh 缺口① / RS SequenceMeshMesh 缺口⑤ / RS SoleMesh2Die 缺口⑥，algorithmMap 暂不登记）
+    // 缺口②（PC16 两层 Mesh plain 档）落 5；6/54 为并行迁移批次钉位预留（AG SequenceMeshMesh 缺口① / RS
+    // SequenceMeshMesh 缺口⑤）
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherParallelMeshNHR), 5U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherSequenceMeshMesh), 6U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSequenceMeshMesh), 54U);
-    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSoleMesh2Die), 55U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuReduceScatterMesh1D), 50U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuReduceScatterMeshMem2Mem1D), 51U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuReduceScatterMesh2D), 52U);
@@ -1003,9 +1003,21 @@ TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSoleNHRMultiLink), 163U);
     // Sequence AG/RS 保留旧协议值，新增 MultiLink 算法追加编号。
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherSequenceMeshNHR), 164U);
+    // Reduce Scatter SoleMesh2Die，沿用 RS 组预留位 55
+    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSoleMesh2Die), 55U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSequenceMeshNHR), 165U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllSoleMeshMultiLink), 166U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMeshMultiLink), 167U);
+}
+
+// SoleMesh2Die 走动态双 mission：不在 GetKfcServerMissionNum 静态名单内（server 层 MissionPreSync 对其
+// 短路），role 不随 missionIndex 分叉；mission 数由 HcclGetAlgRes 按尾计数修正
+TEST_F(CcuMc2TestSuite, SoleMesh2Die_KfcServerRoleAndDynamicMission)
+{
+    EXPECT_EQ(GetKfcServerRole("CcuSchedReduceScatterSoleMesh2Die", 0U), KfcServerRole::REDUCE_SCATTER_SOLE_MESH_2DIE);
+    EXPECT_EQ(GetKfcServerRole("CcuSchedReduceScatterSoleMesh2Die", 1U), KfcServerRole::REDUCE_SCATTER_SOLE_MESH_2DIE);
+    EXPECT_EQ(GetKfcServerMissionNum("CcuSchedReduceScatterSoleMesh2Die"), 1U);
+    EXPECT_EQ(KFC_RS_SOLE_MESH_2DIE_ALG_NAME, std::string("CcuSchedReduceScatterSoleMesh2Die"));
 }
 
 TEST_F(CcuMc2TestSuite, HcclAllocComResourceByTiling_CcuPath)

@@ -16,6 +16,7 @@ set(src_list
     ${CMAKE_CURRENT_SOURCE_DIR}/ccu_temp_kfc_reduce_scatter_nhr_1D_2die_mem2mem.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/ccu_temp_kfc_reduce_scatter_sequence_intra.cc
     ${CMAKE_CURRENT_SOURCE_DIR}/ccu_temp_kfc_reduce_scatter_sequence_inter.cc
+    ${CMAKE_CURRENT_SOURCE_DIR}/ccu_temp_kfc_reduce_scatter_mesh1d_2die_mem2mem.cc
     # Legacy direct-launch CCU templates are retained but use APIs unavailable in the KFC-only mc2_client.
 )
 

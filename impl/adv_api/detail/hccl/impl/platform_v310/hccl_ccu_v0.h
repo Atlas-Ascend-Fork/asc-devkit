@@ -389,6 +389,10 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
             // 2die 判定先于 missionNum（其 mission 数为动态 dieNum，勿路由到并发 prepare）
             ccuUsedXnNum_ = KFC_RS_SOLE_NHR_2DIE_PARAM_NUM;
             CcuPrepareForReduceScatterSoleNhr2DieM2M(&handleParamGM_[handleId]);
+        } else if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSoleMesh2Die)) {
+            // 同为 2die 家族：恒双 mission，判定先于 missionNum
+            ccuUsedXnNum_ = KFC_RS_SOLE_MESH_2DIE_PARAM_NUM;
+            CcuPrepareForReduceScatterMesh1D2DieM2M(&handleParamGM_[handleId]);
         } else if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSequenceMeshNHR)) {
             // 双 mission RS 算法须在 missionNum 兜底之前按 algorithmType 显式路由（sequence/2die 同理）
             ccuUsedXnNum_ = KFC_RS_SEQ_PARAM_NUM;
@@ -534,8 +538,13 @@ __aicore__ inline HcclHandle HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, conf
         !invalidHandleId, "Call Prepare failed, handleId[%u] is out of range, maxHandleNum[%u]",
         static_cast<uint32_t>(handleId), static_cast<uint32_t>(HCCL_MAX_HANDLE_ID));
 
-    // Return early for invalid type, oversized payload, or handle overflow.
-    if (unlikely(invalidPrepareParam || invalidHandleId)) {
+    const bool scratchOverflow = IsCcuScratchOverflow(commonPrepareParam);
+    ascendc_assert(
+        !scratchOverflow, "Call Prepare failed, input bytes exceed ccu scratch, count[%llu], scratchSize[%llu](B)",
+        static_cast<unsigned long long>(commonPrepareParam.count), static_cast<unsigned long long>(CCU_SCRATCH_SIZE));
+
+    // Return early for invalid type, oversized payload, handle overflow, or single-round scratch overflow.
+    if (unlikely(invalidPrepareParam || invalidHandleId || scratchOverflow)) {
         return INVALID_HANDLE_ID;
     }
 
@@ -617,6 +626,28 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
 }
 
 template <const auto& config>
+__aicore__ inline bool HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::IsCcuScratchOverflow(
+    const CommonPrepareParam& param) const
+{
+    if (!newCcuFlag_) {
+        return false;
+    }
+    const uint32_t prepareType = static_cast<uint32_t>(param.commType.prepareType);
+    for (uint32_t index = 0U; index < HCCL_API_MAX_OP_NUM; ++index) {
+        if (hcclNewContext_->opType[index] != prepareType) {
+            continue;
+        }
+        if (hcclNewContext_->algorithmType[index] !=
+            static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSoleMesh2Die)) {
+            return false;
+        }
+        // SoleMesh2Die 单轮：count 为每 rank 输出份，scratch 建 rankSize 个槽，占用 = rankSize × count × 元素大小
+        return param.count * GetHcclDataTypeSize(param.dataType) * hcclNewContext_->rankSize > CCU_SCRATCH_SIZE;
+    }
+    return false;
+}
+
+template <const auto& config>
 __aicore__ inline uint32_t HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::GetAlgorithmType(
     HcclHandle handleId) const
 {
@@ -655,7 +686,13 @@ __aicore__ inline uint8_t HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>
         algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMeshConcurrent) ||
         algorithmType == static_cast<uint32_t>(AlgorithmType::CcuHalfAll2AllVMesh1D) ||
         algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSequenceMeshNHR)) {
+        // Sequence RS 为固定双 mission
         missionNum = KFC_MAX_MISSION_NUM;
+    } else if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSoleMesh2Die)) {
+        // 与 host 同取 OpResCtx.res[2]；非法值回退 2，模板按 meshDie/closDie 恒产出两个 mission
+        const uint64_t missionCnt = newCcuFlag_ ? hcclNewContext_->res[2] : 0U;
+        missionNum = (missionCnt >= 1U && missionCnt <= KFC_MAX_MISSION_NUM) ? static_cast<uint8_t>(missionCnt) :
+                                                                               KFC_MAX_MISSION_NUM;
     } else if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSoleNHR) && newCcuFlag_) {
         // 2die 的 mission 数 = dieNum（资源期动态探测），host 经 OpResCtx.res[2] 下发；0/越界回退 1（兼容旧 host lib）
         const uint64_t missionCnt = hcclNewContext_->res[2];
