@@ -2355,6 +2355,79 @@ TEST_F(TestTiling, TestConfusionTransposeTiling)
     AscendC::GetConfusionTransposeTilingInfo(srcShape, stackBufferSize, typeSize, 15, tiling);
 }
 
+TEST_F(TestTiling, TestTransposeND2NZWithIntlv)
+{
+    constexpr uint32_t scene = 16;
+    struct ValidCase {
+        const char* name;
+        uint32_t height;
+        uint32_t width;
+    };
+    const ValidCase validCases[] = {
+        {"minAlignedShape", 16, 2},
+        {"alignedShape", 32, 256},
+        {"tailShape", 48, 258},
+    };
+    for (const auto& testCase : validCases) {
+        SCOPED_TRACE(testCase.name);
+        const AscendC::TensorShape shape({static_cast<int64_t>(testCase.height), static_cast<int64_t>(testCase.width)});
+        uint32_t maxSize = 1024;
+        uint32_t minSize = 512;
+        AscendC::GetTransposeMaxMinTmpSize(shape, sizeof(uint8_t), scene, maxSize, minSize);
+        EXPECT_EQ(maxSize, 0U);
+        EXPECT_EQ(minSize, 0U);
+
+        optiling::ConfusionTransposeTiling tiling;
+        tiling.set_param0(99);
+        tiling.set_param1(100);
+        tiling.set_param2(101);
+        AscendC::GetTransposeTilingInfo(shape, minSize, sizeof(uint8_t), scene, tiling);
+        EXPECT_EQ(tiling.get_param0(), 1U);
+        EXPECT_EQ(tiling.get_param1(), testCase.height);
+        EXPECT_EQ(tiling.get_param2(), testCase.width);
+
+        AscendC::tiling::ConfusionTransposeTiling kernelTiling;
+        kernelTiling.param0 = 99;
+        kernelTiling.param1 = 100;
+        kernelTiling.param2 = 101;
+        AscendC::GetTransposeTilingInfo(shape, minSize, sizeof(uint8_t), scene, kernelTiling);
+        EXPECT_EQ(kernelTiling.param0, 1U);
+        EXPECT_EQ(kernelTiling.param1, testCase.height);
+        EXPECT_EQ(kernelTiling.param2, testCase.width);
+    }
+
+    struct InvalidCase {
+        const char* name;
+        std::vector<int64_t> dims;
+        uint32_t typeSize;
+    };
+    const InvalidCase invalidCases[] = {
+        {"rankOne", {32}, sizeof(uint8_t)},
+        {"rankThree", {32, 256, 1}, sizeof(uint8_t)},
+        {"typeSizeTwoBytes", {32, 256}, 2},
+        {"typeSizeZero", {32, 256}, 0},
+        {"zeroHeight", {0, 256}, sizeof(uint8_t)},
+        {"negativeHeight", {-16, 256}, sizeof(uint8_t)},
+        {"zeroWidth", {32, 0}, sizeof(uint8_t)},
+        {"negativeWidth", {32, -2}, sizeof(uint8_t)},
+        {"sizeOverflow", {16777216, 256}, sizeof(uint8_t)},
+        {"heightUnaligned", {18, 256}, sizeof(uint8_t)},
+        {"widthUnaligned", {32, 33}, sizeof(uint8_t)},
+    };
+    for (const auto& testCase : invalidCases) {
+        SCOPED_TRACE(testCase.name);
+        const AscendC::TensorShape shape(testCase.dims);
+        optiling::ConfusionTransposeTiling tiling;
+        tiling.set_param0(99);
+        tiling.set_param1(100);
+        tiling.set_param2(101);
+        AscendC::GetTransposeTilingInfo(shape, 0, testCase.typeSize, scene, tiling);
+        EXPECT_EQ(tiling.get_param0(), 99U);
+        EXPECT_EQ(tiling.get_param1(), 100U);
+        EXPECT_EQ(tiling.get_param2(), 101U);
+    }
+}
+
 TEST_F(TestTiling, testReduceMaxTiling)
 {
     uint32_t maxSize;

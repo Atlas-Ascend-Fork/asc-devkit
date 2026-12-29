@@ -149,7 +149,7 @@ source_headers:
 
 【场景16：使用交织指令进行两维ND2NZ转置】
 
-支持在UB上使用[交织指令](../../basic_api/memory_vector_compute/data_rearrange_ISASI/Interleave.md)对二维ND Tensor转置为NZ。
+支持在UB上使用[交织指令](../../basic_api/memory_vector_compute/data_rearrange_ISASI/Interleave.md)，将\[H, W\] ND格式转置为\[W1, H1, H0, W0\] NZ格式，其中H = H1 \* H0，W = W1 \* W0，H1 = H/16，W1 = W/2，H0 = 16，W0 = 2，即输出形状为\[W/2, H/16, 16, 2\]。
 
 **图11**  场景16使用交织指令的ND2NZ转置  
 ![](../../../figures/scenario16_nd2nz_interleave_2.png "场景16使用交织指令的ND2NZ转置")
@@ -243,7 +243,7 @@ source_headers:
 
 计算过程如下：
 
-1. 调用内部计算逻辑，通过设置不同的源操作数地址序列，连续写入目的操作数地址中，将\[H, W\] ND格式转置为\[W1,H1,H0,W0\] NZ格式，H = H1 \* H0，W = W1 \* W0，H0=16，W0=2，src是ND格式，dst是NZ格式。
+1. 调用内部计算逻辑，通过设置不同的源操作数地址序列，连续写入目的操作数地址中，将\[H, W\] ND格式转置为\[W1, H1, H0, W0\] NZ格式，其中H = H1 \* H0，W = W1 \* W0，H1 = H/16，W1 = W/2，H0 = 16，W0 = 2，即输出形状为\[W/2, H/16, 16, 2\]，src是ND格式，dst是NZ格式。
 
 ## 函数原型
 
@@ -326,6 +326,9 @@ enum class TransposeType : uint8_t {
   <!-- npu="950" id14 -->
   Ascend 950PR&950DT系列产品
   <!-- end id14 -->
+- 场景16仅支持二维\[H, W\]输入，且数据类型仅支持int8_t、uint8_t。
+- 场景16要求H、W均大于0，H为16的整数倍，W为2的整数倍，且H \* W不超过uint32_t的最大值。
+- 场景16无需临时空间，GetTransposeMaxMinTmpSize接口返回的maxValue、minValue均为0。
 <!-- end id12 -->
 
 ## 调用示例

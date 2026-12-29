@@ -488,98 +488,46 @@ __aicore__ inline void ConfusionTranspose210(
     }
 }
 
+__simd_vf__ inline void ConfusionTransposeND2NZWithInlvVFImpl(
+    __ubuf__ uint16_t* dst, __ubuf__ uint16_t* src, uint32_t height, uint32_t pairs, uint32_t rows)
+{
+    constexpr uint32_t blockPairs = 32 / sizeof(uint16_t);
+    Reg::RegTensor<uint16_t> stride, evenIndex, oddIndex, even, odd, result, unused;
+    Reg::UnalignReg storeReg;
+    uint32_t count = rows / 2;
+    Reg::MaskReg mask = Reg::UpdateMask<uint16_t>(count);
+    Arange((Reg::RegTensor<int16_t>&)stride, static_cast<int16_t>(0));
+    Muls(stride, stride, static_cast<uint16_t>(pairs * 2), mask);
+    for (uint32_t col = 0; col < pairs; ++col) {
+        __ubuf__ uint16_t* out = dst + col * height;
+        for (uint32_t row = 0; row < height; row += rows) {
+            const uint32_t evenBase = row * pairs + col;
+            const uint32_t oddBase = evenBase + pairs;
+            Reg::Adds(evenIndex, stride, static_cast<uint16_t>(evenBase % blockPairs), mask);
+            Reg::Adds(oddIndex, stride, static_cast<uint16_t>(oddBase % blockPairs), mask);
+            Reg::Gather(even, src + (evenBase - evenBase % blockPairs), evenIndex, mask);
+            Reg::Gather(odd, src + (oddBase - oddBase % blockPairs), oddIndex, mask);
+            Reg::Interleave<uint16_t>(result, unused, even, odd);
+            Reg::StoreUnAlign(out, result, storeReg, rows);
+        }
+        Reg::StoreUnAlignPost(out, storeReg, 0);
+    }
+}
+
 template <typename T>
 __aicore__ inline void ConfusionTransposeND2NZWithInlv(
     const LocalTensor<T>& dstTensor, const LocalTensor<T>& srcTensor, ConfusionTranspose210Tiling& tiling)
 {
-    ConfusionTransposeND2NZWithInlvImpl(
-        (__ubuf__ T*)dstTensor.GetPhyAddr(), (__ubuf__ T*)srcTensor.GetPhyAddr(), tiling);
-}
-
-template <typename T>
-__simd_vf__ inline void ConfusionTransposeND2NZWithInlvVFImpl(
-    __ubuf__ T* dstAddr, __ubuf__ T* srcAddr, uint32_t regWidth, uint32_t c0Size, uint32_t factor, uint32_t height,
-    uint32_t width, uint32_t tailWidth, uint16_t repeatTimes)
-{
-    AscendC::Reg::RegTensor<T> vSrcReg0;
-    AscendC::Reg::RegTensor<T> vSrcReg1;
-    AscendC::Reg::RegTensor<T> vDstReg0;
-    AscendC::Reg::RegTensor<T> vDstReg1;
-    AscendC::Reg::MaskReg mask = AscendC::Reg::CreateMask<T, Reg::MaskPattern::ALL>();
-    uint32_t srcOffset = 0;
-    uint32_t dstOffset = 0;
-    const uint16_t heightLoopNum = height / factor;
-    for (uint16_t i = 0; i < repeatTimes; i++) {
-        srcOffset = i * regWidth;
-        dstOffset = i * regWidth * heightLoopNum * factor;
-        for (uint16_t j = 0; j < heightLoopNum; j++) {
-            uint64_t rowStrideAddr = uint64_t(srcAddr + srcOffset + factor * j * width);
-            uint64_t neighborStrideAddr = uint64_t(srcAddr + srcOffset + (factor * j + 1) * width);
-
-            AscendC::Reg::LoadAlign<T, Reg::DataCopyMode::DATA_BLOCK_COPY, Reg::PostLiteral::POST_MODE_NORMAL>(
-                vSrcReg0, (__ubuf__ T*&)rowStrideAddr, 1, 0, mask);
-            AscendC::Reg::LoadAlign<T, Reg::DataCopyMode::DATA_BLOCK_COPY, Reg::PostLiteral::POST_MODE_NORMAL>(
-                vSrcReg1, (__ubuf__ T*&)neighborStrideAddr, 1, 0, mask);
-            AscendC::Reg::Interleave<T>(vDstReg0, vDstReg1, vSrcReg0, vSrcReg1);
-
-            uint64_t dstRowStrideAddr = uint64_t(dstAddr + dstOffset + j * c0Size);
-            AscendC::Reg::StoreAlign<T, Reg::DataCopyMode::DATA_BLOCK_COPY, Reg::PostLiteral::POST_MODE_NORMAL>(
-                (__ubuf__ T*&)dstRowStrideAddr, vDstReg0, heightLoopNum, 0, mask);
-
-            uint64_t dstNerborStrideAddr = uint64_t(dstAddr + dstOffset + regWidth * heightLoopNum + j * c0Size);
-            AscendC::Reg::StoreAlign<T, Reg::DataCopyMode::DATA_BLOCK_COPY, Reg::PostLiteral::POST_MODE_NORMAL>(
-                (__ubuf__ T*&)dstNerborStrideAddr, vDstReg1, heightLoopNum, 0, mask);
-        }
+    constexpr uint32_t blockRows = 16;
+    constexpr uint32_t pairBytes = sizeof(uint16_t);
+    constexpr uint32_t maxStride = UINT16_MAX - (32 / pairBytes - 1);
+    uint32_t rows = blockRows;
+    while (rows > 2 && tiling.dim2 > maxStride / (rows / 2 - 1)) {
+        rows /= 2;
     }
-
-    if (tailWidth) {
-        if (repeatTimes != 0) {
-            srcOffset += regWidth;
-            dstOffset += regWidth * heightLoopNum * factor;
-        }
-        const uint32_t regWidthHalf = GetVecLen() / 2;
-        for (uint16_t j = 0; j < heightLoopNum; j++) {
-            uint64_t rowStrideAddr = uint64_t(srcAddr + srcOffset + factor * j * width);
-            uint64_t neighborStrideAddr = uint64_t(srcAddr + srcOffset + (factor * j + 1) * width);
-            uint32_t mask_size = tailWidth * factor;
-            if (tailWidth > regWidthHalf) {
-                mask_size = regWidth;
-            }
-            AscendC::Reg::MaskReg mask = AscendC::Reg::UpdateMask<T>(mask_size);
-            AscendC::Reg::LoadAlign<T, Reg::DataCopyMode::DATA_BLOCK_COPY, Reg::PostLiteral::POST_MODE_NORMAL>(
-                vSrcReg0, (__ubuf__ T*&)rowStrideAddr, 1, 0, mask);
-            AscendC::Reg::LoadAlign<T, Reg::DataCopyMode::DATA_BLOCK_COPY, Reg::PostLiteral::POST_MODE_NORMAL>(
-                vSrcReg1, (__ubuf__ T*&)neighborStrideAddr, 1, 0, mask);
-            AscendC::Reg::Interleave<T>(vDstReg0, vDstReg1, vSrcReg0, vSrcReg1);
-
-            uint64_t dstRowStrideAddr = uint64_t(dstAddr + dstOffset + j * c0Size);
-            AscendC::Reg::StoreAlign<T, Reg::DataCopyMode::DATA_BLOCK_COPY, Reg::PostLiteral::POST_MODE_NORMAL>(
-                (__ubuf__ T*&)dstRowStrideAddr, vDstReg0, heightLoopNum, 0, mask);
-
-            if (tailWidth > regWidthHalf) {
-                mask_size = tailWidth * factor - regWidth;
-                AscendC::Reg::MaskReg mask1 = AscendC::Reg::UpdateMask<T>(mask_size);
-                uint64_t dstNerborStrideAddr = uint64_t(dstAddr + dstOffset + regWidth * heightLoopNum + j * c0Size);
-                AscendC::Reg::StoreAlign<T, Reg::DataCopyMode::DATA_BLOCK_COPY, Reg::PostLiteral::POST_MODE_NORMAL>(
-                    (__ubuf__ T*&)dstNerborStrideAddr, vDstReg1, heightLoopNum, 0, mask1);
-            }
-        }
-    }
-}
-
-template <typename T>
-__aicore__ inline void ConfusionTransposeND2NZWithInlvImpl(
-    __ubuf__ T* dstAddr, __ubuf__ T* srcAddr, ConfusionTranspose210Tiling& tiling)
-{
-    constexpr uint32_t regWidth = GetVecLen(); // vf reg length (VL-general: 3510=256, 5162=32)
-    constexpr uint32_t c0Size = 32;            // fractal size
-    constexpr uint32_t factor = 2;             // row factor
-    uint32_t height = tiling.dim1;
-    uint32_t width = tiling.dim2;
-    uint32_t tailWidth = width % regWidth;
-    uint16_t repeatTimes = width / regWidth;
-    ConfusionTransposeND2NZWithInlvVFImpl<T>(
-        dstAddr, srcAddr, regWidth, c0Size, factor, height, width, tailWidth, repeatTimes);
+    ConfusionTransposeND2NZWithInlvVFImpl(
+        (__ubuf__ uint16_t*)dstTensor.GetPhyAddr(), (__ubuf__ uint16_t*)srcTensor.GetPhyAddr(), tiling.dim1,
+        tiling.dim2 / pairBytes, rows);
 }
 } // namespace AscendC
 #endif // IMPL_TRANSPOSE_CONFUSION_TRANSPOSE_CONFUSION_TRANSPOSE_C310_IMPL_H

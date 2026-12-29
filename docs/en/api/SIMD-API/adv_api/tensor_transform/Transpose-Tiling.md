@@ -75,7 +75,12 @@ None
 
 ## Constraints
 
-None
+<!-- npu="950,960" id13 -->
+- Scenario 16 supports only 2D \[H, W\] input, and the supported data types are int8_t and uint8_t.
+- In scenario 16, H and W must be greater than 0, H must be an integer multiple of 16, W must be an integer multiple of 2, and H \* W must not exceed the maximum value of uint32_t.
+- The output of scenario 16 is in NZ format, with the shape \[W/2, H/16, 16, 2\], where W1 = W/2, H1 = H/16, H0 = 16, and W0 = 2.
+- Scenario 16 requires no temporary space. The maxValue and minValue values returned by the GetTransposeMaxMinTmpSize API are both 0.
+<!-- end id13 -->
 
 ## Examples
 

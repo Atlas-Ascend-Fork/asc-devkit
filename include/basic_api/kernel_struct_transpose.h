@@ -59,7 +59,7 @@ enum class TransposeType : uint8_t {
     TRANSPOSE_ND2ND_021,       // [H, W]->[W, H], [N, H, W]->[N, W, H]
     TRANSPOSE_ND2ND_102,       // [N, H, W]->[H, N, W]
     TRANSPOSE_ND2ND_210,       // [N, H, W]->[W, H, N]
-    TRANSPOSE_ND2NZ_WITH_INTLV // [N, D] -> [N, Z]
+    TRANSPOSE_ND2NZ_WITH_INTLV // [H, W] -> [W/2, H/16, 16, 2]
 #endif
 };
 

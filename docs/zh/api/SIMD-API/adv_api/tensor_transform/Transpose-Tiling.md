@@ -90,7 +90,12 @@ platforms: []
 
 ## 约束说明
 
-无
+<!-- npu="950,960" id39 -->
+- 场景16仅支持二维\[H, W\]输入，且数据类型仅支持int8_t、uint8_t。
+- 场景16要求H、W均大于0，H为16的整数倍，W为2的整数倍，且H \* W不超过uint32_t的最大值。
+- 场景16的输出为NZ格式，输出shape为\[W/2, H/16, 16, 2\]，其中W1 = W/2，H1 = H/16，H0 = 16，W0 = 2。
+- 场景16无需临时空间，GetTransposeMaxMinTmpSize接口返回的maxValue、minValue均为0。
+<!-- end id39 -->
 
 ## 调用示例
 

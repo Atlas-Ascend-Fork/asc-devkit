@@ -125,7 +125,7 @@ Supports swapping the first and third dimensions of a 3D Tensor on the UB.
 
 [Scenario 16: Using the interleave instruction to perform 2D ND2NZ transpose]
 
-Supports using the [interleave instruction](../../basic_api/memory_vector_compute/data_rearrange_ISASI/Interleave.md) on the UB to transpose a 2D ND Tensor to NZ.
+Supports using the [interleave instruction](../../basic_api/memory_vector_compute/data_rearrange_ISASI/Interleave.md) on the UB to transpose an \[H, W\] ND tensor to an \[W1, H1, H0, W0\] NZ tensor, where H = H1 \* H0, W = W1 \* W0, H1 = H/16, W1 = W/2, H0 = 16, and W0 = 2. The output shape is \[W/2, H/16, 16, 2\].
 
 **Figure 11**  ND2NZ transpose using the interleave instruction in scenario 16  
 ![](../../../figures/scenario16_nd2nz_interleave_2.png "ND2NZ transpose using the interleave instruction in scenario 16")
@@ -219,7 +219,7 @@ The conversion processes of scenarios 14 and 15 are basically the same as the 3D
 
 The computation process is as follows:
 
-1.  Invoke the internal computation logic to continuously write into the destination operand addresses by configuring different source operand address sequences, transposing \[H, W\] from ND format into \[W1,H1,H0,W0\] NZ format, where H = H1 \* H0, W = W1 \* W0, H0 = 16, W0 = 2. src is in ND format and dst is in NZ format.
+1. Invoke the internal computation logic to continuously write into the destination operand addresses by configuring different source operand address sequences, transposing \[H, W\] from ND format into \[W1, H1, H0, W0\] NZ format, where H = H1 \* H0, W = W1 \* W0, H1 = H/16, W1 = W/2, H0 = 16, and W0 = 2. The output shape is \[W/2, H/16, 16, 2\]. src is in ND format and dst is in NZ format.
 
 ## Prototype
 
@@ -295,6 +295,9 @@ None
 <!-- npu="950" id11 -->
 -   Scenarios 13 to 16 are supported only on the Ascend 950PR&950DT products.
 -   On the Ascend 950PR&950DT products, scenarios 13 to 16 do not support space reuse between dst and src.
+- Scenario 16 supports only 2D \[H, W\] input, and the supported data types are int8_t and uint8_t.
+- In scenario 16, H and W must be greater than 0, H must be an integer multiple of 16, W must be an integer multiple of 2, and H \* W must not exceed the maximum value of uint32_t.
+- Scenario 16 requires no temporary space. The maxValue and minValue values returned by the GetTransposeMaxMinTmpSize API are both 0.
 <!-- end id11 -->
 
 ## Examples

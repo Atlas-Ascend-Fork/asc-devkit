@@ -51,7 +51,7 @@ enum class TransposeType {
     TRANSPOSE_ND2ND_021,       // [H, W]->[W, H], [N, H, W]->[N, W, H]
     TRANSPOSE_ND2ND_102,       // [N, H, W]->[H, N, W]
     TRANSPOSE_ND2ND_210,       // [N, H, W]->[W, H, N]
-    TRANSPOSE_ND2NZ_WITH_INTLV // [N, D] -> [N, Z]
+    TRANSPOSE_ND2NZ_WITH_INTLV // [H, W] -> [W/2, H/16, 16, 2]
 };
 
 // scene1/2：srcShape[B, A1, A2, A3]
@@ -389,6 +389,25 @@ inline void GetConfusionTranspose210MaxMinTmpSize(
     minValue = 0;
 }
 
+inline void GetConfusionTransposeND2NZWithIntlvTilingInfo(
+    const AscendC::TensorShape& srcShape, uint32_t typeSize, optiling::ConfusionTransposeTiling& tiling)
+{
+    constexpr uint32_t rank = 2;
+    constexpr uint32_t blockWidth = 2;
+    const auto dims = srcShape.GetDims();
+    ASCENDC_HOST_ASSERT(typeSize == sizeof(uint8_t), return, "Scene 16 requires one-byte elements.");
+    ASCENDC_HOST_ASSERT(dims.size() == rank, return, "Scene 16 requires a two-dimensional input.");
+    ASCENDC_HOST_ASSERT(
+        dims[0] > 0 && dims[1] > 0 && dims[0] <= UINT32_MAX / dims[1], return,
+        "Scene 16 requires positive dimensions and a size that fits uint32_t.");
+    ASCENDC_HOST_ASSERT(
+        dims[0] % BLOCK_CUBE == 0 && dims[1] % blockWidth == 0, return,
+        "Scene 16 requires H divisible by 16 and W divisible by 2.");
+    tiling.set_param0(1);
+    tiling.set_param1(static_cast<uint32_t>(dims[0]));
+    tiling.set_param2(static_cast<uint32_t>(dims[1]));
+}
+
 void GetTransposeTilingInfo(
     const AscendC::TensorShape& srcShape, const uint32_t stackBufferSize, const uint32_t typeSize,
     const uint32_t transposeTypeIn, optiling::ConfusionTransposeTiling& tiling)
@@ -412,6 +431,8 @@ void GetTransposeTilingInfo(
         GetConfusionTranspose102TilingInfo(srcShape, stackBufferSize, typeSize, tiling);
     } else if (static_cast<TransposeType>(transposeTypeIn) == TransposeType::TRANSPOSE_ND2ND_210) {
         GetConfusionTranspose210TilingInfo(srcShape, stackBufferSize, typeSize, tiling);
+    } else if (static_cast<TransposeType>(transposeTypeIn) == TransposeType::TRANSPOSE_ND2NZ_WITH_INTLV) {
+        GetConfusionTransposeND2NZWithIntlvTilingInfo(srcShape, typeSize, tiling);
     }
 }
 
@@ -461,6 +482,9 @@ void GetTransposeMaxMinTmpSize(
         GetConfusionTranspose102MaxMinTmpSize(srcShape, typeSize, maxValue, minValue);
     } else if (static_cast<TransposeType>(transposeTypeIn) == TransposeType::TRANSPOSE_ND2ND_210) {
         GetConfusionTranspose210MaxMinTmpSize(srcShape, typeSize, maxValue, minValue);
+    } else if (static_cast<TransposeType>(transposeTypeIn) == TransposeType::TRANSPOSE_ND2NZ_WITH_INTLV) {
+        maxValue = 0;
+        minValue = 0;
     }
 }
 

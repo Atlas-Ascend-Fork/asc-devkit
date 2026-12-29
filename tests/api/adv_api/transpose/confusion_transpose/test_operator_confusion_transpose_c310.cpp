@@ -8,6 +8,7 @@
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 #include <gtest/gtest.h>
+#include <vector>
 #define private public
 #define protected public
 #include "kernel_operator.h"
@@ -190,6 +191,7 @@ private:
     uint32_t dim2;
     TransposeType transposetype;
 };
+
 } // namespace testCase
 
 template <
@@ -248,6 +250,114 @@ TEST_P(ConfusionTranposeTestsuite, ConfusionTranposeTestCase)
     param.cal_func(x, y);
     for (int32_t i = 0; i < (sizeof(y) / sizeof(y[0])); i++) {
         EXPECT_EQ(y[i], 0x00);
+    }
+}
+
+namespace AscendC {
+class KernelConfusionTransposeND2NZWithIntlv {
+public:
+    __aicore__ inline void Init(__gm__ uint8_t* dstGm, __gm__ uint8_t* srcGm, uint32_t heightIn, uint32_t widthIn)
+    {
+        height = heightIn;
+        width = widthIn;
+        srcGlobal.SetGlobalBuffer(srcGm);
+        dstGlobal.SetGlobalBuffer(dstGm);
+        pipe.InitBuffer(inQueueSrc, 1, height * width);
+        pipe.InitBuffer(outQueueDst, 1, height * width);
+    }
+
+    __aicore__ inline void Process()
+    {
+        CopyIn();
+        Compute();
+        CopyOut();
+    }
+
+private:
+    __aicore__ inline void CopyIn()
+    {
+        LocalTensor<uint8_t> srcLocal = inQueueSrc.AllocTensor<uint8_t>();
+        DataCopy(srcLocal, srcGlobal, height * width);
+        inQueueSrc.EnQue(srcLocal);
+    }
+
+    __aicore__ inline void Compute()
+    {
+        LocalTensor<uint8_t> srcLocal = inQueueSrc.DeQue<uint8_t>();
+        LocalTensor<uint8_t> dstLocal = outQueueDst.AllocTensor<uint8_t>();
+
+        uint32_t srcOriShape[] = {height, width};
+        uint32_t srcShape[] = {height, width};
+        ShapeInfo srcShapeInfo(2, srcShape, 2, srcOriShape, DataFormat::ND);
+        srcLocal.SetShapeInfo(srcShapeInfo);
+
+        uint32_t dstShape[] = {width / 2, height / 16, 16, 2};
+        ShapeInfo dstShapeInfo(4, dstShape, 2, srcOriShape, DataFormat::NZ);
+        dstLocal.SetShapeInfo(dstShapeInfo);
+
+        ConfusionTransposeTiling tiling;
+        tiling.param0 = 1;
+        tiling.param1 = height;
+        tiling.param2 = width;
+        AscendC::ConfusionTranspose(dstLocal, srcLocal, TransposeType::TRANSPOSE_ND2NZ_WITH_INTLV, tiling);
+
+        outQueueDst.EnQue(dstLocal);
+        inQueueSrc.FreeTensor(srcLocal);
+    }
+
+    __aicore__ inline void CopyOut()
+    {
+        LocalTensor<uint8_t> dstLocal = outQueueDst.DeQue<uint8_t>();
+        DataCopy(dstGlobal, dstLocal, height * width);
+        outQueueDst.FreeTensor(dstLocal);
+    }
+
+private:
+    TPipe pipe;
+    TQue<TPosition::VECIN, 1> inQueueSrc;
+    TQue<TPosition::VECOUT, 1> outQueueDst;
+    GlobalTensor<uint8_t> srcGlobal;
+    GlobalTensor<uint8_t> dstGlobal;
+    uint32_t height = 0;
+    uint32_t width = 0;
+};
+} // namespace AscendC
+
+template <uint32_t height, uint32_t width>
+__aicore__ inline void MainConfusionTransposeND2NZWithIntlv(GM_ADDR dstGm, GM_ADDR srcGm)
+{
+    AscendC::KernelConfusionTransposeND2NZWithIntlv op;
+    op.Init(dstGm, srcGm, height, width);
+    op.Process();
+}
+
+struct ConfusionTransposeND2NZWithIntlvTestParams {
+    uint32_t height;
+    uint32_t width;
+    void (*cal_func)(uint8_t*, uint8_t*);
+};
+
+class ConfusionTransposeND2NZWithIntlvTestsuite
+    : public testing::Test,
+      public testing::WithParamInterface<ConfusionTransposeND2NZWithIntlvTestParams> {
+protected:
+    void SetUp() { AscendC::SetGCoreType(2); }
+    void TearDown() { AscendC::SetGCoreType(0); }
+};
+
+INSTANTIATE_TEST_CASE_P(
+    TEST_OPEARATION_CONFUSION_TRANSPOSE, ConfusionTransposeND2NZWithIntlvTestsuite,
+    ::testing::Values(ConfusionTransposeND2NZWithIntlvTestParams{16, 2, MainConfusionTransposeND2NZWithIntlv<16, 2>}));
+
+TEST_P(ConfusionTransposeND2NZWithIntlvTestsuite, ConfusionTransposeND2NZWithIntlvTestCase)
+{
+    const auto param = GetParam();
+    std::vector<uint8_t> srcGm(param.height * param.width, 0);
+    std::vector<uint8_t> dstGm(param.height * param.width, 0);
+
+    param.cal_func(dstGm.data(), srcGm.data());
+    for (const auto value : dstGm) {
+        EXPECT_EQ(value, 0);
     }
 }
 
