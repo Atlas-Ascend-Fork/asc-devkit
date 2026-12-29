@@ -94,6 +94,9 @@ set(HCCL_SELECTOR_PRODUCT_SOURCES
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/executor/all_reduce_nhr_multilink_utils.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/aicpu/ins_temp_all_reduce_nhr_multilink.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/executor/ins_v2_all_reduce_sole_executor.cc
+    # AR Sequence（CcuSchedAllReduceSequenceMeshNHR）四段 executor + 两级 topo 匹配
+    ${HCCL_CC_SRC_DIR}/ops/all_reduce/executor/ins_v2_all_reduce_sequence_executor.cc
+    ${HCCL_CC_SRC_DIR}/ops/op_common/topo/topo_match_two_level.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/ccu/ccu_temp_kfc_all_reduce_mesh_1D_mem2mem.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/ccu/kernel/ccu_kernel_kfc_all_reduce_mesh1d_mem2mem.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/ccu/ccu_temp_kfc_all_reduce_nhr_1d_mem2mem.cc
@@ -174,9 +177,13 @@ add_executable(
     ${HCCL_MC2_CCU_REDUCE_SCATTER_DIR}/ccu_reduce_scatter_nhr_multilink_adapter.cc
     ${HCCL_MC2_CCU_REDUCE_SCATTER_DIR}/ccu_reduce_scatter_nhr_2die_adapter.cc
     ${HCCL_MC2_CCU_ALL_REDUCE_DIR}/all_reduce_testcase.cpp
+    ${HCCL_MC2_CCU_ALL_REDUCE_DIR}/all_reduce_sequence_testcase.cpp
+    ${HCCL_MC2_CCU_ALL_REDUCE_DIR}/kfc_server_calcres_testcase.cpp
     ${HCCL_MC2_CCU_ALL_REDUCE_DIR}/ccu_all_reduce_mesh1d_mem2mem_adapter.cc
+    ${HCCL_MC2_CCU_ALL_REDUCE_DIR}/ccu_all_reduce_sequence_adapter.cc
     ${HCCL_MC2_CCU_ALL_REDUCE_DIR}/ccu_all_reduce.cc
     ${HCCL_MC2_CCU_ALL_REDUCE_DIR}/ccu_all_reduce_selector_testcase.cc
+    ${HCCL_MC2_CCU_ALL_REDUCE_DIR}/all_reduce_sequence_executor_testcase.cpp
     ${HCCL_MC2_CCU_ALL_REDUCE_DIR}/aicpu_all_reduce_selector_testcase.cc
     ${HCCL_MC2_CCU_ALL_GATHER_DIR}/all_gather_testcase.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/ccu_resource_test.cpp

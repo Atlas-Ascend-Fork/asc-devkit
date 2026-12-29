@@ -327,6 +327,9 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
         } else if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSoleNHRMultiLink)) {
             ccuUsedXnNum_ = KFC_AR_SOLE_NHR_ML_PARAM_NUM;
             CcuPrepareForAllReduceSoleNhrMultiLinkM2M(&handleParamGM_[handleId]);
+        } else if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSequenceMeshNHR)) {
+            ccuUsedXnNum_ = KFC_AR_SEQ_PARAM_NUM;
+            CcuPrepareForAllReduceSequenceM2M(&handleParamGM_[handleId]);
         } else {
             ccuUsedXnNum_ = 26;
             CcuPrepareForAllReduceM2M(&handleParamGM_[handleId]);
@@ -550,6 +553,32 @@ __aicore__ inline HcclHandle HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, conf
         return INVALID_HANDLE_ID;
     }
 
+    // AR Sequence 入口门禁，L0/L1 取自 res 槽位（host 打包），prepare 同口径解码。
+    // 拒载条件：层级缺失；cclBuff 半区小于 level-0 域末块（前后半区都存放本 rank 的块，末块为域内最大块，
+    // 各 rank 判定一致）。count 不整除与 count < L0×L1 由尾块切分支持，不拒载。
+    if (newCcuFlag_ &&
+        GetAlgorithmType(handleId) == static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSequenceMeshNHR)) {
+        uint64_t l0 = 0U;
+        uint64_t l1 = 0U;
+        ArSeqDecodeLevelSize(hcclNewContext_->res[KFC_AR_SEQ_RES_IDX_LEVEL_SIZE], l0, l1);
+        if (l0 == 0U || l1 == 0U) {
+            KERNEL_LOG(
+                KERNEL_ERROR, "AR Sequence requires non-zero L0xL1[%llux%llu].", static_cast<unsigned long long>(l0),
+                static_cast<unsigned long long>(l1));
+            return INVALID_HANDLE_ID;
+        }
+        const uint64_t tailBytes = ArSeqTailCount(commonPrepareParam.count, l0) * dataTypeSize;
+        const uint64_t cclHalf = hcclNewContext_->res[4] / KFC_AR_SEQ_CCL_BUFF_REGIONS;
+        if (cclHalf < tailBytes) {
+            KERNEL_LOG(
+                KERNEL_ERROR, "AR Sequence count[%llu] L0xL1[%llux%llu] tailBlock[%llu] exceeds cclBuff half[%llu].",
+                static_cast<unsigned long long>(commonPrepareParam.count), static_cast<unsigned long long>(l0),
+                static_cast<unsigned long long>(l1), static_cast<unsigned long long>(tailBytes),
+                static_cast<unsigned long long>(cclHalf));
+            return INVALID_HANDLE_ID;
+        }
+    }
+
     InitHandleInfo(handleId);
     uint64_t reqId = handleId == 0 ? 0 : handleReqId_[handleId - 1] + handleRepeatCnt_[handleId - 1];
     handleReqId_[handleId] = (uint8_t)(reqId % CCU_MAX_MSG_NUM);
@@ -683,6 +712,7 @@ __aicore__ inline uint8_t HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>
         algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherParallelMeshNHRMultiLink) ||
         algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherParallelMeshNHR) ||
         algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllGatherSequenceMeshNHR) ||
+        algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSequenceMeshNHR) ||
         algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllSoleMeshConcurrent) ||
         algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterConcurMeshNHRMultiLink) ||
         algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMeshConcurrent) ||

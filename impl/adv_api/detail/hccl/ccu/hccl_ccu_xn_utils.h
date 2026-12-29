@@ -197,6 +197,23 @@ __aicore__ inline void CalcGoSize(
         goSize[3] = p;
     }
 }
+
+// AR Sequence level-0 域末块（向下取整，余数归最后一个 rank）；门禁与 prepare 共用
+__aicore__ inline uint64_t ArSeqTailCount(uint64_t count, uint64_t rankSizeLevel0)
+{
+    return count / rankSizeLevel0 + count % rankSizeLevel0;
+}
+
+// OpResCtx.res 槽位：host 打包的两级组大小，低 32 位 L0、高 32 位 L1
+constexpr uint32_t KFC_AR_SEQ_RES_IDX_LEVEL_SIZE = 6U;
+// cclBuff 分前后两区：前半 RS 规约区，后半 AG 接收区，两区都存放本 rank 的块
+constexpr uint64_t KFC_AR_SEQ_CCL_BUFF_REGIONS = 2U;
+
+__aicore__ inline void ArSeqDecodeLevelSize(uint64_t packedLevelSize, uint64_t& levelSize0, uint64_t& levelSize1)
+{
+    levelSize0 = static_cast<uint32_t>(packedLevelSize);
+    levelSize1 = static_cast<uint32_t>(packedLevelSize >> 32U);
+}
 } // namespace AscendC
 
 #endif

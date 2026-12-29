@@ -38,6 +38,7 @@ static_assert(
     KFC_RS_SOLE_MESH_2DIE_PARAM_NUM <= CCU_USED_XN_NUM, "SoleMesh2Die ReduceScatter parameters exceed XN capacity");
 static_assert(KFC_PARALLEL_AG_STORAGE_NUM <= CCU_USED_XN_NUM, "Parallel AllGather parameters exceed XN capacity");
 static_assert(KFC_SEQUENCE_AG_STORAGE_NUM <= CCU_USED_XN_NUM, "Sequence AllGather parameters exceed XN capacity");
+static_assert(KFC_AR_SEQ_PARAM_NUM <= CCU_USED_XN_NUM, "AR Sequence parameters exceed XN capacity");
 static_assert(CCU_USED_XN_NUM <= CCU_MSG_XN_NUM, "KFC loaded parameters exceed the message slot");
 
 __aicore__ inline void CalcPeerOnlyChunkParams(uint64_t sliceSize, uint64_t* tailSize, uint64_t* chunkLoopNum)
@@ -576,7 +577,7 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
 // D4 双 die：按 dieSplitRatioPermille（res[1]，注册期 GetChannelBwCoeff 带宽比）切分
 // die0/die1 尺寸（RS 2die SplitDataFor2Dies 口径），双 mission 共享同一参数帧、kernelArg.axisId
 // 区分实例；单 die（permille=1000）不切分，等价单 die 语义。
-// 常量参数（die0LastSize=die0Size、repeatNum=1、三 stride=0）由 kernel 内联。
+// 常量参数（repeatNum=1、三 stride=0）由 kernel 内联。
 // 布局见 KfcAllGatherSoleNhrParamIndex，与 KFC dispatch、kernel 形参逐槽一致。
 // TopoMatch1D 生成全域单层（sub-rank == 全局 rank），ccuParam_.rankId 口径与 kernel rankId 一致。
 template <const auto& config>
@@ -1186,6 +1187,99 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     KERNEL_LOG(
         KERNEL_INFO, "RS sole-Mesh-2die prepare: slice=0x%llx, stride=0x%llx, rankOffset=0x%llx, eq=%llu\n", sliceSize,
         sliceStride, currentRankSliceInputOffset, isInputOutputEqual);
+}
+
+// AR Sequence（CcuSchedAllReduceSequenceMeshNHR）AIV prepare：四段参数的每轮拆分与装帧。
+// 布局见 KfcAllReduceSequenceParamIndex（与 KFC dispatch、kernel 形参三方一致）。
+// 两级切分向下取整、余数归最后一个 rank：slice1 = count/L0，tail1 = slice1 + count%L0；块内再按 L1 切。
+// 各槽取值：段① chunk 三参、段④ goSize 与 AG_INTRA_SLICE_SIZE 按本 rank 的块；inter 的片大小为组内统一值
+// （slice2 = 块/L1 向下取整，tail2 = slice2 + 余数），inter goSize 按本 rank 的片。
+template <const auto& config>
+__aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::CcuPrepareForAllReduceSequenceM2M(
+    __gm__ CommonPrepareParamCcu* commParam)
+{
+    const uint64_t dataTypeSize = GetHcclDataTypeSize(commParam->dataType);
+    const uint64_t totalSize = commParam->count * dataTypeSize; // AR 每 rank 全量
+    const uint64_t repeatOffset = totalSize * ccuParam_.repeatIndex;
+    // 两级组大小由 host 打包在 res 槽位；非新协议路径读不到，为 0
+    uint64_t l0 = 0U;
+    uint64_t l1 = 0U;
+    if (newCcuFlag_) {
+        ArSeqDecodeLevelSize(hcclNewContext_->res[KFC_AR_SEQ_RES_IDX_LEVEL_SIZE], l0, l1);
+    }
+    if (l0 == 0U || l1 == 0U) {
+        // 层级缺失（旧 host lib 混搭/未写该槽）时不装帧并写哨兵 opId：残留的真实 opId 会让 server 按旧帧参数执行四段
+        KERNEL_LOG(KERNEL_ERROR, "AR seq prepare: invalid level topology, l0=%llu, l1=%llu\n", l0, l1);
+        xnData_[KFC_AR_SEQ_OP_ID] = UINT64_MAX - 2U;
+        return;
+    }
+    const uint64_t rankIdxLevel0 = ccuParam_.rankId % l0;
+
+    // cclBuff 双区与 scratch
+    const uint64_t cclFront = newCcuFlag_ ? hcclNewContext_->res[3] : 0U;
+    const uint64_t cclSize = newCcuFlag_ ? hcclNewContext_->res[4] : 0U;
+    const uint64_t cclRear = cclFront + cclSize / KFC_AR_SEQ_CCL_BUFF_REGIONS;
+    const uint64_t scratch = ccuParam_.scratchAddr; // res[0]，段① PULL 暂存
+
+    const uint64_t slice1 = commParam->count / l0;
+    const uint64_t tail1 = ArSeqTailCount(commParam->count, l0);
+    const uint64_t myBlockCount = (rankIdxLevel0 == l0 - 1U) ? tail1 : slice1;
+    const uint64_t slice2 = myBlockCount / l1;
+    const uint64_t tail2 = slice2 + myBlockCount % l1;
+    const uint64_t rankIdxLevel1 = ccuParam_.rankId / l0;
+    const uint64_t myInterCount = (rankIdxLevel1 == l1 - 1U) ? tail2 : slice2;
+    const uint64_t myBlockBytes = myBlockCount * dataTypeSize;
+
+    // 段① PULL 份偏移（读方自己的 rankIdxLevel0 × slice1，对端广播裸基址后由读方加）
+    const uint64_t intraRankSliceOffset = rankIdxLevel0 * slice1 * dataTypeSize;
+    // 段① chunk 分解（scratch=128MB 契约，域内 rankSize=l0），按本 rank 的块
+    constexpr uint64_t scratchSize = 128 * 1024 * 1024; // 与 host alloc_ctx_res.cc 对齐（双端契约）
+    constexpr uint64_t chunkAlign = 128U;
+    const uint64_t chunkSize = scratchSize / l0 / chunkAlign * chunkAlign;
+    const uint64_t fullChunkCount = myBlockBytes == 0U ? 0U : (myBlockBytes - 1U) / chunkSize;
+    const uint64_t chunkCount = myBlockBytes == 0U ? 0U : fullChunkCount + 1U;
+    const uint64_t chunkTail = myBlockBytes - fullChunkCount * chunkSize;
+
+    xnData_[KFC_AR_SEQ_OP_ID] = GetOpId(commParam);
+    xnData_[KFC_AR_SEQ_INPUT] = reinterpret_cast<uint64_t>(commParam->sendBuf) + repeatOffset;
+    xnData_[KFC_AR_SEQ_OUTPUT] = reinterpret_cast<uint64_t>(commParam->recvBuf) + repeatOffset;
+    xnData_[KFC_AR_SEQ_RS_INTRA_RANK_SLICE_OFFSET] = intraRankSliceOffset;
+    xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_TAIL_SIZE] = chunkTail;
+    xnData_[KFC_AR_SEQ_CCL_FRONT] = cclFront;
+    xnData_[KFC_AR_SEQ_CCL_REAR] = cclRear;
+    xnData_[KFC_AR_SEQ_SCRATCH] = scratch;
+    // 跨 mission 接力旗标每轮复位：xnData_ 跨轮保留，上一轮的 1 会让等待的 mission 在本轮的生产段完成之前进入下一段
+    xnData_[KFC_AR_SEQ_FLAG_MESH_DONE] = 0U;
+    xnData_[KFC_AR_SEQ_FLAG_NHR_DONE] = 0U;
+    // 段④ kernel 远端写长度取发送方本槽，故 AG_INTRA_SLICE_SIZE 写本 rank 块；
+    // 末块槽是末 rank 的自有块，kernel 对末 rank 取该槽作本地长度
+    xnData_[KFC_AR_SEQ_AG_INTRA_SLICE_SIZE] = myBlockBytes;
+    xnData_[KFC_AR_SEQ_AG_INTRA_LAST_SLICE_SIZE] = tail1 * dataTypeSize;
+    xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_SIZE] = chunkSize;
+    xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_LOOP_NUM] = UINT64_MAX - chunkCount;
+    CalcGoSize(
+        chunkSize, CCU_LOOP_COUNT_M2M_RE, CCU_MEMSLICE_SIZE, &xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_GO_FULL_0],
+        ccuProtocolVersion_);
+    CalcGoSize(
+        chunkTail, CCU_LOOP_COUNT_M2M_RE, CCU_MEMSLICE_SIZE, &xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_GO_TAIL_0],
+        ccuProtocolVersion_);
+    xnData_[KFC_AR_SEQ_RS_AG_INTER_SLICE_SIZE] = slice2 * dataTypeSize;
+    xnData_[KFC_AR_SEQ_RS_AG_INTER_LAST_SLICE_SIZE] = tail2 * dataTypeSize;
+    // CCU_MS_LOCAL_COPY_LOOP_COUNT/LOCAL_COPY_MS_PER_LOOP 为 host 常量（AIV 不可见），按 2Die prepare
+    // 先例展开为值等价表达（8 / CCU_MEMSLICE_SIZE*8）
+    CalcGoSize(
+        myInterCount * dataTypeSize, 8U, CCU_MEMSLICE_SIZE * 8U, &xnData_[KFC_AR_SEQ_RS_AG_INTER_GO_0],
+        ccuProtocolVersion_);
+    // 段④ AG Mesh 口径（并发 AG prepare 同款：M2M_AG loopCount + memSlice*8），按本 rank 的块
+    CalcGoSize(
+        myBlockBytes, CCU_LOOP_COUNT_M2M_AG, CCU_MEMSLICE_SIZE * 8U, &xnData_[KFC_AR_SEQ_AG_INTRA_GO_0],
+        ccuProtocolVersion_);
+    KERNEL_LOG(
+        KERNEL_INFO,
+        "AR seq prepare: total=0x%llx, slice1B=0x%llx, tail1B=0x%llx, slice2B=0x%llx, tail2B=0x%llx, myBlock=0x%llx, "
+        "cclF=0x%llx, cclR=0x%llx, chunk=0x%llx, l0=%llu, l1=%llu\n",
+        totalSize, slice1 * dataTypeSize, tail1 * dataTypeSize, slice2 * dataTypeSize, tail2 * dataTypeSize,
+        myBlockBytes, cclFront, cclRear, chunkSize, l0, l1);
 }
 } // namespace AscendC
 

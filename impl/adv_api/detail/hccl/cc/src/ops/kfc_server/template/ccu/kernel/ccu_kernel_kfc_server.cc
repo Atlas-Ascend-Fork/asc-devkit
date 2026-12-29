@@ -316,6 +316,10 @@ CcuResult MissionPreSync(const ccu::variable& func, KfcServerContext& ctx)
     if (ctx.arg->algSubType == KFC_SEQUENCE_ALL_GATHER_SUB_TYPE) {
         return CCU_SUCCESS;
     }
+    // AR Sequence 双 mission 为旗标接力：段序由帧内旗标保证，启动互等是冗余握手
+    if (ctx.arg->role == KfcServerRole::AR_SEQUENCE_MESH || ctx.arg->role == KfcServerRole::AR_SEQUENCE_NHR) {
+        return CCU_SUCCESS;
+    }
 
     // RS sequence 框间 NHR 等本轮框内 Mesh 完成；框内 Mesh 起手不等，框间完成在 PostSync 收口。
     if (ctx.arg->role == KfcServerRole::REDUCE_SCATTER_SEQ_MESH) {
@@ -439,6 +443,35 @@ static bool KernelEmitsEarlyTurnEnd(const KfcServerContext& ctx)
             ctx.arg->role == KfcServerRole::ALL_GATHER_SEQUENCE_NHR);
 }
 
+// AR Sequence 双 mission 旗标：位于本轮参数记录的固定槽，AIV 每轮 prepare 复位为 0。
+static CcuResult ArSeqFlagAddr(ccu::variable& flagAddr, const ccu::variable& paramAddr, uint32_t flagSlot)
+{
+    ccu::variable offset;
+    offset = flagSlot * CCU_ONE_PARAM_SIZE;
+    flagAddr = paramAddr + offset;
+    return CCU_SUCCESS;
+}
+
+static CcuResult ArSeqMarkDone(const ccu::variable& paramAddr, uint32_t flagSlot)
+{
+    ccu::variable flagAddr;
+    ccu::variable one;
+    CCU_CHK_RET(ArSeqFlagAddr(flagAddr, paramAddr, flagSlot));
+    one = 1U;
+    CCU_CHK_RET(ccu::store(flagAddr, one));
+    return CCU_SUCCESS;
+}
+
+static CcuResult ArSeqWaitDone(const ccu::variable& paramAddr, uint32_t flagSlot)
+{
+    ccu::variable flagAddr;
+    ccu::variable done;
+    CCU_CHK_RET(ArSeqFlagAddr(flagAddr, paramAddr, flagSlot));
+    done = 0U;
+    CCU_WHILE(done != 1U) { CCU_CHK_RET(ccu::load(flagAddr, done)); }
+    return CCU_SUCCESS;
+}
+
 // 并发 A2AV 双 mission 共帧取段：base 为各 mission 段首槽（MESH_INPUT/CLOS_INPUT），
 // 段内 9 槽布局见 KfcConcurrentAllToAllVParamIndex；jettyNums 经 algArg 透传（注册期值）
 static CcuResult DispatchConcurrentAllToAllVMission(
@@ -453,8 +486,10 @@ static CcuResult DispatchConcurrentAllToAllVMission(
 
 // turnEndAddr：本轮完成信号的 HBM 地址（WAIT 槽 CKE），仅 SoleNHR AG 分支消费（D3）；
 // 双 die 两 mission 共享参数帧、各 server 传入自己的 recordAddr（各写各的完成区）。
+// paramAddr：本轮参数记录的 HBM 地址，AR Sequence 的接力旗标按槽位偏移位于该记录内。
 static CcuResult DispatchKfcSubKernel(
-    ccu::array<ccu::variable>& param, KfcServerContext& ctx, const ccu::variable& turnEndAddr)
+    ccu::array<ccu::variable>& param, KfcServerContext& ctx, const ccu::variable& turnEndAddr,
+    const ccu::variable& paramAddr)
 {
     if (ctx.arg->opParam.opType == HcclCMDType::HCCL_CMD_ALLGATHER) {
         const auto* arg = static_cast<const KfcParallelAllGatherArg*>(ctx.arg->algArg.get());
@@ -521,18 +556,19 @@ static CcuResult DispatchKfcSubKernel(
                 ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx));
         } else if (ctx.arg->role == KfcServerRole::ALL_GATHER_SOLE_NHR) {
             // SoleNHR（CcuSchedAllGatherSoleNHR）单帧布局见 KfcAllGatherSoleNhrParamIndex
-            // （D4：14 槽，[0]=opId 哨兵，常量参数 kernel 内联，双 die 参数 die1Size/GO_D1，
+            // （14 槽，[0]=opId 哨兵，repeatNum/stride 常量 kernel 内联，双 die 参数 die1Size/GO_D1，
             //  goSize 组按 kernelArg.axisId 选档；token 由 server ctx 注入；turnEndAddr 由
             //  server 传入，kernel 末步同步后、PostSync 前写 turn-end——D3）。
             const uint32_t goSizeBase =
                 (ctx.arg->axisId == 0U) ? KFC_AG_SOLE_NHR_GO_D0_SIZE_0 : KFC_AG_SOLE_NHR_GO_D1_SIZE_0;
+            // 末片与普通片同尺寸：die0LastSize/die1LastSize 以 DIE0_SIZE/DIE1_SIZE 重传
             CCU_CHK_RET(CcuKernelKfcAllGatherNHR1DMem2MemKernel(
                 param[KFC_AG_SOLE_NHR_INPUT], param[KFC_AG_SOLE_NHR_OUTPUT], ctx.token,
-                param[KFC_AG_SOLE_NHR_DIE0_SIZE], param[KFC_AG_SOLE_NHR_DIE1_SIZE],
-                param[KFC_AG_SOLE_NHR_OUTPUT_SLICE_STRIDE], param[goSizeBase], param[goSizeBase + 1U],
-                param[goSizeBase + 2U], param[goSizeBase + 3U], ctx.arg->channels, ctx.arg->channelCount,
-                static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->axisId, ctx.arg->nhrStepInfoVector,
-                ctx.arg->nhrRank2ChannelIdx, turnEndAddr));
+                param[KFC_AG_SOLE_NHR_DIE0_SIZE], param[KFC_AG_SOLE_NHR_DIE1_SIZE], param[KFC_AG_SOLE_NHR_DIE0_SIZE],
+                param[KFC_AG_SOLE_NHR_DIE1_SIZE], param[KFC_AG_SOLE_NHR_OUTPUT_SLICE_STRIDE], param[goSizeBase],
+                param[goSizeBase + 1U], param[goSizeBase + 2U], param[goSizeBase + 3U], ctx.arg->channels,
+                ctx.arg->channelCount, static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->rankId, ctx.arg->axisId,
+                ctx.arg->nhrStepInfoVector, ctx.arg->nhrRank2ChannelIdx, turnEndAddr));
         } else {
             // The queue payload layout is
             // [0]=op, [1]=input, [2]=output, [3]=outputOffset, [4]=sliceSize,
@@ -723,6 +759,92 @@ static CcuResult DispatchKfcSubKernel(
                 ctx.arg->opParam.DataDes.outputType, ctx.arg->opParam.reduceType));
         }
     } else if (ctx.arg->opParam.opType == HcclCMDType::HCCL_CMD_ALLREDUCE) {
+        if (ctx.arg->role == KfcServerRole::AR_SEQUENCE_MESH || ctx.arg->role == KfcServerRole::AR_SEQUENCE_NHR) {
+            // AR Sequence 双 mission 按链路所在 die 分组。mission 0（Mesh die）：段① → 置 f1 → 等 f2 → 段④；
+            // mission 1（NHR die）：等 f1 → 段② → 段③ → 置 f2。turn-end 由主循环在各 mission 派发后写；
+            // 段③ kernel 无条件写 turnEndAddr，传 scratch 死写
+            auto& segs = ctx.arg->tilingArgs;
+            // 折叠产生的段条目（opId 为 0、不带嵌套段）在构图期也会进入本分支；它们运行期永不匹配，不派发
+            if (ctx.arg->opId == KFC_AR_SEQ_SEGMENT_ARG_OP_ID) {
+                return CCU_SUCCESS;
+            }
+            // 构图期校验：两段由 BuildKfcServer 折叠写入，条目不足说明该 kernelArg 未经折叠
+            if (segs.size() < KFC_AR_SEQ_SEGMENTS_PER_MISSION) {
+                HCCL_ERROR(
+                    "[DispatchKfcSubKernel] AR_SEQUENCE mission needs [%u] segment args, got [%zu]",
+                    KFC_AR_SEQ_SEGMENTS_PER_MISSION, segs.size());
+                return CCU_E_INTERNAL;
+            }
+            ccu::variable zero; // 段间 offset 恒 0（每卡紧凑布局）；段② isInputOutputEqual 恒 0：
+            // front≠rear 恒非就地（收尾 GroupCopy 执行）
+            // 段②③ die1 两参恒 0（inter 级单 die）
+            zero = 0;
+            ccu::variable repeatNumInv; // repeatNum=1 编码（UINT64_MAX-1，2Die prepare 同口径）
+            repeatNumInv = UINT64_MAX - 1U;
+            if (ctx.arg->role == KfcServerRole::AR_SEQUENCE_NHR) {
+                const auto* segRsInter = segs[0].get();
+                const auto* segAgInter = segs[1].get();
+                // 段②③ inter 槽位偏移 = rankIdxLevel1 × slice2 字节。CCU 无变量×常量乘法，
+                // 按 kernel 的 inputSliceOffset 同款 host 循环发射累加 IR。段② park 落
+                // rear+本 rank 槽；段③ input 同槽（in-place：own 槽直发/收尾自拷贝均在此槽，
+                // 对端写入只落 j' 槽——与 rear+0 直收的写读竞争窗口不相交）
+                ccu::variable interSlotOffset;
+                interSlotOffset = 0;
+                for (uint32_t i = 0; i < segRsInter->rankId; ++i) {
+                    interSlotOffset += param[KFC_AR_SEQ_RS_AG_INTER_SLICE_SIZE];
+                }
+                ccu::variable agInterInputBase;
+                agInterInputBase = param[KFC_AR_SEQ_CCL_REAR];
+                agInterInputBase += interSlotOffset;
+                CCU_CHK_RET(ArSeqWaitDone(paramAddr, KFC_AR_SEQ_FLAG_MESH_DONE));
+                CCU_CHK_RET(CcuKfcReduceScatterNHR1D2DieMem2MemKernel(
+                    param[KFC_AR_SEQ_CCL_FRONT], param[KFC_AR_SEQ_CCL_REAR], ctx.token,
+                    param[KFC_AR_SEQ_RS_AG_INTER_SLICE_SIZE], zero, param[KFC_AR_SEQ_RS_AG_INTER_LAST_SLICE_SIZE], zero,
+                    param[KFC_AR_SEQ_RS_AG_INTER_SLICE_SIZE], interSlotOffset, zero, zero, repeatNumInv, zero,
+                    param[KFC_AR_SEQ_RS_AG_INTER_GO_0], param[KFC_AR_SEQ_RS_AG_INTER_GO_1],
+                    param[KFC_AR_SEQ_RS_AG_INTER_GO_2], param[KFC_AR_SEQ_RS_AG_INTER_GO_3],
+                    param[KFC_AR_SEQ_RS_AG_INTER_GO_0], param[KFC_AR_SEQ_RS_AG_INTER_GO_1],
+                    param[KFC_AR_SEQ_RS_AG_INTER_GO_2], param[KFC_AR_SEQ_RS_AG_INTER_GO_3], zero, zero, zero, zero,
+                    zero, zero, zero, zero, segRsInter->channels, segRsInter->channelCount,
+                    static_cast<uint32_t>(segRsInter->rankSize), segRsInter->rankId, segRsInter->axisId,
+                    segRsInter->axisSize, segRsInter->opParam.DataDes.dataType, segRsInter->opParam.DataDes.outputType,
+                    segRsInter->opParam.reduceType, segRsInter->nhrStepInfoVector, segRsInter->nhrRank2ChannelIdx));
+                CCU_CHK_RET(CcuKernelKfcAllGatherNHR1DMem2MemKernel(
+                    agInterInputBase, param[KFC_AR_SEQ_CCL_REAR], ctx.token, param[KFC_AR_SEQ_RS_AG_INTER_SLICE_SIZE],
+                    zero, param[KFC_AR_SEQ_RS_AG_INTER_LAST_SLICE_SIZE], zero, param[KFC_AR_SEQ_RS_AG_INTER_SLICE_SIZE],
+                    param[KFC_AR_SEQ_RS_AG_INTER_GO_0], param[KFC_AR_SEQ_RS_AG_INTER_GO_1],
+                    param[KFC_AR_SEQ_RS_AG_INTER_GO_2], param[KFC_AR_SEQ_RS_AG_INTER_GO_3], segAgInter->channels,
+                    segAgInter->channelCount, static_cast<uint32_t>(segAgInter->rankSize), segAgInter->rankId,
+                    segAgInter->axisId, segAgInter->nhrStepInfoVector, segAgInter->nhrRank2ChannelIdx,
+                    param[KFC_AR_SEQ_SCRATCH]));
+                CCU_CHK_RET(ArSeqMarkDone(paramAddr, KFC_AR_SEQ_FLAG_NHR_DONE));
+                return CCU_SUCCESS;
+            }
+            const auto* segRsIntra = segs[0].get();
+            const auto* segAgIntra = segs[1].get();
+            CCU_CHK_RET(CcuReduceScatterMesh1DMem2MemKernel(
+                param[KFC_AR_SEQ_INPUT], param[KFC_AR_SEQ_CCL_FRONT], ctx.token, param[KFC_AR_SEQ_SCRATCH],
+                param[KFC_AR_SEQ_RS_INTRA_RANK_SLICE_OFFSET], zero, repeatNumInv, zero, zero, zero,
+                param[KFC_AR_SEQ_RS_INTRA_CHUNK_SIZE], param[KFC_AR_SEQ_RS_INTRA_CHUNK_LOOP_NUM],
+                param[KFC_AR_SEQ_RS_INTRA_CHUNK_TAIL_SIZE], param[KFC_AR_SEQ_RS_INTRA_CHUNK_GO_FULL_0],
+                param[KFC_AR_SEQ_RS_INTRA_CHUNK_GO_FULL_1], param[KFC_AR_SEQ_RS_INTRA_CHUNK_GO_FULL_2],
+                param[KFC_AR_SEQ_RS_INTRA_CHUNK_GO_FULL_3], param[KFC_AR_SEQ_RS_INTRA_CHUNK_GO_TAIL_0],
+                param[KFC_AR_SEQ_RS_INTRA_CHUNK_GO_TAIL_1], param[KFC_AR_SEQ_RS_INTRA_CHUNK_GO_TAIL_2],
+                param[KFC_AR_SEQ_RS_INTRA_CHUNK_GO_TAIL_3], segRsIntra->channels, segRsIntra->channelCount,
+                static_cast<uint32_t>(segRsIntra->rankSize), segRsIntra->rankId, segRsIntra->opParam.DataDes.dataType,
+                segRsIntra->opParam.DataDes.outputType, segRsIntra->opParam.reduceType));
+            CCU_CHK_RET(ArSeqMarkDone(paramAddr, KFC_AR_SEQ_FLAG_MESH_DONE));
+            ccu::variable nhrDoneFlagAddr;
+            ArSeqFlagAddr(nhrDoneFlagAddr, paramAddr, KFC_AR_SEQ_FLAG_NHR_DONE);
+            CCU_CHK_RET(CcuKfcArSeqAllGatherMesh1DMem2MemKernel(
+                param[KFC_AR_SEQ_CCL_REAR], param[KFC_AR_SEQ_OUTPUT], ctx.token,
+                param[KFC_AR_SEQ_RS_INTRA_RANK_SLICE_OFFSET], param[KFC_AR_SEQ_AG_INTRA_SLICE_SIZE],
+                param[KFC_AR_SEQ_AG_INTRA_GO_0], param[KFC_AR_SEQ_AG_INTRA_GO_1], param[KFC_AR_SEQ_AG_INTRA_GO_2],
+                param[KFC_AR_SEQ_AG_INTRA_GO_3], zero, repeatNumInv, zero, zero,
+                param[KFC_AR_SEQ_AG_INTRA_LAST_SLICE_SIZE], zero, nhrDoneFlagAddr, segAgIntra->channels,
+                segAgIntra->channelCount, static_cast<uint32_t>(segAgIntra->rankSize), segAgIntra->rankId));
+            return CCU_SUCCESS;
+        }
         if (ctx.arg->role == KfcServerRole::ALL_REDUCE_SOLE_NHR) {
             // SoleNHR（CcuSchedAllReduceSoleNHR）单帧布局见 KfcAllReduceSoleNhrParamIndex
             // （[0]=opId 哨兵；die 切分/分片尺寸/末片尺寸由 AIV prepare 写入；token 走 ctx.token）。
@@ -900,7 +1022,7 @@ CcuResult KfcServerGenCircularQueue(KfcServerContext& ctx)
                     ctx.arg = arg.get();
                     CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(0));
                     CCU_CHK_RET(MissionPreSync(param[HBM_PARAM_IDX_0], ctx));
-                    CCU_CHK_RET(DispatchKfcSubKernel(param, ctx, recordAddr));
+                    CCU_CHK_RET(DispatchKfcSubKernel(param, ctx, recordAddr, paramAddr));
                     CCU_CHK_RET(MissionPostSync(ctx));
                     CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(1));
                     // SoleNHR AG may emit turn-end inside its subkernel.
@@ -968,7 +1090,7 @@ CcuResult SlaveKfcServerGenCircularQueue(KfcServerContext& ctx)
             CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(0));
             CCU_CHK_RET(MissionPreSync(param[HBM_PARAM_IDX_0], ctx));
             // turnEndAddr 仅 SoleNHR AG 消费；slave 不会以该角色 dispatch（死代码路径，保持编译）。
-            CCU_CHK_RET(DispatchKfcSubKernel(param, ctx, ctx.recordAddr));
+            CCU_CHK_RET(DispatchKfcSubKernel(param, ctx, ctx.recordAddr, paramAddr));
             CCU_CHK_RET(MissionPostSync(ctx));
             // End includes mission synchronization, before the common turn-end signal.
             CCU_CHK_RET(CcuKfcAlgorithmBoundaryProbe(1));

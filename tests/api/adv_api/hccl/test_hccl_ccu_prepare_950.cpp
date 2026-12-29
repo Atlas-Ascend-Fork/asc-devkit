@@ -236,6 +236,316 @@ TEST_F(ReduceScatterNhrGoSizePrepareTest, SoleNhrMultiLinkWritesTailCopyGoSize)
     }
 }
 
+// CcuPrepareForAllReduceSequenceM2M: the two-level split rounds down with the remainder on the last rank; each slot
+// takes this rank's own block/slice.
+class AllReduceSequencePrepareTest : public ::testing::Test {
+protected:
+    using Impl = HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, DEFAULT_CFG>;
+    Impl impl;
+    HcclApi::OpResCtx opResCtx{};
+    CommonPrepareParamCcu handle{};
+
+    // CCU_V1 parallel parameter: repeatNum<<55 | repeatLoopIndex<<48 | totalLoopNum<<41
+    static uint64_t PackV1ParallelParam(uint64_t repeatNum, uint64_t repeatLoopIndex, uint64_t totalLoopNum)
+    {
+        return (repeatNum << 55U) | (repeatLoopIndex << 48U) | (totalLoopNum << 41U);
+    }
+
+    void SetUp() override
+    {
+        opResCtx.res[3] = 0x400000;
+        opResCtx.res[4] = 0x20000; // half region 0x10000
+        impl.newCcuFlag_ = true;
+        impl.hcclNewContext_ = &opResCtx;
+        impl.ccuProtocolVersion_ = CcuProtocolVersion::CCU_V1;
+        impl.handleParamGM_ = &handle;
+        handle.commType.prepareType = HcclCMDType::HCCL_CMD_ALLREDUCE;
+        handle.sendBuf = reinterpret_cast<GM_ADDR>(0x100000);
+        handle.recvBuf = reinterpret_cast<GM_ADDR>(0x200000);
+        handle.dataType = HCCL_DATA_TYPE_FP16;
+        handle.dstDataType = HCCL_DATA_TYPE_FP16;
+        handle.op = HCCL_REDUCE_SUM;
+        handle.strideCount = 0;
+    }
+
+    // Set this rank's parameters for the two-level topology and run prepare
+    void Prepare(uint32_t l0, uint32_t l1, uint32_t rankId, uint64_t count)
+    {
+        opResCtx.res[6] = l0 | (static_cast<uint64_t>(l1) << 32U);
+        impl.ccuParam_.rankId = rankId;
+        impl.ccuParam_.scratchAddr = 0x800000;
+        impl.ccuParam_.repeatIndex = 0;
+        for (uint32_t i = 0; i < CCU_USED_XN_NUM; ++i) {
+            impl.xnData_[i] = 0xdeadbeef;
+        }
+        handle.count = count;
+        impl.CcuPrepareForAllReduceSequenceM2M(&handle);
+        for (uint32_t i = 0; i < KFC_AR_SEQ_PARAM_NUM; ++i) {
+            EXPECT_NE(impl.xnData_[i], 0xdeadbeefU) << "slot " << i << " not written";
+        }
+    }
+
+    void ExpectGo(uint32_t slot, const std::array<uint64_t, 4>& expected) const
+    {
+        for (uint32_t index = 0; index < 4U; ++index) {
+            EXPECT_EQ(impl.xnData_[slot + index], expected[index]) << "slot " << slot << " goSize[" << index << "]";
+        }
+    }
+};
+
+// Divisible count: every slot equals the equal-split value; one chunk, goSize is the residual branch
+TEST_F(AllReduceSequencePrepareTest, DivisibleCountWritesUniformSlices)
+{
+    Prepare(8U, 2U, 9U, 1024U);
+    constexpr uint64_t chunkSize = 128ULL * 1024 * 1024 / 8 / 128 * 128;
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_INPUT], 0x100000U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_OUTPUT], 0x200000U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_CCL_FRONT], 0x400000U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_CCL_REAR], 0x410000U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_SCRATCH], 0x800000U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_RANK_SLICE_OFFSET], 256U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_SIZE], chunkSize);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_LOOP_NUM], UINT64_MAX - 1U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_TAIL_SIZE], 256U);
+    ExpectGo(KFC_AR_SEQ_RS_INTRA_CHUNK_GO_FULL_0, {chunkSize, 256U, 0U, 0U});
+    ExpectGo(KFC_AR_SEQ_RS_INTRA_CHUNK_GO_TAIL_0, {0U, 0U, PackV1ParallelParam(0, 0, 1), 256U});
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_AG_INTRA_SLICE_SIZE], 256U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_AG_INTRA_LAST_SLICE_SIZE], 256U);
+    ExpectGo(KFC_AR_SEQ_AG_INTRA_GO_0, {0U, 0U, PackV1ParallelParam(0, 0, 1), 256U});
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_AG_INTER_SLICE_SIZE], 128U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_AG_INTER_LAST_SLICE_SIZE], 128U);
+    ExpectGo(KFC_AR_SEQ_RS_AG_INTER_GO_0, {0U, 0U, PackV1ParallelParam(0, 0, 1), 128U});
+}
+
+// Last rank of its level-0 group (idx0 = L0-1): block, chunk, segment-4 sizes and goSize all follow the tail block;
+// the inter last-slice slot gets the tail slice
+TEST_F(AllReduceSequencePrepareTest, TailBlockRankWritesTailSizes)
+{
+    // count=17, L0=4, L1=2: slice1=4, tail1=5; own block 5 -> slice2=2, tail2=3
+    Prepare(4U, 2U, 3U, 17U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_RANK_SLICE_OFFSET], 24U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_TAIL_SIZE], 10U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_LOOP_NUM], UINT64_MAX - 1U);
+    ExpectGo(KFC_AR_SEQ_RS_INTRA_CHUNK_GO_TAIL_0, {0U, 0U, PackV1ParallelParam(0, 0, 1), 10U});
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_AG_INTRA_SLICE_SIZE], 10U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_AG_INTRA_LAST_SLICE_SIZE], 10U);
+    ExpectGo(KFC_AR_SEQ_AG_INTRA_GO_0, {0U, 0U, PackV1ParallelParam(0, 0, 1), 10U});
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_AG_INTER_SLICE_SIZE], 4U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_AG_INTER_LAST_SLICE_SIZE], 6U);
+    ExpectGo(KFC_AR_SEQ_RS_AG_INTER_GO_0, {0U, 0U, PackV1ParallelParam(0, 0, 1), 4U}); // idx1 = 0 -> normal slice
+}
+
+// Non-tail rank at both levels: block and slice are the normal sizes; the last-slice slots still carry the group's
+// tail block/slice sizes: the kernel selects the last slice by index and takes its size from this slot
+TEST_F(AllReduceSequencePrepareTest, NonTailRankKeepsNormalSliceAndWritesTailSlots)
+{
+    // count=17, L0=4, L1=2, rankId=1 (idx0=1, idx1=0): normal block 8 bytes -> slice2 = tail2 = 4
+    Prepare(4U, 2U, 1U, 17U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_RANK_SLICE_OFFSET], 8U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_TAIL_SIZE], 8U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_AG_INTRA_SLICE_SIZE], 8U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_AG_INTRA_LAST_SLICE_SIZE], 10U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_AG_INTER_SLICE_SIZE], 4U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_AG_INTER_LAST_SLICE_SIZE], 4U);
+    ExpectGo(KFC_AR_SEQ_RS_AG_INTER_GO_0, {0U, 0U, PackV1ParallelParam(0, 0, 1), 4U}); // idx1 = 0 -> slice2 = 4
+}
+
+// count < L0: a non-last block is 0 bytes, chunk count 0, goSize all zero, inter slices 0
+TEST_F(AllReduceSequencePrepareTest, ZeroBlockRankWritesZeroSizes)
+{
+    // count=1, L0=8, L1=2, rankId=0: slice1=0, tail1=1
+    Prepare(8U, 2U, 0U, 1U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_LOOP_NUM], UINT64_MAX);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_TAIL_SIZE], 0U);
+    ExpectGo(KFC_AR_SEQ_RS_INTRA_CHUNK_GO_TAIL_0, {0U, 0U, 0U, 0U});
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_AG_INTRA_SLICE_SIZE], 0U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_AG_INTRA_LAST_SLICE_SIZE], 2U);
+    ExpectGo(KFC_AR_SEQ_AG_INTRA_GO_0, {0U, 0U, 0U, 0U});
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_AG_INTER_SLICE_SIZE], 0U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_AG_INTER_LAST_SLICE_SIZE], 0U);
+    ExpectGo(KFC_AR_SEQ_RS_AG_INTER_GO_0, {0U, 0U, 0U, 0U});
+}
+
+// Zero topology (L1 == 0): prepare writes only the sentinel opId so the server skips the frame (a stale real opId
+// would make it run the four segments on stale slots); every other slot keeps the pre-filled pattern.
+TEST_F(AllReduceSequencePrepareTest, ZeroTopologyWritesSentinelOpIdOnly)
+{
+    opResCtx.res[6] = 8U; // L1 = 0
+    impl.ccuParam_.rankId = 3U;
+    impl.ccuParam_.scratchAddr = 0x800000;
+    impl.ccuParam_.repeatIndex = 0;
+    for (uint32_t i = 0; i < CCU_USED_XN_NUM; ++i) {
+        impl.xnData_[i] = 0xdeadbeef;
+    }
+    handle.count = 1024U;
+    impl.CcuPrepareForAllReduceSequenceM2M(&handle);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_OP_ID], UINT64_MAX - 2U);
+    for (uint32_t i = 1U; i < KFC_AR_SEQ_PARAM_NUM; ++i) {
+        EXPECT_EQ(impl.xnData_[i], 0xdeadbeefU) << "slot " << i;
+    }
+}
+
+// The relay flags live in the frame: every prepare clears both, so a 1 left by an earlier turn cannot release
+// the waiting mission before the producing segment of this turn has run.
+TEST_F(AllReduceSequencePrepareTest, PrepareClearsRelayFlags)
+{
+    opResCtx.res[6] = 8U | (2ULL << 32U);
+    impl.ccuParam_.rankId = 9U;
+    impl.ccuParam_.scratchAddr = 0x800000;
+    impl.ccuParam_.repeatIndex = 0;
+    handle.count = 1024U;
+    impl.xnData_[KFC_AR_SEQ_FLAG_MESH_DONE] = 1U;
+    impl.xnData_[KFC_AR_SEQ_FLAG_NHR_DONE] = 1U;
+    impl.CcuPrepareForAllReduceSequenceM2M(&handle);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_FLAG_MESH_DONE], 0U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_FLAG_NHR_DONE], 0U);
+}
+
+// Last in its level-0 group and in its level-1 group: own block is the level-0 tail block and own inter slice is the
+// level-1 tail slice
+TEST_F(AllReduceSequencePrepareTest, BothLastRankWritesOwnTailSizes)
+{
+    // count=1, L0=8, L1=2, rankId=15 (idx0=7, idx1=1): block 2 bytes -> slice2=0, tail2=1 element
+    Prepare(8U, 2U, 15U, 1U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_RANK_SLICE_OFFSET], 0U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_TAIL_SIZE], 2U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_AG_INTRA_SLICE_SIZE], 2U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_AG_INTER_SLICE_SIZE], 0U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_AG_INTER_LAST_SLICE_SIZE], 2U);
+    ExpectGo(KFC_AR_SEQ_RS_AG_INTER_GO_0, {0U, 0U, PackV1ParallelParam(0, 0, 1), 2U});
+}
+
+// Multiple chunks with a tail: the loop-count encoding and the tail-chunk size follow this rank's own block
+TEST_F(AllReduceSequencePrepareTest, MultiChunkTailEncodesLoopNum)
+{
+    // L0=2 -> chunkSize=64MB; own block = 2*chunkSize + 1000 bytes = 67109364 FP16 elements
+    constexpr uint64_t chunkSize = 128ULL * 1024 * 1024 / 2 / 128 * 128;
+    const uint64_t myBlock1 = (2 * chunkSize + 1000) / 2;
+    Prepare(2U, 2U, 1U, 2 * myBlock1 - 1);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_SIZE], chunkSize);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_LOOP_NUM], UINT64_MAX - 3U);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_CHUNK_TAIL_SIZE], 1000U);
+    ExpectGo(KFC_AR_SEQ_RS_INTRA_CHUNK_GO_TAIL_0, {0U, 0U, PackV1ParallelParam(0, 0, 1), 1000U});
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_AG_INTRA_SLICE_SIZE], 2 * chunkSize + 1000);
+    EXPECT_EQ(impl.xnData_[KFC_AR_SEQ_RS_INTRA_RANK_SLICE_OFFSET], (myBlock1 - 1) * 2);
+}
+
+// AR Sequence entry gate: non-divisible and small counts are accepted; zero L0/L1 or a level-0 tail block beyond the
+// cclBuff half region returns INVALID_HANDLE_ID without consuming a handle slot. Fixture mirrors CcuMultiTilingTest,
+// index 0 is AR Sequence.
+class ArSequenceGateTest : public ::testing::Test {
+protected:
+    using Impl = HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, DEFAULT_CFG>;
+    struct TilingBlock {
+        Mc2InitTilingInner init{};
+        Mc2CcTilingInner cc[1]{};
+    } block;
+    Impl impl;
+    HcclApi::OpResCtx context{};
+    CommonPrepareParamCcu handles[4]{};
+    std::vector<uint64_t> signals;
+    std::vector<uint64_t> params;
+    uint64_t finished = 0;
+
+    static void StoreSignal(uint64_t* address, uint64_t value) { *address = value; }
+    static uint8_t LoadSignal(uint8_t* address) { return *address; }
+
+    CommonPrepareParam MakeParam(uint64_t count)
+    {
+        CommonPrepareParam param{};
+        param.commType.prepareType = HcclCMDType::HCCL_CMD_ALLREDUCE;
+        param.sendBuf = reinterpret_cast<GM_ADDR>(0x100000);
+        param.recvBuf = reinterpret_cast<GM_ADDR>(0x200000);
+        param.count = count;
+        param.dataType = HCCL_DATA_TYPE_FP16;
+        param.dstDataType = HCCL_DATA_TYPE_FP16;
+        param.op = HCCL_REDUCE_SUM;
+        param.strideCount = 0;
+        param.repeat = 1;
+        return param;
+    }
+
+    void SetUp() override
+    {
+        MOCKER(AscendC::WriteGmBypassDCache<uint64_t>).stubs().will(invoke(StoreSignal));
+        MOCKER(AscendC::ReadGmBypassDCache<uint8_t>).stubs().will(invoke(LoadSignal));
+        signals.resize(HcclKfcProtocol::KFC_SIGNAL_REGION_NUM * CCU_MAX_MSG_NUM);
+        params.resize(CCU_MSG_XN_NUM * CCU_MAX_MSG_NUM);
+        context.ckeAddr = reinterpret_cast<uint64_t>(signals.data());
+        context.xnAddr = reinterpret_cast<uint64_t>(params.data());
+        context.rankSize = 16;
+        context.rankId = 9;
+        context.res[1] = 1000;
+        context.res[2] = 1;
+        context.res[3] = 0x400000;
+        context.res[4] = 64ULL * 1024 * 1024;
+        context.res[6] = 8U | (2ULL << 32U);
+        block.cc[0].opType = static_cast<uint32_t>(HcclCMDType::HCCL_CMD_ALLREDUCE);
+        context.opType[0] = block.cc[0].opType;
+        block.cc[0].srcDataType = HCCL_DATA_TYPE_FP16;
+        block.cc[0].dstDataType = HCCL_DATA_TYPE_FP16;
+        block.cc[0].reduceType = HCCL_REDUCE_SUM;
+        context.algInfo[0].offset = offsetof(TilingBlock, cc);
+        context.algorithmType[0] = static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSequenceMeshNHR);
+        handles[0].commType.prepareType = HcclCMDType::HCCL_CMD_ALLREDUCE;
+        handles[0].dataType = HCCL_DATA_TYPE_FP16;
+        handles[0].dstDataType = HCCL_DATA_TYPE_FP16;
+        // The gate looks the algorithm up by the handle being prepared, so every handle slot carries the op type
+        for (auto& handle : handles) {
+            handle = handles[0];
+        }
+        impl.InitHandleInfo(0);
+        impl.handleMissionNum_[0] = context.res[2];
+        impl.handleReqId_[0] = 0;
+        for (auto& available : impl.msgQueueIsAvailable_) {
+            available = true;
+        }
+        impl.newCcuFlag_ = true;
+        impl.isInited_ = true;
+        impl.workingFlag_ = true;
+        impl.hcclNewContext_ = &context;
+        impl.handleParamGM_ = handles;
+        impl.finishCntGM_ = &finished;
+        impl.curHandleId_ = 0;
+        impl.curVersion_ = HcclTilingVersion::ONLINE_COMPILATION_TILING_VERSION;
+        impl.tilingBaseAddr_ = reinterpret_cast<uint64_t>(&block);
+        ASSERT_EQ(impl.SetCcTilingV2(context.algInfo[0].offset), HCCL_SUCCESS);
+    }
+    void TearDown() override { GlobalMockObject::verify(); }
+};
+
+TEST_F(ArSequenceGateTest, AcceptsNonDivisibleAndSmallCount)
+{
+    EXPECT_EQ(impl.CommonPrepareImpl<false>(MakeParam(1001U)), 0U); // not divisible by the 16 ranks
+    EXPECT_EQ(impl.curHandleId_, 1U);
+    EXPECT_EQ(impl.CommonPrepareImpl<false>(MakeParam(1U)), 1U); // count < L0 x L1
+    EXPECT_EQ(impl.curHandleId_, 2U);
+}
+
+TEST_F(ArSequenceGateTest, RejectsZeroLevelTopology)
+{
+    context.res[6] = 8U; // L1 = 0
+    EXPECT_EQ(impl.CommonPrepareImpl<false>(MakeParam(16U)), INVALID_HANDLE_ID);
+    EXPECT_EQ(impl.curHandleId_, 0U);
+    context.res[6] = 2ULL << 32U; // L0 = 0
+    EXPECT_EQ(impl.CommonPrepareImpl<false>(MakeParam(16U)), INVALID_HANDLE_ID);
+    EXPECT_EQ(impl.curHandleId_, 0U);
+}
+
+TEST_F(ArSequenceGateTest, RejectsBlockBeyondCclHalf)
+{
+    context.res[4] = 4096; // half region 2048 bytes
+    // The gate compares the level-0 tail block, so the verdict is the same on every rank (rankId = 9 here).
+    EXPECT_EQ(impl.CommonPrepareImpl<false>(MakeParam(8192U)), 0U); // tail 1024 elements = 2048 bytes == half
+    EXPECT_EQ(impl.curHandleId_, 1U);
+    EXPECT_EQ(impl.CommonPrepareImpl<false>(MakeParam(8194U)), INVALID_HANDLE_ID); // tail 1026 -> 2052 bytes > half
+    EXPECT_EQ(impl.curHandleId_, 1U);
+    context.rankId = 15;
+    // The gate does not read rankId; same count, same verdict on another rank.
+    EXPECT_EQ(impl.CommonPrepareImpl<false>(MakeParam(8192U)), 1U);
+    EXPECT_EQ(impl.curHandleId_, 2U);
+}
+
 // Covers the CommonPrepareImpl param checks in hccl_ccu_v0.h L453-467:
 // dataTypeSize == 0, count > CCU_MAX_COMM_DATA / dataTypeSize and handleId >= HCCL_MAX_HANDLE_ID
 // must all be rejected with INVALID_HANDLE_ID, without consuming a handle slot.
@@ -848,6 +1158,52 @@ TEST_F(Mesh2DiePrepareRoutingTest, RoutesToMesh2DiePrepareWithFullFrameCopy)
     impl.CcuPrepareForOp(0);
     EXPECT_EQ(impl.ccuUsedXnNum_, 19U);
     EXPECT_EQ(impl.xnData_[HcclKfcProtocol::KFC_RS_SOLE_MESH_2DIE_REPEAT_NUM_VAR], UINT64_MAX - 1U);
+}
+
+// The device AlgorithmType mirror must track the host value, and the type-keyed mission count must report two
+// missions for AR Sequence (legacy path when missionNum[i] is absent).
+TEST_F(CcuMultiTilingTest, ArSequenceTypePinsValueAndTwoMissions)
+{
+    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSequenceMeshNHR), 168U);
+    context.algorithmType[0] = static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSequenceMeshNHR);
+    ASSERT_EQ(impl.SetCcTilingV2(context.algInfo[0].offset), HCCL_SUCCESS);
+    impl.handleMissionNum_[0] = 0U;
+    impl.CcuPrepareForOp(0);
+    EXPECT_EQ(impl.handleMissionNum_[0], HcclKfcProtocol::KFC_MAX_MISSION_NUM);
+}
+
+// AR Sequence handle in a two-tiling context: the mission count is snapshot from missionNum[i] (2 after folding
+// by die), and CcuSendMsg commits to all res[2] servers.
+TEST_F(CcuMultiTilingTest, ArSequenceHandleSnapshotsTwoMissionsAndCommitsToBothServers)
+{
+    context.res[2] = 2U;
+    context.missionNum[0] = 2U;
+    context.algorithmType[0] = static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSequenceMeshNHR);
+    context.rankId = 1U;
+    context.res[0] = 0x800000U;
+    context.res[3] = 0x400000U;
+    context.res[4] = 0x20000U;
+    context.res[6] = 2U | (1ULL << 32U);
+    handles[0].sendBuf = reinterpret_cast<GM_ADDR>(0x100000);
+    handles[0].recvBuf = reinterpret_cast<GM_ADDR>(0x200000);
+
+    ASSERT_EQ(impl.SetCcTilingV2(context.algInfo[0].offset), HCCL_SUCCESS);
+    impl.handleMissionNum_[0] = 0U;
+    impl.InitCcuParam(0);
+    EXPECT_EQ(impl.handleMissionNum_[0], 2U);
+
+    impl.ccuParam_.repeatIndex = 0;
+    impl.CcuPrepareForOp(0);
+    EXPECT_EQ(impl.ccuUsedXnNum_, KFC_AR_SEQ_PARAM_NUM);
+    impl.CcuSendMsg(0U, 0);
+    EXPECT_EQ(params[KFC_AR_SEQ_FLAG_MESH_DONE], 0U);
+    EXPECT_EQ(params[KFC_AR_SEQ_FLAG_NHR_DONE], 0U);
+    EXPECT_EQ(params[KFC_AR_SEQ_INPUT], 0x100000U);
+    EXPECT_EQ(params[KFC_AR_SEQ_OUTPUT], 0x200000U);
+    EXPECT_EQ(params[KFC_AR_SEQ_RS_INTRA_RANK_SLICE_OFFSET], 32U); // rank 1 of L0 = 2: 16 elements x 2 bytes
+    for (uint8_t mission = 0; mission < 2U; ++mission) {
+        EXPECT_EQ(*reinterpret_cast<uint64_t*>(impl.GetCommitCkeAddr(0, mission)), 1U) << "mission " << mission;
+    }
 }
 
 } // namespace

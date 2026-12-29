@@ -186,6 +186,10 @@ static HcclResult UpdateCcuCtxTokenOnReuse(
     tempCtx.DeSerialize(seq);
     resCtxHost->dieSplitRatio = tempCtx.dieSplitRatio;
     resCtxHost->parallelDataSplitRatioPermille = tempCtx.parallelDataSplitRatioPermille;
+    resCtxHost->rankSizeLevel0 = tempCtx.rankSizeLevel0;
+    resCtxHost->rankSizeLevel1 = tempCtx.rankSizeLevel1;
+    resCtxHost->rankIdxLevel0 = tempCtx.rankIdxLevel0;
+    resCtxHost->rankIdxLevel1 = tempCtx.rankIdxLevel1;
     if (!resCtxHost->kfcServerArgs.empty() && tempCtx.kfcServerArgs.size() >= KFC_SERVER_ARG_NUM) {
         // 保留缓存 args 的 mission 结构（2die 的动态 dieNum/missionNum 注册期已修正；AcquireAlgResources
         // 按静态名单重生成会丢 mission1），仅原地刷新每 mission 的 xn/cke
@@ -1604,6 +1608,10 @@ HcclResult HcclAllocAlgResourceCcu(
     resCtxHost->parallelPortInfo = resRequest.parallelPortInfo;
     resCtxHost->parallelDataSplitRatioPermille = resRequest.parallelDataSplitRatioPermille;
     resCtxHost->dieSplitRatio = resRequest.dieSplitRatio;
+    resCtxHost->rankSizeLevel0 = resRequest.rankSizeLevel0;
+    resCtxHost->rankSizeLevel1 = resRequest.rankSizeLevel1;
+    resCtxHost->rankIdxLevel0 = resRequest.rankIdxLevel0;
+    resCtxHost->rankIdxLevel1 = resRequest.rankIdxLevel1;
     if (!param.checkRes) {
         CHK_RET(HcclGetChannelForCcu(comm, param, resRequest));
         if (param.isKfc) {

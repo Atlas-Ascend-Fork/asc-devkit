@@ -36,6 +36,15 @@ CcuResult CcuKfcParallelAllGatherMesh1DMem2MemKernel(
 // 先轮询 nhr 相位完成旗标（mission 0 inter 段聚合结果已写入 output 中转区），再做框内 Mesh
 // 散布——input=output 中转（isInputOutputEqual=1 跳过本地拷贝）、repeat=帧数 d1、双 stride=
 // d0*rankStride、槽位偏移=r0*rankStride，把本 lane 已聚合的各帧行散布给框内全部对端。
+// AR Sequence 段④：PreSync 提前到段序等待之前（与 Sequence AG 同款），数据面在 f2 之后
+CcuResult CcuKfcArSeqAllGatherMesh1DMem2MemKernel(
+    ccu::variable inputAddr, ccu::variable outputAddr, ccu::variable tokenInfo, ccu::variable outputOffset,
+    ccu::variable sliceSize, ccu::variable goSize0, ccu::variable goSize1, ccu::variable goSize2, ccu::variable goSize3,
+    ccu::variable currentRankSliceInputOffset, ccu::variable tmpRepeatNum, ccu::variable inputRepeatStride,
+    ccu::variable outputRepeatStride, ccu::variable lastSliceSize, ccu::variable isInputOutputEqual,
+    ccu::variable nhrDoneFlagAddr, const ChannelHandle channels[], uint32_t channelCount, uint32_t rankSize,
+    uint32_t rankId);
+
 CcuResult CcuKfcSequenceAllGatherMeshKernel(
     ccu::variable inputBase, ccu::variable outputBase, ccu::variable tokenInfo, ccu::variable chunkSize,
     ccu::variable rankStride, ccu::variable nhrPhaseDoneAddr, const ChannelHandle channels[], uint32_t channelCount,

@@ -47,6 +47,7 @@ static constexpr uint64_t k4MB = 4ULL * k1MB;     // 首用 AR：T_ar = r²·k4M
 static constexpr uint64_t k8MB = 8ULL * k1MB;     // 首用 AR：OneShot/TwoShot 分界
 static constexpr uint64_t k16MB = 16ULL * k1MB;   // 首用 RS：r=0 的 T_rs（ratio=1）
 static constexpr uint64_t k32MB = 32ULL * k1MB;   // 首用 AR：Mesh 走 NHR 的分界 / r=0 的 T_ar
+static constexpr uint64_t k64MB = 64ULL * k1MB;   // 首用 AR：Sequence（rank < 64）单卡上限
 static constexpr uint64_t k150MB = 150ULL * k1MB; // 首用 A2A：SingleChannel 总量分界（镜像 hccl 150MB）
 static constexpr uint64_t k1GB = 1024ULL * 1024 * 1024;
 static constexpr uint64_t k1536MB = 1536ULL * k1MB; // 首用 RS：twoLevel 总量阈值（Chunk/总量分界）

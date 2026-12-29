@@ -82,13 +82,14 @@ CcuResult InitResource(KfcAllGatherNhr1DContext& ctx)
 
 // 对应 hccl LoadArgs：本 rank 的 output/token 从队列参数取得，其余形参直赋。
 // sole-NHR 常量参数不占 xnData 槽，在此内联（prepare 恒定写入，见
-// KfcAllGatherSoleNhrParamIndex）：die0LastSize=die0Size、repeatNum=1（REPEAT_NUM_INV=
+// KfcAllGatherSoleNhrParamIndex）：repeatNum=1（REPEAT_NUM_INV=
 // UINT64_MAX-1）、三 stride=0；isInputOutputEqual 经 goSize 全零表达（in-place 时 AIV 按
 // 0 字节计算 goSize，GroupCopy 内部 CCU_IF 块均不触发），kernel 无需该参数。
 void LoadNhr1DArgs(
     KfcAllGatherNhr1DContext& ctx, ccu::variable input, ccu::variable output, ccu::variable token,
-    ccu::variable die0Size, ccu::variable die1Size, ccu::variable outputSliceStride, ccu::variable goSize0,
-    ccu::variable goSize1, ccu::variable goSize2, ccu::variable goSize3, uint32_t axisId)
+    ccu::variable die0Size, ccu::variable die1Size, ccu::variable die0LastSize, ccu::variable die1LastSize,
+    ccu::variable outputSliceStride, ccu::variable goSize0, ccu::variable goSize1, ccu::variable goSize2,
+    ccu::variable goSize3, uint32_t axisId)
 {
     const uint32_t localIdx = ctx.channelCount;
     ctx.input = input;
@@ -100,10 +101,10 @@ void LoadNhr1DArgs(
     // 交换给对端同 die 内核的输出基均随之带偏移（对端 die1 内核写本端 [die0Size,+die1Size) 半区）。
     if (axisId == 0U) {
         ctx.die0Size = die0Size;
-        ctx.die0LastSize = die0Size;
+        ctx.die0LastSize = die0LastSize;
     } else {
         ctx.die0Size = die1Size;
-        ctx.die0LastSize = die1Size;
+        ctx.die0LastSize = die1LastSize;
         ctx.input += die0Size;
         ctx.output[localIdx] += die0Size;
     }
@@ -364,10 +365,11 @@ CcuResult DoRepeatAllGatherNHR(KfcAllGatherNhr1DContext& ctx)
 
 CcuResult CcuKernelKfcAllGatherNHR1DMem2MemKernel(
     ccu::variable inputAddr, ccu::variable outputAddr, ccu::variable tokenInfo, ccu::variable die0Size,
-    ccu::variable die1Size, ccu::variable outputSliceStride, ccu::variable goSize0, ccu::variable goSize1,
-    ccu::variable goSize2, ccu::variable goSize3, const ChannelHandle channels[], uint32_t channelCount,
-    uint32_t rankSize, uint32_t rankId, uint32_t axisId, const std::vector<KfcNhrStepInfo>& stepInfoVector,
-    const std::map<uint32_t, uint32_t>& rank2ChannelIdx, ccu::variable turnEndAddr)
+    ccu::variable die1Size, ccu::variable die0LastSize, ccu::variable die1LastSize, ccu::variable outputSliceStride,
+    ccu::variable goSize0, ccu::variable goSize1, ccu::variable goSize2, ccu::variable goSize3,
+    const ChannelHandle channels[], uint32_t channelCount, uint32_t rankSize, uint32_t rankId, uint32_t axisId,
+    const std::vector<KfcNhrStepInfo>& stepInfoVector, const std::map<uint32_t, uint32_t>& rank2ChannelIdx,
+    ccu::variable turnEndAddr)
 {
     KfcAllGatherNhr1DContext ctx;
     ctx.channels = channels;
@@ -380,8 +382,8 @@ CcuResult CcuKernelKfcAllGatherNHR1DMem2MemKernel(
     CCU_CHK_RET(InitResource(ctx));
 
     LoadNhr1DArgs(
-        ctx, inputAddr, outputAddr, tokenInfo, die0Size, die1Size, outputSliceStride, goSize0, goSize1, goSize2,
-        goSize3, axisId);
+        ctx, inputAddr, outputAddr, tokenInfo, die0Size, die1Size, die0LastSize, die1LastSize, outputSliceStride,
+        goSize0, goSize1, goSize2, goSize3, axisId);
 
     CCU_CHK_RET(PreSync(ctx));
 
@@ -432,8 +434,9 @@ CcuResult CcuKfcSequenceAllGatherNHRKernel(
     // 复用 SoleNHR kernel 完成 lane 组 NHR 聚合：单 die（axisId=0）、整块 chunk、单步进（PC16
     // N=2 时 GetNHRStepNum(2)=1，数学等价逐对端直发）。turn-end 由其内部提前写（D3）。
     CCU_CHK_RET(CcuKernelKfcAllGatherNHR1DMem2MemKernel(
-        inputBase, interOutput, tokenInfo, chunkSize, zero, level0Stride, goSize0, goSize1, goSize2, goSize3, channels,
-        channelCount, rankSizeLevel1, rankIdxLevel1, 0U, stepInfoVector, rank2ChannelIdx, turnEndAddr));
+        inputBase, interOutput, tokenInfo, chunkSize, zero, chunkSize, zero, level0Stride, goSize0, goSize1, goSize2,
+        goSize3, channels, channelCount, rankSizeLevel1, rankIdxLevel1, 0U, stepInfoVector, rank2ChannelIdx,
+        turnEndAddr));
 
     // 段序旗标：inter kernel 返回即 lane 全员 PostSync 完成（对端写入我方 output 的数据已
     // 落盘可见），置位后 mission 1（intra）方可读取 output 中转区。每轮由 AIV prepare 复位。

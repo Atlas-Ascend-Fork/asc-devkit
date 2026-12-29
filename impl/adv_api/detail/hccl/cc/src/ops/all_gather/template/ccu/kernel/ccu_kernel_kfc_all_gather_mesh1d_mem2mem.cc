@@ -445,6 +445,35 @@ CcuResult CcuKfcAllGatherMesh1DMem2MemKernel(
     return CCU_SUCCESS;
 }
 
+CcuResult CcuKfcArSeqAllGatherMesh1DMem2MemKernel(
+    ccu::variable inputAddr, ccu::variable outputAddr, ccu::variable tokenInfo, ccu::variable outputOffset,
+    ccu::variable sliceSize, ccu::variable goSize0, ccu::variable goSize1, ccu::variable goSize2, ccu::variable goSize3,
+    ccu::variable currentRankSliceInputOffset, ccu::variable tmpRepeatNum, ccu::variable inputRepeatStride,
+    ccu::variable outputRepeatStride, ccu::variable lastSliceSize, ccu::variable isInputOutputEqual,
+    ccu::variable nhrDoneFlagAddr, const ChannelHandle channels[], uint32_t channelCount, uint32_t rankSize,
+    uint32_t rankId)
+{
+    KfcAllGatherMesh1DMem2MemContext ctx;
+    ctx.channels = channels;
+    ctx.channelCount = channelCount;
+    ctx.rankSize = rankSize;
+    ctx.rankId = rankId;
+    InitCcuKernelCtxBase(ctx);
+    CCU_CHK_RET(InitResource(ctx));
+    CCU_CHK_RET(LoadArgs(
+        ctx, inputAddr, outputAddr, tokenInfo, outputOffset, sliceSize, goSize0, goSize1, goSize2, goSize3,
+        currentRankSliceInputOffset, tmpRepeatNum, inputRepeatStride, outputRepeatStride, lastSliceSize,
+        isInputOutputEqual));
+    CCU_CHK_RET(PreSync(ctx));
+    ccu::variable done;
+    done = 0U;
+    CCU_WHILE(done != 1U) { CCU_CHK_RET(ccu::load(nhrDoneFlagAddr, done)); }
+    ctx.sliceSize = (ctx.rankId == ctx.rankSize - 1) ? ctx.lastSliceSize : ctx.normalSliceSize;
+    CCU_IF(ctx.sliceSize != 0) { CCU_CHK_RET(DoRepeatAllGather(ctx, true)); }
+    CCU_CHK_RET(PostSync(ctx));
+    return CCU_SUCCESS;
+}
+
 CcuResult CcuKfcParallelAllGatherMesh1DMem2MemKernel(
     ccu::variable inputBase, ccu::variable outputBase, ccu::variable tokenInfo, ccu::variable outputStride,
     ccu::variable part0Size, ccu::variable part1Size, ccu::variable part1Offset, ccu::variable meshPhaseDoneAddr,

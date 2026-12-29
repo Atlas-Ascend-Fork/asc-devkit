@@ -63,7 +63,9 @@ enum class AlgorithmType : uint8_t {
     CcuSchedAllGatherSequenceMeshNHR = 164,
     CcuSchedReduceScatterSequenceMeshNHR = 165,
     CcuSchedAllToAllSoleMeshMultiLink = 166,
-    CcuSchedAllToAllVSoleMeshMultiLink = 167
+    CcuSchedAllToAllVSoleMeshMultiLink = 167,
+    // 与宿主侧 hccl_alloc_ctx_res.h 的 AlgorithmType 同值（168，AR two-shot 四段 Sequence，按 die 双 mission）
+    CcuSchedAllReduceSequenceMeshNHR = 168
 };
 
 template <const auto& config>
@@ -181,6 +183,7 @@ private:
     __aicore__ inline void CcuPrepareForAllReduceSoleNhrM2M(__gm__ CommonPrepareParamCcu* commParam);
     __aicore__ inline void CcuPrepareForAllReduceSoleNhrMultiLinkM2M(__gm__ CommonPrepareParamCcu* commParam);
     __aicore__ inline void CcuPrepareForSequenceAllGatherM2M(__gm__ CommonPrepareParamCcu* commParam);
+    __aicore__ inline void CcuPrepareForAllReduceSequenceM2M(__gm__ CommonPrepareParamCcu* commParam);
 
 private:
     __gm__ HcclCombineOpParam* hcclContext_;

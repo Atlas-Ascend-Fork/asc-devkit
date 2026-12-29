@@ -306,8 +306,8 @@ SelectorStatus AllReduceAutoSelector::SelectMeshAlgoAicpu(
 }
 
 // 对齐 hccl AllReduceAutoSelector::SelectCcuScheduleAlgo 分支框架：已注册算法（当前
-// CcuSchedAllReduceSoleMesh / CcuSchedAllReduceSoleNHR）MATCH；未注册算法设名后 NOT_MATCH（由框架回退
-// CCU_FAIL/AICPU）。
+// CcuSchedAllReduceSoleMesh / CcuSchedAllReduceSoleNHR / CcuSchedAllReduceSequenceMeshNHR）MATCH；
+// 未注册算法设名后 NOT_MATCH（由框架回退 CCU_FAIL/AICPU）。
 // hccl 侧 IsNeedStrictModeForOrderPreserved（保序模式回退 AICPU）asc-devkit 无对应机制，未移植。
 SelectorStatus AllReduceAutoSelector::SelectCcuScheduleAlgo(
     const TopoInfoWithNetLayerDetails* topoInfo, const OpParam& opParam,
@@ -367,22 +367,17 @@ SelectorStatus AllReduceAutoSelector::SelectCcuScheduleAlgo(
                 HCCL_DEBUG("[AllReduceAutoSelector] 2DieFullMesh is not supported yet for ccu schedule mode.");
                 return SelectorStatus::NOT_MATCH;
             }
-            if (dataSize <= AR_MORE_64P_SEQ_MAX_DATA_SIZE && topoInfo->userRankSize > ccuSize) {
-                // 对齐 hccl：>64P 且 ≤32MB 选 SequenceMeshMesh（asc-devkit 未注册）
-                selectAlgName = "CcuSchedAllReduceSequenceMeshMesh";
-                HCCL_WARNING(
-                    "[AllReduceAutoSelector][%s] algo[%s] not registered, not supported.", __func__,
-                    selectAlgName.c_str());
-                return SelectorStatus::NOT_MATCH;
+            if (dataSize <= AR_MORE_64P_SEQ_MAX_DATA_SIZE && topoInfo->userRankSize > ccuSize &&
+                !Is8BitDataType(opParam.DataDes.dataType)) {
+                selectAlgName = "CcuSchedAllReduceSequenceMeshNHR";
+                HCCL_INFO("[AllReduceAutoSelector][%s] Algo match [%s]", __func__, selectAlgName.c_str());
+                return SelectorStatus::MATCH;
             }
             if (dataSize <= RS_MAX_DATA_SIZE && topoInfo->userRankSize >= ccuSize &&
                 !Is8BitDataType(opParam.DataDes.dataType)) {
-                // 对齐 hccl：≥64P 且 ≤16MB 选 SequenceMeshMesh（asc-devkit 未注册）
-                selectAlgName = "CcuSchedAllReduceSequenceMeshMesh";
-                HCCL_WARNING(
-                    "[AllReduceAutoSelector][%s] algo[%s] not registered, not supported.", __func__,
-                    selectAlgName.c_str());
-                return SelectorStatus::NOT_MATCH;
+                selectAlgName = "CcuSchedAllReduceSequenceMeshNHR";
+                HCCL_INFO("[AllReduceAutoSelector][%s] Algo match [%s]", __func__, selectAlgName.c_str());
+                return SelectorStatus::MATCH;
             }
             // hccl 原条件含冗余的 !IsInputOutputOverlap（本分支入口已拦截 in-place），此处去除恒真条件
             if (dataSize <= AR_FLATTEN_MAX_DATA_SIZE && topoInfo->userRankSize <= ccuSize &&
@@ -394,12 +389,9 @@ SelectorStatus AllReduceAutoSelector::SelectCcuScheduleAlgo(
             }
             if (dataSize <= AR_CCU_SEQ_MAX_DATA_SIZE && topoInfo->userRankSize < ccuSize &&
                 !Is8BitDataType(opParam.DataDes.dataType)) {
-                // 对齐 hccl：<64P 且 ≤64MB 选 SequenceMeshMesh（asc-devkit 未注册）
-                selectAlgName = "CcuSchedAllReduceSequenceMeshMesh";
-                HCCL_WARNING(
-                    "[AllReduceAutoSelector][%s] algo[%s] not registered, not supported.", __func__,
-                    selectAlgName.c_str());
-                return SelectorStatus::NOT_MATCH;
+                selectAlgName = "CcuSchedAllReduceSequenceMeshNHR";
+                HCCL_INFO("[AllReduceAutoSelector][%s] Algo match [%s]", __func__, selectAlgName.c_str());
+                return SelectorStatus::MATCH;
             }
             if (IsSmallDataCCU(dataSize, topoInfo->userRankSize)) { // 64M以下跑ccu
                 // 性能优化改用MS做reduce后不支持int8

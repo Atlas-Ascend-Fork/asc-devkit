@@ -54,6 +54,15 @@ constexpr char KFC_RS_SOLE_MESH_2DIE_ALG_NAME[] = "CcuSchedReduceScatterSoleMesh
 constexpr char KFC_A2A_MULTILINK_ALG_NAME[] = "CcuSchedAllToAllSoleMeshMultiLink";
 constexpr char KFC_A2AV_MULTILINK_ALG_NAME[] = "CcuSchedAllToAllVSoleMeshMultiLink";
 constexpr char KFC_SEQUENCE_ALL_GATHER_ALG_NAME[] = "CcuSchedAllGatherSequenceMeshNHR";
+constexpr char KFC_AR_SEQUENCE_ALG_NAME[] = "CcuSchedAllReduceSequenceMeshNHR";
+// 折叠后段拷贝条目的 opId 哨兵：真实 opId 恒非 0，主循环永不匹配段拷贝
+constexpr uint64_t KFC_AR_SEQ_SEGMENT_ARG_OP_ID = 0U;
+// 折叠产物形状：4 段按 mission 分成两条目，每条目两段
+constexpr size_t KFC_AR_SEQ_SEGMENT_NUM = 4U;
+constexpr uint32_t KFC_AR_SEQ_SEGMENTS_PER_MISSION = 2U;
+static_assert(
+    KFC_AR_SEQ_SEGMENT_NUM == KFC_AR_SEQ_SEGMENTS_PER_MISSION * KFC_MAX_MISSION_NUM,
+    "AR Sequence folds into one entry per mission");
 
 struct KfcNhrStepInfo {
     uint32_t step = 0;
@@ -77,7 +86,8 @@ inline uint32_t GetKfcServerMissionNum(const char* algName)
         std::strcmp(algName, KFC_CONCURRENT_ALL_TO_ALL_ALG_NAME) == 0 ||
         std::strcmp(algName, KFC_CONCURRENT_ALL_TO_ALL_V_ALG_NAME) == 0 ||
         std::strcmp(algName, KFC_CONCURRENT_REDUCE_SCATTER_ALG_NAME) == 0 ||
-        std::strcmp(algName, KFC_RS_SEQUENCE_ALG_NAME) == 0 || std::strcmp(algName, KFC_HALF_ALLTOALLV_ALG_NAME) == 0) {
+        std::strcmp(algName, KFC_RS_SEQUENCE_ALG_NAME) == 0 || std::strcmp(algName, KFC_HALF_ALLTOALLV_ALG_NAME) == 0 ||
+        std::strcmp(algName, KFC_AR_SEQUENCE_ALG_NAME) == 0) {
         return KFC_MAX_MISSION_NUM;
     }
     return 1U;
@@ -116,7 +126,10 @@ enum class KfcServerRole : uint32_t {
     ALL_TO_ALL_V_MULTILINK = 20,
     // RS SoleMesh2Die：两个 mission 按 die 分桶（mesh die 合并、clos die 置位，由 kernelArg 区分），
     // 置位侧在 MissionPostSync 等合并完成事件
-    REDUCE_SCATTER_SOLE_MESH_2DIE = 21
+    REDUCE_SCATTER_SOLE_MESH_2DIE = 21,
+    // AR Sequence 双 mission 按链路所在 die 分组
+    AR_SEQUENCE_MESH = 22,
+    AR_SEQUENCE_NHR = 23
 };
 
 inline KfcServerRole GetKfcServerRole(const char* algName, uint32_t missionIndex)
@@ -131,6 +144,10 @@ inline KfcServerRole GetKfcServerRole(const char* algName, uint32_t missionIndex
     // mission 0=Mesh 相反——必须先于通用双 mission 分支定角色。
     if (std::strcmp(algName, KFC_SEQUENCE_ALL_GATHER_ALG_NAME) == 0) {
         return (missionIndex == 0U) ? KfcServerRole::ALL_GATHER_SEQUENCE_NHR : KfcServerRole::ALL_GATHER_SEQUENCE_MESH;
+    }
+    // 须先于通用双 mission 分支：该分支对名单内未识别的算法返回 AllGather 角色
+    if (std::strcmp(algName, KFC_AR_SEQUENCE_ALG_NAME) == 0) {
+        return (missionIndex == 0U) ? KfcServerRole::AR_SEQUENCE_MESH : KfcServerRole::AR_SEQUENCE_NHR;
     }
     if (GetKfcServerMissionNum(algName) == KFC_MAX_MISSION_NUM) {
         if (std::strcmp(algName, KFC_CONCURRENT_ALL_TO_ALL_ALG_NAME) == 0) {

@@ -631,6 +631,13 @@ TEST_F(CcuMc2TestSuite, CcuSelectAlg_ExternalNameAccepted)
     EXPECT_EQ(resCtx.missionNum[0], 1U);
 }
 
+// AR Sequence：4 条源 kernel 按 die 折成 2 条条目，mission 数记 2；其余算法仍按源 kernel 数
+TEST(CcuMc2MissionNumTest, ArSequenceCountsTwoMissions)
+{
+    EXPECT_EQ(GetKfcMissionNumAfterMerge(KFC_AR_SEQUENCE_ALG_NAME, 4U), 2U);
+    EXPECT_EQ(GetKfcMissionNumAfterMerge("CcuSchedAllReduceSoleNHR", 4U), 4U);
+}
+
 TEST_F(CcuMc2TestSuite, CcuSelectAlg_ParallelMeshNhrMultiLink)
 {
     SetCommEngineEnv(static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED));
@@ -955,6 +962,7 @@ TEST_F(CcuMc2TestSuite, algorithmMap_AllEntries)
     EXPECT_EQ(algorithmMap.at("CcuSchedAllGatherSoleNHR"), AlgorithmType::CcuSchedAllGatherSoleNHR);
     EXPECT_EQ(algorithmMap.at("CcuSchedAllReduceSoleNHR"), AlgorithmType::CcuSchedAllReduceSoleNHR);
     EXPECT_EQ(algorithmMap.at("CcuSchedAllReduceSoleNHRMultiLink"), AlgorithmType::CcuSchedAllReduceSoleNHRMultiLink);
+    EXPECT_EQ(algorithmMap.at("CcuSchedAllReduceSequenceMeshNHR"), AlgorithmType::CcuSchedAllReduceSequenceMeshNHR);
     EXPECT_EQ(algorithmMap.at("CcuHalfAll2AllVMesh1D"), AlgorithmType::CcuHalfAll2AllVMesh1D);
     // 161-163 已被并发 A2AV / A2AV MultiJetty / AR SoleNHRMultiLink 占用，Sequence 保留 164/165，
     // 新增 A2A/A2AV MultiLink 使用 166/167。
@@ -963,7 +971,7 @@ TEST_F(CcuMc2TestSuite, algorithmMap_AllEntries)
     EXPECT_EQ(algorithmMap.at("CcuSchedReduceScatterSoleMesh2Die"), AlgorithmType::CcuSchedReduceScatterSoleMesh2Die);
     // CCU·AG·sequence[mesh,nhr]（两级序列，PC16 缺口①承接件）
     EXPECT_EQ(algorithmMap.at("CcuSchedAllGatherSequenceMeshNHR"), AlgorithmType::CcuSchedAllGatherSequenceMeshNHR);
-    EXPECT_EQ(algorithmMap.size(), 28U);
+    EXPECT_EQ(algorithmMap.size(), 29U);
 }
 
 TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
@@ -1008,6 +1016,7 @@ TEST_F(CcuMc2TestSuite, AlgorithmType_EnumValues)
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedReduceScatterSequenceMeshNHR), 165U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllSoleMeshMultiLink), 166U);
     EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMeshMultiLink), 167U);
+    EXPECT_EQ(static_cast<uint32_t>(AlgorithmType::CcuSchedAllReduceSequenceMeshNHR), 168U);
 }
 
 // SoleMesh2Die 走动态双 mission：不在 GetKfcServerMissionNum 静态名单内（server 层 MissionPreSync 对其

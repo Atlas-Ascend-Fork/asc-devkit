@@ -12,6 +12,7 @@
 #define CCU_ST_FIXTURE_H
 
 #include <gtest/gtest.h>
+#include <functional>
 #include "ccu_kernel_proxy.h"
 #include "ccu_scenario.h"
 #include "ccu_checker.h"
@@ -56,6 +57,9 @@ protected:
 public:
     static Mc2CcTilingInner BuildTiling(HcclCMDType opType, HcclDataType dataType, const std::string& algConfig);
     static uint32_t CountRanks(const TopoMeta& topoMeta);
+    // 场景级附加校验：builder 构造 ScenarioData 时注册，两组 launch 与输出校验都通过后调用一次，随后清空
+    using ExtraCheckFn = std::function<CheckResult(const ScenarioData&)>;
+    static void SetExtraCheck(ExtraCheckFn check);
     // 每 rank 的全部注册 handle（双 mission 算法为 2 个：mission0/mission1）；VerifyScenario 期间填充，
     // 双 mission builder 经此取第二 mission 的 handle（形参 handles 仅含尾 handle）
     static const std::vector<std::vector<KernelHandle>>& LastHandleGroups();
@@ -68,6 +72,7 @@ protected:
 
 private:
     static std::vector<std::vector<KernelHandle>> lastHandleGroups_;
+    static ExtraCheckFn extraCheck_;
 };
 
 } // namespace CcuSt

@@ -32,6 +32,11 @@ void CcuStAllReduce::PrepareOpParam(OpParam& opParam, uint32_t rankSize, const C
 {
     opParam.DataDes.count = scenario.count;
     opParam.reduceType = scenario.reduceType;
+    // AR Sequence 走 KFC server 常驻链（isKfc 触发 HcclGetChannelForCcu + BuildKfcServer 合并为单
+    // "CcuKernelKfcServer" 注册）；SoleMesh 等保持子 kernel 裸名直调注册（isKfc=false）
+    const bool isSequence = scenario.algConfig == "CcuSchedAllReduceSequenceMeshNHR" ||
+                            scenario.expectedAlgName == "CcuSchedAllReduceSequenceMeshNHR";
+    opParam.isKfc = isSequence;
 }
 
 ScenarioData CcuStAllReduce::BuildScenarioData(const CcuStScenario& scenario, const std::vector<KernelHandle>& handles)

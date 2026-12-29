@@ -45,6 +45,10 @@ HcclResult CcuTempKfcReduceScatterNHR1D2DieMem2Mem::ProcessNHRStepInfo(
     for (u32 step = 0; step < nSteps; step++) {
         KfcNhrStepInfo stepInfo;
         CHK_RET(GetStepInfo(step, stepInfo));
+        // GetStepInfo 产出子域位序；rankIdToChannelDesc_ 与 rank2ChannelIdx 均以全局 rank 为键
+        // （恒等子域二者同值；AR Sequence 段②的 strided level1 组须映回全局）
+        stepInfo.fromRank = subCommRanks_[0][stepInfo.fromRank];
+        stepInfo.toRank = subCommRanks_[0][stepInfo.toRank];
         stepInfoVector.push_back(stepInfo);
         if (enableDieNum == DIE_NUM_1) {
             CHK_RET(SelectChannelToVec(

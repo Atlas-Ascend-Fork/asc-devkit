@@ -1189,6 +1189,9 @@ HcclResult GetCcuOpParamResCtx(
     opResCtx.res[2] = resCtxHost->kfcServerArgs.size() / KFC_SERVER_ARG_NUM;
     // 并行两阶段算法的数据切分千分比经 res[5] 下发（目前只有并行 AllGather 读取）；未设置时为 0，AIV 按 1/2 切分
     opResCtx.res[5] = resCtxHost->parallelDataSplitRatioPermille;
+    // AR Sequence 两级组大小打包进一个预留槽，AIV prepare 消费；非两段算法为 0
+    opResCtx.res[RES_IDX_AR_SEQ_LEVEL_SIZE] =
+        static_cast<uint64_t>(resCtxHost->rankSizeLevel0) | (static_cast<uint64_t>(resCtxHost->rankSizeLevel1) << 32U);
     // 校验路径不申请device ctx，resCtxOut保持nullptr
     if (!opParam.checkRes) {
         CHK_PTR_NULL(*resCtxOut);
@@ -1435,13 +1438,14 @@ HcclResult ProcessCcuTiling(
     const size_t kernelNum = request.ccuKernelInfos.size();
     CHK_RET(PrepareCcuAlgorithmResource(comm, tilingIndex, algName, opParam, topoInfo.get(), skipGetRes, request));
     if (!skipGetRes) {
-        const size_t missionNum = request.ccuKernelInfos.size() - kernelNum;
+        size_t missionNum = request.ccuKernelInfos.size() - kernelNum;
         CHK_PRT_RET(
             missionNum > KFC_MAXIMUM_MISSION_NUM,
             HCCL_ERROR(
                 "Invalid tiling[%u] mission count[%zu], maximum[%u].", tilingIndex, missionNum,
                 KFC_MAXIMUM_MISSION_NUM),
             HCCL_E_PARA);
+        missionNum = GetKfcMissionNumAfterMerge(algName, missionNum);
         opResCtx.missionNum[tilingIndex] = static_cast<uint8_t>(missionNum);
     }
     constexpr uint64_t fieldMask = 0x7fU;

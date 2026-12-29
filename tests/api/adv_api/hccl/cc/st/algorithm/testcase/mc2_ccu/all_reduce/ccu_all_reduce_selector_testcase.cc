@@ -9,7 +9,8 @@
  */
 
 // AllReduce CCU selector 行为用例：对齐 hccl SelectCcuScheduleAlgo 分支框架。
-// 已注册算法（CcuSchedAllReduceSoleMesh / CcuSchedAllReduceSoleNHR / CcuSchedAllReduceSoleNHRMultiLink）
+// 已注册算法（CcuSchedAllReduceSoleMesh / CcuSchedAllReduceSoleNHR /
+// CcuSchedAllReduceSoleNHRMultiLink / CcuSchedAllReduceSequenceMeshNHR）
 // MATCH；未注册算法设名后 NOT_MATCH，CCU 上下文（KFC）无法运行 AICPU 算法，选不到直接失败，不降级。
 // 不依赖 SimWorld 设备仿真。
 
@@ -182,11 +183,36 @@ TEST_F(CcuStAllReduceSelector, Selector_Level1Nhr_MatchSoleNHR)
     ExpectCcuMatch(param, topo, "CcuSchedAllReduceSoleNHR");
 }
 
-TEST_F(CcuStAllReduceSelector, Selector_MultiLevel_SequenceData_Unregistered_Decline)
+TEST_F(CcuStAllReduceSelector, Selector_MultiLevel_SequenceData_MatchSequenceMeshMesh)
 {
     TopoInfoWithNetLayerDetails topo = MakeMultiLevelMesh1DTopo(16U);
-    OpParam param = MakeCcuSchedParam(ONE_MB / 4U); // (512KB, 64MB] 且 <64P 选 SequenceMeshMesh（未注册）
-    ExpectCcuDecline(param, topo);
+    OpParam param = MakeCcuSchedParam(ONE_MB / 4U); // (512KB, 64MB] 且 <64P 选 SequenceMeshMesh
+    ExpectCcuMatch(param, topo, "CcuSchedAllReduceSequenceMeshNHR");
+}
+
+// 多 tiling 下三个 Sequence 档位均可选中（>64P / =64P / <64P）
+TEST_F(CcuStAllReduceSelector, Selector_MultiTiling_SequenceMore64P_MatchSequenceMeshMesh)
+{
+    TopoInfoWithNetLayerDetails topo = MakeMultiLevelMesh1DTopo(128U);
+    OpParam param = MakeCcuSchedParam(20U * ONE_MB / 4U); // (16MB, 32MB]：仅第一档可命中
+    param.isMultiTiling = true;
+    ExpectCcuMatch(param, topo, "CcuSchedAllReduceSequenceMeshNHR");
+}
+
+TEST_F(CcuStAllReduceSelector, Selector_MultiTiling_Sequence64P_MatchSequenceMeshMesh)
+{
+    TopoInfoWithNetLayerDetails topo = MakeMultiLevelMesh1DTopo(64U);
+    OpParam param = MakeCcuSchedParam(ONE_MB / 4U);
+    param.isMultiTiling = true;
+    ExpectCcuMatch(param, topo, "CcuSchedAllReduceSequenceMeshNHR");
+}
+
+TEST_F(CcuStAllReduceSelector, Selector_MultiTiling_SequenceLess64P_MatchSequenceMeshMesh)
+{
+    TopoInfoWithNetLayerDetails topo = MakeMultiLevelMesh1DTopo(16U);
+    OpParam param = MakeCcuSchedParam(ONE_MB / 4U);
+    param.isMultiTiling = true;
+    ExpectCcuMatch(param, topo, "CcuSchedAllReduceSequenceMeshNHR");
 }
 
 TEST_F(CcuStAllReduceSelector, Selector_Prod_Decline)

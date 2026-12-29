@@ -288,8 +288,8 @@ enum KfcRsSoleMesh2DieParamIndex : uint32_t {
 //  [0]=opId 哨兵，参数从 1 顺排（RS SoleNHR 2Die 同口径）——server 仅检查 param[0] !=
 //  INVALID_U64 判定轮次有效（opId 为类型位域值必不等于；终止帧由 AIV Finalize 直接写
 //  INVALID_U64），kernel 不接收 opId，该槽纯哨兵用途。
-//  常量参数不占槽、由 kernel LoadNhr1DArgs 内联（sole executor 恒定）：
-//  die0LastSize=die0Size、repeatNum=1、三 stride=0。
+//  常量参数不占槽、由 kernel LoadNhr1DArgs 内联（sole executor 恒定）：repeatNum=1、三 stride=0。
+//  末片与普通片同尺寸：dispatch 以 DIE0_SIZE/DIE1_SIZE 重传为 die0LastSize/die1LastSize。
 //  isInputOutputEqual 不占槽：in-place 时 AIV 将两 die 的 goSize 均按 0 字节计算
 //  （CalcGoSize(0) → m=n=p=0 全零），GroupCopy 内部两个 CCU_IF 块均不触发，kernel 无需该参数。
 //  D4 双 die：die1Size/GO_D1 为 die1 半区参数（dispatch 按 kernelArg.axisId 选 goSize 组）；
@@ -426,6 +426,59 @@ enum KfcReduceScatterSequenceParamIndex : uint32_t {
     KFC_RS_SEQ_INTER_TAIL_GO_3 = 29,
     KFC_RS_SEQ_PARAM_NUM = 30,
 };
+
+// AR Sequence（CcuSchedAllReduceSequenceMeshNHR，two-shot 四段，按 die 双 mission）xnData 布局，两个
+// mission 的帧相同。32 槽按段分组：全局地址（0-5）→ 段① RS intra（6-17）→ 段④ AG intra（18-19、21-24）→
+// 段② RS inter + 段③ AG inter 共用（26-31）；旗标 f1 在槽 20、f2 在槽 25，是 AIV 每轮复位的运行期状态，
+// 不转发给 kernel。四组 goSize 各 4 槽连续（prepare 的 CalcGoSize 从首槽连写 4 格，散布槽位会被跨覆写）。
+// cclBuff 双区：前半=RS 规约区（段①输出/段② write-reduce 读写），后半=AG 接收区（段②写/段③收发/段④源）。
+// 其余槽值为绝对地址或字节数，由 AIV prepare 写入、KFC dispatch 逐槽转发，AIV prepare（ST 中为 adapter）、
+// KFC dispatch、kernel 形参三方索引必须一致。
+//
+// 命名：KFC_AR_SEQ_ + 阶段前缀（RS_INTRA_/AG_INTRA_/RS_AG_INTER_）+ 角色；全局组与旗标不带阶段前缀。
+// 注释中的 slice1/tail1/slice2/tail2 为元素数，槽值为其乘 dataTypeSize 后的字节数。
+enum KfcAllReduceSequenceParamIndex : uint32_t {
+    // [全局] 帧头与共享地址
+    KFC_AR_SEQ_OP_ID = 0,
+    KFC_AR_SEQ_INPUT = 1,     // sendBuf + repeatOffset（裸基址，段① 份偏移走 RS_INTRA_RANK_SLICE_OFFSET）
+    KFC_AR_SEQ_OUTPUT = 2,    // recvBuf + repeatOffset
+    KFC_AR_SEQ_CCL_FRONT = 3, // cclBuff 前半绝对地址（res[3] 起）
+    KFC_AR_SEQ_CCL_REAR = 4,  // cclBuff 后半绝对地址（res[3] + res[4]/2）
+    KFC_AR_SEQ_SCRATCH = 5,   // 段① PULL 暂存绝对地址（res[0]；兼段③ turnEnd 死写）
+    // [段① RS intra] 份偏移 + chunk 三参 + 两组 go
+    KFC_AR_SEQ_RS_INTRA_RANK_SLICE_OFFSET = 6, // 段① PULL 份偏移 = rankIdxLevel0 × slice1（读方加在
+    // 对端广播的裸 sendBuf 基址上；对端广播值不可烘焙本卡偏移——读方要的是自己的份）；段④输出偏移同值
+    KFC_AR_SEQ_RS_INTRA_CHUNK_SIZE = 7,       // 段① chunk 尺寸（scratch 槽切分）
+    KFC_AR_SEQ_RS_INTRA_CHUNK_LOOP_NUM = 8,   // 段① chunk 轮数（UINT64_MAX - chunkCount 补码）
+    KFC_AR_SEQ_RS_INTRA_CHUNK_TAIL_SIZE = 9,  // 段① chunk 尾（末 chunk 大小）
+    KFC_AR_SEQ_RS_INTRA_CHUNK_GO_FULL_0 = 10, // 段① full 轮 goSize ×4
+    KFC_AR_SEQ_RS_INTRA_CHUNK_GO_FULL_1 = 11,
+    KFC_AR_SEQ_RS_INTRA_CHUNK_GO_FULL_2 = 12,
+    KFC_AR_SEQ_RS_INTRA_CHUNK_GO_FULL_3 = 13,
+    KFC_AR_SEQ_RS_INTRA_CHUNK_GO_TAIL_0 = 14, // 段① tail 轮 goSize ×4
+    KFC_AR_SEQ_RS_INTRA_CHUNK_GO_TAIL_1 = 15,
+    KFC_AR_SEQ_RS_INTRA_CHUNK_GO_TAIL_2 = 16,
+    KFC_AR_SEQ_RS_INTRA_CHUNK_GO_TAIL_3 = 17,
+    // [段④ AG intra] 块参数 + go
+    KFC_AR_SEQ_AG_INTRA_SLICE_SIZE = 18, // 段④ 本 rank 块大小（AG Mesh kernel 的 normalSliceSize，末 rank 为尾块）
+    KFC_AR_SEQ_AG_INTRA_LAST_SLICE_SIZE = 19, // 段④ level-0 域末块大小
+    KFC_AR_SEQ_FLAG_MESH_DONE = 20, // f1：段①完成旗标；mission 0 段①后置 1，mission 1 段②前轮询到 1 才继续
+    KFC_AR_SEQ_AG_INTRA_GO_0 = 21, // 段④ goSize ×4（本 rank 块口径，GroupCopy 本地拷贝总量）
+    KFC_AR_SEQ_AG_INTRA_GO_1 = 22,
+    KFC_AR_SEQ_AG_INTRA_GO_2 = 23,
+    KFC_AR_SEQ_AG_INTRA_GO_3 = 24,
+    KFC_AR_SEQ_FLAG_NHR_DONE = 25, // f2：段③完成旗标；mission 1 段③后置 1，mission 0 段④前轮询到 1 才继续
+    // [段② RS inter + 段③ AG inter 共用]
+    KFC_AR_SEQ_RS_AG_INTER_SLICE_SIZE = 26, // inter 普通片大小 slice2（向下取整）；段②输入切片间距同值
+    KFC_AR_SEQ_RS_AG_INTER_LAST_SLICE_SIZE = 27, // inter 末片大小 tail2（slice2 + 余数）
+    // goSize ×4（本 rank inter 片口径；段② goSizeNormal/goSizeLast 与段③ goSize 均取本组）
+    KFC_AR_SEQ_RS_AG_INTER_GO_0 = 28,
+    KFC_AR_SEQ_RS_AG_INTER_GO_1 = 29,
+    KFC_AR_SEQ_RS_AG_INTER_GO_2 = 30,
+    KFC_AR_SEQ_RS_AG_INTER_GO_3 = 31,
+    KFC_AR_SEQ_PARAM_NUM = 32,
+};
+static_assert(KFC_AR_SEQ_PARAM_NUM <= 32, "AR Sequence frame must fit CCU_PARAM_NUM_PER_DIE");
 
 } // namespace HcclKfcProtocol
 

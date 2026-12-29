@@ -930,7 +930,8 @@ static_assert(
 
 // 勘误：蓝本 :39 的 T_ccu_ar = r²·128KB 有误，代码为 8/r² > 8MB，即 r²·k1MB
 static const TopoPattern kCcuSchedAllReduceSoleMeshPatterns[] = {
-    // 两层 Mesh，rank <= 63（rank 64 被 >= 64 小数据支抢走 NOT_MATCH），单卡 <= 512KB
+    // 两层 Mesh，rank <= 63（卡数 >= 64 的请求先被 Sequence 命中，见 kCcuSchedAllReduceSequenceMeshNHRPatterns），
+    // 单卡 <= 512KB
     TopoPattern()
         .SetLevel({2, 2})
         .SetLevel0(Level0Shape::MESH_1D)
@@ -1083,6 +1084,52 @@ constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_REDUCE_SOLE_NHR = 4;
 static_assert(
     sizeof(kCcuSchedAllReduceSoleNHRPatterns) / sizeof(TopoPattern) == PATTERN_NUM_CCU_SCHED_ALL_REDUCE_SOLE_NHR,
     "AR CcuSoleNHR count drift");
+
+// CcuSchedAllReduceSequenceMeshNHR（sequence[mesh,nhr]）：PER_RANK len 值照抄 selector 档位总量常量。
+static const TopoPattern kCcuSchedAllReduceSequenceMeshNHRPatterns[] = {
+    // 卡数 < 64 且 512KB < 单卡 <= 64MB（<= 512KB 被上面的 SoleMesh 先命中）
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetLevel1Nhr(Tri::No)
+        .SetTwoDieFullMesh(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetLevel0Inst({0, InstCmp::NE, 1})
+        .SetRankSize({0, 63})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::GT, LenScale::NONE, k512KB})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k64MB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
+    // 卡数 > 64 且单卡 <= 32MB
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetLevel1Nhr(Tri::No)
+        .SetTwoDieFullMesh(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetLevel0Inst({0, InstCmp::NE, 1})
+        .SetRankSize({65, kMaxU32})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k32MB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
+    // 卡数 = 64 且单卡 <= 16MB（选择器条件为 >= 64，> 64 已被上一条命中）
+    TopoPattern()
+        .SetLevel({2, 2})
+        .SetLevel0(Level0Shape::MESH_1D)
+        .SetLevel1Nhr(Tri::No)
+        .SetTwoDieFullMesh(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetLevel0Inst({0, InstCmp::NE, 1})
+        .SetRankSize({64, kMaxU32})
+        .AddLenClause({LenMetric::PER_RANK, LenCmp::LE, LenScale::NONE, k16MB})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
+};
+constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_REDUCE_SEQUENCE_MESHMESH = 3;
+static_assert(
+    sizeof(kCcuSchedAllReduceSequenceMeshNHRPatterns) / sizeof(TopoPattern) ==
+        PATTERN_NUM_CCU_SCHED_ALL_REDUCE_SEQUENCE_MESHMESH,
+    "AR Sequence pattern count drift");
 
 // CcuSchedAllReduceSoleNHRMultiLink：镜像 selector SelectCcuScheduleLevel0UBXAlgo 的兜底分支
 // （单层 MESH_1D_CLOS 非 pcieMix）：(1) mesh==clos 且 rank>=5——同组 4P（rank<=4）小/大数据已分流

@@ -218,9 +218,9 @@ const HcclCMDType COLL_CMDS[] = {
 // 不变量：V2 注册表 ↔ AlgMetaRegistry 双向满射。本目标全量编译所有注册现场
 // （18 个 executor 文件，-DMC2_CLIENT_ENABLE_CCU=1 且无 AICPU_COMPILE 守卫裁剪），可见全部
 // 68 行 sidecar（COLL_CMDS 域内 67 行 + HALF_ALLTOALLV 域外 1 行）——COLL_CMDS 按 cmd 分布：
-// AG 18 / RS 21 / AR 12 / A2A 8 / A2AV 8（含 RS 一条 ZAxisDetour 行、AG concur[mesh,nhr] 行、
+// AG 18 / RS 21 / AR 13 / A2A 8 / A2AV 8（含 RS 一条 ZAxisDetour 行、AG concur[mesh,nhr] 行、
 // upstream 新迁 CcuSchedAllToAllVSoleMeshMultiJetty、AG parallel[mesh,nhr] 与 AG/RS 的 sequence[mesh,nhr]、
-// A2A/A2AV MultiLink 各一行、本仓 RS SoleMesh2Die 行）。
+// A2A/A2AV MultiLink 各一行、本仓 RS SoleMesh2Die 行，以及 AR Sequence 行 CcuSchedAllReduceSequenceMeshNHR）。
 // Mc2GetSupportAlgList TopoPattern 化
 TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
 {
@@ -236,14 +236,14 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
         std::sort(metaNames.begin(), metaNames.end());
         EXPECT_EQ(v2Tags, metaNames) << "cmd=" << static_cast<u32>(cmd);
     }
-    // 精确分布锚：AG 18 / RS 21 / AR 12 / A2A 8 / A2AV 8（AG 含 parallel/sequence[mesh,nhr]，RS 含
-    // sequence[mesh,nhr] 与 sole[mesh.multi_channel]，AR/A2A/A2AV 含 MultiLink）。
+    // 精确分布锚：AG 18 / RS 21 / AR 13 / A2A 8 / A2AV 8（AG 含 parallel/sequence[mesh,nhr]，RS 含
+    // sequence[mesh,nhr] 与 sole[mesh.multi_channel]，AR 含 MultiLink 与 Sequence，A2A/A2AV 含 MultiLink）。
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLGATHER).size(), 18U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_REDUCE_SCATTER).size(), 21U);
-    EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLREDUCE).size(), 12U);
+    EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLREDUCE).size(), 13U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLTOALL).size(), 8U);
     EXPECT_EQ(CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_ALLTOALLV).size(), 8U);
-    // 本目标全量编译（MC2_CLIENT_ENABLE_CCU=1，无 AICPU_COMPILE）：67 行精确锚（COLL_CMDS 67 + HALF 1 域外）
+    // 本目标全量编译（MC2_CLIENT_ENABLE_CCU=1，无 AICPU_COMPILE）：68 行精确锚（COLL_CMDS 68 + HALF 1 域外）
     size_t total = 0;
     for (HcclCMDType cmd : COLL_CMDS) {
         for (const AlgMetaRow& row : AlgMetaRegistry::Instance().GetAll()) {
@@ -252,9 +252,9 @@ TEST(ExtAlgSurjectivity, V2AndMetaRegistryAreBijective)
             }
         }
     }
-    EXPECT_EQ(total, 67U);
+    EXPECT_EQ(total, 68U);
     // 域外行（HALF_ALLTOALLV）双射锚：该 cmd 是 AllToAllvWrite 的辅助 cmd（Mc2AllToAllvWrite
-    // 内部派生下发），非用户外部名域——COLL_CMDS 循环与 67 锚有意不含；其单注册行的
+    // 内部派生下发），非用户外部名域——COLL_CMDS 循环与 68 锚有意不含；其单注册行的
     // V2 tags ↔ meta registeredName 双射同样钉住（sidecar 与主注册脱离同生共死时先于计数漂移暴露）
     EXPECT_EQ(
         CollAlgExecRegistryV2::Instance().GetRegisteredTags(HcclCMDType::HCCL_CMD_HALF_ALLTOALLV),
@@ -802,6 +802,10 @@ TEST(ExtAlgResolver, GoldenAllEngines)
         // pattern 域（两级/纯 CLOS）不覆盖 UBX，键内按拓扑消歧
         {HcclCMDType::HCCL_CMD_ALLREDUCE, "sole[nhr]", &ubx, CommEngine::COMM_ENGINE_CCU,
          "CcuSchedAllReduceSoleNHRMultiLink"},
+        // AR·CCU·sequence[mesh,nhr]：两层 Mesh 且 level0 本实例卡数 > 1，twoLevel 夹具 rank=16
+        // 落 Sequence 的 rank < 64 分支（另两个分支需 rank > 64 / ≥ 64）
+        {HcclCMDType::HCCL_CMD_ALLREDUCE, "sequence[mesh,nhr]", &twoLevel, CommEngine::COMM_ENGINE_CCU,
+         "CcuSchedAllReduceSequenceMeshNHR"},
         {HcclCMDType::HCCL_CMD_ALLTOALL, "sole[mesh]", &flat, CommEngine::COMM_ENGINE_CCU, "CcuSchedAllToAllSoleMesh"},
         {HcclCMDType::HCCL_CMD_ALLTOALL, "sole[mesh.multi_channel]", &ubx, CommEngine::COMM_ENGINE_CCU,
          "CcuSchedAllToAllSoleMeshMultiJetty"},
@@ -1157,14 +1161,15 @@ TEST(ExtAlgResolver, CandidateTableIsDeterministic)
             }
         }
     }
-    // 覆盖数锚（限 5 个集合通信 CMD）：38 个 (op,外部名) 键（67 行归并，含 RS 一条 ZAxisDetour 行；
+    // 覆盖数锚（限 5 个集合通信 CMD）：39 个 (op,外部名) 键（68 行归并，含 RS 一条 ZAxisDetour 行；
     // AG AicpuAllGatherConcurMeshMesh 单行以双 pattern 覆盖 UBX 与两层网两种形态，对外名均为 concur[mesh,mesh]，
     // AG concur[mesh,nhr] 键为 AicpuAllGatherConcurMeshNHR；AR CCU 版 MultiLink 并入既有 sole[nhr] 键——
     // CCU 引擎该键已存在，不增组合，multi_channel 键退为 AICPU 单引擎；AG parallel[mesh,nhr] 键由
     // AICPU 版与 CCU 版双引擎共享（只增组合不增键）；AG sequence[mesh,nhr] 键含 AICPU/DPU/CCU
     // 三引擎；RS sequence[mesh,nhr] 键由 AICPU 版与 CCU 版双引擎共享，只增组合不增键；
-    // RS SoleMesh2Die 行独占 sole[mesh.multi_channel] 键的 CCU 引擎，增一键与一组合）；
-    // 54 个 (引擎,op,外部名) 组合（键内引擎去重求和）。 限定 COLL_CMDS 范围使锚不受测试内注册行（如
+    // RS SoleMesh2Die 行独占 sole[mesh.multi_channel] 键的 CCU 引擎，增一键与一组合；
+    // AR Sequence 以 sequence[mesh,nhr] 新增一键）；
+    // 55 个 (引擎,op,外部名) 组合（键内引擎去重求和）。 限定 COLL_CMDS 范围使锚不受测试内注册行（如
     // KFC cmd 的宏验证行）影响。
     const std::set<HcclCMDType> collCmds(std::begin(COLL_CMDS), std::end(COLL_CMDS));
     size_t keyCount = 0;
@@ -1182,8 +1187,8 @@ TEST(ExtAlgResolver, CandidateTableIsDeterministic)
         }
         comboCount += engines.size();
     }
-    EXPECT_EQ(keyCount, 38U);
-    EXPECT_EQ(comboCount, 54U);
+    EXPECT_EQ(keyCount, 39U);
+    EXPECT_EQ(comboCount, 55U);
 }
 
 TEST(ExtAlgResolver, SpecificityOrdering)

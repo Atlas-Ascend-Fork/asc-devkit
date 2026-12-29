@@ -466,6 +466,13 @@ inline uint64_t DieSplitRatioToPermille(double ratio)
 // A5用了cntNotify
 struct AlgResourceRequest {
     double dieSplitRatio = 0.0;
+    // AR Sequence（two-shot 四段）层级拓扑（executor CalcRes 写入）：组大小经 resCtxHost →
+    // OpResCtx.res[RES_IDX_AR_SEQ_LEVEL_SIZE] 打包下发 AIV，序号供 KFC kernelArg；非两段算法恒 0，旧 host lib 混搭读 0
+    // 走兜底
+    u32 rankSizeLevel0 = 0;
+    u32 rankSizeLevel1 = 0;
+    u32 rankIdxLevel0 = 0;
+    u32 rankIdxLevel1 = 0;
     ParallelChannelPortInfo parallelPortInfo;
     u32 parallelDataSplitRatioPermille = 0U;
     u32 notifyNumOnMainThread = 0;
@@ -558,6 +565,10 @@ struct AlgResourceCtxSerializable {
     ThreadHandle unfoldThread = 0; // 展开流thread
     std::vector<std::vector<ChannelInfo>> channels;
     double dieSplitRatio = 0.0;
+    u32 rankSizeLevel0 = 0; // AR Sequence 层级拓扑；组大小随 OpResCtx.res[RES_IDX_AR_SEQ_LEVEL_SIZE] 打包下发
+    u32 rankSizeLevel1 = 0;
+    u32 rankIdxLevel0 = 0;
+    u32 rankIdxLevel1 = 0;
     bool isHcommBatchTransferOnThreadSupported = false;
     bool isHcclThreadAcquireWithConfigSupported = false;
     void* commInfoPtr = nullptr;
@@ -600,6 +611,10 @@ struct AlgResourceCtxSerializable {
         binaryStream << ccuKernelNum;
         binaryStream << ccuKernels;
         binaryStream << dieSplitRatio;
+        binaryStream << rankSizeLevel0;
+        binaryStream << rankSizeLevel1;
+        binaryStream << rankIdxLevel0;
+        binaryStream << rankIdxLevel1;
         binaryStream << parallelPortInfo;
         binaryStream << parallelDataSplitRatioPermille;
         binaryStream << kfcServerArgs;
@@ -640,6 +655,10 @@ struct AlgResourceCtxSerializable {
         binaryStream >> ccuKernelNum;
         binaryStream >> ccuKernels;
         binaryStream >> dieSplitRatio;
+        binaryStream >> rankSizeLevel0;
+        binaryStream >> rankSizeLevel1;
+        binaryStream >> rankIdxLevel0;
+        binaryStream >> rankIdxLevel1;
         binaryStream >> parallelPortInfo;
         binaryStream >> parallelDataSplitRatioPermille;
         binaryStream >> kfcServerArgs;

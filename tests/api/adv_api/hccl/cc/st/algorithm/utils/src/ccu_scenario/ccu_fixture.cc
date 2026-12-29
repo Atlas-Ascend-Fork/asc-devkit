@@ -72,6 +72,10 @@ void CcuStFixture::CleanupHostEnv(HcclComm& comm)
 
 std::vector<std::vector<KernelHandle>> CcuStFixture::lastHandleGroups_;
 
+CcuStFixture::ExtraCheckFn CcuStFixture::extraCheck_;
+
+void CcuStFixture::SetExtraCheck(ExtraCheckFn check) { extraCheck_ = std::move(check); }
+
 const std::vector<std::vector<KernelHandle>>& CcuStFixture::LastHandleGroups() { return lastHandleGroups_; }
 
 // 新契约下 tiling.algConfig 的裸名归为 NONE（不再作为强制算法、也不产出 algName），
@@ -209,6 +213,7 @@ void CcuStFixture::VerifyScenario(const CcuStScenario& scenario)
     RegisterManager::Global().Reset();
     ResetCcuKernelRegisterCount();
     mc2_ops_hccl::ResetCcuDynResStub();
+    extraCheck_ = nullptr;
 
     // RAII: 保证 ASSERT 失败时也能清理 SimWorld 和环境变量
     struct ScopeGuard {
@@ -295,13 +300,18 @@ void CcuStFixture::VerifyScenario(const CcuStScenario& scenario)
         CheckResult dagResult = CcuDagChecker().Check(world.ExecutionLogData());
         ASSERT_TRUE(dagResult.Ok()) << dagResult.message;
         if (!data.launches2.empty()) {
-            // 双 mission：两组 program 顺序执行（语义等价并行——两 mission 无核内交叉依赖）
+            // 双 mission：两组 program 顺序执行；是否等价于并行由各算法的 builder 负责
             ASSERT_EQ(world.Launch(data.launches2), Result::SUCCESS) << world.LastError();
             CheckResult dagResult2 = CcuDagChecker().Check(world.ExecutionLogData());
             ASSERT_TRUE(dagResult2.Ok()) << dagResult2.message;
         }
         CheckResult runtime = CheckRuntimeOutput(data.memories, expectation, world);
         ASSERT_TRUE(runtime.Ok()) << runtime.message;
+    }
+    if (extraCheck_) {
+        const CheckResult extra = extraCheck_(data);
+        extraCheck_ = nullptr;
+        ASSERT_TRUE(extra.Ok()) << extra.message;
     }
 }
 

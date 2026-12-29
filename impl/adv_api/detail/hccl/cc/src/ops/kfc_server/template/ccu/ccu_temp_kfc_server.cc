@@ -132,6 +132,14 @@ HcclResult InheritKfcServerKernelArg(
         MatchSrcKernel(srcName, param.opType, {"CcuKernelKfcAllReduceNHR1DMem2Mem", HcclCMDType::HCCL_CMD_ALLREDUCE});
     const bool isAllReduceNhrMultiLink = MatchSrcKernel(
         srcName, param.opType, {"CcuKernelKfcAllReduceNHR1DMultiJettyMem2Mem", HcclCMDType::HCCL_CMD_ALLREDUCE});
+    const bool isArSeqRSIntra = MatchSrcKernel(
+        srcName, param.opType, {"CcuKernelKfcReduceScatterMesh1DMem2Mem", HcclCMDType::HCCL_CMD_ALLREDUCE});
+    const bool isArSeqRSInter = MatchSrcKernel(
+        srcName, param.opType, {"CcuKernelKfcReduceScatterNHR1D2DieMem2Mem", HcclCMDType::HCCL_CMD_ALLREDUCE});
+    const bool isArSeqAGInter =
+        MatchSrcKernel(srcName, param.opType, {"CcuKernelKfcAllGatherNHR1DMem2Mem", HcclCMDType::HCCL_CMD_ALLREDUCE});
+    const bool isArSeqAGIntra =
+        MatchSrcKernel(srcName, param.opType, {"CcuKernelAllGatherMesh1DMem2Mem", HcclCMDType::HCCL_CMD_ALLREDUCE});
     const CcuVersion ccuVersion = GetCcuVersion();
     if (isAllGatherNhr) {
         const auto* srcArg = static_cast<const CcuKernelArgKfcAllGatherNHR1DMultiJettyMem2Mem*>(srcKernel.kernelArg);
@@ -143,7 +151,7 @@ HcclResult InheritKfcServerKernelArg(
         kfcArg->subCommRanks = srcArg->subCommRanks;
         kfcArg->nhrStepInfoVector = srcArg->stepInfoVector;
         kfcArg->nhrRank2ChannelIdx = srcArg->rank2ChannelIdx;
-    } else if (isReduceScatterNhr2Die) {
+    } else if (isReduceScatterNhr2Die || isArSeqRSInter) {
         const auto* srcArg = static_cast<const CcuKernelArgKfcReduceScatterNHR1D2Die*>(srcKernel.kernelArg);
         CHK_PTR_NULL(srcArg);
         kfcArg->rankSize = srcArg->rankSize;
@@ -194,7 +202,7 @@ HcclResult InheritKfcServerKernelArg(
         kfcArg->subRankGroup = srcArg->subRankGroup;
         kfcArg->opParam = srcArg->opParam;
         kfcArg->subCommRanks = srcArg->subCommRanks;
-    } else if (isAllGatherSoleNhr) {
+    } else if (isAllGatherSoleNhr || isArSeqAGInter) {
         const auto* srcArg = static_cast<const CcuKernelArgKfcAllGatherNHR1DMem2Mem*>(srcKernel.kernelArg);
         CHK_PTR_NULL(srcArg);
         kfcArg->rankSize = srcArg->rankSize;
@@ -226,6 +234,15 @@ HcclResult InheritKfcServerKernelArg(
         kfcArg->subCommRanks = srcArg->subCommRanks;
         kfcArg->nhrStepInfoVector = srcArg->stepInfoVector;
         kfcArg->nhrRank2ChannelIdx = srcArg->rank2ChannelIdx;
+    } else if (isArSeqRSIntra || isArSeqAGIntra) {
+        // Mesh 段：AG intra 源不设 kernelArg、RS intra 有 typed arg；统一泛型拷贝，
+        // intra 域口径由 CcuTempKfcServer::CalcRes 的 AR Sequence 转换分支校正
+        kfcArg->rankSize = subCommRanks[0].size();
+        kfcArg->rankId = rankId;
+        kfcArg->loadFromMem = false;
+        kfcArg->opParam = param;
+        kfcArg->subCommRanks = subCommRanks;
+        kfcArg->localWinAddr = srcKernel.localWinAddr;
     } else if (isAllToAllV && ccuVersion == CcuVersion::CCU_V1) {
         const auto* srcArg = static_cast<const CcuKernelArgAlltoAllVMesh1D*>(srcKernel.kernelArg);
         CHK_PTR_NULL(srcArg);
@@ -294,10 +311,142 @@ HcclResult InheritKfcServerKernelArg(
 }
 
 namespace {
+// AR Sequence 段序：RS intra → RS inter → AG inter → AG intra
+constexpr size_t KFC_AR_SEQ_SEG_RS_INTRA = 0U;
+constexpr size_t KFC_AR_SEQ_SEG_RS_INTER = 1U;
+constexpr size_t KFC_AR_SEQ_SEG_AG_INTER = 2U;
+constexpr size_t KFC_AR_SEQ_SEG_AG_INTRA = 3U;
+// mission 0 跑 Mesh 段，mission 1 跑 NHR 段；链路所在 die 见 FoldArSequenceSegments
+constexpr uint32_t KFC_AR_SEQ_MISSION_MESH = 0U;
+constexpr uint32_t KFC_AR_SEQ_MISSION_NHR = 1U;
+static_assert(KFC_AR_SEQ_MISSION_NHR == KFC_MAX_MISSION_NUM - 1U, "AR Sequence uses every mission");
+
+constexpr bool IsArSeqMeshSegment(size_t segment)
+{
+    return segment == KFC_AR_SEQ_SEG_RS_INTRA || segment == KFC_AR_SEQ_SEG_AG_INTRA;
+}
+const char* const KFC_AR_SEQ_SEGMENT_KERNELS[KFC_AR_SEQ_SEGMENT_NUM] = {
+    "CcuKernelKfcReduceScatterMesh1DMem2Mem", "CcuKernelKfcReduceScatterNHR1D2DieMem2Mem",
+    "CcuKernelKfcAllGatherNHR1DMem2Mem", "CcuKernelAllGatherMesh1DMem2Mem"};
+
 uint32_t GetMySubCommRank(const std::vector<std::vector<u32>>& subCommRanks, const u32 rankId)
 {
     auto it = std::find(subCommRanks[0].begin(), subCommRanks[0].end(), rankId);
     return (it != subCommRanks[0].end()) ? static_cast<uint32_t>(std::distance(subCommRanks[0].begin(), it)) : 0;
+}
+
+// 段条目 opId 置 0（真实 opId 恒非 0，主循环永不匹配），条目带真实 opId，是主循环唯一匹配项。
+// 条目顺序即 mission 序号：mission 0 携带段①④（Mesh die），mission 1 携带段②③（NHR die），
+// 各自顺序执行两段，跨 mission 的段序由帧内旗标交接。
+HcclResult FoldArSequenceSegments(AlgResourceRequest& resRequest, const OpParam& param)
+{
+    // 其他算法到这里的条目名都已是 CcuKernelKfcServer，只有 AR Sequence 段保留源 kernel 名；
+    // 按算法名进入，不靠条目名反推算法
+    if (param.algName == nullptr || std::strcmp(param.algName, KFC_AR_SEQUENCE_ALG_NAME) != 0) {
+        return HCCL_SUCCESS;
+    }
+    // 下游要求 ccuKernelNum 之和等于条目数。单 tiling 下 executor 每段压 1 个计数，必对齐，这里按折叠结果重建；
+    // 多 tiling 下别的算法可能多条条目只压一个计数（如 SoleNHR 2Die），非对齐时不重建，后续 BuildKfcServer 会整体重写
+    const bool kernelNumAligned = resRequest.ccuKernelNum.size() == resRequest.ccuKernelInfos.size();
+    std::vector<CcuKernelInfo> foldedInfos;
+    std::vector<uint32_t> foldedKernelNums;
+    for (size_t i = 0; i < resRequest.ccuKernelInfos.size();) {
+        const char* srcName = resRequest.ccuKernelInfos[i].kernelFuncName;
+        if (std::strcmp(srcName, KFC_AR_SEQ_SEGMENT_KERNELS[KFC_AR_SEQ_SEG_RS_INTRA]) != 0) {
+            foldedInfos.push_back(resRequest.ccuKernelInfos[i]);
+            if (kernelNumAligned) {
+                foldedKernelNums.push_back(resRequest.ccuKernelNum[i]);
+            }
+            ++i;
+            continue;
+        }
+        CHK_PRT_RET(
+            resRequest.ccuKernelInfos.size() - i < KFC_AR_SEQ_SEGMENT_NUM,
+            HCCL_ERROR(
+                "[FoldArSequenceSegments] AR_SEQUENCE segment group is incomplete, start[%zu], total[%zu]", i,
+                resRequest.ccuKernelInfos.size()),
+            HCCL_E_PARA);
+        CHK_PRT_RET(
+            GetCcuVersion() != CcuVersion::CCU_V1,
+            HCCL_ERROR("[FoldArSequenceSegments] AR_SEQUENCE is V1-only (2Die RS kernel DSL), refuses on non-V1"),
+            HCCL_E_NOT_SUPPORT);
+        for (size_t segment = 0; segment < KFC_AR_SEQ_SEGMENT_NUM; ++segment) {
+            const CcuKernelInfo& segmentInfo = resRequest.ccuKernelInfos[i + segment];
+            CHK_PRT_RET(
+                std::strcmp(segmentInfo.kernelFuncName, KFC_AR_SEQ_SEGMENT_KERNELS[segment]) != 0,
+                HCCL_ERROR(
+                    "[FoldArSequenceSegments] AR_SEQUENCE segment[%zu] is [%s], expected [%s]", segment,
+                    segmentInfo.kernelFuncName, KFC_AR_SEQ_SEGMENT_KERNELS[segment]),
+                HCCL_E_PARA);
+            const auto* segmentArg = static_cast<const CcuKernelArgKfcServer*>(segmentInfo.kernelArg);
+            CHK_PRT_RET(
+                segmentArg == nullptr,
+                HCCL_ERROR("[FoldArSequenceSegments] AR_SEQUENCE segment[%zu] kernelArg is null", segment),
+                HCCL_E_PARA);
+            // 段①④属 mission 0（Mesh die），段②③属 mission 1（NHR die）
+            const KfcServerRole expectedRole =
+                IsArSeqMeshSegment(segment) ? KfcServerRole::AR_SEQUENCE_MESH : KfcServerRole::AR_SEQUENCE_NHR;
+            CHK_PRT_RET(
+                segmentArg->role != expectedRole,
+                HCCL_ERROR(
+                    "[FoldArSequenceSegments] AR_SEQUENCE segment[%zu] role[%u], expected[%u]", segment,
+                    static_cast<uint32_t>(segmentArg->role), static_cast<uint32_t>(expectedRole)),
+                HCCL_E_PARA);
+        }
+        // 一个 mission 只能用所在 die 的通道：同一 mission 的两段必须在同一 die 上
+        const uint32_t meshDieId = resRequest.ccuKernelInfos[i + KFC_AR_SEQ_SEG_RS_INTRA].dieId;
+        const uint32_t nhrDieId = resRequest.ccuKernelInfos[i + KFC_AR_SEQ_SEG_RS_INTER].dieId;
+        CHK_PRT_RET(
+            resRequest.ccuKernelInfos[i + KFC_AR_SEQ_SEG_AG_INTRA].dieId != meshDieId,
+            HCCL_ERROR(
+                "[FoldArSequenceSegments] AR_SEQUENCE segment 0 and 3 are on different dies[%u, %u]", meshDieId,
+                resRequest.ccuKernelInfos[i + KFC_AR_SEQ_SEG_AG_INTRA].dieId),
+            HCCL_E_NOT_SUPPORT);
+        CHK_PRT_RET(
+            resRequest.ccuKernelInfos[i + KFC_AR_SEQ_SEG_AG_INTER].dieId != nhrDieId,
+            HCCL_ERROR(
+                "[FoldArSequenceSegments] AR_SEQUENCE segment 1 and 2 are on different dies[%u, %u]", nhrDieId,
+                resRequest.ccuKernelInfos[i + KFC_AR_SEQ_SEG_AG_INTER].dieId),
+            HCCL_E_NOT_SUPPORT);
+        // 条目 0 = 段①④，条目 1 = 段②③；opParam、opId 取所属 mission 的首段
+        const size_t segmentIndexOfEntry[KFC_MAX_MISSION_NUM][KFC_AR_SEQ_SEGMENTS_PER_MISSION] = {
+            {KFC_AR_SEQ_SEG_RS_INTRA, KFC_AR_SEQ_SEG_AG_INTRA}, {KFC_AR_SEQ_SEG_RS_INTER, KFC_AR_SEQ_SEG_AG_INTER}};
+        const KfcServerRole roleOfEntry[KFC_MAX_MISSION_NUM] = {
+            KfcServerRole::AR_SEQUENCE_MESH, KfcServerRole::AR_SEQUENCE_NHR};
+        const uint32_t dieIdOfEntry[KFC_MAX_MISSION_NUM] = {meshDieId, nhrDieId};
+        for (uint32_t mission = 0U; mission < KFC_MAX_MISSION_NUM; ++mission) {
+            const auto* lead = static_cast<const CcuKernelArgKfcServer*>(
+                resRequest.ccuKernelInfos[i + segmentIndexOfEntry[mission][0]].kernelArg);
+            auto entryArg = std::make_shared<CcuKernelArgKfcServer>();
+            entryArg->role = roleOfEntry[mission];
+            entryArg->hostMissionIndex = mission;
+            entryArg->opParam = lead->opParam;
+            entryArg->opId = lead->opId;
+            for (size_t index = 0U; index < KFC_AR_SEQ_SEGMENTS_PER_MISSION; ++index) {
+                const auto* segmentArg = static_cast<const CcuKernelArgKfcServer*>(
+                    resRequest.ccuKernelInfos[i + segmentIndexOfEntry[mission][index]].kernelArg);
+                auto foldedSegment = std::make_shared<CcuKernelArgKfcServer>(*segmentArg);
+                foldedSegment->opId = KFC_AR_SEQ_SEGMENT_ARG_OP_ID;
+                entryArg->tilingArgs.push_back(foldedSegment);
+            }
+            CcuKernelInfo entry{};
+            CHK_SAFETY_FUNC_RET(strcpy_s(entry.kernelFuncName, sizeof(entry.kernelFuncName), "CcuKernelKfcServer"));
+            entry.kernelFunc = reinterpret_cast<void*>(CcuKfcServerKernel);
+            entry.dieId = dieIdOfEntry[mission];
+            entry.setKernelArg(entryArg);
+            foldedInfos.push_back(std::move(entry));
+            // 一个条目对应一个 server
+            if (kernelNumAligned) {
+                foldedKernelNums.push_back(1U);
+            }
+        }
+        i += KFC_AR_SEQ_SEGMENT_NUM;
+    }
+    resRequest.ccuKernelInfos = std::move(foldedInfos);
+    if (kernelNumAligned) {
+        resRequest.ccuKernelNum = std::move(foldedKernelNums);
+    }
+    return HCCL_SUCCESS;
 }
 } // namespace
 
@@ -403,6 +552,55 @@ HcclResult CcuTempKfcServer::CalcRes(
             "[CcuTempKfcServer::CalcRes] kernel count[%zu] is less than mission count[%u]",
             resourceRequest.ccuKernelInfos.size(), effectiveMissionNum),
         HCCL_E_PARA);
+    // AR Sequence 转换分支：本 tiling 的 4 段源 kernelArg 原地转换为 CcuKernelArgKfcServer（折叠在
+    // BuildKfcServer，此时 HcclGetChannelForCcu 已填充各段 channels）。多 tiling 时请求里还有其他 tiling
+    // 的条目，本 tiling 追加的 4 条位于尾部。提前返回跳过 per-mission 包装
+    if (param.algName != nullptr && std::strcmp(param.algName, KFC_AR_SEQUENCE_ALG_NAME) == 0) {
+        CHK_PRT_RET(
+            GetKfcServerRole(param.algName, 0U) != KfcServerRole::AR_SEQUENCE_MESH,
+            HCCL_ERROR(
+                "[CcuTempKfcServer::CalcRes] AR_SEQUENCE mission 0 must map to AR_SEQUENCE_MESH, algName[%s]",
+                param.algName),
+            HCCL_E_NOT_SUPPORT);
+        CHK_PRT_RET(
+            resourceRequest.ccuKernelInfos.size() < KFC_AR_SEQ_SEGMENT_NUM,
+            HCCL_ERROR(
+                "[CcuTempKfcServer::CalcRes] AR_SEQUENCE expects [%zu] source kernels, got [%zu]",
+                KFC_AR_SEQ_SEGMENT_NUM, resourceRequest.ccuKernelInfos.size()),
+            HCCL_E_PARA);
+        const size_t firstKernelIndex = resourceRequest.ccuKernelInfos.size() - KFC_AR_SEQ_SEGMENT_NUM;
+        for (size_t segment = 0; segment < KFC_AR_SEQ_SEGMENT_NUM; ++segment) {
+            CcuKernelInfo& source = resourceRequest.ccuKernelInfos[firstKernelIndex + segment];
+            CHK_PRT_RET(
+                std::strcmp(source.kernelFuncName, KFC_AR_SEQ_SEGMENT_KERNELS[segment]) != 0,
+                HCCL_ERROR(
+                    "[CcuTempKfcServer::CalcRes] AR_SEQUENCE source kernel[%zu] is [%s], expected [%s]",
+                    firstKernelIndex + segment, source.kernelFuncName, KFC_AR_SEQ_SEGMENT_KERNELS[segment]),
+                HCCL_E_PARA);
+        }
+        for (size_t segment = 0; segment < KFC_AR_SEQ_SEGMENT_NUM; ++segment) {
+            CcuKernelInfo& source = resourceRequest.ccuKernelInfos[firstKernelIndex + segment];
+            CcuKernelInfo converted{};
+            // 段①④属 mission 0（Mesh die），段②③属 mission 1（NHR die）
+            const bool isMeshSegment = IsArSeqMeshSegment(segment);
+            CHK_RET(InheritKfcServerKernelArg(
+                source, converted, param, mySubCommRank_, subCommRanks_,
+                isMeshSegment ? KFC_AR_SEQ_MISSION_MESH : KFC_AR_SEQ_MISSION_NHR));
+            const auto* srcConvertedArg = static_cast<const CcuKernelArgKfcServer*>(converted.kernelArg);
+            CHK_PTR_NULL(srcConvertedArg);
+            auto convertedArg = std::make_shared<CcuKernelArgKfcServer>(*srcConvertedArg);
+            // Mesh 段 intra 域口径校正（泛型分支填的是全局口径）
+            if (isMeshSegment) {
+                convertedArg->rankSize = resourceRequest.rankSizeLevel0;
+                convertedArg->rankId = resourceRequest.rankIdxLevel0;
+            }
+            // 原地替换 kernelArg（funcName/channels 请求保留原条目——各自独立建链）
+            source.setKernelArg(convertedArg);
+        }
+        // 提前返回跳过了通用路径的线程数计算：两个 mission 需要两条线程
+        resourceRequest.slaveThreadNum = effectiveMissionNum - 1U;
+        return HCCL_SUCCESS;
+    }
     resourceRequest.slaveThreadNum = effectiveMissionNum - 1U;
     const size_t firstKernelIndex = resourceRequest.ccuKernelInfos.size() - effectiveMissionNum;
 
@@ -504,6 +702,7 @@ HcclResult CcuTempKfcServer::CalcRes(
 HcclResult BuildKfcServer(
     AlgResourceRequest& resRequest, std::unique_ptr<AlgResourceCtxSerializable>& resCtxHost, const OpParam& param)
 {
+    CHK_RET(FoldArSequenceSegments(resRequest, param));
     CHK_PRT_RET(
         param.isMultiTiling &&
             (resRequest.ccuKernelInfos.empty() || resCtxHost->kfcServerArgs.size() < KFC_SERVER_ARG_NUM),

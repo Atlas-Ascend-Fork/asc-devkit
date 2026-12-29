@@ -23,6 +23,7 @@
 #include "mc2_type.h"
 #include "hccl_tiling_msg.h"
 #include "external_alg_parser.h"
+#include "kfc_server_protocol.h"
 
 #include <vector>
 #include <memory>
@@ -49,6 +50,14 @@ constexpr uint32_t MAX_CC_TILING_NUM = 8U;
 
 constexpr uint32_t RES_IDX_CCL_BUFFER_ADDR = 3U;
 constexpr uint32_t RES_IDX_CCL_BUFFER_SIZE = 4U;
+constexpr uint32_t RES_IDX_AR_SEQ_LEVEL_SIZE =
+    6U; // 低 32 位 L0 组大小，高 32 位 L1 组大小；槽位 5 为并行 AllGather 切分千分比
+
+// AR Sequence 的 4 条源 kernel 在 BuildKfcServer 按 die 折成 2 条条目，mission 数按折叠后计
+inline size_t GetKfcMissionNumAfterMerge(const std::string& algName, size_t sourceKernelNum)
+{
+    return algName == KFC_AR_SEQUENCE_ALG_NAME ? KFC_MAX_MISSION_NUM : sourceKernelNum;
+}
 
 struct Mc2ServerCfg {
     uint32_t version;
@@ -140,7 +149,9 @@ enum class AlgorithmType {
     CcuSchedReduceScatterSequenceMeshNHR = 165,
     // 新增算法追加编号
     CcuSchedAllToAllSoleMeshMultiLink = 166,
-    CcuSchedAllToAllVSoleMeshMultiLink = 167
+    CcuSchedAllToAllVSoleMeshMultiLink = 167,
+    // 与设备侧 hccl_ccu_v0_def.h 的 AlgorithmType 同值（168，AR two-shot 四段 Sequence，按 die 双 mission）
+    CcuSchedAllReduceSequenceMeshNHR = 168
 };
 
 static const std::unordered_map<std::string, AlgorithmType> algorithmMap = {
@@ -164,6 +175,7 @@ static const std::unordered_map<std::string, AlgorithmType> algorithmMap = {
     {"CcuSchedAllGatherSequenceMeshNHR", AlgorithmType::CcuSchedAllGatherSequenceMeshNHR},
     {"CcuSchedAllReduceSoleNHR", AlgorithmType::CcuSchedAllReduceSoleNHR},
     {"CcuSchedAllReduceSoleNHRMultiLink", AlgorithmType::CcuSchedAllReduceSoleNHRMultiLink},
+    {"CcuSchedAllReduceSequenceMeshNHR", AlgorithmType::CcuSchedAllReduceSequenceMeshNHR},
     {"CcuSchedReduceScatterConcurMeshNHRMultiLink", AlgorithmType::CcuSchedReduceScatterConcurMeshNHRMultiLink},
     {"CcuSchedReduceScatterSoleNHRMultiLink", AlgorithmType::CcuSchedReduceScatterSoleNHRMultiLink},
     {"CcuSchedReduceScatterSoleNHR", AlgorithmType::CcuSchedReduceScatterSoleNHR},

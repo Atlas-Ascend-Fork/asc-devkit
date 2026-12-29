@@ -38,9 +38,12 @@ struct CaptureEntry {
     HcclSim::CcuSt::ArgDeleter deleter;
 };
 
-static std::map<std::string, CaptureEntry>& GetCaptureRegistry()
+// 同名 kernel 允许多个 adapter 注册（如 CcuKernelKfcServer 由 AllGather 与 AR Sequence 两家
+// capture 共享）。注册期逐条尝试 convert，首个返回非空的条目获本轮注册权；convert 按自身
+// kernelArg 形态判收/退（返回 nullptr），路由与静态初始化顺序无关。
+static std::map<std::string, std::vector<CaptureEntry>>& GetCaptureRegistry()
 {
-    static std::map<std::string, CaptureEntry> registry;
+    static std::map<std::string, std::vector<CaptureEntry>> registry;
     return registry;
 }
 
@@ -52,7 +55,26 @@ void HcclSim::CcuSt::RegisterCaptureFunction(
     entry.capture = capture;
     entry.convert = convert;
     entry.deleter = deleter;
-    GetCaptureRegistry()[name] = entry;
+    GetCaptureRegistry()[name].push_back(entry);
+}
+
+static bool ClaimCaptureEntry(
+    const std::string& kernelFuncName, const void** kernelArgs, uint32_t argNum, void*& stArg, CaptureEntry*& matched)
+{
+    auto& registry = GetCaptureRegistry();
+    auto it = registry.find(kernelFuncName);
+    if (it == registry.end() || it->second.empty()) {
+        return false;
+    }
+    stArg = nullptr;
+    for (auto& entry : it->second) {
+        stArg = entry.convert(kernelArgs[0], argNum);
+        if (stArg != nullptr) {
+            matched = &entry;
+            break;
+        }
+    }
+    return matched != nullptr;
 }
 
 #ifdef __cplusplus
@@ -89,19 +111,18 @@ extern ccu_result asccomm_ccu_kernel_register(
     if (arg_num != 0U && kernel_args == nullptr) {
         return ccu_result::CCU_E_PTR;
     }
-    auto& registry = GetCaptureRegistry();
-    auto it = registry.find(kernel_func_name);
-    if (it == registry.end()) {
+    void* stArg = nullptr;
+    CaptureEntry* matched = nullptr;
+    if (!ClaimCaptureEntry(kernel_func_name, kernel_args, arg_num, stArg, matched)) {
         *kernel_handle = RecordCcuKernelRegistrationForTest();
         return ccu_result::CCU_SUCCESS;
     }
-    void* stArg = it->second.convert(kernel_args[0], arg_num);
     HcclSim::CcuSt::KernelHandle handle = 0;
     HcclSim::CcuSt::Result result = HcclSim::CcuSt::RegisterManager::Global().Register(
-        reinterpret_cast<HcclSim::CcuSt::InstanceHandle>(ins_handle), kernel_func_name, it->second.capture, stArg,
+        reinterpret_cast<HcclSim::CcuSt::InstanceHandle>(ins_handle), kernel_func_name, matched->capture, stArg,
         handle);
-    if (it->second.deleter) {
-        it->second.deleter(stArg);
+    if (matched->deleter) {
+        matched->deleter(stArg);
     }
     if (result != HcclSim::CcuSt::Result::SUCCESS) {
         return ccu_result::CCU_E_INTERNAL;
