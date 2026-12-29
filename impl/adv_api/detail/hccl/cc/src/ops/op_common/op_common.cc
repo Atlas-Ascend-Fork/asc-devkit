@@ -185,6 +185,7 @@ static HcclResult UpdateCcuCtxTokenOnReuse(
     AlgResourceCtxSerializable tempCtx;
     tempCtx.DeSerialize(seq);
     resCtxHost->dieSplitRatio = tempCtx.dieSplitRatio;
+    resCtxHost->parallelDataSplitRatioPermille = tempCtx.parallelDataSplitRatioPermille;
     if (!resCtxHost->kfcServerArgs.empty() && tempCtx.kfcServerArgs.size() >= KFC_SERVER_ARG_NUM) {
         // 保留缓存 args 的 mission 结构（2die 的动态 dieNum/missionNum 注册期已修正；AcquireAlgResources
         // 按静态名单重生成会丢 mission1），仅原地刷新每 mission 的 xn/cke
@@ -1601,6 +1602,7 @@ HcclResult HcclAllocAlgResourceCcu(
     resCtxHost->slaveThreadNum = resRequest.slaveThreadNum;
     resCtxHost->notifyNumPerThread = resRequest.notifyNumPerThread;
     resCtxHost->parallelPortInfo = resRequest.parallelPortInfo;
+    resCtxHost->parallelDataSplitRatioPermille = resRequest.parallelDataSplitRatioPermille;
     resCtxHost->dieSplitRatio = resRequest.dieSplitRatio;
     if (!param.checkRes) {
         CHK_RET(HcclGetChannelForCcu(comm, param, resRequest));
@@ -3170,8 +3172,8 @@ static HcclResult GetCommMultipleDimensionSplitRatio(HcclComm comm, double& rati
         return HCCL_SUCCESS;
     }
     if (ret != HCCL_SUCCESS) {
-        HCCL_ERROR("[GetCommMultipleDimensionSplitRatio] HcclConfigGetInfo failed, ret[%d].", ret);
-        return ret;
+        HCCL_WARNING("[GetCommMultipleDimensionSplitRatio] HcclConfigGetInfo failed, ret[%d].", ret);
+        return HCCL_SUCCESS;
     }
     if (!std::isfinite(commRatio) || commRatio < 0.0 || commRatio > 1.0) {
         HCCL_ERROR(

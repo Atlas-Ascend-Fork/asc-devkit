@@ -481,6 +481,8 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::I
     ccuParam_.scratchAddr = newCcuFlag_ ? hcclNewContext_->res[0] : hcclContext_->windowsOut[0];
     // res[1]=die 切分千分比（1000/0=不切分），host 侧 GetCcuOpParamResCtx 写入
     ccuParam_.dieSplitRatioPermille = newCcuFlag_ ? hcclNewContext_->res[1] : 1000U;
+    // res[5]=并行 AllGather 数据切分千分比（0=未设置），host 侧 GetCcuOpParamResCtx 写入
+    ccuParam_.parallelDataSplitRatioPermille = newCcuFlag_ ? hcclNewContext_->res[5] : 0U;
 }
 
 template <const auto& config>

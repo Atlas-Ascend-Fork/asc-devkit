@@ -10,6 +10,8 @@
 #ifndef MC2_OPS_HCCL_SRC_OPS_INC_COLL_ALG_PARAM
 #define MC2_OPS_HCCL_SRC_OPS_INC_COLL_ALG_PARAM
 
+#include <algorithm>
+#include <cmath>
 #include <string>
 #include <vector>
 #include <map>
@@ -422,6 +424,31 @@ static_assert(
     std::is_trivially_copyable<ParallelChannelPortInfo>::value,
     "ParallelChannelPortInfo must be trivially copyable for serialization");
 
+// 并行两阶段算法的数据切分比例以千分比下发到 AIV。取值是“先 Mesh 后 NHR”数据片的比例，
+// 0 表示未设置，AIV 按 500（即 1/2）处理。
+constexpr u32 PARALLEL_SPLIT_RATIO_PERMILLE_BASE = 1000U;
+
+// 把“先 Mesh 后 NHR”数据片的比例折算成下发给 AIV 的千分比，越界的比例先裁剪到 [0, 1]，
+// 不是有限值的比例按 1/2 处理。
+// 0 已经表示“未设置”，所以结果最小是 1；比例为 0 时第一片只分到千分之一的数据。
+inline u32 ParallelSplitRatioToPermille(double ratio)
+{
+    constexpr double ratioMin = 0.0;
+    constexpr double ratioMax = 1.0;
+    constexpr double permilleScale = 1000.0;
+    constexpr double roundUp = 0.5;
+    constexpr u32 permilleMin = 1U;
+    if (!std::isfinite(ratio)) {
+        return PARALLEL_SPLIT_RATIO_PERMILLE_BASE / 2U;
+    }
+    const double validRatio = std::max(ratioMin, std::min(ratio, ratioMax));
+    const u32 permille = static_cast<u32>(validRatio * permilleScale + roundUp);
+    if (permille < permilleMin) {
+        return permilleMin;
+    }
+    return permille > PARALLEL_SPLIT_RATIO_PERMILLE_BASE ? PARALLEL_SPLIT_RATIO_PERMILLE_BASE : permille;
+}
+
 // dieSplitRatio ∈ (0,1) 表示有效双 die 切分；1.0/0.0（单 die 或未设置）统一折算为 1000（不切分）。
 // OpResCtx/kernelArg 以千分比整数传递到 AIV/ST，消费侧按 sliceCount*permille/1000 切分。
 constexpr double DIE_SPLIT_RATIO_MIN = 0.0;         // 有效双 die 切分区间下界（不含）
@@ -440,6 +467,7 @@ inline uint64_t DieSplitRatioToPermille(double ratio)
 struct AlgResourceRequest {
     double dieSplitRatio = 0.0;
     ParallelChannelPortInfo parallelPortInfo;
+    u32 parallelDataSplitRatioPermille = 0U;
     u32 notifyNumOnMainThread = 0;
     u32 slaveThreadNum = 0;
     std::vector<u32> notifyNumPerThread;
@@ -540,6 +568,7 @@ struct AlgResourceCtxSerializable {
     std::vector<u32> ccuKernelNum;
     std::vector<CcuKernelHandle> ccuKernels;
     ParallelChannelPortInfo parallelPortInfo;
+    u32 parallelDataSplitRatioPermille = 0U;
     u32 topoInfoSeqSize = 0;
     TopoInfoWithNetLayerDetails topoInfo; // 提取的拓扑信息
     std::vector<uint64_t> kfcServerArgs;  // kfc server算子入参
@@ -572,6 +601,7 @@ struct AlgResourceCtxSerializable {
         binaryStream << ccuKernels;
         binaryStream << dieSplitRatio;
         binaryStream << parallelPortInfo;
+        binaryStream << parallelDataSplitRatioPermille;
         binaryStream << kfcServerArgs;
         binaryStream << kfcServerArgSize;
         std::vector<char> seq = topoInfo.Serialize();
@@ -611,6 +641,7 @@ struct AlgResourceCtxSerializable {
         binaryStream >> ccuKernels;
         binaryStream >> dieSplitRatio;
         binaryStream >> parallelPortInfo;
+        binaryStream >> parallelDataSplitRatioPermille;
         binaryStream >> kfcServerArgs;
         binaryStream >> kfcServerArgSize;
         binaryStream >> topoInfoSeqSize;

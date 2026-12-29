@@ -1187,6 +1187,8 @@ HcclResult GetCcuOpParamResCtx(
     opResCtx.res[1] = DieSplitRatioToPermille(resCtxHost->dieSplitRatio);
     // KFC mission 数（2die 为动态 dieNum）经 res[2] 下发，AIV 逐 mission commit/wait 消费；非 KFC 为 0（AIV 回退 1）
     opResCtx.res[2] = resCtxHost->kfcServerArgs.size() / KFC_SERVER_ARG_NUM;
+    // 并行两阶段算法的数据切分千分比经 res[5] 下发（目前只有并行 AllGather 读取）；未设置时为 0，AIV 按 1/2 切分
+    opResCtx.res[5] = resCtxHost->parallelDataSplitRatioPermille;
     // 校验路径不申请device ctx，resCtxOut保持nullptr
     if (!opParam.checkRes) {
         CHK_PTR_NULL(*resCtxOut);
@@ -1309,6 +1311,8 @@ HcclResult SelectCcuAlgorithm(
 {
     CHK_RET(InitOpParamByTiling(comm, stream, topoTag, ccTiling, opParam));
     HCCL_INFO("[CcuSelectAlg]InitOpParamByTiling[%u] successfully!", tilingIndex);
+    // KFC 路径不经过 op_common 的 Selector，这里解析数据切分比例的配置来源，供 executor 的资源计算使用
+    CHK_RET(SetMultipleDimensionSplitRatio(comm, opParam));
 
     if (onlyCheck) {
         // 校验路径：强制算法 + 计算校验回退默认selector

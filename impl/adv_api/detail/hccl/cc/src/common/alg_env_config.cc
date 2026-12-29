@@ -12,6 +12,7 @@
 #include <sstream>
 #include <string>
 #include <algorithm>
+#include <cctype>
 
 #include "log.h"
 #include "adapter_error_manager_pub.h"
@@ -113,33 +114,47 @@ bool GetExternalInputExecTimeout(double& execTimeOut)
     return true;
 }
 
+// 比例值由数字和至多一个小数点组成，小数位数不限
+static bool IsValidSplitRatioFormat(const std::string& str)
+{
+    if (str.empty()) {
+        return false;
+    }
+
+    const size_t dotPos = str.find('.');
+    if (dotPos != std::string::npos && (dotPos == 0 || dotPos == str.length() - 1)) {
+        return false;
+    }
+
+    for (size_t i = 0; i < str.length(); i++) {
+        if (i != dotPos && !std::isdigit(static_cast<unsigned char>(str[i]))) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+// 该比例只影响并行算法的数据切分：格式非法或超出 [0, 1] 的取值都按未配置处理，
+// 返回值只用于上报环境变量错误，不能因此中断初始化
 HcclResult ParseMultipleDimensionSplitRatio()
 {
+    g_algEnvConfig.multipleDimensionSplitRatioSet = false;
+    g_algEnvConfig.multipleDimensionSplitRatio = 0;
     const char* multipleDimensionSplitRatioEnv = std::getenv("HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO");
     if (multipleDimensionSplitRatioEnv == nullptr) {
-        g_algEnvConfig.multipleDimensionSplitRatioSet = false;
-        g_algEnvConfig.multipleDimensionSplitRatio = 0;
         return HCCL_SUCCESS;
     }
 
-    std::string multipleDimensionSplitRatioStr(multipleDimensionSplitRatioEnv);
-    if (!IsValidTimeoutFormat(multipleDimensionSplitRatioStr)) {
+    const std::string multipleDimensionSplitRatioStr(multipleDimensionSplitRatioEnv);
+    double multipleDimensionSplitRatio = 0.0;
+    if (!IsValidSplitRatioFormat(multipleDimensionSplitRatioStr) ||
+        SalStrToDouble(multipleDimensionSplitRatioStr, multipleDimensionSplitRatio) != HCCL_SUCCESS ||
+        multipleDimensionSplitRatio < 0.0 || multipleDimensionSplitRatio > 1.0) {
         HCCL_WARNING(
-            "[ParseMultipleDimensionSplitRatio] HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO[%s] format is invalid, use "
-            "default.",
+            "[ParseMultipleDimensionSplitRatio] HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO[%s] is not a number in [0, 1], "
+            "treated as not configured.",
             multipleDimensionSplitRatioStr.c_str());
-        g_algEnvConfig.multipleDimensionSplitRatioSet = false;
-        g_algEnvConfig.multipleDimensionSplitRatio = 0;
-        return HCCL_E_PARA;
-    }
-
-    double multipleDimensionSplitRatio = 0;
-    if (SalStrToDouble(multipleDimensionSplitRatioStr, multipleDimensionSplitRatio) != HCCL_SUCCESS) {
-        HCCL_WARNING(
-            "[ParseMultipleDimensionSplitRatio] HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO[%s] parse failed, use default.",
-            multipleDimensionSplitRatioStr.c_str());
-        g_algEnvConfig.multipleDimensionSplitRatioSet = false;
-        g_algEnvConfig.multipleDimensionSplitRatio = 0;
         return HCCL_E_PARA;
     }
 
@@ -298,20 +313,13 @@ HcclResult InitEnvConfig()
             HCCL_ERROR_CODE(ret), ret),
         ret);
 
-    // 解析 Parallel 算法多维切分比例
+    // 解析 Parallel 算法多维切分比例。取值非法时按未配置处理并继续初始化，不中断算子
     ret = ParseMultipleDimensionSplitRatio();
     const char* splitRatioEnv = std::getenv("HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO");
     std::string splitRatioValue = (splitRatioEnv != nullptr) ? std::string(splitRatioEnv) : "null";
     RPT_ENV_ERR(
         ret != HCCL_SUCCESS, "EI0001", std::vector<std::string>({"value", "env", "expect"}),
         std::vector<std::string>({splitRatioValue, "HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO", "a number in [0, 1]"}));
-    CHK_PRT_RET(
-        ret != HCCL_SUCCESS,
-        HCCL_ERROR(
-            "[Init][EnvVarParam]errNo[0x%016llx] In init env variable param, parse "
-            "HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO failed. errno[%d]",
-            HCCL_ERROR_CODE(ret), ret),
-        ret);
 
     g_algEnvConfig.initialized = true;
 

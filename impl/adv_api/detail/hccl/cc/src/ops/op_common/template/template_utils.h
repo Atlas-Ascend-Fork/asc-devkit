@@ -499,6 +499,34 @@ double CalcParallelDataSplitRatio(
     uint64_t intraRankSize, uint64_t interRankSize, const std::map<u32, std::vector<ChannelInfo>>& intraChannels,
     const std::map<u32, std::vector<ChannelInfo>>& interChannels, ParallelDataSplitType splitType,
     double fallbackRatio);
+
+// 算法层与物理层一一对应（{0},{1}）且拓扑至少有两层时返回 true，此时才允许按端口信息自适应切分。
+// 映射值是 physicalLevels 的数组下标，不是 netLayer 编号；折叠或跳过物理层时，
+// 同一算法层内可能混有不同端口数的链路。
+bool SupportsParallelAdaptiveSplit(
+    const TopoInfoWithNetLayerDetails* topoInfo, const AlgHierarchyInfoForAllLevel& algHierarchyInfo);
+
+// 返回值语义与上一个重载相同（"先Mesh后Clos"数据片的比例）。
+// rawPortInfo 来自资源阶段对建链结果的端口采集；算法层与物理层不是一一映射（{0},{1}）时固定返回 0.5，
+// level0 为 MESH_1D_CLOS 时直接返回 fallbackRatio，rawPortInfo 无效时返回 fallbackRatio，
+// 其余情况按端口信息套用内置公式。
+double CalcParallelDataSplitRatio(
+    uint64_t intraRankSize, uint64_t interRankSize, const ParallelChannelPortInfo& rawPortInfo,
+    const TopoInfoWithNetLayerDetails* topoInfo, const AlgHierarchyInfoForAllLevel& algHierarchyInfo,
+    ParallelDataSplitType splitType, double fallbackRatio);
+
+#ifndef AICPU_COMPILE
+// 从通信域的拓扑图中采集并行切分公式需要的端口信息。
+// 所有 rank 查询的都是同一个 rank（编号为 0 的 rank）在两层上各自首个对端的链路，不使用本 rank 的链路，
+// 所以即使各 rank 的链路属性不同，算出的切分比例在通信域内也必然相同。
+// 只在切分公式生效时调用：采集失败返回错误，不回退。各 rank 独立回退会使切分比例不一致，
+// 两阶段转发时的分片边界对不上，通信结果会缺数据。
+// intraNetLayer、interNetLayer 分别是机内、机间两层在拓扑图中的网络层次编号。
+HcclResult CollectParallelPortInfoFromRankGraph(
+    HcclComm comm, u32 userRank, u32 userRankSize, u32 intraNetLayer, u32 interNetLayer,
+    ParallelChannelPortInfo& portInfo);
+#endif
+
 const char* ParallelDataSplitTypeToStr(ParallelDataSplitType splitType);
 
 } // namespace mc2_ops_hccl

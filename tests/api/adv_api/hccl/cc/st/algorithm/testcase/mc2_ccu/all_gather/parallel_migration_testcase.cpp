@@ -12,14 +12,29 @@
 #include "ccu_kernel_kfc_server.h"
 #include "ccu_temp_kfc_all_gather_nhr_1d_multi_jetty_mem2mem.h"
 #include "sim_world.h"
+#include "sim_communicator.h"
 #include "acl/acl_rt.h"
 #include "op_common.h"
+#include "alg_env_config.h"
 #include <cstring>
 
 #include <algorithm>
+#include <cstdlib>
+#include <exception>
 #include <functional>
+#include <map>
 #include <memory>
 #include <numeric>
+#include <string>
+#include <thread>
+#include <utility>
+
+// 链路属性桩：带宽系数默认对所有 rank 相同，也可以按 rank 指定；failRank 指定的 rank 查询链路属性时返回失败
+namespace mc2_ops_hccl {
+extern uint32_t g_stubEndpointBwCoeff;
+extern std::map<uint32_t, uint32_t> g_stubEndpointBwCoeffByRank;
+extern int32_t g_stubEndpointInfoFailRank;
+} // namespace mc2_ops_hccl
 
 namespace HcclSim {
 namespace CcuSt {
@@ -72,12 +87,18 @@ protected:
     // 当前 RuntimeWorld 每 rank 只有一个执行上下文，故分别验证 Mesh/NHR
     // mission，预填另一 mission 的 phase-0 结果和完成标志。此测试不声称
     // 覆盖双 mission 的真实并发、GM 可见性或硬件资源容量。
-    void VerifyMission(uint32_t meshSize, uint32_t nhrSize, uint64_t count, uint64_t elementSize, bool mesh)
+    // permilleByRank 为空时所有 rank 按 1/2 切分；否则各 rank 按给定千分比切分
+    // （“先 Mesh 后 NHR”数据片的比例），与 AIV prepare 的切分公式一致。
+    // mismatchedRanks 不为空时，把输出与期望不一致的 rank 数写入其中，不做断言；
+    // 为空时要求所有 rank 的输出都与期望一致。
+    void VerifyMission(
+        uint32_t meshSize, uint32_t nhrSize, uint64_t count, uint64_t elementSize, bool mesh,
+        const std::vector<uint32_t>& permilleByRank = {}, uint32_t* mismatchedRanks = nullptr)
     {
         constexpr uint64_t opId = 1U;
+        constexpr uint32_t permilleHalf = 500U;
         const uint32_t ranks = meshSize * nhrSize;
         const uint64_t bytes = count * elementSize;
-        const uint64_t part0 = count / 2 * elementSize;
         const uint64_t stride = 2 * bytes + 16; // 两个请求 + rank 间 guard
         const uint32_t mission = mesh ? 0U : 1U;
 
@@ -107,6 +128,8 @@ protected:
 
         for (uint32_t rank = 0; rank < ranks; ++rank) {
             SCOPED_TRACE(::testing::Message() << "rank=" << rank << " mesh=" << mesh);
+            const uint32_t permille = permilleByRank.empty() ? permilleHalf : permilleByRank.at(rank);
+            const uint64_t part0 = count * permille / 1000U * elementSize;
             const uint32_t m = rank % meshSize;
             const uint32_t n = rank / meshSize;
             auto& memory = memories[rank];
@@ -225,17 +248,26 @@ protected:
         }
         RuntimeWorld runtime;
         ASSERT_EQ(runtime.Launch(launches), Result::SUCCESS) << runtime.LastError();
+        uint32_t mismatchCount = 0;
         for (uint32_t rank = 0; rank < ranks; ++rank) {
             const auto mismatch =
                 std::mismatch(memories[rank].output.begin(), memories[rank].output.end(), expected[rank].begin());
-            ASSERT_TRUE(mismatch.first == memories[rank].output.end())
-                << "rank=" << rank << " mesh=" << mesh
-                << " byte=" << std::distance(memories[rank].output.begin(), mismatch.first)
-                << " actual=" << static_cast<uint32_t>(*mismatch.first)
-                << " expected=" << static_cast<uint32_t>(*mismatch.second);
+            if (mismatch.first != memories[rank].output.end()) {
+                ++mismatchCount;
+            }
+            if (mismatchedRanks == nullptr) {
+                ASSERT_TRUE(mismatch.first == memories[rank].output.end())
+                    << "rank=" << rank << " mesh=" << mesh
+                    << " byte=" << std::distance(memories[rank].output.begin(), mismatch.first)
+                    << " actual=" << static_cast<uint32_t>(*mismatch.first)
+                    << " expected=" << static_cast<uint32_t>(*mismatch.second);
+            }
             for (uint32_t entry = 0; entry < 2; ++entry) {
                 EXPECT_EQ(memories[rank].parameter[CKE_WORD + (mission * 2 + 1) * CKE_REGION + entry], 1U);
             }
+        }
+        if (mismatchedRanks != nullptr) {
+            *mismatchedRanks = mismatchCount;
         }
     }
 };
@@ -256,6 +288,200 @@ TEST_F(ParallelAllGatherMigrationTest, NonPowerOfTwoNhr)
 {
     VerifyMission(4, 3, 67, 1, true);
     VerifyMission(4, 3, 67, 1, false);
+}
+
+// 切分比例自适应：数据不再固定按 1/2 切分，各 rank 按“先 Mesh 后 NHR”数据片的千分比切分。
+// 8192 个元素、每个 2 字节时，千分比 625 的两片分别是 10240 和 6144 字节，千分比 375 时相反。
+
+TEST_F(ParallelAllGatherMigrationTest, ConsistentAdaptiveSplitMatchesOracle)
+{
+    for (const uint32_t permille : {625U, 375U}) {
+        const std::vector<uint32_t> permilleByRank(8U, permille);
+        VerifyMission(4, 2, 8192, 2, true, permilleByRank);
+        VerifyMission(4, 2, 8192, 2, false, permilleByRank);
+    }
+}
+
+// 极端比例下有一片数据的大小为 0：千分比为 1000 时第二片为 0；千分比为 1 且数据不足 1000 个元素时第一片为 0。
+// 两个 mission 都要跳过大小为 0 的阶段，并照常同步完成旗标
+TEST_F(ParallelAllGatherMigrationTest, EmptyPartMatchesOracle)
+{
+    for (const uint32_t permille : {1000U, 1U}) {
+        const std::vector<uint32_t> permilleByRank(8U, permille);
+        VerifyMission(4, 2, 64, 2, true, permilleByRank);
+        VerifyMission(4, 2, 64, 2, false, permilleByRank);
+    }
+}
+
+// 某个 rank 与其他 rank 的切分比例不同时，转发会出现漏传。rank 1 按 1/2 切分，其余 rank 按
+// 千分比 625 切分：rank 1 的框内伙伴只收到 rank 1 的前一半数据，却按千分比 625 的边界把这份
+// 数据转发给同 lane 的伙伴，超出部分是无效数据。资源阶段遇到这种情况必须报错，不能让单个 rank 回退。
+TEST_F(ParallelAllGatherMigrationTest, InconsistentAdaptiveSplitCorruptsResult)
+{
+    std::vector<uint32_t> permilleByRank(8U, 625U);
+    permilleByRank[1] = 500U;
+    uint32_t mismatchedRanks = 0;
+    VerifyMission(4, 2, 8192, 2, false, permilleByRank, &mismatchedRanks);
+    EXPECT_GT(mismatchedRanks, 0U);
+}
+
+// 端口信息采集：所有 rank 查询的都是编号 0 的 rank 的链路，不使用本 rank 的链路
+class ParallelAllGatherPortInfoTest : public ::testing::Test {
+protected:
+    void SetUp() override
+    {
+        // 2 台 server、每台 8 卡，属于同一个 pod。编号 0 的 rank 在机内、机间两层上的首个对端都是 rank 1，
+        // 两层上各有 1 条链路
+        SuperPodMeta pod{ServerMeta(8U), ServerMeta(8U)};
+        std::iota(pod[0].begin(), pod[0].end(), 0U);
+        std::iota(pod[1].begin(), pod[1].end(), 8U);
+        TopoMeta topo{pod};
+        HcclSim::SimWorld::Global()->Init(topo, DevType::DEV_TYPE_950);
+        ASSERT_EQ(aclrtSetDevice(0), ACL_SUCCESS);
+        ASSERT_EQ(HcclSim::Sim_HcclCommInitClusterInfo(topo, 0U, &comm_), HCCL_SUCCESS);
+        mc2_ops_hccl::g_stubEndpointBwCoeff = 1U;
+    }
+
+    void TearDown() override
+    {
+        mc2_ops_hccl::g_stubEndpointBwCoeffByRank.clear();
+        mc2_ops_hccl::g_stubEndpointInfoFailRank = -1;
+        if (comm_ != nullptr) {
+            EXPECT_EQ(HcclCommDestroy(comm_), HCCL_SUCCESS);
+        }
+        HcclSim::SimWorld::Global()->Deinit();
+    }
+
+    // 以 userRank 的身份采集端口信息。0、1 分别是机内、机间两层在拓扑图中的层次编号
+    HcclResult Collect(uint32_t userRank, mc2_ops_hccl::ParallelChannelPortInfo& portInfo) const
+    {
+        return mc2_ops_hccl::CollectParallelPortInfoFromRankGraph(comm_, userRank, 16U, 0U, 1U, portInfo);
+    }
+
+    HcclComm comm_ = nullptr;
+};
+
+// 各 rank 的链路属性查询都成功，但带宽系数不同：编号 0 到 7 的 rank 每条链路的系数是 3，其余 rank 是 5。
+// 所有 rank 都按编号 0 的 rank 的链路计算，得到的端口信息相同
+TEST_F(ParallelAllGatherPortInfoTest, AllRanksUseAnchorRankLinks)
+{
+    for (uint32_t rank = 0U; rank < 16U; ++rank) {
+        mc2_ops_hccl::g_stubEndpointBwCoeffByRank[rank] = rank < 8U ? 3U : 5U;
+    }
+    for (uint32_t userRank = 0U; userRank < 16U; ++userRank) {
+        mc2_ops_hccl::ParallelChannelPortInfo portInfo;
+        ASSERT_EQ(Collect(userRank, portInfo), HCCL_SUCCESS) << "userRank=" << userRank;
+        ASSERT_TRUE(portInfo.isValid) << "userRank=" << userRank;
+        EXPECT_EQ(portInfo.intraPortGroupSize, 3U) << "userRank=" << userRank;
+        EXPECT_EQ(portInfo.interPortGroupSize, 3U) << "userRank=" << userRank;
+        EXPECT_FALSE(portInfo.isInterPod) << "userRank=" << userRank;
+    }
+}
+
+// 编号 0 的 rank 的链路属性查询失败时，所有 rank 的采集都失败，不会出现有的 rank 报错、有的 rank 使用公式
+TEST_F(ParallelAllGatherPortInfoTest, AnchorRankQueryFailureFailsOnEveryRank)
+{
+    mc2_ops_hccl::g_stubEndpointInfoFailRank = 0;
+    for (uint32_t userRank = 0U; userRank < 16U; ++userRank) {
+        mc2_ops_hccl::ParallelChannelPortInfo portInfo;
+        EXPECT_EQ(Collect(userRank, portInfo), HCCL_E_INTERNAL) << "userRank=" << userRank;
+        EXPECT_FALSE(portInfo.isValid) << "userRank=" << userRank;
+    }
+}
+
+// 采集只查询编号 0 的 rank 的链路，其他 rank 的链路属性查询失败不影响采集结果
+TEST_F(ParallelAllGatherPortInfoTest, OtherRankQueryFailureDoesNotAffectCollection)
+{
+    mc2_ops_hccl::g_stubEndpointInfoFailRank = 5;
+    for (uint32_t userRank = 0U; userRank < 16U; ++userRank) {
+        mc2_ops_hccl::ParallelChannelPortInfo portInfo;
+        ASSERT_EQ(Collect(userRank, portInfo), HCCL_SUCCESS) << "userRank=" << userRank;
+        EXPECT_EQ(portInfo.intraPortGroupSize, 1U) << "userRank=" << userRank;
+        EXPECT_EQ(portInfo.interPortGroupSize, 1U) << "userRank=" << userRank;
+    }
+}
+
+// 编号 0 的 rank 的链路中只要有一条链路的带宽系数为 0，端口信息就不可信，按采集失败处理
+TEST_F(ParallelAllGatherPortInfoTest, RejectsZeroBandwidthLink)
+{
+    struct ZeroBandwidthGuard {
+        ~ZeroBandwidthGuard() { mc2_ops_hccl::g_stubEndpointBwCoeff = 1U; }
+    } zeroBandwidthGuard;
+    mc2_ops_hccl::g_stubEndpointBwCoeff = 0U;
+    mc2_ops_hccl::ParallelChannelPortInfo portInfo;
+    EXPECT_EQ(Collect(0U, portInfo), HCCL_E_INTERNAL);
+}
+
+// 指定层次上编号 0 的 rank 与其他 rank 之间都没有链路时，采集失败
+TEST_F(ParallelAllGatherPortInfoTest, FailsWhenAnchorRankHasNoLinkOnLayer)
+{
+    // 拓扑模型只在 0 到 3 层生成链路
+    mc2_ops_hccl::ParallelChannelPortInfo portInfo;
+    EXPECT_EQ(mc2_ops_hccl::CollectParallelPortInfoFromRankGraph(comm_, 0U, 16U, 0U, 7U, portInfo), HCCL_E_INTERNAL);
+}
+
+// 环境变量 HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO 指定并行算法的数据切分比例
+
+class ParallelAllGatherSplitRatioEnvTest : public ::testing::Test {
+protected:
+    void SetUp() override { unsetenv("HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO"); }
+
+    // 配置按线程缓存：用例结束后按“未设置”重新解析，不影响同一线程上的后续用例
+    void TearDown() override
+    {
+        unsetenv("HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO");
+        ASSERT_EQ(mc2_ops_hccl::ParseMultipleDimensionSplitRatio(), HCCL_SUCCESS);
+    }
+};
+
+TEST_F(ParallelAllGatherSplitRatioEnvTest, AcceptsRatioWithMoreThanTwoDecimals)
+{
+    // 3/8 这样的比例需要三位小数
+    const std::vector<std::pair<const char*, double>> validValues = {{"0.375", 0.375}, {"0", 0.0}, {"1", 1.0}};
+    for (const auto& item : validValues) {
+        setenv("HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO", item.first, 1);
+        double ratio = -1.0;
+        ASSERT_EQ(mc2_ops_hccl::ParseMultipleDimensionSplitRatio(), HCCL_SUCCESS) << item.first;
+        ASSERT_TRUE(mc2_ops_hccl::GetExternalInputMultipleDimensionSplitRatio(ratio)) << item.first;
+        EXPECT_DOUBLE_EQ(ratio, item.second) << item.first;
+    }
+}
+
+TEST_F(ParallelAllGatherSplitRatioEnvTest, InvalidValueIsTreatedAsNotConfigured)
+{
+    // 超出 [0, 1]、带非法字符或为空的取值都不作为配置下发
+    for (const char* value : {"1.5", "-0.5", "0.5x", "abc", ""}) {
+        setenv("HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO", value, 1);
+        double ratio = -1.0;
+        EXPECT_EQ(mc2_ops_hccl::ParseMultipleDimensionSplitRatio(), HCCL_E_PARA) << value;
+        EXPECT_FALSE(mc2_ops_hccl::GetExternalInputMultipleDimensionSplitRatio(ratio)) << value;
+    }
+}
+
+TEST_F(ParallelAllGatherSplitRatioEnvTest, InvalidValueDoesNotAbortEnvInit)
+{
+    // 取值非法只影响切分比例，环境变量初始化仍然成功。配置按线程缓存，在新线程上初始化不影响其他用例。
+    // 初始化过程会查询设备类型，所以先初始化模拟环境，并在执行初始化的线程上绑定设备
+    const TopoMeta topo{{{0U}}};
+    HcclSim::SimWorld::Global()->Init(topo, DevType::DEV_TYPE_950);
+    struct SimWorldGuard {
+        ~SimWorldGuard() { HcclSim::SimWorld::Global()->Deinit(); }
+    } simWorldGuard;
+    setenv("HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO", "1.5", 1);
+    HcclResult ret = HCCL_SUCCESS;
+    // 线程里未捕获的异常会终止整个测试进程，所以在这里捕获并记录
+    std::string error;
+    std::thread initThread([&ret, &error]() {
+        try {
+            EXPECT_EQ(aclrtSetDevice(0), ACL_SUCCESS);
+            ret = mc2_ops_hccl::InitEnvConfig();
+        } catch (const std::exception& e) {
+            error = e.what();
+        }
+    });
+    initThread.join();
+    EXPECT_TRUE(error.empty()) << error;
+    EXPECT_EQ(ret, HCCL_SUCCESS);
 }
 
 TEST_F(ParallelAllGatherMigrationTest, SharedQueueSelectsOpIdsAndDifferentSubgraphs)
