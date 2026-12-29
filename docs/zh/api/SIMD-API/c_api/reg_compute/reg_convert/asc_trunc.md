@@ -56,6 +56,20 @@ $$
 dst[i] = trunc(src[i])
 $$
 
+<!-- npu="960" id9 -->
+### 9201架构下的负零结果
+
+在Ascend 960DT系列产品（NPU架构版本9201）上，`bfloat16_t`输入位于`(-1, 0)`区间时，`asc_trunc`向零截断后的结果为`-0`；在3510架构上结果为`+0`。两者数值相等，但符号位不同，可能影响按位判断、符号位判断或后续除法等对零符号敏感的逻辑。
+
+如果算子需要保持`+0`结果，请在`asc_trunc`之后使用[asc_add_scalar](../reg_arith/asc_add_scalar.md)加`+0`进行归一化。该操作会增加一次矢量计算，性能敏感场景请评估其影响。
+
+```cpp
+vector_bfloat16_t dst;
+asc_trunc(dst, src, mask);
+asc_add_scalar(dst, dst, static_cast<bfloat16_t>(0), mask); // 将 -0 归一化为 +0
+```
+<!-- end id9 -->
+
 本接口为Reg矢量计算接口，仅在AIV上生效。
 
 ## 函数原型
@@ -115,13 +129,13 @@ __simd_callee__ inline void asc_trunc(vector_half& dst,
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
 
-<!-- npu="950" id9 -->
+<!-- npu="950" id10 -->
 以Ascend 950PR&950DT系列产品（对应NPU架构为`dav-3510`）为例，编译运行命令如下：
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510&& ./main
 ```
-<!-- end id9 -->
+<!-- end id10 -->
 
 ```cpp
 #include <cstdint>

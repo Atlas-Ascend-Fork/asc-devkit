@@ -22053,7 +22053,7 @@ __simd_callee__ inline void asc_round(vector_float& dst, vector_float src, vecto
  * keeping the half element type and zeroing unselected elements.
  *
  * @override_id asc_trunc__vf16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector_half holding the floating-point elements to truncate; it is read only and left
  * unchanged.
  * @param [in] mask Predicate register of type vector_bool: a 1 bit processes the corresponding element, a 0 bit
@@ -22076,7 +22076,7 @@ __simd_callee__ inline vector_half asc_trunc(vector_half src, vector_bool mask);
  * keeping the bfloat16_t element type and zeroing unselected elements.
  *
  * @override_id asc_trunc__vbf16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector_bfloat16_t holding the floating-point elements to truncate; it is read only and left
  * unchanged.
  * @param [in] mask Predicate register of type vector_bool: a 1 bit processes the corresponding element, a 0 bit
@@ -22084,6 +22084,9 @@ __simd_callee__ inline vector_half asc_trunc(vector_half src, vector_bool mask);
  *
  * @return Returns the converted destination vector register on active mask=1 lanes and zero on masked-off/unselected
  *   lanes.
+ * @note On NPU architecture 9201, a bfloat16_t input in the (-1, 0) interval produces -0 after truncation toward zero;
+ *   architecture 3510 produces +0 for the same input. If +0 is required, assign the returned vector to a destination
+ *   register and normalize it with asc_add_scalar(dst, dst, static_cast<bfloat16_t>(0), mask).
  * @rounding Integral-value rounding in floating-point format: IEEE 754 RZ (round-toward-zero / truncation).
  * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) affects half overloads (outside __simd_vf__);
  *   FP32 overloads are unaffected.
@@ -22099,7 +22102,7 @@ __simd_callee__ inline vector_bfloat16_t asc_trunc(vector_bfloat16_t src, vector
  * keeping the float element type and zeroing unselected elements.
  *
  * @override_id asc_trunc__vf32_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [in] src Source vector_float holding the floating-point elements to truncate; it is read only and left
  * unchanged.
  * @param [in] mask Predicate register of type vector_bool: a 1 bit processes the corresponding element, a 0 bit
@@ -22121,7 +22124,7 @@ __simd_callee__ inline vector_float asc_trunc(vector_float src, vector_bool mask
  * elements whose mask bit is 0.
  *
  * @override_id asc_trunc__Rvf16_vf16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector_half: it receives the toward-zero truncated value (TRUNC)s and unselected lanes
  * are zeroed; it is not read as an input.
  * @param [in] src Source vector_half holding the floating-point elements to truncate; it is read only and left
@@ -22144,13 +22147,16 @@ __simd_callee__ inline void asc_trunc(vector_half& dst, vector_half src, vector_
  * zeroing elements whose mask bit is 0.
  *
  * @override_id asc_trunc__Rvbf16_vbf16_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector_bfloat16_t: it receives the toward-zero truncated value (TRUNC)s and unselected
  * lanes are zeroed; it is not read as an input.
  * @param [in] src Source vector_bfloat16_t holding the floating-point elements to truncate; it is read only and left
  * unchanged.
  * @param [in] mask Predicate register of type vector_bool: a 1 bit processes the corresponding element, a 0 bit
  * excludes it and zeroes that output element.
+ * @note On NPU architecture 9201, a bfloat16_t input in the (-1, 0) interval produces -0 after truncation toward zero;
+ *   architecture 3510 produces +0 for the same input. If +0 is required, normalize dst with
+ *   asc_add_scalar(dst, dst, static_cast<bfloat16_t>(0), mask).
  *
  * @rounding Integral-value rounding in floating-point format: IEEE 754 RZ (round-toward-zero / truncation).
  * @num_mode asc_set_saturation_flag(asc_saturation_mode::FLOAT, enable) affects half overloads (outside __simd_vf__);
@@ -22167,7 +22173,7 @@ __simd_callee__ inline void asc_trunc(vector_bfloat16_t& dst, vector_bfloat16_t 
  * elements whose mask bit is 0.
  *
  * @override_id asc_trunc__Rvf32_vf32_vb
- * @archs 3510
+ * @archs 3510 9201
  * @param [out] dst Destination vector_float: it receives the toward-zero truncated value (TRUNC)s and unselected lanes
  * are zeroed; it is not read as an input.
  * @param [in] src Source vector_float holding the floating-point elements to truncate; it is read only and left

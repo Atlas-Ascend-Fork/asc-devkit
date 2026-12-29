@@ -18,27 +18,30 @@ version_changes: []
 
 ## Applicable Products
 
-<!-- npu="950" id1 -->
-- Ascend 950PR&950DT products: Supported
+<!-- npu="960" id1 -->
+- Ascend 960DT products: Supported
 <!-- end id1 -->
-<!-- npu="A3" id2 -->
-- Atlas A3 products: Not supported
+<!-- npu="950" id2 -->
+- Ascend 950PR&950DT products: Supported
 <!-- end id2 -->
-<!-- npu="910b" id3 -->
-- Atlas A2 products: Not supported
+<!-- npu="A3" id3 -->
+- Atlas A3 products: Not supported
 <!-- end id3 -->
-<!-- npu="310b" id4 -->
-- Atlas 200I/500 A2 inference products: Not supported
+<!-- npu="910b" id4 -->
+- Atlas A2 products: Not supported
 <!-- end id4 -->
-<!-- npu="310p" id5 -->
-- Atlas inference products AI Core: Not supported
+<!-- npu="310b" id5 -->
+- Atlas 200I/500 A2 inference products: Not supported
 <!-- end id5 -->
 <!-- npu="310p" id6 -->
-- Atlas inference products Vector Core: Not supported
+- Atlas inference products AI Core: Not supported
 <!-- end id6 -->
-<!-- npu="910" id7 -->
-- Atlas training products: Not supported
+<!-- npu="310p" id7 -->
+- Atlas inference products Vector Core: Not supported
 <!-- end id7 -->
+<!-- npu="910" id8 -->
+- Atlas training products: Not supported
+<!-- end id8 -->
 
 ## Description
 
@@ -53,6 +56,20 @@ The calculation formula is as follows:
 $$
 dst[i] = trunc(src[i])
 $$
+
+<!-- npu="960" id9 -->
+### Negative-zero result on the 9201 architecture
+
+On Ascend 960DT products (NPU architecture version 9201), when a `bfloat16_t` input is in the `(-1, 0)` interval, `asc_trunc` returns `-0` after truncation toward zero; on the 3510 architecture, it returns `+0`. The two values are numerically equal but have different sign bits, which may affect bitwise checks, sign-bit checks, or subsequent operations such as division that are sensitive to the sign of zero.
+
+If the operator requires a `+0` result, normalize it by adding `+0` with [asc_add_scalar](../reg_arith/asc_add_scalar.md) after `asc_trunc`. This adds one vector computation, so evaluate the impact in performance-sensitive scenarios.
+
+```cpp
+vector_bfloat16_t dst;
+asc_trunc(dst, src, mask);
+asc_add_scalar(dst, dst, static_cast<bfloat16_t>(0), mask); // Normalize -0 to +0
+```
+<!-- end id9 -->
 
 This API is a Reg vector computation API and takes effect only on AIV.
 
@@ -113,13 +130,13 @@ For details about vector data registers and mask registers, see [Register Type D
 
 Save the code as `example.asc` and compile and run it with the `bisheng` command, where the `--npu-arch` parameter must specify the corresponding NPU architecture based on the actual product model. For the mapping between specific products and NPU architectures, see [\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch).
 
-<!-- npu="950" id8 -->
+<!-- npu="950" id10 -->
 Taking the Ascend 950PR&950DT products (corresponding to the NPU architecture `dav-3510`) as an example, the compilation and execution command is as follows:
 
 ```bash
 bisheng example.asc -o main --npu-arch=dav-3510&& ./main
 ```
-<!-- end id8 -->
+<!-- end id10 -->
 
 ```cpp
 #include <cstdint>
