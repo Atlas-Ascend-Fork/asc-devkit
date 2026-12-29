@@ -12,7 +12,7 @@
 | [01_utilities](./01_utilities) | 内核侧调测：printf、assert、dump 和 clock。 |
 | [02_features](./02_features) | 特性样例：ACLGraph 框架接入。 |
 | [03_data_move](./03_data_move) | 使用`copy`完成GM/UB/L1/L0C之间的数据搬运，以及自定义Copy Operation。 |
-| [04_matrix_compute](./04_matrix_compute) | 使用`mmad`完成矩阵乘加，覆盖matmul、batch matmul、量化、split-k和卷积。 |
+| [04_matrix_compute](./04_matrix_compute) | 使用`mmad`完成矩阵乘加，覆盖matmul、batch matmul、量化、split-k、卷积和MxFP4高性能教程。 |
 | [05_reg_vector_compute](./05_reg_vector_compute) | 基于`reg_tensor`的寄存器矢量计算。 |
 | [06_best_practices](./06_best_practices) | 矩阵、融合与访存方向的性能最佳实践。 |
 
@@ -87,6 +87,7 @@
 | 样例 | 功能描述 |
 | --- | --- |
 | [00_matmul_mxfp4_high_performance](./06_best_practices/01_matrix_compute/00_matmul_mxfp4_high_performance) | MxFP4 Matmul Tensor API高性能样例，展示基于静态Tensor编程的高性能实现路径。 |
+| [01_matmul_mxfp4_high_performance_tutorial](./06_best_practices/01_matrix_compute/01_matmul_mxfp4_high_performance_tutorial) | 基于Tensor API实现MxFP4 Matmul分步高性能教程，通过`SCENARIO_NUM`选择场景0–场景7共八档路径。 |
 | [00_matmul_bias_fusion](./06_best_practices/03_fusion_compute/00_matmul_bias_fusion) | 基于Tensor API实现Cube和Vector的CV融合计算。 |
 | [01_flash_attention](./06_best_practices/03_fusion_compute/01_flash_attention) | 基于Tensor API实现FlashAttention前向算子的完整计算流程，展示Cube矩阵乘与Vector online softmax的CV协作。 |
 | [00_bank_conflict](./06_best_practices/04_memory_access/00_bank_conflict) | 基于Tensor API介绍bank冲突及规避方式。 |
@@ -106,6 +107,7 @@
 | `conv2d_forward_tensor_api` | `04_matrix_compute/05_conv2d_forward` |
 | `experimental/reg_vector_compute/*` | `05_reg_vector_compute/*` |
 | `matmul_mxfp4_tensor_api_high_performance` | `06_best_practices/01_matrix_compute/00_matmul_mxfp4_high_performance` |
+| `matmul_mxfp4_tensor_api_high_performance_tutorial` | `06_best_practices/01_matrix_compute/01_matmul_mxfp4_high_performance_tutorial` |
 | `matmul_bias_fusion` | `06_best_practices/03_fusion_compute/00_matmul_bias_fusion` |
 | `flash_attention_tensor_api` | `06_best_practices/03_fusion_compute/01_flash_attention` |
 | `bank_conflict` | `06_best_practices/04_memory_access/00_bank_conflict` |

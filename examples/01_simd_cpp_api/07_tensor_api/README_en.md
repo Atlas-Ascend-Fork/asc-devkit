@@ -12,7 +12,7 @@ This directory contains samples that directly include `tensor_api/tensor.h` and 
 | [01_utilities](./01_utilities) | Kernel-side utilities: printf, assert, dump, and clock. |
 | [02_features](./02_features) | Feature samples: ACLGraph framework integration. |
 | [03_data_move](./03_data_move) | Data movement among GM/UB/L1/L0C via `copy`, plus custom Copy Operation samples. |
-| [04_matrix_compute](./04_matrix_compute) | Matrix multiplication via `mmad`, including matmul, batch matmul, quantization, split-k, and convolution. |
+| [04_matrix_compute](./04_matrix_compute) | Matrix multiplication via `mmad`, including matmul, batch matmul, quantization, split-k, convolution, and the MxFP4 high-performance tutorial. |
 | [05_reg_vector_compute](./05_reg_vector_compute) | Register vector computation based on `reg_tensor`. |
 | [06_best_practices](./06_best_practices) | Performance best practices for matrix computation, fusion, and memory access. |
 
@@ -87,6 +87,7 @@ This directory contains samples that directly include `tensor_api/tensor.h` and 
 | Sample | Description |
 | --- | --- |
 | [00_matmul_mxfp4_high_performance](./06_best_practices/01_matrix_compute/00_matmul_mxfp4_high_performance) | High-performance MxFP4 Matmul Tensor API sample based on the static Tensor programming model. |
+| [01_matmul_mxfp4_high_performance_tutorial](./06_best_practices/01_matrix_compute/01_matmul_mxfp4_high_performance_tutorial) | Step-by-step MxFP4 Matmul Tensor API tutorial that selects one of eight optimization scenarios (Scenario 0-7) through SCENARIO_NUM. |
 | [00_matmul_bias_fusion](./06_best_practices/03_fusion_compute/00_matmul_bias_fusion) | Implements Cube-Vector (CV) fusion computation with Bias using the Tensor API. |
 | [01_flash_attention](./06_best_practices/03_fusion_compute/01_flash_attention) | Implements the complete FlashAttention forward pass, demonstrating Cube matmul and Vector online-softmax CV cooperation. |
 | [00_bank_conflict](./06_best_practices/04_memory_access/00_bank_conflict) | Introduces bank conflicts and mitigation methods based on the Tensor API. |
@@ -106,6 +107,7 @@ This directory contains samples that directly include `tensor_api/tensor.h` and 
 | `conv2d_forward_tensor_api` | `04_matrix_compute/05_conv2d_forward` |
 | `experimental/reg_vector_compute/*` | `05_reg_vector_compute/*` |
 | `matmul_mxfp4_tensor_api_high_performance` | `06_best_practices/01_matrix_compute/00_matmul_mxfp4_high_performance` |
+| `matmul_mxfp4_tensor_api_high_performance_tutorial` | `06_best_practices/01_matrix_compute/01_matmul_mxfp4_high_performance_tutorial` |
 | `matmul_bias_fusion` | `06_best_practices/03_fusion_compute/00_matmul_bias_fusion` |
 | `flash_attention_tensor_api` | `06_best_practices/03_fusion_compute/01_flash_attention` |
 | `bank_conflict` | `06_best_practices/04_memory_access/00_bank_conflict` |
