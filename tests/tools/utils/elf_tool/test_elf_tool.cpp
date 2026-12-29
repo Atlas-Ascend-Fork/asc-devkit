@@ -35,6 +35,19 @@ constexpr size_t kShstrtabSize = 64;
 constexpr size_t kSectionHeaderOffset = kShstrtabOffset + kShstrtabSize;
 constexpr size_t kSectionNum = 5;
 constexpr Elf_Addr kTextAddr = 0x1000;
+constexpr size_t kKernelElfSize = 320;
+constexpr size_t kKernelSectionHeaderOffset = 64;
+constexpr size_t kKernelShstrtabOffset = 256;
+constexpr size_t kKernelSectionOffset = 288;
+constexpr size_t kKernelSectionIndex = 1;
+constexpr size_t kKernelShstrtabIndex = 2;
+constexpr size_t kKernelRecordOffset = kKernelSectionOffset + sizeof(struct AscendKernelHeader);
+
+struct KernelRecord {
+    uint32_t type;
+    uint32_t sectionLength;
+    uint32_t fileLength;
+};
 
 std::vector<uint8_t> BuildElfWithSymbol()
 {
@@ -79,6 +92,77 @@ std::vector<uint8_t> BuildElfWithSymbol()
     sh[4].sh_type = 3;
     sh[4].sh_offset = kShstrtabOffset;
     sh[4].sh_size = sizeof(shstrtab);
+    return elf;
+}
+
+std::vector<uint8_t> BuildElfWithKernelSection(size_t kernelSectionSize, uint32_t sectionLength)
+{
+    std::vector<uint8_t> elf(kKernelElfSize, 0);
+    auto* eh = reinterpret_cast<Elf_Ehdr*>(elf.data());
+    eh->e_ident[EI_CLASS] = ELFCLASS64;
+    eh->e_shoff = kKernelSectionHeaderOffset;
+    eh->e_shentsize = sizeof(Elf_Shdr);
+    eh->e_shnum = 3;
+    eh->e_shstrndx = kKernelShstrtabIndex;
+
+    auto* sh = reinterpret_cast<Elf_Shdr*>(elf.data() + eh->e_shoff);
+    sh[kKernelSectionIndex].sh_name = 1;
+    sh[kKernelSectionIndex].sh_type = 1;
+    sh[kKernelSectionIndex].sh_offset = kKernelSectionOffset;
+    sh[kKernelSectionIndex].sh_size = kernelSectionSize;
+    sh[kKernelShstrtabIndex].sh_name = 16;
+    sh[kKernelShstrtabIndex].sh_type = 3;
+    sh[kKernelShstrtabIndex].sh_offset = kKernelShstrtabOffset;
+    sh[kKernelShstrtabIndex].sh_size = 32;
+
+    const char shstrtab[] = "\0.ascend.kernel\0.shstrtab\0";
+    (void)memcpy_s(elf.data() + kKernelShstrtabOffset, 32, shstrtab, sizeof(shstrtab));
+    if (kernelSectionSize >= sizeof(struct AscendKernelHeader)) {
+        auto* kernelHeader = reinterpret_cast<AscendKernelHeader*>(elf.data() + kKernelSectionOffset);
+        kernelHeader->version = 1;
+        kernelHeader->typeCnt = 1;
+    }
+    if (kernelSectionSize >= sizeof(struct AscendKernelHeader) + sizeof(uint32_t) * ASCEND_KERNEL_HEADER_CNT) {
+        auto* record =
+            reinterpret_cast<uint32_t*>(elf.data() + kKernelSectionOffset + sizeof(struct AscendKernelHeader));
+        record[0] = 0;
+        record[ASCEND_KERNEL_SECTION_LEN_POS] = sectionLength;
+        record[ASCEND_KERNEL_FILE_LEN_POS] = sectionLength;
+    }
+    return elf;
+}
+
+std::vector<uint8_t> BuildElfWithKernelRecords(const std::vector<KernelRecord>& records, size_t sectionSize)
+{
+    const size_t minimumElfSize = kKernelSectionOffset + sectionSize;
+    const size_t elfSize = minimumElfSize > kKernelElfSize ? minimumElfSize : kKernelElfSize;
+    std::vector<uint8_t> elf(elfSize, 0);
+    auto* eh = reinterpret_cast<Elf_Ehdr*>(elf.data());
+    eh->e_ident[EI_CLASS] = ELFCLASS64;
+    eh->e_shoff = kKernelSectionHeaderOffset;
+    eh->e_shentsize = sizeof(Elf_Shdr);
+    eh->e_shnum = 3;
+    eh->e_shstrndx = kKernelShstrtabIndex;
+
+    auto* sh = reinterpret_cast<Elf_Shdr*>(elf.data() + eh->e_shoff);
+    sh[kKernelSectionIndex].sh_name = 1;
+    sh[kKernelSectionIndex].sh_type = 1;
+    sh[kKernelSectionIndex].sh_offset = kKernelSectionOffset;
+    sh[kKernelSectionIndex].sh_size = sectionSize;
+    sh[kKernelShstrtabIndex].sh_name = 16;
+    sh[kKernelShstrtabIndex].sh_type = 3;
+    sh[kKernelShstrtabIndex].sh_offset = kKernelShstrtabOffset;
+    sh[kKernelShstrtabIndex].sh_size = 32;
+
+    const char shstrtab[] = "\0.ascend.kernel\0.shstrtab\0";
+    (void)memcpy_s(elf.data() + kKernelShstrtabOffset, 32, shstrtab, sizeof(shstrtab));
+    auto* header = reinterpret_cast<AscendKernelHeader*>(elf.data() + kKernelSectionOffset);
+    header->version = 1;
+    header->typeCnt = static_cast<uint32_t>(records.size());
+    auto* record = reinterpret_cast<KernelRecord*>(elf.data() + kKernelRecordOffset);
+    for (size_t index = 0; index < records.size(); ++index) {
+        record[index] = records[index];
+    }
     return elf;
 }
 } // namespace
@@ -137,13 +221,13 @@ TEST_F(TEST_ELFTOOL, elfHeaderCheckClassAndPHFail)
 
     size_t ret = ElfAddSection((uint8_t*)elf, elfSize, (uint8_t*)jit, elfSize, (uint8_t*)sec, kernelFileLen, type);
 
-    EXPECT_EQ(ret, elfSize);
+    EXPECT_EQ(ret, 0);
 
     elf[EI_CLASS] = ELFCLASS64;
     ((Elf_Ehdr*)elf)->e_phoff = 1;
 
     ret = ElfAddSection((uint8_t*)elf, elfSize, (uint8_t*)jit, elfSize, (uint8_t*)sec, kernelFileLen, type);
-    EXPECT_EQ(ret, elfSize);
+    EXPECT_EQ(ret, 0);
 }
 
 TEST_F(TEST_ELFTOOL, elfHeaderCheckSizeTooSmall)
@@ -188,6 +272,201 @@ TEST_F(TEST_ELFTOOL, elfAddSectionTest)
     uint32_t type = 1;
     size_t ret = ElfAddSection((uint8_t*)elf, fileLen, (uint8_t*)jit, fileLen, (uint8_t*)sec, kernelFileLen, type);
     EXPECT_EQ(ret, fileLen);
+}
+
+TEST_F(TEST_ELFTOOL, elfAddSectionRejectsShortKernelSection)
+{
+    std::vector<uint8_t> elf = BuildElfWithKernelSection(sizeof(uint32_t), 0);
+    std::vector<uint8_t> jit(elf.size(), 0);
+    uint8_t sec = 0;
+
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), 0);
+}
+
+TEST_F(TEST_ELFTOOL, elfAddSectionRejectsTruncatedKernelRecord)
+{
+    std::vector<uint8_t> elf = BuildElfWithKernelSection(sizeof(struct AscendKernelHeader) + sizeof(uint32_t), 0);
+    std::vector<uint8_t> jit(elf.size(), 0);
+    uint8_t sec = 0;
+
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), 0);
+}
+
+TEST_F(TEST_ELFTOOL, elfAddSectionRejectsRecordLengthBeyondSection)
+{
+    const size_t kernelSectionSize = sizeof(struct AscendKernelHeader) + sizeof(uint32_t) * ASCEND_KERNEL_HEADER_CNT;
+    std::vector<uint8_t> elf = BuildElfWithKernelSection(kernelSectionSize, 1);
+    std::vector<uint8_t> jit(elf.size(), 0);
+    uint8_t sec = 0;
+
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), 0);
+}
+
+TEST_F(TEST_ELFTOOL, elfHeaderCheckRejectsShortNonNullBuffer)
+{
+    uint8_t elf[sizeof(Elf_Ehdr)] = {0};
+
+    EXPECT_EQ(ElfHeaderCheck(elf, sizeof(Elf_Ehdr) - 1, true), ELF_ERR_BUFFER_TOO_SMALL);
+}
+
+TEST_F(TEST_ELFTOOL, elfAddSectionRejectsInvalidOutputArguments)
+{
+    std::vector<uint8_t> elf = BuildElfWithKernelRecords({}, sizeof(AscendKernelHeader));
+    std::vector<uint8_t> jit(elf.size(), 0);
+    uint8_t sec = 0;
+
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), nullptr, jit.size(), &sec, 1, 0), 0);
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), nullptr, 1, 0), 0);
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), elf.size() - 1, &sec, 1, 0), 0);
+}
+
+TEST_F(TEST_ELFTOOL, elfAddSectionRejectsInvalidSectionHeaderTable)
+{
+    const auto check = [](const auto& mutate) {
+        std::vector<uint8_t> elf = BuildElfWithKernelRecords({}, sizeof(AscendKernelHeader));
+        std::vector<uint8_t> jit(elf.size(), 0);
+        uint8_t sec = 0;
+        mutate(reinterpret_cast<Elf_Ehdr*>(elf.data()));
+        return ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0);
+    };
+
+    EXPECT_EQ(check([](Elf_Ehdr* eh) { eh->e_shentsize = sizeof(Elf_Shdr) - 1; }), 0);
+    EXPECT_EQ(check([](Elf_Ehdr* eh) { eh->e_shoff = kKernelElfSize + 1; }), 0);
+    EXPECT_EQ(check([](Elf_Ehdr* eh) { eh->e_shnum = 5; }), 0);
+    EXPECT_EQ(check([](Elf_Ehdr* eh) { eh->e_shstrndx = eh->e_shnum; }), 0);
+}
+
+TEST_F(TEST_ELFTOOL, elfAddSectionRejectsInvalidSectionNames)
+{
+    std::vector<uint8_t> elf = BuildElfWithKernelRecords({}, sizeof(AscendKernelHeader));
+    std::vector<uint8_t> jit(elf.size(), 0);
+    uint8_t sec = 0;
+    auto* sections = reinterpret_cast<Elf_Shdr*>(elf.data() + kKernelSectionHeaderOffset);
+
+    sections[kKernelShstrtabIndex].sh_type = SHT_NOBITS;
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), 0);
+
+    sections[kKernelShstrtabIndex].sh_type = 3;
+    sections[kKernelShstrtabIndex].sh_offset = elf.size() + 1;
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), 0);
+
+    sections[kKernelShstrtabIndex].sh_offset = kKernelShstrtabOffset;
+    sections[kKernelShstrtabIndex].sh_size = elf.size();
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), 0);
+}
+
+TEST_F(TEST_ELFTOOL, elfAddSectionRejectsBadKernelSectionMetadata)
+{
+    std::vector<uint8_t> elf = BuildElfWithKernelRecords({}, sizeof(AscendKernelHeader));
+    std::vector<uint8_t> jit(elf.size(), 0);
+    uint8_t sec = 0;
+    auto* sections = reinterpret_cast<Elf_Shdr*>(elf.data() + kKernelSectionHeaderOffset);
+
+    sections[0].sh_type = SHT_NOBITS;
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), elf.size());
+
+    sections[kKernelSectionIndex].sh_name = sections[kKernelShstrtabIndex].sh_size;
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), 0);
+
+    sections[kKernelSectionIndex].sh_name = sections[kKernelShstrtabIndex].sh_size - 1;
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), 0);
+
+    sections[kKernelSectionIndex].sh_name = 0;
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), 0);
+
+    sections[kKernelSectionIndex].sh_name = 1;
+    sections[kKernelSectionIndex].sh_offset = elf.size() - 1;
+    sections[kKernelSectionIndex].sh_size = 2;
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), 0);
+
+    sections[kKernelSectionIndex].sh_offset = kKernelSectionOffset;
+    sections[kKernelSectionIndex].sh_size = sizeof(uint32_t);
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), 0);
+}
+
+TEST_F(TEST_ELFTOOL, elfAddSectionRejectsInvalidKernelHeader)
+{
+    std::vector<uint8_t> elf = BuildElfWithKernelRecords({}, sizeof(AscendKernelHeader) + sizeof(KernelRecord));
+    std::vector<uint8_t> jit(elf.size(), 0);
+    uint8_t sec = 0;
+    auto* header = reinterpret_cast<AscendKernelHeader*>(elf.data() + kKernelSectionOffset);
+
+    header->version = 2;
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), 0);
+
+    header->version = 1;
+    header->typeCnt = 2;
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), 0);
+}
+
+TEST_F(TEST_ELFTOOL, elfAddSectionRejectsInsufficientRecordCapacity)
+{
+    const size_t sectionSize = sizeof(AscendKernelHeader) + sizeof(KernelRecord) + 4;
+    uint8_t sec = 0;
+    const auto run = [&](KernelRecord record) {
+        std::vector<uint8_t> elf = BuildElfWithKernelRecords({record}, sectionSize);
+        std::vector<uint8_t> jit(elf.size(), 0);
+        return ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0);
+    };
+
+    EXPECT_EQ(run({0, 4, 0}), 0);
+    EXPECT_EQ(run({0, 0, 4}), 0);
+}
+
+TEST_F(TEST_ELFTOOL, elfAddSectionRejectsRecordThatRunsPastSection)
+{
+    const size_t sectionSize = sizeof(AscendKernelHeader) + sizeof(KernelRecord);
+    std::vector<uint8_t> elf = BuildElfWithKernelRecords({{1, 1, 1}}, sectionSize);
+    std::vector<uint8_t> jit(elf.size(), 0);
+    uint8_t sec = 0;
+
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), 0);
+}
+
+TEST_F(TEST_ELFTOOL, elfAddSectionRejectsRecordHeaderBeyondSection)
+{
+    const size_t sectionSize = sizeof(AscendKernelHeader) + 2 * sizeof(KernelRecord);
+    std::vector<uint8_t> elf = BuildElfWithKernelRecords({}, sectionSize);
+    std::vector<uint8_t> jit(elf.size(), 0);
+    uint8_t sec = 0;
+    auto* header = reinterpret_cast<AscendKernelHeader*>(elf.data() + kKernelSectionOffset);
+    auto* first = reinterpret_cast<KernelRecord*>(elf.data() + kKernelRecordOffset);
+    header->typeCnt = 2;
+    *first = {1, 4, 4};
+
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), &sec, 1, 0), 0);
+}
+
+TEST_F(TEST_ELFTOOL, elfAddSectionHandlesNonMatchingAndMatchingRecords)
+{
+    const size_t sectionSize = 52;
+    std::vector<uint8_t> elf = BuildElfWithKernelRecords({}, sectionSize);
+    std::vector<uint8_t> jit(elf.size(), 0);
+    uint8_t sec[] = {1, 2, 3, 4};
+    auto* header = reinterpret_cast<AscendKernelHeader*>(elf.data() + kKernelSectionOffset);
+    auto* first = reinterpret_cast<KernelRecord*>(elf.data() + kKernelRecordOffset);
+    auto* second = reinterpret_cast<KernelRecord*>(elf.data() + kKernelRecordOffset + sizeof(KernelRecord) + 4);
+    auto* third = reinterpret_cast<KernelRecord*>(elf.data() + kKernelRecordOffset + 2 * (sizeof(KernelRecord) + 4));
+    header->typeCnt = 3;
+    *first = {1, 4, 4};
+    *second = {0, 4, 4};
+    *third = {0, 0, 0};
+
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), sec, sizeof(sec), 0), elf.size());
+    EXPECT_EQ(
+        memcmp(jit.data() + kKernelRecordOffset + sizeof(KernelRecord) + 4 + sizeof(KernelRecord), sec, sizeof(sec)),
+        0);
+}
+
+TEST_F(TEST_ELFTOOL, elfAddSectionCopiesMatchingPayload)
+{
+    const size_t sectionSize = sizeof(AscendKernelHeader) + sizeof(KernelRecord) + 4;
+    std::vector<uint8_t> elf = BuildElfWithKernelRecords({{0, 4, 4}}, sectionSize);
+    std::vector<uint8_t> jit(elf.size(), 0);
+    uint8_t sec[] = {5, 6, 7, 8};
+
+    EXPECT_EQ(ElfAddSection(elf.data(), elf.size(), jit.data(), jit.size(), sec, sizeof(sec), 0), elf.size());
+    EXPECT_EQ(memcmp(jit.data() + kKernelRecordOffset + sizeof(KernelRecord), sec, sizeof(sec)), 0);
 }
 
 TEST_F(TEST_ELFTOOL, elfGetSymbolOffsetNoTable)

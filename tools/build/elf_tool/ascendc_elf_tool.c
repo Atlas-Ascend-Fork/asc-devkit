@@ -39,76 +39,162 @@ int32_t ElfHeaderCheck(uint8_t* elf, size_t elfSize, bool checkProgHeader)
 
     // check keyword e_phoff
     if (!checkProgHeader) {
-        if (((Elf_Ehdr*)(elf))->e_phoff != 0) {
-            printf("[Error] Contain Program header!\n");
+        Elf_Ehdr header;
+        if (memcpy_s(&header, sizeof(header), elf, sizeof(header)) != EOK) {
+            printf("[Error] failed to copy ELF header while checking program header.\n");
+            return ELF_ERR_UNEXPECTED_PROG_HEADER;
+        }
+        if (header.e_phoff != 0) {
+            printf("[Error] ELF contains an unexpected program header.\n");
             return ELF_ERR_UNEXPECTED_PROG_HEADER;
         }
     }
     return ELF_SUCCESS;
 }
 
+static bool SectionFits(const Elf_Shdr* section, size_t elfSize)
+{
+    return section->sh_offset <= elfSize && section->sh_size <= elfSize - section->sh_offset;
+}
+
+static bool FindKernelSection(const uint8_t* elf, size_t elfSize, Elf_Shdr* kernel)
+{
+    Elf_Ehdr eh;
+    if (memcpy_s(&eh, sizeof(eh), elf, sizeof(eh)) != EOK) {
+        printf("[Error] ElfAddSection: failed to copy ELF header.\n");
+        return false;
+    }
+    if (eh.e_shentsize < sizeof(Elf_Shdr) || eh.e_shoff > elfSize ||
+        eh.e_shnum > (elfSize - eh.e_shoff) / eh.e_shentsize || eh.e_shstrndx >= eh.e_shnum) {
+        printf("[Error] ElfAddSection: ELF section header table is invalid.\n");
+        return false;
+    }
+
+    const uint8_t* table = elf + eh.e_shoff;
+    Elf_Shdr names;
+    if (memcpy_s(&names, sizeof(names), table + (size_t)eh.e_shstrndx * eh.e_shentsize, sizeof(names)) != EOK) {
+        printf("[Error] ElfAddSection: failed to read the ELF section-name header.\n");
+        return false;
+    }
+    if (names.sh_type == SHT_NOBITS) {
+        printf("[Error] ElfAddSection: ELF section-name table has no file data.\n");
+        return false;
+    }
+    if (!SectionFits(&names, elfSize)) {
+        printf("[Error] ElfAddSection: ELF section-name table exceeds the file boundary.\n");
+        return false;
+    }
+
+    static const char prefix[] = ".ascend.kernel";
+    for (size_t i = 0; i < eh.e_shnum; ++i) {
+        Elf_Shdr section;
+        if (memcpy_s(&section, sizeof(section), table + i * eh.e_shentsize, sizeof(section)) != EOK) {
+            printf("[Error] ElfAddSection: failed to read ELF section header %zu.\n", i);
+            return false;
+        }
+        if (section.sh_type == SHT_NOBITS) {
+            continue;
+        }
+        if (section.sh_name >= names.sh_size) {
+            printf("[Error] ElfAddSection: ELF section %zu has an invalid section name offset.\n", i);
+            return false;
+        }
+        if (names.sh_size - section.sh_name >= sizeof(prefix) - 1 &&
+            memcmp(elf + names.sh_offset + section.sh_name, prefix, sizeof(prefix) - 1) == 0) {
+            if (!SectionFits(&section, elfSize)) {
+                printf("[Error] ElfAddSection: .ascend.kernel section exceeds the file boundary.\n");
+                return false;
+            }
+            if (section.sh_size < sizeof(struct AscendKernelHeader)) {
+                printf("[Error] ElfAddSection: .ascend.kernel section is smaller than its header.\n");
+                return false;
+            }
+            *kernel = section;
+            return true;
+        }
+    }
+    printf("[Error] ElfAddSection: .ascend.kernel section was not found.\n");
+    return false;
+}
+
 size_t ElfAddSection(
     uint8_t* elf, size_t elfSize, uint8_t* jit, size_t jitSize, uint8_t* sec, size_t secSize, uint32_t type)
 {
-    ElfHeaderCheck(elf, elfSize, false);
-    Elf_Ehdr* eh = (Elf_Ehdr*)elf;
-    errno_t err = memcpy_s(jit, jitSize, elf, elfSize);
-    CHECK_COND_AND_DO((err != EOK), {
-        printf(
-            "[Error] 1.ElfAddSection: jit size %lu, jit residual size %lu, entry size %u exceeded the maximum "
-            "capacity!\n",
-            jitSize, jitSize, eh->e_ehsize);
+    if (ElfHeaderCheck(elf, elfSize, false) != ELF_SUCCESS) {
         return 0;
-    });
+    }
+    Elf_Shdr kernel;
+    if (jit == NULL) {
+        printf("[Error] ElfAddSection: output JIT buffer is NULL.\n");
+        return 0;
+    }
+    if (sec == NULL) {
+        printf("[Error] ElfAddSection: input section buffer is NULL.\n");
+        return 0;
+    }
+    if (elfSize > jitSize) {
+        printf("[Error] ElfAddSection: output JIT buffer size %zu is smaller than ELF size %zu.\n", jitSize, elfSize);
+        return 0;
+    }
+    if (!FindKernelSection(elf, elfSize, &kernel)) {
+        return 0;
+    }
 
-    char* sec_header_tab = (char*)(jit + eh->e_shoff);
-    Elf_Shdr* sh_str_tab = NULL;
-    char* sh_strtbl = (char*)(((Elf_Shdr*)(sec_header_tab + eh->e_shentsize * eh->e_shstrndx))->sh_offset + jit);
-    for (int i = 0; i < eh->e_shnum; i++) {
-        Elf_Shdr* sh = (Elf_Shdr*)(sec_header_tab + eh->e_shentsize * i);
-        char* sh_name = sh_strtbl + sh->sh_name;
-        if (sh->sh_type == SHT_NOBITS) {
-            continue;
-        }
-        if (strncmp(sh_name, ".ascend.kernel", 0xE) == 0) {
-            sh_str_tab = sh;
-            break;
-        }
-    }
-    if (sh_str_tab == NULL) {
+    const uint8_t* section = elf + kernel.sh_offset;
+    struct AscendKernelHeader header;
+    uint32_t record[ASCEND_KERNEL_HEADER_CNT];
+    size_t offset = sizeof(header);
+    if (memcpy_s(&header, sizeof(header), section, sizeof(header)) != EOK) {
+        printf("[Error] ElfAddSection: failed to read the .ascend.kernel header.\n");
         return 0;
     }
-    uint8_t* sectionStartAddr = (uint8_t*)(jit + sh_str_tab->sh_offset);
-    struct AscendKernelHeader* kernelHeader = (struct AscendKernelHeader*)sectionStartAddr;
-    CHECK_COND_AND_DO((kernelHeader->version != 1), {
-        printf("[Error] ascend_kernel verision %u is err\n", kernelHeader->version);
+    if (header.version != 1) {
+        printf("[Error] ElfAddSection: .ascend.kernel version %u is invalid.\n", header.version);
         return 0;
-    })
-    uint32_t typeCount = kernelHeader->typeCnt;
-    uint8_t* beginAddr = (uint8_t*)(sectionStartAddr + sizeof(struct AscendKernelHeader));
-    uint32_t secType;
-    uint32_t secLen;
-    uint32_t fileLen;
-    for (uint32_t i = 0; i < typeCount; i++) {
-        secType = *((uint32_t*)beginAddr);
-        secLen = *((uint32_t*)beginAddr + ASCEND_KERNEL_SECTION_LEN_POS);
-        if (secType == type) {
-            fileLen = *((uint32_t*)beginAddr + ASCEND_KERNEL_FILE_LEN_POS);
-            CHECK_COND_AND_DO((fileLen < secSize), {
-                printf("[Error] ascend_kernel fileLen %u is less than actual size %lu\n", fileLen, secSize);
+    }
+    if (header.typeCnt > (kernel.sh_size - offset) / sizeof(record)) {
+        printf("[Error] ElfAddSection: .ascend.kernel type count exceeds the section boundary.\n");
+        return 0;
+    }
+
+    // Validate all records before updating the first matching payload.
+    size_t payloadOffset = 0;
+    for (uint32_t i = 0; i < header.typeCnt; ++i) {
+        if (offset > kernel.sh_size || kernel.sh_size - offset < sizeof(record)) {
+            printf("[Error] ElfAddSection: .ascend.kernel record %u exceeds the section boundary.\n", i);
+            return 0;
+        }
+        if (memcpy_s(record, sizeof(record), section + offset, sizeof(record)) != EOK) {
+            printf("[Error] ElfAddSection: failed to read .ascend.kernel record %u.\n", i);
+            return 0;
+        }
+        offset += sizeof(record);
+        size_t secLen = record[ASCEND_KERNEL_SECTION_LEN_POS];
+        if (secLen > kernel.sh_size - offset) {
+            printf("[Error] ElfAddSection: .ascend.kernel record %u payload exceeds the section boundary.\n", i);
+            return 0;
+        }
+        if (record[0] == type && payloadOffset == 0) {
+            if (secSize > record[ASCEND_KERNEL_FILE_LEN_POS] || secSize > secLen) {
+                printf(
+                    "[Error] ElfAddSection: section type %u has insufficient payload capacity for %zu bytes.\n", type,
+                    secSize);
                 return 0;
-            });
-            CHECK_COND_AND_DO((secLen < secSize), {
-                printf("[Error] ascend_kernel fileLen %u is less than secLen %lu\n", fileLen, secSize);
-                return 0;
-            });
-            err = memcpy_s(beginAddr + sizeof(uint32_t) * ASCEND_KERNEL_HEADER_CNT, secLen, sec, secSize);
-            CHECK_COND_AND_DO((err != EOK), {
-                printf("[Error] memcpy ascend_kernel file err\n");
-                return 0;
-            });
-        } else {
-            beginAddr = beginAddr + sizeof(uint32_t) * ASCEND_KERNEL_HEADER_CNT + sizeof(uint8_t) * secLen;
+            }
+            payloadOffset = offset;
+        }
+        offset += secLen;
+    }
+
+    if (memcpy_s(jit, jitSize, elf, elfSize) != EOK) {
+        printf("[Error] ElfAddSection: failed to copy ELF data to the output JIT buffer.\n");
+        return 0;
+    }
+    if (payloadOffset != 0) {
+        size_t capacity = kernel.sh_size - payloadOffset;
+        if (memcpy_s(jit + kernel.sh_offset + payloadOffset, capacity, sec, secSize) != EOK) {
+            printf("[Error] ElfAddSection: failed to copy the section payload into .ascend.kernel.\n");
+            return 0;
         }
     }
     return elfSize;
