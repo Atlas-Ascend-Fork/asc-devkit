@@ -841,7 +841,7 @@ def _called_helper_partitions_gm(
 
 
 def _check_block_partition(path: str, function, full_source: str, env: dict[str, int]) -> list[dict]:
-    """CAPI-SYNC-019: verify multi-block kernel partitions GM addresses with block index."""
+    """CAPI-SYNC-015: verify multi-block kernel partitions GM addresses with block index."""
     base = {"file": path, "function": function.name}
     if not function.kernel:
         return []
@@ -881,7 +881,7 @@ def _check_block_partition(path: str, function, full_source: str, env: dict[str,
             {
                 **base,
                 "line": function.start_line,
-                "rule": "CAPI-SYNC-019",
+                "rule": "CAPI-SYNC-015",
                 "message": "Multi-block kernel lacks block_idx / asc_get_block_idx() / MIX12_BLOCK_ID() partition",
                 "event": ["block_partition", function.name],
                 "confidence": "definite",
@@ -901,7 +901,7 @@ def _check_block_partition(path: str, function, full_source: str, env: dict[str,
             {
                 **base,
                 "line": function.start_line,
-                "rule": "CAPI-SYNC-019",
+                "rule": "CAPI-SYNC-015",
                 "message": "Block index is read but never enters a GM address expression",
                 "event": ["block_partition", function.name],
                 "confidence": "definite",
@@ -912,7 +912,7 @@ def _check_block_partition(path: str, function, full_source: str, env: dict[str,
 
 
 def _check_ub_slot_overlap(path: str, function, resources: dict, env: dict[str, int]) -> list[dict]:
-    """CAPI-SYNC-018: detect UB double-buffer slot aliasing or byte-range overlap."""
+    """CAPI-SYNC-014: detect UB double-buffer slot aliasing or byte-range overlap."""
     findings = []
     base = {"file": path, "function": function.name}
     offsets = resources.get("ub_explicit_offsets") or []
@@ -965,7 +965,7 @@ def _check_ub_slot_overlap(path: str, function, resources: dict, env: dict[str, 
                         {
                             **base,
                             "line": line,
-                            "rule": "CAPI-SYNC-018",
+                            "rule": "CAPI-SYNC-014",
                             "message": f"UB slot table {arr_name} aliases identical byte offset {val}",
                             "event": ["ub_overlap", arr_name, str(val)],
                             "confidence": "definite",
@@ -981,7 +981,7 @@ def _check_ub_slot_overlap(path: str, function, resources: dict, env: dict[str, 
                             {
                                 **base,
                                 "line": ln1,
-                                "rule": "CAPI-SYNC-018",
+                                "rule": "CAPI-SYNC-014",
                                 "message": (
                                     f"UB slot buffers in {arr_name} overlap ({o1 - o0}B < slot size {slot_bytes}B)"
                                 ),
@@ -1110,9 +1110,9 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
             }
             mix12_calls.append(rec)
 
-            # Role topology check (CAPI-SYNC-017)
+            # Role topology check (CAPI-SYNC-013)
             if role_here in ("AIC", "AIV") and role_here != expected_role:
-                rule_code = "015" if name == "MIX12_L0C2UB" else "017"
+                rule_code = "011" if name == "MIX12_L0C2UB" else "013"
                 finding(
                     rule_code,
                     line,
@@ -1122,10 +1122,10 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
                     expected_role=expected_role,
                 )
 
-            # Slot domain check (CAPI-SYNC-016)
+            # Slot domain check (CAPI-SYNC-012)
             if tok["slot_lit"] is not None and tok["slot_lit"] not in (0, 1):
                 finding(
-                    "016",
+                    "012",
                     line,
                     f"{name} slot {tok['slot_lit']} outside allowed MIX12 domain {{0, 1}}",
                     [name, str(tok["slot_lit"])],
@@ -1133,10 +1133,10 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
                     slot=tok["slot_lit"],
                 )
 
-            # Channel constant check (CAPI-SYNC-020)
+            # Channel constant check (CAPI-SYNC-016)
             if tok["resolved"] and tok["channel_lit"] is None:
                 finding(
-                    "020",
+                    "016",
                     line,
                     f"{name} uses non-constant dynamic channel {tok['channel_expr']}",
                     [name, tok["channel_expr"]],
@@ -1144,7 +1144,7 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
                     channel=tok["channel_expr"],
                 )
 
-            # Conditional single-sided branch check (CAPI-SYNC-020)
+            # Conditional single-sided branch check (CAPI-SYNC-016)
             for c_start, c_end, c_expr in cond_spans:
                 if c_start <= offset <= c_end:
                     # Standard double-buffer wait_release guard (`step >= 2`, `step > 0`,
@@ -1159,7 +1159,7 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
                     is_nonzero_guard = bool(re.search(r">\s*0[uUlL]*\b|!=\s*0[uUlL]*\b", c_expr))
                     if not is_db_guard and not is_nonzero_guard:
                         finding(
-                            "020",
+                            "016",
                             line,
                             f"{name} inside conditional branch ({c_expr}) cannot be proven balanced",
                             [name, c_expr],
@@ -1179,7 +1179,7 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
                     if l0c_arg not in mmad_writes:
                         if not helper_has_mmad:
                             finding(
-                                "015",
+                                "011",
                                 line,
                                 f"MIX12_L0C2UB reads {l0c_arg} with no preceding asc_mmad producer",
                                 ["MIX12_L0C2UB", l0c_arg],
@@ -1199,7 +1199,7 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
                         )
                         if not covered and checked != "pair":
                             finding(
-                                "015",
+                                "011",
                                 line,
                                 "MIX12_L0C2UB missing PIPE_M->PIPE_FIX sync after asc_mmad",
                                 ["PIPE_M", "PIPE_FIX", l0c_arg],
@@ -1221,7 +1221,7 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
         if name == "asc_copy_l0c2ub" and len(args) >= 2:
             if role_here == "AIV":
                 finding(
-                    "015",
+                    "011",
                     line,
                     "asc_copy_l0c2ub called in AIV scope (must be AIC Fixpipe producer)",
                     ["asc_copy_l0c2ub", "AIV"],
@@ -1238,7 +1238,7 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
             if l0c_src not in mmad_writes:
                 if not helper_has_mmad:
                     finding(
-                        "015",
+                        "011",
                         line,
                         f"asc_copy_l0c2ub reads {l0c_src} with no preceding asc_mmad producer",
                         ["asc_copy_l0c2ub", l0c_src],
@@ -1255,7 +1255,7 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
                 )
                 if not covered and checked != "pair":
                     finding(
-                        "015",
+                        "011",
                         line,
                         "asc_copy_l0c2ub missing PIPE_M->PIPE_FIX sync after asc_mmad",
                         ["PIPE_M", "PIPE_FIX", l0c_src],
@@ -1324,7 +1324,7 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
                     # Check if raw_id is a bounded 2-slot helper like ReadyFlag(slot)/ReleaseFlag(slot)
                     if not re.fullmatch(r"(?:Ready|Release)Flag\s*\([^)]+\)", raw_id.strip()):
                         finding(
-                            "020",
+                            "016",
                             line,
                             f"Dynamic unprovable cross-core sync ID: {raw_id}",
                             [name, raw_id],
@@ -1368,7 +1368,7 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
                     finding("006", line, "Check full-pipeline barrier cost against a measured variant", args)
                 if in_loop and mix12_calls:
                     finding(
-                        "020",
+                        "016",
                         line,
                         "PIPE_ALL barrier inside MIX12 tile loop is unprovable/costly",
                         [name, *args],
@@ -1401,13 +1401,13 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
     for key, (_, line) in active.items():
         finding("007", line, "Notify has no observed consumer before function end", key)
 
-    # --- Post-pass MIX12 protocol rules (CAPI-SYNC-015..018) ---
+    # --- Post-pass MIX12 protocol rules (CAPI-SYNC-011..014) ---
     if mix12_calls:
-        # 1. Raw asc_sync_block_* bypass inside a MIX12 protocol kernel (CAPI-SYNC-016)
+        # 1. Raw asc_sync_block_* bypass inside a MIX12 protocol kernel (CAPI-SYNC-012)
         for raw_name, raw_args, raw_line, _ in raw_cross_calls:
             if raw_name in ("asc_sync_block_arrive", "asc_sync_block_wait"):
                 finding(
-                    "016",
+                    "012",
                     raw_line,
                     f"Raw {raw_name} bypasses mix12_sync.h structured protocol",
                     [raw_name, *raw_args],
@@ -1419,21 +1419,21 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
         aiv_rels = [c for c in mix12_calls if c["op"] == "release"]
         aic_wrels = [c for c in mix12_calls if c["op"] == "wait_release"]
 
-        # CAPI-SYNC-015: publish_ready without L0C2UB producer
+        # CAPI-SYNC-011: publish_ready without L0C2UB producer
         if aic_pubs and not l0c2ub_seen_in_aic:
             finding(
-                "015",
+                "011",
                 aic_pubs[0]["line"],
                 "MIX12_AIC_PUBLISH_READY has no preceding L0C->UB producer",
                 ["MIX12_AIC_PUBLISH_READY"],
                 True,
             )
 
-        # CAPI-SYNC-017: AIC / AIV peer pairing & channel match
+        # CAPI-SYNC-013: AIC / AIV peer pairing & channel match
         if bool(aic_pubs) != bool(aiv_waits):
             ref = (aic_pubs or aiv_waits)[0]
             finding(
-                "017",
+                "013",
                 ref["line"],
                 "Unpaired MIX12 ready handshake between AIC and AIV peers",
                 [ref["api"]],
@@ -1444,7 +1444,7 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
         if bool(aiv_rels) != bool(aic_wrels):
             ref = (aiv_rels or aic_wrels)[0]
             finding(
-                "017",
+                "013",
                 ref["line"],
                 "Unpaired MIX12 release handshake between AIV and AIC peers",
                 [ref["api"]],
@@ -1463,14 +1463,14 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
                 aiv_channels.add(item["token"]["channel_lit"])
         if aic_channels and aiv_channels and aic_channels != aiv_channels:
             finding(
-                "017",
+                "013",
                 (aic_pubs or aiv_waits)[0]["line"],
                 f"MIX12 channel mismatch between AIC {sorted(aic_channels)} and AIV {sorted(aiv_channels)}",
                 ["channel_mismatch", str(sorted(aic_channels)), str(sorted(aiv_channels))],
                 True,
             )
 
-        # CAPI-SYNC-016: Slot reuse before release (straight-line literal slots AND loop-carried slots)
+        # CAPI-SYNC-012: Slot reuse before release (straight-line literal slots AND loop-carried slots)
         published_lit_slots: dict[tuple[int | None, int], int] = {}
         for c in mix12_calls:
             if c["role"] == "AIV":
@@ -1481,7 +1481,7 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
                 key = (ch, sl)
                 if key in published_lit_slots:
                     finding(
-                        "016",
+                        "012",
                         c["line"],
                         f"MIX12 slot {sl} reused before MIX12_AIC_WAIT_RELEASE",
                         ["slot_reuse", str(sl)],
@@ -1497,7 +1497,7 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
             loop_wrels = [c for c in aic_wrels if c["in_loop"]]
             if not loop_wrels:
                 finding(
-                    "016",
+                    "012",
                     loop_pubs[0]["line"],
                     "Loop publishes MIX12 slots without MIX12_AIC_WAIT_RELEASE before slot reuse",
                     ["loop_slot_reuse"],
@@ -1522,7 +1522,7 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
                         post_loop_wrels.append(w)
                 if deferred and not post_loop_wrels:
                     finding(
-                        "016",
+                        "012",
                         loop_pubs[0]["line"],
                         "Double-buffered MIX12 loop missing post-loop MIX12_AIC_WAIT_RELEASE drain",
                         ["missing_drain"],
@@ -1536,18 +1536,18 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
                 aiv_waited = True
             elif c["op"] == "release" and not aiv_waited:
                 finding(
-                    "016",
+                    "012",
                     c["line"],
                     "MIX12_AIV_RELEASE issued before MIX12_AIV_WAIT_READY",
                     ["release_before_wait"],
                     True,
                 )
 
-    # CAPI-SYNC-017: DUAL_DST_SPLIT_* topology check
+    # CAPI-SYNC-013: DUAL_DST_SPLIT_* topology check
     if uses_dual_dst:
         if mix_ratio is not None and mix_ratio[1] < 2:
             finding(
-                "017",
+                "013",
                 function.start_line,
                 f"DUAL_DST_SPLIT_* requires __mix__(1, 2), found __mix__({mix_ratio[0]}, {mix_ratio[1]})",
                 ["DUAL_DST_SPLIT", f"mix({mix_ratio[0]},{mix_ratio[1]})"],
@@ -1555,14 +1555,14 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
             )
         if aiv_spans and not SUB_BLOCK_ID_RE.search(function.body):
             finding(
-                "017",
+                "013",
                 function.start_line,
                 "DUAL_DST_SPLIT_* in __mix__(1, 2) without asc_get_sub_block_id() / MIX12_SUB_BLOCK_ID() in AIV",
                 ["DUAL_DST_SPLIT", "missing_sub_block_id"],
                 True,
             )
 
-    # CAPI-SYNC-018: single-buffered L0C reuse inside loop without PIPE_FIX -> PIPE_M sync
+    # CAPI-SYNC-014: single-buffered L0C reuse inside loop without PIPE_FIX -> PIPE_M sync
     for l0c_buf, r_order, r_line, in_loop in l0c2ub_reads:
         if in_loop and "[" not in l0c_buf:
             has_fix_to_m = last_full > r_order or any(
@@ -1570,7 +1570,7 @@ def audit_function(path, function, definitions, checked, frontend_gaps, full_sou
             )
             if not has_fix_to_m and checked != "pair":
                 finding(
-                    "018",
+                    "014",
                     r_line,
                     f"Single-buffered L0C ({l0c_buf}) lacks PIPE_FIX->PIPE_M sync after L0C->UB in loop",
                     ["PIPE_FIX", "PIPE_M", l0c_buf],

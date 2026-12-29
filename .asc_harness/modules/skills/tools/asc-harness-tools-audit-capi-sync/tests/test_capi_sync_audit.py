@@ -9,6 +9,7 @@
 # ----------------------------------------------------------------------------------------------------------
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -17,6 +18,9 @@ from pathlib import Path
 
 SKILL = Path(__file__).resolve().parents[1]
 CLI = SKILL / "scripts/capi_sync_audit.py"
+sys.path.insert(0, str(CLI.parent))
+from rules import RULES, RULE_IDS, validate_rule_ids
+
 WAIT = "asc_sync_wait(PIPE_MTE2, PIPE_S, EVENT_ID0);"
 SEND = WAIT.replace("_wait", "_notify")
 MINIMAL_ADD_KERNEL = """__simd_vf__ inline void add_vf(__ubuf__ int32_t* dst,
@@ -288,7 +292,7 @@ class CapiSyncAuditTest(unittest.TestCase):
                 result = self.invoke(SKILL / "tests/fixtures" / filename, "--target", "950PR", "--mode", "gate")
                 self.assertEqual(result.returncode, 0, result.stderr)
                 report = json.loads(result.stdout)
-                self.assertNotIn("CAPI-SYNC-019", {item["rule"] for item in report["findings"]}, report)
+                self.assertNotIn("CAPI-SYNC-015", {item["rule"] for item in report["findings"]}, report)
                 self.assertTrue(report["static_checks"]["block_partition_ok"], report)
 
         missing = self.workspace / "missing_block_partition.asc"
@@ -304,7 +308,7 @@ class CapiSyncAuditTest(unittest.TestCase):
         result = self.invoke(missing, "--target", "950PR", "--mode", "gate")
         self.assertEqual(result.returncode, 0, result.stderr)
         report = json.loads(result.stdout)
-        self.assertIn("CAPI-SYNC-019", {item["rule"] for item in report["findings"]}, report)
+        self.assertIn("CAPI-SYNC-015", {item["rule"] for item in report["findings"]}, report)
 
     def test_block_partition_helper_and_expression_boundaries(self):
         def run_source(source):
@@ -328,7 +332,7 @@ class CapiSyncAuditTest(unittest.TestCase):
         }
         """
         thread_only_report = run_source(thread_only_vf)
-        self.assertIn("CAPI-SYNC-019", {item["rule"] for item in thread_only_report["findings"]})
+        self.assertIn("CAPI-SYNC-015", {item["rule"] for item in thread_only_report["findings"]})
 
         local_only_block_use = """
         __vector__ __global__ __aicore__ void kernel(__gm__ float* x, __gm__ float* y) {
@@ -341,7 +345,7 @@ class CapiSyncAuditTest(unittest.TestCase):
         }
         """
         local_only_report = run_source(local_only_block_use)
-        self.assertIn("CAPI-SYNC-019", {item["rule"] for item in local_only_report["findings"]})
+        self.assertIn("CAPI-SYNC-015", {item["rule"] for item in local_only_report["findings"]})
 
         nested_helpers = """
         __aicore__ inline void leaf(__gm__ float* y, uint32_t bid) { y[bid] = 1.0f; }
@@ -355,7 +359,7 @@ class CapiSyncAuditTest(unittest.TestCase):
         }
         """
         nested_report = run_source(nested_helpers)
-        self.assertNotIn("CAPI-SYNC-019", {item["rule"] for item in nested_report["findings"]})
+        self.assertNotIn("CAPI-SYNC-015", {item["rule"] for item in nested_report["findings"]})
 
         overloads = """
         __aicore__ inline void store(__gm__ float* y) { y[0] = 1.0f; }
@@ -369,7 +373,7 @@ class CapiSyncAuditTest(unittest.TestCase):
         }
         """
         overload_report = run_source(overloads)
-        self.assertIn("CAPI-SYNC-019", {item["rule"] for item in overload_report["findings"]})
+        self.assertIn("CAPI-SYNC-015", {item["rule"] for item in overload_report["findings"]})
 
         delegated = """
         class MyOp {
@@ -393,7 +397,7 @@ class CapiSyncAuditTest(unittest.TestCase):
         }
         """
         delegated_report = run_source(delegated)
-        self.assertNotIn("CAPI-SYNC-019", {item["rule"] for item in delegated_report["findings"]})
+        self.assertNotIn("CAPI-SYNC-015", {item["rule"] for item in delegated_report["findings"]})
 
         macro_gm = """
         #define GM_ADDR __gm__ float*
@@ -406,7 +410,7 @@ class CapiSyncAuditTest(unittest.TestCase):
         }
         """
         macro_report = run_source(macro_gm)
-        self.assertNotIn("CAPI-SYNC-019", {item["rule"] for item in macro_report["findings"]})
+        self.assertNotIn("CAPI-SYNC-015", {item["rule"] for item in macro_report["findings"]})
 
     def test_nonblocking_lock_preserves_missing_dependency(self):
         body = (
@@ -415,3 +419,58 @@ class CapiSyncAuditTest(unittest.TestCase):
             "asc_unlock(PIPE_MTE3,0,ASC_LOCK_NON_BLOCK);"
         )
         self.assertEqual([item["rule"] for item in self.scan(body)["findings"]], ["CAPI-SYNC-005"])
+
+    def test_rule_registry_is_contiguous_and_every_rule_has_a_regression_case(self):
+        self.assertEqual(len(RULES), 16)
+        self.assertEqual(RULE_IDS, tuple(f"CAPI-SYNC-{index:03d}" for index in range(1, 17)))
+        self.assertFalse({f"CAPI-SYNC-{index:03d}" for index in (17, 18, 19, 20)} & set(RULE_IDS))
+        documented = re.findall(
+            r"^\| (\d{3}) \|", (SKILL / "references/rules.md").read_text(encoding="utf-8"), re.MULTILINE
+        )
+        self.assertEqual(documented, [f"{index:03d}" for index in range(1, 17)])
+
+        cases = {
+            "CAPI-SYNC-001": "asc_sync_wait(PIPE_ALL, PIPE_S, EVENT_ID0);",
+            "CAPI-SYNC-002": SEND + SEND,
+            "CAPI-SYNC-003": WAIT,
+            "CAPI-SYNC-004": "asc_sync_subblock_wait(PIPE_V, 1);",
+            "CAPI-SYNC-005": "asc_copy_gm2ub_align(buf, src, n);asc_copy_ub2gm_align(dst, buf, n);",
+            "CAPI-SYNC-006": "for (;;) { asc_sync(); }",
+            "CAPI-SYNC-007": SEND,
+            "CAPI-SYNC-008": "asc_lock(PIPE_MTE2, 0);",
+            "CAPI-SYNC-009": "uint32_t iteration; uint32_t slots; auto previous = (iteration - 1) % slots;",
+            "CAPI-SYNC-010": "asc_copy_gm2ub_align(buf[i], src, n);asc_sync_notify(PIPE_MTE2, PIPE_S, evt[i + 1]);",
+            "CAPI-SYNC-011": "MIX12_L0C2UB(token, l0c, ub);",
+            "CAPI-SYNC-012": "MIX12_AIC_PUBLISH_READY(Mix12Token{0, 2, 0});",
+            "CAPI-SYNC-013": "MIX12_AIC_PUBLISH_READY(Mix12Token{0, 0, 0});",
+            "CAPI-SYNC-014": (
+                "constexpr int SLOT_BYTES = 64;"
+                "__ubuf__ int* slots[2] = {"
+                "reinterpret_cast<__ubuf__ int*>(0),"
+                "reinterpret_cast<__ubuf__ int*>(32)};"
+            ),
+            "CAPI-SYNC-016": "MIX12_AIC_PUBLISH_READY(Mix12Token{0, 0, channel});",
+        }
+        for rule, body in cases.items():
+            with self.subTest(rule=rule):
+                self.assertIn(rule, {item["rule"] for item in self.scan(body)["findings"]})
+
+        source = (
+            "__global__ __vector__ void partition(__gm__ float* x, __gm__ float* y) {\n"
+            "  y[0] = x[0];\n"
+            "}\n"
+            "void launch(float* x, float* y, uint32_t blocks) {\n"
+            "  partition<<<blocks, nullptr, nullptr>>>(x, y);\n"
+            "}\n"
+        )
+        self.source.write_text(source, encoding="utf-8")
+        result = self.invoke(self.source, "--entry", "partition", "--target", "950PR", "--out", self.out)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads((self.out / "report.json").read_text(encoding="utf-8"))
+        self.assertIn("CAPI-SYNC-015", {item["rule"] for item in report["findings"]})
+
+        all_cases = set(cases) | {"CAPI-SYNC-015"}
+        self.assertEqual(all_cases, set(RULE_IDS))
+        validate_rule_ids([{"rule": rule} for rule in RULE_IDS])
+        with self.assertRaises(ValueError):
+            validate_rule_ids([{"rule": "CAPI-SYNC-999"}])

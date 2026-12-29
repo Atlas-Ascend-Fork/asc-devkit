@@ -53,7 +53,7 @@ def regional_checks(path, function, pair_only):
         for index in re.finditer(r"\(\s*(\w+)\s*-\s*1[uUlL]*\s*\)\s*%\s*(\w+)", function.body):
             if index[1] in unsigned:
                 record(
-                    "CAPI-SYNC-010",
+                    "CAPI-SYNC-009",
                     function.start_line + function.body.count("\n", 0, index.start()),
                     "Check first iteration of unsigned previous-slot expression",
                     [index[1], index[2]],
@@ -87,7 +87,7 @@ def regional_checks(path, function, pair_only):
             region, producer_line = previous[args[0]]
             if event_slot and region and region["slot"] != event_slot["slot"]:
                 record(
-                    "CAPI-SYNC-014",
+                    "CAPI-SYNC-010",
                     line,
                     "Buffer and event table use different slot expressions",
                     args,

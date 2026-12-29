@@ -46,7 +46,7 @@
     "id": "wrong-slot",
     "body": "asc_copy_gm2ub_align(buf[readSlot],src,n);asc_sync_notify(PIPE_MTE2,PIPE_V,events[writeSlot]);",
     "rules": [
-      "014"
+      "010"
     ]
   },
   {
@@ -58,14 +58,14 @@
     "id": "rebound-slot",
     "body": "int slot = first; asc_copy_gm2ub_align(buf[slot],src,n);slot = second;asc_sync_notify(PIPE_MTE2,PIPE_V,events[slot]);",
     "rules": [
-      "014"
+      "010"
     ]
   },
   {
     "id": "modulo-offset",
     "body": "asc_copy_gm2ub_align(buf[step%2],src,n);asc_sync_notify(PIPE_MTE2,PIPE_V,events[(step+1)%2]);",
     "rules": [
-      "014"
+      "010"
     ]
   },
   {
@@ -170,7 +170,7 @@
     "id": "unsigned-previous-slot",
     "body": "uint32_t iteration=0; int slot=(iteration-1)%3; asc_sync();",
     "rules": [
-      "010"
+      "009"
     ]
   },
   {

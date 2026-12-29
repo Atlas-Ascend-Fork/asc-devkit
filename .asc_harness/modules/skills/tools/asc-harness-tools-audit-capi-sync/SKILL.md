@@ -24,7 +24,7 @@ python3 .agents/skills/asc-harness-tools-audit-capi-sync/scripts/capi_sync_audit
 
 报告保留全部脚本候选。给出编号、源码行和可验证的最小修复 diff。索引或方向问题同时列出 producer、consumer、事件和覆盖关系。单独审计时由用户选择修复编号，RSI 迭代时按既有候选授权生成下一实验版本，保留本轮报告。修复后用相同场景重跑。事实依据与已知覆盖见[规则说明](references/rules.md)，机器输入输出见[调用契约](references/contract.md)。
 
-`CAPI-SYNC-019` 会沿当前函数内的多层派生赋值追踪 block id，也会检查被 kernel 调用的模板或设备辅助函数。SIMT `VF_CALL`、循环调度变量和传入辅助函数的 GM 指针属于同一分块寻址链，只有确认 block-derived 值没有到达 GM 地址时才阻断。
+规则 ID、检查入口、证据和处置统一见[规则说明](references/rules.md)。其中多 block GM 分片会沿当前函数内的多层派生赋值追踪 block id，也会检查被 kernel 调用的模板或设备辅助函数。
 
 ## 交接契约
 

@@ -40,6 +40,7 @@ from analysis import (
     extract_constants,
 )
 from frontend import DIRECTIVE, calls, functions
+from rules import validate_rule_ids
 
 SUFFIXES = {".asc", ".c", ".cc", ".cpp", ".cu", ".cxx", ".h", ".hpp", ".ii"}
 EXCLUDED_HELPER_HEADERS = frozenset({"mix12_sync.h", "resource_budget.h"})
@@ -230,6 +231,7 @@ def analyze(args):
         if time.monotonic() - started > args.budget_ms / 1000:
             raise TimeoutError("Audit time budget exhausted")
     report["findings"].extend(cross_candidates(report["events"]))
+    validate_rule_ids(report["findings"])
     if not report["events"]:
         report["gaps"].append({"reason": "No explicit C API synchronization observed. Review memory dependencies."})
     cases = _load_case_corpus()
@@ -241,7 +243,7 @@ def analyze(args):
     report["static_checks"] = {
         "sram_ok": "CAPI-STATIC-SRAM" not in rules_seen,
         "unpack_half_ok": "CAPI-STATIC-UNPACK-HALF" not in rules_seen,
-        "block_partition_ok": "CAPI-SYNC-019" not in rules_seen,
+        "block_partition_ok": "CAPI-SYNC-015" not in rules_seen,
     }
 
     definite = any(item["confidence"] == "definite" for item in report["findings"])
@@ -314,7 +316,7 @@ def verify_mix12_trace(
     if blocks > 1 and not has_block_partition:
         errors.append(
             {
-                "rule": "CAPI-SYNC-019",
+                "rule": "CAPI-SYNC-015",
                 "message": f"Multi-block simulation (blocks={blocks}) lacks block_idx GM partitioning",
             }
         )
@@ -322,7 +324,7 @@ def verify_mix12_trace(
     if plan_kind == "ragged" and uses_nd2nz and not has_k_tail_guard:
         warnings.append(
             {
-                "rule": "CAPI-SYNC-020",
+                "rule": "CAPI-SYNC-016",
                 "message": "Ragged plan reaches asc_copy_gm2l1_nd2nz without explicit K % dtype.c0 == 0 guard",
             }
         )
@@ -337,31 +339,31 @@ def verify_mix12_trace(
         seen_blocks.add(block_id)
 
         if participant not in ("AIC", "AIV0", "AIV1"):
-            errors.append({"rule": "CAPI-SYNC-017", "index": idx, "message": f"Unknown participant: {participant}"})
+            errors.append({"rule": "CAPI-SYNC-013", "index": idx, "message": f"Unknown participant: {participant}"})
             continue
         if op not in ("l0c2ub", "publish_ready", "wait_ready", "release", "wait_release"):
-            errors.append({"rule": "CAPI-SYNC-020", "index": idx, "message": f"Unknown MIX12 op: {op}"})
+            errors.append({"rule": "CAPI-SYNC-016", "index": idx, "message": f"Unknown MIX12 op: {op}"})
             continue
         if not isinstance(slot, int) or slot not in (0, 1):
-            errors.append({"rule": "CAPI-SYNC-016", "index": idx, "message": f"Slot {slot} outside {{0, 1}}"})
+            errors.append({"rule": "CAPI-SYNC-012", "index": idx, "message": f"Slot {slot} outside {{0, 1}}"})
             continue
         if not isinstance(epoch, int) or epoch < 0:
-            errors.append({"rule": "CAPI-SYNC-016", "index": idx, "message": f"Invalid epoch {epoch}"})
+            errors.append({"rule": "CAPI-SYNC-012", "index": idx, "message": f"Invalid epoch {epoch}"})
             continue
         if not isinstance(channel, int) or not (0 <= channel < 4):
-            errors.append({"rule": "CAPI-SYNC-020", "index": idx, "message": f"Channel {channel} outside [0, 3]"})
+            errors.append({"rule": "CAPI-SYNC-016", "index": idx, "message": f"Channel {channel} outside [0, 3]"})
             continue
 
         key = (block_id, channel, slot)
 
         if op == "l0c2ub":
             if participant != "AIC":
-                errors.append({"rule": "CAPI-SYNC-015", "index": idx, "message": f"l0c2ub executed by {participant}"})
+                errors.append({"rule": "CAPI-SYNC-011", "index": idx, "message": f"l0c2ub executed by {participant}"})
                 continue
             if key in in_flight:
                 errors.append(
                     {
-                        "rule": "CAPI-SYNC-018",
+                        "rule": "CAPI-SYNC-014",
                         "index": idx,
                         "message": f"l0c2ub overwrites UB slot {slot} still in flight for epoch {in_flight[key]}",
                     }
@@ -372,13 +374,13 @@ def verify_mix12_trace(
         elif op == "publish_ready":
             if participant != "AIC":
                 errors.append(
-                    {"rule": "CAPI-SYNC-017", "index": idx, "message": f"publish_ready executed by {participant}"}
+                    {"rule": "CAPI-SYNC-013", "index": idx, "message": f"publish_ready executed by {participant}"}
                 )
                 continue
             if not l0c_ready[key]:
                 errors.append(
                     {
-                        "rule": "CAPI-SYNC-015",
+                        "rule": "CAPI-SYNC-011",
                         "index": idx,
                         "message": f"publish_ready on slot {slot} epoch {epoch} without preceding l0c2ub producer",
                     }
@@ -387,7 +389,7 @@ def verify_mix12_trace(
             if key in in_flight:
                 errors.append(
                     {
-                        "rule": "CAPI-SYNC-016",
+                        "rule": "CAPI-SYNC-012",
                         "index": idx,
                         "message": f"slot {slot} reused at epoch {epoch} before wait_release of epoch {in_flight[key]}",
                     }
@@ -397,7 +399,7 @@ def verify_mix12_trace(
             if epoch < prev_ep:
                 errors.append(
                     {
-                        "rule": "CAPI-SYNC-016",
+                        "rule": "CAPI-SYNC-012",
                         "index": idx,
                         "message": f"Non-monotonic epoch {epoch} < {prev_ep} on AIC publish_ready",
                     }
@@ -412,13 +414,13 @@ def verify_mix12_trace(
         elif op == "wait_ready":
             if participant not in ("AIV0", "AIV1"):
                 errors.append(
-                    {"rule": "CAPI-SYNC-017", "index": idx, "message": f"wait_ready executed by {participant}"}
+                    {"rule": "CAPI-SYNC-013", "index": idx, "message": f"wait_ready executed by {participant}"}
                 )
                 continue
             if key not in in_flight or in_flight[key] != epoch:
                 errors.append(
                     {
-                        "rule": "CAPI-SYNC-017",
+                        "rule": "CAPI-SYNC-013",
                         "index": idx,
                         "message": (
                             f"{participant} wait_ready deadlock on slot {slot} epoch {epoch} "
@@ -430,7 +432,7 @@ def verify_mix12_trace(
             if participant in aiv_waited[key]:
                 errors.append(
                     {
-                        "rule": "CAPI-SYNC-016",
+                        "rule": "CAPI-SYNC-012",
                         "index": idx,
                         "message": f"Duplicate {participant} wait_ready on slot {slot} epoch {epoch}",
                     }
@@ -440,12 +442,12 @@ def verify_mix12_trace(
 
         elif op == "release":
             if participant not in ("AIV0", "AIV1"):
-                errors.append({"rule": "CAPI-SYNC-017", "index": idx, "message": f"release executed by {participant}"})
+                errors.append({"rule": "CAPI-SYNC-013", "index": idx, "message": f"release executed by {participant}"})
                 continue
             if participant not in aiv_waited[key] or in_flight.get(key) != epoch:
                 errors.append(
                     {
-                        "rule": "CAPI-SYNC-016",
+                        "rule": "CAPI-SYNC-012",
                         "index": idx,
                         "message": f"{participant} release before wait_ready on slot {slot} epoch {epoch}",
                     }
@@ -456,13 +458,13 @@ def verify_mix12_trace(
         elif op == "wait_release":
             if participant != "AIC":
                 errors.append(
-                    {"rule": "CAPI-SYNC-017", "index": idx, "message": f"wait_release executed by {participant}"}
+                    {"rule": "CAPI-SYNC-013", "index": idx, "message": f"wait_release executed by {participant}"}
                 )
                 continue
             if key not in in_flight:
                 errors.append(
                     {
-                        "rule": "CAPI-SYNC-017",
+                        "rule": "CAPI-SYNC-013",
                         "index": idx,
                         "message": f"AIC wait_release deadlock on idle slot {slot} epoch {epoch}",
                     }
@@ -471,7 +473,7 @@ def verify_mix12_trace(
             if aiv_released[key] != {"AIV0", "AIV1"}:
                 errors.append(
                     {
-                        "rule": "CAPI-SYNC-017",
+                        "rule": "CAPI-SYNC-013",
                         "index": idx,
                         "message": (
                             f"AIC wait_release on slot {slot} epoch {epoch} missing AIV peer releases "
@@ -488,7 +490,7 @@ def verify_mix12_trace(
         for (blk, ch, sl), ep in sorted(in_flight.items()):
             errors.append(
                 {
-                    "rule": "CAPI-SYNC-016",
+                    "rule": "CAPI-SYNC-012",
                     "message": f"Undrained MIX12 slot {sl} (block={blk}, ch={ch}, epoch={ep}) at kernel exit",
                 }
             )
@@ -497,12 +499,13 @@ def verify_mix12_trace(
     if steps > 0 and blocks > 1 and not guarded_ragged_skip and len(seen_blocks) < min(blocks, 2):
         errors.append(
             {
-                "rule": "CAPI-SYNC-019",
+                "rule": "CAPI-SYNC-015",
                 "message": f"Multi-block trace only exercised {len(seen_blocks)} block(s) out of {blocks}",
             }
         )
 
     status = "block" if errors else ("warning" if warnings else "pass")
+    validate_rule_ids(errors + warnings)
     return {
         "steps": steps,
         "blocks": blocks,
@@ -773,7 +776,7 @@ def run_check_sync(
     definite_findings = [f for f in static_findings if f["confidence"] == "definite"]
     inconclusive_findings = []
     for item in static_findings:
-        if item["rule"] == "CAPI-SYNC-020" and item["confidence"] != "definite":
+        if item["rule"] == "CAPI-SYNC-016" and item["confidence"] != "definite":
             inconclusive_findings.append(item)
     has_block_partition = report["static_checks"]["block_partition_ok"]
 
