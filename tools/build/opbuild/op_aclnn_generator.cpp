@@ -15,6 +15,7 @@
 
 #include "op_aclnn_generator.h"
 #include <algorithm>
+#include <limits.h>
 #include <mutex>
 #include <set>
 #include <sstream>
@@ -756,7 +757,7 @@ void AclnnOpGenerator::AclnnOpGenCodeAddInputTensors(
 {
     std::vector<OpParamDef>& inputs = opDef.GetInputs();
     const std::string opType = opDef.GetOpType().GetString();
-    if (!ValidateInputContiguousConflict(opDef)) {
+    if (!ValidateOutputAutoContiguousPolicy(opDef) || !ValidateInputContiguousConflict(opDef)) {
         return;
     }
     const ContiguousConfigSet contConfigSet = GetContiguousPolicyConfigs(opDef);
@@ -1999,18 +2000,30 @@ bool AclnnOpGenerator::ValidateRefBehaviorPair(
     const std::string& soc) const
 {
     for (const auto& input : inputs) {
-        if (!input.IsNonContiguousBehaviorSet()) {
-            continue;
-        }
         for (const auto& output : outputs) {
-            if (!output.IsNonContiguousBehaviorSet() || input.GetParamName() != output.GetParamName()) {
+            if (input.GetParamName() != output.GetParamName()) {
                 continue;
             }
-            if (input.GetNonContiguousBehavior() == output.GetNonContiguousBehavior()) {
+            const bool inputSet = input.IsNonContiguousBehaviorSet();
+            const bool outputSet = output.IsNonContiguousBehaviorSet();
+            if (!inputSet && !outputSet) {
+                // 两侧均未显式配置时保持默认行为，输入默认REJECT，输出默认PASSTHROUGH
+                continue;
+            }
+            if (inputSet && outputSet && input.GetNonContiguousBehavior() == output.GetNonContiguousBehavior()) {
                 continue;
             }
             const std::string name(input.GetParamName().GetString());
             const std::string configScope = soc.empty() ? "the same OpAICoreConfig" : "the " + soc + " OpAICoreConfig";
+            if (inputSet != outputSet) {
+                Generator::SetErrorMessage(
+                    "Input '" + name + "' and Output '" + name + "' of op " + opType +
+                    " are a Ref pair, but only one side has an explicit NonContiguousBehavior configuration in " +
+                    configScope +
+                    ". A Ref input and output must be configured with the same explicit "
+                    "NonContiguousBehavior.");
+                return false;
+            }
             Generator::SetErrorMessage(
                 "Input '" + name + "' and Output '" + name + "' of op " + opType +
                 " has conflicting NonContiguousBehavior configurations in " + configScope + ": " +
@@ -2433,11 +2446,10 @@ std::map<std::string, bool> AclnnOpGenerator::GetSocAutoContiguousMap(OpDef& opD
 
 bool AclnnOpGenerator::NeedSocCheckForContiguous(OpDef& opDef) const
 {
-    // 先校验AutoContiguous和IgnoreContiguous配置是否冲突
-    if (!ValidateInputContiguousConflict(opDef)) {
+    if (!ValidateOutputAutoContiguousPolicy(opDef)) {
         return false;
     }
-    if (!ValidateOutputAutoContiguousPolicy(opDef)) {
+    if (!ValidateInputContiguousConflict(opDef)) {
         return false;
     }
 
@@ -3570,6 +3582,12 @@ opbuild::Status AclnnOpGenerator::GenerateCode(void)
     ASCENDLOGI("Aclnn GenerateCode called!");
     std::string genPath;
     Generator::GetGenPath(genPath);
+    char resolvedGenPath[PATH_MAX] = {0};
+    if (realpath(genPath.c_str(), resolvedGenPath) == nullptr) {
+        ASCENDLOGE("Generate Path %s is invalid!", genPath.c_str());
+        std::cerr << "Path: " << genPath << " is not valid!" << std::endl;
+        return opbuild::OPBUILD_FAILED;
+    }
     uint8_t genFlag = 1U;
     const char* opsAclnntEnv = nullptr;
     MM_SYS_GET_ENV(MM_ENV_OPS_ACLNN_GEN, opsAclnntEnv);
@@ -3601,7 +3619,7 @@ opbuild::Status AclnnOpGenerator::GenerateCode(void)
         opDef.FollowImpl();
         // Each OpDef is validated once before code generation. Later SOC-check paths reuse the
         // validators, but must not append the same configuration error repeatedly.
-        if (!ValidateInputContiguousConflict(opDef) || !ValidateOutputAutoContiguousPolicy(opDef)) {
+        if (!ValidateOutputAutoContiguousPolicy(opDef) || !ValidateInputContiguousConflict(opDef)) {
             continue;
         }
         if (!GetConfigVerion(opDef, versions, maxVersion)) {

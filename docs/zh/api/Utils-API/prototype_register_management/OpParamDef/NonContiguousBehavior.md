@@ -4,7 +4,7 @@
 
 配置算子的输入或输出参数在单算子API（aclnnxxx）场景下处理非连续tensor时的策略，该配置仅适用于单个输入或输出。
 
-未显式配置处理策略时，输入默认拦截非连续tensor，输出默认跳过非连续tensor的处理。
+未显式配置处理策略时，输入默认按`REJECT`处理，即拦截非连续tensor；输出默认按`PASSTHROUGH`处理，即保留非连续tensor交由算子直接处理。
 
 **该接口仅在如下场景支持：**
 
@@ -43,15 +43,16 @@ OpParamDef算子定义，详细定义请参考[OpParamDef](OpParamDef.md)。
 
 ## 约束说明
 
-- 同一个`OpAICoreConfig`内，本接口不能与[AutoContiguous](AutoContiguous.md)或
-  [IgnoreContiguous](IgnoreContiguous.md)混用，二者只能选择其中一组接口。
-- 本接口按参数粒度配置，可覆盖上述两个旧接口的能力：`AUTO_CONTIGUOUS`对应[AutoContiguous](AutoContiguous.md)，
+- 同一个OpDef基础配置或同一个`OpAICoreConfig`内，本接口不能与
+  [AutoContiguous](AutoContiguous.md)或[IgnoreContiguous](IgnoreContiguous.md)混用，两组接口只能选择其中一组使用。
+- 本接口按参数粒度配置，可覆盖上述两个原接口的能力：`AUTO_CONTIGUOUS`对应[AutoContiguous](AutoContiguous.md)，
   `PASSTHROUGH`对应[IgnoreContiguous](IgnoreContiguous.md)。
-- 输出暂不支持单独配置`NonContiguousBehaviorType::AUTO_CONTIGUOUS`；仅当与同名输入构成Ref关系、且输入也配置为`AUTO_CONTIGUOUS`时允许。
+- 输出不支持单独配置`NonContiguousBehaviorType::AUTO_CONTIGUOUS`；仅当与同名输入构成Ref关系、且输入也配置为`AUTO_CONTIGUOUS`时允许。
 - 迁移时注意：[AutoContiguous](AutoContiguous.md)会让同算子内其他未配置[IgnoreContiguous](IgnoreContiguous.md)的输入
   也自动进行非连续转连续处理；本接口无此副作用，如需多个输入都转换，应逐个配置`AUTO_CONTIGUOUS`。
 - 同一个参数多次调用本接口时，以最后一次配置为准。
-- 输入与输出同名并构成Ref关系时，两侧配置的`NonContiguousBehaviorType`必须一致，否则将会报错。
+- 输入与输出同名并构成Ref关系时，若一侧显式配置`NonContiguousBehaviorType`，另一侧也必须显式配置相同策略；
+  两侧均未配置时，沿用默认行为（输入`REJECT`、输出`PASSTHROUGH`）。
 - 配置`NonContiguousBehaviorType::PASSTHROUGH`前，应确认算子实现支持该参数为非连续tensor，否则可能会引起算子精度问题。
 
 ## 调用示例
@@ -59,13 +60,13 @@ OpParamDef算子定义，详细定义请参考[OpParamDef](OpParamDef.md)。
 配置算子的输入和输出：
 
 ```cpp
-// 单算子Api执行时，将输入x的非连续tensor转化为连续tensor传入算子kernel
+// 单算子API执行时，将输入x的非连续tensor转化为连续tensor传入算子kernel
 this->Input("x")
     .ParamType(REQUIRED)
     .DataType({ge::DT_FLOAT16})
     .Format({ge::FORMAT_ND})
     .NonContiguousBehavior(NonContiguousBehaviorType::AUTO_CONTIGUOUS);
-// 单算子Api执行时，拦截输入y为非连续tensor的场景
+// 单算子API执行时，拦截输入y为非连续tensor的场景
 this->Input("y")
     .ParamType(REQUIRED)
     .DataType({ge::DT_FLOAT16})
@@ -79,10 +80,11 @@ this->Output("z")
     .NonContiguousBehavior(NonContiguousBehaviorType::PASSTHROUGH);
 ```
 
-配置Ref类算子的输入和输出时，两侧应采用相同策略：
+配置Ref类算子的输入和输出时，若一侧显式配置策略，另一侧也必须显式配置相同策略；
+两侧均未配置时，沿用默认行为（输入`REJECT`、输出`PASSTHROUGH`）。
 
 ```cpp
-// 算子输入输出同名时，必须显式配置PASSTHROUGH或REJECT或AUTO_CONTIGUOUS
+// 输入与输出同名构成Ref关系且一侧显式配置时，另一侧必须显式配置相同策略（本例为AUTO_CONTIGUOUS）
 this->Input("self")
     .ParamType(REQUIRED)
     .DataType({ge::DT_FLOAT16})

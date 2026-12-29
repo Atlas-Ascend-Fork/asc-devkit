@@ -393,9 +393,15 @@ public:
             .ParamType(REQUIRED)
             .DataType({ge::DT_INT64})
             .NonContiguousBehavior(NonContiguousBehaviorType::REJECT);
-        this->Input("self").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        this->Input("self")
+            .ParamType(REQUIRED)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::REJECT);
         this->Output("y").ParamType(REQUIRED).DataType({ge::DT_INT64});
-        this->Output("self").ParamType(REQUIRED).DataType({ge::DT_INT64});
+        this->Output("self")
+            .ParamType(REQUIRED)
+            .DataType({ge::DT_INT64})
+            .NonContiguousBehavior(NonContiguousBehaviorType::REJECT);
 
         OpAICoreConfig inheritConfig;
         inheritConfig.Input("x").ParamType(REQUIRED).DataType({ge::DT_INT64});

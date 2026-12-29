@@ -1827,6 +1827,35 @@ TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorConflictOnRefParam)
     system(("rm -rf " + fileName).c_str());
 }
 
+// STC-CONT-012: Ref输入输出同名且仅一侧显式配置NonContiguousBehavior时禁止生成
+TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorConflictOnRefParamOneSide)
+{
+    std::string fileName = "non_contiguous_behavior_ref_param_one_side_" + std::to_string(getpid()) + ".txt";
+    std::ofstream outfile = std::ofstream(fileName);
+    OpDef opDef("NonContiguousBehaviorRefParamOneSide");
+    opDef.Input("self")
+        .ParamType(REQUIRED)
+        .DataType({ge::DT_INT64})
+        .NonContiguousBehavior(NonContiguousBehaviorType::REJECT);
+    opDef.Output("self").ParamType(REQUIRED).DataType({ge::DT_INT64});
+    opDef.AICore().AddConfig("ascend910b");
+
+    std::vector<std::string> opsvec({"NonContiguousBehaviorRefParamOneSide"});
+    AclnnOpGenerator opGen(opsvec);
+    (void)opGen.NeedSocCheckForContiguous(opDef);
+    outfile.close();
+
+    std::vector<std::string> errMessage = Generator::GetErrorMessage();
+    bool hasErrorMessage = false;
+    const std::string expectedErr =
+        "Input 'self' and Output 'self' of op NonContiguousBehaviorRefParamOneSide are a Ref pair, but only one side "
+        "has an explicit NonContiguousBehavior configuration in the same OpAICoreConfig. A Ref input and output must "
+        "be configured with the same explicit NonContiguousBehavior.";
+    setContiguousConflictErrorMessage(hasErrorMessage, errMessage, expectedErr);
+    EXPECT_EQ(hasErrorMessage, true);
+    system(("rm -rf " + fileName).c_str());
+}
+
 // STC-CONT-009: Ref输入输出同名在SOC合并后得到不同NonContiguousBehavior时禁止生成
 TEST_F(TEST_OPBUILD, AclnnNonContiguousBehaviorConflictOnRefParamSoc)
 {

@@ -177,7 +177,8 @@ public:
         OpDefIoDesc& opDefIoDesc, OpDefName& opdefName, std::ofstream& outfile, std::string funcName,
         const std::string& indent) const;
     void AclnnOpGenCodeAddInputTensors(
-        OpDef& opDef, OpDefName& opdefName, std::ofstream& outfile, bool valueDependApi, bool needSocCheck) const;
+        OpDef& opDef, OpDefName& opdefName, std::ofstream& outfile, const bool valueDependApi,
+        const bool needSocCheck) const;
     void AclnnOpGenCodeAddOutputShapeDependTensors(
         std::vector<OpParamDef>& outputs, std::vector<std::string>& name, std::ofstream& outfile) const;
     void AclnnOpGenCodeAddOutputTensors(
@@ -249,11 +250,12 @@ public:
     ContiguousConfigSet GetContiguousPolicyConfigs(OpDef& opDef) const;
     ContiguousParamConfig* FindParamConfig(
         std::vector<ContiguousParamConfig>& contConfigs, const std::string& name) const;
-    ContiguousPolicyConfig NormalizeParamPolicy(OpParamDef& param, bool isInput, bool useBehavior) const;
+    ContiguousPolicyConfig NormalizeParamPolicy(OpParamDef& param, const bool isInput, const bool useBehavior) const;
     // 获取指定SOC的最终策略：未显式配置该SOC时回退到base策略
     const ContiguousPolicyConfig& GetEffectiveSocPolicy(
         const ContiguousParamConfig& config, const std::string& soc) const;
-    void InitPolicyConfigs(const std::vector<OpParamDef>& params, bool isInput, ContiguousConfigSet& configs) const;
+    void InitPolicyConfigs(
+        const std::vector<OpParamDef>& params, const bool isInput, ContiguousConfigSet& configs) const;
     void CollectBasePolicies(OpDef& opDef, ContiguousConfigSet& configs) const;
     void CollectSocParamPolicies(SocPolicyContext& context, ContiguousConfigSet& configs) const;
     void InheritSocLegacyAutoPolicy(const std::string& soc, ContiguousConfigSet& configs) const;
@@ -290,7 +292,8 @@ public:
     void SetIncompatiblePolicyError(const std::string& subject, const std::string& soc) const;
     bool ValidateSameParamPolicy(OpParamDef& param, const PolicyCheckContext& context) const;
     bool ValidateSameConfigParams(std::vector<OpParamDef>& params, const PolicyCheckContext& context) const;
-    bool HasConfigPolicyType(std::vector<OpParamDef>& inputs, std::vector<OpParamDef>& outputs, bool isBehavior) const;
+    bool HasConfigPolicyType(
+        std::vector<OpParamDef>& inputs, std::vector<OpParamDef>& outputs, const bool isBehavior) const;
     bool ValidateRefBehaviorPair(
         const std::vector<OpParamDef>& inputs, const std::vector<OpParamDef>& outputs, const std::string& opType,
         const std::string& soc) const;
@@ -335,12 +338,12 @@ public:
     void AclnnOpGenCodeSetUnContInfo(OpDef& opDef, std::ofstream& outfile, bool needSocCheck) const;
     void AclnnOpGenSetNonContiguousBehavior(
         OpDef& opDef, const OpDefName& opdefName, std::ofstream& outfile, bool valueDependApi) const;
-    const char* GetPolicyName(ContiguousPolicy policy) const;
-    const char* GetBehaviorName(NonContiguousBehaviorType behavior) const;
-    const char* GetPolicyDisplayName(ContiguousPolicy policy) const;
+    const char* GetPolicyName(const ContiguousPolicy policy) const;
+    const char* GetBehaviorName(const NonContiguousBehaviorType behavior) const;
+    const char* GetPolicyDisplayName(const ContiguousPolicy policy) const;
     void EmitContiguousPolicy(const ContiguousParamConfig& config, const PolicyEmitContext& context) const;
-    bool IsTensorParamForApi(const ContiguousParamConfig& config, bool valueDependApi) const;
-    bool HasContiguousTensorParam(const ContiguousConfigSet& contConfigs, bool valueDependApi) const;
+    bool IsTensorParamForApi(const ContiguousParamConfig& config, const bool valueDependApi) const;
+    bool HasContiguousTensorParam(const ContiguousConfigSet& contConfigs, const bool valueDependApi) const;
     void EmitBaseContiguousPolicies(
         const ContiguousConfigSet& contConfigs, const OpDefName& opdefName, std::ofstream& outfile,
         bool valueDependApi) const;

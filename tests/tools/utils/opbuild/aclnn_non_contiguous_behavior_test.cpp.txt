@@ -255,7 +255,7 @@ aclnnStatus aclnnNonContiguousBehaviorTestGetWorkspaceSize(
             NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "x", true, NNOPBASE_NON_CONTIGUOUS_REJECT));
             NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "selfRef", true, NNOPBASE_NON_CONTIGUOUS_REJECT));
             NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "yOut", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
-            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "selfRef", false, NNOPBASE_NON_CONTIGUOUS_PASSTHROUGH));
+            NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 1, "selfRef", false, NNOPBASE_NON_CONTIGUOUS_REJECT));
         }
         else if ((currentSocName != NULL && NnopbaseMatchSocName(currentSocName, socMatch3Names, 1))) {
             NNOPBASE_ASSERT_OK_RETVAL(NnopbaseSetNonContiguousBehavior(*executor, 0, "x", true, NNOPBASE_NON_CONTIGUOUS_AUTO_CONTIGUOUS));
