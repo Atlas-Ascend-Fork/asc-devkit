@@ -51,6 +51,9 @@ struct CcuKernelArgKfcServer : CcuKernelArgBase {
     // dispatch 转发给 kernel（每 mission 一个 die 实例的 kernel，rankGroup/withMyRank/
     // peerBatchSize/自拷贝与直连路径的 goSize 常驻 kernel 实例）
     bool withMyRank = false;
+    bool splitByDie = false;
+    uint32_t dieId = 0;
+    uint64_t dieSplitRatioPermille = 1000U;
     std::vector<uint32_t> rankGroup;
     uint32_t peerBatchSize = 32;
     // 构图期宿主常量（与运行时 kfcServerArgs[4] 同值）。MissionPreSync 按 mission 分支选择

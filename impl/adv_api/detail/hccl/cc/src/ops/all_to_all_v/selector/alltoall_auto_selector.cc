@@ -171,8 +171,10 @@ SelectorStatus AlltoAllAutoSelector::SelectSingleLevelAlgo(
         return SelectMesh1DClosAlgo(topoInfo, opParam, selectAlgName);
     }
     if (topoInfo->level0Topo == Level0Shape::CLOS && topoInfo->userRankSize <= CCU_CLOS_MAX_RANK_SIZE) {
-        // 大禹纯 CLOS 单层：CCU SoleMesh（DIE1-only 建链，模板内做 die 过滤）
-        selectAlgName = "CcuSchedAllToAllSoleMesh";
+        // 纯 CLOS 单层优先使用 MultiLink。模板按实际可用 DIE 建链，单 DIE 场景退化为单 kernel，
+        // 双 DIE 场景按带宽比例切分每个对端的数据。
+        // 仅 DIE1 8 口的 CcuSchedAllToAllSoleMesh 仍保留注册，可经 algConfig 强制指定。
+        selectAlgName = "CcuSchedAllToAllSoleMeshMultiLink";
         HCCL_INFO("[AlltoAllAutoSelector][%s] Algo match[%s].", __func__, selectAlgName.c_str());
         return SelectorStatus::MATCH;
     }

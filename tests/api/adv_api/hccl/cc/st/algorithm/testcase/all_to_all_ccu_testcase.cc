@@ -269,7 +269,7 @@ TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_int8_multilevel_pure_clos_matches_s
 }
 
 // 单层纯 CLOS int8 放行（单层分支无 int8 门，pattern 单层 CLOS 条目无 dtype 掩码）
-TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_int8_single_level_pure_clos_matches_sole_mesh)
+TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_int8_single_level_pure_clos_matches_multilink)
 {
     AlltoAllVAutoSelector selector;
     TopoInfoWithNetLayerDetails topo = MakePureClosTopo(8U, 1U);
@@ -278,7 +278,7 @@ TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_int8_single_level_pure_clos_matches
     param.all2AllVDataDes.recvType = HCCL_DATA_TYPE_INT8;
     std::string algName;
     EXPECT_EQ(selector.Select(param, &topo, algName), SelectorStatus::MATCH);
-    EXPECT_EQ(algName, "CcuSchedAllToAllVSoleMesh");
+    EXPECT_EQ(algName, "CcuSchedAllToAllVSoleMeshMultiLink");
 }
 
 TEST_F(ST_ALL_TO_ALL_CCU_TEST, ccu_alltoallv_inplace_never_matches_ccu)

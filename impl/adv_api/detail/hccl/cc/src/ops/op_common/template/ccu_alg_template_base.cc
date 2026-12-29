@@ -288,8 +288,9 @@ HcclResult CcuAlgTemplateBase::CalcDieSplitRatio(
     HcclComm comm, uint32_t myRank, bool is2Plus6, const std::vector<HcclChannelDesc>& majorChs,
     const std::vector<HcclChannelDesc>& minorChs, double& ratio)
 {
+    (void)is2Plus6;
     ratio = 1.0;
-    if (is2Plus6 && !majorChs.empty() && !minorChs.empty()) {
+    if (!majorChs.empty() && !minorChs.empty()) {
         uint32_t majorBw = 0;
         uint32_t minorBw = 0;
         // GetChannelBwCoeff 是无状态 const 成员，static 上下文借类名限定调用（devkit 形态；
@@ -557,6 +558,20 @@ HcclResult CcuAlgTemplateBase::ReorderAndLogKernelGroups(
         HCCL_INFO(
             "[%s] kernel[%u] CLOS rankGroup(%s), channels[%zu], groupSize[%u]", tag.c_str(), i,
             RanksToStr(kernelRankGroup[i]).c_str(), kernelChannels[i].size(), groupSize);
+    }
+    return HCCL_SUCCESS;
+}
+
+HcclResult CcuAlgTemplateBase::ReorderPureClosKernelGroups(
+    uint32_t myRank, uint32_t rankSize, uint32_t kernelCount,
+    std::array<std::vector<HcclChannelDesc>, MAX_KERNEL_NUM_2DIE>& kernelChannels,
+    std::array<std::vector<u32>, MAX_KERNEL_NUM_2DIE>& kernelRankGroup, const std::string& tag)
+{
+    for (uint32_t i = 0; i < kernelCount; ++i) {
+        ReorderRankGroupSymmetric(kernelRankGroup[i], kernelChannels[i], myRank, rankSize, 1U);
+        HCCL_INFO(
+            "[%s] kernel[%u] PureCLOS rankGroup(%s), channels[%zu], groupSize[1]", tag.c_str(), i,
+            RanksToStr(kernelRankGroup[i]).c_str(), kernelChannels[i].size());
     }
     return HCCL_SUCCESS;
 }

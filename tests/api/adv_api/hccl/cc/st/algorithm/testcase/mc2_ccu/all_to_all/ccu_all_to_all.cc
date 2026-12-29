@@ -37,6 +37,9 @@ void CcuStAllToAll::PrepareOpParam(OpParam& opParam, uint32_t rankSize, const Cc
         sendCounts[i] = (typeSize > 0) ? scenario.sizes[0][i] / typeSize : scenario.sizes[0][i];
     }
     opParam.all2AllVDataDes.sendCounts = reinterpret_cast<void*>(sendCounts.data());
+    // MultiLink 经 KFC server 常驻 kernel 分发（双 mission），与生产路径一致地走 KFC 包装；
+    // plain SoleMesh 的 isKfc 保持 false（其既有用例按源 kernel 名捕获）
+    opParam.isKfc = scenario.expectedAlgName == "CcuSchedAllToAllSoleMeshMultiLink";
 }
 
 ScenarioData CcuStAllToAll::BuildScenarioData(const CcuStScenario& scenario, const std::vector<KernelHandle>& handles)

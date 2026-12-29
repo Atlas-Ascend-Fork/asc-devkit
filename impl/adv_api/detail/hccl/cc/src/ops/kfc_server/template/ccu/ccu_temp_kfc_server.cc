@@ -286,6 +286,9 @@ HcclResult InheritKfcServerKernelArg(
         kfcArg->opParam = srcArg->opParam;
         kfcArg->subCommRanks = srcArg->subCommRanks;
         kfcArg->withMyRank = srcArg->withMyRank;
+        kfcArg->splitByDie = srcArg->splitByDie;
+        kfcArg->dieId = srcArg->dieId;
+        kfcArg->dieSplitRatioPermille = srcArg->dieSplitRatioPermille;
         kfcArg->rankGroup = srcArg->rankGroup;
         kfcArg->peerBatchSize = srcArg->peerBatchSize;
     } else if (isAllToAllVMultiLink) {
@@ -297,6 +300,9 @@ HcclResult InheritKfcServerKernelArg(
         kfcArg->opParam = srcArg->opParam;
         kfcArg->subCommRanks = srcArg->subCommRanks;
         kfcArg->withMyRank = srcArg->withMyRank;
+        kfcArg->splitByDie = srcArg->splitByDie;
+        kfcArg->dieId = srcArg->dieId;
+        kfcArg->dieSplitRatioPermille = srcArg->dieSplitRatioPermille;
         kfcArg->rankGroup = srcArg->rankGroup;
         kfcArg->peerBatchSize = srcArg->peerBatchSize;
     } else {

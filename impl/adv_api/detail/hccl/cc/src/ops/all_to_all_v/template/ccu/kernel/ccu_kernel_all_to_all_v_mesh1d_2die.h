@@ -4,7 +4,7 @@
  * CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
  * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
@@ -33,22 +33,24 @@ struct CcuKernelArgAllToAllVMesh1D2Die : CcuKernelArgBase {
     OpParam opParam;
     std::vector<std::vector<RankId>> subCommRanks;
     bool withMyRank;
+    bool splitByDie{false};
+    uint32_t dieId{0};
+    uint32_t rankSize{0};
+    uint64_t dieSplitRatioPermille{1000U}; // 1000=不切分；(0,1000)=die0 千分比（ST adapter 消费）
     std::vector<RankId> rankGroup;
     uint32_t peerBatchSize{PEER_BATCH_SIZE_A2AV_POD};
 };
 
 struct A2AVSingleSendRecvInfoCtx1D2Die {
-    ccu::variable sendOffset;
-    ccu::variable recvOffset;
-    ccu::variable sendTailSize;
-    ccu::variable sendLoopNum;
+    ccu::array<ccu::variable> fields{4U};
 };
 
 struct AllToAllVMesh1D2DieContext : CcuKernelCtxBase {
     bool withMyRank = false;
+    bool splitByDie = false;
+    uint32_t dieId = 0;
+    uint32_t rankSize = 0;
     uint32_t peerBatchSize = PEER_BATCH_SIZE_A2AV_POD;
-    ccu::variable equalSliceBytes;
-    GroupOpSizeVars groupOpSize;
     const std::vector<RankId>* rankGroup = nullptr;
 
     const uint64_t MAX_TRANSPORT_SIZE = UB_MAX_TRANS_SIZE;
@@ -72,6 +74,7 @@ struct AllToAllVMesh1D2DieContext : CcuKernelCtxBase {
     std::vector<A2AVSingleSendRecvInfoCtx1D2Die> sendRecvInfo;
     // asc 数据面（asc::ccu）无 CcuEventGroup：按 16 rank 一组拆 event（uint16 mask 上限）
     std::vector<ccu::event> events;
+    GroupOpSizeVars tailGoSize;
 };
 
 // KFC dispatch 调用形态：per-peer 变长信息走 msgExt 设备内存间接寻址（AIV prepare 的
@@ -81,9 +84,9 @@ struct AllToAllVMesh1D2DieContext : CcuKernelCtxBase {
 // 越界即 kernelArg 契约破坏，硬失败。
 CcuResult CcuAlltoAllVMesh1D2DieKernel(
     ccu::variable inputAddr, ccu::variable outputAddr, ccu::variable tokenInfo, ccu::variable extAddr,
-    ccu::variable equalSliceBytes, ccu::variable goSize1, ccu::variable goSize2, ccu::variable goSize3,
-    ccu::variable goSize4, const ChannelHandle channels[], uint32_t channelCount, uint32_t rankId, bool withMyRank,
-    uint32_t peerBatchSize, const std::vector<RankId>& rankGroup);
+    ccu::variable goSize1, ccu::variable goSize2, ccu::variable goSize3, ccu::variable goSize4,
+    const ChannelHandle channels[], uint32_t channelCount, uint32_t rankId, bool withMyRank, bool splitByDie,
+    uint32_t dieId, uint32_t rankSize, uint32_t peerBatchSize, const std::vector<RankId>& rankGroup);
 
 } // namespace mc2_ops_hccl
 

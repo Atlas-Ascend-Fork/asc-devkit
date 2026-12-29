@@ -40,38 +40,53 @@ TopoMeta MakeMesh1dClosTopo(const std::vector<uint32_t>& phyIds)
 
 } // namespace
 
-// ===== 大禹纯 CLOS（DIE0-only 建链）=====
-// scenario.pureClosTopo=true 时 TopoModel 把 L0 建模为单 CLOS 实例全互联（UBC_CTP 链路），
-// selector 走纯 CLOS 分支选 CcuSchedAllToAllSoleMesh，模板 CalcChannelRequestMesh1DOnDie
-// 在 devPhyId 4/4 翻转 die 的双 die 链路中只取 DIE0（stub：devPhyId>=4 → die1）。
-// phyId {0..3} 落 DIE0、{4..7} 落 DIE1，8 rank 即双 die 混布场景。
+// ===== 大禹纯 CLOS（双 die，12 口全部参与）=====
+// scenario.pureClosTopo=true 时 TopoModel 把 L0 建模为单 CLOS 实例全互联，每对 rank 在 die0 / die1 各
+// 一条 UBC_CTP 链路（stub：devPhyId>=4 → die1）。selector 纯 CLOS 分支选 CcuSchedAllToAllSoleMeshMultiLink：
+// 模板对 DIE0 / DIE1 各建一次链（CalcChannelRequestMesh1DOnDie），按 die 分两个 kernel（双 mission），
+// 两个 kernel 按带宽比例发送不同的 payload 分片。
+// 仅用 DIE1 的 CcuSchedAllToAllSoleMesh 仍保留注册，可经 algConfig 强制指定（见下方 Forced 用例）。
+// 注：960（CCU_V2）与 950（CCU_V1）共用同一 kernel 与统一 CcuKfcServerKernel 入口，
+// 数据面差异（Self-copy 的 GroupCopy 位布局、AIV prepare 的 goSize 口径）由 kernel 内
+// GetCcuVersion() 运行时分派（v2 alg_base 统一后不再有 _a6 kernel）。本文件用例为 950(V1)；
+// 960 的 MultiLink dispatch/数据面覆盖见 all_to_all_v_testcase.cpp 的 _A6 用例（A2AV 2Die
+// 自拷贝走 GroupCopy，并在完成后记录 event）。
 
-TEST_F(CcuStAllToAll, CcuSchedAllToAllSoleMesh_2Rank_PureClos_Fp16_100B)
+TEST_F(CcuStAllToAll, CcuSchedAllToAllSoleMeshMultiLink_2Rank_PureClos_Fp16_100B)
 {
     TopoMeta topo{{{{0, 1}}}};
     CcuStScenario scenario = MakeScenario(topo, HCCL_DATA_TYPE_FP16, 100);
     scenario.pureClosTopo = true;
-    scenario.expectedAlgName = "CcuSchedAllToAllSoleMesh";
+    scenario.expectedAlgName = "CcuSchedAllToAllSoleMeshMultiLink";
     VerifyScenario(scenario);
 }
 
-TEST_F(CcuStAllToAll, CcuSchedAllToAllSoleMesh_8Rank_PureClos_Fp16_64B)
+TEST_F(CcuStAllToAll, CcuSchedAllToAllSoleMeshMultiLink_8Rank_PureClos_Fp16_64B)
 {
-    // 8 rank 双 die 混布（phyId 0-3 = die0，4-7 = die1）：盲选建链会混出跨 die 通道集，
-    // DIE0-only 过滤后 7 条通道全部落在 die0
     TopoMeta topo{{{{0, 1, 2, 3, 4, 5, 6, 7}}}};
     CcuStScenario scenario = MakeScenario(topo, HCCL_DATA_TYPE_FP16, 64);
     scenario.pureClosTopo = true;
-    scenario.expectedAlgName = "CcuSchedAllToAllSoleMesh";
+    scenario.expectedAlgName = "CcuSchedAllToAllSoleMeshMultiLink";
     VerifyScenario(scenario);
 }
 
-TEST_F(CcuStAllToAll, CcuSchedAllToAllSoleMesh_8Rank_PureClos_Fp32_1KB)
+TEST_F(CcuStAllToAll, CcuSchedAllToAllSoleMeshMultiLink_8Rank_PureClos_Fp32_1KB)
 {
     TopoMeta topo{{{{0, 1, 2, 3, 4, 5, 6, 7}}}};
     CcuStScenario scenario = MakeScenario(topo, HCCL_DATA_TYPE_FP32, 1024);
     scenario.pureClosTopo = true;
+    scenario.expectedAlgName = "CcuSchedAllToAllSoleMeshMultiLink";
+    VerifyScenario(scenario);
+}
+
+// 强制指定仅 DIE1 的 CcuSchedAllToAllSoleMesh：注册与模板保持可用（12 口全开后的回退档）
+TEST_F(CcuStAllToAll, CcuSchedAllToAllSoleMesh_8Rank_PureClos_Forced_Fp16_64B)
+{
+    TopoMeta topo{{{{0, 1, 2, 3, 4, 5, 6, 7}}}};
+    CcuStScenario scenario = MakeScenario(topo, HCCL_DATA_TYPE_FP16, 64);
+    scenario.pureClosTopo = true;
     scenario.expectedAlgName = "CcuSchedAllToAllSoleMesh";
+    scenario.algConfig = scenario.expectedAlgName; // 跳过 selector，直接指定
     VerifyScenario(scenario);
 }
 

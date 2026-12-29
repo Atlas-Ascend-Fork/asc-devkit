@@ -4,7 +4,7 @@
  * CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
  * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
@@ -180,12 +180,16 @@ static CcuResult DoRepeatAllToAll(AllToAllMesh2DieContext& ctx, const ChannelHan
 
         for (uint32_t r = start; r < end; r++) {
             if (ctx.withMyRank && r == logicSize - 1) {
-                GroupCopy(ctx, localDst, localSrc, ctx.groupOpSize, GetCcuVersion());
+                CCU_IF(ctx.sliceSize != 0)
+                {
+                    CCU_CHK_RET(GroupCopy(ctx, localDst, localSrc, ctx.groupOpSize, GetCcuVersion()));
+                }
                 continue;
             }
             CCU_IF(ctx.sliceSize != 0)
             {
-                ccu::write(channels[channelsIdx], dst[r], src[r], ctx.sliceSize, events[EventIdxOf(r)], RankMaskOf(r));
+                CCU_CHK_RET(ccu::write(
+                    channels[channelsIdx], dst[r], src[r], ctx.sliceSize, events[EventIdxOf(r)], RankMaskOf(r)));
             }
             CCU_ELSE { CCU_CHK_RET(ccu::event_record(events[EventIdxOf(r)], RankMaskOf(r))); }
             channelsIdx++;
@@ -205,11 +209,16 @@ CcuResult CcuAllToAllMesh2DieKernel(
     ccu::variable inputAddr, ccu::variable outputAddr, ccu::variable tokenInfo, ccu::variable sliceSize,
     ccu::variable sliceStride, ccu::variable srcOffset, ccu::variable outputOffset, ccu::variable goSize1,
     ccu::variable goSize2, ccu::variable goSize3, ccu::variable goSize4, const ChannelHandle channels[],
-    uint32_t channelCount, uint32_t rankId, bool withMyRank, uint32_t peerBatchSize,
-    const std::vector<RankId>& rankGroup)
+    ccu::variable die0SliceSize, ccu::variable die1SliceSize, ccu::variable die0SrcOffset, ccu::variable die1SrcOffset,
+    ccu::variable die0DstOffset, ccu::variable die1DstOffset, ccu::variable die0GoSize1, ccu::variable die0GoSize2,
+    ccu::variable die0GoSize3, ccu::variable die0GoSize4, ccu::variable die1GoSize1, ccu::variable die1GoSize2,
+    ccu::variable die1GoSize3, ccu::variable die1GoSize4, uint32_t channelCount, uint32_t rankId, bool withMyRank,
+    bool splitByDie, uint32_t dieId, uint32_t peerBatchSize, const std::vector<RankId>& rankGroup)
 {
     AllToAllMesh2DieContext ctx;
     ctx.withMyRank = withMyRank;
+    ctx.splitByDie = splitByDie;
+    ctx.dieId = dieId;
     ctx.peerBatchSize = peerBatchSize;
     ctx.rankGroup = &rankGroup;
     InitCcuKernelCtxBase(ctx);
@@ -229,6 +238,25 @@ CcuResult CcuAllToAllMesh2DieKernel(
     ctx.groupOpSize.loop_param = goSize2;
     ctx.groupOpSize.parallel_param = goSize3;
     ctx.groupOpSize.residual = goSize4;
+    if (splitByDie) {
+        if (dieId == 0U) {
+            ctx.sliceSize = die0SliceSize;
+            ctx.srcOffset = die0SrcOffset;
+            ctx.outputOffset = die0DstOffset;
+            ctx.groupOpSize.addr_offset = die0GoSize1;
+            ctx.groupOpSize.loop_param = die0GoSize2;
+            ctx.groupOpSize.parallel_param = die0GoSize3;
+            ctx.groupOpSize.residual = die0GoSize4;
+        } else {
+            ctx.sliceSize = die1SliceSize;
+            ctx.srcOffset = die1SrcOffset;
+            ctx.outputOffset = die1DstOffset;
+            ctx.groupOpSize.addr_offset = die1GoSize1;
+            ctx.groupOpSize.loop_param = die1GoSize2;
+            ctx.groupOpSize.parallel_param = die1GoSize3;
+            ctx.groupOpSize.residual = die1GoSize4;
+        }
+    }
 
     PreSync(ctx, channels, channelCount);
     CCU_CHK_RET(DoRepeatAllToAll(ctx, channels, channelCount));

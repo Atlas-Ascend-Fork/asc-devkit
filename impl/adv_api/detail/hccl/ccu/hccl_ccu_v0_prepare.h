@@ -67,32 +67,19 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     // 按照卡分组，sendSize 、sendOffset、recvSize、recvOffset  以字节为单位 * DataSzie(DataType)
     // ccu xn5
     AssembleHcclMsgExtForCCU(ccuParam_, commParam, allToAllVParam);
-    uint64_t a2avEqualSliceBytes = 0U;
-    if (ccuParam_.repeatIndex == 0U && dataSize != 0U) {
-        const uint64_t count = allToAllVParam->sendCounts[0];
-        bool equalSplit = count != 0U;
-        uint64_t expectOffset = 0U;
-        for (uint32_t i = 0U; i < ccuParam_.rankNum; ++i) {
-            if (allToAllVParam->sendCounts[i] != count || allToAllVParam->recvCounts[i] != count ||
-                allToAllVParam->sdispls[i] != expectOffset || allToAllVParam->rdispls[i] != expectOffset) {
-                equalSplit = false;
-                break;
-            }
-            expectOffset += count;
-        }
-        if (equalSplit && count <= CCU_MAX_COMM_DATA / dataSize) {
-            const uint64_t bytes = count * dataSize;
-            if (bytes != 0U && bytes < CCU_MAX_COMM_DATA) {
-                a2avEqualSliceBytes = bytes;
-            }
-        }
-    }
-    xnData_[10] = a2avEqualSliceBytes;
-
     constexpr uint64_t loopCount = 8;
     auto dataSlice = ((allToAllVParam->sendCounts[ccuParam_.rankId]) * dataSize) % CCU_MAX_COMM_DATA;
     CalcGoSize(dataSlice, loopCount, CCU_MEMSLICE_SIZE * 8, &xnData_[5], ccuProtocolVersion_);
     xnData_[9] = reinterpret_cast<uint64_t>(ccuParam_.ccuMsgExt) + CCU_MSG_EXT_RANK_OFFSET * ccuParam_.alltoallvCnt;
+    // MultiLink 2Die 使用 xn10..xn17 携带两个 die 的本 rank 尾块 GroupCopy 参数。
+    // 普通 A2AV 不消费这些槽位，保持原有 xn0..xn9 ABI。
+    const uint64_t sendSize = allToAllVParam->sendCounts[ccuParam_.rankId] * dataSize;
+    const uint64_t recvTypeBytes = GetHcclDataTypeSize(commParam->dstDataType);
+    const uint64_t elementBytes = dataSize > recvTypeBytes ? dataSize : recvTypeBytes;
+    const uint64_t die0CopySize = CalcCcu2Die0SliceSize(sendSize, ccuParam_.dieSplitRatioPermille, elementBytes);
+    const uint64_t die1CopySize = sendSize - die0CopySize;
+    CalcGoSize(die0CopySize % CCU_MAX_COMM_DATA, loopCount, CCU_MEMSLICE_SIZE * 8, &xnData_[10], ccuProtocolVersion_);
+    CalcGoSize(die1CopySize % CCU_MAX_COMM_DATA, loopCount, CCU_MEMSLICE_SIZE * 8, &xnData_[14], ccuProtocolVersion_);
     KERNEL_LOG(
         KERNEL_INFO,
         "ApiClient CcuPrepareForAllToAllV xn0(opId):0x%llx, xn1(sendBuf+off):0x%llx, xn2(recvBuf+off):0x%llx, "
@@ -245,6 +232,22 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
     xnData_[6] = strideSize * ccuParam_.rankId;
     uint64_t loopCount = 8;
     CalcGoSize(sliceSizeAlltoall, loopCount, CCU_MEMSLICE_SIZE * 8, &xnData_[7], ccuProtocolVersion_);
+    // MultiLink 2Die 帧布局：xn11..xn24 携带两个 die 的 slice 尺寸、源/目的偏移与 GroupCopy
+    // goSize（与 plain A2A 的 xn0..xn10 基础槽并存；非 MultiLink 算法不消费这些槽位）。
+    const uint64_t recvTypeBytes = GetHcclDataTypeSize(commParam->dstDataType);
+    const uint64_t elementBytes = dataSize > recvTypeBytes ? dataSize : recvTypeBytes;
+    const uint64_t die0Size = CalcCcu2Die0SliceSize(sliceSizeAlltoall, ccuParam_.dieSplitRatioPermille, elementBytes);
+    const uint64_t die1Size = sliceSizeAlltoall - die0Size;
+    const uint64_t die0DstOffset = xnData_[6];
+    const uint64_t die1DstOffset = die0DstOffset + die0Size;
+    xnData_[11] = die0Size;
+    xnData_[12] = die1Size;
+    xnData_[13] = 0U;       // die0 源偏移
+    xnData_[14] = die0Size; // die1 源偏移
+    xnData_[15] = die0DstOffset;
+    xnData_[16] = die1DstOffset;
+    CalcGoSize(die0Size, loopCount, CCU_MEMSLICE_SIZE * 8, &xnData_[17], ccuProtocolVersion_);
+    CalcGoSize(die1Size, loopCount, CCU_MEMSLICE_SIZE * 8, &xnData_[21], ccuProtocolVersion_);
     return;
 }
 

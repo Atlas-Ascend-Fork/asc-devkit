@@ -16,6 +16,7 @@
 #include <vector>
 #include <string>
 #include <map>
+#include <memory>
 #include <functional>
 
 extern "C" CcuResult HcommCcuGetMemToken(uint64_t srcVa, uint64_t size, uint64_t* tokenInfo)

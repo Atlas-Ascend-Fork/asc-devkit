@@ -9,6 +9,7 @@
  */
 
 #include "ccu_all_to_all_v.h"
+#include "ccu_all_to_all_v_multilink_adapter.h"
 
 #include "alg_param.h"
 
@@ -61,32 +62,66 @@ TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMesh_2Rank_Fp16_100B)
     VerifyScenario(MakeScenario(TopoMeta{{{{0, 1}}}}, HCCL_DATA_TYPE_FP16, 100));
 }
 
-// ===== 大禹纯 CLOS（DIE0-only 建链）=====
-// scenario.pureClosTopo=true 时 TopoModel 把 L0 建模为单 CLOS 实例全互联（UBC_CTP 链路），
-// selector 走纯 CLOS 分支选 CcuSchedAllToAllVSoleMesh，模板 CalcChannelRequestMesh1DOnDie
-// 在 devPhyId 4/4 翻转 die 的双 die 链路中只取 DIE0（stub：devPhyId>=4 → die1）。
+// ===== 大禹纯 CLOS（双 die，12 口全部参与）=====
+// scenario.pureClosTopo=true 时 TopoModel 把 L0 建模为单 CLOS 实例全互联，每对 rank 在 die0 / die1 各
+// 一条 UBC_CTP 链路（stub：devPhyId>=4 → die1）。selector 纯 CLOS 分支选 CcuSchedAllToAllVSoleMeshMultiLink：
+// 模板对 DIE0 / DIE1 各建一次链，按 die 分两个 kernel（双 mission），每个 kernel 发送不同的 payload
+// 分片；per-peer 变长信息走对应 DIE 的 msgExt 表。
+// 仅用 DIE1 的 CcuSchedAllToAllVSoleMesh 仍保留注册（下方三个用例按 algConfig 强制指定）。
 
-TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMesh_2Rank_PureClos_Fp16_100B)
+TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMeshMultiLink_2Rank_PureClos_Fp16_100B)
 {
     CcuStScenario scenario = MakeScenario(TopoMeta{{{{0, 1}}}}, HCCL_DATA_TYPE_FP16, 100);
     scenario.pureClosTopo = true;
+    scenario.expectedAlgName = "CcuSchedAllToAllVSoleMeshMultiLink";
+    scenario.algConfig = "default"; // 走 selector
     VerifyScenario(scenario);
 }
 
-TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMesh_8Rank_PureClos_Fp16_64B)
+TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMeshMultiLink_8Rank_PureClos_Fp16_64B)
 {
-    // 8 rank 双 die 混布（phyId 0-3 = die0，4-7 = die1）：盲选建链会混出跨 die 通道集，
-    // DIE0-only 过滤后 7 条通道全部落在 die0
     CcuStScenario scenario = MakeScenario(TopoMeta{{{{0, 1, 2, 3, 4, 5, 6, 7}}}}, HCCL_DATA_TYPE_FP16, 64);
     scenario.pureClosTopo = true;
+    scenario.expectedAlgName = "CcuSchedAllToAllVSoleMeshMultiLink";
+    scenario.algConfig = "default"; // 走 selector
     VerifyScenario(scenario);
 }
 
-TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMesh_8Rank_PureClos_Fp32_1KB)
+TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMeshMultiLink_8Rank_PureClos_Fp32_1KB)
 {
     CcuStScenario scenario = MakeScenario(TopoMeta{{{{0, 1, 2, 3, 4, 5, 6, 7}}}}, HCCL_DATA_TYPE_FP32, 1024);
     scenario.pureClosTopo = true;
+    scenario.expectedAlgName = "CcuSchedAllToAllVSoleMeshMultiLink";
+    scenario.algConfig = "default"; // 走 selector
     VerifyScenario(scenario);
+}
+
+// Ascend960（CCU_V2）：同一套 MultiLink 模板/selector/统一 CcuKfcServerKernel 入口，数据面走
+// CcuAlltoAllVMesh1D2DieKernel（per-peer 变长信息经 msgExt 直址读取；V1/V2 的差异在 AIV prepare
+// 的 goSize 位布局，本 kernel 自拷贝走 GroupCopy 并在完成后记录 event，故与 V1 同构）。
+TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMeshMultiLink_8Rank_PureClos_Fp16_64B_A6)
+{
+    CcuStScenario scenario = MakeScenario(TopoMeta{{{{0, 1, 2, 3, 4, 5, 6, 7}}}}, HCCL_DATA_TYPE_FP16, 64);
+    scenario.pureClosTopo = true;
+    scenario.devType = DevType::DEV_TYPE_960;
+    scenario.expectedAlgName = "CcuSchedAllToAllVSoleMeshMultiLink";
+    scenario.algConfig = "default"; // 走 selector
+    VerifyScenario(scenario);
+}
+
+TEST(CcuStAllToAllVMultiLink, DieSplitRatioUsesElementGranularity)
+{
+    EXPECT_EQ(CalcA2avMultiLinkDie0SliceSize(100U, 500U, DATATYPE_SIZE_TABLE[HCCL_DATA_TYPE_FP16]), 50U);
+    EXPECT_EQ(CalcA2avMultiLinkDie0SliceSize(100U, 0U, DATATYPE_SIZE_TABLE[HCCL_DATA_TYPE_FP16]), 2U);
+    EXPECT_EQ(CalcA2avMultiLinkDie0SliceSize(1U, 500U, DATATYPE_SIZE_TABLE[HCCL_DATA_TYPE_FP16]), 1U);
+}
+
+// 强制指定仅 DIE1 的 CcuSchedAllToAllVSoleMesh：注册与模板保持可用（12 口全开后的回退档）
+TEST_F(CcuStAllToAllV, CcuSchedAllToAllVSoleMesh_8Rank_PureClos_Forced_Fp16_64B)
+{
+    CcuStScenario scenario = MakeScenario(TopoMeta{{{{0, 1, 2, 3, 4, 5, 6, 7}}}}, HCCL_DATA_TYPE_FP16, 64);
+    scenario.pureClosTopo = true;
+    VerifyScenario(scenario); // MakeScenario 已按 algConfig 强制 SoleMesh
 }
 
 // ===== 多 server 纯 CLOS（topoLevelNums=2，建链层由连通性探测取 L1）=====

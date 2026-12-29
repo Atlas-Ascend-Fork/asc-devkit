@@ -176,6 +176,15 @@ bool AllReduceNhrMultiLinkDefaultWindow(const TopoInfoWithNetLayerDetails& topo)
            topo.netLayerDetails.localNetInsSizeOfLayer[0] != 1;
 }
 
+// CcuSchedAllToAll(V)SoleMesh metadata keeps the single-level CLOS entry as forced execution
+// eligibility (external name sole[mesh], DIE1-only fallback); the default selector routes
+// single-level CLOS to MultiLink. Project it onto the normal selector window here; the broader
+// forced eligibility is tested separately below (same precedent as AR MultiLink above).
+bool AllToAllSoleMeshDefaultWindow(const TopoInfoWithNetLayerDetails& topo)
+{
+    return !(topo.topoLevelNums <= 1U && topo.level0Topo == Level0Shape::CLOS);
+}
+
 // AG CCU SoleNHR 的一层 CLOS 条目同时是强制可用性元数据：单 CLOS 实例且单卡 < 2MB 时默认选路为
 // SoleMesh。差分在该窗口内不把 SoleNHR 计入命中集，其强制可用性单独断言
 bool AllGatherCcuSoleNhrForcedOnly(const TopoInfoWithNetLayerDetails& topo, u64 dataLen)
@@ -194,6 +203,10 @@ std::set<std::string> PatternMatches(
             continue;
         }
         if (row.registeredName == "AicpuAllReduceSoleNHRMultiLink" && !AllReduceNhrMultiLinkDefaultWindow(topo)) {
+            continue;
+        }
+        if ((row.registeredName == "CcuSchedAllToAllSoleMesh" || row.registeredName == "CcuSchedAllToAllVSoleMesh") &&
+            !AllToAllSoleMeshDefaultWindow(topo)) {
             continue;
         }
         if (row.registeredName == "CcuSchedAllGatherSoleNHR" && AllGatherCcuSoleNhrForcedOnly(topo, dataLen)) {
@@ -1035,7 +1048,7 @@ TEST(PatternDifferential, MultiLevelClosExcludeEFPaths)
 //     在实例数读点前依次设 Level1Nhr/Level0Nhr 两道门）；
 //   立断言 level1Nhr 单 No：RS CCU 5 数组、AG CCU 6 数组、AR 全 11 数组（三链无 Level0Nhr
 //     读点，实例数读点只由 Level1Nhr 把守）；
-//   立断言 禁止 level0Inst：A2A 13 数组 + RS DPU + RS UBX/PCIE 4 数组（链从不读实例数）；
+//   立断言 禁止 level0Inst：A2A 15 数组 + RS DPU + RS UBX/PCIE 4 数组（链从不读实例数）；
 //   不立断言：AG DPU（kDpuAllGatherSequenceMeshNHRPatterns）——SelectDPUAlgo :358 读 [0]==1 前无
 //     任何 Nhr 门，EQ 条目合法且不带 level0Nhr 是链序的忠实镜像，强加 level0Nhr=No 断言反而
 //     与链不符（该链的实例数读点不经 Nhr 门，属"从无门可漏写"形态）。
@@ -1107,6 +1120,7 @@ TEST(PatternDifferential, ChainOrderInvariants)
     NO_INST_CONSTRAINT(kCcuSchedAllToAllSoleMeshPatterns);
     NO_INST_CONSTRAINT(kCcuSchedAllToAllSoleMeshConcurrentPatterns);
     NO_INST_CONSTRAINT(kCcuSchedAllToAllSoleMeshMultiJettyPatterns);
+    NO_INST_CONSTRAINT(kCcuSchedAllToAllSoleMeshMultiLinkPatterns);
     NO_INST_CONSTRAINT(kAicpuAllToAllVSolePairwisePatterns);
     NO_INST_CONSTRAINT(kAicpuAllToAllVSoleMeshPatterns);
 #if !defined(HCCL_CANN_COMPAT_850)
@@ -1114,13 +1128,14 @@ TEST(PatternDifferential, ChainOrderInvariants)
 #endif
     NO_INST_CONSTRAINT(kAicpuAllToAllVSoleMeshMultiJettyPatterns);
     NO_INST_CONSTRAINT(kCcuSchedAllToAllVSoleMeshPatterns);
+    NO_INST_CONSTRAINT(kCcuSchedAllToAllVSoleMeshMultiLinkPatterns);
     NO_INST_CONSTRAINT(kCcuHalfAll2AllVMesh1DPatterns);
     NO_INST_CONSTRAINT(kAicpuAllToAllSoleMeshSingleChannelPatterns);
     NO_INST_CONSTRAINT(kDpuReduceScatterSequenceMeshMeshPatterns);
 }
 
-// 计数锚运行时复述：四族 61 数组（AG 18 / AR 12 / RS 18 / A2A 13，include 后实际清单
-// 全列），N 与各 *alg_patterns.h 的 static_assert 一字不差。static_assert 已在本 TU 编译期
+// 计数锚运行时复述：四族数组全部列出，N 与各 *alg_patterns.h 的 static_assert 一字不差。
+// static_assert 已在本 TU 编译期
 // 把关，运行期复述的增量价值：①单一清单面——新增数组漏挂 static_assert 时本清单可见缺口；
 // ②条数与本文件模式遍历（PatternMatches 走注册表 patternCount）数值同源，防注册表侧
 // patternCount 与数组实体漂移时静默越界/漏读
@@ -1180,7 +1195,7 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     EXPECT_PATTERN_COUNT(kInsReduceScatterMesh1DZAxisDetourPatterns, 1);
     EXPECT_PATTERN_COUNT(kCcuSchedReduceScatterSoleMeshPeerOnlyPatterns, 1);
 
-    // A2A（13 数组，含 HalfA2AV 与手写 SingleChannel；850 宏守卫与头文件同款）
+    // A2A（15 数组，含 HalfA2AV、手写 SingleChannel 与两张 MultiLink 表；850 宏守卫与头文件同款）
     EXPECT_PATTERN_COUNT(kAicpuAllToAllSoleMeshPatterns, 3);
     EXPECT_PATTERN_COUNT(kAicpuAllToAllSoleMeshConcurrentPatterns, 1);
     EXPECT_PATTERN_COUNT(kAicpuAllToAllSoleMeshMultiJettyPatterns, 3);
@@ -1194,6 +1209,8 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
 #endif
     EXPECT_PATTERN_COUNT(kAicpuAllToAllVSoleMeshMultiJettyPatterns, 2);
     EXPECT_PATTERN_COUNT(kCcuSchedAllToAllVSoleMeshPatterns, 9);
+    EXPECT_PATTERN_COUNT(kCcuSchedAllToAllSoleMeshMultiLinkPatterns, 3);
+    EXPECT_PATTERN_COUNT(kCcuSchedAllToAllVSoleMeshMultiLinkPatterns, 3);
     EXPECT_PATTERN_COUNT(kCcuHalfAll2AllVMesh1DPatterns, 2);
     EXPECT_PATTERN_COUNT(kAicpuAllToAllSoleMeshSingleChannelPatterns, 2);
 }
@@ -1426,6 +1443,8 @@ TEST(PatternDifferential, OneLevelClosAndA2AFaces)
     ExpectA2ADifferential(
         HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::CCU, clos1, 400ULL, HCCL_DATA_TYPE_FP16, "a2av·clos1·CCU");
     ExpectA2ADifferential(
+        HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::CCU, clos1, 400ULL, HCCL_DATA_TYPE_INT8, "a2av·clos1i8·CCU");
+    ExpectA2ADifferential(
         HcclCMDType::HCCL_CMD_ALLTOALLV, AlgEngine::CCU, ubxPcieConn, 400ULL, HCCL_DATA_TYPE_FP16, "a2av·pcc·CCU");
     ExpectA2ADifferential(
         HcclCMDType::HCCL_CMD_HALF_ALLTOALLV, AlgEngine::CCU, flat8, 400ULL, HCCL_DATA_TYPE_FP16, "half·flat8·CCU");
@@ -1550,6 +1569,53 @@ const std::set<std::string> kTestFixtureNames = {
 // 表是手写 switch 映射，新增注册维度若漏改任一函数，差分矩阵该维度将静默双空集
 // （expected == actual == {} 恒绿假象）——本 TEST 把遗漏从恒绿假象升级为对账报错，与
 // 分派表注释区的更新义务锚互为印证
+
+// DIE1-only CcuSchedAllToAll(V)SoleMesh 的单层 CLOS 条目是强制资格（外部名 sole[mesh]），
+// 不在默认 selector 窗口内（默认单层 CLOS 已改指 MultiLink）：默认差分由
+// AllToAllSoleMeshDefaultWindow 投影排除，本 TEST 单独钉住强制资格与默认选路两侧。
+TEST(PatternDifferential, AllToAllSoleMeshForcedEligibilityOnOneLevelClos)
+{
+    const TopoInfoWithNetLayerDetails clos1 = MakeOneLevelClosTopo(8U);
+    constexpr u64 elemCount = 400ULL;
+    for (const HcclCMDType cmd : {HcclCMDType::HCCL_CMD_ALLTOALL, HcclCMDType::HCCL_CMD_ALLTOALLV}) {
+        const char* soleName =
+            cmd == HcclCMDType::HCCL_CMD_ALLTOALL ? "CcuSchedAllToAllSoleMesh" : "CcuSchedAllToAllVSoleMesh";
+        const char* multiName = cmd == HcclCMDType::HCCL_CMD_ALLTOALL ? "CcuSchedAllToAllSoleMeshMultiLink" :
+                                                                        "CcuSchedAllToAllVSoleMeshMultiLink";
+        const auto* soleMeta = AlgMetaRegistry::Instance().Get(cmd, soleName);
+        ASSERT_NE(soleMeta, nullptr) << soleName;
+        const u64 dataLen = elemCount * DATATYPE_SIZE_TABLE[HCCL_DATA_TYPE_FP16];
+        bool forcedHit = false;
+        for (u32 i = 0; i < soleMeta->patternCount; ++i) {
+            if (MatchOne(soleMeta->patterns[i], clos1, dataLen, dataLen, HCCL_DATA_TYPE_FP16, HCCL_REDUCE_SUM)) {
+                forcedHit = true;
+            }
+        }
+        EXPECT_TRUE(forcedHit) << soleName;
+
+        const std::set<std::string> expected =
+            SelectorPicksA2A(cmd, AlgEngine::CCU, clos1, elemCount, HCCL_DATA_TYPE_FP16);
+        EXPECT_EQ(expected.count(multiName), 1U) << multiName;
+        EXPECT_EQ(expected.count(soleName), 0U) << soleName;
+    }
+    // A2AV 单层纯 CLOS 的 int8：默认选路 MultiLink（数据面按 dtypeSize 纯字节搬运，int8 放行），
+    // 旧 SoleMesh 件仍可强制命中（pattern 单层 CLOS 条目无 dtype 掩码）
+    const auto* a2avSole = AlgMetaRegistry::Instance().Get(HCCL_CMD_ALLTOALLV, "CcuSchedAllToAllVSoleMesh");
+    ASSERT_NE(a2avSole, nullptr);
+    const u64 int8Len = elemCount * DATATYPE_SIZE_TABLE[HCCL_DATA_TYPE_INT8];
+    bool forcedInt8Hit = false;
+    for (u32 i = 0; i < a2avSole->patternCount; ++i) {
+        if (MatchOne(a2avSole->patterns[i], clos1, int8Len, int8Len, HCCL_DATA_TYPE_INT8, HCCL_REDUCE_SUM)) {
+            forcedInt8Hit = true;
+        }
+    }
+    EXPECT_TRUE(forcedInt8Hit);
+    const std::set<std::string> int8Expected =
+        SelectorPicksA2A(HCCL_CMD_ALLTOALLV, AlgEngine::CCU, clos1, elemCount, HCCL_DATA_TYPE_INT8);
+    EXPECT_EQ(int8Expected.count("CcuSchedAllToAllVSoleMeshMultiLink"), 1U);
+    EXPECT_EQ(int8Expected.count("CcuSchedAllToAllVSoleMesh"), 0U);
+}
+
 TEST(PatternDifferential, AllReduceNhrMultiLinkEligibilityAndSelectorPriority)
 {
     constexpr char target[] = "AicpuAllReduceSoleNHRMultiLink";

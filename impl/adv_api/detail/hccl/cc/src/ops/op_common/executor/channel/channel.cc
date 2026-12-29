@@ -335,7 +335,7 @@ HcclResult GetFullMeshNetLayer(
 HcclResult CalcChannelRequestMesh1DOnDie(
     HcclComm comm, const OpParam& param, const TopoInfoWithNetLayerDetails* topoInfo,
     const std::vector<std::vector<u32>>& subcommInfo, std::vector<HcclChannelDesc>& channels, u32 expectedDieId,
-    u32 targetNetLayer)
+    u32 targetNetLayer, bool allowMissingPeer)
 {
 #ifndef AICPU_COMPILE
     (void)param;
@@ -406,13 +406,20 @@ HcclResult CalcChannelRequestMesh1DOnDie(
             }
         }
 
-        CHK_PRT_RET(
-            channels.size() == channelCountBefore,
+        if (channels.size() == channelCountBefore) {
+            if (allowMissingPeer) {
+                HCCL_DEBUG(
+                    "[CalcChannelRequestMesh1DOnDie] no channel between myRank=%u and rank=%u on dieId[%u], "
+                    "skip this peer.",
+                    myRank, rank, expectedDieId);
+                continue;
+            }
             HCCL_ERROR(
                 "[CalcChannelRequestMesh1DOnDie] Failed to create channel between myRank=%u and rank=%u on "
                 "dieId[%u], there is no link.",
-                myRank, rank, expectedDieId),
-            HcclResult::HCCL_E_INTERNAL);
+                myRank, rank, expectedDieId);
+            return HcclResult::HCCL_E_INTERNAL;
+        }
     }
 #endif
     return HCCL_SUCCESS;

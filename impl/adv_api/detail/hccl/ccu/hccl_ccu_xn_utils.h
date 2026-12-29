@@ -73,6 +73,29 @@ __aicore__ inline uint64_t GetOpId(__gm__ CommonPrepareParamCcu* commParam)
            (commType & COMM_TYPE_MASK);
 }
 
+// 双 DIE 按元素粒度就近取整，数据不足一个元素时整块走 DIE0。
+__aicore__ inline uint64_t CalcCcu2Die0SliceSize(uint64_t fullSize, uint64_t permille, uint64_t elementBytes)
+{
+    if (fullSize == 0U || elementBytes == 0U || permille >= 1000U) {
+        return fullSize;
+    }
+    const uint64_t elementCount = fullSize / elementBytes;
+    if (elementCount == 0U) {
+        return fullSize;
+    }
+    uint64_t die0ElementCount = (elementCount * permille + 500U) / 1000U;
+    if (die0ElementCount == 0U) {
+        die0ElementCount = 1U;
+    }
+    if (die0ElementCount > elementCount) {
+        die0ElementCount = elementCount;
+    }
+    return die0ElementCount * elementBytes;
+}
+
+// msgExt 表布局（双 die 切分）：die0 表在 ccuMsgExt 基址，die1 表紧随其后（各 rankNum 条、
+// 每条 CCUMsgExt 32B）；非切分（permille=1000）时 die0 表即全量条目、die1 表尺寸为 0。
+// plain A2AV 只读基址表（die0 表），因此与原有单表 ABI 等价。
 __aicore__ inline void AssembleHcclMsgExtForCCU(
     CcuPrepareParam& ccuParam, __gm__ CommonPrepareParamCcu* commParam, __gm__ AlltoAllVParamCcu* allToAllVParam)
 {
@@ -82,45 +105,58 @@ __aicore__ inline void AssembleHcclMsgExtForCCU(
             ccuParam.rankNum, HCCL_CCU_MAX_RANK_NUM);
         return;
     }
-    __gm__ CCUMsgExt* ccuMsgExt = reinterpret_cast<__gm__ CCUMsgExt*>(
+    __gm__ CCUMsgExt* die0MsgExt = reinterpret_cast<__gm__ CCUMsgExt*>(
         reinterpret_cast<uint64_t>(ccuParam.ccuMsgExt) + CCU_MSG_EXT_RANK_OFFSET * ccuParam.alltoallvCnt);
-    FlushDataCache(ccuMsgExt);
-    uint64_t dataSize = GetHcclDataTypeSize(commParam->dataType);
+    __gm__ CCUMsgExt* die1MsgExt = die0MsgExt + ccuParam.rankNum;
+    FlushDataCache(die0MsgExt);
+    const uint64_t sendTypeBytes = GetHcclDataTypeSize(commParam->dataType);
+    const uint64_t recvTypeBytes = GetHcclDataTypeSize(commParam->dstDataType);
+    const uint64_t elementBytes = sendTypeBytes > recvTypeBytes ? sendTypeBytes : recvTypeBytes;
 
     KERNEL_LOG(
         KERNEL_INFO, "ApiClient AssembleHcclMsgExtForCCU ccuParam.ccuMsgExt:0x%llx, ccuMsgExt:0x%llx",
-        reinterpret_cast<uint64_t>(ccuParam.ccuMsgExt), reinterpret_cast<uint64_t>(ccuMsgExt));
+        reinterpret_cast<uint64_t>(ccuParam.ccuMsgExt), reinterpret_cast<uint64_t>(die0MsgExt));
 
     for (uint32_t i = 0U; i < ccuParam.rankNum; ++i) {
-        uint64_t sendSize = allToAllVParam->sendCounts[i] * dataSize;
+        const uint64_t sendSize = allToAllVParam->sendCounts[i] * sendTypeBytes;
+        const uint64_t recvSize = allToAllVParam->recvCounts[i] * recvTypeBytes;
         KERNEL_LOG(
             KERNEL_DEBUG,
             "ApiClient A2AV rank:%u, sendCounts:%llu, sdispls:%llu, recvCounts:%llu, rdispls:%llu, sendSizeBytes:%llu",
             i, (unsigned long long)allToAllVParam->sendCounts[i], (unsigned long long)allToAllVParam->sdispls[i],
             (unsigned long long)allToAllVParam->recvCounts[i], (unsigned long long)allToAllVParam->rdispls[i],
             (unsigned long long)sendSize);
-        const uint64_t fullBlockCount = sendSize / CCU_MAX_COMM_DATA;
-        ccuMsgExt[i].tailSize = sendSize % CCU_MAX_COMM_DATA;
-        ccuMsgExt[i].loopNum = UINT64_MAX - 1U - fullBlockCount;
-        ccuMsgExt[i].sendOffset = allToAllVParam->sdispls[i] * dataSize + sendSize * ccuParam.repeatIndex;
-        ccuMsgExt[i].recvOffset =
-            allToAllVParam->rdispls[i] * dataSize + (allToAllVParam->recvCounts[i] * dataSize) * ccuParam.repeatIndex;
+        const uint64_t send0 = CalcCcu2Die0SliceSize(sendSize, ccuParam.dieSplitRatioPermille, elementBytes);
+        const uint64_t send1 = sendSize - send0;
+        const uint64_t recv0 = CalcCcu2Die0SliceSize(recvSize, ccuParam.dieSplitRatioPermille, elementBytes);
+        const uint64_t sendOffset = allToAllVParam->sdispls[i] * sendTypeBytes + sendSize * ccuParam.repeatIndex;
+        const uint64_t recvOffset = allToAllVParam->rdispls[i] * recvTypeBytes + recvSize * ccuParam.repeatIndex;
+        die0MsgExt[i].tailSize = send0 % CCU_MAX_COMM_DATA;
+        die0MsgExt[i].loopNum = UINT64_MAX - 1U - send0 / CCU_MAX_COMM_DATA;
+        die0MsgExt[i].sendOffset = sendOffset;
+        die0MsgExt[i].recvOffset = recvOffset;
+        die1MsgExt[i].tailSize = send1 % CCU_MAX_COMM_DATA;
+        die1MsgExt[i].loopNum = UINT64_MAX - 1U - send1 / CCU_MAX_COMM_DATA;
+        die1MsgExt[i].sendOffset = sendOffset + send0;
+        die1MsgExt[i].recvOffset = recvOffset + recv0;
         KERNEL_LOG(
             KERNEL_DEBUG,
-            "ApiClient ccuMsgExt rankIndex:%u, tailSize:%llu, loopNum:%llu, sendOffset:%llu, "
-            "recvOffset:%llu",
-            i, (unsigned long long)ccuMsgExt[i].tailSize, (unsigned long long)ccuMsgExt[i].loopNum,
-            (unsigned long long)ccuMsgExt[i].sendOffset, (unsigned long long)ccuMsgExt[i].recvOffset);
+            "ApiClient ccuMsgExt rankIndex:%u, die0(tail:%llu,loop:%llu,so:%llu,ro:%llu), "
+            "die1(tail:%llu,loop:%llu,so:%llu,ro:%llu)",
+            i, (unsigned long long)die0MsgExt[i].tailSize, (unsigned long long)die0MsgExt[i].loopNum,
+            (unsigned long long)die0MsgExt[i].sendOffset, (unsigned long long)die0MsgExt[i].recvOffset,
+            (unsigned long long)die1MsgExt[i].tailSize, (unsigned long long)die1MsgExt[i].loopNum,
+            (unsigned long long)die1MsgExt[i].sendOffset, (unsigned long long)die1MsgExt[i].recvOffset);
     }
 
-    uint32_t tmpCnt = (sizeof(CCUMsgExt) * ccuParam.rankNum) / MAX_DCCI_CNT;
-    uint32_t copyCnt = (sizeof(CCUMsgExt) * ccuParam.rankNum) % MAX_DCCI_CNT ? tmpCnt + 1 : tmpCnt;
+    uint32_t tmpCnt = (sizeof(CCUMsgExt) * ccuParam.rankNum * 2U) / MAX_DCCI_CNT;
+    uint32_t copyCnt = (sizeof(CCUMsgExt) * ccuParam.rankNum * 2U) % MAX_DCCI_CNT ? tmpCnt + 1 : tmpCnt;
     KERNEL_LOG(KERNEL_INFO, "ApiClient AssembleHcclMsgExtForCCU tmpCnt:%d, copyCnt:%d", tmpCnt, copyCnt);
 
     GlobalTensor<int64_t> globalHcclMsgArea;
     uint64_t tmpSize = 0;
     for (uint32_t i = 0U; i < copyCnt; ++i) {
-        FlushDataCache(globalHcclMsgArea, (GM_ADDR)(reinterpret_cast<uint64_t>(ccuMsgExt) + tmpSize));
+        FlushDataCache(globalHcclMsgArea, (GM_ADDR)(reinterpret_cast<uint64_t>(die0MsgExt) + tmpSize));
         tmpSize += MAX_DCCI_CNT;
     }
 }

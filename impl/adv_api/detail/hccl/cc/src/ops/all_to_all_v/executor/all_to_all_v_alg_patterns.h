@@ -571,8 +571,9 @@ static const TopoPattern kCcuSchedAllToAllSoleMeshMultiLinkPatterns[] = {
         .SetMeshType(Level0MeshType::NOT_MESH)
         .SetLevel2UbRtp(Tri::No)
         .SetRankSize({0, 64}),
+    TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::CLOS).SetLevel2UbRtp(Tri::No).SetRankSize({0, 64}),
 };
-constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_SOLE_MESH_MULTI_LINK = 2;
+constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_SOLE_MESH_MULTI_LINK = 3;
 static_assert(
     sizeof(kCcuSchedAllToAllSoleMeshMultiLinkPatterns) / sizeof(TopoPattern) ==
         PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_SOLE_MESH_MULTI_LINK,
@@ -593,8 +594,9 @@ static const TopoPattern kCcuSchedAllToAllVSoleMeshMultiLinkPatterns[] = {
         .SetLevel2UbRtp(Tri::No)
         .SetRankSize({5, 64})
         .SetDtypeMask(kDtypeMaskAll),
+    TopoPattern().SetLevel({1, 1}).SetLevel0(Level0Shape::CLOS).SetLevel2UbRtp(Tri::No).SetRankSize({0, 64}),
 };
-constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_V_SOLE_MESH_MULTI_LINK = 2;
+constexpr size_t PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_V_SOLE_MESH_MULTI_LINK = 3;
 static_assert(
     sizeof(kCcuSchedAllToAllVSoleMeshMultiLinkPatterns) / sizeof(TopoPattern) ==
         PATTERN_NUM_CCU_SCHED_ALL_TO_ALL_V_SOLE_MESH_MULTI_LINK,

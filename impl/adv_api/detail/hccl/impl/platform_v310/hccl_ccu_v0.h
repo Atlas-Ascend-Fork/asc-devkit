@@ -339,9 +339,8 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
             ccuUsedXnNum_ = KFC_A2A_MJ_PARAM_NUM;
             CcuPrepareForAllToAllMultiJetty(&handleParamGM_[handleId]);
         } else if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllSoleMeshMultiLink)) {
-            // MultiLink 双 die：帧布局同 plain A2A 的 11 槽（双 mission 共享同一参数帧，
-            // kernelArg 的 rankGroup/withMyRank 区分 die 实例）
-            ccuUsedXnNum_ = 11;
+            // MultiLink 双 die：xn11..xn24 携带两个 die 的 slice、偏移和 GroupCopy goSize。
+            ccuUsedXnNum_ = 25;
             CcuPrepareForAllToAll(&handleParamGM_[handleId]);
         } else if (missionNum == KFC_MAX_MISSION_NUM) {
             ccuUsedXnNum_ = KFC_CONCURRENT_A2A_PARAM_NUM;
@@ -352,10 +351,8 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
         }
     } else if (handleParamGM_[handleId].commType.prepareType == HcclCMDType::HCCL_CMD_ALLTOALLV) {
         if (algorithmType == static_cast<uint32_t>(AlgorithmType::CcuSchedAllToAllVSoleMeshMultiLink)) {
-            // MultiLink 双 die：帧布局在 plain A2AV 的 10 槽上追加 xn10（等分快路径切片字节数，
-            // 0 表示走 msgExt 变长路径）；双 mission 共享同一参数帧，kernelArg 的 rankGroup/withMyRank
-            // 区分 die 实例
-            ccuUsedXnNum_ = 11;
+            // MultiLink 双 die：xn10..xn17 携带两个 die 的本 rank 尾块 GroupCopy 参数。
+            ccuUsedXnNum_ = 18;
             FlushDataCache(&allToAllVParam_[handleId]);
             KERNEL_LOG(
                 KERNEL_INFO, "ApiClient CcuPrepareForOp handleId:%u, dataType:%d, dstDataType:%d, count:%llu", handleId,

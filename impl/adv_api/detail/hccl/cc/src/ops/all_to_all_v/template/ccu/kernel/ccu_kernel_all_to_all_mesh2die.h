@@ -4,7 +4,7 @@
  * CANN Open Software License Agreement Version 2.0 (the "License").
  * Please refer to the License for details. You may not use this file except in compliance with the License.
  * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED,
- * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.
+ * INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
  * See LICENSE in the root of the software repository for the full text of the License.
  */
 
@@ -31,12 +31,17 @@ struct CcuKernelArgAllToAllMesh2Die : CcuKernelArgBase {
     OpParam opParam;
     std::vector<std::vector<RankId>> subCommRanks;
     bool withMyRank;
+    bool splitByDie{false};
+    uint32_t dieId{0};
+    uint64_t dieSplitRatioPermille{1000U}; // 1000=不切分；(0,1000)=die0 千分比（ST adapter 消费）
     std::vector<RankId> rankGroup;
     uint32_t peerBatchSize{PEER_BATCH_SIZE_POD};
 };
 
 struct AllToAllMesh2DieContext : CcuKernelCtxBase {
     bool withMyRank = false;
+    bool splitByDie = false;
+    uint32_t dieId = 0;
     uint32_t peerBatchSize = PEER_BATCH_SIZE_POD;
     const std::vector<RankId>* rankGroup = nullptr;
 
@@ -62,8 +67,11 @@ CcuResult CcuAllToAllMesh2DieKernel(
     ccu::variable inputAddr, ccu::variable outputAddr, ccu::variable tokenInfo, ccu::variable sliceSize,
     ccu::variable sliceStride, ccu::variable srcOffset, ccu::variable outputOffset, ccu::variable goSize1,
     ccu::variable goSize2, ccu::variable goSize3, ccu::variable goSize4, const ChannelHandle channels[],
-    uint32_t channelCount, uint32_t rankId, bool withMyRank, uint32_t peerBatchSize,
-    const std::vector<RankId>& rankGroup);
+    ccu::variable die0SliceSize, ccu::variable die1SliceSize, ccu::variable die0SrcOffset, ccu::variable die1SrcOffset,
+    ccu::variable die0DstOffset, ccu::variable die1DstOffset, ccu::variable die0GoSize1, ccu::variable die0GoSize2,
+    ccu::variable die0GoSize3, ccu::variable die0GoSize4, ccu::variable die1GoSize1, ccu::variable die1GoSize2,
+    ccu::variable die1GoSize3, ccu::variable die1GoSize4, uint32_t channelCount, uint32_t rankId, bool withMyRank,
+    bool splitByDie, uint32_t dieId, uint32_t peerBatchSize, const std::vector<RankId>& rankGroup);
 
 } // namespace mc2_ops_hccl
 

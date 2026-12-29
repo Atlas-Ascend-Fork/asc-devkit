@@ -103,10 +103,8 @@ set(HCCL_SELECTOR_PRODUCT_SOURCES
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/ccu/kernel/ccu_kernel_kfc_all_reduce_nhr1d_mem2mem.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/ccu/ccu_temp_kfc_all_reduce_nhr_1d_multi_jetty_mem2mem.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/ccu/kernel/ccu_kernel_kfc_all_reduce_nhr1d_multi_jetty_mem2mem.cc
-    # SoleNHRMultiLink 的 A6 版 kernel 与 A5 形参完全同构，ST 桩世界 asc::ccu 经 using 别名到
-    # AscendC::ccu（Variable 亦为 variable 的别名），两 TU mangled name 相同：编入 _a6.cc 会重复
-    # 定义，A5 定义即可同时满足 kfc_server.cc / kfc_server_a6.cc 的 dispatch 调用（区别于上方
-    # AG A6 kernel 因"较 A5 少形参"须单列的形态）。
+    # A6 版 kernel 已并入统一 asc-comm 数据面（V1/V2 由 GetCcuVersion() 运行时分派），
+    # 不再单独编入 _a6.cc；此处紧接后文各算子源即可满足 kfc_server.cc 的 dispatch 引用。
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/aicpu/ins_temp_all_reduce_mesh_1D_two_shot.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/aicpu/ins_temp_all_reduce_mesh_1D_one_shot.cc
     ${HCCL_CC_SRC_DIR}/ops/all_reduce/template/aicpu/ins_temp_all_reduce_aicpu_reduce_nhr.cc
@@ -161,10 +159,12 @@ add_executable(
     ${HCCL_MC2_CCU_ALL_TO_ALL_V_DIR}/all_to_all_v_testcase.cpp
     ${HCCL_MC2_CCU_ALL_TO_ALL_V_DIR}/ccu_all_to_all_v_mesh1d_adapter.cc
     ${HCCL_MC2_CCU_ALL_TO_ALL_V_DIR}/ccu_all_to_all_v_concur_adapter.cc
+    ${HCCL_MC2_CCU_ALL_TO_ALL_V_DIR}/ccu_all_to_all_v_multilink_adapter.cc
     ${HCCL_MC2_CCU_ALL_TO_ALL_V_DIR}/ccu_all_to_all_v.cc
     ${HCCL_MC2_CCU_ALL_TO_ALL_DIR}/all_to_all_testcase.cpp
     ${HCCL_MC2_CCU_ALL_TO_ALL_DIR}/ccu_all_to_all_mesh1d_adapter.cc
     ${HCCL_MC2_CCU_ALL_TO_ALL_DIR}/ccu_all_to_all_mj_adapter.cc
+    ${HCCL_MC2_CCU_ALL_TO_ALL_DIR}/ccu_all_to_all_multilink_adapter.cc
     ${HCCL_MC2_CCU_ALL_TO_ALL_DIR}/ccu_all_to_all.cc
     ${HCCL_MC2_CCU_REDUCE_SCATTER_DIR}/reduce_scatter_testcase.cpp
     ${HCCL_MC2_CCU_REDUCE_SCATTER_DIR}/peer_only_local_copy_testcase.cpp

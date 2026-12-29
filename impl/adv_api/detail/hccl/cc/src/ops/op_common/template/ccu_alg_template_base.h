@@ -108,7 +108,7 @@ protected:
     // 届时本段顺势改挂，迁移期保持 hccl 原形态直迁）
     // ========================================================================
 
-    // 按 dieSplitRatio(bwCoeff 带宽比)计算 2Plus6 拓态的 MAJOR/MINOR 劈分比；非 2Plus6 恒 1.0
+    // 按 dieSplitRatio(bwCoeff 带宽比)计算两个有效 DIE 通道组的劈分比
     static HcclResult CalcDieSplitRatio(
         HcclComm comm, uint32_t myRank, bool is2Plus6, const std::vector<HcclChannelDesc>& majorChs,
         const std::vector<HcclChannelDesc>& minorChs, double& ratio);
@@ -138,6 +138,13 @@ protected:
     // 落同一 batch 保证双向对称）并打印 rankGroup 日志；FULLMESH kernel 不重排仅打印
     static HcclResult ReorderAndLogKernelGroups(
         uint32_t myRank, uint32_t rankSize, bool is2Plus6, uint32_t kernelCount,
+        std::array<std::vector<HcclChannelDesc>, MAX_KERNEL_NUM_2DIE>& kernelChannels,
+        std::array<std::vector<u32>, MAX_KERNEL_NUM_2DIE>& kernelRankGroup, const std::string& tag);
+
+    // Pure CLOS dual-die has two CLOS kernels and no FULLMESH slot. Reorder both
+    // groups before appending the local self-copy rank.
+    static HcclResult ReorderPureClosKernelGroups(
+        uint32_t myRank, uint32_t rankSize, uint32_t kernelCount,
         std::array<std::vector<HcclChannelDesc>, MAX_KERNEL_NUM_2DIE>& kernelChannels,
         std::array<std::vector<u32>, MAX_KERNEL_NUM_2DIE>& kernelRankGroup, const std::string& tag);
 };

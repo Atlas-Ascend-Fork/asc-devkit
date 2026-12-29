@@ -892,9 +892,12 @@ static CcuResult DispatchKfcSubKernel(
             // rankGroup/withMyRank 区分实例）
             return CcuAlltoAllVMesh1D2DieKernel(
                 param[HBM_PARAM_IDX_1], param[HBM_PARAM_IDX_2], ctx.token, param[HBM_PARAM_IDX_9],
-                param[HBM_PARAM_IDX_10], param[HBM_PARAM_IDX_5], param[HBM_PARAM_IDX_6], param[HBM_PARAM_IDX_7],
-                param[HBM_PARAM_IDX_8], ctx.arg->channels, ctx.arg->channelCount, ctx.arg->rankId, ctx.arg->withMyRank,
-                ctx.arg->peerBatchSize, ctx.arg->rankGroup);
+                (ctx.arg->splitByDie && ctx.arg->dieId == 1U) ? param[HBM_PARAM_IDX_14] : param[HBM_PARAM_IDX_10],
+                (ctx.arg->splitByDie && ctx.arg->dieId == 1U) ? param[HBM_PARAM_IDX_15] : param[HBM_PARAM_IDX_11],
+                (ctx.arg->splitByDie && ctx.arg->dieId == 1U) ? param[HBM_PARAM_IDX_16] : param[HBM_PARAM_IDX_12],
+                (ctx.arg->splitByDie && ctx.arg->dieId == 1U) ? param[HBM_PARAM_IDX_17] : param[HBM_PARAM_IDX_13],
+                ctx.arg->channels, ctx.arg->channelCount, ctx.arg->rankId, ctx.arg->withMyRank, ctx.arg->splitByDie,
+                ctx.arg->dieId, static_cast<uint32_t>(ctx.arg->rankSize), ctx.arg->peerBatchSize, ctx.arg->rankGroup);
         } else {
             CCU_CHK_RET(CcuAlltoAllVMesh1DKernel(
                 param[HBM_PARAM_IDX_1], param[HBM_PARAM_IDX_2], ctx.token, param[HBM_PARAM_IDX_3],
@@ -939,8 +942,11 @@ static CcuResult DispatchKfcSubKernel(
                 param[HBM_PARAM_IDX_1], param[HBM_PARAM_IDX_2], ctx.token, param[HBM_PARAM_IDX_3],
                 param[HBM_PARAM_IDX_4], param[HBM_PARAM_IDX_5], param[HBM_PARAM_IDX_6], param[HBM_PARAM_IDX_7],
                 param[HBM_PARAM_IDX_8], param[HBM_PARAM_IDX_9], param[HBM_PARAM_IDX_10], ctx.arg->channels,
-                ctx.arg->channelCount, ctx.arg->rankId, ctx.arg->withMyRank, ctx.arg->peerBatchSize,
-                ctx.arg->rankGroup);
+                param[HBM_PARAM_IDX_11], param[HBM_PARAM_IDX_12], param[HBM_PARAM_IDX_13], param[HBM_PARAM_IDX_14],
+                param[HBM_PARAM_IDX_15], param[HBM_PARAM_IDX_16], param[HBM_PARAM_IDX_17], param[HBM_PARAM_IDX_18],
+                param[HBM_PARAM_IDX_19], param[HBM_PARAM_IDX_20], param[HBM_PARAM_IDX_21], param[HBM_PARAM_IDX_22],
+                param[HBM_PARAM_IDX_23], param[HBM_PARAM_IDX_24], ctx.arg->channelCount, ctx.arg->rankId,
+                ctx.arg->withMyRank, ctx.arg->splitByDie, ctx.arg->dieId, ctx.arg->peerBatchSize, ctx.arg->rankGroup);
         } else {
             CCU_CHK_RET(CcuAlltoAllMesh1DKernel(
                 param[HBM_PARAM_IDX_1], param[HBM_PARAM_IDX_2], ctx.token, param[HBM_PARAM_IDX_3],

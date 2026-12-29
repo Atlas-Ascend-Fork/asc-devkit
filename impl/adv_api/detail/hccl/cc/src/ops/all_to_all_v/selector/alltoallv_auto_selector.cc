@@ -213,8 +213,10 @@ SelectorStatus AlltoAllVAutoSelector::SelectCcuScheduleAlgo(
         return SelectorStatus::MATCH;
     }
     if (topoInfo->level0Topo == Level0Shape::CLOS && topoInfo->userRankSize <= CCU_CLOS_MAX_RANK_SIZE) {
-        // 大禹纯 CLOS 单层：CCU SoleMesh（DIE1-only 建链，模板内做 die 过滤）
-        selectAlgName = "CcuSchedAllToAllVSoleMesh";
+        // 纯 CLOS 单层优先使用 MultiLink。模板按实际可用 DIE 建链，单 DIE 场景退化为单 kernel，
+        // 双 DIE 场景按带宽比例切分每个对端的数据。int8 放行：MultiLink 数据面（CcuKernelAlltoAllVMesh1D2Die）
+        // 与旧 SoleMesh 件同为按 dtypeSize 的纯字节搬运（无规约/升格），与两级纯 CLOS 同口径
+        selectAlgName = "CcuSchedAllToAllVSoleMeshMultiLink";
         HCCL_INFO("[AlltoAllVAutoSelector][%s] Algo match[%s].", __func__, selectAlgName.c_str());
         return SelectorStatus::MATCH;
     }

@@ -267,8 +267,11 @@ std::vector<uint32_t> TopoModel::CheckColPeerDevice(
 void TopoModel::InitEndpointMap(
     uint32_t rankId, uint32_t phyId, uint32_t serverId, uint32_t superpodId, uint32_t& devIpStart)
 {
-    EndpointDesc endpoint;
-    CommAddr addr;
+    // 零初始化：commAddr.eid 仅前 4 字节由 addr.id 写入，其余字节若留栈垃圾会与
+    // 双链路 CLOS endpoint（eid[UBX_PORT_IDX]=NON_ISOLATED_PORT）撞车，使 CLOS 链路被
+    // GetTopoTypeByLink 误判为 mesh 实例（依赖栈垃圾不可移植）
+    EndpointDesc endpoint{};
+    CommAddr addr{};
     addr.type = CommAddrType::COMM_ADDR_TYPE_IP_V4;
     addr.id = htonl(devIpStart++);
     endpoint.commAddr = addr;
@@ -336,10 +339,11 @@ void TopoModel::GetLinks(
     } else if (devType == DevType::DEV_TYPE_910_93) {
         Create910CLinks(srcRank, dstRank);
 #ifdef MACRO_DEV_TYPE_NEW
-    } else if (devType == DevType::DEV_TYPE_950) {
+    } else if (devType == DevType::DEV_TYPE_950 || devType == DevType::DEV_TYPE_960) {
 #else
-    } else if (devType == DevType::DEV_TYPE_910_95) {
+    } else if (devType == DevType::DEV_TYPE_910_95 || devType == DevType::DEV_TYPE_960) {
 #endif
+        // 960 与 950 共用同一 sim 链路模型（差异只在 CCU 数据面版本，见 GetCcuVersion）
         Create910DLinks(srcRank, dstRank);
     }
 
@@ -369,11 +373,11 @@ void TopoModel::GetInstTopoTypeByNetLayer(DevType devType, uint32_t netLayer, Co
         } else if (devType == DevType::DEV_TYPE_910_93) {
             *topoType = CommTopo::COMM_TOPO_910_93;
 #ifdef MACRO_DEV_TYPE_NEW
-        } else if (devType == DevType::DEV_TYPE_950) {
+        } else if (devType == DevType::DEV_TYPE_950 || devType == DevType::DEV_TYPE_960) {
 #else
-        } else if (devType == DevType::DEV_TYPE_910_95) {
+        } else if (devType == DevType::DEV_TYPE_910_95 || devType == DevType::DEV_TYPE_960) {
 #endif
-            *topoType = CommTopo::COMM_TOPO_CUSTOM; // A5topo使用新API查询
+            *topoType = CommTopo::COMM_TOPO_CUSTOM; // A5/A6 topo 使用新 API 查询
         }
     } else if (netLayer == NetLayerL1) {
         *topoType = CommTopo::COMM_TOPO_CLOS;
