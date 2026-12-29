@@ -66,6 +66,15 @@ __simd_callee__ inline void printf( const __ubuf__ char* fmt, Args&&... args)
 ```
 <!-- end id9 -->
 
+<!-- npu="950" id22 -->
+Ascend 950PR&950DT系列产品上，simd\_vf的`printf`还支持以下重载：
+
+```cpp
+template <class... Args>
+__simd_callee__ inline void printf(const __gm__ char* fmt, Args&&... args)
+```
+<!-- end id22 -->
+
 <!-- npu="960,950" id10 -->
 SIMT场景下的printf接口仅支持以下产品：
 
@@ -121,14 +130,8 @@ static __attribute__((noinline)) void printf(const char* fmt, Args&&... args);
     AscendC::printf("fmt string %d\n", 0x123);
     ```
 
-- 由于在simd vf中不能直接访问gm地址，因此使用simd vf中的printf时，需要先定义一个ubuf的字符串，该字符串即为原来的fmt变量。
-
-    ```cpp
-    __ubuf__ const char* fmt = "simd vf: int=%d, uint=%u, float=%f, string=%s\n";
-    ```
-
 <!-- npu="960,950" id15 -->
-- SIMD VF场景下，每个AIV核在单次`asc_vf_call`执行期间使用2KB预留Unified Buffer（UB）空间临时保存调测数据。同一次`asc_vf_call`中的`assert`、`ascendc_assert`、`printf`和`asc_dump`共享该空间。该空间中的数据传输完成后会被复用，因此上述接口产生的累计调测数据可以超过2KB。单条调测数据必须能完整保存在该空间中，否则该条数据不会打印。
+- SIMD VF场景下，每个AIV核在单次`asc_vf_call`执行期间使用2KB预留Unified Buffer（UB）空间临时保存调测数据。同一次`asc_vf_call`中的`assert`、`ascendc_assert`、`printf`和`asc_dump`共享该空间。该空间中的数据传输完成后会被复用，因此上述接口产生的累计调测数据可以超过2KB。单条调测记录超过该空间容量时不会被打印。
 - 每次调用`simd_vf`的`printf`时，除格式字符串和参数外，还会固定占用32字节；整条打印数据需要按8字节对齐。
 - SIMD VF场景下，"simd\_printf\_fifo\_size\_per\_core"建议配置为3KB以上。配置过小且打印数据量较大时，部分调测数据不会被打印。
 <!-- end id15 -->
@@ -178,8 +181,7 @@ NPU模式下，程序运行时打印效果如下：
 
 __simd_vf__ inline void SimdVfPrint()
 {
-    __ubuf__ const char* fmt = "simd vf: int=%d, uint=%u, float=%f, string=%s\n";
-    printf(fmt, 1, 2U, 5.0f, "AscendC");
+    printf("simd vf: int=%d, uint=%u, float=%f, string=%s\n", 1, 2U, 5.0f, "AscendC");
 }
 ```
 
