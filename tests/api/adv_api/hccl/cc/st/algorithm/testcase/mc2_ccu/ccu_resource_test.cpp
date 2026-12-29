@@ -201,34 +201,6 @@ TEST_F(CcuResourceTest, CcuResourceReuseRefreshesEveryMissionInHostMemory)
     EXPECT_EQ(g_aclrtMemcpyCallCount, 0U);
 }
 
-// 复用缓存的上下文时，并行 AllGather 的数据切分千分比要恢复到 host 侧上下文，
-// 否则第二次调用起都按 1/2 切分
-TEST_F(CcuResourceTest, CcuResourceReuseRestoresParallelDataSplitRatio)
-{
-    constexpr u32 permille = 625U;
-    AlgResourceCtxSerializable cached;
-    cached.dieSplitRatio = 0.5;
-    cached.parallelDataSplitRatioPermille = permille;
-    void* cachedCtx = nullptr;
-    PutCachedResources(cached, "reuse_ccu_split_ratio", &cachedCtx);
-    ASSERT_NE(cachedCtx, nullptr);
-    OpParam param{};
-    param.engine = COMM_ENGINE_CCU;
-    param.opMode = OpMode::OPBASE;
-    param.opType = HcclCMDType::HCCL_CMD_ALLGATHER;
-    TopoInfoWithNetLayerDetails topo;
-    std::unique_ptr<InsCollAlgBase> executor;
-    auto resources = std::make_unique<AlgResourceCtxSerializable>();
-    bool reused = false;
-    void* result = nullptr;
-    ASSERT_EQ(
-        HcclGetAlgRes(comm_, param, executor, &topo, resources, &result, reused, nullptr, "reuse_ccu_split_ratio"),
-        HCCL_SUCCESS);
-    EXPECT_TRUE(reused);
-    EXPECT_EQ(resources->dieSplitRatio, 0.5);
-    EXPECT_EQ(resources->parallelDataSplitRatioPermille, permille);
-}
-
 TEST_F(CcuResourceTest, CcuResourceReuseKeepsHostCacheWhenBufferQueryFails)
 {
     AlgResourceCtxSerializable cached;

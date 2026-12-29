@@ -185,7 +185,6 @@ static HcclResult UpdateCcuCtxTokenOnReuse(
     AlgResourceCtxSerializable tempCtx;
     tempCtx.DeSerialize(seq);
     resCtxHost->dieSplitRatio = tempCtx.dieSplitRatio;
-    resCtxHost->parallelDataSplitRatioPermille = tempCtx.parallelDataSplitRatioPermille;
     resCtxHost->rankSizeLevel0 = tempCtx.rankSizeLevel0;
     resCtxHost->rankSizeLevel1 = tempCtx.rankSizeLevel1;
     resCtxHost->rankIdxLevel0 = tempCtx.rankIdxLevel0;
@@ -1606,7 +1605,6 @@ HcclResult HcclAllocAlgResourceCcu(
     resCtxHost->slaveThreadNum = resRequest.slaveThreadNum;
     resCtxHost->notifyNumPerThread = resRequest.notifyNumPerThread;
     resCtxHost->parallelPortInfo = resRequest.parallelPortInfo;
-    resCtxHost->parallelDataSplitRatioPermille = resRequest.parallelDataSplitRatioPermille;
     resCtxHost->dieSplitRatio = resRequest.dieSplitRatio;
     resCtxHost->rankSizeLevel0 = resRequest.rankSizeLevel0;
     resCtxHost->rankSizeLevel1 = resRequest.rankSizeLevel1;
@@ -3180,8 +3178,8 @@ static HcclResult GetCommMultipleDimensionSplitRatio(HcclComm comm, double& rati
         return HCCL_SUCCESS;
     }
     if (ret != HCCL_SUCCESS) {
-        HCCL_WARNING("[GetCommMultipleDimensionSplitRatio] HcclConfigGetInfo failed, ret[%d].", ret);
-        return HCCL_SUCCESS;
+        HCCL_ERROR("[GetCommMultipleDimensionSplitRatio] HcclConfigGetInfo failed, ret[%d].", ret);
+        return ret;
     }
     if (!std::isfinite(commRatio) || commRatio < 0.0 || commRatio > 1.0) {
         HCCL_ERROR(

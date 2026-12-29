@@ -528,7 +528,7 @@ namespace {
 // Init/Deinit 成对（同 all_reduce/reduce_scatter 等 sim 用例范式）；comm 初始化失败路径
 // 自清理，防止脏 SimWorld 单例（残留 TopoMeta/DevType 拓扑）影响同二进制内后续用例。
 // aclrtSetDevice：桩内 curr_dev_id 默认 UINT32_MAX，谓词路径一旦引入设备类查询
-// （GetCcuVersion/hrtGetDeviceType，见 parallel_migration_testcase 判例）会在 CommDomain
+// （GetCcuVersion/hrtGetDeviceType，见 parallel_all_gather_migration_test 判例）会在 CommDomain
 // 查询抛 InvalidParamsException——显式落 rank0 设备，异常失败防御。
 HcclComm MakeSimComm(const TopoMeta& topoMeta, DevType devType)
 {

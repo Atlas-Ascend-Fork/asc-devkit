@@ -743,16 +743,10 @@ __aicore__ inline void HcclImpl<HcclServerType::HCCL_SERVER_TYPE_CCU, config>::C
 {
     // Keep the split identical to InsV2AllGatherParallelExecutor: split by
     // element count so neither half can cut through an element.
-    // 切分比例由 host 在资源阶段按两侧链路带宽算出并下发；未设置（0）或越界时按 1/2 切分。
     constexpr uint64_t nhrJettyNum = 1U;
     const uint64_t dataTypeSize = GetHcclDataTypeSize(commParam->dataType);
-    uint64_t meshFirstPermille = ccuParam_.parallelDataSplitRatioPermille;
-    if (meshFirstPermille == 0U || meshFirstPermille > PARALLEL_SPLIT_RATIO_PERMILLE_BASE) {
-        meshFirstPermille = PARALLEL_SPLIT_RATIO_PERMILLE_HALF;
-    }
     const uint64_t totalSize = commParam->count * dataTypeSize;
-    const uint64_t part0Size =
-        (commParam->count * meshFirstPermille / PARALLEL_SPLIT_RATIO_PERMILLE_BASE) * dataTypeSize;
+    const uint64_t part0Size = (commParam->count / 2U) * dataTypeSize;
     const uint64_t part1Size = totalSize - part0Size;
     const uint64_t repeatOffset = totalSize * ccuParam_.repeatIndex;
     const uint64_t outputStride = commParam->strideCount == 0U ? totalSize : commParam->strideCount * dataTypeSize;

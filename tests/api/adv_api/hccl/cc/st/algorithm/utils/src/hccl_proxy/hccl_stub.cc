@@ -16,7 +16,6 @@
 #include "hccl_common.h"
 #include "hccl_rank_graph.h"
 #include "acl/acl.h"
-#include <map>
 #include <memory>
 #include <iostream>
 #include <utility>
@@ -50,9 +49,6 @@ HcclResult ClearAsccommBinaryCapture(void*) { return HCCL_SUCCESS; }
 
 uint32_t g_hcclEngineCtxCopyCallCount = 0;
 uint32_t g_stubEndpointBwCoeff = 1; // 均匀带宽：双 die 场景 dieSplitRatio=0.5（0 会导致 p0+p1=0 不切分）
-int32_t g_stubEndpointInfoFailRank = -1; // 等于该值的 rank 查询链路属性时返回失败；负数表示不模拟失败
-// 按 rank 指定带宽系数，用于模拟各 rank 链路属性不同的组网；未指定的 rank 仍使用 g_stubEndpointBwCoeff
-std::map<uint32_t, uint32_t> g_stubEndpointBwCoeffByRank;
 } // namespace mc2_ops_hccl
 
 namespace {
@@ -211,15 +207,10 @@ HcclResult HcclRankGraphGetEndpointInfo(
     void* info)
 {
     uint32_t* intInfo = static_cast<uint32_t*>(info);
-    if (static_cast<int32_t>(rankId) == mc2_ops_hccl::g_stubEndpointInfoFailRank) {
-        return HCCL_E_INTERNAL;
-    }
     if (endpointAttr == EndpointAttr::ENDPOINT_ATTR_DIE_ID) {
         *intInfo = (endpointDesc->loc.device.devPhyId >= 4) ? 1 : 0;
     } else if (endpointAttr == EndpointAttr::ENDPOINT_ATTR_BW_COEFF) {
-        const auto coeff = mc2_ops_hccl::g_stubEndpointBwCoeffByRank.find(rankId);
-        *intInfo = (coeff != mc2_ops_hccl::g_stubEndpointBwCoeffByRank.end()) ? coeff->second :
-                                                                                mc2_ops_hccl::g_stubEndpointBwCoeff;
+        *intInfo = mc2_ops_hccl::g_stubEndpointBwCoeff;
     } else {
         *intInfo = 0;
     }
