@@ -633,8 +633,9 @@ struct GetPadValueType {
     using Type = T;
 };
 
-#if defined(__NPU_ARCH__) && \
-    (((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
+#if defined(__NPU_ARCH__) &&                                                                                 \
+    ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || \
+     (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163))
 // To support FP8 datacopypad, pad type needs transfer to b8
 template <>
 struct GetPadValueType<fp8_e5m2_t> {
@@ -655,7 +656,10 @@ template <>
 struct GetPadValueType<hifloat8_t> {
     using Type = uint8_t;
 };
+#endif
 
+#if defined(__NPU_ARCH__) && \
+    (((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201)) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162))
 // To support FP4 datacopypad, pad type needs transfer to b8
 template <>
 struct GetPadValueType<fp4x2_e1m2_t> {

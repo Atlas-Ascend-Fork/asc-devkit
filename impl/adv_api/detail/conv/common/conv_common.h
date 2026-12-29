@@ -35,6 +35,7 @@ enum class ConvDtype : uint32_t {
     UINT32,
     INT64,
     UINT64,
+    FLOAT8,
     CONVDTYPEMAX
 };
 } // namespace ConvCommonApi
