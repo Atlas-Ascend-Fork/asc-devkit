@@ -227,18 +227,13 @@ __aicore__ inline void MmadMx(__cc__ T* dst, __ca__ U* fm, __cb__ S* filter, __c
 | fp4x2_e2m1_t | fp4x2_e2m1_t | fp8_e8m0_t | float | float |
 | fp8_e4m3fn_t | hifloat4x2_t   | fp8_e8m0_t | float | float |
 | fp8_e4m3fn_t | fp4x2_e2m1_t | fp8_e8m0_t | float | float |
-| fp8_e4m3fn_t | fp4x2_e1m2_t | fp8_e8m0_t | float | float |
 | fp8_e4m3fn_t | fp8_e4m3fn_t | fp8_e8m0_t | float | float |
 | fp8_e4m3fn_t | fp8_e5m2_t | fp8_e8m0_t | float | float |
 | fp8_e5m2_t | fp8_e4m3fn_t | fp8_e8m0_t | float | float |
 | fp8_e5m2_t | fp8_e5m2_t | fp8_e8m0_t | float | float |
-| fp8_e5m2_t | fp4x2_e2m1_t | fp8_e8m0_t | float | float |
-| fp8_e5m2_t | fp4x2_e1m2_t | fp8_e8m0_t | float | float |
 | half         | fp4x2_e2m1_t | fp8_e8m0_t | float | float |
-| half         | fp4x2_e1m2_t | fp8_e8m0_t | float | float |
 | half         | hifloat4x2_t   | fp8_e8m0_t | float | float |
 | bfloat16_t   | fp4x2_e2m1_t | fp8_e8m0_t | float | float |
-| bfloat16_t   | fp4x2_e1m2_t | fp8_e8m0_t | float | float |
 | bfloat16_t   | hifloat4x2_t   | fp8_e8m0_t | float | float |
 <!-- end id25 -->
 

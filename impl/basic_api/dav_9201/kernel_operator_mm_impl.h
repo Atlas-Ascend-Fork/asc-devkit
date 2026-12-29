@@ -541,10 +541,8 @@ __aicore__ constexpr bool IsMmadMxType()
         Tuple<float, hifloat4x2_t, hifloat4x2_t>, Tuple<float, mx_fp8_e4m3_t, hifloat4x2_t>,
         Tuple<float, mx_fp8_e4m3_t, mx_fp8_e4m3_t>, Tuple<float, mx_fp8_e4m3_t, mx_fp8_e5m2_t>,
         Tuple<float, mx_fp8_e5m2_t, mx_fp8_e4m3_t>, Tuple<float, mx_fp8_e5m2_t, mx_fp8_e5m2_t>,
-        Tuple<float, mx_fp8_e4m3_t, fp4x2_e2m1_t>, Tuple<float, mx_fp8_e4m3_t, fp4x2_e1m2_t>,
-        Tuple<float, mx_fp8_e5m2_t, fp4x2_e2m1_t>, Tuple<float, mx_fp8_e5m2_t, fp4x2_e1m2_t>,
-        Tuple<float, half, hifloat4x2_t>, Tuple<float, bfloat16_t, hifloat4x2_t>, Tuple<float, half, fp4x2_e1m2_t>,
-        Tuple<float, half, fp4x2_e2m1_t>, Tuple<float, bfloat16_t, fp4x2_e1m2_t>,
+        Tuple<float, mx_fp8_e4m3_t, fp4x2_e2m1_t>, Tuple<float, half, hifloat4x2_t>,
+        Tuple<float, bfloat16_t, hifloat4x2_t>, Tuple<float, half, fp4x2_e2m1_t>,
         Tuple<float, bfloat16_t, fp4x2_e2m1_t>>();
 }
 
@@ -782,10 +780,8 @@ __aicore__ constexpr bool IsMmadMxCalType()
         Tuple<float, hifloat4x2_t, hifloat4x2_t>, Tuple<float, fp8_e4m3fn_t, hifloat4x2_t>,
         Tuple<float, fp8_e4m3fn_t, fp8_e4m3fn_t>, Tuple<float, fp8_e4m3fn_t, fp8_e5m2_t>,
         Tuple<float, fp8_e5m2_t, fp8_e4m3fn_t>, Tuple<float, fp8_e5m2_t, fp8_e5m2_t>,
-        Tuple<float, fp8_e4m3fn_t, fp4x2_e2m1_t>, Tuple<float, fp8_e4m3fn_t, fp4x2_e1m2_t>,
-        Tuple<float, fp8_e5m2_t, fp4x2_e2m1_t>, Tuple<float, fp8_e5m2_t, fp4x2_e1m2_t>,
-        Tuple<float, half, hifloat4x2_t>, Tuple<float, bfloat16_t, hifloat4x2_t>, Tuple<float, half, fp4x2_e1m2_t>,
-        Tuple<float, half, fp4x2_e2m1_t>, Tuple<float, bfloat16_t, fp4x2_e1m2_t>,
+        Tuple<float, fp8_e4m3fn_t, fp4x2_e2m1_t>, Tuple<float, half, hifloat4x2_t>,
+        Tuple<float, bfloat16_t, hifloat4x2_t>, Tuple<float, half, fp4x2_e2m1_t>,
         Tuple<float, bfloat16_t, fp4x2_e2m1_t>>();
 }
 
