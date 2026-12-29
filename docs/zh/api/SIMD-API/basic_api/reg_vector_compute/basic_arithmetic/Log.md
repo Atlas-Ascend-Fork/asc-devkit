@@ -93,7 +93,7 @@ __simd_callee__ inline void Log(U& dstReg, U& srcReg, MaskReg& mask)
 | 参数名 | 描述 |
 | --- | --- |
 | T | 操作数数据类型。支持的数据类型请参考[数据类型](#数据类型)。 |
-| mode | 可配置为[MaskMergeMode](../aux_data_types/MaskMergeMode.md)枚举值或指向LogSpecificMode结构体的指针。<br>&bull; 配置MaskMergeMode：选择MERGING模式或ZEROING模式。<br>&nbsp;&nbsp;&bull; ZEROING模式下，mask未筛选的元素在dstReg中置零。<br>&nbsp;&nbsp;&bull; MERGING模式当前不支持。<br>&bull; 配置LogSpecificMode，定义如下：<br><code>enum class LogAlgo {<br>    INTRINSIC = 0,<br>    PRECISION_1ULP_FTZ_TRUE,<br>    PRECISION_1ULP_FTZ_FALSE,<br>};<br>struct LogSpecificMode {<br>    MaskMergeMode mrgMode = MaskMergeMode::ZEROING;<br>    LogAlgo algo = LogAlgo::INTRINSIC;<br>};</code><br>&bull; mrgMode：选择MERGING模式或ZEROING模式。<br>&bull; algo：用于选择Log算法及配置Subnormal模式，详细说明请参考[关键特性说明](#关键特性说明)。<br>&nbsp;&nbsp;&bull; LogAlgo::INTRINSIC：默认算法，最大精度误差为1ulp。对于half、float类型，Subnormal处理受编译选项--cce-ftz控制（默认值为true）。<br>&nbsp;&nbsp;&bull; LogAlgo::PRECISION_1ULP_FTZ_TRUE：使用单指令计算，最大精度误差为1ulp。<br>&nbsp;&nbsp;&bull; LogAlgo::PRECISION_1ULP_FTZ_FALSE：通过软件仿真实现，支持Subnormal数据计算，最大精度误差为1ulp。 |
+| mode | 可配置为[MaskMergeMode](../aux_data_types/MaskMergeMode.md)枚举值或指向LogSpecificMode结构体的指针。<br>&bull; 配置MaskMergeMode：选择MERGING模式或ZEROING模式。<br>&nbsp;&nbsp;&bull; ZEROING模式下，mask未筛选的元素在dstReg中置零。<br>&nbsp;&nbsp;&bull; MERGING模式当前不支持。<br>&bull; 配置LogSpecificMode，定义如下：<br><code>enum class LogAlgo {<br>    INTRINSIC = 0,<br>    PRECISION_1ULP_FTZ_TRUE,<br>    PRECISION_1ULP_FTZ_FALSE,<br>};<br>struct LogSpecificMode {<br>    MaskMergeMode mrgMode = MaskMergeMode::ZEROING;<br>    LogAlgo algo = LogAlgo::INTRINSIC;<br>};</code><br>&bull; mrgMode：选择MERGING模式或ZEROING模式。<br>&bull; algo：用于选择Log算法及配置Subnormal模式，详细说明请参考[关键特性说明](#关键特性说明)。<br>&nbsp;&nbsp;&bull; LogAlgo::INTRINSIC：默认算法。对于half、float类型，Subnormal处理受编译选项--cce-ftz控制（默认值为true），最大精度误差均为1ulp。<br>&nbsp;&nbsp;&bull; LogAlgo::PRECISION_1ULP_FTZ_TRUE：使用单指令计算，half结果按FTZ模式清零；对于half、float类型，最大精度误差均为1ulp。<br>&nbsp;&nbsp;&bull; LogAlgo::PRECISION_1ULP_FTZ_FALSE：half使用单指令计算并保留Subnormal；float使用软仿实现支持Subnormal数据计算。对于half、float类型，最大精度误差均为1ulp。 |
 | U | 源操作数和目的操作数的[RegTensor](../register_data_types/RegTensor.md)类型，例如RegTensor&lt;half&gt;，由编译器自动推导，用户不需要填写。 |
 
 **表2**  参数说明
@@ -120,7 +120,7 @@ __simd_callee__ inline void Log(U& dstReg, U& srcReg, MaskReg& mask)
 
 ### 最大精度误差
 
-LogAlgo::INTRINSIC、LogAlgo::PRECISION_1ULP_FTZ_TRUE和LogAlgo::PRECISION_1ULP_FTZ_FALSE的最大精度误差均为1ulp。
+LogAlgo::INTRINSIC、LogAlgo::PRECISION_1ULP_FTZ_TRUE和LogAlgo::PRECISION_1ULP_FTZ_FALSE对half和float数据类型的最大精度误差均为1ulp。
 
 ### 配置Subnormal模式
 
@@ -132,12 +132,13 @@ LogAlgo::INTRINSIC为默认算法。--cce-ftz=false时保留Subnormal；--cce-ft
 
 #### 显式指定的算法
 
-- LogAlgo::PRECISION_1ULP_FTZ_TRUE使用单指令计算，始终采用FTZ模式。
-- LogAlgo::PRECISION_1ULP_FTZ_FALSE通过软件仿真实现，支持Subnormal数据计算。
+- LogAlgo::PRECISION_1ULP_FTZ_TRUE使用硬件指令计算，half结果再按FTZ模式清零，始终采用FTZ模式。
+- LogAlgo::PRECISION_1ULP_FTZ_FALSE对half使用硬件指令计算并保留Subnormal；对float使用软仿实现支持Subnormal数据计算。
 
 #### 使用建议
 
-由于保留Subnormal的计算行为通过软件仿真实现，在--cce-ftz=true（默认值）时，一般场景建议使用默认的LogAlgo::INTRINSIC或显式选择LogAlgo::PRECISION_1ULP_FTZ_TRUE，以获得更好的性能；需要精确输出Subnormal时，使用LogAlgo::PRECISION_1ULP_FTZ_FALSE。
+对于half，FTZ模式在硬件指令计算后由软件将Subnormal结果清零。在--cce-ftz=true（默认值）时，一般场景建议使用默认的LogAlgo::INTRINSIC或显式选择LogAlgo::PRECISION_1ULP_FTZ_TRUE；需要保留Subnormal时，使用LogAlgo::PRECISION_1ULP_FTZ_FALSE。
+对于float，使用默认的LogAlgo::INTRINSIC并设置--cce-ftz=false，或显式指定LogAlgo::PRECISION_1ULP_FTZ_FALSE，可通过软仿实现保留Subnormal；使用默认的LogAlgo::INTRINSIC且需要将Subnormal清零时，可设置--cce-ftz=true（默认值），也可显式指定LogAlgo::PRECISION_1ULP_FTZ_TRUE。
 
 ## 调用示例<a name="section642mcpsimp"></a>
 

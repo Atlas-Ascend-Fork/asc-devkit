@@ -1263,7 +1263,7 @@ __simd_callee__ inline void DivIEEE754FloatImpl(
     Select(dst, (RegTensor<float>&)tmp0, dst, maskNan);
 }
 
-__simd_callee__ inline void DivFlushSubnormalHalf(RegTensor<half>& dst, MaskReg& mask)
+__simd_callee__ inline void FlushSubnormalHalf(RegTensor<half>& dst, MaskReg& mask)
 {
     constexpr uint16_t signBit = 0x8000;
     constexpr uint16_t exponentMask = 0x7C00;
@@ -1341,7 +1341,7 @@ __simd_callee__ inline void DivImpl(U& dstReg, U& srcReg0, U& srcReg1, MaskReg& 
         constexpr bool needFtz = ftzByAlgo;
 #endif
         if constexpr (needFtz) {
-            DivFlushSubnormalHalf(dstReg, mask);
+            FlushSubnormalHalf(dstReg, mask);
         }
     } else if constexpr (SupportType<ActualT, float>()) {
 #if !defined(__ASC_FTZ__)

@@ -259,7 +259,19 @@ __simd_callee__ inline void ExpImpl(U& dstReg, U& srcReg, MaskReg& mask)
         SupportEnum<sprMode.mrgMode, MaskMergeMode::ZEROING>(),
         "current Exp api only supported Mode ZEROING on current device!");
     constexpr auto modeValue = GetMaskMergeMode<sprMode.mrgMode>();
-    if constexpr (
+    if constexpr (SupportType<ActualT, half>()) {
+        vexp(dstReg, srcReg, mask, modeValue);
+        constexpr bool ftzByAlgo = sprMode.algo == ExpAlgo::PRECISION_1ULP_FTZ_TRUE;
+#if defined(__ASC_FTZ__)
+        constexpr bool ftzFollowsFlag = sprMode.algo == ExpAlgo::INTRINSIC;
+        constexpr bool needFtz = ftzByAlgo || ftzFollowsFlag;
+#else
+        constexpr bool needFtz = ftzByAlgo;
+#endif
+        if constexpr (needFtz) {
+            FlushSubnormalHalf(dstReg, mask);
+        }
+    } else if constexpr (
         sprMode.algo == ExpAlgo::PRECISION_1ULP_FTZ_FALSE
 #if !defined(__ASC_FTZ__)
         || sprMode.algo == ExpAlgo::INTRINSIC
@@ -269,21 +281,12 @@ __simd_callee__ inline void ExpImpl(U& dstReg, U& srcReg, MaskReg& mask)
         U tmpReg;
         // Preserve srcReg for compensation when the source and destination alias.
         U expReg;
-        if constexpr (SupportType<ActualT, float>()) {
-            NotNumUnion subnormalBound;
-            subnormalBound.i = 0x7fffff;
-            vexp(expReg, srcReg, mask, modeValue);
-            vcmps_le(maskSubnormal, expReg, subnormalBound.f, mask);
-            ExpPrecision(tmpReg, srcReg, maskSubnormal);
-            vsel(dstReg, tmpReg, expReg, maskSubnormal);
-        } else {
-            NotNumUnion subnormalBound;
-            subnormalBound.i = 0x3ff;
-            vexp(expReg, srcReg, mask, modeValue);
-            vcmps_le(maskSubnormal, expReg, subnormalBound.f, mask);
-            ExpPrecision(tmpReg, srcReg, maskSubnormal);
-            vsel(dstReg, tmpReg, expReg, maskSubnormal);
-        }
+        NotNumUnion subnormalBound;
+        subnormalBound.i = 0x7fffff;
+        vexp(expReg, srcReg, mask, modeValue);
+        vcmps_le(maskSubnormal, expReg, subnormalBound.f, mask);
+        ExpPrecision(tmpReg, srcReg, maskSubnormal);
+        vsel(dstReg, tmpReg, expReg, maskSubnormal);
     } else {
         vexp(dstReg, srcReg, mask, modeValue);
     }
@@ -403,42 +406,38 @@ __simd_callee__ inline void SqrtImpl(U& dstReg, U& srcReg, MaskReg& mask)
 #else
             constexpr bool useHardwareSqrt = sprMode.algo != SqrtAlgo::PRECISION_1ULP_FTZ_FALSE;
 #endif
-            if constexpr (useHardwareSqrt) {
+            if constexpr (SupportType<ActualT, half>()) {
+                vsqrt(dstReg, srcReg, mask, modeValue);
+                constexpr bool ftzByAlgo = sprMode.algo == SqrtAlgo::PRECISION_1ULP_FTZ_TRUE;
+#if defined(__ASC_FTZ__)
+                constexpr bool ftzFollowsFlag = sprMode.algo == SqrtAlgo::INTRINSIC;
+                constexpr bool needFtz = ftzByAlgo || ftzFollowsFlag;
+#else
+                constexpr bool needFtz = ftzByAlgo;
+#endif
+                if constexpr (needFtz) {
+                    FlushSubnormalHalf(dstReg, mask);
+                }
+            } else if constexpr (useHardwareSqrt) {
                 vsqrt(dstReg, srcReg, mask, modeValue);
             } else {
                 RegTensor<ActualT> tmpReg;
                 RegTensor<ActualT> dstRegCopy;
                 RegTensor<ActualT> srcRegCopy = srcReg;
                 MaskReg cmpMaskReg;
-                if constexpr (IsSameType<ActualT, half>::value) {
-                    HalfUnion multiplyFactor0;
-                    multiplyFactor0.i = 0x6C00;
-                    HalfUnion multiplyFactor1;
-                    multiplyFactor1.i = 0x2400;
-                    HalfUnion subnormalThreshold;
-                    subnormalThreshold.i = 0x03FF;
+                NotNumUnion multiplyFactor0;
+                multiplyFactor0.i = 0x4B800000;
+                NotNumUnion multiplyFactor1;
+                multiplyFactor1.i = 0x39800000;
+                NotNumUnion subnormalThreshold;
+                subnormalThreshold.i = 0x007FFFFF;
 
-                    vcmps_le(cmpMaskReg, srcRegCopy, subnormalThreshold.f, mask);
-                    vmuls(tmpReg, srcRegCopy, multiplyFactor0.f, mask, modeValue);
-                    vsel(srcRegCopy, tmpReg, srcRegCopy, cmpMaskReg);
-                    vsqrt(dstRegCopy, srcRegCopy, mask, modeValue);
-                    vmuls(tmpReg, dstRegCopy, multiplyFactor1.f, mask, modeValue);
-                    vsel(dstReg, tmpReg, dstRegCopy, cmpMaskReg);
-                } else if constexpr (IsSameType<ActualT, float>::value) {
-                    NotNumUnion multiplyFactor0;
-                    multiplyFactor0.i = 0x4B800000;
-                    NotNumUnion multiplyFactor1;
-                    multiplyFactor1.i = 0x39800000;
-                    NotNumUnion subnormalThreshold;
-                    subnormalThreshold.i = 0x007FFFFF;
-
-                    vcmps_le(cmpMaskReg, srcRegCopy, subnormalThreshold.f, mask);
-                    vmuls(tmpReg, srcRegCopy, multiplyFactor0.f, mask, modeValue);
-                    vsel(srcRegCopy, tmpReg, srcRegCopy, cmpMaskReg);
-                    vsqrt(dstRegCopy, srcRegCopy, mask, modeValue);
-                    vmuls(tmpReg, dstRegCopy, multiplyFactor1.f, mask, modeValue);
-                    vsel(dstReg, tmpReg, dstRegCopy, cmpMaskReg);
-                }
+                vcmps_le(cmpMaskReg, srcRegCopy, subnormalThreshold.f, mask);
+                vmuls(tmpReg, srcRegCopy, multiplyFactor0.f, mask, modeValue);
+                vsel(srcRegCopy, tmpReg, srcRegCopy, cmpMaskReg);
+                vsqrt(dstRegCopy, srcRegCopy, mask, modeValue);
+                vmuls(tmpReg, dstRegCopy, multiplyFactor1.f, mask, modeValue);
+                vsel(dstReg, tmpReg, dstRegCopy, cmpMaskReg);
             }
         }
     }
@@ -450,47 +449,40 @@ __simd_callee__ inline void LnCompute(U& dstReg, U& srcReg, MaskReg& mask)
     using ActualT = typename U::ActualT;
     constexpr LogSpecificMode sprMode = Internal::GetLogSpecificMode(mode);
     constexpr auto modeValue = GetMaskMergeMode<sprMode.mrgMode>();
-    if constexpr (
+    if constexpr (SupportType<ActualT, half>()) {
+        vln(dstReg, srcReg, mask, modeValue);
+        constexpr bool ftzByAlgo = sprMode.algo == LogAlgo::PRECISION_1ULP_FTZ_TRUE;
+#if defined(__ASC_FTZ__)
+        constexpr bool ftzFollowsFlag = sprMode.algo == LogAlgo::INTRINSIC;
+        constexpr bool needFtz = ftzByAlgo || ftzFollowsFlag;
+#else
+        constexpr bool needFtz = ftzByAlgo;
+#endif
+        if constexpr (needFtz) {
+            FlushSubnormalHalf(dstReg, mask);
+        }
+    } else if constexpr (
         sprMode.algo == LogAlgo::PRECISION_1ULP_FTZ_FALSE
 #if !defined(__ASC_FTZ__)
         || sprMode.algo == LogAlgo::INTRINSIC
 #endif
     ) {
-        if constexpr (IsSameType<ActualT, half>::value) {
-            HalfUnion multiplyFactor;
-            multiplyFactor.i = 0x6400; // 2^10
-            HalfUnion subnormalThreshold;
-            subnormalThreshold.i = 0x03FF;
-            const half compensationFactor = -6.931471805599453094172; // -Ln(2^10);
-            RegTensor<ActualT> tmpReg;
-            RegTensor<ActualT> dstRegCopy;
-            RegTensor<ActualT> srcRegCopy = srcReg;
-            MaskReg cmpMaskReg;
+        NotNumUnion multiplyFactor;
+        multiplyFactor.i = 0x4B000000; // 2^23;
+        NotNumUnion subnormalThreshold;
+        subnormalThreshold.i = 0x007FFFFF;
+        constexpr float compensationFactor = -15.9423851528787421; // -Ln(2^23);
+        RegTensor<ActualT> tmpReg;
+        RegTensor<ActualT> dstRegCopy;
+        RegTensor<ActualT> srcRegCopy = srcReg;
+        MaskReg cmpMaskReg;
 
-            vcmps_le(cmpMaskReg, srcRegCopy, subnormalThreshold.f, mask);
-            vmuls(tmpReg, srcRegCopy, multiplyFactor.f, mask, modeValue);
-            vsel(srcRegCopy, tmpReg, srcRegCopy, cmpMaskReg);
-            vln(dstRegCopy, srcRegCopy, mask, modeValue);
-            vadds(tmpReg, dstRegCopy, compensationFactor, mask, modeValue);
-            vsel(dstReg, tmpReg, dstRegCopy, cmpMaskReg);
-        } else {
-            NotNumUnion multiplyFactor;
-            multiplyFactor.i = 0x4B000000; // 2^23;
-            NotNumUnion subnormalThreshold;
-            subnormalThreshold.i = 0x007FFFFF;
-            constexpr float compensationFactor = -15.9423851528787421; // -Ln(2^23);
-            RegTensor<ActualT> tmpReg;
-            RegTensor<ActualT> dstRegCopy;
-            RegTensor<ActualT> srcRegCopy = srcReg;
-            MaskReg cmpMaskReg;
-
-            vcmps_le(cmpMaskReg, srcRegCopy, subnormalThreshold.f, mask);
-            vmuls(tmpReg, srcRegCopy, multiplyFactor.f, mask, modeValue);
-            vsel(srcRegCopy, tmpReg, srcRegCopy, cmpMaskReg);
-            vln(dstRegCopy, srcRegCopy, mask, modeValue);
-            vadds(tmpReg, dstRegCopy, compensationFactor, mask, modeValue);
-            vsel(dstReg, tmpReg, dstRegCopy, cmpMaskReg);
-        }
+        vcmps_le(cmpMaskReg, srcRegCopy, subnormalThreshold.f, mask);
+        vmuls(tmpReg, srcRegCopy, multiplyFactor.f, mask, modeValue);
+        vsel(srcRegCopy, tmpReg, srcRegCopy, cmpMaskReg);
+        vln(dstRegCopy, srcRegCopy, mask, modeValue);
+        vadds(tmpReg, dstRegCopy, compensationFactor, mask, modeValue);
+        vsel(dstReg, tmpReg, dstRegCopy, cmpMaskReg);
     } else {
         vln(dstReg, srcReg, mask, modeValue);
     }
@@ -524,6 +516,9 @@ __simd_callee__ inline void LogImpl(U& dstReg, U& srcReg, MaskReg& mask)
         } else if constexpr (sprMode.algo == LnAlgo::PRECISION_1ULP_FTZ_TRUE) {
             constexpr auto modeValue = GetMaskMergeMode<sprMode.mrgMode>();
             vln(dstReg, srcReg, mask, modeValue);
+            if constexpr (SupportType<ActualT, half>()) {
+                FlushSubnormalHalf(dstReg, mask);
+            }
         } else {
             static constexpr AscendC::Reg::LogSpecificMode logMode = {MaskMergeMode::ZEROING, LogAlgo::INTRINSIC};
             LnCompute<T, U, &logMode>(dstReg, srcReg, mask);
@@ -536,6 +531,9 @@ __simd_callee__ inline void LogImpl(U& dstReg, U& srcReg, MaskReg& mask)
 #else
         constexpr auto modeValue = GetMaskMergeMode<mode>();
         vln(dstReg, srcReg, mask, modeValue);
+        if constexpr (SupportType<ActualT, half>()) {
+            FlushSubnormalHalf(dstReg, mask);
+        }
 #endif
     }
 }

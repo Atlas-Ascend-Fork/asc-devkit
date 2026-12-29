@@ -93,7 +93,7 @@ __simd_callee__ inline void Sqrt(U& dstReg, U& srcReg, MaskReg& mask)
 | 参数名 | 描述 |
 | --- | --- |
 | T | 操作数数据类型。支持的数据类型请参考[数据类型](#数据类型)。 |
-| mode | 可配置为[MaskMergeMode](../aux_data_types/MaskMergeMode.md)枚举值或指向SqrtSpecificMode结构体的指针。<br>&bull; 配置MaskMergeMode：选择MERGING模式或ZEROING模式。<br>&nbsp;&nbsp;&bull; ZEROING模式下，mask未筛选的元素在dstReg中置零。<br>&nbsp;&nbsp;&bull; MERGING模式当前不支持。<br>&bull; 配置SqrtSpecificMode，定义如下：<br><code>enum class SqrtAlgo {<br>    INTRINSIC = 0,<br>    FAST_INVERSE,<br>    PRECISION_1ULP_FTZ_TRUE,<br>    PRECISION_0ULP_FTZ_FALSE,<br>    PRECISION_1ULP_FTZ_FALSE,<br>};<br>struct SqrtSpecificMode {<br>    MaskMergeMode mrgMode = MaskMergeMode::ZEROING;<br>    bool precisionMode = false;<br>    SqrtAlgo algo = SqrtAlgo::INTRINSIC;<br>};</code><br>&bull; mrgMode：选择MERGING模式或ZEROING模式。<br>&bull; precisionMode：用于配置精度模式。当precisionMode为true时，使能更高精度的Sqrt计算，使用快速求逆算法得出结果。该算法目前只针对float数据类型生效。<br>&bull; algo：用于选择Sqrt算法及配置Subnormal模式，详细说明请参考[关键特性说明](#关键特性说明)。<br>&nbsp;&nbsp;&bull; SqrtAlgo::INTRINSIC：默认算法，最大精度误差为1ulp。对于half、float类型，Subnormal处理受编译选项--cce-ftz控制（默认值为true）。<br>&nbsp;&nbsp;&bull; SqrtAlgo::PRECISION_1ULP_FTZ_TRUE：使用单指令计算，最大精度误差为1ulp。<br>&nbsp;&nbsp;&bull; SqrtAlgo::FAST_INVERSE和SqrtAlgo::PRECISION_0ULP_FTZ_FALSE：使用快速求逆算法得出结果。目前，该算法仅支持float类型，并在该模式下支持Subnormal数据计算。<br>&nbsp;&nbsp;&bull; SqrtAlgo::PRECISION_1ULP_FTZ_FALSE：最大精度误差为1ulp，支持half类型的Subnormal数据计算。 |
+| mode | 可配置为[MaskMergeMode](../aux_data_types/MaskMergeMode.md)枚举值或指向SqrtSpecificMode结构体的指针。<br>&bull; 配置MaskMergeMode：选择MERGING模式或ZEROING模式。<br>&nbsp;&nbsp;&bull; ZEROING模式下，mask未筛选的元素在dstReg中置零。<br>&nbsp;&nbsp;&bull; MERGING模式当前不支持。<br>&bull; 配置SqrtSpecificMode，定义如下：<br><code>enum class SqrtAlgo {<br>    INTRINSIC = 0,<br>    FAST_INVERSE,<br>    PRECISION_1ULP_FTZ_TRUE,<br>    PRECISION_0ULP_FTZ_FALSE,<br>    PRECISION_1ULP_FTZ_FALSE,<br>};<br>struct SqrtSpecificMode {<br>    MaskMergeMode mrgMode = MaskMergeMode::ZEROING;<br>    bool precisionMode = false;<br>    SqrtAlgo algo = SqrtAlgo::INTRINSIC;<br>};</code><br>&bull; mrgMode：选择MERGING模式或ZEROING模式。<br>&bull; precisionMode：用于配置精度模式。当precisionMode为true时，使能更高精度的Sqrt计算，使用快速求逆算法得出结果。该算法目前只针对float数据类型生效。<br>&bull; algo：用于选择Sqrt算法及配置Subnormal模式，详细说明请参考[关键特性说明](#关键特性说明)。<br>&nbsp;&nbsp;&bull; SqrtAlgo::INTRINSIC：默认算法。对于half、float类型，Subnormal处理受编译选项--cce-ftz控制（默认值为true），最大精度误差均为1ulp。<br>&nbsp;&nbsp;&bull; SqrtAlgo::PRECISION_1ULP_FTZ_TRUE：使用单指令计算，half结果按FTZ模式清零；对于half、float类型，最大精度误差均为1ulp。<br>&nbsp;&nbsp;&bull; SqrtAlgo::FAST_INVERSE和SqrtAlgo::PRECISION_0ULP_FTZ_FALSE：使用快速求逆算法得出结果。目前，该算法仅支持float类型，并在该模式下支持Subnormal数据计算。<br>&nbsp;&nbsp;&bull; SqrtAlgo::PRECISION_1ULP_FTZ_FALSE：half使用单指令计算并保留Subnormal；float使用软仿实现支持Subnormal数据计算。对于half、float类型，最大精度误差均为1ulp。 |
 | U | 源操作数和目的操作数的[RegTensor](../register_data_types/RegTensor.md)类型，例如RegTensor&lt;half&gt;，由编译器自动推导，用户不需要填写。 |
 
 **表 2**  参数说明
@@ -124,7 +124,7 @@ __simd_callee__ inline void Sqrt(U& dstReg, U& srcReg, MaskReg& mask)
 
 - precisionMode设置为true时，使用快速求逆算法进行高精度计算，最大精度误差为0ulp。
 - precisionMode设置为false时：
-  - 最大精度误差为1ulp：SqrtAlgo::INTRINSIC、SqrtAlgo::PRECISION_1ULP_FTZ_TRUE和SqrtAlgo::PRECISION_1ULP_FTZ_FALSE。
+  - SqrtAlgo::INTRINSIC、SqrtAlgo::PRECISION_1ULP_FTZ_TRUE和SqrtAlgo::PRECISION_1ULP_FTZ_FALSE对half和float数据类型的最大精度误差均为1ulp。
   - 最大精度误差为0ulp：SqrtAlgo::FAST_INVERSE和SqrtAlgo::PRECISION_0ULP_FTZ_FALSE。
 
 ### 配置Subnormal模式
@@ -137,13 +137,14 @@ SqrtAlgo::INTRINSIC为默认算法，支持half和float类型。--cce-ftz=false�
 
 #### 显式指定的算法
 
-- SqrtAlgo::PRECISION_1ULP_FTZ_TRUE使用单指令计算，始终采用FTZ模式。
+- SqrtAlgo::PRECISION_1ULP_FTZ_TRUE使用硬件指令计算，half结果再按FTZ模式清零，始终采用FTZ模式。
 - SqrtAlgo::FAST_INVERSE和SqrtAlgo::PRECISION_0ULP_FTZ_FALSE使用快速求逆算法，仅支持float类型，并支持Subnormal数据计算。
-- SqrtAlgo::PRECISION_1ULP_FTZ_FALSE支持half类型的Subnormal数据计算。
+- SqrtAlgo::PRECISION_1ULP_FTZ_FALSE对half使用硬件指令计算并保留Subnormal；对float使用软仿实现支持Subnormal数据计算。
 
 #### 使用建议
 
-由于保留Subnormal的计算行为通过软件仿真实现，在--cce-ftz=true（默认值）时，一般场景建议使用默认的SqrtAlgo::INTRINSIC或显式选择SqrtAlgo::PRECISION_1ULP_FTZ_TRUE，以获得更好的性能；需要精确输出Subnormal时，使用SqrtAlgo::FAST_INVERSE、SqrtAlgo::PRECISION_0ULP_FTZ_FALSE或SqrtAlgo::PRECISION_1ULP_FTZ_FALSE。
+对于half，FTZ模式在硬件指令计算后由软件将Subnormal结果清零。在--cce-ftz=true（默认值）时，一般场景建议使用默认的SqrtAlgo::INTRINSIC或显式选择SqrtAlgo::PRECISION_1ULP_FTZ_TRUE；需要保留Subnormal时，使用SqrtAlgo::PRECISION_1ULP_FTZ_FALSE。
+对于float，使用默认的SqrtAlgo::INTRINSIC并设置--cce-ftz=false，或显式指定SqrtAlgo::PRECISION_1ULP_FTZ_FALSE，可通过软仿实现保留Subnormal；SqrtAlgo::FAST_INVERSE、SqrtAlgo::PRECISION_0ULP_FTZ_FALSE以及precisionMode=true均通过快速求逆算法支持Subnormal。precisionMode=false且使用默认的SqrtAlgo::INTRINSIC时，若需要将Subnormal清零，可设置--cce-ftz=true（默认值），也可显式指定SqrtAlgo::PRECISION_1ULP_FTZ_TRUE。
 
 **表 3**  Sqrt Subnormal示例
 
