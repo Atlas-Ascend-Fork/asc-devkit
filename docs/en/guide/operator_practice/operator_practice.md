@@ -114,7 +114,6 @@
   - [Memory Access](./simt_operator_optimization/memory_access/memory_access.md)
     - [Memory Access Merging](./simt_operator_optimization/memory_access/memory_access_merge.md)
     - [Avoiding UB Bank Conflicts](./simt_operator_optimization/memory_access/avoid_ub_bank_conflict_simt.md)
-    - [DCache Access Optimization](./simt_operator_optimization/memory_access/dcache_access.md)
     - [Improving Transfer Efficiency Through Type Alignment](./simt_operator_optimization/memory_access/type_alignment_transfer.md)
     - [Improving Efficiency with Short Vector Types](./simt_operator_optimization/memory_access/short_vector_efficiency.md)
     - [Improving Hash Table Lookup Efficiency with SoA Layout](./simt_operator_optimization/memory_access/soa_layout_efficiency.md)

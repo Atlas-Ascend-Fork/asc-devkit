@@ -4,7 +4,6 @@
 
 - [Memory Access Merging](./memory_access_merge.md)
 - [Avoiding UB Bank Conflicts](./avoid_ub_bank_conflict_simt.md)
-- [DCache Access Optimization](./dcache_access.md)
 - [Improving Transfer Efficiency Through Type Alignment](./type_alignment_transfer.md)
 - [Improving Efficiency with Short Vector Types](./short_vector_efficiency.md)
 - [Improving Hash Table Lookup Efficiency with SoA Layout](./soa_layout_efficiency.md)
