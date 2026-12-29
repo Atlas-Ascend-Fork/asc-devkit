@@ -19,17 +19,17 @@
 | 接口 | 数据类型 |
 | --- | --- |
 | [`asc_copy_gm2l1`](../../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1.md) | `fp8_e8m0_t` |
-| [`asc_copy_gm2l1_align`](../../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md) |`fp8_e4m3fn_t`、`fp8_e5m2_t`、`fp8_e8m0_t`|
+| [`asc_copy_gm2l1_align`](../../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_align.md) |`fp8_e8m0_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`|
 | [`asc_copy_gm2l1_dn2nz`](../../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_dn2nz.md) | `fp8_e8m0_t` |
 | [`asc_copy_gm2l1_nd2nz`](../../SIMD-API/c_api/cube_datamove/cube_compute_load/asc_copy_gm2l1_nd2nz.md) | `fp8_e8m0_t` |
 
 ### 3、include/c_api/experimental/loadalign_exp.h
 
-本节中的实验接口需要启用`CANN_ASC_USE_EXPERIMENTAL`，下表列出解交织搬入接口新增支持的数据类型；接口稳定性和使用约束见各头文件。
+本节中的试验接口需要启用`CANN_ASC_USE_EXPERIMENTAL`，下表列出解交织搬入接口新增支持的数据类型；接口稳定性和使用约束见各头文件。
 
 | 接口 | 数据类型 |
 | --- | --- |
-| [`asc_loadalign_deintlv`](../../SIMD-API/c_api/experimental/asc_loadalign_deintlv.md) |`bfloat16_t`、`float`、`fp4x2_e1m2_t`、`fp4x2_e2m1_t`、`fp8_e4m3fn_t`、`fp8_e5m2_t`、`fp8_e8m0_t`、`half`、`hifloat8_t`、`int16_t`、`int32_t`、`int4b_t`、`int8_t`、`uint16_t`、`uint32_t`、`uint8_t`|
+| [`asc_loadalign_deintlv`](../../SIMD-API/c_api/experimental/asc_loadalign_deintlv.md) |`int4b_t`、`int8_t`、`uint8_t`、`fp4x2_e2m1_t`、`fp4x2_e1m2_t`、`hifloat8_t`、`fp8_e8m0_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`|
 
 ### 4、include/c_api/experimental/reg_arith_exp.h
 
@@ -43,12 +43,12 @@
 
 ### 5、include/c_api/experimental/reg_permute_sel_exp.h
 
-本节列出实验排列接口新增支持的数据类型。
+本节列出试验排列接口新增支持的数据类型。
 
 | 接口 | 数据类型 |
 | --- | --- |
-| [`asc_deintlv`](../../SIMD-API/c_api/experimental/asc_deintlv.md) |`bfloat16_t`、`float`、`fp8_e4m3fn_t`、`fp8_e5m2_t`、`fp8_e8m0_t`、`half`、`hifloat8_t`、`int16_t`、`int32_t`、`int8_t`、`uint16_t`、`uint32_t`、`uint8_t`|
-| [`asc_intlv`](../../SIMD-API/c_api/experimental/asc_intlv.md) |`bfloat16_t`、`float`、`fp8_e4m3fn_t`、`fp8_e5m2_t`、`fp8_e8m0_t`、`half`、`hifloat8_t`、`int16_t`、`int32_t`、`int8_t`、`uint16_t`、`uint32_t`、`uint8_t`|
+| [`asc_deintlv`](../../SIMD-API/c_api/experimental/asc_deintlv.md) |`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e8m0_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`|
+| [`asc_intlv`](../../SIMD-API/c_api/experimental/asc_intlv.md) |`int8_t`、`uint8_t`、`hifloat8_t`、`fp8_e8m0_t`、`fp8_e5m2_t`、`fp8_e4m3fn_t`、`int16_t`、`uint16_t`、`half`、`bfloat16_t`、`int32_t`、`uint32_t`、`float`|
 | [`asc_deintlv_b16`](../../SIMD-API/c_api/experimental/asc_deintlv.md) | `bool` |
 | [`asc_deintlv_b32`](../../SIMD-API/c_api/experimental/asc_deintlv.md) | `bool` |
 | [`asc_deintlv_b8`](../../SIMD-API/c_api/experimental/asc_deintlv.md) | `bool` |
