@@ -43,7 +43,7 @@ __aicore__ inline uint64_t DeQue(uint64_t& retValue)
 
 | 参数名 | 输入/输出 | 描述 |
 | :--- | :--- | :--- |
-| retValue | 输出 | 出队读取到的数据，以引用方式返回。 |
+| retValue | 输出 | 出队读取到的数据，仅在返回值为0时有效。 |
 
 ## 返回值说明
 
@@ -56,20 +56,22 @@ __aicore__ inline uint64_t DeQue(uint64_t& retValue)
 ## 约束说明
 
 - 调用本接口前需先通过[Init](GqmInit.md)接口完成队列初始化。
+- 同一核内连续调用GQM接口时，硬件不保证接口间的执行顺序。若依赖先后顺序，需调用[DataSyncBarrier](../../sync_control/intra_core_sync/DataSyncBarrier_ISASI.md)接口进行同步，模板参数传入`MemDsbT::DDR`。
 
 ## 调用示例
 
 ```cpp
-// gqmGm为Host侧申请并传入的Global Memory地址，需按4KB对齐，可用空间不少于4KB。
+// gqmGm为Host侧申请并传入的Global Memory地址，按4KiB对齐，大小为4KiB。
 uint64_t addr = reinterpret_cast<uint64_t>(gqmGm);
-uint64_t data = 1;
 AscendC::Gqm q;
 if (q.Init(addr, 496) != 0) {
     return;
 }
-if (q.EnQue(data) != 0) {
+if (q.EnQue(1) != 0) {
     return;
 }
 uint64_t val = 0;
-uint64_t ret = q.DeQue(val);
+if (q.DeQue(val) == 0) {
+    // 出队成功，使用读取到的数据val。
+}
 ```
