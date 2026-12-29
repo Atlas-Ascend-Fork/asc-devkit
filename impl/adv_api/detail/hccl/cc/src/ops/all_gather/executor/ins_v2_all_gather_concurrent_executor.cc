@@ -12,6 +12,7 @@
 #include "alg_data_trans_wrapper.h"
 #include "hccl_res.h"
 #include "ccu_alg_template_base.h"
+#include "template_utils.h"
 
 // AICPU template 头文件
 #include "ins_temp_all_gather_mesh_1D.h"
@@ -279,13 +280,24 @@ void InsV2AllGatherConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTempl
 
 template <typename AlgTopoMatch, typename InsAlgTemplate0, typename InsAlgTemplate1>
 void InsV2AllGatherConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAlgTemplate1>::GetParallelDataSplit(
-    const OpParam& param, std::vector<float>& splitDataSize) const
+    const OpParam& param, const TopoInfoWithNetLayerDetails& topoInfo, std::vector<float>& splitDataSize) const
 {
     u32 portNum0 = rankSize_ - 1; // mesh端口数为rank size - 1
     u32 portNum1 = CLOS_JETTY;
     if (param.engine == CommEngine::COMM_ENGINE_CCU) {
         portNum0 = MESH_BW;
         portNum1 = CLOS_BW;
+    } else if (IsConcurMeshMesh(param) && topoInfo.level0Topo == Level0Shape::MESH_1D) {
+        // 单层 MESH_1D + 两层网的 Z 轴绕行形态：Mesh 轴权重取直连链路数，CLOS 轴取单 peer 的
+        // port group 带宽系数之和。4P 下 Mesh 直连链路数仅为 3，固定 5:6 会把过多数据压到较慢的
+        // Mesh 轴，需保留拓扑推导权重以维持两轴负载均衡。
+        portNum0 = rankSize_ - 1;
+        uint64_t closWeight = 0;
+        if (!GetPortGroupSize(tmp1LinkMap_, closWeight)) {
+            HCCL_WARNING(
+                "[InsV2AllGatherConcurrentExecutor][GetParallelDataSplit] no clos channel, all data go through mesh.");
+        }
+        portNum1 = static_cast<u32>(closWeight);
     } else if (IsConcurMeshNhr(param)) {
         // concur[mesh,nhr] 沿用 Mesh+NHR 并发实现的固定两轴带宽权重，与对称内存无关。
         if (param.opExecuteConfig == OpExecuteConfig::AICPU_TS) {
@@ -433,7 +445,7 @@ HcclResult InsV2AllGatherConcurrentExecutor<AlgTopoMatch, InsAlgTemplate0, InsAl
 
     // 计算数据切分比例
     std::vector<float> dataSplitSize;
-    GetParallelDataSplit(param, dataSplitSize);
+    GetParallelDataSplit(param, resCtx.topoInfo, dataSplitSize);
 
     // 缓存切分
     u32 scratchMultiplierforTemp0 =
