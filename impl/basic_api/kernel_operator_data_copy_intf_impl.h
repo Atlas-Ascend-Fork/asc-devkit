@@ -1575,7 +1575,7 @@ __aicore__ inline void DataCopy(
     CheckTensorPos<U>(
         src, Hardware::L0C, "src", "CO1", "DataCopy from LocalTensor to LocalTensor with DataCopyCO12DstParams");
     ASCENDC_REPORT_OVERFLOW_MEM((CheckDataCopyTensorSizeOverflow(dst, src, intriParams)));
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201))
     if (GetPhyType((TPosition)dst.GetPosition()) == Hardware::L1) {
         if constexpr (SupportType<
                           Tuple<PrimT<U>, PrimT<T>>, Tuple<float, fp8_e4m3fn_t>, Tuple<float, hifloat8_t>,

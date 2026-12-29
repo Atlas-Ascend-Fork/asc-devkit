@@ -14,6 +14,8 @@ created_at: '2026-09-03T08:52:46Z'
 updated_at: '2026-10-20T07:46:54Z'
 platforms:
 - 310p
+- '950'
+- '960'
 ---
 
 # DataCopy（L0C到UB数据搬运）<a name="ZH-CN_TOPIC_0000002382867725"></a>
@@ -21,7 +23,7 @@ platforms:
 ## 产品支持情况<a name="section1550532418810"></a>
 
 <!-- npu="960" id1 -->
-- Ascend 960DT系列产品：不支持
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
 <!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持

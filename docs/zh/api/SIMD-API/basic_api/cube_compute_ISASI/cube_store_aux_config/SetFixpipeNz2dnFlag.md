@@ -13,6 +13,7 @@ created_at: '2026-12-24T12:38:36Z'
 updated_at: '2026-12-24T12:38:36Z'
 platforms:
 - '950'
+- '960'
 source_headers:
 - include/basic_api/kernel_operator_fixpipe_intf.h
 ---
@@ -22,7 +23,7 @@ source_headers:
 ## 产品支持情况
 
 <!-- npu="960" id1 -->
-- Ascend 960DT系列产品：不支持
+- Ascend 960DT系列产品：支持
 <!-- end id1 -->
 <!-- npu="950" id2 -->
 - Ascend 950PR&950DT系列产品：支持

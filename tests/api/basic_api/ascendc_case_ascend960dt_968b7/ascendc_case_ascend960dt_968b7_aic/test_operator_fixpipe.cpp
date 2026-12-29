@@ -9,6 +9,7 @@
  */
 #include <gtest/gtest.h>
 #include "kernel_operator.h"
+#include "mockcpp/mockcpp.hpp"
 #include "securec.h"
 
 using namespace std;
@@ -410,5 +411,58 @@ TEST_F(TEST_FIXPIPE_SPR, FIXPIPE_SPR)
     SetFixPipeConfig(quantPre, isUnitFlag);
     SetFixpipeNz2ndFlag(0, 0, 0);
     SetFixpipePreQuantFlag(0);
+}
+
+class TEST_FIXPIPE_NZ2DN : public testing::Test {
+protected:
+    void SetUp() override
+    {
+        SetGCoreType(1);
+        savedNz2dnParams = Internal::GetFixpipeNz2dnParams();
+        Internal::GetFixpipeNz2dnParams() = Nz2DnParams();
+    }
+
+    void TearDown() override
+    {
+        GlobalMockObject::verify();
+        KernelRaise::GetInstance().SetRaiseMode(true);
+        Internal::GetFixpipeNz2dnParams() = savedNz2dnParams;
+        SetGCoreType(0);
+    }
+
+    Nz2DnParams savedNz2dnParams;
+};
+
+TEST_F(TEST_FIXPIPE_NZ2DN, NZ2DN_FLAG_REGISTERS_MATCH_FIXPIPE)
+{
+    uint64_t loop3 = 0;
+    uint64_t channel = 0;
+    MOCKER(set_loop3_para).stubs().with(spy(loop3));
+    MOCKER(set_channel_para).stubs().with(spy(channel));
+    SetFixpipeNz2dnFlag(2, 240, 0x87654321U, 2);
+    EXPECT_EQ(loop3, (0x87654321ULL << 32) | (240ULL << 16) | 2ULL);
+    EXPECT_EQ(channel, 2ULL << 48);
+    const auto& config = Internal::GetFixpipeNz2dnParams();
+    EXPECT_EQ(config.dnNum, 2);
+    EXPECT_EQ(config.srcNzMatrixStride, 240);
+    EXPECT_EQ(config.dstDnMatrixStride, 0x87654321U);
+    EXPECT_EQ(config.srcNzC0Stride, 2);
+    SetGCoreType(2);
+    SetFixpipeNz2dnFlag(3, 128, 1024, 4);
+    EXPECT_EQ(loop3, (0x87654321ULL << 32) | (240ULL << 16) | 2ULL);
+    EXPECT_EQ(channel, 2ULL << 48);
+    EXPECT_EQ(Internal::GetFixpipeNz2dnParams().dnNum, 2);
+    SetGCoreType(1);
+}
+
+TEST_F(TEST_FIXPIPE_NZ2DN, NZ2DN_FLAG_INVALID_SRC_NZ_C0_STRIDE)
+{
+    KernelRaise::GetInstance().SetRaiseMode(false);
+    const uint64_t initialRaiseCount = KernelRaise::GetInstance().GetRaiseCount();
+    SetFixpipeNz2dnFlag(1, 0, 0, 0);
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount() - initialRaiseCount, 1);
+    SetFixpipeNz2dnFlag(1, 0, 0, 1);
+    EXPECT_EQ(KernelRaise::GetInstance().GetRaiseCount() - initialRaiseCount, 1);
+    EXPECT_EQ(Internal::GetFixpipeNz2dnParams().srcNzC0Stride, 1);
 }
 } // namespace AscendC

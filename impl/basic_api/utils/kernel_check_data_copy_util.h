@@ -406,7 +406,7 @@ inline void CalculateDataCopyMaxOffset(
 
     uint16_t cburstNum = (intriParams.nSize + c0 - 1) / c0;
     uint64_t ndPara = g_fixpipeNdNzParam;
-#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510)
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 9201))
     if (srcPos == Hardware::L0C && dstPos == Hardware::UB) {
         if (intriParams.nz2dnEn) {
             const auto& params = Internal::GetFixpipeNz2dnParams();
