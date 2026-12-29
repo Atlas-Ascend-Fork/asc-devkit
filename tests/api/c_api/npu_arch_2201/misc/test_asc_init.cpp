@@ -16,16 +16,32 @@
 class TestINITINSTR : public testing::Test {
 protected:
     void SetUp() {}
-    void TearDown() {}
+    void TearDown() { g_coreType = C_API_AIV_TYPE; }
 };
 
 namespace {
 void asc_init_Stub() {}
+
+void init_zero_stub(uint64_t value) { EXPECT_EQ(0ULL, value); }
 } // namespace
 
 TEST_F(TestINITINSTR, c_api_asc_init_Succ)
 {
     MOCKER_CPP(set_atomic_none).times(1).will(invoke(asc_init_Stub));
+    asc_init();
+    GlobalMockObject::verify();
+}
+
+TEST_F(TestINITINSTR, c_api_asc_init_AIC_Succ)
+{
+    g_coreType = C_API_AIC_TYPE;
+    MOCKER_CPP(set_atomic_none).times(1);
+    MOCKER_CPP(set_mask_norm, void(void)).times(1);
+    MOCKER_CPP(set_l1_3d_size, void(uint64_t)).times(1).will(invoke(init_zero_stub));
+    MOCKER_CPP(set_padding, void(uint64_t)).times(1).will(invoke(init_zero_stub));
+    // The AIC branch must not touch the vector mask.
+    MOCKER_CPP(set_vector_mask, void(uint64_t, uint64_t)).times(0);
+
     asc_init();
     GlobalMockObject::verify();
 }

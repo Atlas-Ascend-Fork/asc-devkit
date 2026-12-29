@@ -142,3 +142,131 @@ TEST_F(TestTransto5HDCAPI, asc_transto5hd_b32_repeat_sync_Succ)
     asc_transto5hd_b32_sync(ub_addr8_t::VA4, ub_addr8_t::VA6, repeat, dst_stride, src_stride);
     GlobalMockObject::verify();
 }
+
+// Every (dst, src) pair with dst != src must reach the matching scatter_vnchwconv
+// instruction with the address, repeat and stride arguments forwarded unchanged.
+namespace {
+struct Transto5hdExpectation {
+    ub_addr8_t dst;
+    ub_addr8_t src;
+    bool dstHighHalf;
+    bool srcHighHalf;
+} pairExpectation;
+
+constexpr uint8_t pairRepeat = 2;
+constexpr uint16_t pairDstStride = 3;
+constexpr uint16_t pairSrcStride = 4;
+
+void checkPairCall(ub_addr8_t dst, ub_addr8_t src, uint8_t repeat, uint16_t dstStride, uint16_t srcStride)
+{
+    EXPECT_EQ(pairExpectation.dst, dst);
+    EXPECT_EQ(pairExpectation.src, src);
+    EXPECT_EQ(pairRepeat, repeat);
+    EXPECT_EQ(pairDstStride, dstStride);
+    EXPECT_EQ(pairSrcStride, srcStride);
+}
+
+void scatter_vnchwconv_b16_stub_pair(
+    ub_addr8_t dst, ub_addr8_t src, uint8_t repeat, uint16_t dstStride, uint16_t srcStride)
+{
+    checkPairCall(dst, src, repeat, dstStride, srcStride);
+}
+
+void scatter_vnchwconv_b32_stub_pair(
+    ub_addr8_t dst, ub_addr8_t src, uint8_t repeat, uint16_t dstStride, uint16_t srcStride)
+{
+    checkPairCall(dst, src, repeat, dstStride, srcStride);
+}
+
+void scatter_vnchwconv_b8_stub_pair(
+    ub_addr8_t dst, ub_addr8_t src, uint8_t repeat, uint16_t dstStride, uint16_t srcStride, bool dstHighHalf,
+    bool srcHighHalf)
+{
+    checkPairCall(dst, src, repeat, dstStride, srcStride);
+    EXPECT_EQ(pairExpectation.dstHighHalf, dstHighHalf);
+    EXPECT_EQ(pairExpectation.srcHighHalf, srcHighHalf);
+}
+
+void expectPair(ub_addr8_t dst, ub_addr8_t src, bool dstHighHalf, bool srcHighHalf)
+{
+    pairExpectation = {dst, src, dstHighHalf, srcHighHalf};
+}
+} // namespace
+
+#define TEST_ASC_TRANSTO5HD_PAIR(dstName, srcName)                                                              \
+    TEST_F(TestTransto5HDCAPI, asc_transto5hd_b16_##dstName##_##srcName##_Succ)                                 \
+    {                                                                                                           \
+        expectPair(ub_addr8_t::dstName, ub_addr8_t::srcName, false, false);                                     \
+        MOCKER_CPP(scatter_vnchwconv_b16, void(ub_addr8_t, ub_addr8_t, uint8_t, uint16_t, uint16_t))            \
+            .times(1)                                                                                           \
+            .will(invoke(scatter_vnchwconv_b16_stub_pair));                                                     \
+        asc_transto5hd_b16(ub_addr8_t::dstName, ub_addr8_t::srcName, pairRepeat, pairDstStride, pairSrcStride); \
+        GlobalMockObject::verify();                                                                             \
+    }                                                                                                           \
+                                                                                                                \
+    TEST_F(TestTransto5HDCAPI, asc_transto5hd_b32_##dstName##_##srcName##_Succ)                                 \
+    {                                                                                                           \
+        expectPair(ub_addr8_t::dstName, ub_addr8_t::srcName, false, false);                                     \
+        MOCKER_CPP(scatter_vnchwconv_b32, void(ub_addr8_t, ub_addr8_t, uint8_t, uint16_t, uint16_t))            \
+            .times(1)                                                                                           \
+            .will(invoke(scatter_vnchwconv_b32_stub_pair));                                                     \
+        asc_transto5hd_b32(ub_addr8_t::dstName, ub_addr8_t::srcName, pairRepeat, pairDstStride, pairSrcStride); \
+        GlobalMockObject::verify();                                                                             \
+    }                                                                                                           \
+                                                                                                                \
+    TEST_F(TestTransto5HDCAPI, asc_transto5hd_b8_##dstName##_##srcName##_low_low_Succ)                          \
+    {                                                                                                           \
+        expectPair(ub_addr8_t::dstName, ub_addr8_t::srcName, false, false);                                     \
+        MOCKER_CPP(scatter_vnchwconv_b8, void(ub_addr8_t, ub_addr8_t, uint8_t, uint16_t, uint16_t, bool, bool)) \
+            .times(1)                                                                                           \
+            .will(invoke(scatter_vnchwconv_b8_stub_pair));                                                      \
+        asc_transto5hd_b8(                                                                                      \
+            ub_addr8_t::dstName, ub_addr8_t::srcName, pairRepeat, pairDstStride, pairSrcStride, false, false);  \
+        GlobalMockObject::verify();                                                                             \
+    }                                                                                                           \
+                                                                                                                \
+    TEST_F(TestTransto5HDCAPI, asc_transto5hd_b8_##dstName##_##srcName##_low_high_Succ)                         \
+    {                                                                                                           \
+        expectPair(ub_addr8_t::dstName, ub_addr8_t::srcName, false, true);                                      \
+        MOCKER_CPP(scatter_vnchwconv_b8, void(ub_addr8_t, ub_addr8_t, uint8_t, uint16_t, uint16_t, bool, bool)) \
+            .times(1)                                                                                           \
+            .will(invoke(scatter_vnchwconv_b8_stub_pair));                                                      \
+        asc_transto5hd_b8(                                                                                      \
+            ub_addr8_t::dstName, ub_addr8_t::srcName, pairRepeat, pairDstStride, pairSrcStride, false, true);   \
+        GlobalMockObject::verify();                                                                             \
+    }                                                                                                           \
+                                                                                                                \
+    TEST_F(TestTransto5HDCAPI, asc_transto5hd_b8_##dstName##_##srcName##_high_low_Succ)                         \
+    {                                                                                                           \
+        expectPair(ub_addr8_t::dstName, ub_addr8_t::srcName, true, false);                                      \
+        MOCKER_CPP(scatter_vnchwconv_b8, void(ub_addr8_t, ub_addr8_t, uint8_t, uint16_t, uint16_t, bool, bool)) \
+            .times(1)                                                                                           \
+            .will(invoke(scatter_vnchwconv_b8_stub_pair));                                                      \
+        asc_transto5hd_b8(                                                                                      \
+            ub_addr8_t::dstName, ub_addr8_t::srcName, pairRepeat, pairDstStride, pairSrcStride, true, false);   \
+        GlobalMockObject::verify();                                                                             \
+    }                                                                                                           \
+                                                                                                                \
+    TEST_F(TestTransto5HDCAPI, asc_transto5hd_b8_##dstName##_##srcName##_high_high_Succ)                        \
+    {                                                                                                           \
+        expectPair(ub_addr8_t::dstName, ub_addr8_t::srcName, true, true);                                       \
+        MOCKER_CPP(scatter_vnchwconv_b8, void(ub_addr8_t, ub_addr8_t, uint8_t, uint16_t, uint16_t, bool, bool)) \
+            .times(1)                                                                                           \
+            .will(invoke(scatter_vnchwconv_b8_stub_pair));                                                      \
+        asc_transto5hd_b8(                                                                                      \
+            ub_addr8_t::dstName, ub_addr8_t::srcName, pairRepeat, pairDstStride, pairSrcStride, true, true);    \
+        GlobalMockObject::verify();                                                                             \
+    }
+
+TEST_ASC_TRANSTO5HD_PAIR(VA0, VA2);
+TEST_ASC_TRANSTO5HD_PAIR(VA0, VA4);
+TEST_ASC_TRANSTO5HD_PAIR(VA0, VA6);
+TEST_ASC_TRANSTO5HD_PAIR(VA2, VA0);
+TEST_ASC_TRANSTO5HD_PAIR(VA2, VA4);
+TEST_ASC_TRANSTO5HD_PAIR(VA2, VA6);
+TEST_ASC_TRANSTO5HD_PAIR(VA4, VA0);
+TEST_ASC_TRANSTO5HD_PAIR(VA4, VA2);
+TEST_ASC_TRANSTO5HD_PAIR(VA4, VA6);
+TEST_ASC_TRANSTO5HD_PAIR(VA6, VA0);
+TEST_ASC_TRANSTO5HD_PAIR(VA6, VA2);
+TEST_ASC_TRANSTO5HD_PAIR(VA6, VA4);

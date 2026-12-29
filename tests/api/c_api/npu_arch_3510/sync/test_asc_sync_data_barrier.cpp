@@ -16,18 +16,41 @@
 class TestAscSyncDataBarrierCAPI : public testing::Test {
 protected:
     void SetUp() {}
-    void TearDown() {}
+    void TearDown() { g_coreType = C_API_AIV_TYPE; }
 };
 
 namespace {
-void dsb_stub(mem_dsb_t arg) { EXPECT_EQ(mem_dsb_t::DSB_ALL, arg); }
+mem_dsb_t expectedDsb = mem_dsb_t::DSB_ALL;
+
+void dsb_stub(mem_dsb_t arg) { EXPECT_EQ(expectedDsb, arg); }
 } // namespace
 
 TEST_F(TestAscSyncDataBarrierCAPI, c_api_asc_sync_data_barrier_succ)
 {
     mem_dsb_t arg = mem_dsb_t::DSB_ALL;
+    expectedDsb = arg;
     MOCKER_CPP(dsb, void(mem_dsb_t)).times(1).will(invoke(dsb_stub));
 
     asc_sync_data_barrier(arg);
     GlobalMockObject::verify();
 }
+
+// AIV accepts DSB_ALL, DSB_DDR, DSB_UB and DSB_SEQ. AIC accepts DSB_ALL, DSB_DDR and DSB_SEQ.
+#define TEST_ASC_SYNC_DATA_BARRIER(coreName, coreType, dsbName)                            \
+    TEST_F(TestAscSyncDataBarrierCAPI, c_api_asc_sync_data_barrier_##coreName##_##dsbName) \
+    {                                                                                      \
+        g_coreType = coreType;                                                             \
+        expectedDsb = mem_dsb_t::dsbName;                                                  \
+        MOCKER_CPP(dsb, void(mem_dsb_t)).times(1).will(invoke(dsb_stub));                  \
+        asc_sync_data_barrier(mem_dsb_t::dsbName);                                         \
+        GlobalMockObject::verify();                                                        \
+    }
+
+TEST_ASC_SYNC_DATA_BARRIER(AIV, C_API_AIV_TYPE, DSB_ALL);
+TEST_ASC_SYNC_DATA_BARRIER(AIV, C_API_AIV_TYPE, DSB_DDR);
+TEST_ASC_SYNC_DATA_BARRIER(AIV, C_API_AIV_TYPE, DSB_UB);
+TEST_ASC_SYNC_DATA_BARRIER(AIV, C_API_AIV_TYPE, DSB_SEQ);
+
+TEST_ASC_SYNC_DATA_BARRIER(AIC, C_API_AIC_TYPE, DSB_ALL);
+TEST_ASC_SYNC_DATA_BARRIER(AIC, C_API_AIC_TYPE, DSB_DDR);
+TEST_ASC_SYNC_DATA_BARRIER(AIC, C_API_AIC_TYPE, DSB_SEQ);

@@ -152,8 +152,11 @@ if(TARGET mockcpp_static)
     add_intrinsic_llt(ascendc_ut_tensor_basic_3510_AIV 3510 __DAV_VEC__ ${tensor_basic})
     set(c_api ../api/c_api/npu_arch_9201)
     file(GLOB cube CONFIGURE_DEPENDS ${c_api}/cube_compute/*.cpp ${c_api}/cube_datamove/*.cpp ${c_api}/misc/*.cpp)
+    # The compatibility case needs ASCEND_OP_COMPATIBILITY_MODE and stays in the compat target only.
+    file(GLOB sync_9201 CONFIGURE_DEPENDS ${c_api}/sync/*.cpp)
+    list(FILTER sync_9201 EXCLUDE REGEX "test_compat_sync\\.cpp$")
     file(GLOB vector CONFIGURE_DEPENDS ${c_api}/misc/*.cpp ${c_api}/cache_ctrl/*.cpp ${c_api}/sys_var/*.cpp
-        ${c_api}/vector_compute/*.cpp ${c_api}/vector_datamove/*.cpp)
+        ${c_api}/vector_compute/*.cpp ${c_api}/vector_datamove/*.cpp ${sync_9201})
     file(GLOB tensor CONFIGURE_DEPENDS ../api/tensor_api/npu_arch_9201/aiv/*.cpp)
     add_intrinsic_llt(ascendc_ut_c_api_ascend960dt_AIC 9201 __DAV_CUBE__ ${cube})
     add_c_api_vector_llt(ascendc_ut_c_api_ascend960dt_AIV 9201 ${vector})
