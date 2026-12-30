@@ -34,9 +34,8 @@ struct CompatibleCoreIdInfo {
 }; // 2B
 
 struct CompatibleSQCoreIdMap {
-    CompatibleCoreIdInfo coreId[COMPATIBLE_MAX_PHY_CORE_NUM]; // 70 * 2B = 140B
-    uint32_t reserved[13];
-}; // 192B
+    CompatibleCoreIdInfo coreId[65536]; // 65536 * 2B = 128k
+}; // 128k
 
 struct CompatibleMetaDataHeadTailInfo {
     uint32_t head;
@@ -68,8 +67,8 @@ struct BlockPeerSyncCounter {
     uint32_t reserved[8];
 }; // 1152B
 
-// ssbuf: 3K * 70 * 128 = 26880K
-// coreid-map: 320B * 128 = 40K
+// ssbuf: 3K * 70 = 210k
+// coreid-map: 128k * 128 = 16384KB
 // L1: 512K * 70 = 35840K
 // metadata head slot: 64B * 70 = 4.375K
 // metadata queue: 64B * 64 * 70 = 280K
@@ -77,13 +76,13 @@ struct BlockPeerSyncCounter {
 // mode 4 sync counter: 8 * 16 * 70 = 8.75K
 // Block Peer sync: 1152B * 128 = 144K
 // fixpipe even: 64B * 70 = 4.375K
-// total: 63210.25K
+// total: 52884.25K
 constexpr uint64_t COMPATIBLE_SSBUF_REGION_OFFSET = 0;
 constexpr uint64_t COMPATIBLE_SSBUF_SLOT_SIZE = 3 * 1024;
 
 constexpr uint64_t COMPATIBLE_COREID_MAP_REGION_OFFSET =
-    COMPATIBLE_SSBUF_REGION_OFFSET + COMPATIBLE_SSBUF_SLOT_SIZE * COMPATIBLE_MAX_PHY_CORE_NUM * COMPATIBLE_MAX_SQ_NUM;
-constexpr uint32_t COMPATIBLE_COREID_MAP_SLOT_SIZE = 192;
+    COMPATIBLE_SSBUF_REGION_OFFSET + COMPATIBLE_SSBUF_SLOT_SIZE * COMPATIBLE_MAX_PHY_CORE_NUM;
+constexpr uint32_t COMPATIBLE_COREID_MAP_SLOT_SIZE = 128 * 1024;
 
 constexpr uint64_t COMPATIBLE_L1_REGION_OFFSET =
     COMPATIBLE_COREID_MAP_REGION_OFFSET + COMPATIBLE_COREID_MAP_SLOT_SIZE * COMPATIBLE_MAX_SQ_NUM;
@@ -166,7 +165,7 @@ extern "C" __aicore__ inline void InitCompatibleWorkSpace()
         // core info
         uint8_t streamId = get_acsqid();
         uint16_t onlyCoreId = get_only_coreid(); // only_coreid used for index
-        uint8_t blockIdx = get_block_idx();
+        uint16_t blockIdx = get_block_idx();
 
         // init cordId-blockId map region
         __gm__ uint8_t* coreIdMapWriteAddr = g_sysCV11CompatCV12WorkSpace + COMPATIBLE_COREID_MAP_REGION_OFFSET +
@@ -210,7 +209,7 @@ extern "C" __aicore__ inline void InitCompatibleWorkSpace()
         // core info
         uint8_t streamId = get_acsqid();
         uint16_t onlyCoreId = get_only_coreid(); // only_coreid used for index
-        uint8_t blockIdx = get_block_idx();
+        uint16_t blockIdx = get_block_idx();
         uint8_t fractalNum = 8; // fractal num to init L1 soft region
         uint32_t resetZeroNum = COMPATIBLE_L1_SLOT_SIZE / fractalNum / sizeof(uint32_t); // 64K each fractal
         __gm__ uint8_t* resetAddr = nullptr;
@@ -231,6 +230,8 @@ extern "C" __aicore__ inline void InitCompatibleWorkSpace()
 
         // init UB zero data
         CompatibleDuplicateU32((__ubuf__ uint32_t*)0, 0u, resetZeroNum);
+        set_flag(PIPE_V, PIPE_MTE3, event_t::EVENT_ID5);
+        wait_flag(PIPE_V, PIPE_MTE3, event_t::EVENT_ID5);
 
         // reset SSBUF region
         resetAddr =
