@@ -2324,7 +2324,7 @@ static_assert(
         PATTERN_NUM_AICPU_REDUCE_SCATTER_SOLE_MESH_Z_AXIS_DETOUR,
     "RS SoleMeshZAxisDetour count drift");
 
-// 手写变体（仅外部名强制可达；COND_PEER_ONLY 承载谓词）：实测可用域 1~2 层，3 层+ 保守不进。
+// 仅显式指定 sole[mesh] 时参与匹配，COND_PEER_ONLY 进一步检查对端通道数。
 static const TopoPattern kCcuSchedReduceScatterSoleMeshPeerOnlyPatterns[] = {
     TopoPattern()
         .SetLevel({1, 2})
@@ -2332,8 +2332,16 @@ static const TopoPattern kCcuSchedReduceScatterSoleMeshPeerOnlyPatterns[] = {
         .SetRankSize({2, 2})
         .SetDtypeMask(kDtypeMaskExcept64Bit)
         .SetOpMask(kOpMaskExceptProd),
+    TopoPattern()
+        .SetLevel({1, 1})
+        .SetLevel0(Level0Shape::CLOS)
+        .SetLevel0PcieMix(Tri::No)
+        .SetLevel2UbRtp(Tri::No)
+        .SetRankSize({2, 2})
+        .SetDtypeMask(kDtypeMaskExcept64BitAndInt8)
+        .SetOpMask(kOpMaskExceptProd),
 };
-constexpr size_t PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_SOLE_MESH_PEER_ONLY = 1;
+constexpr size_t PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_SOLE_MESH_PEER_ONLY = 2;
 static_assert(
     sizeof(kCcuSchedReduceScatterSoleMeshPeerOnlyPatterns) / sizeof(TopoPattern) ==
         PATTERN_NUM_CCU_SCHED_REDUCE_SCATTER_SOLE_MESH_PEER_ONLY,

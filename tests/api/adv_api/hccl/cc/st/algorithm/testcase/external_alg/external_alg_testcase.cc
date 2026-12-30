@@ -579,6 +579,27 @@ TEST(ExtAlgRules, CondPeerOnlySingleCtpChannelHits)
     DestroySimComm(comm);
 }
 
+TEST(ExtAlgResolver, CcuSoleMeshPeerOnlyOnSingleLevelClos)
+{
+    ExternalAlgSpec spec;
+    std::string algName, errMsg;
+    ASSERT_TRUE(ParseExternalAlg("sole[mesh]", spec, errMsg));
+    // 用单链桩提供对端通道，选名拓扑独立构造为 2P 纯 CLOS。
+    HcclComm comm = MakeSimComm(TopoMeta{{{{0, 1}}}}, DevType::DEV_TYPE_950);
+    ASSERT_NE(comm, nullptr);
+    OpParam op = MakeCcuOpParam(comm);
+    op.DataDes.dataType = HCCL_DATA_TYPE_FP16;
+    auto topo = MakeSingleLevelClosTopo(2U);
+    EXPECT_EQ(ResolveExternalAlg(op, &topo, spec, algName, errMsg), ResolveStatus::RESOLVED) << errMsg;
+    EXPECT_EQ(algName, "CcuSchedReduceScatterSoleMeshPeerOnly");
+
+    topo.level0PcieMix = true;
+    EXPECT_EQ(ResolveExternalAlg(op, &topo, spec, algName, errMsg), ResolveStatus::ERROR_INVALID);
+    topo = MakeSingleLevelClosTopo(4U);
+    EXPECT_EQ(ResolveExternalAlg(op, &topo, spec, algName, errMsg), ResolveStatus::ERROR_INVALID);
+    DestroySimComm(comm);
+}
+
 TEST(ExtAlgRules, CondPeerOnlyCrossLayerSingleCtpChannelHits)
 {
     // D2 跨层窗口：同 pod 跨 server（2 server × 1 rank）→ L0 无链、L1 恰 1 条 UBC_CTP，
@@ -610,13 +631,15 @@ TEST(ExtAlgRules, CondPeerOnlyRejectsNonCcuProtocolRawLink)
 
 TEST(ExtAlgRules, CondPeerOnlyRequiresExactlyOneChannel)
 {
-    // 精确计数守卫：大禹纯 CLOS（既有 opt-in 旋钮）下 TP2 L0 有 die0/die1 两条 UBC_CTP
-    // → 通道数 2 != 1 → 不命中（区分"恰 1 条"与"存在 CCU 协议链"两种实现）
+    // 精确计数守卫：纯 CLOS 旋钮开启后 TP2 L0 有 die0/die1 两条 UBC_CTP
+    // → 通道数 2 != 1 → 不命中（区分"恰 1 条"与"存在 CCU 协议链"两种实现）。
+    // topo 与 comm 同为纯 CLOS 形态，对应 selector 的单层 CLOS 入口
+    // （kCcuSchedReduceScatterSoleMeshPeerOnlyPatterns 第二条）。
     setenv("ENABLE_PURE_CLOS_TOPO_FOR_LLT", "1", 1); // TopoModel 构造期读取，须先于 comm 创建
     HcclComm comm = MakeSimComm(TopoMeta{{{{0, 1}}}}, DevType::DEV_TYPE_950);
     unsetenv("ENABLE_PURE_CLOS_TOPO_FOR_LLT");
     ASSERT_NE(comm, nullptr);
-    TopoInfoWithNetLayerDetails topo = MakeTwoRankTopo({0U});
+    TopoInfoWithNetLayerDetails topo = MakeSingleLevelClosTopo(2U);
     EXPECT_FALSE(CondPeerOnly(&topo, MakeCcuOpParam(comm)));
     DestroySimComm(comm);
 }

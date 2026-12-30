@@ -1193,7 +1193,7 @@ TEST(PatternDifferential, PatternArrayCountAnchors)
     EXPECT_PATTERN_COUNT(kCcuSchedReduceScatterConcurMeshNHRMultiLinkPatterns, 1);
     EXPECT_PATTERN_COUNT(kCcuSchedReduceScatterSoleNHRMultiLinkPatterns, 3);
     EXPECT_PATTERN_COUNT(kInsReduceScatterMesh1DZAxisDetourPatterns, 1);
-    EXPECT_PATTERN_COUNT(kCcuSchedReduceScatterSoleMeshPeerOnlyPatterns, 1);
+    EXPECT_PATTERN_COUNT(kCcuSchedReduceScatterSoleMeshPeerOnlyPatterns, 2);
 
     // A2A（15 数组，含 HalfA2AV、手写 SingleChannel 与两张 MultiLink 表；850 宏守卫与头文件同款）
     EXPECT_PATTERN_COUNT(kAicpuAllToAllSoleMeshPatterns, 3);

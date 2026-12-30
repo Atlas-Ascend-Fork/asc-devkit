@@ -717,6 +717,70 @@ TEST_F(CcuMc2TestSuite, CcuSelectAlg_ReduceScatterMesh1DMem2MemPeerOnly)
     EXPECT_EQ(resCtx.algorithmType[0], static_cast<uint32_t>(AlgorithmType::CcuReduceScatterMeshMem2Mem1DPeerOnly));
 }
 
+// skipLocalRankCopy=1 表示本卡归约初值已写入 recvBuf（PeerOnly 数据布局），
+// 此时若最终选到非 PeerOnly 算法，FillCcuAlgTypeAndName 必须拒绝，避免按错误布局执行。
+TEST_F(CcuMc2TestSuite, CcuSelectAlg_ReduceScatterSkipLocalRankCopyRejectsNonPeerOnly)
+{
+    auto simComm = static_cast<HcclSim::SimCommunicator*>(comm_);
+    delete simComm;
+    comm_ = nullptr;
+    HcclSim::SimWorld::Global()->Deinit();
+    g_stubRankSize = 2U;
+    TopoMeta topoMeta = BuildTopoMeta(g_stubRankSize);
+    HcclSim::SimWorld::Global()->Init(topoMeta, g_stubDeviceType);
+    ASSERT_EQ(HcclSim::Sim_HcclCommInitClusterInfo(topoMeta, g_stubRankId, &comm_), HCCL_SUCCESS);
+
+    SetCommEngineEnv(static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED));
+    OpResCtx resCtx{};
+    ASSERT_EQ(AllocCcuOpResCtx(comm_, "reduce_scatter_skip_copy_ctx", 2U, g_stubRankId, resCtx), HCCL_SUCCESS);
+
+    Mc2CcTilingInner ccTiling{};
+    ccTiling.opType = static_cast<uint32_t>(HcclCMDType::HCCL_CMD_REDUCE_SCATTER);
+    ccTiling.commEngine = static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED);
+    ccTiling.srcDataType = HCCL_DATA_TYPE_FP16;
+    ccTiling.dstDataType = HCCL_DATA_TYPE_FP16;
+    ccTiling.reduceType = HCCL_REDUCE_SUM;
+    ccTiling.skipLocalRankCopy = 1U;
+    // 默认 selector 选出非 PeerOnly 的 SoleMesh，守卫应拒绝
+    const void* ccTilingList[] = {&ccTiling};
+    std::string topoTag[] = {"tag0"};
+
+    EXPECT_EQ(RunCcuSelectAlg(comm_, stream_, topoTag, ccTilingList, 1U, resCtx), HCCL_E_NOT_SUPPORT);
+}
+
+TEST_F(CcuMc2TestSuite, CcuSelectAlg_ReduceScatterSkipLocalRankCopyAcceptsPeerOnly)
+{
+    auto simComm = static_cast<HcclSim::SimCommunicator*>(comm_);
+    delete simComm;
+    comm_ = nullptr;
+    HcclSim::SimWorld::Global()->Deinit();
+    g_stubRankSize = 2U;
+    TopoMeta topoMeta = BuildTopoMeta(g_stubRankSize);
+    HcclSim::SimWorld::Global()->Init(topoMeta, g_stubDeviceType);
+    ASSERT_EQ(HcclSim::Sim_HcclCommInitClusterInfo(topoMeta, g_stubRankId, &comm_), HCCL_SUCCESS);
+
+    SetCommEngineEnv(static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED));
+    OpResCtx resCtx{};
+    ASSERT_EQ(
+        AllocCcuOpResCtx(comm_, "reduce_scatter_skip_copy_peer_only_ctx", 2U, g_stubRankId, resCtx), HCCL_SUCCESS);
+
+    Mc2CcTilingInner ccTiling{};
+    ccTiling.opType = static_cast<uint32_t>(HcclCMDType::HCCL_CMD_REDUCE_SCATTER);
+    ccTiling.commEngine = static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED);
+    ccTiling.srcDataType = HCCL_DATA_TYPE_FP16;
+    ccTiling.dstDataType = HCCL_DATA_TYPE_FP16;
+    ccTiling.reduceType = HCCL_REDUCE_SUM;
+    ccTiling.skipLocalRankCopy = 1U;
+    // selector 桩固定输出 PeerOnly，守卫应放行并回填对应 algorithmType
+    mc2_ops_hccl::g_stubSelectorAlgName = KFC_REDUCE_SCATTER_PEER_ONLY_ALG_NAME;
+    const void* ccTilingList[] = {&ccTiling};
+    std::string topoTag[] = {"tag0"};
+
+    EXPECT_EQ(RunCcuSelectAlg(comm_, stream_, topoTag, ccTilingList, 1U, resCtx), HCCL_SUCCESS);
+    EXPECT_EQ(resCtx.opType[0], static_cast<uint32_t>(HcclCMDType::HCCL_CMD_REDUCE_SCATTER));
+    EXPECT_EQ(resCtx.algorithmType[0], static_cast<uint32_t>(AlgorithmType::CcuReduceScatterMeshMem2Mem1DPeerOnly));
+}
+
 TEST_F(CcuMc2TestSuite, CcuSelectAlg_ReduceScatterKfcSoleNhrMultiLink)
 {
     SetCommEngineEnv(static_cast<uint8_t>(OpExecuteConfig::CCU_SCHED));

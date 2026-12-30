@@ -1293,6 +1293,14 @@ HcclResult FillCcuAlgTypeAndName(
             ccTiling->opType);
         return HCCL_E_NOT_SUPPORT;
     }
+    // skipLocalRankCopy=1 表示本卡归约初值已写入 recvBuf，要求最终算法支持 PeerOnly 数据布局。
+    if (opParam.opType == HcclCMDType::HCCL_CMD_REDUCE_SCATTER && ccTiling->skipLocalRankCopy == 1U &&
+        it->second != AlgorithmType::CcuReduceScatterMeshMem2Mem1DPeerOnly) {
+        HCCL_ERROR(
+            "[CcuSelectAlg] ccTiling[%u] ReduceScatter with skipLocalRankCopy=1 requires PeerOnly, selected [%s].",
+            tilingIndex, algName.c_str());
+        return HCCL_E_NOT_SUPPORT;
+    }
     algorithmType = it->second;
 
     int result = sprintf_s(opParam.algName, sizeof(opParam.algName), "%s", algName.c_str());
