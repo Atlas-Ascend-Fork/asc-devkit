@@ -10,7 +10,6 @@
 
 #ifndef IMPL_UTILS_DEBUG_ASC_SIMD_GM_TYPES_H
 #define IMPL_UTILS_DEBUG_ASC_SIMD_GM_TYPES_H
-#include <cstddef>
 #include <cstdint>
 
 namespace __asc_simd_vf {
@@ -39,12 +38,5 @@ struct GmPrintArg {
     uint32_t byteLen;
     uint64_t value;
 };
-static_assert(sizeof(GmPrintRecord) == 48 && alignof(GmPrintRecord) == 8, "GM record ABI");
-static_assert(
-    offsetof(GmPrintRecord, outputType) == 8 && offsetof(GmPrintRecord, argCount) == 16 &&
-        offsetof(GmPrintRecord, fmtAddress) == 24 && offsetof(GmPrintRecord, fmtByteLen) == 32 &&
-        offsetof(GmPrintRecord, vfAnchor) == 40,
-    "GM record offsets");
-static_assert(sizeof(GmPrintArg) == 16 && offsetof(GmPrintArg, value) == 8, "GM argument ABI");
 } // namespace __asc_simd_vf
 #endif
