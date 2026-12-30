@@ -138,17 +138,23 @@ static CcuResult LoadArgs(
     return CCU_SUCCESS;
 }
 
-static CcuResult PreSync(KfcReduceScatterMesh1DMem2MemContext& ctx)
+// sequence 路径只读对端 input，不读对端 scratch；exchangeScratch=false 时跳过该变量写和 wait bit。
+static CcuResult PreSync(KfcReduceScatterMesh1DMem2MemContext& ctx, bool exchangeScratch = true)
 {
     for (uint32_t i = 0; i < ctx.channelCount; i++) {
         CCU_CHK_RET(ccu::write_variable_with_notify(
             ctx.channels[i], ctx.input[ctx.rankId], INPUT_XN_ID, CKE_IDX_0, 1 << INPUT_XN_ID));
-        CCU_CHK_RET(ccu::write_variable_with_notify(
-            ctx.channels[i], ctx.scratch[ctx.rankId], SCRATCH_XN_ID, CKE_IDX_0, 1 << SCRATCH_XN_ID));
+        if (exchangeScratch) {
+            CCU_CHK_RET(ccu::write_variable_with_notify(
+                ctx.channels[i], ctx.scratch[ctx.rankId], SCRATCH_XN_ID, CKE_IDX_0, 1 << SCRATCH_XN_ID));
+        }
         CCU_CHK_RET(ccu::write_variable_with_notify(
             ctx.channels[i], ctx.token[ctx.rankId], TOKEN_XN_ID, CKE_IDX_0, 1 << TOKEN_XN_ID));
     }
-    uint32_t allBit = 1 << INPUT_XN_ID | 1 << SCRATCH_XN_ID | 1 << TOKEN_XN_ID;
+    uint32_t allBit = (1 << INPUT_XN_ID) | (1 << TOKEN_XN_ID);
+    if (exchangeScratch) {
+        allBit |= 1 << SCRATCH_XN_ID;
+    }
     for (uint32_t i = 0; i < ctx.channelCount; i++) {
         ccu::notify_wait(ctx.channels[i], CKE_IDX_0, allBit);
     }
@@ -505,7 +511,7 @@ CcuResult CcuKfcReduceScatterSequenceMesh1DMem2MemKernel(
         fullGoAddrOffset, fullGoLoopParam, fullGoParallelParam, fullGoResidual, tailGoAddrOffset, tailGoLoopParam,
         tailGoParallelParam, tailGoResidual));
     CCU_CHK_RET(CheckCcuReduceDataType(ctx.dataType, ctx.reduceOp));
-    CCU_CHK_RET(PreSync(ctx));
+    CCU_CHK_RET(PreSync(ctx, false));
 
     // chunk 循环（sequence 编排）：output 每 chunk 从基线重绑——Phase3 的 L1 圈窗口步进累计在寄存器上
     ccu::variable outputBase;
