@@ -24965,5 +24965,30 @@
       "make -j",
       "./demo"
     ]
+  },
+  {
+    "case": "02_simd_c_api/06_ops/moe_gating",
+    "runner": "scripts/presmoke/cases/02_simd_c_api/06_ops/moe_gating/run.sh",
+    "source": "readme",
+    "confidence": "high",
+    "source_case": "02_simd_c_api/06_ops/moe_gating",
+    "supported_archs": [
+      "dav-3510"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": true,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [],
+    "commands": [
+      "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-3510",
+      "cmake --build . -j2",
+      "./demo"
+    ]
   }
 ]
