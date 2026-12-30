@@ -310,12 +310,12 @@
     - [流水编排](operator_practice/simd_operator_optimization/pipeline_scheduling/pipeline_scheduling.md)
       - [开启Double Buffer](operator_practice/simd_operator_optimization/pipeline_scheduling/enable_double_buffer.md)
       - [启用Iterate或IterateAll异步接口避免AIC/AIV同步依赖](operator_practice/simd_operator_optimization/pipeline_scheduling/enable_iterate_avoid_sync.md)
-      <!-- npu="960" id1 -->
-      - [启用Pre-Allocation减少MTE2流水间隙](operator_practice/simd_operator_optimization/pipeline_scheduling/enable_pre_allocation_reduce_mte2_pipeline_gap.md)
-      <!-- end id1 -->
       <!-- npu="960" id2 -->
-      - [使用组同步缩小核间等待范围](operator_practice/simd_operator_optimization/pipeline_scheduling/use_group_sync.md)
+      - [启用Pre-Allocation减少MTE2流水间隙](operator_practice/simd_operator_optimization/pipeline_scheduling/enable_pre_allocation_reduce_mte2_pipeline_gap.md)
       <!-- end id2 -->
+      <!-- npu="960" id3 -->
+      - [使用组同步缩小核间等待范围](operator_practice/simd_operator_optimization/pipeline_scheduling/use_group_sync.md)
+      <!-- end id3 -->
 
     - [内存访问](operator_practice/simd_operator_optimization/memory_access/memory_access.md)
       - [尽量一次搬运较大的数据块](operator_practice/simd_operator_optimization/memory_access/transfer_larger_data_blocks.md)
@@ -332,13 +332,13 @@
         - [概述](operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/overview.md)
         - [避免bank冲突（NPU架构版本2201）](operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_2201.md)
         - [避免bank冲突（NPU架构版本3510）](operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_3510.md)
-        <!-- npu="960" id3 -->
+        <!-- npu="960" id4 -->
         - [避免bank冲突（NPU架构版本9201）](operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_9201.md)
-        <!-- end id3 -->
+        <!-- end id4 -->
       - [L2 Cache切分](operator_practice/simd_operator_optimization/memory_access/l2_cache_split.md)
-      <!-- npu="960" id4 -->
+      <!-- npu="960" id5 -->
       - [L2 Cache预取](operator_practice/simd_operator_optimization/memory_access/l2_cache_prefetch.md)
-      <!-- end id4 -->
+      <!-- end id5 -->
 
     - [矢量计算](operator_practice/simd_operator_optimization/vector_compute/vector_compute.md)
       - [通过Unified Buffer融合实现连续vector计算](operator_practice/simd_operator_optimization/vector_compute/ub_fusion_vector_compute.md)
@@ -353,9 +353,9 @@
 
     - [矩阵计算](operator_practice/simd_operator_optimization/matrix_compute/matrix_compute.md)
       - [使用hifloat8_t实现Matmul性能优化](operator_practice/simd_operator_optimization/matrix_compute/hifloat8_matmul_optimization.md)
-      <!-- npu="960" id5 -->
+      <!-- npu="960" id6 -->
       - [使用低bit量化加速矩阵计算](operator_practice/simd_operator_optimization/matrix_compute/low_bit_quantization_matmul_optimization.md)
-      <!-- end id5 -->
+      <!-- end id6 -->
       - [通过BT Buffer实现高效的bias计算](operator_practice/simd_operator_optimization/matrix_compute/bt_buffer_bias_compute.md)
       - [通过FP Buffer存放量化参数实现高效随路量化](operator_practice/simd_operator_optimization/matrix_compute/fp_buffer_quantization.md)
       - [通过L0C Buffer数据暂存实现高效的矩阵乘结果累加](operator_practice/simd_operator_optimization/matrix_compute/l0c_buffer_matmul_accumulate.md)
@@ -366,16 +366,16 @@
     - [概述](operator_practice/simt_operator_optimization/overview.md)
     - [内存访问](operator_practice/simt_operator_optimization/memory_access/memory_access.md)
       - [访存合并](operator_practice/simt_operator_optimization/memory_access/memory_access_merge.md)
-      <!-- npu="950,960" id1 -->
+      <!-- npu="950,960" id7 -->
       - [避免UB的Bank冲突](operator_practice/simt_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_ub_bank_conflict.md)
         - [概述](operator_practice/simt_operator_optimization/memory_access/avoid_ub_bank_conflict/overview.md)
-        <!-- end id1 -->
-        <!-- npu="950" id2 -->
+      <!-- end id7 -->
+        <!-- npu="950" id8 -->
         - [避免Bank冲突（NPU架构版本3510）](operator_practice/simt_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_3510.md)
-        <!-- end id2 -->
-        <!-- npu="960" id3 -->
+        <!-- end id8 -->
+        <!-- npu="960" id9 -->
         - [避免Bank冲突（NPU架构版本9201）](operator_practice/simt_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_9201.md)
-        <!-- end id3 -->
+        <!-- end id9 -->
       - [通过类型对齐提升搬运效率](operator_practice/simt_operator_optimization/memory_access/type_alignment_transfer.md)
       - [使用短向量类型提升效率](operator_practice/simt_operator_optimization/memory_access/short_vector_efficiency.md)
       - [使用SoA布局提升哈希表查找效率](operator_practice/simt_operator_optimization/memory_access/soa_layout_efficiency.md)
@@ -433,8 +433,21 @@
       - [基础API迁移指导](cross_gen_migration_guide/3510_arch_migration/2201_to_3510_guide/basic_api_migration.md)
       - [高阶API迁移指导](cross_gen_migration_guide/3510_arch_migration/2201_to_3510_guide/advanced_api_migration.md)
       - [算子编译迁移指导](cross_gen_migration_guide/3510_arch_migration/2201_to_3510_guide/op_compilation_migration.md)
+  <!-- npu="960" id10 -->
+  - [9201架构迁移指导](cross_gen_migration_guide/9201_arch_migration/9201_arch_migration.md)
+    - [3510到9201架构变更](cross_gen_migration_guide/9201_arch_migration/3510_to_9201_arch_changes.md)
+    - [3510迁移9201指导](cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/3510_to_9201_guide.md)
+      - [基础API迁移指导](cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/basic_api_migration.md)
+      - [高阶API迁移指导](cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/advanced_api_migration.md)
+      - [C API迁移指导](cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/c_api_migration.md)
+      - [算子编译迁移指导](cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/op_compilation_migration.md)
+      - [mix(1,2)算子兼容模式迁移指导](cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/aic_aiv_ratio_migration.md)
+  <!-- end id10 -->
   - [新特性使用指导](cross_gen_migration_guide/instructions_for_new_features/instructions_for_new_features.md)
     - [3510新特性使用说明](cross_gen_migration_guide/instructions_for_new_features/3510_new_features.md)
+    <!-- npu="960" id11 -->
+    - [9201新特性使用说明](cross_gen_migration_guide/instructions_for_new_features/9201_new_features.md)
+    <!-- end id11 -->
 
 - [技术附录](./technical_appendix/technical_appendix.md)
   - [概念原理和术语](./technical_appendix/concepts_and_terms/concepts_and_terms.md)

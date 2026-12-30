@@ -4,7 +4,7 @@ Ascend C的核心设计目标之一是实现跨代兼容。然而，每一代芯
 
 如[SIMD-BuiltIn关键字](../programming_guide/language_extension/simd_builtin_keywords.md)中所述，\_\_NPU\_ARCH\_\_是Device侧AI Core代码中的一个预处理宏，用于标识AI处理器的架构版本。<!-- npu="950,A3,910b" id1 -->例如，Ascend 950PR&950DT系列产品的\_\_NPU\_ARCH\_\_为3510，而Atlas A2系列产品和Atlas A3系列产品的\_\_NPU\_ARCH\_\_则为2201。<!-- end id1 -->因此，后续章节将以\_\_NPU\_ARCH\_\_为主线，重点介绍相邻代际芯片间的平滑迁移方法。
 
-> [!NOTE]
+> [!NOTE]说明
 > 为保证兼容性，建议开发者在开发过程中尽量避免使用以下接口或编程方式，否则需自行保证兼容性：
 >
 > - 非Ascend C公开接口、结构体，例如`impl`目录下的接口、结构体等；
