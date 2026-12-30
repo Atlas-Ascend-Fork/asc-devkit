@@ -212,8 +212,7 @@ __aicore__ inline void asc_sync_compatible_subblock_wait(pipe_t pipe, uint16_t f
             return;
         }
         __gm__ uint8_t* localVecCounterAddr = asc_get_compatible_sync_counter_addr(
-            C_API_COMPATIBLE_SYNC_COUNTER_REGION_OFFSET, get_coreid() % C_API_COMPATIBLE_MAX_PHY_CORE_NUM, flag_id,
-            ASC_SYNC_VECTOR_CORE);
+            C_API_COMPATIBLE_SYNC_COUNTER_REGION_OFFSET, get_only_coreid(), flag_id, ASC_SYNC_VECTOR_CORE);
         asc_wait_and_consume_gm_sync_counter(localVecCounterAddr, 1);
         asc_sync_scalar_to_pipe(pipe);
     }
