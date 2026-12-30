@@ -14,6 +14,8 @@ These guidelines apply to the writing and review of all Ascend C API reference d
 
 Document developers must follow these guidelines when adding or modifying API reference documentation. Document reviewers must use these guidelines as the review basis.
 
+The function prototypes and parameter descriptions in this document are examples of how to apply these writing guidelines. They may not match the current implementation. For actual usage, refer to the corresponding API reference and your application scenario.
+
 ### 1.2 General Principles
 
 Ascend C API documentation must follow these general principles:
