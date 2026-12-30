@@ -310,6 +310,12 @@
     - [流水编排](operator_practice/simd_operator_optimization/pipeline_scheduling/pipeline_scheduling.md)
       - [开启Double Buffer](operator_practice/simd_operator_optimization/pipeline_scheduling/enable_double_buffer.md)
       - [启用Iterate或IterateAll异步接口避免AIC/AIV同步依赖](operator_practice/simd_operator_optimization/pipeline_scheduling/enable_iterate_avoid_sync.md)
+      <!-- npu="960" id1 -->
+      - [启用Pre-Allocation减少MTE2流水间隙](operator_practice/simd_operator_optimization/pipeline_scheduling/enable_pre_allocation_reduce_mte2_pipeline_gap.md)
+      <!-- end id1 -->
+      <!-- npu="960" id2 -->
+      - [使用组同步缩小核间等待范围](operator_practice/simd_operator_optimization/pipeline_scheduling/use_group_sync.md)
+      <!-- end id2 -->
 
     - [内存访问](operator_practice/simd_operator_optimization/memory_access/memory_access.md)
       - [尽量一次搬运较大的数据块](operator_practice/simd_operator_optimization/memory_access/transfer_larger_data_blocks.md)
@@ -326,7 +332,13 @@
         - [概述](operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/overview.md)
         - [避免bank冲突（NPU架构版本2201）](operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_2201.md)
         - [避免bank冲突（NPU架构版本3510）](operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_3510.md)
+        <!-- npu="960" id3 -->
+        - [避免bank冲突（NPU架构版本9201）](operator_practice/simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_9201.md)
+        <!-- end id3 -->
       - [L2 Cache切分](operator_practice/simd_operator_optimization/memory_access/l2_cache_split.md)
+      <!-- npu="960" id4 -->
+      - [L2 Cache预取](operator_practice/simd_operator_optimization/memory_access/l2_cache_prefetch.md)
+      <!-- end id4 -->
 
     - [矢量计算](operator_practice/simd_operator_optimization/vector_compute/vector_compute.md)
       - [通过Unified Buffer融合实现连续vector计算](operator_practice/simd_operator_optimization/vector_compute/ub_fusion_vector_compute.md)
@@ -341,6 +353,9 @@
 
     - [矩阵计算](operator_practice/simd_operator_optimization/matrix_compute/matrix_compute.md)
       - [使用hifloat8_t实现Matmul性能优化](operator_practice/simd_operator_optimization/matrix_compute/hifloat8_matmul_optimization.md)
+      <!-- npu="960" id5 -->
+      - [使用低bit量化加速矩阵计算](operator_practice/simd_operator_optimization/matrix_compute/low_bit_quantization_matmul_optimization.md)
+      <!-- end id5 -->
       - [通过BT Buffer实现高效的bias计算](operator_practice/simd_operator_optimization/matrix_compute/bt_buffer_bias_compute.md)
       - [通过FP Buffer存放量化参数实现高效随路量化](operator_practice/simd_operator_optimization/matrix_compute/fp_buffer_quantization.md)
       - [通过L0C Buffer数据暂存实现高效的矩阵乘结果累加](operator_practice/simd_operator_optimization/matrix_compute/l0c_buffer_matmul_accumulate.md)

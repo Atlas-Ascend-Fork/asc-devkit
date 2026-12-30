@@ -57,7 +57,16 @@ MxMatmul的计算公式为：C = \(scaleA ⊗ A\) \* \(scaleB ⊗ B\) + Bias，�
 
 ## 使用场景
 
-矩阵计算之前，需要对A、B矩阵进行量化操作的场景。当前该场景下，Matmul输入输出矩阵支持的数据类型如下表所示。<!-- npu="950" id1 -->表中所列量化场景仅在Ascend 950PR&950DT系列产品上支持。<!-- end id1 -->
+矩阵计算之前，需要对A、B矩阵进行量化操作的场景。当前该场景下，Matmul输入输出矩阵支持的数据类型如下表所示。表中所列量化场景支持如下产品型号：
+
+<!-- npu="950,960" id16 -->
+<!-- npu="960" id17 -->
+- Ascend 960DT系列产品
+<!-- end id17 -->
+<!-- npu="950" id1 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id1 -->
+<!-- end id16 -->
 
 **表2**  MxMatmul支持的量化场景
 
@@ -155,7 +164,7 @@ Host侧自动获取Tiling参数的关键步骤介绍如下：
         mm;
     ```
 
-    创建对象时需要传入A、scaleA、B、scaleB、C、Bias的参数类型信息， A、scaleA、B、scaleB类型信息通过[MatmulTypeWithScale](#zh-cn_topic_0000002270097206_table14759942142014)来定义，C、Bias类型信息通过[MatmulType](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Matmul_usage.md)来定义，包括：内存逻辑位置、数据格式、数据类型、转置信息。同时，通过模板参数[MatmulPolicy](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulPolicy.md)传入[MatmulWithScalePolicy](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulPolicy.md)表明开启MxMatmul场景。
+    创建对象时需要传入A、scaleA、B、scaleB、C、Bias的参数类型信息，A、scaleA、B、scaleB类型信息通过[MatmulTypeWithScale](#zh-cn_topic_0000002270097206_table14759942142014)来定义，C、Bias类型信息通过[MatmulType](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/Matmul_usage.md)来定义，包括：内存逻辑位置、数据格式、数据类型、转置信息。同时，通过模板参数[MatmulPolicy](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulPolicy.md)传入[MatmulWithScalePolicy](../../../../../api/SIMD-API/adv_api/cube_compute/Matmul_Kernel/MatmulPolicy.md)表明开启MxMatmul场景。
 
     ```cpp
     template <
@@ -217,15 +226,15 @@ Host侧自动获取Tiling参数的关键步骤介绍如下：
 
 | 参数 | 说明 |
 | --- | --- |
-| POSITION | 左右矩阵的内存逻辑位置。<!-- npu="950" id2 --><br><br>针对Ascend 950PR&950DT系列产品：<br><br>A矩阵可设置为TPosition::GM，TPosition::VECOUT，TPosition::TSCM<br><br>B矩阵可设置为TPosition::GM，TPosition::VECOUT，TPosition::TSCM<!-- end id2 --><br><br>注意：A、B矩阵设置为TPosition::TSCM时，对应的Format仅支持CubeFormat::NZ。 |
-| SCALE_POSITION | 量化系数矩阵的内存逻辑位置。<!-- npu="950" id3 --><br><br>针对Ascend 950PR&950DT系列产品：<br><br>scaleA矩阵可设置为TPosition::GM，TPosition::VECOUT，TPosition::TSCM<br><br>scaleB矩阵可设置为TPosition::GM，TPosition::VECOUT，TPosition::TSCM<!-- end id3 --><br><br>注意：scaleA、scaleB矩阵设置为TPosition::TSCM时，对应的SCALE_FORMAT参数仅支持CubeFormat::NZ。 |
-| FORMAT | 数据的物理排布格式。<!-- npu="950" id4 --><br><br>针对Ascend 950PR&950DT系列产品：<br><br>A矩阵可设置为CubeFormat::ND，CubeFormat::NZ，CubeFormat::VECTOR<br><br>B矩阵可设置为CubeFormat::ND，CubeFormat::NZ<!-- end id4 --><br><br>注意：NZ排布格式，A/B的排布格式请参考[数据格式](../basics.md#zh-cn_topic_0000001622194138_section1453415011)。 |
-| TYPE | 数据类型。<!-- npu="950" id5 --><br><br>针对Ascend 950PR&950DT系列产品：<br><br>A矩阵可设置为fp4x2_e1m2_t、fp4x2_e2m1_t、fp8_e4m3fn_t、fp8_e5m2_t<br><br>B矩阵可设置为fp4x2_e1m2_t、fp4x2_e2m1_t、fp8_e4m3fn_t、fp8_e5m2_t<!-- end id5 --><br><br>注意：具体数据类型组合关系请参考[MxMatmul支持数据类型](#zh-cn_topic_0000002270097206_table5383144710452)。 |
-| ISTRANS | 是否开启A、B矩阵转置的功能。默认值为false。参数支持的取值如下：<br><br>true：开启矩阵转置的功能，开启后，分别通过SetTensorA和SetTensorB中的isTransposeA、isTransposeB参数设置A、B矩阵是否转置。若设置A、B矩阵转置，Matmul会认为A矩阵形状为[K, M]，B矩阵形状为[N, K]。<br><br>false：不开启矩阵转置的功能，通过SetTensorA和SetTensorB不能设置A、B矩阵的转置情况。Matmul会认为A矩阵形状为[M, K]，B矩阵形状为[K, N]。 |
-| SRCPOS | A/B矩阵的POSITION参数配置为TPosition::TSCM时，要设置TSCM中矩阵数据的来源的内存逻辑位置，默认为TPosition::GM。<!-- npu="950" id6 --><br><br>针对Ascend 950PR&950DT系列产品：<br><br>A矩阵可设置为TPosition::GM，TPosition::VECOUT<br><br>B矩阵可设置为TPosition::GM，TPosition::VECOUT<!-- end id6 --> |
-| SCALE_FORMAT | 量化系数矩阵的物理排布格式，详细介绍请参考[数据格式](#zh-cn_topic_0000002270097206_fig107863142019)。默认值为FORMAT参数的取值。<!-- npu="950" id7 --><br><br>针对Ascend 950PR&950DT系列产品：<br><br>scaleA矩阵可设置为CubeFormat::ND，CubeFormat::NZ，CubeFormat::VECTOR<br><br>scaleB矩阵可设置为CubeFormat::ND，CubeFormat::NZ<!-- end id7 --><br><br>注意：<br><br>NZ排布格式请参考[NZ](../../../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md#li19960204116136)。MxMatmul场景，scaleA、scaleB的数据类型为fp8_e8m0_t，分形大小H0=16，W0=2。<br><br>在Scale矩阵为ND格式的场景中，当通过SetTensorScaleA接口设置scaleA矩阵转置时，scaleA内存排布格式必须按照(K/64, M，2)排布，通过SetTensorScaleB接口设置scaleB矩阵不转置时，scaleB内存排布格式必须按照(K/64，N， 2)排布，详细介绍请参考[数据格式](#zh-cn_topic_0000002270097206_fig76682054103416)。 |
-| SCALE_ISTRANS | 是否开启scaleA、scaleB矩阵转置的功能。默认值为ISTRANS参数的取值。参数支持的取值如下：<br><br>true：开启矩阵转置的功能。开启后，分别通过SetTensorScaleA和SetTensorScaleB中的isTransposeScaleA、isTransposeScaleB参数设置scaleA、scaleB矩阵是否转置。在Scale矩阵为ND格式的场景中，若设置scaleA、scaleB矩阵转置，Matmul会认为scaleA矩阵形状为[Ceil(K/64), M, 2]，scaleB矩阵形状为[N, Ceil(K/64), 2]。<br><br>false：不开启矩阵转置的功能。通过SetTensorScaleA和SetTensorScaleB不能设置scaleA、scaleB矩阵的转置情况。Matmul会认为scaleA矩阵形状为[M, Ceil(K/64), 2]，scaleB矩阵形状为[Ceil(K/64), N, 2]。 |
-| SCALE_SRCPOS | scaleA、scaleB矩阵的SCALE_POSITION参数设置为TPosition::TSCM时，需要通过本参数设置TSCM中矩阵数据来源的内存逻辑位置，默认值为SRCPOS参数的取值。<!-- npu="950" id8 --><br><br>针对Ascend 950PR&950DT系列产品：<br><br>scaleA矩阵可设置为TPosition::GM，TPosition::VECOUT<br><br>scaleB矩阵可设置为TPosition::GM，TPosition::VECOUT<!-- end id8 --> |
+| POSITION | 左右矩阵的内存逻辑位置。<!-- npu="960" id9 --><br><br>针对Ascend 960DT系列产品：<br>A矩阵可设置为TPosition::GM，TPosition::VECOUT，TPosition::TSCM<br>B矩阵可设置为TPosition::GM，TPosition::VECOUT，TPosition::TSCM<!-- end id9 --><!-- npu="950" id2 --><br><br>针对Ascend 950PR&950DT系列产品：<br>A矩阵可设置为TPosition::GM，TPosition::VECOUT，TPosition::TSCM<br>B矩阵可设置为TPosition::GM，TPosition::VECOUT，TPosition::TSCM<!-- end id2 --><br><br><br>注意：A、B矩阵设置为TPosition::TSCM时，对应的Format仅支持CubeFormat::NZ。 |
+| SCALE_POSITION | 量化系数矩阵的内存逻辑位置。<!-- npu="960" id10 --><br><br>针对Ascend 960DT系列产品：<br>scaleA矩阵可设置为TPosition::GM，TPosition::VECOUT，TPosition::TSCM<br>scaleB矩阵可设置为TPosition::GM，TPosition::VECOUT，TPosition::TSCM<!-- end id10 --><!-- npu="950" id3 --><br><br>针对Ascend 950PR&950DT系列产品：<br>scaleA矩阵可设置为TPosition::GM，TPosition::VECOUT，TPosition::TSCM<br>scaleB矩阵可设置为TPosition::GM，TPosition::VECOUT，TPosition::TSCM<!-- end id3 --><br><br>注意：scaleA、scaleB矩阵设置为TPosition::TSCM时，对应的SCALE_FORMAT参数仅支持CubeFormat::NZ。 |
+| FORMAT | 数据的物理排布格式。<!-- npu="960" id11 --><br><br>针对Ascend 960DT系列产品：<br>A矩阵可设置为CubeFormat::ND，CubeFormat::NZ，CubeFormat::VECTOR<br>B矩阵可设置为CubeFormat::ND，CubeFormat::NZ<!-- end id11 --><!-- npu="950" id4 --><br><br>针对Ascend 950PR&950DT系列产品：<br>A矩阵可设置为CubeFormat::ND，CubeFormat::NZ，CubeFormat::VECTOR<br>B矩阵可设置为CubeFormat::ND，CubeFormat::NZ<!-- end id4 --><br><br>注意：NZ排布格式，A/B的排布格式请参考[数据格式](../basics.md#zh-cn_topic_0000001622194138_section1453415011)。 |
+| TYPE | 数据类型。<!-- npu="960" id12 --><br><br>针对Ascend 960DT系列产品：<br>A矩阵可设置为fp4x2_e1m2_t、fp4x2_e2m1_t、fp8_e4m3fn_t、fp8_e5m2_t<br>B矩阵可设置为fp4x2_e1m2_t、fp4x2_e2m1_t、fp8_e4m3fn_t、fp8_e5m2_t<!-- end id12 --><!-- npu="950" id5 --><br><br>针对Ascend 950PR&950DT系列产品：<br>A矩阵可设置为fp4x2_e1m2_t、fp4x2_e2m1_t、fp8_e4m3fn_t、fp8_e5m2_t<br>B矩阵可设置为fp4x2_e1m2_t、fp4x2_e2m1_t、fp8_e4m3fn_t、fp8_e5m2_t<!-- end id5 --><br><br>注意：具体数据类型组合关系请参考[MxMatmul支持数据类型](#zh-cn_topic_0000002270097206_table5383144710452)。 |
+| ISTRANS | 是否开启A、B矩阵转置的功能。默认值为false。参数支持的取值如下：<br>true：开启矩阵转置的功能，开启后，分别通过SetTensorA和SetTensorB中的isTransposeA、isTransposeB参数设置A、B矩阵是否转置。若设置A、B矩阵转置，Matmul会认为A矩阵形状为[K, M]，B矩阵形状为[N, K]。<br>false：不开启矩阵转置的功能，通过SetTensorA和SetTensorB不能设置A、B矩阵的转置情况。Matmul会认为A矩阵形状为[M, K]，B矩阵形状为[K, N]。 |
+| SRCPOS | A/B矩阵的POSITION参数配置为TPosition::TSCM时，要设置TSCM中矩阵数据的来源的内存逻辑位置，默认为TPosition::GM。<!-- npu="960" id13 --><br><br>针对Ascend 960DT系列产品：<br>A矩阵可设置为TPosition::GM，TPosition::VECOUT<br>B矩阵可设置为TPosition::GM，TPosition::VECOUT<!-- end id13 --><!-- npu="950" id6 --><br><br>针对Ascend 950PR&950DT系列产品：<br>A矩阵可设置为TPosition::GM，TPosition::VECOUT<br>B矩阵可设置为TPosition::GM，TPosition::VECOUT<!-- end id6 -->。 |
+| SCALE_FORMAT | 量化系数矩阵的物理排布格式，详细介绍请参考[数据格式](#zh-cn_topic_0000002270097206_fig107863142019)。默认值为FORMAT参数的取值。<!-- npu="960" id14 --><br><br>针对Ascend 960DT系列产品：<br>scaleA矩阵可设置为CubeFormat::ND，CubeFormat::NZ，CubeFormat::VECTOR<br>scaleB矩阵可设置为CubeFormat::ND，CubeFormat::NZ<!-- end id14 --><!-- npu="950" id7 --><br><br>针对Ascend 950PR&950DT系列产品：<br>scaleA矩阵可设置为CubeFormat::ND，CubeFormat::NZ，CubeFormat::VECTOR<br>scaleB矩阵可设置为CubeFormat::ND，CubeFormat::NZ<!-- end id7 --><br><br>注意：<br>NZ排布格式请参考[NZ](../../../../technical_appendix/concepts_and_terms/neural_networks_and_operators/data_layout.md#li19960204116136)。MxMatmul场景，scaleA、scaleB的数据类型为fp8_e8m0_t，分形大小H0=16，W0=2。<br>在Scale矩阵为ND格式的场景中，当通过SetTensorScaleA接口设置scaleA矩阵转置时，scaleA内存排布格式必须按照(K/64,M,2)排布，通过SetTensorScaleB接口设置scaleB矩阵不转置时，scaleB内存排布格式必须按照(K/64,N,2)排布，详细介绍请参考[数据格式](#zh-cn_topic_0000002270097206_fig76682054103416)。 |
+| SCALE_ISTRANS | 是否开启scaleA、scaleB矩阵转置的功能。默认值为ISTRANS参数的取值。参数支持的取值如下：<br>true：开启矩阵转置的功能。开启后，分别通过SetTensorScaleA和SetTensorScaleB中的isTransposeScaleA、isTransposeScaleB参数设置scaleA、scaleB矩阵是否转置。在Scale矩阵为ND格式的场景中，若设置scaleA、scaleB矩阵转置，Matmul会认为scaleA矩阵形状为[Ceil(K/64), M, 2]，scaleB矩阵形状为[N, Ceil(K/64), 2]。<br>false：不开启矩阵转置的功能。通过SetTensorScaleA和SetTensorScaleB不能设置scaleA、scaleB矩阵的转置情况。Matmul会认为scaleA矩阵形状为[M, Ceil(K/64), 2]，scaleB矩阵形状为[Ceil(K/64), N, 2]。 |
+| SCALE_SRCPOS | scaleA、scaleB矩阵的SCALE_POSITION参数设置为TPosition::TSCM时，需要通过本参数设置TSCM中矩阵数据来源的内存逻辑位置，默认值为SRCPOS参数的取值。<!-- npu="960" id15 --><br><br>针对Ascend 960DT系列产品：<br>scaleA矩阵可设置为TPosition::GM，TPosition::VECOUT<br>scaleB矩阵可设置为TPosition::GM，TPosition::VECOUT<!-- end id15 --><!-- npu="950" id8 --><br><br>针对Ascend 950PR&950DT系列产品：<br>scaleA矩阵可设置为TPosition::GM，TPosition::VECOUT<br>scaleB矩阵可设置为TPosition::GM，TPosition::VECOUT<!-- end id8 -->。 |
 
 ## 约束说明
 

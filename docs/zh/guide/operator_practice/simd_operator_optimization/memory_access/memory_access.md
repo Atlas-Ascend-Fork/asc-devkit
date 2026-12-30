@@ -15,3 +15,6 @@
   - [避免bank冲突（NPU架构版本2201）](./avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_2201.md)
   - [避免bank冲突（NPU架构版本3510）](./avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_3510.md)
 - [L2 Cache切分](./l2_cache_split.md)
+<!-- npu="960" id1 -->
+- [L2 Cache预取](./l2_cache_prefetch.md)
+<!-- end id1 -->

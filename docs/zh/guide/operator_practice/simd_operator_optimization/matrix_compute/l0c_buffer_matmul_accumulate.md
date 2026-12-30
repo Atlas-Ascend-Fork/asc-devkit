@@ -189,10 +189,10 @@ __aicore__ inline void Process()
     CopyIn1();
     // 第二次矩阵乘计算。
     Compute1();
-    // 将第一次矩阵乘的结果搬出。
+    // 将第二次矩阵乘的结果搬出。
     CopyOut1();
     // 将第二次矩阵乘的结果搬运到UB。
-    CopyIn1();
+    CopyIn2();
     // 将两次矩阵乘的结果累加。
     Compute2();
     CopyOut2();

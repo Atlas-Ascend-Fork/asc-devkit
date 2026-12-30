@@ -57,6 +57,7 @@ AscendC::Add(zLocal, xLocal, yLocal, curLen);
 // 均匀切分：计算每个核处理的行数
 uint32_t baseCoreM = totalM / splitM;
 uint32_t remainderM = totalM % splitM;
+uint32_t actualCoreM = baseCoreM;  // 默认每个核处理的行数
 if (blockIdxM < remainderM) {
     actualCoreM = baseCoreM + 1; // 均匀分配余数
 }
@@ -102,4 +103,4 @@ for (uint32_t loopIdx = 0; loopIdx < totalBlocks; loopIdx++) {
 
 **本阶段结论**：经过标量→向量、多核切分、大块搬运、双缓冲四级优化，端到端性能从1.24秒降至264μs，提升4695倍。当前瓶颈在于搬运速度本身，MTE2利用率已达97.3%，进一步优化需要从L2 Cache和UB内存布局入手。
 
-详细内容请参见[Add性能调优样例 Case 1-4](../../../../../../../examples/01_simd_cpp_api/05_best_practices/00_vector_compute/add_high_performance/README.md#中级性能优化)。
+详细内容请参见[Add性能调优样例Case 1-4](../../../../../../../examples/01_simd_cpp_api/05_best_practices/00_vector_compute/add_high_performance/README.md#中级性能优化)。

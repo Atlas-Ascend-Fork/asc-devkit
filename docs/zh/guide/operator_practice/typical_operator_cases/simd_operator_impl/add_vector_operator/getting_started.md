@@ -39,6 +39,7 @@ template <uint32_t blockLength>
 __vector__ __global__ void add_custom(__gm__ float* x, __gm__ float* y, __gm__ float* z)
 {
     AscendC::InitSocState();
+    uint32_t block_idx = AscendC::GetBlockIdx();
 
     // Global Tensor：在GM上分配输入/输出缓冲区，按block_idx偏移实现分核
     AscendC::GlobalTensor<float> xGm, yGm, zGm;
@@ -161,6 +162,6 @@ msOpProf工具是单算子性能分析工具。包含msopprof和msopprof simulat
 cat ./OPPROF_*/PipeUtilization.csv
 ```
 
-请参考 [《msOpProf用户指南》](https://gitcode.com/Ascend/msopprof/blob/master/docs/zh/user_guide/msopprof_user_guide.md)算子调优（msOpProf）中的内容。
+请参考[《msOpProf用户指南》](https://gitcode.com/Ascend/msopprof/blob/master/docs/zh/user_guide/msopprof_user_guide.md)算子调优（msOpProf）中的内容。
 
 完整性能调优过程请参见[Add性能调优样例](../../../../../../../examples/01_simd_cpp_api/05_best_practices/00_vector_compute/add_high_performance)。

@@ -4,10 +4,12 @@
 
 > [!NOTE] 说明
 > 该性能优化建议适用于如下产品型号：
-> <!-- npu="950" id1 -->
-> - Ascend 950PR&950DT系列产品
+> <!-- npu="960" id1 -->
+> - Ascend 960DT系列产品
 > <!-- end id1 -->
->
+> <!-- npu="950" id2 -->
+> - Ascend 950PR&950DT系列产品
+> <!-- end id2 -->
 > 本文介绍的优化建议不依赖具体API。为便于理解，“优化原理”小节沿用Basic API的接口及术语进行说明；不同API下的具体实现请参见[不同API下的实现](#different_api_implementations)。
 
 ## 优化原理
@@ -252,6 +254,16 @@ __aicore__ inline void CopyIn5()
 ```
 
 【正例】使用多维数据搬运
+
+<!-- npu="950,960" id53 -->
+针对如下产品型号：
+<!-- npu="960" id51 -->
+- Ascend 960DT系列产品
+<!-- end id51 -->
+<!-- npu="950" id52 -->
+- Ascend 950PR&950DT系列产品
+<!-- end id52 -->
+<!-- end id53 -->
 
 ```cpp
 __aicore__ inline void CopyIn6()

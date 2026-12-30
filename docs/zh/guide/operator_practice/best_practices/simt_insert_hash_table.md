@@ -45,7 +45,7 @@ SIMT能够通过大量线程的并发执行实现高效处理大批数据，但�
     **图3**  多线程哈希冲突<a name="fig162521813558"></a>  
     <img src="../../figures/mt_hash.png" alt="多线程哈希冲突" width="600px" height="218px">
 
-    程序实现时，在Bucket结构体中添加一个标记位”flag”，用于标记当前桶的写入权限，线程通过原子指令[asc\_atomic\_cas](../../../api/SIMT-API/atomic_operations/asc_atomic_cas.md)修改flag来获取桶的写权限。
+    程序实现时，在Bucket结构体中添加一个标记位“flag”，用于标记当前桶的写入权限，线程通过原子指令[asc\_atomic\_cas](../../../api/SIMT-API/atomic_operations/asc_atomic_cas.md)修改flag来获取桶的写权限。
 
     ```cpp
     inline int32_t asc_atomic_cas(int32_t* address, int32_t compare, int32_t val)

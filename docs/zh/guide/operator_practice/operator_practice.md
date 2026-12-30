@@ -84,6 +84,12 @@
   - [流水编排](./simd_operator_optimization/pipeline_scheduling/pipeline_scheduling.md)
     - [开启Double Buffer](./simd_operator_optimization/pipeline_scheduling/enable_double_buffer.md)
     - [启用Iterate或IterateAll异步接口避免AIC/AIV同步依赖](./simd_operator_optimization/pipeline_scheduling/enable_iterate_avoid_sync.md)
+    <!-- npu="960" id1 -->
+    - [启用Pre-Allocation减少MTE2流水间隙](./simd_operator_optimization/pipeline_scheduling/enable_pre_allocation_reduce_mte2_pipeline_gap.md)
+    <!-- end id1 -->
+    <!-- npu="960" id2 -->
+    - [使用组同步缩小核间等待范围](./simd_operator_optimization/pipeline_scheduling/use_group_sync.md)
+    <!-- end id2 -->
   - [内存访问](./simd_operator_optimization/memory_access/memory_access.md)
     - [尽量一次搬运较大的数据块](./simd_operator_optimization/memory_access/transfer_larger_data_blocks.md)
     - [GM地址尽量512B对齐](./simd_operator_optimization/memory_access/gm_address_512b_alignment.md)
@@ -99,7 +105,13 @@
       - [概述](./simd_operator_optimization/memory_access/avoid_ub_bank_conflict/overview.md)
       - [避免bank冲突（NPU架构版本2201）](./simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_2201.md)
       - [避免bank冲突（NPU架构版本3510）](./simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_3510.md)
+      <!-- npu="960" id3 -->
+      - [避免bank冲突（NPU架构版本9201）](./simd_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_9201.md)
+      <!-- end id3 -->
     - [L2 Cache切分](./simd_operator_optimization/memory_access/l2_cache_split.md)
+    <!-- npu="960" id4 -->
+    - [L2 Cache预取](./simd_operator_optimization/memory_access/l2_cache_prefetch.md)
+    <!-- end id4 -->
   - [矢量计算](./simd_operator_optimization/vector_compute/vector_compute.md)
     - [通过Unified Buffer融合实现连续vector计算](./simd_operator_optimization/vector_compute/ub_fusion_vector_compute.md)
     - [Vector算子灵活运用Counter模式](./simd_operator_optimization/vector_compute/vector_counter_mode.md)
@@ -112,6 +124,9 @@
     - [基于全局掩码复用的计算性能优化](./simd_operator_optimization/vector_compute/mask_reuse_optimization.md)
   - [矩阵计算](./simd_operator_optimization/matrix_compute/matrix_compute.md)
     - [使用hifloat8_t实现Matmul性能优化](./simd_operator_optimization/matrix_compute/hifloat8_matmul_optimization.md)
+    <!-- npu="960" id5 -->
+    - [使用低bit量化加速矩阵计算](./simd_operator_optimization/matrix_compute/low_bit_quantization_matmul_optimization.md)
+    <!-- end id5 -->
     - [通过BT Buffer实现高效的bias计算](./simd_operator_optimization/matrix_compute/bt_buffer_bias_compute.md)
     - [通过FP Buffer存放量化参数实现高效随路量化](./simd_operator_optimization/matrix_compute/fp_buffer_quantization.md)
     - [通过L0C Buffer数据暂存实现高效的矩阵乘结果累加](./simd_operator_optimization/matrix_compute/l0c_buffer_matmul_accumulate.md)
@@ -121,16 +136,16 @@
   - [概述](./simt_operator_optimization/overview.md)
   - [内存访问](./simt_operator_optimization/memory_access/memory_access.md)
     - [访存合并](./simt_operator_optimization/memory_access/memory_access_merge.md)
-    <!-- npu="950,960" id1 -->
+    <!-- npu="950,960" id6 -->
     - [避免UB的Bank冲突](./simt_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_ub_bank_conflict.md)
       - [概述](./simt_operator_optimization/memory_access/avoid_ub_bank_conflict/overview.md)
-      <!-- end id1 -->
-      <!-- npu="950" id2 -->
+    <!-- end id6 -->
+      <!-- npu="950" id7 -->
       - [避免Bank冲突（NPU架构版本3510）](./simt_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_3510.md)
-      <!-- end id2 -->
-      <!-- npu="960" id3 -->
+      <!-- end id7 -->
+      <!-- npu="960" id8 -->
       - [避免Bank冲突（NPU架构版本9201）](./simt_operator_optimization/memory_access/avoid_ub_bank_conflict/avoid_bank_conflict_npu_arch_9201.md)
-      <!-- end id3 -->
+      <!-- end id8 -->
     - [通过类型对齐提升搬运效率](./simt_operator_optimization/memory_access/type_alignment_transfer.md)
     - [使用短向量类型提升效率](./simt_operator_optimization/memory_access/short_vector_efficiency.md)
     - [使用SoA布局提升哈希表查找效率](./simt_operator_optimization/memory_access/soa_layout_efficiency.md)
