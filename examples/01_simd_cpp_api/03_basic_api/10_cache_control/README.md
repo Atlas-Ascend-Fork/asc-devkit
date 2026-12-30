@@ -10,3 +10,4 @@
 | ------- | -------- | --- |
 | [data_cache_preload](./data_cache_preload) |  本样例展示DataCachePreload接口在间接索引（随机跳转）场景下的使用方法，通过Scalar单元读取GM中分散数据时，提前将即将访问的Cache Line预加载到DCache，减少Scalar访存等待时间。 | Ascend 950PR&950DT系列产品<br>Atlas A3系列产品<br>Atlas A2系列产品 |
 | [add_l2_cache_split](./add_l2_cache_split) |  本样例通过固定负载原地Add，对比不切分和按L2 Batch切分两种访问顺序，展示跨轮复用数据场景下提升L2 Cache命中率的方法。 | Ascend 950PR&950DT系列产品<br>Atlas A3系列产品<br>Atlas A2系列产品 |
+| [prefetch_add](./prefetch_add) |  本样例演示Prefetch接口在GM到UB分块搬运计算场景下的使用方法，将下一数据块预取到L2 Cache，减少GM到UB搬运等待时间。 | Ascend 960DT系列产品 |

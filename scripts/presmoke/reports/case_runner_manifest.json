@@ -1435,6 +1435,93 @@
     ]
   },
   {
+    "case": "01_simd_cpp_api/03_basic_api/05_sync_control/group_sync",
+    "runner": "scripts/presmoke/cases/01_simd_cpp_api/03_basic_api/05_sync_control/group_sync/run.sh",
+    "source": "readme",
+    "confidence": "medium",
+    "source_case": "01_simd_cpp_api/03_basic_api/05_sync_control/group_sync",
+    "supported_archs": [
+      "dav-9201"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": false,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [
+      "unsupported_on_target_arch_or_mode"
+    ],
+    "commands": [
+      "cmake .. -DCMAKE_ASC_ARCHITECTURES=dav-9201",
+      "make -j",
+      "python3 ../scripts/gen_data.py",
+      "./demo",
+      "python3 ../scripts/verify_result.py output/output.bin output/golden.bin"
+    ]
+  },
+  {
+    "case": "01_simd_cpp_api/03_basic_api/10_cache_control/prefetch_add__scenario_1",
+    "runner": "scripts/presmoke/cases/01_simd_cpp_api/03_basic_api/10_cache_control/prefetch_add__scenario_1/run.sh",
+    "source": "readme",
+    "confidence": "medium",
+    "source_case": "01_simd_cpp_api/03_basic_api/10_cache_control/prefetch_add",
+    "supported_archs": [
+      "dav-9201"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": false,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [
+      "unsupported_on_target_arch_or_mode"
+    ],
+    "commands": [
+      "cmake -DSCENARIO_NUM=1 .. -DCMAKE_ASC_ARCHITECTURES=dav-9201",
+      "make -j",
+      "python3 ../scripts/gen_golden.py",
+      "./prefetch_demo",
+      "python3 ../scripts/verify_result.py output/output.bin output/golden.bin"
+    ]
+  },
+  {
+    "case": "01_simd_cpp_api/03_basic_api/10_cache_control/prefetch_add__scenario_2",
+    "runner": "scripts/presmoke/cases/01_simd_cpp_api/03_basic_api/10_cache_control/prefetch_add__scenario_2/run.sh",
+    "source": "readme",
+    "confidence": "medium",
+    "source_case": "01_simd_cpp_api/03_basic_api/10_cache_control/prefetch_add",
+    "supported_archs": [
+      "dav-9201"
+    ],
+    "supported_modes": [
+      "npu",
+      "sim"
+    ],
+    "target_runnable": false,
+    "skip": false,
+    "skip_reason": "",
+    "skip_modes": [],
+    "skip_archs": [],
+    "reasons": [
+      "unsupported_on_target_arch_or_mode"
+    ],
+    "commands": [
+      "cmake -DSCENARIO_NUM=2 .. -DCMAKE_ASC_ARCHITECTURES=dav-9201",
+      "make -j",
+      "python3 ../scripts/gen_golden.py",
+      "./prefetch_demo",
+      "python3 ../scripts/verify_result.py output/output.bin output/golden.bin"
+    ]
+  },
+  {
     "case": "01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_1",
     "runner": "scripts/presmoke/cases/01_simd_cpp_api/07_tensor_api/05_reg_vector_compute/softmax_tensor_performance_story__scenario_1/run.sh",
     "source": "readme",
