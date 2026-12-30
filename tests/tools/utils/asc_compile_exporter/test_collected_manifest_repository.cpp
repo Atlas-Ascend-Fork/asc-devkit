@@ -259,6 +259,32 @@ TEST_F(ModuleTest, RepositoryEnforcesDirectoryDepthLimit)
     EXPECT_FALSE(CollectedManifestRepository(rejectedCollection).Load(units));
 }
 
+TEST_F(ModuleTest, RepositoryRejectsEmptyCollection)
+{
+    const std::string collection = FileUtils::JoinPath(root_, "empty-collection");
+    ASSERT_TRUE(FileUtils::CreateDirectories(collection));
+
+    std::vector<ManifestUnit> units;
+    EXPECT_FALSE(CollectedManifestRepository(collection).Load(units));
+    EXPECT_TRUE(units.empty());
+}
+
+TEST_F(ModuleTest, RepositoryLoadsWithZeroJobCount)
+{
+    const std::string collection = FileUtils::JoinPath(root_, "zero-jobs");
+    for (size_t index = 0U; index < 2U; ++index) {
+        const std::string unit = FileUtils::JoinPath(collection, "unit-" + std::to_string(index));
+        WriteTestFile(FileUtils::JoinPath(unit, "resources/kernel.cpp"), "source-" + std::to_string(index));
+        CreateManifest(unit, "Unit" + std::to_string(index));
+    }
+
+    std::vector<ManifestUnit> units;
+    ASSERT_TRUE(CollectedManifestRepository(collection, 0U).Load(units));
+    ASSERT_EQ(units.size(), 2U);
+    EXPECT_EQ(units[0].files.size(), 1U);
+    EXPECT_EQ(units[1].files.size(), 1U);
+}
+
 TEST_F(ModuleTest, RepositoryReportsDirectoryOpenFailure)
 {
     std::vector<ManifestUnit> units;

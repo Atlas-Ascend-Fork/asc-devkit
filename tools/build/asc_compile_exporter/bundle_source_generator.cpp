@@ -116,11 +116,11 @@ bool BundleSourceGenerator::EmitAbiHeader(const std::string& path)
 }
 
 void BundleSourceGenerator::EmitByteArray(
-    std::ostream& source, const std::string& name, const uint8_t* data, size_t size, std::ostream& payload,
+    std::ostream& source, const std::string& name, const void* data, size_t size, std::ostream& payload,
     size_t& payloadOffset)
 {
     if (size != 0U) {
-        payload.write(reinterpret_cast<const char*>(data), static_cast<std::streamsize>(size));
+        payload.write(static_cast<const char*>(data), static_cast<std::streamsize>(size));
     }
     // The assembler embeds bytes directly, including large manifests, without parsing C++ literals.
     // GCC 15 mangles declarations in anonymous namespaces; bind the declaration to the assembler label explicitly.
@@ -141,8 +141,7 @@ void BundleSourceGenerator::EmitString(
     std::ostream& source, const std::string& name, const std::string& value, std::ostream& payload,
     size_t& payloadOffset)
 {
-    EmitByteArray(
-        source, name + "_bytes", reinterpret_cast<const uint8_t*>(value.data()), value.size(), payload, payloadOffset);
+    EmitByteArray(source, name + "_bytes", value.data(), value.size(), payload, payloadOffset);
     source << "static const AcString " << name << " = { reinterpret_cast<const char *>(" << name << "_bytes), "
            << value.size() << "ULL };\n";
 }

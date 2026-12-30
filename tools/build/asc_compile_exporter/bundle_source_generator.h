@@ -32,7 +32,7 @@ public:
 private:
     static bool EmitAbiHeader(const std::string& path);
     static void EmitByteArray(
-        std::ostream& source, const std::string& name, const uint8_t* data, size_t size, std::ostream& payload,
+        std::ostream& source, const std::string& name, const void* data, size_t size, std::ostream& payload,
         size_t& payloadOffset);
     static void EmitString(
         std::ostream& source, const std::string& name, const std::string& value, std::ostream& payload,

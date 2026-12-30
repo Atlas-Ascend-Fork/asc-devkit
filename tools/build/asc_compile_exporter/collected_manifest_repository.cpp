@@ -330,7 +330,7 @@ bool CollectedManifestRepository::Load(std::vector<ManifestUnit>& units) const
         return result;
     };
     std::vector<std::future<LoadedUnit>> pending;
-    const size_t jobs = std::min(jobs_, manifests.size());
+    const size_t jobs = std::max<size_t>(1U, std::min(jobs_, manifests.size()));
     for (size_t index = 0U; index < jobs; ++index) {
         pending.emplace_back(std::async(std::launch::async, load, index));
     }
