@@ -33,7 +33,7 @@ NPU架构版本3510的矢量数据寄存器长度（VL）为256字节，掩码�
 | 连续/立即数/地址寄存器偏移/非连续对齐搬出 | [asc_storealign](../reg_compute/store/asc_storealign.md) | 按`mask`连续写入一个VL，或按DataBlock步长写入。 |
 | 立即数偏移/非连续对齐Post Update搬出 | [asc_storealign_postupdate](../reg_compute/store/asc_storealign_postupdate.md) | 搬出后自动更新目的地址，适合连续迭代；不提供地址寄存器偏移原型。 |
 | 搬出首元素 | [asc_storealign_1st](../reg_compute/store/asc_storealign_1st.md)、[asc_storealign_1st_postupdate](../reg_compute/store/asc_storealign_1st_postupdate.md) | 仅将矢量数据寄存器的首个元素写入UB，可选择是否自动更新目的地址。 |
-| 交织搬出 | [asc_storealign_intlv](../reg_compute/store/asc_storealign_intlv.md) | 将两个矢量数据寄存器按元素交织后写入UB。 |
+| 交织搬出 | [asc_storealign_intlv](../reg_compute/store/asc_storealign_intlv.md)、[asc_storealign_intlv_postupdate](../reg_compute/store/asc_storealign_intlv_postupdate.md) | 将两个矢量数据寄存器按元素交织后写入UB，可选择是否自动更新目的地址。 |
 | 压缩搬出 | [asc_storealign_pack](../reg_compute/store/asc_storealign_pack.md)、[asc_storealign_pack_quarter](../reg_compute/store/asc_storealign_pack_quarter.md) | 分别将有效元素的低半部分bit或32位元素的低8bit压缩后写入UB。 |
 | 连续搬出（易用形式） | [asc_store](../reg_compute/store/asc_store.md) | 可搬出整个矢量数据寄存器或前`count`个元素；具体对齐场景按接口文档选择`asc_storealign`或非对齐接口。 |
 | 非对齐搬出 | [asc_storeunalign](../reg_compute/store/asc_storeunalign.md)、[asc_storeunalign_postupdate](../reg_compute/store/asc_storeunalign_postupdate.md) | 使用`vector_store_unalign`暂存不能立即写出的尾块，并在连续搬出结束后调用配套后处理接口。 |

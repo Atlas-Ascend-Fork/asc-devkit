@@ -67,7 +67,7 @@ version_changes:
 
 将非对齐寄存器中暂存的尾块写入Unified Buffer（UB），用于连续非对齐搬运收尾。本接口提供以下两种模式：
 
-- **立即数偏移搬出模式**：通过立即数指定相对目的起始地址的偏移，单位为元素，用户可选择手动更新偏移或更新目的地址，用于配合前序非对齐搬出接口[asc_storeunalign](asc_storeunalign.md)或[asc_storeunalign_postupdate掩码寄存器搬出模式](asc_storeunalign_postupdate.md)收尾。
+- **立即数偏移搬出模式**：通过立即数指定相对目的起始地址的偏移，单位为元素。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，`offset`以该存储单元为单位。用户可选择手动更新偏移或更新目的地址，用于配合前序非对齐搬出接口[asc_storeunalign](asc_storeunalign.md)或[asc_storeunalign_postupdate掩码寄存器搬出模式](asc_storeunalign_postupdate.md)收尾。
 - **地址寄存器偏移搬出模式**：通过地址寄存器指定相对目的起始地址的偏移，常用于Hardware Loop内偏移随循环计数变化的搬出场景。需要与[asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md)配合使用。用于配合前序非对齐搬出接口[asc_storeunalign_postupdate地址寄存器偏移搬出模式](asc_storeunalign_postupdate.md)收尾。
 
 本接口为Reg矢量搬运接口，仅在AIV上生效。
@@ -142,7 +142,7 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ uint8_t* dst,
 |---|---|---|
 | dst | 输出 | 目的操作数在UB中的基地址，类型为`__ubuf__ <dtype>*`。地址无需32字节对齐，但须按`sizeof(dtype)`字节对齐。 |
 | src | 输入 | 非对齐寄存器，类型为`vector_store_unalign`，长度为32字节。须与前序主搬出接口使用同一个寄存器。 |
-| offset | 输入 | 目的操作数结束地址的偏移，类型为`int32_t`，单位为元素。 |
+| offset | 输入 | 目的操作数结束地址的偏移，类型为`int32_t`，单位为元素。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，`offset`以该存储单元为单位。 |
 
 ### 地址寄存器偏移搬出模式
 
@@ -152,7 +152,7 @@ __simd_callee__ inline void asc_storeunalign_post(__ubuf__ uint8_t* dst,
 |---|---|---|
 | dst | 输出 | 目的操作数在UB中的基地址，类型为`__ubuf__ <dtype>*`。地址无需32字节对齐，但须按`sizeof(dtype)`字节对齐。 |
 | src | 输入 | 非对齐寄存器，类型为`vector_store_unalign`，长度为32字节。须与前序主搬出接口使用同一个寄存器。 |
-| offset | 输入 | 目的操作数结束地址的偏移，类型为`addr_reg`。须与前序主搬出接口使用同一个寄存器。 |
+| offset | 输入 | 目的操作数结束地址的偏移，类型为`addr_reg`。须与前序主搬出接口使用同一个寄存器。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，该偏移以该存储单元为单位。 |
 
 非对齐寄存器和地址寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 

@@ -190,7 +190,7 @@ __simd_callee__ inline void asc_storealign_1st(__ubuf__ int8_t* dst,
 |---|---|---|
 | dst | 输出 | 目的操作数的起始地址，类型为`__ubuf__ <dtype>*`，起始地址需dtype对齐。 |
 | src | 输入 | 源操作数（矢量数据寄存器）。仅首个元素参与搬出，其余元素被忽略。 |
-| offset | 输入 | 相对`dst`起始地址的偏移量，类型为`int32_t`，单位为元素。 |
+| offset | 输入 | 相对`dst`起始地址的偏移量，类型为`int32_t`，单位为元素。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，`offset`以该存储单元为单位。 |
 
 ### 地址寄存器偏移搬出模式
 
@@ -200,7 +200,7 @@ __simd_callee__ inline void asc_storealign_1st(__ubuf__ int8_t* dst,
 |---|---|---|
 | dst | 输出 | 目的操作数的起始地址，类型为`__ubuf__ <dtype>*`，起始地址需dtype对齐。 |
 | src | 输入 | 源操作数（矢量数据寄存器）。仅首个元素参与搬出，其余元素被忽略。 |
-| offset | 输入 | 地址寄存器偏移，类型为`addr_reg`，由配套的地址寄存器构造接口预先构造，单位为元素。 |
+| offset | 输入 | 地址寄存器偏移，类型为`addr_reg`，由配套的地址寄存器构造接口预先构造，单位为元素。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，该偏移以该存储单元为单位。 |
 
 矢量数据寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 

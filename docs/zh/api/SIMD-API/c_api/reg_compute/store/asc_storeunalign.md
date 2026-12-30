@@ -125,7 +125,7 @@ __simd_callee__ inline void asc_storeunalign(__ubuf__ uint8_t* dst,
 | dst | 输出 | 目的操作数在UB中的起始地址，类型为`__ubuf__ <dtype>*`。地址无需32字节对齐，但须按`sizeof(dtype)`字节对齐。 |
 | src0 | 输入/输出 | 非对齐寄存器，类型为`vector_store_unalign`，长度为32字节。用于承接前一次搬出的尾块，并暂存本次搬出的尾块。首次调用前无需初始化。 |
 | src1 | 输入 | 源操作数（矢量数据寄存器）。数据类型须与`dst`一致。 |
-| count | 输入 | 本次搬出的元素个数，类型为`uint32_t`，最大值不超过单个矢量数据寄存器可容纳的元素个数。 |
+| count | 输入 | 本次搬出的元素个数，类型为`uint32_t`，最大值不超过单个矢量数据寄存器可容纳的元素个数。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，`count`以该存储单元为单位。 |
 
 矢量数据寄存器和非对齐寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 
@@ -151,7 +151,7 @@ __simd_callee__ inline void asc_storeunalign(__ubuf__ uint8_t* dst,
 
 - 连续调用时须复用同一个`src0`，并按已搬出的元素个数更新`dst`。
 - 调用该接口之后，需要调用[asc_storeunalign_post](asc_storeunalign_post.md)处理非对齐搬出的尾块，尾块数据使用同一个非对齐寄存器存储。
-- `count`最大值不超过单个矢量数据寄存器可容纳的元素个数，目的访问范围不可越过UB可用容量上限，否则会报错。
+- `count`最大值不超过单个矢量数据寄存器可容纳的元素个数。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，`count`以该存储单元为单位。目的访问范围不可越过UB可用容量上限，否则会报错。
 
 ## 调用示例
 

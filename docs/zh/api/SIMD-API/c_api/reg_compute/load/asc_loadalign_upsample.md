@@ -214,7 +214,7 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_half& dst,
 |---|---|---|
 | dst | 输出 | 目的矢量数据寄存器或掩码寄存器。<br>&bull; 当`dst`为矢量数据寄存器，dtype必须与`src`一致，搬入VL长度数据。<br>&bull; 当`dst`为掩码寄存器，搬入VL/8长度数据。 |
 | src | 输入 | 源UB地址。<br>&bull; 当`dst`为矢量数据寄存器，实际读取地址必须按32字节对齐。<br>&bull; 当`dst`为掩码寄存器，实际读取地址必须按16字节对齐。 |
-| offset | 输入 | 相对`src`起始地址的偏移。<br>&bull; 当`dst`为矢量数据寄存器，单位为元素个数。<br>&bull; 当`dst`为掩码寄存器，单位为字节。 |
+| offset | 输入 | 相对`src`起始地址的偏移。<br>&bull; 当`dst`为矢量数据寄存器，单位为元素个数。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，`offset`以该存储单元为单位。<br>&bull; 当`dst`为掩码寄存器，单位为字节。 |
 
 ### 地址寄存器偏移搬入模式
 
@@ -224,7 +224,7 @@ __simd_callee__ inline void asc_loadalign_upsample(vector_half& dst,
 |---|---|---|
 | dst | 输出 | 目的矢量数据寄存器或掩码寄存器。<br>&bull; 当`dst`为矢量数据寄存器，dtype必须与`src`一致，搬入VL长度数据。<br>&bull; 当`dst`为掩码寄存器，搬入VL/8长度数据。 |
 | src | 输入 | 源UB地址。<br>&bull; 当`dst`为矢量数据寄存器，实际读取地址必须按32字节对齐。<br>&bull; 当`dst`为掩码寄存器，实际读取地址必须按16字节对齐。 |
-| offset | 输入 | 地址寄存器，类型为`addr_reg`，必须通过`asc_update_addr_reg`生成。该寄存器记录相对`src`起始地址的偏移，单位为元素个数。b8、b16、b32模式分别表示每个元素占1字节、2字节、4字节。当`dst`为`vector_bool`时，应使用b32模式。 |
+| offset | 输入 | 地址寄存器，类型为`addr_reg`，必须通过`asc_update_addr_reg`生成。该寄存器记录相对`src`起始地址的偏移，单位为元素个数。b8、b16、b32模式分别表示每个元素占1字节、2字节、4字节。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，该偏移以该存储单元为单位。当`dst`为`vector_bool`时，应使用b32模式。 |
 
 矢量数据寄存器和掩码寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 

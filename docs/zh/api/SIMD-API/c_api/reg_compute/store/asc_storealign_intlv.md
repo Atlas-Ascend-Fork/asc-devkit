@@ -67,6 +67,8 @@ version_changes:
 
 将两个矢量数据寄存器中的数据按元素顺序交织后连续对齐搬出到Unified Buffer（UB）。单次搬出量为`2 × VL`（共512字节），不支持配置掩码。搬运过程中数据格式与内容保持不变。
 
+对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每两个4 bit值共用1个字节，接口以字节为存储单元进行搬运。
+
 本接口提供三种参数列表不同的功能模式：
 
 - **对齐搬出模式**：偏移固定为0，将`src0`和`src1`中的数据交织搬出到UB起始地址，由用户自行更新目的地址。
@@ -164,8 +166,6 @@ Ascend 950PR&950DT系列产品支持的数据类型如下：
 <!-- end id14 -->
 对应矢量寄存器类型`vector_<dtype>`，`int4b_t`对应`vector_int4x2_t`。
 
-`float`对应`vector_float`，按32位元素交织搬出，不进行数值转换。单次搬出128个`float`元素（`src0`和`src1`各64个），三种搬出模式均支持。实现与基础API的`StoreAlign<float, StoreDist::DIST_INTLV_B32>`一致，将源寄存器和目的地址按`uint32_t`进行位重解释后调用底层指令，保留浮点数据的原始位模式。
-
 #### 函数原型典型示例
 
 ```c
@@ -196,7 +196,7 @@ __simd_callee__ inline void asc_storealign_intlv(__ubuf__ int8_t* dst,
 | dst | 输出 | 目的操作数（矢量）的起始地址。类型为`__ubuf__ <dtype>*`，起始地址需32字节对齐。 |
 | src0 | 输入 | 源操作数0（矢量数据寄存器）。`dtype`须与`dst`一致。 |
 | src1 | 输入 | 源操作数1（矢量数据寄存器）。`dtype`须与`dst`一致。 |
-| offset | 输入 | 相对`dst`起始地址的偏移量，类型为`int32_t`，单位为元素。 |
+| offset | 输入 | 相对`dst`起始地址的偏移量，类型为`int32_t`。`offset`的单位为元素。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，`offset`以该存储单元为单位。 |
 
 ### 地址寄存器偏移搬出模式
 
@@ -207,7 +207,7 @@ __simd_callee__ inline void asc_storealign_intlv(__ubuf__ int8_t* dst,
 | dst | 输出 | 目的操作数（矢量）的起始地址。类型为`__ubuf__ <dtype>*`，起始地址需32字节对齐。 |
 | src0 | 输入 | 源操作数0（矢量数据寄存器）。`dtype`须与`dst`一致。 |
 | src1 | 输入 | 源操作数1（矢量数据寄存器）。`dtype`须与`dst`一致。 |
-| offset | 输入 | 地址寄存器偏移，类型为`addr_reg`，由配套的地址寄存器构造接口预先构造。 |
+| offset | 输入 | 地址寄存器偏移，类型为`addr_reg`，由配套的地址寄存器构造接口预先构造。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，该偏移以该存储单元为单位。 |
 
 矢量数据寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 

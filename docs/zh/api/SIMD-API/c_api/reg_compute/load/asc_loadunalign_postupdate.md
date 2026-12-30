@@ -66,9 +66,9 @@ version_changes:
 
 本接口提供两种功能模式：
 
-- **连续非对齐搬入模式**：设当前UB地址指针为`src_ptr`。搬入完成后，源地址指针更新为`src_ptr = src_ptr + count`，并同步更新非对齐寄存器。该指针运算以元素为单位，即源地址增加`count × sizeof(dtype)`字节。
+- **连续非对齐搬入模式**：设当前UB地址指针为`src_ptr`。搬入完成后，源地址指针更新为`src_ptr = src_ptr + count`，并同步更新非对齐寄存器。该指针运算以元素为单位，即源地址增加`count × sizeof(dtype)`字节。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，`count`以该存储单元为单位。
 
-- **地址寄存器偏移搬入模式**：设当前UB地址指针为`src_ptr`，循环迭代索引为`i`，步长`stride`的单位为元素个数。[asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md)生成当前迭代的起始偏移`offset = i * stride`，本次实际读取地址为`src_ptr + offset`。搬入完成后，接口将`offset`更新为`offset + inc`，因此当前循环迭代内下一次实际读取地址为`src_ptr + i * stride + inc`。以上指针和偏移运算均以元素为单位。`src_ptr`保持不变；`inc`只更新当前循环迭代内的地址偏移，不影响下一次循环迭代的起始偏移。
+- **地址寄存器偏移搬入模式**：设当前UB地址指针为`src_ptr`，循环迭代索引为`i`，步长`stride`的单位为元素个数。[asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md)生成当前迭代的起始偏移`offset = i * stride`，本次实际读取地址为`src_ptr + offset`。搬入完成后，接口将`offset`更新为`offset + inc`，因此当前循环迭代内下一次实际读取地址为`src_ptr + i * stride + inc`。以上指针和偏移运算均以元素为单位。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，上述偏移以该存储单元为单位。`src_ptr`保持不变；`inc`只更新当前循环迭代内的地址偏移，不影响下一次循环迭代的起始偏移。
 
 本接口为Reg矢量搬运接口，仅在AIV上生效。
 
@@ -153,7 +153,7 @@ __simd_callee__ inline void asc_loadunalign_postupdate(vector_int8_t& dst,
 | dst | 输出 | 目的矢量数据寄存器。dtype必须与`src1`一致，搬入VL长度数据。 |
 | src0 | 输入/输出 | 非对齐寄存器，大小为32字节。本接口调用后，`src0`中缓存的数据更新为更新后的`src1`所确定的实际读取地址所需的前置数据，可供下一次搬入使用。 |
 | src1 | 输入/输出 | 源UB地址，实际读取地址必须按dtype对齐。 |
-| count | 输入 | Post Update步长，单位为元素个数。接口使用当前`src1`地址完成搬入后，将`src1`增加`count × sizeof(dtype)`字节。 |
+| count | 输入 | Post Update步长，单位为元素个数。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，`count`以该存储单元为单位。接口使用当前`src1`地址完成搬入后，将`src1`增加`count × sizeof(dtype)`字节。 |
 
 ### 地址寄存器偏移搬入模式
 
@@ -164,8 +164,8 @@ __simd_callee__ inline void asc_loadunalign_postupdate(vector_int8_t& dst,
 | dst | 输出 | 目的矢量数据寄存器。dtype必须与`src1`一致，搬入VL长度数据。 |
 | src0 | 输入/输出 | 非对齐寄存器，大小为32字节。本接口调用后，`src0`中缓存的数据更新为`src1`与更新后的`offset`所确定的实际读取地址所需的前置数据，可供当前循环迭代内的下一次搬入使用。 |
 | src1 | 输入 | 源UB基地址。该地址与`offset`共同确定实际读取地址，实际读取地址必须按dtype对齐。 |
-| offset | 输入/输出 | 地址寄存器，类型为`addr_reg`，表示相对`src1`基地址的偏移。由[asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md)系列接口生成，生成接口的偏移参数单位由所选模式决定，b8、b16、b32模式分别以1字节、2字节、4字节为单位。本接口完成搬入后，根据`inc`更新该寄存器。 |
-| inc | 输入 | Post Update步长，单位为元素个数。本接口使用当前`offset`完成搬入后，将其表示的字节偏移量增加`inc × sizeof(dtype)`。当dtype为`int64_t`时，`inc=4`表示偏移32字节。 |
+| offset | 输入/输出 | 地址寄存器，类型为`addr_reg`，表示相对`src1`基地址的偏移。由[asc_update_addr_reg](../reg_addr_reg/asc_update_addr_reg.md)系列接口生成，生成接口的偏移参数单位由所选模式决定，b8、b16、b32模式分别以1字节、2字节、4字节为单位。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，该偏移以该存储单元为单位。本接口完成搬入后，根据`inc`更新该寄存器。 |
+| inc | 输入 | Post Update步长，单位为元素个数。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，`inc`以该存储单元为单位。本接口使用当前`offset`完成搬入后，将其表示的字节偏移量增加`inc × sizeof(dtype)`。当dtype为`int64_t`时，`inc=4`表示偏移32字节。 |
 
 ## 返回值说明
 

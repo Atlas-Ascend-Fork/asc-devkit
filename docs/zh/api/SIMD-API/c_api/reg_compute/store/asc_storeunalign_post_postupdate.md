@@ -108,7 +108,7 @@ __simd_callee__ inline void asc_storeunalign_post_postupdate(__ubuf__ uint8_t*& 
 |---|---|---|
 | dst | 输入/输出 | 目的操作数的UB地址，类型为`__ubuf__ <dtype>*&`。通常由前序`asc_storeunalign_postupdate`更新到搬出区间结束地址。 |
 | src | 输入 | 非对齐寄存器，类型为`vector_store_unalign`，长度为32字节。须与前序接口使用同一个寄存器。 |
-| offset | 输入 | 偏移量，类型为`int32_t`，单位为元素。指令搬出后，`dst`向后偏移`offset`个元素，若`dst`已指向结束地址时设置为0。 |
+| offset | 输入 | 偏移量，类型为`int32_t`，单位为元素。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，`offset`以该存储单元为单位。指令搬出后，`dst`向后偏移`offset`个存储单元，若`dst`已指向结束地址时设置为0。 |
 
 非对齐寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 

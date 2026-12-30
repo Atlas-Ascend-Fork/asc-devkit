@@ -193,7 +193,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(vector_float& dst0,
 | dst0 | 输出 | 目的矢量数据寄存器。dtype必须与`src`一致，搬入源数据中的偶数下标元素，数据长度为VL。 |
 | dst1 | 输出 | 目的矢量数据寄存器。dtype必须与`src`一致，搬入源数据中的奇数下标元素，数据长度为VL。 |
 | src | 输入 | 源UB地址，实际读取地址必须按32字节对齐。 |
-| offset | 输入 | 相对`src`起始地址的偏移，单位为元素个数。 |
+| offset | 输入 | 相对`src`起始地址的偏移，单位为元素个数。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，`offset`以该存储单元为单位。 |
 
 ### 地址寄存器偏移搬入模式
 
@@ -204,7 +204,7 @@ __simd_callee__ inline void asc_loadalign_deintlv(vector_float& dst0,
 | dst0 | 输出 | 目的矢量数据寄存器。dtype必须与`src`一致，搬入源数据中的偶数下标元素，数据长度为VL。 |
 | dst1 | 输出 | 目的矢量数据寄存器。dtype必须与`src`一致，搬入源数据中的奇数下标元素，数据长度为VL。 |
 | src | 输入 | 源UB地址，实际读取地址必须按32字节对齐。 |
-| offset | 输入 | 地址寄存器，类型为`addr_reg`，必须通过`asc_update_addr_reg`生成。该寄存器记录相对`src`起始地址的偏移，单位为元素个数。b8、b16、b32模式分别表示每个元素占1字节、2字节、4字节。 |
+| offset | 输入 | 地址寄存器，类型为`addr_reg`，必须通过`asc_update_addr_reg`生成。该寄存器记录相对`src`起始地址的偏移，单位为元素个数。b8、b16、b32模式分别表示每个元素占1字节、2字节、4字节。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，该偏移以该存储单元为单位。 |
 
 矢量数据寄存器的详细说明请参见[reg数据类型定义](../../defs/type/data_type_definition.md)。
 

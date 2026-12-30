@@ -444,6 +444,7 @@
           - [asc_storealign_1st](SIMD-API/c_api/reg_compute/store/asc_storealign_1st.md)
           - [asc_storealign_1st_postupdate](SIMD-API/c_api/reg_compute/store/asc_storealign_1st_postupdate.md)
           - [asc_storealign_intlv](SIMD-API/c_api/reg_compute/store/asc_storealign_intlv.md)
+          - [asc_storealign_intlv_postupdate](SIMD-API/c_api/reg_compute/store/asc_storealign_intlv_postupdate.md)
           - [asc_storealign_pack](SIMD-API/c_api/reg_compute/store/asc_storealign_pack.md)
           - [asc_storealign_pack_postupdate](SIMD-API/c_api/reg_compute/store/asc_storealign_pack_postupdate.md)
           - [asc_storealign_pack_quarter](SIMD-API/c_api/reg_compute/store/asc_storealign_pack_quarter.md)
@@ -3854,6 +3855,7 @@
     <!-- npu="A3,910b,950,310b,310p" id51 -->
     - [接口变更说明](appendix/interface_change_description.md)
     - [Release Notes](appendix/Release_Notes/release_notes.md)
+      - [CANN 9.3.0](appendix/Release_Notes/CANN_9_3_0.md)
       - [CANN 9.2.0](appendix/Release_Notes/CANN_9_2_0.md)
       - [CANN 9.1.0](appendix/Release_Notes/CANN_9_1_0.md)
       - [CANN 9.0.0](appendix/Release_Notes/CANN_9_0_0.md)

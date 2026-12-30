@@ -98,6 +98,8 @@ for (uint16_t i = 0; i < repeat_times; ++i) {
 
 ### 矢量数据寄存器搬出
 
+当接口支持`int4b_t`、`fp4x2_e2m1_t`或`fp4x2_e1m2_t`时，每个存储单元占1个字节，包含两个4 bit值。以元素个数计量的`offset`、`count`、`inc`等参数均以该存储单元为单位。
+
 #### 对齐搬出
 
 对齐搬出接口的目的地址对齐要求随接口而异，并非都要求32字节对齐。使用带偏移的接口时，偏移后的实际访问地址也须满足表中的对齐要求。
@@ -117,8 +119,9 @@ for (uint16_t i = 0; i < repeat_times; ++i) {
 | [asc_storealign_1st](asc_storealign_1st.md) | 首元素地址寄存器偏移搬出 | 将首个元素写入由`addr_reg`指定的偏移地址。 | `dtype`对齐。 | `c_api/reg_compute/store/storealign.h` |
 | [asc_storealign_1st_postupdate](asc_storealign_1st_postupdate.md) | 首元素Post Update搬出 | 搬出首个元素后，按元素偏移自动更新目的地址指针。 | `dtype`对齐。 | `c_api/reg_compute/store/storealign.h` |
 | [asc_storealign_intlv](asc_storealign_intlv.md) | 交织连续搬出 | 将两个矢量数据寄存器按元素交织后搬出，单次搬出量为`2 x VL`（512字节）。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
-| [asc_storealign_intlv](asc_storealign_intlv.md) | 交织立即数偏移搬出 | 将两个寄存器交织后写入`dst + offset`，`offset`单位为元素。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
+| [asc_storealign_intlv](asc_storealign_intlv.md) | 交织立即数偏移搬出 | 将两个寄存器交织后写入`dst + offset`。`offset`的单位为元素。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，`offset`以该存储单元为单位。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
 | [asc_storealign_intlv](asc_storealign_intlv.md) | 交织地址寄存器偏移搬出 | 将两个寄存器交织后写入由`addr_reg`指定的偏移地址。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
+| [asc_storealign_intlv_postupdate](asc_storealign_intlv_postupdate.md) | 交织Post Update搬出 | 将两个矢量数据寄存器交织后写入当前目的地址，搬出后按`offset`自动更新目的地址。`offset`的单位为元素。对于`int4b_t`、`fp4x2_e2m1_t`和`fp4x2_e1m2_t`，每个存储单元占1个字节，包含两个4 bit值，`offset`以该存储单元为单位。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
 | [asc_storealign_pack](asc_storealign_pack.md) | 压缩连续搬出 | 按`mask`将有效元素的低半部分bit压缩后写入UB。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
 | [asc_storealign_pack](asc_storealign_pack.md) | 压缩立即数偏移搬出 | 将压缩结果写入`dst + offset`，`offset`单位为元素。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
 | [asc_storealign_pack](asc_storealign_pack.md) | 压缩地址寄存器偏移搬出 | 将压缩结果写入由`addr_reg`指定的偏移地址。 | 32字节对齐。 | `c_api/reg_compute/store/storealign.h` |
