@@ -225,6 +225,9 @@ struct CCUMsgExtMultiJetty {
     uint64_t tailGoSize[4]; // addrOffset, loopParam, parallelParam, residual
 };
 
+constexpr uint64_t PARALLEL_SPLIT_RATIO_PERMILLE_BASE = 1000U; // 并行两阶段数据切分千分比的基数
+constexpr uint64_t PARALLEL_SPLIT_RATIO_PERMILLE_HALF = 500U;  // 未下发切分比例时按 1/2 切分
+
 struct CcuPrepareParam {
     uint32_t rankNum;
     uint32_t rankId;
@@ -233,6 +236,9 @@ struct CcuPrepareParam {
     __gm__ CCUMsgExt* ccuMsgExt;
     uint64_t scratchAddr;
     uint64_t dieSplitRatioPermille = 1000U; // 1000=不切分；(0,1000)=die0 千分比（KFC 经 OpResCtx 传入）
+    // 并行 AllGather 的数据切分千分比，取值是“先 Mesh 后 NHR”数据片的比例（KFC 经 OpResCtx.res[5] 传入）；
+    // 0 表示未设置，按 1/2 切分
+    uint64_t parallelDataSplitRatioPermille = 0U;
 };
 
 struct AlltoAllVParamCcu {

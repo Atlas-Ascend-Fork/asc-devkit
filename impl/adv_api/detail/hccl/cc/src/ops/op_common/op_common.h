@@ -111,6 +111,14 @@ std::string GetSupportDataType(bool needReduce);
 
 HcclResult SetCommEngine(OpParam& param);
 
+// 解析并行两阶段算法的数据切分比例来源：通信域配置优先，其次是环境变量
+// HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO，都没有配置时使用内置公式。
+HcclResult SetMultipleDimensionSplitRatio(HcclComm comm, OpParam& param);
+
+// 与上一个函数的区别是不查询通信域配置，只解析环境变量
+// HCCL_ALG_MULTIPLE_DIMENSION_SPLIT_RATIO，没有配置时使用内置公式。
+HcclResult SetMultipleDimensionSplitRatioWithoutCommConfig(OpParam& param);
+
 void CompReqChannelWithExistChannel(
     const std::vector<std::vector<ChannelInfo>>& existChannels, AlgResourceRequest& resRequest);
 

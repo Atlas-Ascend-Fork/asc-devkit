@@ -373,6 +373,15 @@ bool GetExternalInputExecTimeout(double& execTimeOut)
     return true;
 }
 
+HcclResult SetMultipleDimensionSplitRatioWithoutCommConfig(OpParam& param)
+{
+    // 本目标不连接环境变量的解析，固定按内置公式处理
+    constexpr double defaultRatio = 0.5;
+    param.opConfig.multipleDimensionSplitRatio = defaultRatio;
+    param.opConfig.multipleDimensionSplitRatioSource = MultipleDimensionSplitRatioSource::BUILTIN_FORMULA;
+    return HcclResult::HCCL_SUCCESS;
+}
+
 HcclResult SetOpParamAlgTag(OpParam& param, const std::string& algName)
 {
     // 生成 algTag: tag_algName_host_dataType_reduceType

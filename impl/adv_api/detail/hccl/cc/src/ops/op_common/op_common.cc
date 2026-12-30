@@ -113,6 +113,7 @@ constexpr u32 MAIN_THREAD_EXTRA_NOTIFY_NUM = 2;
 
 // Selector 在文件前部调用，具体实现位于本文件末尾。
 HcclResult SetMultipleDimensionSplitRatio(HcclComm comm, OpParam& param);
+HcclResult SetMultipleDimensionSplitRatioWithoutCommConfig(OpParam& param);
 
 HcclResult GetOrCreateCcuCtx(HcclComm comm, const std::string& tag, uint64_t ctxSize, void** ctx)
 {
@@ -185,6 +186,7 @@ static HcclResult UpdateCcuCtxTokenOnReuse(
     AlgResourceCtxSerializable tempCtx;
     tempCtx.DeSerialize(seq);
     resCtxHost->dieSplitRatio = tempCtx.dieSplitRatio;
+    resCtxHost->parallelDataSplitRatioPermille = tempCtx.parallelDataSplitRatioPermille;
     resCtxHost->rankSizeLevel0 = tempCtx.rankSizeLevel0;
     resCtxHost->rankSizeLevel1 = tempCtx.rankSizeLevel1;
     resCtxHost->rankIdxLevel0 = tempCtx.rankIdxLevel0;
@@ -1605,6 +1607,7 @@ HcclResult HcclAllocAlgResourceCcu(
     resCtxHost->slaveThreadNum = resRequest.slaveThreadNum;
     resCtxHost->notifyNumPerThread = resRequest.notifyNumPerThread;
     resCtxHost->parallelPortInfo = resRequest.parallelPortInfo;
+    resCtxHost->parallelDataSplitRatioPermille = resRequest.parallelDataSplitRatioPermille;
     resCtxHost->dieSplitRatio = resRequest.dieSplitRatio;
     resCtxHost->rankSizeLevel0 = resRequest.rankSizeLevel0;
     resCtxHost->rankSizeLevel1 = resRequest.rankSizeLevel1;
@@ -3196,10 +3199,36 @@ static HcclResult GetCommMultipleDimensionSplitRatio(HcclComm comm, double& rati
     return HCCL_SUCCESS;
 }
 
-HcclResult SetMultipleDimensionSplitRatio(HcclComm comm, OpParam& param)
+HcclResult SetMultipleDimensionSplitRatioWithoutCommConfig(OpParam& param)
 {
     constexpr double defaultRatio = 0.5;
 
+    double envRatio = 0.0;
+    if (GetExternalInputMultipleDimensionSplitRatio(envRatio)) {
+        if (!std::isfinite(envRatio) || envRatio < 0.0 || envRatio > 1.0) {
+            HCCL_WARNING(
+                "[SetMultipleDimensionSplitRatioWithoutCommConfig] env ratio[%f] is out of range[0, 1], use default "
+                "ratio[%f]",
+                envRatio, defaultRatio);
+            envRatio = defaultRatio;
+        }
+        param.opConfig.multipleDimensionSplitRatio = envRatio;
+        param.opConfig.multipleDimensionSplitRatioSource = MultipleDimensionSplitRatioSource::ENV_CONFIG;
+        HCCL_INFO(
+            "[SetMultipleDimensionSplitRatioWithoutCommConfig] ratioSource[ENV_CONFIG], configuredRatio[%f]", envRatio);
+        return HCCL_SUCCESS;
+    }
+
+    param.opConfig.multipleDimensionSplitRatio = defaultRatio;
+    param.opConfig.multipleDimensionSplitRatioSource = MultipleDimensionSplitRatioSource::BUILTIN_FORMULA;
+    HCCL_INFO(
+        "[SetMultipleDimensionSplitRatioWithoutCommConfig] ratioSource[BUILTIN_FORMULA], configuredRatio[%f]",
+        defaultRatio);
+    return HCCL_SUCCESS;
+}
+
+HcclResult SetMultipleDimensionSplitRatio(HcclComm comm, OpParam& param)
+{
     double commRatio = 0.0;
     bool isCommConfigured = false;
     HcclResult ret = GetCommMultipleDimensionSplitRatio(comm, commRatio, isCommConfigured);
@@ -3213,23 +3242,6 @@ HcclResult SetMultipleDimensionSplitRatio(HcclComm comm, OpParam& param)
         return HCCL_SUCCESS;
     }
 
-    double envRatio = 0.0;
-    if (GetExternalInputMultipleDimensionSplitRatio(envRatio)) {
-        if (!std::isfinite(envRatio) || envRatio < 0.0 || envRatio > 1.0) {
-            HCCL_WARNING(
-                "[SetMultipleDimensionSplitRatio] env ratio[%f] is out of range[0, 1], use default ratio[%f]", envRatio,
-                defaultRatio);
-            envRatio = defaultRatio;
-        }
-        param.opConfig.multipleDimensionSplitRatio = envRatio;
-        param.opConfig.multipleDimensionSplitRatioSource = MultipleDimensionSplitRatioSource::ENV_CONFIG;
-        HCCL_INFO("[SetMultipleDimensionSplitRatio] ratioSource[ENV_CONFIG], configuredRatio[%f]", envRatio);
-        return HCCL_SUCCESS;
-    }
-
-    param.opConfig.multipleDimensionSplitRatio = defaultRatio;
-    param.opConfig.multipleDimensionSplitRatioSource = MultipleDimensionSplitRatioSource::BUILTIN_FORMULA;
-    HCCL_INFO("[SetMultipleDimensionSplitRatio] ratioSource[BUILTIN_FORMULA], configuredRatio[%f]", defaultRatio);
-    return HCCL_SUCCESS;
+    return SetMultipleDimensionSplitRatioWithoutCommConfig(param);
 }
 } // namespace mc2_ops_hccl

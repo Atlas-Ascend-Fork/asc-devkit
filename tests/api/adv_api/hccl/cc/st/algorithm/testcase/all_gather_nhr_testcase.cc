@@ -9,6 +9,7 @@
  */
 
 #include <algorithm>
+#include <limits>
 #include <map>
 #include <set>
 #include <vector>
@@ -682,6 +683,130 @@ TEST_F(AllGatherNhrJettyLimitTest, WithinLimitIsAccepted)
 {
     const auto channels = MakeChannelDescs({{1U, 4U}, {2U, 4U}});
     EXPECT_LE(CalcChannelsPerRankMin(channels), MAX_JETTY_NUM);
+}
+
+// 并行两阶段算法的数据切分比例（返回值是“先 Mesh 后 NHR”数据片占的比例）
+
+TopoInfoWithNetLayerDetails MakeTwoPhysicalLevelTopo(Level0Shape level0Topo)
+{
+    TopoInfoWithNetLayerDetails topoInfo{};
+    topoInfo.level0Topo = level0Topo;
+    topoInfo.physicalLevels.resize(2U);
+    return topoInfo;
+}
+
+AlgHierarchyInfoForAllLevel MakeTwoLevelHierarchy()
+{
+    AlgHierarchyInfoForAllLevel hierarchy{};
+    hierarchy.physicalIdxForAlgoLevels = {
+        {PhysicalLevelIndex::PHYSICAL_LEVEL_IDX_0}, {PhysicalLevelIndex::PHYSICAL_LEVEL_IDX_1}};
+    return hierarchy;
+}
+
+ParallelChannelPortInfo MakeParallelPortInfo(u64 intraPorts, u64 interPorts, bool isPod = false)
+{
+    ParallelChannelPortInfo portInfo{};
+    portInfo.isValid = true;
+    portInfo.isInterPod = isPod;
+    portInfo.intraPortGroupSize = intraPorts;
+    portInfo.interPortGroupSize = interPorts;
+    return portInfo;
+}
+
+double CalcAllGatherSplitRatio(
+    const ParallelChannelPortInfo& portInfo, const TopoInfoWithNetLayerDetails& topoInfo,
+    const AlgHierarchyInfoForAllLevel& hierarchy, double fallbackRatio)
+{
+    return CalcParallelDataSplitRatio(
+        8U, 2U, portInfo, &topoInfo, hierarchy, ParallelDataSplitType::ALL_GATHER, fallbackRatio);
+}
+
+class AllGatherParallelSplitTest : public ::testing::Test {};
+
+TEST_F(AllGatherParallelSplitTest, AsymmetricPortsShiftRatioTowardSlowerSide)
+{
+    // 每框 8 卡、共 2 框：机内每对端的端口系数为 7，框间首个对端的端口系数之和为 48
+    const auto topoInfo = MakeTwoPhysicalLevelTopo(Level0Shape::MESH_1D);
+    const double ratio = CalcAllGatherSplitRatio(MakeParallelPortInfo(7U, 48U), topoInfo, MakeTwoLevelHierarchy(), 0.5);
+    EXPECT_DOUBLE_EQ(ratio, 0.625);
+}
+
+TEST_F(AllGatherParallelSplitTest, BalancedPortsKeepHalfRatio)
+{
+    // 机内时间系数为 2 / 7，框间端口系数之和为 28 时框间时间系数也是 2 / 7
+    const auto topoInfo = MakeTwoPhysicalLevelTopo(Level0Shape::MESH_1D);
+    const double ratio = CalcAllGatherSplitRatio(MakeParallelPortInfo(7U, 28U), topoInfo, MakeTwoLevelHierarchy(), 0.5);
+    EXPECT_DOUBLE_EQ(ratio, 0.5);
+}
+
+TEST_F(AllGatherParallelSplitTest, PodInterLinksCountHalfOfRawPorts)
+{
+    // POD 机型的框间链路成对出现，有效端口规模取原始值的一半：96 折半后与 48 等价
+    const auto topoInfo = MakeTwoPhysicalLevelTopo(Level0Shape::MESH_1D);
+    const double ratio =
+        CalcAllGatherSplitRatio(MakeParallelPortInfo(7U, 96U, true), topoInfo, MakeTwoLevelHierarchy(), 0.5);
+    EXPECT_DOUBLE_EQ(ratio, 0.625);
+}
+
+TEST_F(AllGatherParallelSplitTest, UnmappedPhysicalLevelsUseFixedRatio)
+{
+    // 算法层与物理层不是一一映射时，同一算法层内的链路端口数可能不同，不按本地首个对端自适应
+    const auto topoInfo = MakeTwoPhysicalLevelTopo(Level0Shape::MESH_1D);
+    auto hierarchy = MakeTwoLevelHierarchy();
+    hierarchy.physicalIdxForAlgoLevels = {
+        {PhysicalLevelIndex::PHYSICAL_LEVEL_IDX_0, PhysicalLevelIndex::PHYSICAL_LEVEL_IDX_1},
+        {PhysicalLevelIndex::PHYSICAL_LEVEL_IDX_2}};
+    const double ratio = CalcAllGatherSplitRatio(MakeParallelPortInfo(7U, 48U), topoInfo, hierarchy, 0.25);
+    EXPECT_DOUBLE_EQ(ratio, 0.5);
+}
+
+TEST_F(AllGatherParallelSplitTest, Mesh1dClosUsesFallbackRatio)
+{
+    const auto topoInfo = MakeTwoPhysicalLevelTopo(Level0Shape::MESH_1D_CLOS);
+    const double ratio =
+        CalcAllGatherSplitRatio(MakeParallelPortInfo(7U, 48U), topoInfo, MakeTwoLevelHierarchy(), 0.25);
+    EXPECT_DOUBLE_EQ(ratio, 0.25);
+}
+
+TEST_F(AllGatherParallelSplitTest, UncollectedPortInfoUsesFallbackRatio)
+{
+    const auto topoInfo = MakeTwoPhysicalLevelTopo(Level0Shape::MESH_1D);
+    ParallelChannelPortInfo portInfo{};
+    EXPECT_DOUBLE_EQ(CalcAllGatherSplitRatio(portInfo, topoInfo, MakeTwoLevelHierarchy(), 0.25), 0.25);
+}
+
+TEST_F(AllGatherParallelSplitTest, NullTopoUsesFixedRatio)
+{
+    ParallelChannelPortInfo portInfo = MakeParallelPortInfo(7U, 48U);
+    EXPECT_DOUBLE_EQ(
+        CalcParallelDataSplitRatio(
+            8U, 2U, portInfo, nullptr, MakeTwoLevelHierarchy(), ParallelDataSplitType::ALL_GATHER, 0.25),
+        0.5);
+}
+
+// 切分比例下发到 AIV 时的千分比编码
+
+TEST(AllGatherParallelSplitPermilleTest, EncodesRatioAsPermille)
+{
+    EXPECT_EQ(ParallelSplitRatioToPermille(0.625), 625U);
+    EXPECT_EQ(ParallelSplitRatioToPermille(0.5), 500U);
+    EXPECT_EQ(ParallelSplitRatioToPermille(0.375), 375U);
+    EXPECT_EQ(ParallelSplitRatioToPermille(1.0), 1000U);
+}
+
+TEST(AllGatherParallelSplitPermilleTest, ZeroIsReservedForUnset)
+{
+    // 0 表示没有下发切分比例，AIV 会改按 1/2 切分，所以比例为 0 时编码成 1
+    EXPECT_EQ(ParallelSplitRatioToPermille(0.0), 1U);
+    EXPECT_EQ(ParallelSplitRatioToPermille(-0.5), 1U);
+}
+
+TEST(AllGatherParallelSplitPermilleTest, OutOfRangeRatioIsClampedAndNonFiniteRatioFallsBackToHalf)
+{
+    // 有限值越界时裁剪到 [0, 1]，NaN 和无穷按 1/2 处理
+    EXPECT_EQ(ParallelSplitRatioToPermille(1.5), 1000U);
+    EXPECT_EQ(ParallelSplitRatioToPermille(std::numeric_limits<double>::quiet_NaN()), 500U);
+    EXPECT_EQ(ParallelSplitRatioToPermille(std::numeric_limits<double>::infinity()), 500U);
 }
 
 } // namespace
