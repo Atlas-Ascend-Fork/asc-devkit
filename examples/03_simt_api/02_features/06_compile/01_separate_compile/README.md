@@ -16,6 +16,7 @@
 | 产品 | CANN软件版本 |
 |---|---|
 | Ascend 950PR&950DT系列产品 | \>= CANN 9.1.0 |
+| Ascend 960DT系列产品 | \>= CANN 9.3.0 |
 
 ## 目录结构介绍
 
@@ -52,7 +53,7 @@ bisheng -c main.cpp -o main.o -I${ASCEND_HOME_PATH}/include
 bisheng gather_compute.o gather_kernel.o main.o -o demo
 ```
 
-其中，`--npu-arch` 为编译时指定的AI处理器架构，本样例仅支持 `dav-3510`，各产品型号对应的架构版本号请通过[对应关系表](../../../../../docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)进行查询。`--enable-simt` 用于指定 SIMT 方式编译。
+其中，`--npu-arch` 为编译时指定的AI处理器架构，本样例支持`dav-3510`和`dav-9201`，各产品型号对应的架构版本号请通过[对应关系表](../../../../../docs/zh/guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)进行查询。`--enable-simt` 用于指定 SIMT 方式编译。
 
 更多bisheng编译选项及用法说明，请参考[AI-Core算子编译基本用法](../../../../../docs/zh/guide/programming_guide/compilation_and_execution/operator_compilation/ai_core_operator_compilation.md)。
 
@@ -62,8 +63,8 @@ bisheng gather_compute.o gather_kernel.o main.o -o demo
 
 ```cmake
 # 1、设置编译配置变量
-# CMAKE_ASC_ARCHITECTURES：指定NPU架构版本，本样例仅支持 dav-3510，可通过-DCMAKE_ASC_ARCHITECTURES=dav-xxxx配置
-set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture")
+# CMAKE_ASC_ARCHITECTURES：指定NPU架构版本，本样例支持dav-3510和dav-9201，可通过-DCMAKE_ASC_ARCHITECTURES=dav-xxxx配置
+set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510, dav-9201")
 # CMAKE_ASC_ENABLE_SIMT：启用SIMT编译模式
 set(CMAKE_ASC_ENABLE_SIMT ON)
 

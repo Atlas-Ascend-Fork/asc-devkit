@@ -9,6 +9,7 @@ This sample demonstrates tuning methods for [Warp Branch Divergence](../../../..
 | Product | CANN Version |
 |------|-------------|
 | Ascend 950PR/Ascend 950DT | >= CANN 9.2.0 |
+| Ascend 960DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -442,7 +443,7 @@ Perform the following steps in the sample root directory to build and run the sa
   | Option | Optional Values | Description |
   |---------------------------|------------|---------------------------------------------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Running mode: NPU or NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture: this sample supports only dav-3510 (Ascend 950PR/Ascend 950DT) |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`, `dav-9201` | NPU architecture: dav-3510 (Ascend 950PR&950DT products), dav-9201 (Ascend 960DT products) |
   | `SCENARIO_NUM` | `1` ~ `6` (default `1`) | Case selected at build time; see the following table |
   | `CYCLE_PROFILE` | `ON`, `OFF` (default) | Enables execute cycle collection |
 

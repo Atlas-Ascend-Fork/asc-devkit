@@ -19,6 +19,7 @@
 | 产品 | CANN软件版本 |
 |---|---|
 | Ascend 950PR&950DT系列产品 | \>= CANN 9.3.0 |
+| Ascend 960DT系列产品 | \>= CANN 9.3.0 |
 
 ## 目录结构介绍
 
@@ -108,7 +109,7 @@ elementwise_transform(fused, input, yLeakyAffine, totalLength);
   | 选项 | 可选值 | 说明 |
   |------|--------|------|
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`sim` | 运行模式：NPU运行、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU 架构：本样例仅支持 dav-3510（Ascend 950PR&950DT系列产品） |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`、`dav-9201` | NPU架构：dav-3510（Ascend 950PR&950DT系列产品），dav-9201（Ascend 960DT系列产品） |
 
   执行结果如下，说明两个算子输出与负数统计全部校验通过。
 

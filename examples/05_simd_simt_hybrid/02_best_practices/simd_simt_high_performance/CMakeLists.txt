@@ -10,7 +10,7 @@
 
 cmake_minimum_required(VERSION 3.16)
 
-set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510")
+set(CMAKE_ASC_ARCHITECTURES "dav-3510" CACHE STRING "NPU architecture: dav-3510, dav-9201")
 set(SCENARIO_NUM "0" CACHE STRING "Scenario: 0=SIMT-DirectGM, 1=SIMD, 2=SIMT-NonContiguous, 3=SIMT-Contiguous")
 if (NOT SCENARIO_NUM MATCHES "^[0-3]$")
     message(FATAL_ERROR "SCENARIO_NUM must be 0, 1, 2 or 3")

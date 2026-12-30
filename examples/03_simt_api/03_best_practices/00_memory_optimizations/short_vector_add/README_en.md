@@ -14,6 +14,7 @@ This example uses vector addition to demonstrate performance tuning methods for 
 | Product | CANN Version |
 |------|-------------|
 | Ascend 950PR&950DT products | >= CANN 9.1.0 |
+| Ascend 960DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -244,7 +245,7 @@ Run the following steps in the root directory of this example to build and execu
   |:--------------------------|:----------------|:--------------------------------------------------|
   | `SCENARIO_NUM`            | `1` (default), `2`     | 1: half Add computation; <br/>2: short vector half2 Add computation;             |
   | `CMAKE_ASC_RUN_MODE`      | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation                                 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`      | NPU architecture: this example only supports dav-3510 (Ascend 950PR&950DT products) |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`, `dav-9201` | NPU architecture: dav-3510 (Ascend 950PR&950DT products), dav-9201 (Ascend 960DT products) |
 
 - Execution Result  
   The following output indicates that the accuracy verification is successful.

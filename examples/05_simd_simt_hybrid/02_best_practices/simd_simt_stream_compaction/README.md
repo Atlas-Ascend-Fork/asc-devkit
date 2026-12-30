@@ -9,6 +9,7 @@
 | 产品 | CANN软件版本 |
 |------|-------------|
 | Ascend 950PR&950DT系列产品 | >= CANN 9.2.0 |
+| Ascend 960DT系列产品 | >= CANN 9.3.0 |
 
 ## 目录结构介绍
 
@@ -258,7 +259,7 @@ Case 2利用这些warp接口直接在寄存器层面交换不同线程间的数�
   | 选项 | 可选值 | 说明 |
   |:---|:---|:---|
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`sim` | 运行模式：NPU运行、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU架构：本样例仅支持dav-3510（Ascend 950PR&950DT系列产品） |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`、`dav-9201` | NPU架构：dav-3510（Ascend 950PR&950DT系列产品），dav-9201（Ascend 960DT系列产品） |
   | `SCENARIO_NUM`            | `0`-`2`  | 样例类型，默认为2 |
 
 - 执行结果

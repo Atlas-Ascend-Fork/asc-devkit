@@ -9,6 +9,7 @@ This sample uses softmax as an example to introduce tuning methods for in-row re
 | Product | CANN Version |
 |------|-------------|
 | Ascend 950PR&950DT products | >= CANN 9.2.0 |
+| Ascend 960DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -355,7 +356,7 @@ In the sample root directory, perform the following steps to build and run the s
   | Option | Values | Description |
   |:---|:---|:---|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture. This sample supports only dav-3510 (Ascend 950PR&950DT products). |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`, `dav-9201` | NPU architecture: dav-3510 (Ascend 950PR&950DT products), dav-9201 (Ascend 960DT products). |
   | `SCENARIO_NUM` | `0`, `1`, `2` | Sample type. The default value is 2. 0 = SIMT direct GM read, 1 = UB staging with MTE double buffering, 2 = intermediate values in registers. |
 
 - Execution result

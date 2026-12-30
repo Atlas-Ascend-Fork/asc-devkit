@@ -17,6 +17,7 @@
 | 产品 | CANN软件版本 |
 |---|---|
 | Ascend 950PR&950DT系列产品 | \>= CANN 9.3.0 |
+| Ascend 960DT系列产品 | \>= CANN 9.3.0 |
 
 ## 目录结构介绍
 
@@ -97,7 +98,7 @@ asc_atomic_add(neg_count, neg_local);        // 线程计数原子合并为本�
   | 选项 | 可选值 | 说明 |
   |------|--------|------|
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`sim` | 运行模式：NPU运行、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU 架构：本样例仅支持 dav-3510（Ascend 950PR&950DT系列产品） |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`、`dav-9201` | NPU架构：dav-3510（Ascend 950PR&950DT系列产品），dav-9201（Ascend 960DT系列产品） |
 
   ```text
   [lambda_operator_hybrid] leaky-affine(SIMT VF) + clamp(SIMD VF) via capturing lambdas: PASS (y[5]=0.400000, yClamp[5]=-2.000000, negTotal=3723)

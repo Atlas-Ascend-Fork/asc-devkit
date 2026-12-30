@@ -18,6 +18,7 @@ This example uses the FloorMod computation to demonstrate performance tuning met
 | Product | CANN Version |
 |------|-------------|
 | Ascend 950PR&950DT products | >= CANN 9.2.0 |
+| Ascend 960DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -424,7 +425,7 @@ Run the following steps in the root directory of this example to build and run t
   | Option | Values | Description |
   |:---|:---|:---|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture, corresponding to Ascend 950PR&950DT products |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`, `dav-9201` | NPU architecture: dav-3510 (Ascend 950PR&950DT products), dav-9201 (Ascend 960DT products) |
   | `SCENARIO_NUM` | `0`, `1`, `2`, `3` | Case number: 0=SIMT direct GM access, 1=SIMD Reg vector computation, 2=SIMT non-contiguous access, 3=SIMT contiguous access |
 
 - Execution result

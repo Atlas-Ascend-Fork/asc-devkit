@@ -11,6 +11,7 @@
 | 产品 | CANN软件版本 |
 |---|---|
 | Ascend 950PR&950DT系列产品 | \>= CANN 9.1.0 |
+| Ascend 960DT系列产品 | \>= CANN 9.3.0 |
 
 ## 目录结构介绍
 
@@ -114,7 +115,7 @@
   | 选项 | 可选值 | 说明 |
   |------|--------|------|
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`sim` | 运行模式：NPU 运行、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU 架构：本样例仅支持 dav-3510（Ascend 950PR&950DT系列产品） |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`、`dav-9201` | NPU架构：dav-3510（Ascend 950PR&950DT系列产品），dav-9201（Ascend 960DT系列产品） |
 
 - 执行结果（以非打屏模式下为例，落盘文件详情可参考[Ascend 日志功能参考](https://hiascend.com/document/redirect/CannCommunitylogref)）  
   执行后会打印类似以下信息：

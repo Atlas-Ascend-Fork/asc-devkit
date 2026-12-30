@@ -13,3 +13,4 @@ Developers need to modify the `--npu-arch` build option in the CMakeLists.txt fi
 | Product Model |  npu-arch Parameter |
 | ---- | ---- |
 | Ascend 950PR&950DT products | --npu-arch=dav-3510 |
+| Ascend 960DT products | --npu-arch=dav-9201 |

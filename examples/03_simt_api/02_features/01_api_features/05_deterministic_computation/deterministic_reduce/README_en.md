@@ -9,6 +9,7 @@ This example uses the reduction sum of a 1D `float` input to demonstrate the non
 | Products | CANN Versions |
 |---|---|
 | Ascend 950PR&950DT products | \>= CANN 9.2.0 |
+| Ascend 960DT products | \>= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -255,7 +256,7 @@ Perform the following steps in the root directory of this example to build and r
   | Option | Value | Description |
   |------|--------|------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU run, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture: this example supports only dav-3510 (Ascend 950PR&950DT products) |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`, `dav-9201` | NPU architecture: dav-3510 (Ascend 950PR&950DT products), dav-9201 (Ascend 960DT products) |
   | Runtime argument | `0`, `1`, `2` | Scenario number: 0 for the atomic non-deterministic accumulation scenario, 1 for the deterministic reduction scenario (halving tree), 2 for the deterministic reduction scenario (butterfly tree) |
 
   - Scenario 1 output is as follows: the ULP errors are not fixed, which verifies the non-deterministic computation. If a run happens to show identical ULP errors, it is only an occasional scheduling that just masked the rounding differences.

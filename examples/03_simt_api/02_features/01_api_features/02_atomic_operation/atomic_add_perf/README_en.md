@@ -9,6 +9,7 @@ Taking the [asc_atomic_add()](../../../../../../docs/en/api/SIMT-API/atomic_oper
 | Products | CANN Versions |
 |---|---|
 | Ascend 950PR&950DT products | \>= CANN 9.1.0 |
+| Ascend 960DT products | \>= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -441,7 +442,7 @@ Execute the following steps in the sample root directory to build and run the sa
   | Option | Values | Description |
   |------|--------|------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture: this sample supports only dav-3510 (Ascend 950PR&950DT products) |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`, `dav-9201` | NPU architecture: dav-3510 (Ascend 950PR&950DT products), dav-9201 (Ascend 960DT products) |
   | `SCENARIO_NUM` | `1`-`16` | Scenario number to test. The scale (Block×Thread), data type, whether the return value is used, `target_count`, `threads_per_target`, and `target_stride` for each scenario are configured centrally by `get_scenario_config()` in the source |
   | `SKIP_VALIDATION` | `ON`/`OFF` | Whether to skip result validation; default `OFF`. The UB-only scenarios of Case 1/3 have no GM result and automatically skip validation; recommended to set to `ON` when profiling GM-writeback scenarios with `msopprof` |
 

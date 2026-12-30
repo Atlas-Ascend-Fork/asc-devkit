@@ -9,6 +9,7 @@
 | 产品 | CANN软件版本 |
 |---|---|
 | Ascend 950PR&950DT系列产品 | \>= CANN 9.1.0 |
+| Ascend 960DT系列产品 | \>= CANN 9.3.0 |
 
 ## 目录结构介绍
 
@@ -74,7 +75,7 @@
   | 选项 | 说明 |
   |------|------|
   | `CMAKE_ASC_RUN_MODE` | 指定为`sim`，开启NPU仿真模式 |
-  | `CMAKE_ASC_ARCHITECTURES` | 指定NPU架构版本号。本样例仅支持`dav-3510`（Ascend 950PR&950DT系列产品） |
+  | `CMAKE_ASC_ARCHITECTURES` | 指定NPU架构版本号：`dav-3510`（Ascend 950PR&950DT系列产品）、`dav-9201`（Ascend 960DT系列产品） |
 
   > 💡 CMakeLists.txt中已添加`-g`编译选项，用于生成调试信息，使仿真器能够采集指令流水图。如需在自有工程中使用仿真调优功能，请确保编译时同样添加该选项。
 

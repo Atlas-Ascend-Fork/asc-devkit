@@ -9,6 +9,7 @@ This example uses the stable stream compaction operator to demonstrate how to us
 | Product | CANN version |
 |------|-------------|
 | Ascend 950PR&950DT series products | >= CANN 9.2.0 |
+| Ascend 960DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -256,7 +257,7 @@ Run the following steps in the root directory of this example to build and run t
   | Option | Values | Description |
   |:---|:---|:---|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture: this example supports only dav-3510 (Ascend 950PR&950DT series products) |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`, `dav-9201` | NPU architecture: dav-3510 (Ascend 950PR&950DT products), dav-9201 (Ascend 960DT products) |
   | `SCENARIO_NUM` | `0`-`2` | Example type, default is 2 |
 
 - Execution result

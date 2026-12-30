@@ -9,6 +9,7 @@ Taking flat open-addressing hash table lookup as an example, this example introd
 | Product | CANN Version |
 |------|-------------|
 | Ascend 950PR&950DT products | >= CANN 9.2.0 |
+| Ascend 960DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -372,7 +373,7 @@ Run the following steps in the root directory of this example to build and execu
   | Option                        | Values       | Description                                                       |
   | --------------------------- | ------------ | ---------------------------------------------------------- |
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution, NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture: this example only supports dav-3510 (Ascend 950PR&950DT products) |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`, `dav-9201` | NPU architecture: dav-3510 (Ascend 950PR&950DT products), dav-9201 (Ascend 960DT products) |
   | `SCENARIO_NUM`            | `0`-`3`  | Example type, default is 3. 0: AoS slot-by-slot probing baseline; 1: pure SoA layout refactoring; 2: digest pre-filtering with word batch comparison; 3: cooperative probing x SWAR combination |
 
   - `--cce-res-usage` outputs compilation resource information such as register and stack usage, making resource usage easier to analyze.

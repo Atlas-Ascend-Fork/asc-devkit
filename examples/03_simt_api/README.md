@@ -13,3 +13,4 @@
 | 产品型号 |  npu-arch参数 |
 | ---- | ---- |
 | Ascend 950PR&950DT系列产品 | --npu-arch=dav-3510 |
+| Ascend 960DT系列产品 | --npu-arch=dav-9201 |

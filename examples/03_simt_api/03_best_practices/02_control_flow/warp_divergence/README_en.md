@@ -12,6 +12,7 @@ This sample uses sparse matrix-vector multiplication (SpMV) to demonstrate the i
 | Product | CANN Version |
 |------|-------------|
 | Ascend 950PR&950DT products | >= CANN 9.1.0 |
+| Ascend 960DT products | >= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -212,7 +213,7 @@ Perform the following steps in the root directory of this sample to compile and 
   | Option                        | Available Values        | Description                                                |
   |---------------------------|------------|---------------------------------------------------|
   | `CMAKE_ASC_RUN_MODE` | `npu` (default), `sim` | Run mode: NPU execution or NPU simulation |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU architecture: this sample only supports dav-3510 (Ascend 950PR&950DT products) |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`, `dav-9201` | NPU architecture: dav-3510 (Ascend 950PR&950DT products), dav-9201 (Ascend 960DT products) |
   | `SCENARIO_NUM`            | `1`-`2`    | Sample type, default is 1                                         |
 
   The following output indicates that the accuracy verification is successful:

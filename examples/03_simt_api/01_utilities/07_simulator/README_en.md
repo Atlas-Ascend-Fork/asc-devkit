@@ -9,6 +9,7 @@ This example uses Add computation to demonstrate the compilation, execution, res
 | Products | CANN Versions |
 |---|---|
 | Ascend 950PR&950DT products | \>= CANN 9.1.0 |
+| Ascend 960DT products | \>= CANN 9.3.0 |
 
 ## Directory Structure
 
@@ -74,7 +75,7 @@ Run the following steps in the root directory of this example to build and execu
   | Option | Description |
   |------|------|
   | `CMAKE_ASC_RUN_MODE` | Set to `sim` to enable NPU simulation mode |
-  | `CMAKE_ASC_ARCHITECTURES` | Specify the NPU architecture version. This example only supports `dav-3510` (Ascend 950PR&950DT products) |
+  | `CMAKE_ASC_ARCHITECTURES` | Specify NPU architecture: `dav-3510` (Ascend 950PR&950DT products), `dav-9201` (Ascend 960DT products) |
 
   > The `-g` compilation option has been added in CMakeLists.txt to generate debug information, enabling the simulator to collect instruction pipeline diagrams. To use the simulation tuning feature in your own project, ensure this option is also added during compilation.
 

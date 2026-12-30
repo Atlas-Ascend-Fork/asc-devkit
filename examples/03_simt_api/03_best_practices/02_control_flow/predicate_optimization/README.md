@@ -9,6 +9,7 @@
 | 产品 | CANN软件版本 |
 |------|-------------|
 | Ascend 950PR/Ascend 950DT | >= CANN 9.2.0 |
+| Ascend 960DT系列产品 | >= CANN 9.3.0 |
 
 ## 目录结构介绍
 
@@ -441,7 +442,7 @@ __aicore__ inline float j0f(float x)
   | 选项                        | 可选值        | 说明                                                |
   |---------------------------|------------|---------------------------------------------------|
   | `CMAKE_ASC_RUN_MODE` | `npu`（默认）、`sim` | 运行模式：NPU运行、NPU仿真 |
-  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510` | NPU架构：本样例仅支持 dav-3510（Ascend 950PR/Ascend 950DT） |
+  | `CMAKE_ASC_ARCHITECTURES` | `dav-3510`、`dav-9201` | NPU架构：dav-3510（Ascend 950PR&950DT系列产品），dav-9201（Ascend 960DT系列产品） |
   | `SCENARIO_NUM` | `1` ~ `6`（默认`1`） | 编译期选择运行的用例，见下表 |
   | `CYCLE_PROFILE` | `ON`、`OFF`（默认） | 开启后编译execute cycle采集 |
 
