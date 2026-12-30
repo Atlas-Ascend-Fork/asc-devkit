@@ -93,12 +93,12 @@ const capabilities = [
 
 const groups = [
   {
-    title: 'Basic API',
-    lang: 'C++',
-    desc: 'Tensor 无需指定 Layout，由 TPipe 和 TQue 统一管理内存调度与执行同步。',
-    tags: ['通用算子开发', '内存与同步托管'],
-    doc: '/api/SIMD-API/basic_api/basic_api',
-    list: '/api/SIMD-API/basic_api/basic_api_list',
+    title: 'C API',
+    lang: 'C',
+    desc: '通过原生指针编程，自主管控内存排布与执行同步，直接控制底层指令。',
+    tags: ['性能调优', '原生 C 编程'],
+    doc: '/api/SIMD-API/c_api/README',
+    list: '/api/SIMD-API/c_api/c_api',
   },
   {
     title: 'Tensor API',
@@ -109,12 +109,12 @@ const groups = [
     list: '/api/SIMD-API/tensor_api/tensor_api_list',
   },
   {
-    title: 'C API',
-    lang: 'C',
-    desc: '通过原生指针编程，自主管控内存排布与执行同步，直接控制底层指令。',
-    tags: ['性能调优', '原生 C 编程'],
-    doc: '/api/SIMD-API/c_api/README',
-    list: '/api/SIMD-API/c_api/c_api',
+    title: 'Basic API',
+    lang: 'C++',
+    desc: 'Tensor 无需指定 Layout，由 TPipe 和 TQue 统一管理内存调度与执行同步。',
+    tags: ['通用算子开发', '内存与同步托管'],
+    doc: '/api/SIMD-API/basic_api/basic_api',
+    list: '/api/SIMD-API/basic_api/basic_api_list',
   },
   {
     title: 'SIMT API',
@@ -246,7 +246,7 @@ const detailPromptLabel = computed(() => detailExample.value ? '使用首页指�
         <nav id="home-nav" class="primary-nav" :class="{ open: navOpen }" aria-label="主导航">
           <a data-nav="home" href="#top" aria-current="page">首页</a>
           <a data-nav="guide" href="/guide/getting_started/ascend_c_overview_and_learning_path">Ascend C 算子开发指南</a>
-          <a data-nav="api" href="/api/README">Ascend C API</a>
+          <a data-nav="api" href="/api/api_list">Ascend C API</a>
           <a class="mobile-source" href="https://gitcode.com/cann/asc-devkit/" target="_blank" rel="noopener">GitCode · asc-devkit</a>
         </nav>
         <div class="nav-tools">

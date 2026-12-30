@@ -938,7 +938,7 @@ function balanceDivTags(html) {
     nav: [
       { text: '首页', link: '/' },
       { text: 'AscendC算子开发指南', link: '/guide/getting_started/ascend_c_overview_and_learning_path' },
-      { text: 'Ascend C API', link: '/api/README' },
+      { text: 'Ascend C API', link: '/api/api_list' },
     ],
 
     search: {
