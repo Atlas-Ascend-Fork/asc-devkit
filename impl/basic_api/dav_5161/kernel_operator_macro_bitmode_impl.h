@@ -940,6 +940,45 @@ struct FixpBitModeConfig1 {
     __aicore__ inline uint8_t GetSid() const { return sid; };
 };
 #endif
+
+struct LoadData2DMxBitModeConfig0 {
+    uint64_t xStartPosition : 16;
+    uint64_t yStartPosition : 16;
+    uint64_t xStep : 8;
+    uint64_t yStep : 8;
+
+    __aicore__ inline void Init(const LoadData2DMxParams& loadMxDataParams_)
+    {
+        xStartPosition = loadMxDataParams_.xStartPosition;
+        yStartPosition = loadMxDataParams_.yStartPosition;
+        xStep = loadMxDataParams_.xStep;
+        yStep = loadMxDataParams_.yStep;
+    }
+    __aicore__ inline void SetXStartPosition(uint16_t xStartPosition_) { xStartPosition = xStartPosition_; };
+    __aicore__ inline void SetYStartPosition(uint16_t yStartPosition_) { yStartPosition = yStartPosition_; };
+    __aicore__ inline void SetXStep(uint8_t xStep_) { xStep = xStep_; };
+    __aicore__ inline void SetYStep(uint8_t yStep_) { yStep = yStep_; };
+    __aicore__ inline uint16_t GetXStartPosition() const { return xStartPosition; };
+    __aicore__ inline uint16_t GetYStartPosition() const { return yStartPosition; };
+    __aicore__ inline uint8_t GetXStep() const { return xStep; };
+    __aicore__ inline uint8_t GetYStep() const { return yStep; };
+};
+
+struct LoadData2DMxBitModeConfig1 {
+    uint64_t srcStride : 16;
+    uint64_t dstStride : 16;
+
+    __aicore__ inline void Init(const LoadData2DMxParams& loadMxDataParams_)
+    {
+        srcStride = loadMxDataParams_.srcStride;
+        dstStride = loadMxDataParams_.dstStride;
+    }
+    __aicore__ inline void SetSrcStride(uint16_t srcStride_) { srcStride = srcStride_; };
+    __aicore__ inline void SetDstStride(uint16_t dstStride_) { dstStride = dstStride_; };
+    __aicore__ inline uint16_t GetSrcStride() const { return srcStride; };
+    __aicore__ inline uint16_t GetDstStride() const { return dstStride; };
+};
+
 } // namespace AscendC
 
 #endif // __NPU_ARCH__

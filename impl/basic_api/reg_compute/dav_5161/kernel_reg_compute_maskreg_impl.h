@@ -151,6 +151,19 @@ __simd_callee__ inline void MaskSelImpl(MaskReg& dstMask, MaskReg& srcMask0, Mas
 }
 
 template <typename T>
+__simd_callee__ inline void SlideImpl(MaskReg& dstMask, MaskReg& srcMask0, MaskReg& srcMask1, const int16_t slideAmount)
+{
+    static_assert(SupportBytes<T, 1, 2, 4>(), "Slide only support type b8/b16/b32 on current device");
+    if constexpr (sizeof(T) == 1) {
+        pslide_b8(dstMask, srcMask0, srcMask1, slideAmount);
+    } else if constexpr (sizeof(T) == 2) {
+        pslide_b16(dstMask, srcMask0, srcMask1, slideAmount);
+    } else if constexpr (sizeof(T) == 4) {
+        pslide_b32(dstMask, srcMask0, srcMask1, slideAmount);
+    }
+}
+
+template <typename T>
 __simd_callee__ inline MaskReg MoveMaskImpl()
 {
     static_assert(SupportBytes<T, 2, 4>(), "MoveMask only support type b16/b32 on current device");

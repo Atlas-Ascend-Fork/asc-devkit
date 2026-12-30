@@ -534,6 +534,26 @@ __aicore__ inline void MmadFixCal(
     }
 }
 
+template <typename T, typename V = fp8_e8m0_t>
+__aicore__ inline void LoadData2DL12L0AMxCal(
+    __cbuf__ T* srcL0, __cbuf__ V* srcMx, const LoadData2DMxParams& loadMxDataParams)
+{
+    uint64_t mxDstAddr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(srcL0)) / 8; // L0B和MXB大小的等比例映射
+    load_cbuf_to_ca_mx(
+        mxDstAddr, static_cast<__cbuf__ void*>(srcMx), loadMxDataParams.xStartPosition, loadMxDataParams.yStartPosition,
+        loadMxDataParams.xStep, loadMxDataParams.yStep, loadMxDataParams.srcStride, loadMxDataParams.dstStride);
+}
+
+template <typename T, typename V = fp8_e8m0_t>
+__aicore__ inline void LoadData2DL12L0BMxCal(
+    __cb__ T* srcL0, __cbuf__ V* srcMx, const LoadData2DMxParams& loadMxDataParams)
+{
+    uint64_t mxDstAddr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(srcL0)) / 8;
+    load_cbuf_to_cb_mx(
+        mxDstAddr, static_cast<__cbuf__ void*>(srcMx), loadMxDataParams.xStartPosition, loadMxDataParams.yStartPosition,
+        loadMxDataParams.xStep, loadMxDataParams.yStep, loadMxDataParams.srcStride, loadMxDataParams.dstStride);
+}
+
 template <typename DstT, typename Src0T, typename Src1T>
 __aicore__ inline void MmadMxFixCal(
     __cbuf__ DstT* dst, __cbuf__ Src0T* left, __cb__ Src1T* right, const MmadFixBitModeParams& mmadFixParams)

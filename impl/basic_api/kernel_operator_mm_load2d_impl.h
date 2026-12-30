@@ -245,9 +245,12 @@ __aicore__ inline void LoadDataImpl(
     CheckTensorPos<T>(src, Hardware::L1, "src", "A1/B1", "LoadData with LoadData2DParamsV2");
     const Hardware dstScope = GetPhyType((TPosition)dst.GetPosition());
     if (dstScope == Hardware::L0A) {
-#if !(                       \
-    defined(__NPU_ARCH__) && \
-    ((__NPU_ARCH__ == 5101) || (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163)))
+#if defined(__NPU_ARCH__) && \
+    (__NPU_ARCH__ == 5101 || __NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163)
+        LoadData2DL12L0ACal(
+            (__cbuf__ PrimT<U>*)dst.GetPhyAddr(), (__cbuf__ PrimT<T>*)src.GetPhyAddr(),
+            (__cbuf__ PrimT<V>*)srcMx.GetPhyAddr(), loadDataParams, loadMxDataParams);
+#else
         LoadData2DL12L0ACal(
             (__ca__ PrimT<U>*)dst.GetPhyAddr(), (__cbuf__ PrimT<T>*)src.GetPhyAddr(),
             (__cbuf__ PrimT<V>*)srcMx.GetPhyAddr(), loadDataParams, loadMxDataParams);

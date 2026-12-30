@@ -2344,7 +2344,8 @@ __aicore__ inline void DataCopy(
 }
 
 #if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || \
-                              (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
+                              (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202) || (__NPU_ARCH__ == 5101) || \
+                              (__NPU_ARCH__ == 5161) || (__NPU_ARCH__ == 5165) || (__NPU_ARCH__ == 5163))
 template <typename T, uint8_t dim, const NdDmaConfig& config>
 __aicore__ inline void DataCopy(
     const LocalTensor<T>& dst, const GlobalTensor<T>& src, const MultiCopyParams<T, dim>& params)
@@ -2364,7 +2365,9 @@ __aicore__ inline void DataCopy(
 #ifdef ASCENDC_TIME_STAMP_ON
     PrintTimeStamp(static_cast<uint32_t>(TimeStampId::TIME_STAMP_MTE2_DATACOPY));
 #endif
-#if (__NPU_ARCH__ != 5102 && __NPU_ARCH__ != 5162)
+#if (                                                                                               \
+    __NPU_ARCH__ != 5102 && __NPU_ARCH__ != 5162 && __NPU_ARCH__ != 5101 && __NPU_ARCH__ != 5161 && \
+    __NPU_ARCH__ != 5165 && __NPU_ARCH__ != 5163)
     if ASCEND_IS_AIC {
         return;
     }
@@ -2377,7 +2380,10 @@ __aicore__ inline void DataCopy(
 }
 
 __aicore__ inline void NdDmaDci() { NdDmaDciImpl(); }
+#endif
 
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102) || (__NPU_ARCH__ == 5162) || \
+                              (__NPU_ARCH__ == 9201) || (__NPU_ARCH__ == 9202))
 __aicore__ inline void SetLoopModePara(const LoopModeParams& loopParams, DataCopyMVType type)
 {
     if (type == DataCopyMVType::UB_TO_OUT) {

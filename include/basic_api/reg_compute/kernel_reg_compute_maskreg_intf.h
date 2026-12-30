@@ -79,6 +79,9 @@ template <HighLowPart part = HighLowPart::LOWEST>
 __simd_callee__ inline void UnPack(MaskReg& dst, MaskReg& src);
 
 template <typename T>
+__simd_callee__ inline void Slide(MaskReg& dst, MaskReg& src0, MaskReg& src1, const int16_t slideAmount);
+
+template <typename T>
 __simd_callee__ inline MaskReg MoveMask();
 #endif
 } // namespace Reg

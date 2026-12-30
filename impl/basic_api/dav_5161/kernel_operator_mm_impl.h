@@ -286,10 +286,21 @@ __aicore__ inline void LoadData2DL12L0BTransposeCal(
 
 template <typename T, typename U = T, typename V = fp8_e8m0_t>
 __aicore__ inline void LoadData2DL12L0ACal(
-    __ca__ U* dst, __cbuf__ T* src0, __cbuf__ V* src1, const LoadData2DParamsV2& loadDataParams,
+    __cbuf__ U* dst, __cbuf__ T* src0, __cbuf__ V* src1, const LoadData2DParamsV2& loadDataParams,
     const LoadData2DMxParams& loadMxDataParams)
 {
-    ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "LoadData A1 To A2 is not supported!"); });
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5101)
+    ASCENDC_ASSERT(false, {
+        KERNEL_LOG(
+            KERNEL_ERROR, "LoadData from L1 to L0A with a scale matrix is not supported on __NPU_ARCH__=%d.",
+            static_cast<int>(__NPU_ARCH__));
+    });
+#else
+    uint64_t mxDstAddr = static_cast<uint64_t>(reinterpret_cast<uintptr_t>(dst)) / 8;
+    load_cbuf_to_ca_mx(
+        mxDstAddr, static_cast<__cbuf__ void*>(src1), loadMxDataParams.xStartPosition, loadMxDataParams.yStartPosition,
+        loadMxDataParams.xStep, loadMxDataParams.yStep, loadMxDataParams.srcStride, loadMxDataParams.dstStride);
+#endif
 }
 
 template <typename T, typename U = T, typename V = fp8_e8m0_t>

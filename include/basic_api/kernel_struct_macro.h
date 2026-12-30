@@ -345,6 +345,11 @@ struct MmadFixParams {
     uint16_t n = 0;
 };
 
+enum class DstMx : uint8_t {
+    L0A_MX,
+    L0B_MX,
+};
+
 struct PostProcParams {
     __aicore__ PostProcParams() {}
 

@@ -30,6 +30,7 @@
 #include "../../impl/basic_api/common_types.h"
 #include "../../impl/basic_api/kernel_operator_macro_base_impl.h"
 #include "kernel_struct_macro.h"
+#include "kernel_struct_mm.h"
 #include "kernel_tensor.h"
 #include "../../impl/basic_api/utils/kernel_utils_constants.h"
 #include "../../impl/basic_api/utils/kernel_utils_macros.h"
@@ -227,6 +228,29 @@ __aicore__ inline void MmadFix(
     const LocalTensor<T>& dst, const LocalTensor<U>& left, const LocalTensor<S>& right, const LocalTensor<V>& bias,
     const MmadFixParams& mmadFixParams);
 
+/*
+ * @ingroup MacroCube
+ * @brief LoadData with Mx scale matrix
+ * @param [in] srcL0
+ * @param [in] srcMx
+ * @param [in] loadMxDataParams
+ */
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163)
+template <typename T, typename V = fp8_e8m0_t, DstMx dst = DstMx::L0A_MX>
+__aicore__ inline void LoadData(
+    const LocalTensor<T>& srcL0, const LocalTensor<V>& srcMx, const LoadData2DMxBitModeParams& loadMxDataParams);
+
+/*
+ * @ingroup MacroCube
+ * @brief LoadData with Mx scale matrix
+ * @param [in] srcL0
+ * @param [in] srcMx
+ * @param [in] loadMxDataParams
+ */
+template <typename T, typename V = fp8_e8m0_t, DstMx dst = DstMx::L0A_MX>
+__aicore__ inline void LoadData(
+    const LocalTensor<T>& srcL0, const LocalTensor<V>& srcMx, const LoadData2DMxParams& loadMxDataParams);
+#endif
 /*
  * @ingroup MacroCube
  * @brief performs normal matmul

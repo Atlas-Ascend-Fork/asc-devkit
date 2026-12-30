@@ -93,8 +93,9 @@ __aicore__ inline void ConfusionTransposeImpl(
     } else if (transposeType == TransposeType::TRANSPOSE_ND2ND_ONLY) {
         CheckCompatibleTransposeTypeDataType<T>();
         ConfusionTransposeOnly(dstTensor, srcTensor, reinterpret_cast<ConfusionTransposeOnlyTiling&>(tiling));
-#if defined(__NPU_ARCH__) && \
-    ((__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201) || __NPU_ARCH__ == 5102 || __NPU_ARCH__ == 5162)
+#if defined(__NPU_ARCH__) &&                                                                         \
+    (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 9201 || __NPU_ARCH__ == 5102 || __NPU_ARCH__ == 5162 || \
+     __NPU_ARCH__ == 5101 || __NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163)
     } else if (transposeType == TransposeType::TRANSPOSE_ND2ND_021) {
         ConfusionTranspose021(dstTensor, srcTensor, reinterpret_cast<ConfusionTranspose021Tiling&>(tiling));
     } else if (transposeType == TransposeType::TRANSPOSE_ND2ND_102) {

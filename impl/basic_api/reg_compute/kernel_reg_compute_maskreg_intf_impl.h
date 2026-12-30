@@ -133,6 +133,15 @@ __simd_callee__ inline void UnPack(MaskReg& dst, MaskReg& src)
 }
 
 template <typename T>
+__simd_callee__ inline void Slide(MaskReg& dst, MaskReg& src0, MaskReg& src1, const int16_t slideAmount)
+{
+#if defined(__NPU_ARCH__) && \
+    (__NPU_ARCH__ == 5101 || __NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163)
+    SlideImpl<T>(dst, src0, src1, slideAmount);
+#endif
+}
+
+template <typename T>
 __simd_callee__ inline MaskReg MoveMask()
 {
     return MoveMaskImpl<T>();

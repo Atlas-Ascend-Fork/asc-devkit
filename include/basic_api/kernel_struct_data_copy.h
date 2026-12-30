@@ -131,6 +131,9 @@ struct MultiCopyLoopInfo {
     uint32_t loopSize[dim] = {0};      // Loop size per loop.
     uint8_t loopLpSize[dim] = {0};     // Left padding size per loop.
     uint8_t loopRpSize[dim] = {0};     // Right padding size per loop.
+#ifdef CANN_ASC_ENABLE_SID
+    uint8_t sid = 0;
+#endif
 };
 
 template <uint8_t dim>

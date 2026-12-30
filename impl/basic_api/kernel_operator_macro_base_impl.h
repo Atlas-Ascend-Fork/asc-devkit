@@ -203,6 +203,40 @@ __aicore__ inline void MmadFixImpl(
         (__cb__ PrimT<S>*)right.GetPhyAddr(), (uint64_t)bias.GetPhyAddr(), mmadFixParams);
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163)
+template <typename T, typename V = fp8_e8m0_t, DstMx dst = DstMx::L0A_MX>
+__aicore__ inline void LoadDataImpl(
+    const LocalTensor<T>& srcL0, const LocalTensor<V>& srcMx, const LoadData2DMxBitModeParams& loadMxDataParams)
+{
+    LoadData2DMxParams params;
+    params.xStartPosition = loadMxDataParams.GetXStartPosition();
+    params.yStartPosition = loadMxDataParams.GetYStartPosition();
+    params.xStep = loadMxDataParams.GetXStep();
+    params.yStep = loadMxDataParams.GetYStep();
+    params.srcStride = loadMxDataParams.GetSrcStride();
+    params.dstStride = loadMxDataParams.GetDstStride();
+    LoadDataImpl<T, V, dst>(srcL0, srcMx, params);
+}
+
+template <typename T, typename V = fp8_e8m0_t, DstMx dst = DstMx::L0A_MX>
+__aicore__ inline void LoadDataImpl(
+    const LocalTensor<T>& srcL0, const LocalTensor<V>& srcMx, const LoadData2DMxParams& loadMxDataParams)
+{
+    CheckTensorPos<V>(srcMx, Hardware::L1, "srcMx", "A1/B1", "LoadData with LoadData2DMxParams");
+    if constexpr (dst == DstMx::L0A_MX) {
+        CheckTensorPos<T>(srcL0, Hardware::L1, "srcL0", "A1", "LoadData with LoadData2DMxParams");
+        LoadData2DL12L0AMxCal(
+            (__cbuf__ PrimT<T>*)srcL0.GetPhyAddr(), (__cbuf__ PrimT<V>*)srcMx.GetPhyAddr(), loadMxDataParams);
+    } else if constexpr (dst == DstMx::L0B_MX) {
+        CheckTensorPos<T>(srcL0, Hardware::L0B, "srcL0", "B2", "LoadData with LoadData2DMxParams");
+        LoadData2DL12L0BMxCal(
+            (__cb__ PrimT<T>*)srcL0.GetPhyAddr(), (__cbuf__ PrimT<V>*)srcMx.GetPhyAddr(), loadMxDataParams);
+    } else {
+        ASCENDC_ASSERT(false, { KERNEL_LOG(KERNEL_ERROR, "unsupported Mx Dst!"); });
+    }
+}
+#endif
+
 template <typename T, typename U, typename S>
 __aicore__ inline void MmadMxFixImpl(
     const LocalTensor<T>& dst, const LocalTensor<U>& left, const LocalTensor<S>& right,

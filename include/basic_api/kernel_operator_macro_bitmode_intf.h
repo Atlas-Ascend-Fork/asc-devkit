@@ -491,6 +491,42 @@ private:
     };
 };
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163)
+class LoadData2DMxBitModeParams {
+public:
+    __aicore__ inline LoadData2DMxBitModeParams();
+    __aicore__ inline LoadData2DMxBitModeParams(const LoadData2DMxParams& loadMxDataParams_);
+
+    __aicore__ inline void SetXStartPosition(uint16_t xStartPosition_);
+    __aicore__ inline void SetYStartPosition(uint16_t yStartPosition_);
+    __aicore__ inline void SetXStep(uint8_t xStep_);
+    __aicore__ inline void SetYStep(uint8_t yStep_);
+    __aicore__ inline void SetSrcStride(uint16_t srcStride_);
+    __aicore__ inline void SetDstStride(uint16_t dstStride_);
+    __aicore__ inline void SetConfig0(uint64_t config0_) { config0 = config0_; };
+    __aicore__ inline void SetConfig1(uint64_t config1_) { config1 = config1_; };
+
+    __aicore__ inline uint16_t GetXStartPosition() const;
+    __aicore__ inline uint16_t GetYStartPosition() const;
+    __aicore__ inline uint8_t GetXStep() const;
+    __aicore__ inline uint8_t GetYStep() const;
+    __aicore__ inline uint16_t GetSrcStride() const;
+    __aicore__ inline uint16_t GetDstStride() const;
+    __aicore__ inline uint64_t GetConfig0() const { return config0; };
+    __aicore__ inline uint64_t GetConfig1() const { return config1; };
+
+private:
+    union {
+        uint64_t config0;
+        struct LoadData2DMxBitModeConfig0 config0BitMode;
+    };
+    union {
+        uint64_t config1;
+        struct LoadData2DMxBitModeConfig1 config1BitMode;
+    };
+};
+#endif
+
 class PostProcBitModeParams {
 public:
     __aicore__ inline PostProcBitModeParams();

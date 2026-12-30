@@ -974,6 +974,49 @@ __aicore__ inline uint16_t FixpBitModeParams::GetLoop2SrcStride() const { return
 __aicore__ inline uint8_t FixpBitModeParams::GetTransMode() const { return config1BitMode.GetTransMode(); }
 __aicore__ inline uint8_t FixpBitModeParams::GetSid() const { return config1BitMode.GetSid(); }
 __aicore__ inline uint64_t FixpBitModeParams::GetConfig1() const { return config1; };
+
+__aicore__ inline LoadData2DMxBitModeParams::LoadData2DMxBitModeParams()
+{
+    config0 = 0;
+    config1 = 0;
+}
+__aicore__ inline LoadData2DMxBitModeParams::LoadData2DMxBitModeParams(const LoadData2DMxParams& loadMxDataParams_)
+{
+    config0 = 0;
+    config1 = 0;
+    config0BitMode.Init(loadMxDataParams_);
+    config1BitMode.Init(loadMxDataParams_);
+}
+__aicore__ inline void LoadData2DMxBitModeParams::SetXStartPosition(uint16_t xStartPosition_)
+{
+    config0BitMode.SetXStartPosition(xStartPosition_);
+}
+__aicore__ inline void LoadData2DMxBitModeParams::SetYStartPosition(uint16_t yStartPosition_)
+{
+    config0BitMode.SetYStartPosition(yStartPosition_);
+}
+__aicore__ inline void LoadData2DMxBitModeParams::SetXStep(uint8_t xStep_) { config0BitMode.SetXStep(xStep_); }
+__aicore__ inline void LoadData2DMxBitModeParams::SetYStep(uint8_t yStep_) { config0BitMode.SetYStep(yStep_); }
+__aicore__ inline void LoadData2DMxBitModeParams::SetSrcStride(uint16_t srcStride_)
+{
+    config1BitMode.SetSrcStride(srcStride_);
+}
+__aicore__ inline void LoadData2DMxBitModeParams::SetDstStride(uint16_t dstStride_)
+{
+    config1BitMode.SetDstStride(dstStride_);
+}
+__aicore__ inline uint16_t LoadData2DMxBitModeParams::GetXStartPosition() const
+{
+    return config0BitMode.GetXStartPosition();
+}
+__aicore__ inline uint16_t LoadData2DMxBitModeParams::GetYStartPosition() const
+{
+    return config0BitMode.GetYStartPosition();
+}
+__aicore__ inline uint8_t LoadData2DMxBitModeParams::GetXStep() const { return config0BitMode.GetXStep(); }
+__aicore__ inline uint8_t LoadData2DMxBitModeParams::GetYStep() const { return config0BitMode.GetYStep(); }
+__aicore__ inline uint16_t LoadData2DMxBitModeParams::GetSrcStride() const { return config1BitMode.GetSrcStride(); }
+__aicore__ inline uint16_t LoadData2DMxBitModeParams::GetDstStride() const { return config1BitMode.GetDstStride(); }
 #endif
 #endif // __NPU_ARCH__ 5101/5161/5165/5163
 } // namespace AscendC

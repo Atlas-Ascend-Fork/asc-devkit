@@ -178,6 +178,22 @@ __aicore__ inline void MmadFix(
     MmadFixImpl(dst, left, right, bias, mmadFixParams);
 }
 
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 5161 || __NPU_ARCH__ == 5165 || __NPU_ARCH__ == 5163)
+template <typename T, typename V, DstMx dst>
+__aicore__ inline void LoadData(
+    const LocalTensor<T>& srcL0, const LocalTensor<V>& srcMx, const LoadData2DMxBitModeParams& loadMxDataParams)
+{
+    LoadDataImpl<T, V, dst>(srcL0, srcMx, loadMxDataParams);
+}
+
+template <typename T, typename V, DstMx dst>
+__aicore__ inline void LoadData(
+    const LocalTensor<T>& srcL0, const LocalTensor<V>& srcMx, const LoadData2DMxParams& loadMxDataParams)
+{
+    LoadDataImpl<T, V, dst>(srcL0, srcMx, loadMxDataParams);
+}
+#endif
+
 template <typename T, typename U, typename S>
 __aicore__ inline void MmadMxFix(
     const LocalTensor<T>& dst, const LocalTensor<U>& left, const LocalTensor<S>& right,

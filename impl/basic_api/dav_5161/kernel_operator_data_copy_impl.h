@@ -779,7 +779,7 @@ __aicore__ inline void CopyImpl(
 }
 
 // Copy::Level 0 - mask count mode
-template <typename T, bool isSetMask = true>
+template <typename T, bool isSetMask>
 __aicore__ inline void CopyImpl(
     __ubuf__ T* dst, __ubuf__ T* src, const uint64_t mask, const uint8_t repeatTimes,
     const CopyRepeatParams& repeatParams)
@@ -895,7 +895,7 @@ __aicore__ inline void DataCopyPadGm2UBImpl(
         intriParams.srcStride, intriParams.dstStride, true, padParams.isPad, intriParams.sid); // padding is 0
 }
 
-template <typename T, PaddingMode mode = PaddingMode::Normal>
+template <typename T, PaddingMode mode>
 __aicore__ inline void DataCopyPadGm2UBImpl(
     __ubuf__ T* dst, __gm__ T* src, const DataCopyExtParams& intriParams, const DataCopyPadExtParams<T>& padParams,
     const uint8_t cacheMode = 0)
@@ -964,7 +964,7 @@ __aicore__ inline void DataCopyPadUB2GMImpl(__gm__ T* dst, __ubuf__ T* src, cons
 }
 
 // UB -> GM   DataCopyPad with DataCopyExtParams
-template <typename T, PaddingMode mode = PaddingMode::Normal>
+template <typename T, PaddingMode mode>
 __aicore__ inline void DataCopyPadUB2GMImpl(
     __gm__ T* dst, __ubuf__ T* src, const DataCopyExtParams& intriParams, const uint8_t cacheMode = 0)
 {
@@ -1058,7 +1058,7 @@ __aicore__ inline void DataCopyPadL12GMImpl(__gm__ T* dst, __cbuf__ T* src, cons
 #endif
 }
 
-template <typename T, PaddingMode mode = PaddingMode::Normal>
+template <typename T, PaddingMode mode>
 __aicore__ inline void DataCopyPadL12GMImpl(__gm__ T* dst, __cbuf__ T* src, const DataCopyExtParams& intriParams)
 {
     if constexpr (g_gm_overflow_check) {
@@ -1147,6 +1147,185 @@ __aicore__ inline void DataCopyL12UBIntf(
     const LocalTensor<T>& dstLocal, const LocalTensor<T>& srcLocal, const DataCopyParams& intriParams)
 {
     DataCopyL12UBImpl((__ubuf__ T*)dstLocal.GetPhyAddr(), (__cbuf__ T*)srcLocal.GetPhyAddr(), intriParams);
+}
+
+__aicore__ inline void NdDmaDciImpl()
+{
+#if ((!defined(ASCENDC_CPU_DEBUG)) || ASCENDC_CPU_DEBUG == 0)
+    nd_dma_dci();
+#endif
+}
+
+template <uint8_t dim, const NdDmaConfig& config>
+__aicore__ inline void SetNDDMALoopInfo(
+    const MultiCopyLoopInfo<dim>& params, const uint8_t idx, uint64_t& padCount, uint32_t& loopSize,
+    uint64_t& loopStride)
+{
+    constexpr uint8_t loopEncodingOffset = 16;
+    constexpr uint8_t lpEncodingOffset = 16;
+    constexpr uint8_t rpEncodingOffset = 8;
+    constexpr uint8_t srcStrideEncodingOffset = 20;
+
+    const uint8_t loopLpSize = config.loopLpSize == NdDmaConfig::unsetPad ? params.loopLpSize[idx] : config.loopLpSize;
+    const uint8_t loopRpSize = config.loopRpSize == NdDmaConfig::unsetPad ? params.loopRpSize[idx] : config.loopRpSize;
+
+    padCount |= static_cast<uint64_t>(loopLpSize & 0xff) << (loopEncodingOffset * idx - lpEncodingOffset);
+    padCount |= static_cast<uint64_t>(loopRpSize & 0xff) << (loopEncodingOffset * idx - rpEncodingOffset);
+    loopSize = params.loopSize[idx];
+    loopStride = (params.loopSrcStride[idx] << srcStrideEncodingOffset) |
+                 static_cast<uint64_t>(params.loopDstStride[idx] & 0xfffff);
+}
+
+template <uint8_t dim>
+__aicore__ inline MultiCopyLoopInfo<dim> BuildLoopInfoForTwiceB32(const MultiCopyLoopInfo<dim>& params)
+{
+    MultiCopyLoopInfo<dim> newParams;
+    for (uint32_t i = 0; i < dim; i++) {
+        newParams.loopSize[i] = params.loopSize[i];
+        newParams.loopSrcStride[i] = params.loopSrcStride[i] * 2;
+        newParams.loopDstStride[i] = params.loopDstStride[i] * 2;
+        newParams.loopLpSize[i] = params.loopLpSize[i];
+        newParams.loopRpSize[i] = params.loopRpSize[i];
+    }
+    newParams.sid = params.sid;
+    return newParams;
+}
+
+template <uint8_t prevDim, uint8_t actualDim, bool hasPad>
+__aicore__ inline MultiCopyLoopInfo<actualDim> BuildLoopInfoByFuseAxis(const MultiCopyLoopInfo<prevDim> params)
+{
+    MultiCopyLoopInfo<actualDim> newParams;
+    newParams.loopSize[0] = 2;
+    newParams.loopSrcStride[0] = 1;
+    newParams.loopDstStride[0] = 1;
+    for (uint32_t i = 1; i < actualDim; i++) {
+        newParams.loopSize[i] = params.loopSize[i - 1];
+        newParams.loopSrcStride[i] = params.loopSrcStride[i - 1] * 2;
+        newParams.loopDstStride[i] = params.loopDstStride[i - 1] * 2;
+        if constexpr (hasPad) {
+            newParams.loopLpSize[i] = params.loopLpSize[i - 1];
+            newParams.loopRpSize[i] = params.loopRpSize[i - 1];
+        }
+    }
+    newParams.sid = params.sid;
+    return newParams;
+}
+
+template <typename T, uint8_t dim, const NdDmaConfig& config>
+__aicore__ inline void DataCopyWithNDDMAImpl(
+    __ubuf__ T* dst, __gm__ T* src, const MultiCopyLoopInfo<dim>& params, const T constValue,
+    const uint8_t cacheMode = 0);
+
+template <typename T, uint8_t dim, const NdDmaConfig& config>
+__aicore__ inline void DataCopyWithNDDMAB64Impl(
+    __ubuf__ T* dst, __gm__ T* src, const MultiCopyLoopInfo<dim>& params, const T constValue, const uint8_t cacheMode)
+{
+    static_assert(!config.isNearestValueMode, "nddma b64 only supports constant value mode");
+    ASCENDC_ASSERT((constValue == 0), {
+        KERNEL_LOG(
+            KERNEL_ERROR, "B64 NDDMA only supports zero constant padding; current constValue bits: 0x%llx.",
+            static_cast<unsigned long long>(GetScalarBitcodeValue(constValue)));
+    });
+    if constexpr (dim <= 4) {
+        auto newParams = BuildLoopInfoByFuseAxis<dim, dim + 1, true>(params);
+        DataCopyWithNDDMAImpl<uint32_t, dim + 1, config>(
+            reinterpret_cast<__ubuf__ uint32_t*>(dst), reinterpret_cast<__gm__ uint32_t*>(src), newParams, 0u,
+            cacheMode);
+    } else if constexpr (config.loopLpSize == 0 && config.loopRpSize == 0 && !config.ascOptimize) {
+        if (params.loopSize[dim - 1] == 1) {
+            auto newParams = BuildLoopInfoByFuseAxis<dim, dim, false>(params);
+            DataCopyWithNDDMAImpl<uint32_t, dim, config>(
+                reinterpret_cast<__ubuf__ uint32_t*>(dst), reinterpret_cast<__gm__ uint32_t*>(src), newParams, 0u,
+                cacheMode);
+        } else {
+            auto newParams = BuildLoopInfoForTwiceB32(params);
+            // Do NDDMA B32 twice, one for odd index, one for even index. ND DMA Instr allows ub addr byte align.
+            for (uint32_t i = 0; i < 2; i++) {
+                DataCopyWithNDDMAImpl<uint32_t, dim, config>(
+                    reinterpret_cast<__ubuf__ uint32_t*>(dst) + i, reinterpret_cast<__gm__ uint32_t*>(src) + i,
+                    newParams, 0u, cacheMode);
+            }
+        }
+    } else {
+        auto newParams = BuildLoopInfoForTwiceB32(params);
+        // Do NDDMA B32 twice, one for odd index, one for even index. ND DMA Instr allows ub addr byte align.
+        for (uint32_t i = 0; i < 2; i++) {
+            DataCopyWithNDDMAImpl<uint32_t, dim, config>(
+                reinterpret_cast<__ubuf__ uint32_t*>(dst) + i, reinterpret_cast<__gm__ uint32_t*>(src) + i, newParams,
+                0u, cacheMode);
+        }
+    }
+}
+
+template <typename T, uint8_t dim, const NdDmaConfig& config>
+__aicore__ inline void DataCopyWithNDDMAImpl(
+    __ubuf__ T* dst, __gm__ T* src, const MultiCopyLoopInfo<dim>& params, const T constValue, const uint8_t cacheMode)
+{
+    static_assert(dim <= 5, "nddma only support dim <= 5");
+    static_assert(
+        config.loopLpSize <= 0xff || config.loopLpSize == NdDmaConfig::unsetPad,
+        "loopLpSize in config must be either <= 0xff or unset");
+    static_assert(
+        config.loopRpSize <= 0xff || config.loopRpSize == NdDmaConfig::unsetPad,
+        "loopRpSize in config must be either <= 0xff or unset");
+    if constexpr (sizeof(T) == 8) {
+        DataCopyWithNDDMAB64Impl<T, dim, config>(dst, src, params, constValue, cacheMode);
+        return;
+    }
+    if constexpr (g_gm_overflow_check) {
+        AscendCUtils::CheckGmMemOverflowNddma(src, params);
+    }
+    constexpr uint8_t dim0Idx{0}, dim1Idx{1}, dim2Idx{2}, dim3Idx{3}, dim4Idx{4};
+    uint32_t loop0Size{params.loopSize[dim0Idx]}, loop1Size{1}, loop2Size{1}, loop3Size{1}, loop4Size{1};
+    uint64_t padCount{0};
+    uint8_t loop0LeftPadSize =
+        config.loopLpSize == NdDmaConfig::unsetPad ? params.loopLpSize[dim0Idx] : config.loopLpSize;
+    uint8_t loop0RightPadSize =
+        config.loopRpSize == NdDmaConfig::unsetPad ? params.loopRpSize[dim0Idx] : config.loopRpSize;
+    uint64_t loop0Stride{0};
+    uint64_t loop1Stride{0};
+    uint64_t loop2Stride{0};
+    uint64_t loop3Stride{0};
+    uint64_t loop4Stride{0};
+    // LoopStride: [59: 20] srcStride, [19: 0] dstStride
+    loop0Stride =
+        (params.loopSrcStride[dim0Idx] << 20) | static_cast<uint64_t>(params.loopDstStride[dim0Idx] & 0xfffff);
+    if constexpr (dim > 1) {
+        SetNDDMALoopInfo<dim, config>(params, dim1Idx, padCount, loop1Size, loop1Stride);
+    }
+    if constexpr (dim > 2) {
+        SetNDDMALoopInfo<dim, config>(params, dim2Idx, padCount, loop2Size, loop2Stride);
+    }
+    if constexpr (dim > 3) {
+        SetNDDMALoopInfo<dim, config>(params, dim3Idx, padCount, loop3Size, loop3Stride);
+    }
+    if constexpr (dim > 4) {
+        SetNDDMALoopInfo<dim, config>(params, dim4Idx, padCount, loop4Size, loop4Stride);
+    }
+    set_pad_cnt_nddma(padCount);
+
+    set_loop0_stride_nddma(loop0Stride);
+    set_loop1_stride_nddma(loop1Stride);
+    set_loop2_stride_nddma(loop2Stride);
+    set_loop3_stride_nddma(loop3Stride);
+    set_loop4_stride_nddma(loop4Stride);
+
+    if constexpr (sizeof(T) == B8_BYTE_SIZE) {
+        set_pad_val_nddma(*reinterpret_cast<const uint8_t*>(&constValue));
+        nddma_out_to_ub_b8(
+            dst, src, params.sid, loop0Size, loop1Size, loop2Size, loop3Size, loop4Size, loop0LeftPadSize,
+            loop0RightPadSize, !config.isNearestValueMode, cacheMode);
+    } else if constexpr (sizeof(T) == B16_BYTE_SIZE) {
+        set_pad_val_nddma(*reinterpret_cast<const uint16_t*>(&constValue));
+        nddma_out_to_ub_b16(
+            dst, src, params.sid, loop0Size, loop1Size, loop2Size, loop3Size, loop4Size, loop0LeftPadSize,
+            loop0RightPadSize, !config.isNearestValueMode, cacheMode);
+    } else if constexpr (sizeof(T) == B32_BYTE_SIZE) {
+        set_pad_val_nddma(*reinterpret_cast<const uint32_t*>(&constValue));
+        nddma_out_to_ub_b32(
+            dst, src, params.sid, loop0Size, loop1Size, loop2Size, loop3Size, loop4Size, loop0LeftPadSize,
+            loop0RightPadSize, !config.isNearestValueMode, cacheMode);
+    }
 }
 } // namespace AscendC
 #endif // ASCENDC_MODULE_OPERATOR_DATA_COPY_IMPL_H
