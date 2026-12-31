@@ -66,9 +66,9 @@ $$
 // 显式传入Scale矩阵起始地址，不显式传入Bias起始地址，通过参数控制C矩阵初始化方式（占位符形式）
 __aicore__ inline void asc_mmad_mx(__cc__ float* c_matrix,
                                    __ca__ <a_dtype>* a_matrix,
-                                   __ca__ uint64_t scale_a_matrix,
+                                   uint64_t scale_a_matrix,
                                    __cb__ <b_dtype>* b_matrix,
-                                   __cb__ uint64_t scale_b_matrix,
+                                   uint64_t scale_b_matrix,
                                    uint16_t m,
                                    uint16_t k,
                                    uint16_t n,
@@ -80,9 +80,9 @@ __aicore__ inline void asc_mmad_mx(__cc__ float* c_matrix,
 // 显式传入Scale矩阵起始地址，显式传入Bias起始地址，C矩阵使用Bias矩阵初始化
 __aicore__ inline void asc_mmad_mx(__cc__ float* c_matrix,
                                    __ca__ <a_dtype>* a_matrix,
-                                   __ca__ uint64_t scale_a_matrix,
+                                   uint64_t scale_a_matrix,
                                    __cb__ <b_dtype>* b_matrix,
-                                   __cb__ uint64_t scale_b_matrix,
+                                   uint64_t scale_b_matrix,
                                    uint64_t bias,
                                    uint16_t m,
                                    uint16_t k,
@@ -114,7 +114,7 @@ __aicore__ inline void asc_mmad_mx(__cc__ float* c_matrix,
                                    bool disable_gemv)
 ```
 
-**dtype支持的数据类型：**
+### dtype支持数据类型
 
 `a_dtype`、`b_dtype`的取值组合见下表：
 
@@ -138,16 +138,16 @@ __aicore__ inline void asc_mmad_mx(__cc__ float* c_matrix,
 | `bfloat16_t`   | /            | `hif4x2_t`     | `hif4_scale` | `float` | `float` |
 | `bfloat16_t`   | /            | `fp4x2_e2m1_t` | `fp8_e8m0_t` | `float` | `float` |
 
-**典型示例：**
+### 函数原型典型示例
 
 ```c
 // 显式传入Scale矩阵起始地址，不显式传入Bias起始地址，通过参数控制C矩阵初始化方式
 // a_matrix和b_matrix的数据类型需按照实际情况决定，此示例展示均为fp4x2_e1m2_t数据类型场景
 __aicore__ inline void asc_mmad_mx(__cc__ float* c_matrix,
                                    __ca__ fp4x2_e1m2_t* a_matrix,
-                                   __ca__ uint64_t scale_a_matrix,
+                                   uint64_t scale_a_matrix,
                                    __cb__ fp4x2_e1m2_t* b_matrix,
-                                   __cb__ uint64_t scale_b_matrix,
+                                   uint64_t scale_b_matrix,
                                    uint16_t m,
                                    uint16_t k,
                                    uint16_t n,
@@ -160,9 +160,9 @@ __aicore__ inline void asc_mmad_mx(__cc__ float* c_matrix,
 // a_matrix和b_matrix的数据类型需按照实际情况决定，此示例展示均为fp4x2_e1m2_t数据类型场景
 __aicore__ inline void asc_mmad_mx(__cc__ float* c_matrix,
                                    __ca__ fp4x2_e1m2_t* a_matrix,
-                                   __ca__ uint64_t scale_a_matrix,
+                                   uint64_t scale_a_matrix,
                                    __cb__ fp4x2_e1m2_t* b_matrix,
-                                   __cb__ uint64_t scale_b_matrix,
+                                   uint64_t scale_b_matrix,
                                    uint64_t bias,
                                    uint16_t m,
                                    uint16_t k,
@@ -240,9 +240,12 @@ PIPE_M
   - Scale矩阵需覆盖本次矩阵乘加所需的全部数据。ScaleA的M维需向上补齐到16的倍数，K维大小为K / 32，当左矩阵A数据类型为`hif4x2_t`时，K维大小为K / 64；ScaleB的K维大小为K / 32，当右矩阵B数据类型为`hif4x2_t`时，K维大小为K / 64，N维需向上补齐到16的倍数。对应的起始地址与占用空间不能超出MX Buffer的范围。
   - 当`m`为1且`disable_gemv`为false时，默认开启GEMV模式。此时从L0A Buffer读取矩阵A时按照ND格式读取，矩阵A需按照ND格式排布，起始地址仍需满足[表3](#asc_mmad_mx_param_table)中的对齐要求。
 
+<!-- npu="960" id10 -->
 - 同步约束说明：
 
-  针对输入矩阵沿K轴分块计算，并将结果累加到同一块L0C Buffer的场景，当`(m / 16) * (n / 16) < 10`时，需在相邻两次矩阵乘加指令之间调用[asc_sync_pipe](../../sync/intra_core_sync/asc_sync_pipe.md)，并将入参`pipe`设置为`PIPE_M`。
+  对于Ascend 960DT系列产品，硬件支持自动保序。在输入矩阵沿K轴分块计算并将结果累加到同一块L0C Buffer时，无需在相邻两次矩阵乘加指令之间插入`PIPE_M`同步。
+
+<!-- end id10 -->
 
 - UnitFlag约束说明：
 
@@ -259,6 +262,8 @@ PIPE_M
 
   注意，应避免nan输入，否则可能会产生执行报错。
 
+  边界值计算结果请见[MmadMx接口边界值汇总](../../../../appendix/mmad_mx_interface_boundary_value_summary.md)。
+
 ## 调用示例
 
 将代码保存为`example.asc`后，可通过`bisheng`命令编译运行，其中`--npu-arch`参数需根据实际产品型号指定对应的NPU架构，具体产品与NPU架构的映射关系请参考[\_\_NPU\_ARCH\_\_](../../../../../guide/programming_guide/language_extension/simd_builtin_keywords.md#npu-arch)。
@@ -267,7 +272,7 @@ PIPE_M
 以Ascend 960DT系列产品（对应NPU架构为`dav-9201`）为例，编译运行命令如下：
 
 ```bash
-bisheng example.asc -o main --npu-arch=dav-9201 && ./main
+bisheng example.asc -o main --npu-arch=dav-9201 -lm && ./main
 ```
 <!-- end id9 -->
 
@@ -426,3 +431,5 @@ int main()
     return passed ? 0 : 1;
 }
 ```
+
+更多场景使用样例请参考[asc_mmad_mx样例](../../../../../../../examples/02_simd_c_api/03_c_api/03_matrix_compute/mmad_mx)。
