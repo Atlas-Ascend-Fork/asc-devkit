@@ -79,8 +79,8 @@ In Ascend C operator program code, users can use the AscendC::[DumpTensor](../..
 
     The input parameters are described as follows. The function has no output parameters or return value.
 
-    -   **bin\_file\_path**: path of the bin file written to disk for kernel function side debug information, or the directory containing the bin file. The type is string.
-    -   **output_path**: path for saving the parsing result. The type is string. The default is the directory where the script that calls the API is located.
+    - **bin\_file\_path**: path of the bin file written to disk for kernel function side debug information, or the directory containing the bin file. The type is string.
+    - **output_path**: path for saving the parsing result. The type is string. The default is the current working directory of the process (`./`).
 
     The following code shows an example of the call.
 
