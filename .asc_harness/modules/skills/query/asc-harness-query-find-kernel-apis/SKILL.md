@@ -24,13 +24,13 @@ description: 只读查询 Ascend C Kernel API 的精确声明、重载、参数�
 
 先确认目标架构（Ascend 950 / `dav-3510` 为默认）与 SDK 版本，再按由粗到精的顺序检索（在 Skill 目录下运行 `python3 scripts/api_query.py`，在其他目录调用时替换为脚本实际路径 `$ASC_WORKSPACE/.agent/skills/asc-harness-query-find-kernel-apis/scripts/api_query.py`；也可直接调用 `python3 "$ASC_WORKSPACE/.asc_harness/resources/apis/access.py" <子命令>`）：
 
-1. **读常驻不变量与分组契约**：首次接触某类接口时运行 `python3 scripts/api_query.py rules [--profile <id>]`，掌握 VF 恒属 `PIPE_V`、`__simd_vf__` 循环 `uint16_t` 归纳变量、仅 `__ubuf__`/`__gm__`/local 指针可解引用、全量 `PAT_*` 与 `MEM_TYPE` 常量、256B 无掩码加载读宽、清零掩码与地址空间强转规则。
+1. **读常驻不变量与分组契约**：首次接触某类接口时运行 `python3 scripts/api_query.py rules [--section invariants|profiles|schema|index] [--profile <id>] [--max-chars 8000]`，掌握 VF 恒属 `PIPE_V`、`__simd_vf__` 循环 `uint16_t` 归纳变量、仅 `__ubuf__`/`__gm__`/local 指针可解引用、全量 `PAT_*` 与 `MEM_TYPE` 常量、256B 无掩码加载读宽、清零掩码与地址空间强转规则。
 2. **浏览目录或组合检索**：
-   - 按 3 支柱 × 16 类纯执行域浏览：`python3 scripts/api_query.py catalog [--profile <id>] [--domain VF|AIV|AIC|Scalar|Core] [--format text]`
+   - 按 3 支柱 × 16 类纯执行域或头文件浏览：`python3 scripts/api_query.py catalog [--profile <id>] [--domain VF|AIV|AIC|Scalar|Core] [--header <片段>] [--format text]`
    - 按关键词与 L2 结构化字段过滤：`python3 scripts/api_query.py search "<关键词>" [--dtype float] [--profile <id>] [--pipeline PIPE_MTE2] [--vf-pipeline VEC_LOAD] [--paired-api <api>] [--num-mode <mode>] [--limit 5]`
-3. **两段式查重载与批量精读声明切片**：
-   - 先查符号族摘要：`python3 scripts/api_query.py lookup <符号名>`（当重载数 >3 且未指定 `--dtype`/`--arity`/`--override-id` 时，即使带 `--read` 也会自动输出共享 L2 契约、可用筛选维度与紧凑重载签名 + `override_id` 表，默认 `--format text` 且受 `--max-chars 8000` 预算保护，防止超长输出被截断）。
-   - 精读精确切片：传 `--dtype <类型>`（支持 `half`/`fp16`/`bf16`/`float`/`fp32`/`int32`/`int8` 等别名）或单次传多个 `--override-id` 批量精读：`python3 scripts/api_query.py lookup --override-id <id1> --override-id <id2> --read`（需机器结构化解析时可加 `--format json`，放开字符上限传 `--max-chars 0`）。
+3. **两段式查重载与单次批量精读声明切片**：
+   - 先查符号族摘要或单次批量查多个符号：`python3 scripts/api_query.py lookup <符号1> [<符号2> ...]`（禁止用 shell `for` 循环逐个调用 `lookup` 拼出超长输出；单次调用可传多个符号名或逗号分隔列表，共享同一个 `--max-chars 8000` 预算；当单符号重载数 >3 且未指定 `--dtype`/`--arity`/`--override-id` 时，即使带 `--read` 也会自动输出共享 L2 契约、可用筛选维度与紧凑重载签名 + `override_id` 表）。
+   - 精读精确切片：传 `--dtype <类型>`（支持 `half`/`fp16`/`bf16`/`float`/`fp32`/`int32`/`int8` 等别名；符号存在但无匹配重载时自动提示该符号支持的数据类型）或单次传多个 `--override-id` 批量精读：`python3 scripts/api_query.py lookup --override-id <id1> --override-id <id2> --read`（所有子命令统一支持 `--max-chars` 与 `--format json`，放开字符上限传 `--max-chars 0`）。
 4. **检索 SIMT 原生头文件或按白名单补读**：
    - 查询 SIMT API（不依赖 C API 4 级索引，直接只读扫描原生 `include/simt_api/**/*.h`，自动提取原型、行号切片及随附注释）：
      - `python3 scripts/api_query.py catalog --scope simt [--header <片段>]`

@@ -536,7 +536,6 @@ def parse_simt_header(sdk_root: Path, header_path: Path) -> list[dict]:
             m_def = DEFINE_RE.match(raw)
             if m_def:
                 macro_name = m_def.group(1)
-                start_idx = i
                 macro_lines = [raw]
                 while macro_lines[-1].rstrip().endswith("\\") and i + 1 < n_lines:
                     i += 1
@@ -1190,8 +1189,9 @@ def search_simt(
     }
 
 
-def lookup_simt(
+def _lookup_simt_in_records(
     sdk_root: Path,
+    records: list[dict],
     target: str,
     *,
     dtype: str | None = None,
@@ -1201,9 +1201,6 @@ def lookup_simt(
     include_slice: bool = False,
     summary_threshold: int = 3,
 ) -> dict:
-    sdk_root = Path(sdk_root).resolve()
-    _, records = scan_simt_headers(sdk_root, header_filter=header)
-
     clean_target = target.strip()
     macro_only = False
     if clean_target.startswith("macro::"):
@@ -1211,8 +1208,16 @@ def lookup_simt(
         clean_target = clean_target[macro_prefix_len:]
         macro_only = True
 
-    def matches_filters(rec: dict) -> bool:
+    def matches_name(rec: dict, *, case_sensitive: bool) -> bool:
         if macro_only and rec["kind"] != "macro":
+            return False
+        if case_sensitive:
+            return rec["api_name"] == clean_target or rec["qualified_name"] == clean_target
+        low = clean_target.lower()
+        return rec["api_name"].lower() == low or rec["qualified_name"].lower() == low
+
+    def matches_filters(rec: dict) -> bool:
+        if header and header.lower() not in rec["header"].lower():
             return False
         if dtype and not _dtype_matches(rec, dtype):
             return False
@@ -1220,23 +1225,34 @@ def lookup_simt(
             return False
         return True
 
-    # 1. Exact case-sensitive match on api_name or qualified_name
-    matched = [
-        r
-        for r in records
-        if matches_filters(r) and (r["api_name"] == clean_target or r["qualified_name"] == clean_target)
-    ]
-    # 2. Fallback: case-insensitive exact match
-    if not matched:
-        low = clean_target.lower()
-        matched = [
-            r
-            for r in records
-            if matches_filters(r) and (r["api_name"].lower() == low or r["qualified_name"].lower() == low)
-        ]
+    unfiltered = [r for r in records if matches_name(r, case_sensitive=True)]
+    if not unfiltered:
+        unfiltered = [r for r in records if matches_name(r, case_sensitive=False)]
+
+    matched = [r for r in unfiltered if matches_filters(r)]
 
     if not matched:
-        return {"scope": "simt", "mode": "not_found", "target": target, "count": 0, "overloads": []}
+        res: dict = {"scope": "simt", "mode": "not_found", "target": target, "count": 0, "overloads": []}
+        if unfiltered and (dtype or arity is not None or header):
+            avail_headers = sorted({r["header"] for r in unfiltered})
+            avail_arities = sorted({r["arity"] for r in unfiltered if r.get("arity") is not None})
+            filter_bits = []
+            if dtype:
+                filter_bits.append(f"--dtype {dtype!r}")
+            if arity is not None:
+                filter_bits.append(f"--arity {arity}")
+            if header:
+                filter_bits.append(f"--header {header!r}")
+            res["filtered_out"] = True
+            res["unfiltered_count"] = len(unfiltered)
+            res["available_headers"] = avail_headers
+            res["available_arities"] = avail_arities
+            res["hint"] = (
+                f"SIMT symbol '{target}' has {len(unfiltered)} declaration(s) in "
+                f"{', '.join(avail_headers[:4])}, but 0 matched {' and '.join(filter_bits)}; "
+                f"retry `lookup {target} --scope simt` without those filters."
+            )
+        return res
 
     available_headers = sorted({r["header"] for r in matched})
     available_arities = sorted({r["arity"] for r in matched if r.get("arity") is not None})
@@ -1273,6 +1289,105 @@ def lookup_simt(
         "available_headers": available_headers,
         "available_arities": available_arities,
         "overloads": overloads,
+    }
+
+
+def lookup_simt(
+    sdk_root: Path,
+    target: str,
+    *,
+    dtype: str | None = None,
+    arity: int | None = None,
+    header: str | None = None,
+    limit: int = 20,
+    include_slice: bool = False,
+    summary_threshold: int = 3,
+) -> dict:
+    sdk_root = Path(sdk_root).resolve()
+    _, records = scan_simt_headers(sdk_root)
+    return _lookup_simt_in_records(
+        sdk_root,
+        records,
+        target,
+        dtype=dtype,
+        arity=arity,
+        header=header,
+        limit=limit,
+        include_slice=include_slice,
+        summary_threshold=summary_threshold,
+    )
+
+
+def lookup_simt_targets(
+    sdk_root: Path,
+    targets: list[str],
+    *,
+    dtype: str | None = None,
+    arity: int | None = None,
+    header: str | None = None,
+    limit: int = 20,
+    include_slice: bool = False,
+    summary_threshold: int = 3,
+) -> dict:
+    """Batch-lookup multiple SIMT symbols in a single read-only header scan."""
+    ordered: list[str] = []
+    seen: set[str] = set()
+    for raw in targets:
+        for chunk in raw.split(","):
+            tok = chunk.strip()
+            if tok and tok not in seen:
+                seen.add(tok)
+                ordered.append(tok)
+    if not ordered:
+        return {"scope": "simt", "mode": "not_found", "targets": [], "results": [], "overloads": []}
+    sdk_root = Path(sdk_root).resolve()
+    _, records = scan_simt_headers(sdk_root)
+    if len(ordered) == 1:
+        return _lookup_simt_in_records(
+            sdk_root,
+            records,
+            ordered[0],
+            dtype=dtype,
+            arity=arity,
+            header=header,
+            limit=limit,
+            include_slice=include_slice,
+            summary_threshold=summary_threshold,
+        )
+    per_limit = min(limit, 8)
+    per_threshold = min(summary_threshold, 2) if summary_threshold > 0 else 0
+    results: list[dict] = []
+    missing_targets: list[str] = []
+    filtered_targets: list[str] = []
+    flat_overloads: list[dict] = []
+    for target in ordered:
+        sub = _lookup_simt_in_records(
+            sdk_root,
+            records,
+            target,
+            dtype=dtype,
+            arity=arity,
+            header=header,
+            limit=per_limit,
+            include_slice=include_slice,
+            summary_threshold=per_threshold,
+        )
+        results.append(sub)
+        if sub.get("filtered_out"):
+            filtered_targets.append(target)
+        elif sub.get("mode") == "not_found":
+            missing_targets.append(target)
+        else:
+            flat_overloads.extend(sub.get("overloads") or [])
+    return {
+        "scope": "simt",
+        "mode": "batch_targets",
+        "targets": ordered,
+        "matched_targets": len(ordered) - len(missing_targets),
+        "missing_targets": missing_targets,
+        "filtered_targets": filtered_targets,
+        "results": results,
+        "overloads": flat_overloads,
     }
 
 

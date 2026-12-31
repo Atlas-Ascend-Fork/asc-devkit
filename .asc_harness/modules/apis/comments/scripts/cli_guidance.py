@@ -9,7 +9,7 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 # ----------------------------------------------------------------------------------------------------------
 
-"""CLI argument error guidance and unified text/JSON error formatting for api_query.py."""
+"""Shared CLI argument error guidance and unified text/JSON error formatting for API query CLIs."""
 
 from __future__ import annotations
 
@@ -18,8 +18,10 @@ import json
 import sys
 from typing import Any, NoReturn
 
-_GLOBAL_VALUE_OPTS = frozenset({"--root", "--index-dir", "--arch", "--comment-mode", "--scope"})
-_KNOWN_SUBCOMMANDS = frozenset({"rules", "catalog", "search", "lookup", "read", "discover", "status"})
+_GLOBAL_VALUE_OPTS = frozenset({"--root", "--index-dir", "--arch", "--comment-mode", "--scope", "--max-chars"})
+_KNOWN_SUBCOMMANDS = frozenset(
+    {"rules", "catalog", "search", "lookup", "read", "discover", "status", "index-build", "index-status"}
+)
 
 _SUBCOMMAND_FLAG_HINTS: dict[tuple[str, str], str] = {
     ("lookup", "--full"): (
@@ -101,6 +103,16 @@ def explicit_json_requested(argv: list[str]) -> bool:
         if tok == "--format=json":
             return True
         if tok == "--format" and idx + 1 < len(argv) and argv[idx + 1] == "json":
+            return True
+    return False
+
+
+def explicit_text_requested(argv: list[str]) -> bool:
+    """Return True iff the caller explicitly requested `--format text` on the CLI."""
+    for idx, tok in enumerate(argv):
+        if tok == "--format=text":
+            return True
+        if tok == "--format" and idx + 1 < len(argv) and argv[idx + 1] == "text":
             return True
     return False
 
@@ -207,10 +219,12 @@ def emit_exception_error(
 class GuidedArgumentParser(argparse.ArgumentParser):
     """ArgumentParser that preserves exact argparse errors while adding mistyped-flag hints & JSON safety."""
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, *args: Any, default_json_commands: frozenset[str] | None = None, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._active_subcommand: str | None = None
         self._explicit_json: bool = False
+        self._explicit_text: bool = False
+        self._default_json_commands: frozenset[str] = default_json_commands or frozenset()
 
     def parse_known_args(self, args: Any = None, namespace: Any = None):
         raw = list(sys.argv[1:] if args is None else args)
@@ -218,6 +232,8 @@ class GuidedArgumentParser(argparse.ArgumentParser):
             self._active_subcommand = detect_subcommand(raw)
         if not self._explicit_json:
             self._explicit_json = explicit_json_requested(raw)
+        if not self._explicit_text:
+            self._explicit_text = explicit_text_requested(raw)
         return super().parse_known_args(args, namespace)
 
     def error(self, message: str) -> NoReturn:
@@ -227,7 +243,8 @@ class GuidedArgumentParser(argparse.ArgumentParser):
             if len(prog_parts) >= 2 and prog_parts[-1] in _KNOWN_SUBCOMMANDS:
                 subcmd = prog_parts[-1]
         hints = build_cli_error_hints(message, subcommand=subcmd)
-        if self._explicit_json:
+        want_json = self._explicit_json or (not self._explicit_text and subcmd in self._default_json_commands)
+        if want_json:
             code = "unrecognized_arguments" if "unrecognized arguments:" in message else "invalid_arguments"
             payload = build_error_envelope(subcmd, code=code, message=message, hint=" ".join(hints) if hints else None)
             print(json.dumps(payload, ensure_ascii=False, indent=2))

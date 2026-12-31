@@ -11,12 +11,13 @@
 
 """Read-only Skill entrypoint for the 4-level C API header-comment index and native SIMT headers.
 
-    python3 scripts/api_query.py rules [--profile vf_ub_mem]
+    python3 scripts/api_query.py rules [--profile vf_ub_mem] [--section invariants]
     python3 scripts/api_query.py catalog [--scope c_api|simt|all] \
-        [--profile arith_basic] [--domain VF] [--format text|json]
+        [--profile arith_basic] [--domain VF] [--header reg_reduce.h] [--format text|json]
     python3 scripts/api_query.py search "subnormal exp" --dtype float --limit 5
     python3 scripts/api_query.py search "warp shfl" --scope simt --limit 5
     python3 scripts/api_query.py lookup asc_fma --read
+    python3 scripts/api_query.py lookup asc_add asc_mul asc_fma --dtype fp32 --read
     python3 scripts/api_query.py lookup asc_shfl_xor --scope simt --read
     python3 scripts/api_query.py read include/c_api/reg_compute/compute/reg_fused.h --offset 844 --limit 40
     python3 scripts/api_query.py discover
@@ -40,29 +41,90 @@ import os
 import sys
 from pathlib import Path
 
+RAW_HERE = Path(__file__).parent
 HERE = Path(__file__).resolve().parent
-if str(HERE) not in sys.path:
-    sys.path.insert(0, str(HERE))
 
-import cli_guidance
+
+def _iter_apis_root_candidates() -> list[Path]:
+    """Enumerate candidate `modules/apis` or workspace `.asc_harness/resources/apis` roots."""
+    candidates: list[Path] = []
+    seen: set[Path] = set()
+
+    def _add(path: Path) -> None:
+        if path not in seen:
+            seen.add(path)
+            candidates.append(path)
+
+    for env_key in ("ASC_APIS_HOME", "ASC_HARNESS_APIS_HOME"):
+        val = os.environ.get(env_key, "").strip()
+        if val:
+            _add(Path(val).expanduser())
+    for env_key in ("ASC_WORKSPACE", "ASC_DEVKIT_ROOT"):
+        val = os.environ.get(env_key, "").strip()
+        if val:
+            base = Path(val).expanduser()
+            _add(base / ".asc_harness" / "resources" / "apis")
+            _add(base / ".asc_harness" / "modules" / "apis")
+    for origin in (HERE, RAW_HERE):
+        if len(origin.parents) > 3:
+            _add(origin.parents[3] / "apis")
+    for origin in (HERE, RAW_HERE, Path.cwd()):
+        folder = origin
+        for _ in range(12):
+            _add(folder / ".asc_harness" / "resources" / "apis")
+            _add(folder / ".asc_harness" / "modules" / "apis")
+            if folder == folder.parent:
+                break
+            folder = folder.parent
+    return candidates
+
+
+def _shared_scripts_candidates() -> list[Path]:
+    out: list[Path] = []
+    seen: set[Path] = set()
+    for apis_dir in _iter_apis_root_candidates():
+        scripts_dir = apis_dir / "comments" / "scripts"
+        if scripts_dir not in seen:
+            seen.add(scripts_dir)
+            out.append(scripts_dir)
+    if HERE not in seen:
+        out.append(HERE)
+    return out
+
+
+def _load_shared_helpers(extra_roots: list[Path] | None = None):
+    candidates = _shared_scripts_candidates()
+    for base in extra_roots or []:
+        for sub in (
+            base / ".asc_harness" / "resources" / "apis" / "comments" / "scripts",
+            base / ".asc_harness" / "modules" / "apis" / "comments" / "scripts",
+        ):
+            if sub not in candidates:
+                candidates.insert(0, sub)
+    for cand_dir in candidates:
+        if (cand_dir / "cli_guidance.py").is_file() and (cand_dir / "output_renderer.py").is_file():
+            if str(cand_dir) not in sys.path:
+                sys.path.insert(0, str(cand_dir))
+            break
+    try:
+        import cli_guidance as cg
+        import output_renderer as ordr
+    except ModuleNotFoundError as exc:
+        return None, None, exc
+    return cg, ordr, None
+
+
+cli_guidance, output_renderer, _SHARED_HELPERS_ERROR = _load_shared_helpers()
 
 QUERY_COMMANDS = frozenset({"rules", "catalog", "search", "lookup", "read", "discover", "status"})
 MAINTENANCE_COMMANDS = frozenset({"build", "index-build", "prepare", "audit", "generate", "refresh"})
+RULE_SECTIONS = ("all", "invariants", "profiles", "schema", "index")
 DEFAULT_ARCH = "dav-3510"
 DEFAULT_COMMENT_MODE = "upstream_only"
 
 
 def _apis_candidates():
-    explicit = (os.environ.get("ASC_APIS_HOME") or os.environ.get("ASC_HARNESS_APIS_HOME") or "").strip()
-    if explicit:
-        yield Path(explicit).expanduser()
-    yield HERE.parents[3] / "apis"
-    folder = Path.cwd()
-    for _ in range(12):
-        yield folder / ".asc_harness" / "modules" / "apis"
-        if folder == folder.parent:
-            break
-        folder = folder.parent
+    yield from _iter_apis_root_candidates()
 
 
 def _locate_apis_root() -> Path | None:
@@ -114,21 +176,9 @@ def _load_modules(apis_root: Path):
 
 
 def _load_simt_scanner():
-    here_str = str(HERE)
-    if here_str not in sys.path:
-        sys.path.insert(0, here_str)
     import simt_scanner
 
     return simt_scanner
-
-
-def _load_output_renderer():
-    here_str = str(HERE)
-    if here_str not in sys.path:
-        sys.path.insert(0, here_str)
-    import output_renderer
-
-    return output_renderer
 
 
 def _parse_override_ids(raw_values: list[str] | None) -> list[str]:
@@ -140,6 +190,18 @@ def _parse_override_ids(raw_values: list[str] | None) -> list[str]:
             if oid and oid not in seen:
                 seen.add(oid)
                 out.append(oid)
+    return out
+
+
+def _parse_targets(raw_targets: list[str] | None) -> list[str]:
+    out: list[str] = []
+    seen: set[str] = set()
+    for chunk in raw_targets or []:
+        for part in chunk.split(","):
+            tok = part.strip()
+            if tok and tok not in seen:
+                seen.add(tok)
+                out.append(tok)
     return out
 
 
@@ -159,6 +221,12 @@ def _add_shared_args(subparser: argparse.ArgumentParser) -> None:
         "--comment-mode",
         choices=("upstream_plus_local", "local_only", "upstream_only", "stripped"),
         default=argparse.SUPPRESS,
+    )
+    subparser.add_argument(
+        "--max-chars",
+        type=int,
+        default=argparse.SUPPRESS,
+        help="hard output character cap (default: 8000; 0 = unlimited)",
     )
 
 
@@ -187,6 +255,12 @@ def _build_parser() -> argparse.ArgumentParser:
             os.environ.get("ASC_COMMENT_MODE") or os.environ.get("ASC_HARNESS_COMMENT_MODE") or DEFAULT_COMMENT_MODE
         ),
     )
+    parser.add_argument(
+        "--max-chars",
+        type=int,
+        default=output_renderer.DEFAULT_MAX_CHARS,
+        help="hard output character cap (default: 8000; 0 = unlimited)",
+    )
     sub = parser.add_subparsers(dest="command", required=True, parser_class=cli_guidance.GuidedArgumentParser)
 
     profile_help = "API functional profile ID (NOT --arch; e.g. arith_basic, vf_ub_mem, vector_dma, cube_dma)"
@@ -195,16 +269,19 @@ def _build_parser() -> argparse.ArgumentParser:
     p_rules = sub.add_parser("rules", help="read persistent C API global invariants and 16-profile group contracts")
     _add_shared_args(p_rules)
     p_rules.add_argument("--profile", default=None, help=profile_help)
+    p_rules.add_argument(
+        "--section",
+        choices=RULE_SECTIONS,
+        default="all",
+        help="rule.md section when --profile is omitted (default: all, bounded by --max-chars)",
+    )
     p_rules.add_argument("--format", choices=("text", "json"), default="text")
 
     p_cat = sub.add_parser("catalog", help="list C API 16-profile catalog or native SIMT header catalog (--scope simt)")
     _add_shared_args(p_cat)
     p_cat.add_argument("--profile", default=None, help=f"{profile_help} (c_api)")
     p_cat.add_argument("--domain", default=None, help=f"{domain_help} (c_api)")
-    p_cat.add_argument("--header", default=None, help="filter by header path substring (simt)")
-    p_cat.add_argument(
-        "--max-chars", type=int, default=8000, help="hard output character cap (default: 8000; 0 = unlimited)"
-    )
+    p_cat.add_argument("--header", default=None, help="filter by header path substring (c_api and simt)")
     p_cat.add_argument("--format", choices=("text", "json"), default="text")
 
     p_search = sub.add_parser("search", help="query C API 4-level index or scan native SIMT headers (--scope simt|all)")
@@ -222,21 +299,16 @@ def _build_parser() -> argparse.ArgumentParser:
     p_search.add_argument("--header", default=None, help="filter by header path substring")
     p_search.add_argument("--arity", type=int, default=None, help="exact parameter count (>= 0)")
     p_search.add_argument("--limit", type=int, default=20, help="maximum hits to return (>= 1, default: 20)")
-    p_search.add_argument(
-        "--max-chars", type=int, default=8000, help="hard output character cap (default: 8000; 0 = unlimited)"
-    )
     p_search.add_argument("--format", choices=("text", "json"), default="text")
 
     p_lookup = sub.add_parser(
-        "lookup",
-        help="look up an api_name or exact override_id(s) (auto-summarizes >3 overloads; add --read for header slices)",
+        "lookup", help="look up one or more api_names or override_ids (auto-summarizes >3 overloads; --read for slices)"
     )
     _add_shared_args(p_lookup)
     p_lookup.add_argument(
-        "target",
-        nargs="?",
-        default=None,
-        help="symbol name (e.g. asc_fma, asc_shfl_xor) or exact override_id (optional when --override-id is given)",
+        "targets",
+        nargs="*",
+        help="one or more symbol names / exact override_ids (optional when --override-id is given)",
     )
     p_lookup.add_argument(
         "--override-id",
@@ -250,9 +322,6 @@ def _build_parser() -> argparse.ArgumentParser:
     p_lookup.add_argument("--header", default=None, help="optional header path substring filter (simt)")
     p_lookup.add_argument("--limit", type=int, default=20, help="maximum overloads to return (>= 1, default: 20)")
     p_lookup.add_argument("--read", action="store_true", help="include the exact .h declaration slice(s)")
-    p_lookup.add_argument(
-        "--max-chars", type=int, default=8000, help="hard output character cap (default: 8000; 0 = unlimited)"
-    )
     p_lookup.add_argument("--format", choices=("text", "json"), default="text")
 
     p_read = sub.add_parser("read", help="read a bounded line slice from an allowlisted asc-devkit file")
@@ -277,7 +346,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def _first_positional(argv: list[str]) -> str | None:
     skip = False
-    value_opts = {"--root", "--index-dir", "--arch", "--comment-mode", "--scope"}
+    value_opts = {"--root", "--index-dir", "--arch", "--comment-mode", "--scope", "--max-chars"}
     for tok in argv:
         if skip:
             skip = False
@@ -339,17 +408,19 @@ def _capi_only_search_filters(args) -> list[str]:
     return active
 
 
-def _handle_simt_command(args, sdk_root: Path | None) -> int:
+def _handle_simt_command(args, sdk_root: Path | None, targets: list[str]) -> int:
     """Handle read-only native SIMT header commands without requiring modules/apis."""
     if sdk_root is None:
         return _require_sdk_root_error(f"{args.command} --scope simt", command=args.command, output_format=args.format)
     ss = _load_simt_scanner()
-    renderer = _load_output_renderer()
+    renderer = output_renderer
     if args.command == "status":
         simt_info = ss.simt_status(sdk_root)
         ok = simt_info["status"] == "available"
         if args.format == "json":
-            print(renderer.render_status(simt_info, ok=ok, scope="simt", output_format="json"))
+            print(
+                renderer.render_status(simt_info, ok=ok, scope="simt", output_format="json", max_chars=args.max_chars)
+            )
         else:
             c = simt_info["counts"]
             print(
@@ -410,13 +481,13 @@ def _handle_simt_command(args, sdk_root: Path | None) -> int:
                 command="lookup",
                 code="capi_only_filter",
                 message="`--override-id` applies to `--scope c_api` only and cannot be used with `--scope simt`.",
-                hint="Use a SIMT symbol name with `--scope simt`, or switch to `--scope c_api` for `--override-id`.",
+                hint="Use SIMT symbol name(s) with `--scope simt`, or switch to `--scope c_api` for `--override-id`.",
                 output_format=args.format,
                 exit_code=2,
             )
-        data = ss.lookup_simt(
+        data = ss.lookup_simt_targets(
             sdk_root,
-            args.target,
+            targets,
             dtype=args.dtype,
             arity=args.arity,
             header=args.header,
@@ -434,8 +505,58 @@ def _handle_simt_command(args, sdk_root: Path | None) -> int:
     )
 
 
+def _emit_missing_shared_helpers(raw_argv: list[str], err: Exception) -> int:
+    want_json = False
+    for idx, tok in enumerate(raw_argv):
+        if tok == "--format" and idx + 1 < len(raw_argv) and raw_argv[idx + 1] == "json":
+            want_json = True
+        elif tok == "--format=json":
+            want_json = True
+    cmd = _first_positional(raw_argv)
+    msg = (
+        f"cannot locate shared API query helpers ({err}); expected "
+        "`.asc_harness/modules/apis/comments/scripts` or `.asc_harness/resources/apis/comments/scripts`."
+    )
+    hint = (
+        "Set ASC_APIS_HOME, ASC_WORKSPACE, or ASC_DEVKIT_ROOT, or invoke api_query.py "
+        "from an asc-devkit checkout / initialized asc-harness workspace."
+    )
+    if want_json:
+        payload = {
+            "ok": False,
+            "command": cmd,
+            "count": 0,
+            "items": [],
+            "hits": [],
+            "overloads": [],
+            "error": {"code": "missing_shared_helpers", "message": msg, "hint": hint},
+        }
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        print(f"api_query.py: error: {msg}\nhint: {hint}", file=sys.stderr)
+    return 1
+
+
+def _extract_root_arg(raw_argv: list[str]) -> list[Path]:
+    for idx, tok in enumerate(raw_argv):
+        if tok == "--root" and idx + 1 < len(raw_argv):
+            return [Path(raw_argv[idx + 1]).expanduser()]
+        if tok.startswith("--root="):
+            return [Path(tok.split("=", 1)[1]).expanduser()]
+    return []
+
+
 def main(argv: list[str] | None = None) -> int:
+    global cli_guidance, output_renderer, _SHARED_HELPERS_ERROR
     raw_argv = list(sys.argv[1:] if argv is None else argv)
+    if cli_guidance is None or output_renderer is None:
+        extra = _extract_root_arg(raw_argv)
+        if extra:
+            cli_guidance, output_renderer, _SHARED_HELPERS_ERROR = _load_shared_helpers(extra_roots=extra)
+    if cli_guidance is None or output_renderer is None:
+        return _emit_missing_shared_helpers(
+            raw_argv, _SHARED_HELPERS_ERROR or ModuleNotFoundError("cli_guidance/output_renderer")
+        )
     cmd_hint = _first_positional(raw_argv)
     if cmd_hint in MAINTENANCE_COMMANDS:
         return cli_guidance.emit_error(
@@ -450,10 +571,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(raw_argv)
     out_fmt = getattr(args, "format", "text")
+    renderer = output_renderer
 
-    renderer = _load_output_renderer()
-
-    if hasattr(args, "max_chars") and args.max_chars < 0:
+    if args.max_chars < 0:
         return cli_guidance.emit_error(
             command=args.command,
             code="invalid_argument",
@@ -461,7 +581,7 @@ def main(argv: list[str] | None = None) -> int:
             output_format=out_fmt,
             exit_code=2,
         )
-    if hasattr(args, "max_chars") and out_fmt == "json" and 0 < args.max_chars < renderer.MIN_JSON_MAX_CHARS:
+    if out_fmt == "json" and 0 < args.max_chars < renderer.MIN_JSON_MAX_CHARS:
         return cli_guidance.emit_error(
             command=args.command,
             code="invalid_argument",
@@ -489,30 +609,33 @@ def main(argv: list[str] | None = None) -> int:
             output_format=out_fmt,
             exit_code=2,
         )
+
+    targets: list[str] = []
+    override_ids: list[str] = []
     if args.command == "lookup":
+        targets = _parse_targets(args.targets)
         override_ids = _parse_override_ids(args.override_ids)
-        if not args.target and not override_ids:
+        if not targets and not override_ids:
             return cli_guidance.emit_error(
                 command="lookup",
                 code="missing_target",
-                message="provide a symbol/override_id target or at least one --override-id",
-                hint="Example: `lookup asc_fma --read` or `lookup --override-id <id1> --read`.",
+                message="provide one or more symbol/override_id targets or at least one --override-id",
+                hint="Example: `lookup asc_fma --read` or `lookup asc_add asc_mul --dtype fp32 --read`.",
                 output_format=out_fmt,
                 exit_code=2,
             )
-    else:
-        override_ids = []
 
     apis_root = _locate_apis_root()
     sdk_root = _resolve_sdk_root(args.root, apis_root)
 
     # Pure SIMT native header queries only depend on include/simt_api and do not require modules/apis.
     if args.scope == "simt" and args.command in ("status", "catalog", "search", "lookup"):
-        return _handle_simt_command(args, sdk_root)
+        return _handle_simt_command(args, sdk_root, targets)
 
     if apis_root is None:
         if args.command == "status" and args.scope == "all":
             c_info = {
+                "arch": args.arch,
                 "status": "missing",
                 "reason": "modules/apis not installed (missing skills.json or header_index.py)",
             }
@@ -522,13 +645,13 @@ def main(argv: list[str] | None = None) -> int:
                 else {"scope": "simt", "status": "missing", "simt_root": None}
             )
             combined = {"scope": "all", "c_api": c_info, "simt": simt_info}
-            ok = simt_info["status"] == "available"
-            if args.format == "json":
-                print(renderer.render_status(combined, ok=ok, scope="all", output_format="json"))
-            else:
-                print(f"C API index status ({args.arch}): missing (modules/apis not installed)")
-                print(f"SIMT native headers status: {simt_info['status']} (root={simt_info.get('simt_root')})")
-            return 0 if ok else 1
+            ok = False
+            print(
+                renderer.render_status(
+                    combined, ok=ok, scope="all", output_format=args.format, max_chars=args.max_chars
+                )
+            )
+            return 1
         return cli_guidance.emit_error(
             command=args.command,
             code="missing_apis_module",
@@ -540,15 +663,17 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "discover":
         catalog_doc = json.loads((apis_root / "skills.json").read_text(encoding="utf-8"))
-        print(renderer.render_discover(catalog_doc, output_format=args.format))
+        print(renderer.render_discover(catalog_doc, output_format=args.format, max_chars=args.max_chars))
         return 0
 
     hi, api_access = _load_modules(apis_root)
 
     try:
         if args.command == "rules":
-            data = hi.read_rules(profile=args.profile, arch=args.arch)
-            print(renderer.render_rules(data, output_format=args.format, profile=args.profile))
+            data = hi.read_rules(profile=args.profile, arch=args.arch, section=args.section)
+            print(
+                renderer.render_rules(data, output_format=args.format, profile=args.profile, max_chars=args.max_chars)
+            )
             return 0
 
         if args.command == "read":
@@ -583,7 +708,7 @@ def main(argv: list[str] | None = None) -> int:
                 "next_offset": min(slice_end, len(lines)),
                 "content": "\n".join(lines[slice_start:slice_end]),
             }
-            print(renderer.render_read(payload, output_format=args.format))
+            print(renderer.render_read(payload, output_format=args.format, max_chars=args.max_chars))
             return 0
 
         args.arch = hi.validate_arch(args.arch)
@@ -615,12 +740,12 @@ def main(argv: list[str] | None = None) -> int:
                 combined = {"scope": "all", "c_api": info, "simt": simt_info}
                 capi_ok = info["status"] in ("up_to_date", "prebuilt_offline")
                 simt_ok = simt_info["status"] == "available"
-                ok = capi_ok or simt_ok
-                if args.format == "json":
-                    print(renderer.render_status(combined, ok=ok, scope="all", output_format="json"))
-                else:
-                    print(f"C API index status ({args.arch}): {info['status']} (dir={info.get('index_dir')})")
-                    print(f"SIMT native headers status: {simt_info['status']} (root={simt_info.get('simt_root')})")
+                ok = capi_ok and simt_ok
+                print(
+                    renderer.render_status(
+                        combined, ok=ok, scope="all", output_format=args.format, max_chars=args.max_chars
+                    )
+                )
                 return 0 if ok else 1
 
             if sdk_root is not None and (sdk_root / "include" / "simt_api").is_dir():
@@ -628,7 +753,9 @@ def main(argv: list[str] | None = None) -> int:
                 info["simt_native_headers"] = {"status": "available", "headers": len(simt_headers)}
             ok = info["status"] in ("up_to_date", "prebuilt_offline")
             if args.format == "json":
-                print(renderer.render_status(info, ok=ok, scope="c_api", output_format="json"))
+                print(
+                    renderer.render_status(info, ok=ok, scope="c_api", output_format="json", max_chars=args.max_chars)
+                )
             else:
                 print(f"C API index status ({args.arch}): {info['status']} (dir={info.get('index_dir')})")
             return 0 if ok else 1
@@ -652,6 +779,7 @@ def main(argv: list[str] | None = None) -> int:
                         idx_dir,
                         profile=args.profile,
                         domain=args.domain,
+                        header=args.header,
                         output_format="md" if args.format == "text" else "json",
                     )
                     if has_capi_index
@@ -740,9 +868,9 @@ def main(argv: list[str] | None = None) -> int:
                             comment_mode=args.comment_mode,
                         )
                     else:
-                        c_data = hi.lookup_symbol_or_override(
+                        c_data = hi.lookup_targets(
                             idx_dir,
-                            args.target,
+                            targets,
                             dtype=args.dtype,
                             arity=args.arity,
                             limit=args.limit,
@@ -752,12 +880,12 @@ def main(argv: list[str] | None = None) -> int:
                         )
                 else:
                     c_data = {"scope": "c_api", "mode": "index_missing"}
-                if override_ids and not args.target:
+                if override_ids and not targets:
                     s_data = {"scope": "simt", "mode": "skipped_capi_override_ids", "count": 0, "overloads": []}
                 elif sdk_root is not None:
-                    s_data = ss.lookup_simt(
+                    s_data = ss.lookup_simt_targets(
                         sdk_root,
-                        args.target,
+                        targets,
                         dtype=args.dtype,
                         arity=args.arity,
                         header=args.header,
@@ -766,6 +894,7 @@ def main(argv: list[str] | None = None) -> int:
                     )
                 else:
                     s_data = {"scope": "simt", "mode": "sdk_missing"}
+                target_label = ",".join(targets) if targets else ",".join(override_ids)
                 print(
                     renderer.render_lookup(
                         scope="all",
@@ -773,7 +902,7 @@ def main(argv: list[str] | None = None) -> int:
                         max_chars=args.max_chars,
                         c_data=c_data,
                         s_data=s_data,
-                        target=args.target or ",".join(override_ids),
+                        target=target_label,
                     )
                 )
                 return 0
@@ -792,6 +921,7 @@ def main(argv: list[str] | None = None) -> int:
                 idx_dir,
                 profile=args.profile,
                 domain=args.domain,
+                header=args.header,
                 output_format="md" if args.format == "text" else "json",
             )
             print(renderer.render_catalog(out, scope="c_api", output_format=args.format, max_chars=args.max_chars))
@@ -837,9 +967,9 @@ def main(argv: list[str] | None = None) -> int:
                     comment_mode=args.comment_mode,
                 )
             else:
-                data = hi.lookup_symbol_or_override(
+                data = hi.lookup_targets(
                     idx_dir,
-                    args.target,
+                    targets,
                     dtype=args.dtype,
                     arity=args.arity,
                     limit=args.limit,

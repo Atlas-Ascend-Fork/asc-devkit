@@ -13,7 +13,9 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
+import re
 import sqlite3
 import subprocess
 import sys
@@ -948,6 +950,298 @@ class SearchRecallAndDtypeNormalizationTest(unittest.TestCase):
                 d = self._run_search_json(q, "--scope", "simt", "--dtype", dtype_alias, "--limit", "5")
                 self.assertTrue(d["ok"])
                 self.assertGreater(d["count"], 0, f"0 SIMT hits for {q} --dtype {dtype_alias}")
+
+
+class SystemicBudgetParityAndBatchLookupTest(unittest.TestCase):
+    """Verify semantic JSON compaction, access.py/api_query.py parity, batch lookup, and filter diagnostics."""
+
+    API_QUERY = QUERY_SKILL_SCRIPTS / "api_query.py"
+    ACCESS_CLI = APIS_DIR / "access.py"
+
+    def _run_cli(self, script: Path, *args: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, "-B", str(script), *args], cwd=REPO_ROOT, capture_output=True, text=True, check=False
+        )
+
+    def test_semantic_compaction_never_wipes_catalog_or_lookup_to_zero(self) -> None:
+        # 1. Full catalog JSON preserves all 16 profiles within default 8000 chars
+        p_all = self._run_cli(self.API_QUERY, "catalog", "--format", "json")
+        self.assertEqual(p_all.returncode, 0, p_all.stderr)
+        self.assertLessEqual(len(p_all.stdout.rstrip("\n")), 8000)
+        d_all = json.loads(p_all.stdout)
+        self.assertTrue(d_all["ok"])
+        self.assertEqual(d_all["count"], 16)
+        self.assertEqual(len(d_all["profiles"]), 16)
+
+        # 2. Large single profile (reg_move_logic, 56 symbols) stays intact with count == 1
+        p_rml = self._run_cli(self.API_QUERY, "catalog", "--profile", "reg_move_logic", "--format", "json")
+        self.assertEqual(p_rml.returncode, 0, p_rml.stderr)
+        self.assertLessEqual(len(p_rml.stdout.rstrip("\n")), 8000)
+        d_rml = json.loads(p_rml.stdout)
+        self.assertEqual(d_rml["count"], 1)
+        self.assertEqual(d_rml["items"][0]["profile"], "reg_move_logic")
+        self.assertGreater(len(d_rml["items"][0]["symbols"]), 20)
+
+        # 3. C API catalog --header narrows profiles & headers instead of ignoring --header
+        p_hdr = self._run_cli(self.API_QUERY, "catalog", "--header", "reg_reduce.h", "--format", "json")
+        self.assertEqual(p_hdr.returncode, 0, p_hdr.stderr)
+        self.assertLessEqual(len(p_hdr.stdout.rstrip("\n")), 8000)
+        d_hdr = json.loads(p_hdr.stdout)
+        self.assertEqual(d_hdr["count"], 1)
+        self.assertTrue(all("reg_reduce.h" in h for h in d_hdr["items"][0]["headers"]))
+
+        # 4. lookup asc_mmad --dtype half --format json (without --read) keeps all 3 overloads inside 8000 chars
+        p_mmad = self._run_cli(self.API_QUERY, "lookup", "asc_mmad", "--dtype", "half", "--format", "json")
+        self.assertEqual(p_mmad.returncode, 0, p_mmad.stderr)
+        self.assertLessEqual(len(p_mmad.stdout.rstrip("\n")), 8000)
+        d_mmad = json.loads(p_mmad.stdout)
+        self.assertEqual(d_mmad["count"], 3)
+        self.assertEqual(d_mmad["items"], d_mmad["overloads"])
+
+    def test_rules_and_read_respect_max_chars_section_and_recompute_next_offset(self) -> None:
+        for script in (self.API_QUERY, self.ACCESS_CLI):
+            with self.subTest(script=script.name, cmd="rules_json"):
+                p = self._run_cli(script, "rules", "--format", "json")
+                self.assertEqual(p.returncode, 0, p.stderr)
+                self.assertLessEqual(len(p.stdout.rstrip("\n")), 8000)
+                d = json.loads(p.stdout)
+                self.assertTrue(d["ok"])
+                self.assertEqual(d["count"], 1)
+                self.assertIn("Induction variable must have a type uint16_t", d["content"])
+
+        p_sec = self._run_cli(self.API_QUERY, "rules", "--section", "invariants", "--max-chars", "10000")
+        self.assertEqual(p_sec.returncode, 0, p_sec.stderr)
+        self.assertLessEqual(len(p_sec.stdout.rstrip("\n")), 10000)
+        self.assertIn("## 1.", p_sec.stdout)
+        self.assertNotIn("## 4.", p_sec.stdout)
+
+        p_prof = self._run_cli(self.API_QUERY, "rules", "--profile", "arith_basic", "--max-chars", "10000")
+        self.assertEqual(p_prof.returncode, 0, p_prof.stderr)
+        self.assertEqual(json.loads(p_prof.stdout)["profile"], "arith_basic")
+
+        p_read = self._run_cli(
+            self.API_QUERY,
+            "read",
+            "include/c_api/reg_compute/compute/reg_fused.h",
+            "--offset",
+            "0",
+            "--limit",
+            "500",
+            "--format",
+            "json",
+        )
+        self.assertEqual(p_read.returncode, 0, p_read.stderr)
+        self.assertLessEqual(len(p_read.stdout.rstrip("\n")), 8000)
+        d_read = json.loads(p_read.stdout)
+        self.assertTrue(d_read["truncated"])
+        self.assertEqual(d_read["next_offset"], d_read["lines_shown"])
+        self.assertLess(d_read["next_offset"], 500)
+        self.assertIn(f"--offset {d_read['next_offset']}", d_read["continue_read"])
+
+    def test_access_cli_shares_max_chars_scope_and_batch_lookup_parity(self) -> None:
+        p_cap = self._run_cli(self.ACCESS_CLI, "lookup", "asc_fma", "--max-chars", "2500")
+        self.assertEqual(p_cap.returncode, 0, p_cap.stderr)
+        self.assertLessEqual(len(p_cap.stdout.rstrip("\n")), 2500)
+        d_cap = json.loads(p_cap.stdout)
+        self.assertTrue(d_cap["ok"])
+        self.assertGreater(d_cap["count"], 0)
+
+        p_simt = self._run_cli(self.ACCESS_CLI, "search", "shfl", "--scope", "simt", "--limit", "5")
+        self.assertEqual(p_simt.returncode, 0, p_simt.stderr)
+        d_simt = json.loads(p_simt.stdout)
+        self.assertTrue(d_simt["ok"])
+        self.assertGreater(d_simt["count"], 0)
+
+        # Multi-symbol batch lookup shares one 8000-char budget across all targets
+        syms = [
+            "asc_add",
+            "asc_mul",
+            "asc_sub",
+            "asc_div",
+            "asc_fma",
+            "asc_exp",
+            "asc_ln",
+            "asc_sqrt",
+            "asc_max",
+            "asc_min",
+        ]
+        p_batch_txt = self._run_cli(self.API_QUERY, "lookup", *syms, "--dtype", "fp32", "--read")
+        self.assertEqual(p_batch_txt.returncode, 0, p_batch_txt.stderr)
+        self.assertLessEqual(len(p_batch_txt.stdout.rstrip("\n")), 8000)
+        self.assertIn("10/10 target(s) matched", p_batch_txt.stdout)
+
+        p_batch_js = self._run_cli(
+            self.API_QUERY, "lookup", "asc_fma", "asc_exp", "--dtype", "fp32", "--format", "json"
+        )
+        self.assertEqual(p_batch_js.returncode, 0, p_batch_js.stderr)
+        d_batch_js = json.loads(p_batch_js.stdout)
+        self.assertEqual(d_batch_js["mode"], "batch_targets")
+        self.assertEqual(d_batch_js["matched_targets"], 2)
+        self.assertGreaterEqual(d_batch_js["count"], 2)
+
+        p_simt_batch = self._run_cli(
+            self.API_QUERY, "lookup", "asc_ldcg", "asc_stcg", "--scope", "simt", "--format", "json"
+        )
+        self.assertEqual(p_simt_batch.returncode, 0, p_simt_batch.stderr)
+        d_sb = json.loads(p_simt_batch.stdout)
+        self.assertEqual(d_sb["mode"], "batch_targets")
+        self.assertEqual(d_sb["matched_targets"], 2)
+
+    def test_filtered_out_dtype_diagnostic_explains_existing_symbol(self) -> None:
+        # C API symbol exists (1 overload) but has no float overload
+        p_txt = self._run_cli(self.API_QUERY, "lookup", "asc_create_mask_b32", "--dtype", "fp32")
+        self.assertEqual(p_txt.returncode, 0, p_txt.stderr)
+        self.assertIn("0/1 overload(s) matched filters", p_txt.stdout)
+        self.assertIn("next_step:", p_txt.stdout)
+
+        p_js = self._run_cli(self.API_QUERY, "lookup", "asc_create_mask_b32", "--dtype", "fp32", "--format", "json")
+        self.assertEqual(p_js.returncode, 0, p_js.stderr)
+        d_js = json.loads(p_js.stdout)
+        self.assertTrue(d_js["filtered_out"])
+        self.assertEqual(d_js["unfiltered_overloads"], 1)
+        self.assertEqual(d_js["applied_filters"]["dtype_normalized"], ["float", "fp32"])
+
+        # SIMT symbol exists but filtered out by --dtype retains mode="not_found" with filtered_out hint
+        p_simt = self._run_cli(
+            self.API_QUERY, "lookup", "__bfloat162uint_rn", "--scope", "simt", "--dtype", "i32", "--format", "json"
+        )
+        self.assertEqual(p_simt.returncode, 0, p_simt.stderr)
+        d_simt = json.loads(p_simt.stdout)
+        self.assertEqual(d_simt["mode"], "not_found")
+        self.assertTrue(d_simt["filtered_out"])
+        self.assertGreater(d_simt["unfiltered_count"], 0)
+        self.assertIn("hint", d_simt)
+
+    def test_review_fixes_status_format_batch_filtered_read_offset_and_workspace_layout(self) -> None:
+        # 1. --scope all status requires BOTH c_api and simt to be healthy (AND semantics, not OR)
+        with tempfile.TemporaryDirectory() as tmp:
+            empty_idx = Path(tmp) / "missing_idx"
+            for script, cmd in ((self.ACCESS_CLI, "index-status"), (self.API_QUERY, "status")):
+                p_all = self._run_cli(script, cmd, "--scope", "all", "--index-dir", str(empty_idx), "--format", "json")
+                self.assertEqual(p_all.returncode, 1, p_all.stdout)
+                d_all = json.loads(p_all.stdout)
+                self.assertFalse(d_all["ok"])
+                self.assertEqual(d_all["c_api"]["status"], "missing")
+                self.assertEqual(d_all["simt"]["status"], "available")
+
+            # 2. access.py index-build / index-status / status honor --format text
+            p_st_txt = self._run_cli(
+                self.ACCESS_CLI, "index-status", "--scope", "all", "--index-dir", str(empty_idx), "--format", "text"
+            )
+            self.assertEqual(p_st_txt.returncode, 1)
+            self.assertIn("C API index status", p_st_txt.stdout)
+            self.assertIn("SIMT native headers status", p_st_txt.stdout)
+            self.assertFalse(p_st_txt.stdout.lstrip().startswith("{"))
+
+            p_build_txt = self._run_cli(
+                self.ACCESS_CLI, "index-build", "--index-dir", str(empty_idx), "--format", "text"
+            )
+            self.assertEqual(p_build_txt.returncode, 0, p_build_txt.stderr)
+            self.assertIn("C API index-build:", p_build_txt.stdout)
+            self.assertFalse(p_build_txt.stdout.lstrip().startswith("{"))
+
+        # 3. SIMT batch lookup separates filtered_targets from missing_targets (consistent with C API)
+        p_sbatch = self._run_cli(
+            self.API_QUERY,
+            "lookup",
+            "asc_ldcg",
+            "asc_stcg",
+            "asc_definitely_nonexistent_simt_xyz",
+            "--scope",
+            "simt",
+            "--dtype",
+            "double",
+            "--format",
+            "json",
+        )
+        self.assertEqual(p_sbatch.returncode, 0, p_sbatch.stderr)
+        d_sb = json.loads(p_sbatch.stdout)
+        self.assertEqual(d_sb["missing_targets"], ["asc_definitely_nonexistent_simt_xyz"])
+        self.assertEqual(d_sb["filtered_targets"], ["asc_ldcg", "asc_stcg"])
+        self.assertEqual(d_sb["matched_targets"], 2)
+
+        # 4. render_read text continuation offset matches actual rendered lines exactly (zero skipped lines)
+        p_rd = self._run_cli(
+            self.API_QUERY,
+            "read",
+            "include/c_api/reg_compute/compute/reg_fused.h",
+            "--offset",
+            "0",
+            "--limit",
+            "400",
+            "--format",
+            "text",
+            "--max-chars",
+            "2000",
+        )
+        self.assertEqual(p_rd.returncode, 0, p_rd.stderr)
+        out_txt = p_rd.stdout.rstrip("\n")
+        self.assertLessEqual(len(out_txt), 2000)
+        body_part, footer_part = out_txt.rsplit("\n... [truncated to <=", 1)
+        m_off = re.search(r"--offset (\d+)", footer_part)
+        self.assertIsNotNone(m_off, footer_part)
+        assert m_off is not None
+        self.assertEqual(int(m_off.group(1)), len(body_part.splitlines()))
+
+        # 5. Standalone copied api_query.py finds .asc_harness/resources/apis and fails gracefully when isolated
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp) / "ws"
+            copied_dir = ws / ".agent" / "skills" / "asc-harness-query-find-kernel-apis" / "scripts"
+            copied_dir.mkdir(parents=True)
+            copied_script = copied_dir / "api_query.py"
+            copied_script.write_text(self.API_QUERY.read_text(encoding="utf-8"), encoding="utf-8")
+
+            # Isolated without apis: structured JSON error instead of raw ModuleNotFoundError traceback
+            env_clean = {k: v for k, v in os.environ.items() if not k.startswith("ASC_")}
+            p_iso = subprocess.run(
+                [sys.executable, "-B", str(copied_script), "status", "--format", "json"],
+                cwd=tmp,
+                env=env_clean,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(p_iso.returncode, 1)
+            self.assertNotIn("Traceback", p_iso.stderr)
+            d_iso = json.loads(p_iso.stdout)
+            self.assertFalse(d_iso["ok"])
+            self.assertEqual(d_iso["error"]["code"], "missing_shared_helpers")
+
+            # With workspace .asc_harness/resources/apis symlink: discovers helpers and works cleanly
+            res_dir = ws / ".asc_harness" / "resources"
+            res_dir.mkdir(parents=True)
+            (res_dir / "apis").symlink_to(APIS_DIR)
+            p_ws = subprocess.run(
+                [sys.executable, "-B", str(copied_script), "discover", "--format", "json"],
+                cwd=tmp,
+                env=env_clean,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(p_ws.returncode, 0, p_ws.stderr)
+            self.assertTrue(json.loads(p_ws.stdout)["ok"])
+
+        # 6. Long single first line exceeding budget never advances continuation offset past line 0
+        long_payload = {"path": "a.h", "offset": 0, "next_offset": 2, "content": ("A" * 1000) + "\nshort_line_2"}
+        txt_long = ordr.render_read(long_payload, output_format="text", max_chars=256)
+        self.assertLessEqual(len(txt_long), 256)
+        self.assertIn("--offset 0", txt_long)
+        self.assertNotIn("--offset 1", txt_long)
+        self.assertIn("--max-chars 0", txt_long)
+
+        js_long = json.loads(ordr.render_read(long_payload, output_format="json", max_chars=512))
+        self.assertTrue(js_long["truncated"])
+        self.assertEqual(js_long["lines_shown"], 0)
+        self.assertEqual(js_long["next_offset"], 0)
+        self.assertIn("--offset 0", js_long["continue_read"])
+        self.assertIn("--max-chars 0", js_long["continue_read"])
+
+        slice_item = {"header": "a.h", "read_offset": 10, "header_slice": ("B" * 500) + "\nshort_line_2"}
+        self.assertTrue(ordr._trim_slice_in_item(slice_item, 100))
+        self.assertEqual(slice_item["slice_lines_shown"], 0)
+        self.assertIn("--offset 10", slice_item["continue_read"])
+        self.assertIn("--max-chars 0", slice_item["continue_read"])
 
 
 if __name__ == "__main__":

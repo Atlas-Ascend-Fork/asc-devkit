@@ -2066,6 +2066,11 @@ def lookup_symbol_or_override(
 
         symbol_summaries = [_sym_dict(s) for s in syms]
         symbol_summary = symbol_summaries[0]
+        unfiltered_overloads = sum(int(s["overload_count"]) for s in syms)
+        avail_dtypes = sorted(
+            {dt for s in symbol_summaries for dt in (*(s.get("src_dtypes") or ()), *(s.get("dst_dtypes") or ())) if dt}
+        )
+        avail_arities = sorted({a for s in symbol_summaries for a in (s.get("arities") or ())})
 
         where = ["api_name = ?"]
         params: list[Any] = [target]
@@ -2085,6 +2090,46 @@ def lookup_symbol_or_override(
             all_rows = [r for r in all_rows if _dtype_matches_row(r, dtype)]
 
         total_overloads = len(all_rows)
+        if total_overloads == 0 and unfiltered_overloads > 0 and (dtype or arity is not None):
+            applied: dict[str, Any] = {}
+            filter_parts: list[str] = []
+            if dtype:
+                norm_terms = _expand_dtype_terms(dtype)
+                applied["dtype"] = dtype
+                applied["dtype_normalized"] = norm_terms
+                filter_parts.append(f"--dtype {dtype!r} (normalized: {', '.join(norm_terms)})")
+            if arity is not None:
+                applied["arity"] = int(arity)
+                filter_parts.append(f"--arity {arity}")
+            avail_bits: list[str] = []
+            if avail_dtypes:
+                avail_bits.append(f"available dtypes: {', '.join(avail_dtypes)}")
+            else:
+                avail_bits.append("no typed vector/scalar dtype metadata (check full signature without --dtype)")
+            if avail_arities:
+                avail_bits.append(f"available arities: {avail_arities}")
+            result = {
+                "mode": "symbol",
+                "target": target,
+                "symbol": symbol_summary,
+                "total_overloads": 0,
+                "unfiltered_overloads": unfiltered_overloads,
+                "matched_overloads": 0,
+                "filtered_out": True,
+                "applied_filters": applied,
+                "available_dtypes": avail_dtypes,
+                "available_arities": avail_arities,
+                "overloads": [],
+                "next_step": (
+                    f"Symbol '{target}' has {unfiltered_overloads} overload(s), but 0 matched "
+                    f"{' and '.join(filter_parts)}; {'; '.join(avail_bits)}. "
+                    f"Retry `lookup {target}` without --dtype/--arity to inspect its overloads."
+                ),
+            }
+            if len(symbol_summaries) > 1:
+                result["symbols"] = symbol_summaries
+            return result
+
         capped_limit = max(1, min(limit, 200))
         is_narrowed = bool(dtype) or (arity is not None)
         use_summary = (summary_threshold > 0) and (not is_narrowed) and (total_overloads > summary_threshold)
@@ -2135,6 +2180,7 @@ def lookup_symbol_or_override(
             "target": target,
             "symbol": symbol_summary,
             "total_overloads": total_overloads,
+            "unfiltered_overloads": unfiltered_overloads,
             "matched_overloads": len(overloads),
             "overloads": overloads,
         }
@@ -2145,8 +2191,91 @@ def lookup_symbol_or_override(
         conn.close()
 
 
+def lookup_targets(
+    index_dir: str | Path,
+    targets: list[str],
+    *,
+    dtype: str | None = None,
+    arity: int | None = None,
+    limit: int = 20,
+    include_slice_from_sdk: str | Path | None = None,
+    arch: str = "dav-3510",
+    comment_mode: str = "upstream_plus_local",
+    summary_threshold: int = 3,
+    omit_redundant_params: bool = True,
+) -> dict[str, Any]:
+    """Batch-lookup multiple symbol names and/or override_ids in one pass."""
+    ordered: list[str] = []
+    seen: set[str] = set()
+    for raw in targets:
+        for chunk in raw.split(","):
+            tok = chunk.strip()
+            if tok and tok not in seen:
+                seen.add(tok)
+                ordered.append(tok)
+    if not ordered:
+        return {"mode": "not_found", "targets": [], "results": [], "missing_targets": [], "overloads": []}
+    if len(ordered) == 1:
+        return lookup_symbol_or_override(
+            index_dir,
+            ordered[0],
+            dtype=dtype,
+            arity=arity,
+            limit=limit,
+            include_slice_from_sdk=include_slice_from_sdk,
+            arch=arch,
+            comment_mode=comment_mode,
+            summary_threshold=summary_threshold,
+            omit_redundant_params=omit_redundant_params,
+        )
+
+    per_target_limit = min(limit, 8)
+    per_target_threshold = min(summary_threshold, 2) if summary_threshold > 0 else 0
+    results: list[dict[str, Any]] = []
+    missing_targets: list[str] = []
+    filtered_targets: list[str] = []
+    flat_overloads: list[dict[str, Any]] = []
+    for target in ordered:
+        sub = lookup_symbol_or_override(
+            index_dir,
+            target,
+            dtype=dtype,
+            arity=arity,
+            limit=per_target_limit,
+            include_slice_from_sdk=include_slice_from_sdk,
+            arch=arch,
+            comment_mode=comment_mode,
+            summary_threshold=per_target_threshold,
+            omit_redundant_params=omit_redundant_params,
+        )
+        results.append(sub)
+        if sub.get("filtered_out"):
+            filtered_targets.append(target)
+        elif sub.get("mode") == "not_found":
+            missing_targets.append(target)
+        elif sub.get("mode") == "override_id" and isinstance(sub.get("hit"), dict):
+            flat_overloads.append(sub["hit"])
+        else:
+            flat_overloads.extend(sub.get("overloads") or [])
+    matched_targets = len(ordered) - len(missing_targets)
+    return {
+        "mode": "batch_targets",
+        "targets": ordered,
+        "matched_targets": matched_targets,
+        "missing_targets": missing_targets,
+        "filtered_targets": filtered_targets,
+        "results": results,
+        "overloads": flat_overloads,
+    }
+
+
 def read_catalog(
-    index_dir: str | Path, *, profile: str | None = None, domain: str | None = None, output_format: str = "md"
+    index_dir: str | Path,
+    *,
+    profile: str | None = None,
+    domain: str | None = None,
+    header: str | None = None,
+    output_format: str = "md",
 ) -> str | dict[str, Any]:
     profile = validate_profile(profile)
     domain = validate_domain(domain)
@@ -2155,7 +2284,7 @@ def read_catalog(
     cat_md = base / "catalog.md"
     if not cat_json.is_file():
         raise ValueError(f"catalog.json not found in {base}; run build first")
-    if output_format == "md" and not profile and not domain and cat_md.is_file():
+    if output_format == "md" and not profile and not domain and not header and cat_md.is_file():
         return cat_md.read_text(encoding="utf-8")
 
     data = json.loads(cat_json.read_text(encoding="utf-8"))
@@ -2164,23 +2293,45 @@ def read_catalog(
         profiles = [p for p in profiles if p["profile"] == profile]
     if domain:
         profiles = [p for p in profiles if p["domain"].lower() == domain.lower()]
+    if header:
+        h_low = header.strip().lower()
+        narrowed_profiles: list[dict[str, Any]] = []
+        for p in profiles:
+            matched_syms = [s for s in (p.get("symbols") or []) if h_low in str(s.get("header") or "").lower()]
+            if not matched_syms:
+                continue
+            copied = dict(p)
+            copied["symbols"] = matched_syms
+            copied["headers"] = sorted({str(s["header"]) for s in matched_syms})
+            copied["symbol_count"] = len(matched_syms)
+            copied["overload_count"] = sum(int(s.get("overloads", 0)) for s in matched_syms)
+            narrowed_profiles.append(copied)
+        profiles = narrowed_profiles
 
     if output_format == "json":
         filtered_headers = sorted({h for p in profiles for h in p["headers"]})
+        if header:
+            h_low = header.strip().lower()
+            headers_out = [h for h in data["headers"] if h_low in str(h.get("header") or "").lower()]
+            if profile or domain:
+                headers_out = [h for h in headers_out if h["header"] in filtered_headers]
+        elif profile or domain:
+            headers_out = [h for h in data["headers"] if h["header"] in filtered_headers]
+        else:
+            headers_out = data["headers"]
         return {
             "index_schema_version": data["index_schema_version"],
             "architecture": data["architecture"],
             "sdk_git_rev": data["sdk_git_rev"],
             "counts": data["counts"],
             "profiles": profiles,
-            "headers": (
-                [h for h in data["headers"] if h["header"] in filtered_headers]
-                if (profile or domain)
-                else data["headers"]
-            ),
+            "headers": headers_out,
         }
 
     lines = [f"# Ascend C API 目录筛选结果（`{data['architecture']}`）", ""]
+    if not profiles:
+        lines.append("*(无匹配目录项；请放宽 `--profile` / `--domain` / `--header` 筛选条件)*")
+        return "\n".join(lines) + "\n"
     for p in profiles:
         fields_str = ", ".join(f"`@{f}`" for f in p["required_fields"]) or "*(纯 L0)*"
         lines.append(f"## `{p['profile']}` (`{p['domain']}` · {p['symbol_count']} 符号 / {p['overload_count']} 重载)")
@@ -2212,13 +2363,48 @@ def _group_applies_to_profile(
     return False
 
 
-def read_rules(profile: str | None = None, arch: str = "dav-3510") -> dict[str, Any]:
-    """Return rule.md full text or a profile-scoped view with matching group contracts."""
+RULE_SECTIONS: tuple[str, ...] = ("all", "invariants", "profiles", "schema", "index")
+_RULE_SECTION_PREFIX: dict[str, str] = {"invariants": "## 1.", "profiles": "## 2.", "schema": "## 3.", "index": "## 4."}
+
+
+def _extract_rule_section(rule_text: str, section: str) -> str:
+    """Extract a named top-level section from rule.md (preserving the document title)."""
+    if section == "all":
+        return rule_text
+    prefix = _RULE_SECTION_PREFIX.get(section)
+    if not prefix:
+        raise ValueError(f"invalid --section {section!r}; valid values: {', '.join(RULE_SECTIONS)}")
+    lines = rule_text.splitlines()
+    title_line = lines[0] if lines and lines[0].startswith("# ") else ""
+    start_idx = next((idx for idx, line in enumerate(lines) if line.startswith(prefix)), None)
+    if start_idx is None:
+        return rule_text
+    end_idx = len(lines)
+    for idx in range(start_idx + 1, len(lines)):
+        if lines[idx].startswith("## "):
+            end_idx = idx
+            break
+    body = "\n".join(lines[start_idx:end_idx]).strip()
+    return f"{title_line}\n\n{body}\n" if title_line else f"{body}\n"
+
+
+def read_rules(profile: str | None = None, arch: str = "dav-3510", section: str = "all") -> dict[str, Any]:
+    """Return rule.md (full or by section) or a profile-scoped view with matching group contracts."""
     schema = cs.load_schema()
     arch = validate_arch(arch, schema=schema)
+    sec_norm = str(section or "all").strip().lower()
+    if sec_norm not in RULE_SECTIONS:
+        raise ValueError(f"invalid --section {section!r}; valid values: {', '.join(RULE_SECTIONS)}")
     rule_text = RULE_PATH.read_text(encoding="utf-8")
     if profile is None:
-        return {"rule_path": ".asc_harness/modules/apis/comments/rule.md", "profile": None, "content": rule_text}
+        content = _extract_rule_section(rule_text, sec_norm)
+        return {
+            "rule_path": ".asc_harness/modules/apis/comments/rule.md",
+            "profile": None,
+            "section": sec_norm,
+            "available_sections": list(RULE_SECTIONS),
+            "content": content,
+        }
     profile = validate_profile(profile, schema=schema)
     pspec = schema["profiles"][profile]
     contracts = [
@@ -2291,6 +2477,7 @@ def main(argv: list[str] | None = None) -> int:
         help="API functional profile ID (NOT --arch; e.g. arith_basic, vf_ub_mem, vector_dma, cube_dma)",
     )
     p_cat.add_argument("--domain", default=None, help="execution domain (VF, AIV, AIC, Scalar, Core)")
+    p_cat.add_argument("--header", default=None, help="filter by header path substring")
 
     p_search = sub.add_parser("search", help="filter by structured fields and/or FTS5 full-text query")
     _add_common(p_search, need_sdk=False)
@@ -2327,13 +2514,14 @@ def main(argv: list[str] | None = None) -> int:
         help="API functional profile ID (NOT --arch; e.g. arith_basic, vf_ub_mem, vector_dma, cube_dma)",
     )
     p_rules.add_argument("--arch", default=os.environ.get("ASC_HARNESS_TARGET_ARCH", "dav-3510"))
+    p_rules.add_argument("--section", choices=RULE_SECTIONS, default="all")
     p_rules.add_argument("--format", choices=("json", "text"), default="text")
 
     args = parser.parse_args(argv)
 
     try:
         if args.cmd == "rules":
-            data = read_rules(profile=args.profile, arch=args.arch)
+            data = read_rules(profile=args.profile, arch=args.arch, section=args.section)
             if args.format == "text" and args.profile is None:
                 print(data["content"])
             else:
@@ -2382,6 +2570,7 @@ def main(argv: list[str] | None = None) -> int:
                 idx_dir,
                 profile=args.profile,
                 domain=args.domain,
+                header=args.header,
                 output_format="md" if args.format == "text" else "json",
             )
             print(out if isinstance(out, str) else json.dumps(out, ensure_ascii=False, indent=2))
