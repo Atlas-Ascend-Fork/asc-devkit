@@ -278,7 +278,7 @@ In Normal computation mode (the default mode; no reconfiguration is required if 
     asc_add_scalar(dst_ub, src0_ub, scalar_value, 2, 1, 1, 8, 8);
     ```
 
-- Bit-by-bit mode within a single iteration: You can control which elements participate in computation on a bit-by-bit basis. A bit value of 1 indicates participation in computation, and 0 indicates non-participation. It is divided into maskHigh (high-order mask) and maskLow (low-order mask). The value range of the parameters is related to the data type of the operand. Different data types allow different maximum numbers of elements to be processed within each iteration. When the operand is 16-bit, maskLow and maskHigh ∈ [0, 264-1], and they cannot both be 0. When the operand is 32-bit, maskHigh is 0 and maskLow ∈ (0, 264-1]. When the operand is 64-bit, maskHigh is 0 and maskLow ∈ (0, 232-1].
+- Bit-by-bit mode within a single iteration: You can control which elements participate in computation on a bit-by-bit basis. A bit value of 1 indicates participation in computation, and 0 indicates non-participation. It is divided into maskHigh (high-order mask) and maskLow (low-order mask). The value range of the parameters is related to the data type of the operand. Different data types allow different maximum numbers of elements to be processed within each iteration. When the operand is 16-bit, maskLow and maskHigh ∈ [0, 2^64-1], and they cannot both be 0. When the operand is 32-bit, maskHigh is 0 and maskLow ∈ (0, 2^64-1]. When the operand is 64-bit, maskHigh is 0 and maskLow ∈ (0, 2^32-1].
 
     In this mode, you can specify the values of maskHigh and maskLow to handle various mask operations. For interleaved computation, set mask to a pattern such as 01010101... or 10101010....
     Taking src data (with a shape of 256 and a data type of half) as an example, by setting a bit-by-bit mask, you can select the values of specific bits to participate in computation within a single iteration:
@@ -288,15 +288,15 @@ In Normal computation mode (the default mode; no reconfiguration is required if 
     ```c
     __ubuf__ half dst_ub[256];
     __ubuf__ half src0_ub[256];
-    __ubuf__ half src1_ub[256];
+    half scalar_value = 1.0;
 
     // 1. Data transfer (temporarily omitted)
     // 2. Use high-dimensional segmentation API for computation
     // 2.1 Set mask Normal mode
     asc_set_mask_normal();
     // 2.2 Set Mask to bit-wise mode (0101...), implement interleaved computation
-    asc_set_vector_mask(0x000000000000AAAA, 0x0000000000000000); 
-    asc_add(dst_ub, src0_ub, src1_ub, 2, 1, 1, 1, 8, 8, 8);
+    asc_set_vector_mask(0x0000000000000000, 0x000000000000AAAA);
+    asc_add_scalar(dst_ub, src0_ub, scalar_value, 2, 1, 1, 8, 8);
     ```
 
 ### Contiguous Computation

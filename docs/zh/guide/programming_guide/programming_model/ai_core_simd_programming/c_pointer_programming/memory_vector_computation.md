@@ -278,7 +278,7 @@ asc_set_mask_normal();
     asc_add_scalar(dst_ub, src0_ub, scalar_value, 2, 1, 1, 8, 8);
     ```
 
-- 单次迭代内逐比特模式：可以按位控制哪些元素参与计算，bit位的值为1表示参与计算，0表示不参与。分为maskHigh（高位mask）和maskLow（低位mask）。参数取值范围和操作数的数据类型有关，数据类型不同，每次迭代内能够处理的元素个数最大值不同。当操作数为16位时，maskLow、maskHigh∈[0, 264-1]，并且不同时为0；当操作数为32位时，maskHigh为0，maskLow∈(0, 264-1]；当操作数为64位时，maskHigh为0，maskLow∈(0, 232-1]。
+- 单次迭代内逐比特模式：可以按位控制哪些元素参与计算，bit位的值为1表示参与计算，0表示不参与。分为maskHigh（高位mask）和maskLow（低位mask）。参数取值范围和操作数的数据类型有关，数据类型不同，每次迭代内能够处理的元素个数最大值不同。当操作数为16位时，maskLow、maskHigh∈[0, 2^64-1]，并且不同时为0；当操作数为32位时，maskHigh为0，maskLow∈(0, 2^64-1]；当操作数为64位时，maskHigh为0，maskLow∈(0, 2^32-1]。
 
     该模式下，可以指定maskHigh和maskLow的值，来处理各种掩码操作。如需进行交错计算，则mask设置成01010101...或者10101010...模式即可。
     以src数据(shape(256)，数据类型为half)为例，通过设置逐bit的掩码，可在单迭代中选取特定bit位的数值参与计算：
@@ -288,15 +288,15 @@ asc_set_mask_normal();
     ```c
     __ubuf__ half dst_ub[256];
     __ubuf__ half src0_ub[256];
-    __ubuf__ half src1_ub[256];
+    half scalar_value = 1.0;
 
     // 1. Data transfer (temporarily omitted)
     // 2. Use high-dimensional segmentation API for computation
     // 2.1 Set mask Normal mode
     asc_set_mask_normal();
     // 2.2 Set Mask to bit-wise mode (0101...), implement interleaved computation
-    asc_set_vector_mask(0x000000000000AAAA, 0x0000000000000000);
-    asc_add(dst_ub, src0_ub, src1_ub, 2, 1, 1, 1, 8, 8, 8);
+    asc_set_vector_mask(0x0000000000000000, 0x000000000000AAAA);
+    asc_add_scalar(dst_ub, src0_ub, scalar_value, 2, 1, 1, 8, 8);
     ```
 
 ### 连续计算
