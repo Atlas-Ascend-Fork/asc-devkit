@@ -209,7 +209,7 @@ Memory矢量计算包含连续计算和高维切分计算两种模式，同时�
 
 ```c
 // In the above example with repeat interval of 9, the following configuration achieves the corresponding operation
-uint8_t repeat_time = 1;
+uint8_t repeat_time = 2;
 uint8_t dst_block_stride = 1;
 uint8_t src0_block_stride = 1;
 uint8_t src1_block_stride = 1;
@@ -239,7 +239,6 @@ Counter模式适用于连续元素的计算场景。该模式下，掩码寄存�
 ```c
 __ubuf__ half dst_ub[256];
 __ubuf__ half src0_ub[256];
-__ubuf__ half src1_ub[256];
 half scalar_value = 1.0;
 // 1. Direct transfer processing (temporarily omitted)
 // 2. Use high-dimensional segmentation API for computation
@@ -247,7 +246,7 @@ half scalar_value = 1.0;
 asc_set_mask_count();
 // 2.2 Set Mask value to 200, indicating this computation processes 200 elements
 asc_set_vector_mask(0, static_cast<uint64_t>(200));
-asc_add_scalar(dst_ub, src0_ub, scalar_value, 1, 1, 1, 1, 8, 8, 8);
+asc_add_scalar(dst_ub, src0_ub, scalar_value, 1, 1, 1, 8, 8);
 
 // 3. Default needs to reset to Normal mode, if subsequent still requires Counter mode then no need to reset to Normal mode
 asc_set_mask_normal();
@@ -268,7 +267,6 @@ asc_set_mask_normal();
     ```c
     __ubuf__ half dst_ub[256];
     __ubuf__ half src0_ub[256];
-    __ubuf__ half src1_ub[256];
     half scalar_value = 1.0;
 
     // 1. Data transfer (temporarily omitted)
@@ -277,7 +275,7 @@ asc_set_mask_normal();
     asc_set_mask_normal();
     // 2.2 Set Mask value to 100, indicating single iteration computes first 100 elements
     asc_set_vector_mask(0, static_cast<uint64_t>(100));
-    asc_adds(dst_ub, src0_ub, scalar_value, 2, 1, 1, 1, 8, 8, 8);
+    asc_add_scalar(dst_ub, src0_ub, scalar_value, 2, 1, 1, 8, 8);
     ```
 
 - 单次迭代内逐比特模式：可以按位控制哪些元素参与计算，bit位的值为1表示参与计算，0表示不参与。分为maskHigh（高位mask）和maskLow（低位mask）。参数取值范围和操作数的数据类型有关，数据类型不同，每次迭代内能够处理的元素个数最大值不同。当操作数为16位时，maskLow、maskHigh∈[0, 264-1]，并且不同时为0；当操作数为32位时，maskHigh为0，maskLow∈(0, 264-1]；当操作数为64位时，maskHigh为0，maskLow∈(0, 232-1]。

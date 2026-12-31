@@ -211,7 +211,7 @@ Configure `repeat_stride` and `data_block_stride` through the C-style API to imp
 
 ```c
 // In the above example with repeat interval of 9, the following configuration achieves the corresponding operation
-uint8_t repeat_time = 1;
+uint8_t repeat_time = 2;
 uint8_t dst_block_stride = 1;
 uint8_t src0_block_stride = 1;
 uint8_t src1_block_stride = 1;
@@ -239,7 +239,6 @@ Counter mode applies to scenarios involving computation on contiguous elements. 
 ```c
 __ubuf__ half dst_ub[256];
 __ubuf__ half src0_ub[256];
-__ubuf__ half src1_ub[256];
 half scalar_value = 1.0;
 // 1. Direct transfer processing (temporarily omitted)
 // 2. Use high-dimensional segmentation API for computation
@@ -247,7 +246,7 @@ half scalar_value = 1.0;
 asc_set_mask_count();
 // 2.2 Set Mask value to 200, indicating this computation processes 200 elements
 asc_set_vector_mask(0, static_cast<uint64_t>(200)); 
-asc_add_scalar(dst_ub, src0_ub, scalar_value, 1, 1, 1, 1, 8, 8, 8);
+asc_add_scalar(dst_ub, src0_ub, scalar_value, 1, 1, 1, 8, 8);
 
 // 3. Default needs to reset to Normal mode, if subsequent still requires Counter mode then no need to reset to Normal mode
 asc_set_mask_normal();
@@ -268,7 +267,6 @@ In Normal computation mode (the default mode; no reconfiguration is required if 
     ```c
     __ubuf__ half dst_ub[256];
     __ubuf__ half src0_ub[256];
-    __ubuf__ half src1_ub[256];
     half scalar_value = 1.0;
 
     // 1. Data transfer (temporarily omitted)
@@ -277,7 +275,7 @@ In Normal computation mode (the default mode; no reconfiguration is required if 
     asc_set_mask_normal();
     // 2.2 Set Mask value to 100, indicating single iteration computes first 100 elements
     asc_set_vector_mask(0, static_cast<uint64_t>(100)); 
-    asc_adds(dst_ub, src0_ub, scalar_value, 2, 1, 1, 1, 8, 8, 8);
+    asc_add_scalar(dst_ub, src0_ub, scalar_value, 2, 1, 1, 8, 8);
     ```
 
 - Bit-by-bit mode within a single iteration: You can control which elements participate in computation on a bit-by-bit basis. A bit value of 1 indicates participation in computation, and 0 indicates non-participation. It is divided into maskHigh (high-order mask) and maskLow (low-order mask). The value range of the parameters is related to the data type of the operand. Different data types allow different maximum numbers of elements to be processed within each iteration. When the operand is 16-bit, maskLow and maskHigh ∈ [0, 264-1], and they cannot both be 0. When the operand is 32-bit, maskHigh is 0 and maskLow ∈ (0, 264-1]. When the operand is 64-bit, maskHigh is 0 and maskLow ∈ (0, 232-1].
