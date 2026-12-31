@@ -68,15 +68,15 @@ HcclResult HcclCommQueryCcuIns(HcclComm comm, CcuInsHandle* insHandles, uint32_t
 static uint32_t g_asccommRegisterStartCount = 0U;
 static uint32_t g_asccommRegisterCount = 0U;
 static uint32_t g_asccommRegisterEndCount = 0U;
-extern ccu_result asccomm_ccu_kernel_register_start(void* ins_handle)
+extern ccu_result asccomm_ccu_kernel_register_start(CcuInsHandle ins_handle)
 {
     (void)ins_handle;
     ++g_asccommRegisterStartCount;
     return ccu_result::CCU_SUCCESS;
 }
 extern ccu_result asccomm_ccu_kernel_register(
-    void* ins_handle, uint32_t die_id, const char* kernel_func_name, const void* kernel_func, const void** kernel_args,
-    uint32_t arg_num, ccu_kernel_handle* kernel_handle)
+    CcuInsHandle ins_handle, uint32_t die_id, const char* kernel_func_name, const void* kernel_func,
+    const void** kernel_args, uint32_t arg_num, ccu_kernel_handle* kernel_handle)
 {
     (void)ins_handle;
     (void)die_id;
@@ -91,7 +91,7 @@ extern ccu_result asccomm_ccu_kernel_register(
     *kernel_handle = static_cast<ccu_kernel_handle>(g_asccommRegisterCount);
     return ccu_result::CCU_SUCCESS;
 }
-extern ccu_result asccomm_ccu_kernel_register_end(void* ins_handle)
+extern ccu_result asccomm_ccu_kernel_register_end(CcuInsHandle ins_handle)
 {
     (void)ins_handle;
     ++g_asccommRegisterEndCount;

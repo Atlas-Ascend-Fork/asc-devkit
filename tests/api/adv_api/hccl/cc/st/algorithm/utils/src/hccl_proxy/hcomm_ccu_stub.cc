@@ -94,15 +94,15 @@ CcuKernelHandle RecordCcuKernelRegistrationForTest()
     return g_ccuKernelRegisterCount;
 }
 
-extern ccu_result asccomm_ccu_kernel_register_start(void* ins_handle)
+extern ccu_result asccomm_ccu_kernel_register_start(CcuInsHandle ins_handle)
 {
     HcclSim::CcuSt::Result r = HcclSim::CcuSt::RegisterManager::Global().RegisterStart(
         reinterpret_cast<HcclSim::CcuSt::InstanceHandle>(ins_handle));
     return r == HcclSim::CcuSt::Result::SUCCESS ? ccu_result::CCU_SUCCESS : ccu_result::CCU_E_INTERNAL;
 }
 extern ccu_result asccomm_ccu_kernel_register(
-    void* ins_handle, uint32_t die_id, const char* kernel_func_name, const void* kernel_func, const void** kernel_args,
-    uint32_t arg_num, ccu_kernel_handle* kernel_handle)
+    CcuInsHandle ins_handle, uint32_t die_id, const char* kernel_func_name, const void* kernel_func,
+    const void** kernel_args, uint32_t arg_num, ccu_kernel_handle* kernel_handle)
 {
     (void)die_id;
     (void)kernel_func;
@@ -131,7 +131,7 @@ extern ccu_result asccomm_ccu_kernel_register(
     *kernel_handle = static_cast<ccu_kernel_handle>(handle);
     return ccu_result::CCU_SUCCESS;
 }
-extern ccu_result asccomm_ccu_kernel_register_end(void* ins_handle)
+extern ccu_result asccomm_ccu_kernel_register_end(CcuInsHandle ins_handle)
 {
     HcclSim::CcuSt::Result r = HcclSim::CcuSt::RegisterManager::Global().RegisterEnd(
         reinterpret_cast<HcclSim::CcuSt::InstanceHandle>(ins_handle));
@@ -141,7 +141,7 @@ extern ccu_result asccomm_ccu_kernel_register_end(void* ins_handle)
 // asccomm_ccu_res_desc 与 query 接口（该接口随 asc-comm 查询 PR 进入更新的 tag，本地源码树已含）。
 // 两种环境都要能编：tag 版头无该类型 → 本地前向声明一个等大小 POD；新版头已声明该类型与
 // 函数原型 → 桩定义必须用真类型签名（C++ 视同名不同参为重载冲突，不能写 void* 版）。
-// 按真接口的参数布局（void*/uint32_t/指针均 ABI 等宽），用宏统一两版签名。
+// 按真接口的参数布局（CcuInsHandle/uint32_t/指针均 ABI 等宽），用宏统一两版签名。
 #ifndef ASCCOMM_CCU_RES_DESC_TYPE_COUNT
 #define ASCCOMM_CCU_RES_DESC_TYPE_COUNT 7U
 typedef struct asccomm_ccu_res_desc_tag_stub {
@@ -150,7 +150,7 @@ typedef struct asccomm_ccu_res_desc_tag_stub {
 } asccomm_ccu_res_desc;
 #endif
 extern ccu_result asccomm_ccu_kernel_query_res_req(
-    void* ins_handle, uint32_t die_id, const void* kernel_func, const void** kernel_args, uint32_t arg_num,
+    CcuInsHandle ins_handle, uint32_t die_id, const void* kernel_func, const void** kernel_args, uint32_t arg_num,
     asccomm_ccu_res_desc* res_desc)
 {
     (void)ins_handle;
