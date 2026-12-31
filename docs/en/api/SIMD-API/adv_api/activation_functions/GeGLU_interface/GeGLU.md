@@ -37,7 +37,7 @@ GeGLU is a GLU variant that uses GELU as the activation function. The specific f
 
 ![](../../../../figures/formulaimage_0000002316170544.png)
 
-The GELU activation function is computated as follows:
+The GELU activation function is computed as follows:
 
 ![](../../../../figures/formulaimage_0000001706956388.png)
 

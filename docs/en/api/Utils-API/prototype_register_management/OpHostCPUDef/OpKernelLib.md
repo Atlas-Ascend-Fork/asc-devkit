@@ -9,7 +9,7 @@ Configures the kernelLib that an operator calls. For HostCPU custom operators, t
 ## Prototype<a name="zh-cn_topic_0000001626329257_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
 ```
-OpHostCPUDef &OpkernelLib(const char *value)
+OpHostCPUDef &OpKernelLib(const char *value)
 ```
 
 ## Parameters<a name="zh-cn_topic_0000001626329257_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section75395119104"></a>
