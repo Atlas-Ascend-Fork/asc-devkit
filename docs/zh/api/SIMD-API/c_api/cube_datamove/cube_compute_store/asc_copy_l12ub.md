@@ -80,7 +80,7 @@ __aicore__ inline void asc_copy_l12ub(__ubuf__ void* dst_addr,
 |---|---|---|
 | dst_addr | 输出 | 目的操作数，存储位置为UB。目的地址需32字节对齐。 |
 | src_addr | 输入 | 源操作数，存储位置为L1 Buffer。源地址需32字节对齐。 |
-| sub_blockid | 输入 | <!-- npu="960" id9 -->Ascend 960DT系列产品忽略此参数。<!-- end id9 --><!-- npu="950" id10 -->Ascend 950PR&950DT系列产品通过此参数选择目的Vector Core。<br>&nbsp;&nbsp;&bull; `0`：AIV0；<br>&nbsp;&nbsp;&bull; `1`：AIV1。<!-- end id10 --> |
+| sub_blockid | 输入 | <!-- npu="960" id9 -->未启用[mix(1, 2)算子兼容模式](../../../../../guide/cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/aic_aiv_ratio_migration.md)时，Ascend 960DT系列产品忽略此参数；启用兼容模式时，通过此参数选择目标Vector Core：<br>&nbsp;&nbsp;&bull; `0`：AIV0；<br>&nbsp;&nbsp;&bull; `1`：AIV1。<br><!-- end id9 --><!-- npu="950" id10 -->Ascend 950PR&950DT系列产品通过此参数选择目的Vector Core：<br>&nbsp;&nbsp;&bull; `0`：AIV0；<br>&nbsp;&nbsp;&bull; `1`：AIV1。<!-- end id10 --> |
 | burst_count | 输入 | 待搬运的连续数据块个数。取值范围 [1, 4095]。 |
 | burst_len | 输入 | 每个连续数据块的长度，单位32字节。取值范围 [1, 65535]。 |
 | src_gap | 输入 | 源操作数（L1 Buffer）相邻两次搬运之间的间隔，单位32字节，从上一次搬运结束位置到下一次搬运起始位置。取值范围 [0, 65535]。 |
@@ -97,6 +97,10 @@ PIPE_MTE1
 ## 约束说明
 
 - 本接口非AIC调用直接返回。
+<!-- npu="960" id16 -->
+- 针对Ascend 960DT系列产品，本接口仅适用于Mix算子场景。未启用[mix(1, 2)算子兼容模式](../../../../../guide/cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/aic_aiv_ratio_migration.md)时，Cube核与Vector核的数量比必须为1:1，函数执行空间限定符为`__mix__(1, 1)`。
+- 针对Ascend 960DT系列产品，启用[mix(1, 2)算子兼容模式](../../../../../guide/cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/aic_aiv_ratio_migration.md)后，9201架构通过软仿方式兼容`__mix__(1, 2)`类型算子。由于兼容模式存在性能损失，若追求最佳性能，建议按照9201原生架构的1:1核配比进行算子改写。
+<!-- end id16 -->
 <!-- npu="950" id15 -->
 - 针对Ascend 950PR&950DT系列产品，本接口仅适用于Mix算子场景，且仅支持Cube核数与Vector核数比例为**1:2**的配置，执行空间修饰符为`__mix__(1,2)`。
 <!-- end id15 -->
@@ -113,7 +117,7 @@ PIPE_MTE1
 <!-- end id12 -->
 - `burst_count`、`burst_len`、`src_gap`、`dst_gap`取值需满足参数说明中取值范围，不满足导致搬运结果不符合预期。
 <!-- npu="960" id13 -->
-- 针对Ascend 960DT系列产品，`sub_blockid`为无效配置。
+- 针对Ascend 960DT系列产品，未启用[mix(1, 2)算子兼容模式](../../../../../guide/cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/aic_aiv_ratio_migration.md)时，`sub_blockid`为无效配置。
 <!-- end id13 -->
 
 ## 调用示例

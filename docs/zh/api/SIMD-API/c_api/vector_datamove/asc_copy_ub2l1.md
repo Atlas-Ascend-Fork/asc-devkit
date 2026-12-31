@@ -133,7 +133,13 @@ PIPE_MTE3
 ### 通用约束
 
 - 本接口在非AIV上调用直接返回。
-- 本接口仅适用于Mix算子场景，且仅支持Cube核数与Vector核数比例为1：2的配置。
+<!-- npu="960" id10 -->
+- 针对Ascend 960DT系列产品，本接口仅适用于Mix算子场景。未启用[mix(1, 2)算子兼容模式](../../../../guide/cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/aic_aiv_ratio_migration.md)时，Cube核与Vector核的数量比必须为1:1，函数执行空间限定符为`__mix__(1, 1)`。
+- 针对Ascend 960DT系列产品，启用[mix(1, 2)算子兼容模式](../../../../guide/cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/aic_aiv_ratio_migration.md)后，9201架构通过软仿方式兼容`__mix__(1, 2)`类型算子。由于兼容模式存在性能损失，若追求最佳性能，建议按照9201原生架构的1:1核配比进行算子改写。
+<!-- end id10 -->
+<!-- npu="950" id11 -->
+- 针对Ascend 950PR&950DT系列产品，本接口仅适用于Mix算子场景，且仅支持Cube核数与Vector核数比例为**1:2**的配置，执行空间修饰符为`__mix__(1,2)`。
+<!-- end id11 -->
 - 各存储单元的空间大小和对齐要求请参考[存储单元说明](../general_description_and_constraints.md#存储单元说明)。
 - 如果本指令与其他指令存在数据依赖，需要插入[同步指令](../sync/overview.md#同步控制概述)，保证多个指令串行化，防止出现异常数据。
 
@@ -143,7 +149,13 @@ PIPE_MTE3
 
 ### 高维切分搬运模式约束
 
-- UB总容量为256KB，此时`burst_count * burst_len`最大为8192，默认预留6KB SIMD VF栈和2KB Ascend C预留空间后可用容量为248KB，此时总搬运块数`burst_count * burst_len`最大为7936；SIMD+SIMT混编时再划分32KB~128KB作为Data Cache，可用容量进一步减少。L1容量上限为512KB，对应最多16384个DataBlock；总搬运块数`burst_count * burst_len`不得超过上述可用容量，超出范围会导致访问越界。此外当总搬运块数`burst_count * burst_len`超过$2^{15}$时，会导致设备卡死。
+<!-- npu="960" id12 -->
+- 针对Ascend 960DT系列产品，UB总容量为384KB，此时`burst_count * burst_len`最大为12288，默认预留6KB SIMD VF栈和2KB Ascend C预留空间后可用容量为376KB，此时总搬运块数`burst_count * burst_len`最大为12032；SIMD+SIMT混编时再划分32KB~128KB作为Data Cache，可用容量进一步减少。
+<!-- end id12 -->
+<!-- npu="950" id13 -->
+- 针对Ascend 950PR&950DT系列产品，UB总容量为256KB，此时`burst_count * burst_len`最大为8192，默认预留6KB SIMD VF栈和2KB Ascend C预留空间后可用容量为248KB，此时总搬运块数`burst_count * burst_len`最大为7936；SIMD+SIMT混编时再划分32KB~128KB作为Data Cache，可用容量进一步减少。
+<!-- end id13 -->
+- L1容量上限为512KB，对应最多16384个DataBlock；总搬运块数`burst_count * burst_len`不得超过上述可用DataBlock数，超出范围会导致访问越界。此外当总搬运块数`burst_count * burst_len`超过$2^{15}$时，会导致设备卡死。
 - 源数据在UB中的访问跨度`(burst_count - 1) * (burst_len + src_gap) + burst_len`不得超过UB可用容量对应的DataBlock数，目的数据在L1中的访问跨度`(burst_count - 1) * (burst_len + dst_gap) + burst_len`不得超过L1容量对应的DataBlock数。
 
 ## 调用示例

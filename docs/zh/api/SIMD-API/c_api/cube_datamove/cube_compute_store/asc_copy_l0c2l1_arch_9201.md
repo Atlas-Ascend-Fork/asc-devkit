@@ -72,118 +72,81 @@ version: ">=9.3.0"
 
 ## 函数原型
 
-```cpp
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ half* dst, __cc__ float* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode, asc_relu_pre_mode relu_pre_mode,
-    bool enable_channel_split, bool enable_nz2nd, bool enable_nz2dn,
-    bool enable_clip_relu_pre);
+```c
+__aicore__ inline void asc_copy_l0c2l1(__cbuf__ <dst_dtype>* dst,
+                                       __cc__ <src_dtype>* src,
+                                       uint16_t n_size,
+                                       uint16_t m_size,
+                                       uint32_t dst_stride,
+                                       uint16_t src_stride,
+                                       asc_unit_flag_mode unit_flag_mode,
+                                       asc_quant_mode quant_pre_mode,
+                                       asc_relu_pre_mode relu_pre_mode,
+                                       bool enable_channel_split,
+                                       bool enable_nz2nd,
+                                       bool enable_nz2dn,
+                                       bool enable_clip_relu_pre)
+```
 
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ half* dst, __cc__ float* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_quant_pre_round_mode quant_pre_rnd, asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode,
-    asc_relu_pre_mode relu_pre_mode, bool enable_channel_split, bool enable_nz2nd,
-    bool enable_nz2dn, bool enable_clip_relu_pre);
+以上函数原型的src_dtype与dst_dtype支持以下组合：
 
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ bfloat16_t* dst, __cc__ float* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode, asc_relu_pre_mode relu_pre_mode,
-    bool enable_channel_split, bool enable_nz2nd, bool enable_nz2dn,
-    bool enable_clip_relu_pre);
+- `src_dtype`为`float`时：`dst_dtype`支持`half`、`bfloat16_t`、`int8_t`、`uint8_t`、`float`、`hifloat8_t`、`fp8_e4m3fn_t`、`int4b_t`。
+- `src_dtype`为`int32_t`时：`dst_dtype`支持`half`、`bfloat16_t`、`int8_t`、`uint8_t`、`int32_t`、`int4b_t`。
 
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ bfloat16_t* dst, __cc__ float* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_quant_pre_round_mode quant_pre_rnd, asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode,
-    asc_relu_pre_mode relu_pre_mode, bool enable_channel_split, bool enable_nz2nd,
-    bool enable_nz2dn, bool enable_clip_relu_pre);
+```c
+__aicore__ inline void asc_copy_l0c2l1(__cbuf__ <dst_dtype>* dst,
+                                       __cc__ <src_dtype>* src,
+                                       uint16_t n_size,
+                                       uint16_t m_size,
+                                       uint32_t dst_stride,
+                                       uint16_t src_stride,
+                                        asc_quant_pre_round_mode quant_pre_rnd,
+                                       asc_unit_flag_mode unit_flag_mode,
+                                       asc_quant_mode quant_pre_mode,
+                                       asc_relu_pre_mode relu_pre_mode,
+                                       bool enable_channel_split,
+                                       bool enable_nz2nd,
+                                       bool enable_nz2dn,
+                                       bool enable_clip_relu_pre)
+```
 
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ int8_t* dst, __cc__ float* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode, asc_relu_pre_mode relu_pre_mode,
-    bool enable_channel_split, bool enable_nz2nd, bool enable_nz2dn,
-    bool enable_clip_relu_pre);
+以上函数原型支持通过`quant_pre_rnd`配置显式量化预处理阶段的舍入模式，src_dtype与dst_dtype支持以下组合：
 
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ uint8_t* dst, __cc__ float* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode, asc_relu_pre_mode relu_pre_mode,
-    bool enable_channel_split, bool enable_nz2nd, bool enable_nz2dn,
-    bool enable_clip_relu_pre);
+- `src_dtype`为`float`时，`dst_dtype`支持`half`、`bfloat16_t`。
 
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ float* dst, __cc__ float* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode, asc_relu_pre_mode relu_pre_mode,
-    bool enable_channel_split, bool enable_nz2nd, bool enable_nz2dn,
-    bool enable_clip_relu_pre);
+### 函数原型典型示例
 
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ half* dst, __cc__ int32_t* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode, asc_relu_pre_mode relu_pre_mode,
-    bool enable_channel_split, bool enable_nz2nd, bool enable_nz2dn,
-    bool enable_clip_relu_pre);
+```c
+// 示例1：将float类型源矩阵搬运并转换为half类型。
+__aicore__ inline void asc_copy_l0c2l1(__cbuf__ half* dst,
+                                       __cc__ float* src,
+                                       uint16_t n_size,
+                                       uint16_t m_size,
+                                       uint32_t dst_stride,
+                                       uint16_t src_stride,
+                                       asc_unit_flag_mode unit_flag_mode,
+                                       asc_quant_mode quant_pre_mode,
+                                       asc_relu_pre_mode relu_pre_mode,
+                                       bool enable_channel_split,
+                                       bool enable_nz2nd,
+                                       bool enable_nz2dn,
+                                       bool enable_clip_relu_pre)
 
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ bfloat16_t* dst, __cc__ int32_t* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode, asc_relu_pre_mode relu_pre_mode,
-    bool enable_channel_split, bool enable_nz2nd, bool enable_nz2dn,
-    bool enable_clip_relu_pre);
-
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ int8_t* dst, __cc__ int32_t* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode, asc_relu_pre_mode relu_pre_mode,
-    bool enable_channel_split, bool enable_nz2nd, bool enable_nz2dn,
-    bool enable_clip_relu_pre);
-
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ uint8_t* dst, __cc__ int32_t* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode, asc_relu_pre_mode relu_pre_mode,
-    bool enable_channel_split, bool enable_nz2nd, bool enable_nz2dn,
-    bool enable_clip_relu_pre);
-
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ int32_t* dst, __cc__ int32_t* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode, asc_relu_pre_mode relu_pre_mode,
-    bool enable_channel_split, bool enable_nz2nd, bool enable_nz2dn,
-    bool enable_clip_relu_pre);
-
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ hifloat8_t* dst, __cc__ float* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode, asc_relu_pre_mode relu_pre_mode,
-    bool enable_channel_split, bool enable_nz2nd, bool enable_nz2dn,
-    bool enable_clip_relu_pre);
-
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ fp8_e4m3fn_t* dst, __cc__ float* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode, asc_relu_pre_mode relu_pre_mode,
-    bool enable_channel_split, bool enable_nz2nd, bool enable_nz2dn,
-    bool enable_clip_relu_pre);
-
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ int4b_t* dst, __cc__ float* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode, asc_relu_pre_mode relu_pre_mode,
-    bool enable_channel_split, bool enable_nz2nd, bool enable_nz2dn,
-    bool enable_clip_relu_pre);
-
-__aicore__ inline void asc_copy_l0c2l1(
-    __cbuf__ int4b_t* dst, __cc__ int32_t* src, uint16_t n_size,
-    uint16_t m_size, uint32_t dst_stride, uint16_t src_stride,
-    asc_unit_flag_mode unit_flag_mode, asc_quant_mode quant_pre_mode, asc_relu_pre_mode relu_pre_mode,
-    bool enable_channel_split, bool enable_nz2nd, bool enable_nz2dn,
-    bool enable_clip_relu_pre);
+// 示例2：将float类型源矩阵搬运并量化为half类型，并开启量化舍入控制。
+__aicore__ inline void asc_copy_l0c2l1(__cbuf__ half* dst,
+                                       __cc__ float* src,
+                                       uint16_t n_size,
+                                       uint16_t m_size,
+                                       uint32_t dst_stride,
+                                       uint16_t src_stride,
+                                        asc_quant_pre_round_mode quant_pre_rnd,
+                                       asc_unit_flag_mode unit_flag_mode,
+                                       asc_quant_mode quant_pre_mode,
+                                       asc_relu_pre_mode relu_pre_mode,
+                                       bool enable_channel_split,
+                                       bool enable_nz2nd,
+                                       bool enable_nz2dn,
+                                       bool enable_clip_relu_pre)
 ```
 
 ## 参数说明

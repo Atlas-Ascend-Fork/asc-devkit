@@ -77,6 +77,22 @@ __aicore__ inline void asc_copy_l0c2ub(__ubuf__ <dst_dtype>* dst,
                                        bool enable_nz2nd,
                                        bool enable_nz2dn,
                                        bool enable_clip_relu_pre)
+
+__aicore__ inline void asc_copy_l0c2ub(__ubuf__ <dst_dtype>* dst,
+                                       __cc__ <src_dtype>* src,
+                                       uint16_t n_size,
+                                       uint16_t m_size,
+                                       uint32_t dst_stride,
+                                       uint16_t src_stride,
+                                       int8_t sub_blockid,
+                                       asc_dual_dst_mode dual_dst_ctrl,
+                                       asc_unit_flag_mode unit_flag_mode,
+                                       asc_quant_mode quant_pre_mode,
+                                       asc_relu_pre_mode relu_pre_mode,
+                                       bool enable_channel_split,
+                                       bool enable_nz2nd,
+                                       bool enable_nz2dn,
+                                       bool enable_clip_relu_pre)
 ```
 
 以上函数原型的src_dtype与dst_dtype支持以下组合：
@@ -123,7 +139,24 @@ __aicore__ inline void asc_copy_l0c2ub(__ubuf__ half* dst,
                                        bool enable_nz2dn,
                                        bool enable_clip_relu_pre)
 
-// 示例2：将float类型数据转换为half类型后搬运至UB，显式指定quant_pre_rnd。
+// 示例2：将float类型数据转换为half类型后搬运至UB。
+__aicore__ inline void asc_copy_l0c2ub(__ubuf__ half* dst,
+                                       __cc__ float* src,
+                                       uint16_t n_size,
+                                       uint16_t m_size,
+                                       uint32_t dst_stride,
+                                       uint16_t src_stride,
+                                       int8_t sub_blockid,
+                                       asc_dual_dst_mode dual_dst_ctrl,
+                                       asc_unit_flag_mode unit_flag_mode,
+                                       asc_quant_mode quant_pre_mode,
+                                       asc_relu_pre_mode relu_pre_mode,
+                                       bool enable_channel_split,
+                                       bool enable_nz2nd,
+                                       bool enable_nz2dn,
+                                       bool enable_clip_relu_pre)
+
+// 示例3：将float类型数据转换为half类型后搬运至UB，显式指定quant_pre_rnd。
 __aicore__ inline void asc_copy_l0c2ub(__ubuf__ half* dst,
                                        __cc__ float* src,
                                        uint16_t n_size,
@@ -153,6 +186,8 @@ __aicore__ inline void asc_copy_l0c2ub(__ubuf__ half* dst,
 | dst_stride | 输入 | 目的矩阵步长，取值范围为$[1, 2^{32}-1]$，对应的字节长度需32字节对齐。<br>&nbsp;&nbsp;&bull; 若均未开启Nz2ND和Nz2DN功能，`dst_stride`表示目的Nz矩阵中相邻Z排布的起始地址偏移，单位为元素。<br>&nbsp;&nbsp;&bull; 若开启Nz2ND/Nz2DN功能，`dst_stride`表示目的ND/DN矩阵每一行中的元素个数，单位为元素。不同`dst_dtype`的对齐约束如下：`int4b_t`输出需为64的倍数，8位输出需为32的倍数，16位输出需为16的倍数，32位输出需为8的倍数。<br>**注：dst_stride=0为无效配置，可能产生未定义行为。** |
 | src_stride | 输入 | 源Nz矩阵中相邻Z排布的起始地址偏移，单位为64字节，即$16\times\operatorname{sizeof}(src\_dtype)$。取值范围为$[0, 2^{16}-1]$。 |
 | quant_pre_rnd | 输入 | 量化预处理阶段的舍入模式控制，仅`float`搬出为`half`或`bfloat16_t`的指定重载支持。仅对`QF322F16_PRE`、`VQF322F16_PRE`、`QF322BF16_PRE`、`VQF322BF16_PRE`、`F322F16`、`F322BF16`量化模式起作用。<br>&nbsp;&nbsp;&bull; `asc_quant_pre_round_mode::RN`：舍入模式采用CAST_RINT。<br>&nbsp;&nbsp;&bull; `asc_quant_pre_round_mode::RO`：舍入模式采用CAST_ODD。<br> |
+| sub_blockid | 输入 | 启用单目标模式时用于指示目标UB的SUB BLOCK ID。取值为0或1，取值为0时写入SUB BLOCK0，为1时写入SUB BLOCK1。<br>**注：此参数配置仅在开启[mix(1,2)算子兼容模式](../../../../../guide/cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/aic_aiv_ratio_migration.md)时生效。** |
+| dual_dst_ctrl | 输入 | 双目标模式控制参数。当同一AI Core内有一个Cube Core和两个Vector Core时，如果启用双目标模式控制，L0C Buffer中的M×N矩阵将被分成两半，并同时分别写入两个Vector Core各自的UB中，其中前半部分写入SUB BLOCK0，后半部分写入SUB BLOCK1。参数取值说明如下：<br>&nbsp;&nbsp;&bull; `asc_dual_dst_mode::DUAL_DST_DISABLE`：单目标模式，将整个矩阵写入通过`sub_blockid`参数配置的目标UB。<br>&nbsp;&nbsp;&bull; `asc_dual_dst_mode::DUAL_DST_SPLIT_M`：双目标模式，按M维度拆分成形状为$M/2\times N$的两个矩阵，分别写入两个UB，M必须为2的倍数。<br>&nbsp;&nbsp;&bull; `asc_dual_dst_mode::DUAL_DST_SPLIT_N`：双目标模式，按N维度拆分成形状为$M\times N/2$的两个矩阵，分别写入两个UB，N须为32的倍数。<br>该参数仅支持普通搬运模式（Nz2Nz）或Nz2ND搬运场景，不支持其他随路功能场景。<br>拆分方向及约束见[L0C Buffer到UB双目标模式](../cube_store_key_features/L0C_to_UB_dual_target_mode.md)。<br>**注：此参数配置仅在开启[mix(1,2)算子兼容模式](../../../../../guide/cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/aic_aiv_ratio_migration.md)时生效。** |
 | unit_flag_mode | 输入 | UnitFlag是MMAD类指令和矩阵搬出类指令细粒度的并行功能，开启该功能后，硬件每计算完一个分形，计算结果就会被搬出。取值说明如下：<br>&nbsp;&nbsp;&bull; `asc_unit_flag_mode::DISABLE`：不开启UnitFlag。<br>&nbsp;&nbsp;&bull; `asc_unit_flag_mode::ENABLE_KEEP`：开启UnitFlag，硬件执行完指令之后，不复位单元标记位。<br>&nbsp;&nbsp;&bull; `asc_unit_flag_mode::ENABLE_UPDATE`：开启UnitFlag，硬件执行完指令之后，复位单元标记位。<br>开启该功能时，须将MMAD类指令和矩阵搬出类指令的UnitFlag值设置为`asc_unit_flag_mode::ENABLE_KEEP`或`asc_unit_flag_mode::ENABLE_UPDATE`。<br>与计算指令的配合方式见[UnitFlag](../../cube_compute/mmad_compute_key_features/UnitFlag.md)。 |
 | quant_pre_mode | 输入 | 预处理阶段量化模式，取值见[表2](#quant_pre_mode_values)。<br>系数含义及配置步骤见[随路量化](../cube_store_key_features/accompanying_quantization.md)。 |
 | relu_pre_mode | 输入 | 预处理阶段ReLU模式控制，取值如下：<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::NONE`：不开启ReLU。<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::NORMAL`：开启Normal ReLU。<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::SCALAR`：开启Scalar ReLU。<br>&nbsp;&nbsp;&bull; `asc_relu_pre_mode::VECTOR`：开启Vector ReLU。<br><br>模式与配置接口见[随路ReLU](../cube_store_key_features/accompanying_relu.md)。 |
@@ -206,7 +241,8 @@ PIPE_FIX
 ### 通用约束
 
 - 本接口非AIC调用直接返回。
-- 本接口仅适用于Mix算子场景，且仅支持Cube核数与Vector核数比例为1:1的配置。
+- 本接口仅适用于Mix算子场景。未启用[mix(1, 2)算子兼容模式](../../../../../guide/cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/aic_aiv_ratio_migration.md)时，Cube核与Vector核的数量比必须为1:1。
+- 启用[mix(1, 2)算子兼容模式](../../../../../guide/cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/aic_aiv_ratio_migration.md)后，带有`sub_blockid`和`dual_dst_ctrl`参数的函数原型可通过软仿兼容`__mix__(1, 2)`类型算子。由于兼容模式存在性能损失，若追求最佳性能，建议按照Cube核与Vector核数量比为1:1的9201原生架构进行算子改写。
 - `dst`起始地址需要按照32字节对齐，否则触发异常。
 - `src`起始地址需要按照64字节对齐，否则触发异常。
 - 如果本指令与其他指令存在数据依赖，需要插入[同步指令](../../sync/overview.md#同步控制概述)，保证多个指令串行化，防止出现异常数据。
@@ -223,6 +259,7 @@ PIPE_FIX
 - 开启Nz2DN转换时，需通过[asc_set_l0c_copy_channel_para](../cube_store_aux_config/asc_set_l0c_copy_channel_para.md)预先配置源矩阵步长，且源矩阵步长不可为0，否则会导致搬运异常。
 - 开启Nz2DN转换时，仅当通过[asc_set_l0c_copy_channel_para](../cube_store_aux_config/asc_set_l0c_copy_channel_para.md)配置源矩阵步长为1时，可同时开启UnitFlag功能。
 - `enable_clip_relu_pre`设为Clip ReLU（标量模式）时需搭配`relu_pre_mode`与量化功能一起使用。
+- `sub_blockid`和`dual_dst_ctrl`仅在开启[mix(1,2)算子兼容模式](../../../../../guide/cross_gen_migration_guide/9201_arch_migration/3510_to_9201_guide/aic_aiv_ratio_migration.md)时，配置生效。
 
 ## 调用示例
 
