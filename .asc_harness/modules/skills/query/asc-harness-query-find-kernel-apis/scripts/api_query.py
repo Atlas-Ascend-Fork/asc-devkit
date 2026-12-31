@@ -46,7 +46,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def _iter_apis_root_candidates() -> list[Path]:
-    """Enumerate candidate `modules/apis` or workspace `.asc_harness/resources/apis` roots."""
+    """Enumerate candidate `modules/apis`, `.asc_harness/modules/apis`, or legacy `.asc_harness/resources/apis`."""
     candidates: list[Path] = []
     seen: set[Path] = set()
 
@@ -63,16 +63,16 @@ def _iter_apis_root_candidates() -> list[Path]:
         val = os.environ.get(env_key, "").strip()
         if val:
             base = Path(val).expanduser()
-            _add(base / ".asc_harness" / "resources" / "apis")
             _add(base / ".asc_harness" / "modules" / "apis")
+            _add(base / ".asc_harness" / "resources" / "apis")
     for origin in (HERE, RAW_HERE):
         if len(origin.parents) > 3:
             _add(origin.parents[3] / "apis")
     for origin in (HERE, RAW_HERE, Path.cwd()):
         folder = origin
         for _ in range(12):
-            _add(folder / ".asc_harness" / "resources" / "apis")
             _add(folder / ".asc_harness" / "modules" / "apis")
+            _add(folder / ".asc_harness" / "resources" / "apis")
             if folder == folder.parent:
                 break
             folder = folder.parent
@@ -96,8 +96,8 @@ def _load_shared_helpers(extra_roots: list[Path] | None = None):
     candidates = _shared_scripts_candidates()
     for base in extra_roots or []:
         for sub in (
-            base / ".asc_harness" / "resources" / "apis" / "comments" / "scripts",
             base / ".asc_harness" / "modules" / "apis" / "comments" / "scripts",
+            base / ".asc_harness" / "resources" / "apis" / "comments" / "scripts",
         ):
             if sub not in candidates:
                 candidates.insert(0, sub)
@@ -515,7 +515,7 @@ def _emit_missing_shared_helpers(raw_argv: list[str], err: Exception) -> int:
     cmd = _first_positional(raw_argv)
     msg = (
         f"cannot locate shared API query helpers ({err}); expected "
-        "`.asc_harness/modules/apis/comments/scripts` or `.asc_harness/resources/apis/comments/scripts`."
+        "`.asc_harness/modules/apis/comments/scripts` (or legacy `.asc_harness/resources/apis/comments/scripts`)."
     )
     hint = (
         "Set ASC_APIS_HOME, ASC_WORKSPACE, or ASC_DEVKIT_ROOT, or invoke api_query.py "

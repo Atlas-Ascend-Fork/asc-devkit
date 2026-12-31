@@ -244,9 +244,10 @@ def _skill_mount_state(ws: Path | None, skill_id: str) -> str | None:
 def _resource_mount_state(ws: Path | None, mount_name: str) -> str | None:
     if ws is None:
         return None
-    entry = ws / ".asc_harness" / "resources" / mount_name
-    if entry.exists() and entry.is_dir():
-        return str(entry.resolve())
+    for parent_name in ("modules", "resources"):
+        entry = ws / ".asc_harness" / parent_name / mount_name
+        if entry.exists() and entry.is_dir():
+            return str(entry.resolve())
     return None
 
 
@@ -265,7 +266,8 @@ def inspect_status(
     local_modules: dict[str, dict[str, Any]] = {}
     for mod_name, mod_cfg in sorted((local_provider.get("modules") or {}).items()):
         mod_dir = (HARNESS_ROOT / str(mod_cfg.get("root", ""))).resolve()
-        cache_ns = mod_cfg.get("cache_namespace")
+        has_cache_builder = bool(mod_cfg.get("build_cache"))
+        cache_ns = mod_cfg.get("cache_namespace") if has_cache_builder else None
         cache_dir = (cache_root / str(cache_ns)).resolve() if cache_ns else None
         local_modules[mod_name] = {
             "contract_version": mod_cfg.get("contract_version"),
@@ -273,7 +275,7 @@ def inspect_status(
             "ready": mod_dir.is_dir(),
             "mounted_in_workspace": _resource_mount_state(ws, mod_name),
             "cache_dir": str(cache_dir) if cache_dir else None,
-            "cache_present": bool(cache_dir and cache_dir.is_dir() and any(cache_dir.iterdir())),
+            "cache_present": (bool(cache_dir.is_dir() and any(cache_dir.iterdir())) if cache_dir is not None else None),
         }
 
     local_skills: dict[str, dict[str, Any]] = {}
@@ -358,6 +360,14 @@ def inspect_status(
         }
 
     ws_placeholder = str(ws) if ws is not None else "$ASC_WORKSPACE"
+    all_ext_mounted = (
+        bool(ws is not None)
+        and bool(external_skills)
+        and all(s["status"] == "mounted" for s in external_skills.values())
+    )
+    all_ext_checkout_ready = bool(external_providers_status) and all(
+        p["verified"] for p in external_providers_status.values()
+    )
     return {
         "ok": True,
         "harness_root": str(HARNESS_ROOT),
@@ -370,6 +380,8 @@ def inspect_status(
             "total_skills": len(local_skills) + len(external_skills),
             "external_skills_not_attached": len(missing_external),
             "all_external_attached": len(missing_external) == 0,
+            "all_external_mounted": all_ext_mounted,
+            "all_external_checkout_ready": all_ext_checkout_ready,
         },
         "local_modules": local_modules,
         "external_providers": external_providers_status,
@@ -771,6 +783,7 @@ def _extract_prior_managed_state(ws: Path, prior: dict[str, Any] | None) -> tupl
     if isinstance(resources, dict):
         for mount_name, target in resources.items():
             if _is_safe_child_name(mount_name):
+                managed_dests.add(ws / ".asc_harness" / "modules" / mount_name)
                 managed_dests.add(ws / ".asc_harness" / "resources" / mount_name)
             resolved = _safe_resolve_path(target)
             if resolved is not None:
@@ -1022,13 +1035,122 @@ def _merge_attach_record(
     return record
 
 
-def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
-    content = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+AGENTS_GUIDE_BEGIN = "<!-- asc-devkit-harness:start -->"
+AGENTS_GUIDE_END = "<!-- asc-devkit-harness:end -->"
+_AGENTS_QUERY_ROUTES: tuple[tuple[str, str, str], ...] = (
+    (
+        "asc-harness-query-find-kernel-apis",
+        "Ascend C Kernel C API 签名、重载、L0/L2 注释约束与 SIMT 原生头文件",
+        "`python3 .agents/skills/asc-harness-query-find-kernel-apis/scripts/api_query.py`",
+    ),
+    (
+        "asc-harness-query-find-samples",
+        "独立可编译 C API 算子样例与索引检索（`list` / `show`）",
+        "`python3 .asc_harness/modules/samples/cli.py list`",
+    ),
+    (
+        "asc-harness-query-find-hardware-facts",
+        "多代 NPU 硬件规格、UB/L1/L0 容量、核内指令吞吐与硬约束",
+        "`python3 .agents/skills/asc-harness-query-find-hardware-facts/scripts/hardware_query.py`",
+    ),
+    (
+        "asc-harness-query-find-wikis",
+        "Ascend C 精品知识卡与 16 类算子族优化/Tiling/排障分册",
+        "`python3 .agents/skills/asc-harness-query-find-wikis/scripts/wiki_query.py`",
+    ),
+)
+_AGENTS_MODULE_ORDER = ("apis", "samples", "tools", "skills", "facts", "wikis")
+_AGENTS_NON_QUERY_CATS = ("design", "debug", "optimize", "test", "tools")
+
+
+def _render_standalone_agents_block(
+    mounted_resources: dict[str, str], mounted_skills: dict[str, dict[str, Any]], *, has_resources_compat: bool
+) -> str:
+    ordered_mods = [m for m in _AGENTS_MODULE_ORDER if m in mounted_resources]
+    ordered_mods.extend(sorted(m for m in mounted_resources if m not in _AGENTS_MODULE_ORDER))
+    mods_text = "、".join(f"`{m}`" for m in ordered_mods)
+    compat_note = "，附 `.asc_harness/resources -> modules` 兼容链接" if has_resources_compat else ""
+    route_rows = [
+        f"| {desc} | `.agents/skills/{sid}/SKILL.md` | {cmd} |"
+        for sid, desc, cmd in _AGENTS_QUERY_ROUTES
+        if sid in mounted_skills
+    ]
+    mounted_cats = {s.get("category") for s in mounted_skills.values() if isinstance(s, dict)}
+    non_query = [c for c in _AGENTS_NON_QUERY_CATS if c in mounted_cats]
+    lines = [
+        AGENTS_GUIDE_BEGIN,
+        "## Ascend C 独立算子开发能力入口（`asc-devkit` + `cannbot-knowledge`）",
+        "",
+        f"本工作区已独立挂载 `.agents/skills/`（共 {len(mounted_skills)} 个原子与方法论 Skill，"
+        f"含 `.agent/skills` 兼容链接）与 `.asc_harness/modules/`（{mods_text}{compat_note}），"
+        "不依赖 `asc-harness` CLI。",
+        "",
+    ]
+    if route_rows:
+        lines.extend(
+            ["### 核心查询路由", "", "| 查询需求 | Skill 入口 | 命令入口 |", "| --- | --- | --- |", *route_rows, ""]
+        )
+    lines.append("### 独立开发与只读纪律")
+    lines.append("")
+    if non_query:
+        cat_glob = f"{{{','.join(non_query)}}}" if len(non_query) > 1 else non_query[0]
+        lines.append(
+            f"- 设计、调试、性能评估、验证与工具调用按需读取 `.agents/skills/asc-harness-{cat_glob}-*/SKILL.md`。"
+        )
+    lines.extend(
+        [
+            "- 所有本地派生缓存位于 `~/.cache/asc_harness/`（可通过 `ASC_HARNESS_CACHE_DIR` 覆盖），"
+            "绝不修改上游 SDK 或知识仓源码。",
+            "- 禁止凭记忆编造 API 签名、硬件参数或跨接口约束；未命中或缺少 NPU/外部证据时如实报告缺项。",
+            AGENTS_GUIDE_END,
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def _plan_standalone_agents_md(
+    ws: Path,
+    mounted_resources: dict[str, str],
+    mounted_skills: dict[str, dict[str, Any]],
+    *,
+    has_resources_compat: bool,
+) -> tuple[tuple[Path, str] | None, str | None]:
+    target = ws / "AGENTS.md"
+    _ensure_destination_parent(ws, target, create=False)
+    if target.is_symlink() or target.is_dir():
+        return None, f"skipped AGENTS.md update: non-regular path {target}"
+    if target.exists():
+        try:
+            existing = target.read_text(encoding="utf-8")
+        except (UnicodeDecodeError, OSError) as exc:
+            return None, f"skipped AGENTS.md update: unreadable or non-UTF-8 {target} ({exc})"
+    else:
+        existing = ""
+    block = _render_standalone_agents_block(
+        mounted_resources, mounted_skills, has_resources_compat=has_resources_compat
+    )
+    start = existing.find(AGENTS_GUIDE_BEGIN)
+    end = existing.find(AGENTS_GUIDE_END)
+    if start != -1 and end != -1 and start < end:
+        finish = end + len(AGENTS_GUIDE_END)
+        if finish < len(existing) and existing[finish] == "\n":
+            finish += 1
+        updated = existing[:start] + block + existing[finish:]
+    elif start != -1 or end != -1:
+        return None, f"skipped AGENTS.md update: malformed asc-devkit-harness markers in {target}"
+    else:
+        base = existing.rstrip("\r\n")
+        updated = (base + "\n\n" + block) if base else block
+    return (target, updated), None
+
+
+def _atomic_write_bytes(path: Path, data: bytes) -> None:
     fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
     tmp_path = Path(tmp_name)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as handle:
-            handle.write(content)
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(tmp_path, path)
@@ -1037,6 +1159,65 @@ def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
             tmp_path.unlink(missing_ok=True)
         except OSError:
             pass
+        raise
+
+
+def _restore_file_backup(path: Path, backup_bytes: bytes | None) -> None:
+    try:
+        if backup_bytes is None:
+            path.unlink(missing_ok=True)
+        else:
+            _atomic_write_bytes(path, backup_bytes)
+    except OSError:
+        pass
+
+
+def _atomic_write_text(path: Path, content: str) -> None:
+    _atomic_write_bytes(path, content.encode("utf-8"))
+
+
+def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
+    content = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    _atomic_write_bytes(path, content.encode("utf-8"))
+
+
+def _plan_resources_compat_link(
+    ws: Path, legacy_resources: Path, *, use_legacy_dir: bool, warnings_out: list[str] | None
+) -> tuple[tuple[str, Path, Path] | None, bool]:
+    """Plan `.asc_harness/resources -> modules` compat symlink without touching any existing user path."""
+    if use_legacy_dir:
+        return None, False
+    if not legacy_resources.exists() and not legacy_resources.is_symlink():
+        _ensure_destination_parent(ws, legacy_resources, create=False)
+        return ("create", legacy_resources, Path("modules")), True
+    if legacy_resources.is_symlink() and os.readlink(legacy_resources) == "modules":
+        return None, True
+    if warnings_out is not None:
+        warnings_out.append(
+            f"skipped .asc_harness/resources -> modules compat symlink: existing path {legacy_resources}"
+        )
+    return None, False
+
+
+def _publish_workspace_outputs(
+    ws: Path,
+    cfg_path: Path,
+    record: dict[str, Any],
+    agents_plan: tuple[Path, str] | None,
+    applied: list[tuple[str, Path, Path | None]],
+) -> None:
+    agents_backup: tuple[Path, bytes | None] | None = None
+    try:
+        if agents_plan is not None:
+            agents_path, agents_text = agents_plan
+            agents_backup = (agents_path, agents_path.read_bytes() if agents_path.exists() else None)
+            _atomic_write_text(agents_path, agents_text)
+        _ensure_destination_parent(ws, cfg_path, create=True)
+        _atomic_write_json(cfg_path, record)
+    except BaseException:
+        if agents_backup is not None:
+            _restore_file_backup(*agents_backup)
+        _rollback_applied_links(applied)
         raise
 
 
@@ -1060,6 +1241,7 @@ def mount_workspace(
     mode: str,
     categories: set[str],
     cache_root: Path,
+    warnings_out: list[str] | None = None,
 ) -> dict[str, Any]:
     raw_ws = workspace.expanduser()
     if raw_ws.exists() and not raw_ws.is_dir():
@@ -1089,7 +1271,16 @@ def mount_workspace(
     prior_ext_roots = _prior_provider_roots(prior_cfg, external_provider_id)
     prior_ext_bundle_dirs = _prior_external_bundle_dirs(prior_cfg, external_provider_id)
 
-    resources = ws / ".asc_harness" / "resources"
+    modules_dir = ws / ".asc_harness" / "modules"
+    legacy_resources = ws / ".asc_harness" / "resources"
+    use_legacy_dir = (
+        mode == "attach"
+        and not modules_dir.exists()
+        and not modules_dir.is_symlink()
+        and legacy_resources.is_dir()
+        and not legacy_resources.is_symlink()
+    )
+    resources = legacy_resources if use_legacy_dir else modules_dir
     pending_links: list[tuple[str, Path, Path]] = []
     mounted_resources: dict[str, str] = {}
 
@@ -1105,6 +1296,12 @@ def mount_workspace(
             if mod_path.is_dir():
                 pending_links.append(_plan_link(ws, resources / name, mod_path, managed_roots, prior_managed_dests))
                 mounted_resources[name] = str(mod_path)
+
+    compat_op, has_resources_compat = _plan_resources_compat_link(
+        ws, legacy_resources, use_legacy_dir=use_legacy_dir, warnings_out=warnings_out
+    )
+    if compat_op is not None:
+        pending_links.append(compat_op)
 
     # Prune stale external resource mounts (e.g., if a bundle renamed its resource_mount)
     if isinstance(prior_cfg, dict) and isinstance(prior_cfg.get("resources"), dict) and prior_ext_bundle_dirs:
@@ -1218,18 +1415,21 @@ def mount_workspace(
             }
         )
 
+    agents_plan: tuple[Path, str] | None = None
+    if mode == "standalone":
+        agents_plan, agents_warning = _plan_standalone_agents_md(
+            ws, mounted_resources, linked, has_resources_compat=has_resources_compat
+        )
+        if agents_warning and warnings_out is not None:
+            warnings_out.append(agents_warning)
+
     # Phase 2: All pre-flight checks passed -> apply workspace mutations & atomic config publish
     ws.mkdir(parents=True, exist_ok=True)
     _ensure_destination_parent(ws, resources / "_probe", create=True)
     for sroot in skill_roots:
         _ensure_destination_parent(ws, sroot / "_probe", create=True)
     applied = _apply_planned_links(ws, pending_links)
-    try:
-        _ensure_destination_parent(ws, cfg_path, create=True)
-        _atomic_write_json(cfg_path, record)
-    except BaseException:
-        _rollback_applied_links(applied)
-        raise
+    _publish_workspace_outputs(ws, cfg_path, record, agents_plan, applied)
     return record
 
 
@@ -1297,6 +1497,7 @@ def main(argv: list[str] | None = None) -> int:
 
         caches = [] if args.skip_caches else build_caches(local_provider, external_provider, cache_root)
         mounted = None
+        mount_warnings: list[str] = []
         if args.workspace:
             mounted = mount_workspace(
                 args.workspace,
@@ -1305,6 +1506,7 @@ def main(argv: list[str] | None = None) -> int:
                 mode=args.mode,
                 categories=parse_categories(args.categories),
                 cache_root=cache_root,
+                warnings_out=mount_warnings,
             )
 
         payload = {
@@ -1322,6 +1524,7 @@ def main(argv: list[str] | None = None) -> int:
                 if mounted
                 else {}
             ),
+            "warnings": mount_warnings,
         }
         if wants_json:
             print(json.dumps(payload, ensure_ascii=False, indent=2))
@@ -1332,6 +1535,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Caches built: {len(caches)} -> {payload['cache_root']}")
             if mounted:
                 print(f"Mounted ({args.mode}): {payload['mounted_skills_count']} skills in {payload['workspace']}")
+            for warn in mount_warnings:
+                print(f"Warning: {warn}")
         return 0
     except Exception as exc:
         if wants_json:

@@ -22,6 +22,8 @@ description: 将 msOpProf 数据生成交互式 HTML 性能报告或单个报告
 
 ## 输入模式
 
+以下示例命令默认在工作区根目录执行，通过 `.agents/skills/asc-harness-tools-generate-msopprof-report/scripts/` 调用内置脚本（若已 `cd` 至本 Skill 目录，可简写为 `scripts/...`）。
+
 本 Skill 有两个相互独立的入口。`collect` 只在调用方提供算子工程且缺少所需采集证据时执行最小 replay，并写出 `collection_manifest.json`。`visualize` 只读取已有清单和采集文件生成 HTML，不启动 profiler，也不补采集。采集事实由 profile Skill 或其他采集器提供，报告 Skill 负责验证输入和展示。
 
 | 手头的产物 | 入口 |
@@ -44,7 +46,7 @@ description: 将 msOpProf 数据生成交互式 HTML 性能报告或单个报告
 - 可选的 `--kernel-name`。
 
 ```bash
-python3 scripts/run_pipeline.py \
+python3 .agents/skills/asc-harness-tools-generate-msopprof-report/scripts/run_pipeline.py \
   --mode full \
   --operator-path /path/to/operator \
   --output /path/to/output \
@@ -56,7 +58,7 @@ python3 scripts/run_pipeline.py \
 已有目录必须包含 `collection_manifest.json`。流水线必须显式指定模式。旧命令需增加 `--input` 并把 `--output` 改为与输入互不包含的新目录或空目录。离线模式跳过设备、环境、预检和采集步骤。禁止重建、补采、修改归档或自行重试。缺少指标时标明不可用，缺清单时返回 2。检查 `offline_execution.json` 中的写入记录和拦截事件。
 
 ```bash
-python3 scripts/run_pipeline.py \
+python3 .agents/skills/asc-harness-tools-generate-msopprof-report/scripts/run_pipeline.py \
   --mode visualize \
   --input /path/to/collection \
   --output /path/to/new-report \
@@ -66,7 +68,7 @@ python3 scripts/run_pipeline.py \
 也可直接运行：
 
 ```bash
-python3 scripts/visualize.py \
+python3 .agents/skills/asc-harness-tools-generate-msopprof-report/scripts/visualize.py \
   --input /path/to/collection \
   --output /path/to/report \
   --preset complete
@@ -75,7 +77,7 @@ python3 scripts/visualize.py \
 ### 3. 定向生成模块
 
 ```bash
-python3 scripts/visualize.py \
+python3 .agents/skills/asc-harness-tools-generate-msopprof-report/scripts/visualize.py \
   --input /path/to/collection \
   --output /path/to/report \
   --feature roofline \
@@ -86,8 +88,8 @@ python3 scripts/visualize.py \
 查看可用特性：
 
 ```bash
-python3 scripts/visualize.py --list-features
-python3 scripts/visualize.py --explain source
+python3 .agents/skills/asc-harness-tools-generate-msopprof-report/scripts/visualize.py --list-features
+python3 .agents/skills/asc-harness-tools-generate-msopprof-report/scripts/visualize.py --explain source
 ```
 
 不得自行创造特性名称。
@@ -106,7 +108,7 @@ python3 scripts/visualize.py --explain source
 稳定主机可建立可复用环境档案：
 
 ```bash
-python3 scripts/environment_context.py init \
+python3 .agents/skills/asc-harness-tools-generate-msopprof-report/scripts/environment_context.py init \
   --profile /stable/path/msopprof_environment.json \
   --base-dir /path/to/operator \
   --source 'source /usr/local/Ascend/cann/set_env.sh'  # 旧版 CANN 路径为 /usr/local/Ascend/ascend-toolkit/set_env.sh
@@ -174,7 +176,7 @@ Source 需要精确构建树中的 `.debug_line`。`-g` 是编译参数，不是
 要在同一报告中展示所有支持页面，并对缺失模块保留诊断页，使用：
 
 ```bash
-python3 scripts/visualize.py \
+python3 .agents/skills/asc-harness-tools-generate-msopprof-report/scripts/visualize.py \
   --input /path/to/collection \
   --output /path/to/report \
   --feature details \
@@ -195,7 +197,7 @@ python3 scripts/visualize.py \
 需要预估各 preset 的采集耗时（不重跑 profiler）时：
 
 ```bash
-python3 scripts/estimate_runtime.py \
+python3 .agents/skills/asc-harness-tools-generate-msopprof-report/scripts/estimate_runtime.py \
   --timing /path/to/output/_internal/timing_summary.json
 ```
 
@@ -204,7 +206,7 @@ python3 scripts/estimate_runtime.py \
 运行结构和真实数据验证：
 
 ```bash
-python3 scripts/self_check.py \
+python3 .agents/skills/asc-harness-tools-generate-msopprof-report/scripts/self_check.py \
   --collection /path/to/collection \
   --output /path/to/validation-output
 ```

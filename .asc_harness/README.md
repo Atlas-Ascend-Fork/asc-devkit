@@ -16,7 +16,7 @@ description: 初始化 Ascend C 算子开发工作区，查看并挂载 asc-devk
 | **外部知识与硬件事实能力** | [external/cannbot-knowledge.md](external/cannbot-knowledge.md) | 查看 `cannbot-knowledge` 提供的 `find-wikis`（C API/算子精品知识卡）与 `find-hardware-facts`（NPU 硬件事实）及一键挂接方式 |
 | **机器契约与两仓准入规范** | [provider.json](provider.json) · [PROVIDER.md](PROVIDER.md) | 机器可读全量能力清单（本地 23 Skill + 外部 2 Skill）与 G1–G8 分层门禁说明 |
 
-## 全量能力总览（5 大模块 · 25 个 Skill）
+## 全量能力总览（6 大能力模块 · 25 个 Skill）
 
 `asc-devkit/.asc_harness` 与 `cannbot-knowledge` 采用两仓正交唯一真源设计（不复制副本、不向 Git 仓提交任何派生索引）：
 
@@ -90,6 +90,7 @@ ${ASC_HARNESS_SHARED:-$HOME/asc_harness}/
         └── worktrees/<完整提交号>/       # 共享源码，可保留多个版本
 
 $ASC_WORKSPACE/
+├── AGENTS.md                            # 自动同步的受管能力路由区块（保留用户已有内容）
 ├── .agents/
 │   └── skills/
 │       └── <技能名> -> ...               # 全部 25 个 Skill（23 本仓 + 2 外部 Query）平铺挂载
@@ -98,7 +99,8 @@ $ASC_WORKSPACE/
 └── .asc_harness/
     ├── config/providers.json            # 两仓 Provider 装配记录
     ├── repos/                           # minimal 模式挂载 asc-devkit + cannbot-knowledge；full 模式挂载 8 仓
-    └── resources/
+    ├── resources -> modules             # 兼容旧路径符号链接（不覆盖用户已有路径）
+    └── modules/
         ├── apis    -> <asc-devkit>/.asc_harness/modules/apis
         ├── facts   -> <cannbot-knowledge>/knowledge/common/hardware_bundle
         ├── samples -> <asc-devkit>/.asc_harness/modules/samples
@@ -107,14 +109,14 @@ $ASC_WORKSPACE/
         └── wikis   -> <cannbot-knowledge>/knowledge/ops/ascendc/wiki_bundle
 ```
 
-重复执行会复用已有检出和正确的链接，补齐缺失项；遇到用户已有非托管目录或文件冲突时自动停止并保护原内容。拉取失败时，检查对应仓库的网络和访问权限后重试（或先通过下方远程 MCP 方式接入 `cannbot-knowledge`）。
+重复执行会复用已有检出和正确的链接，补齐缺失项，并同步 `$ASC_WORKSPACE/AGENTS.md` 中的受管能力路由区块（保留用户已有内容）；遇到用户已有非托管目录或文件冲突时自动停止并保护原内容。使用 `--mode minimal` 复用已有本地仓库时，`${ASC_HARNESS_SHARED}/repos/<仓库名>/worktrees/<完整提交号>` 直接以符号链接指向已有本地检出（不额外创建 `objects.git/`）。拉取失败时，检查对应仓库的网络和访问权限后重试（或先通过下方远程 MCP 方式接入 `cannbot-knowledge`）。
 
 ### 3. 检查装配结果
 
 ```sh
 python3 .asc_harness/scripts/provider_bridge.py --status --workspace "$ASC_WORKSPACE"
 ls -l "$ASC_WORKSPACE/.agents/skills/"
-ls -l "$ASC_WORKSPACE/.asc_harness/resources/"
+ls -l "$ASC_WORKSPACE/.asc_harness/modules/"
 ls -l "$ASC_WORKSPACE/.asc_harness/repos/"
 ```
 

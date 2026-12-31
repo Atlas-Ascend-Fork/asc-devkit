@@ -1,6 +1,6 @@
 # Ascend C 算子开发原子能力入口（`.asc_harness` Agent 指南）
 
-将本文件加入你的 Coding Agent（Claude Code / Codex / OpenCode / DSH）上下文后，Agent 即可感知本体系全部 **5 大能力模块 × 25 个原子与方法论 Skill**（含本仓 `asc-devkit/.asc_harness` 直供的 23 个 Skill 与外部 `cannbot-knowledge` 提供的 2 个知识/事实 Query Skill）。
+将本文件加入你的 Coding Agent（Claude Code / Codex / OpenCode / DSH）上下文后，Agent 即可感知本体系全部 **6 大能力模块（本仓 4 模块 + 外部 2 Bundle）× 25 个原子与方法论 Skill**（含本仓 `asc-devkit/.asc_harness` 直供的 23 个 Skill 与外部 `cannbot-knowledge` 提供的 2 个知识/事实 Query Skill）。
 
 - **人侧完整指南**：[README.md](README.md) · **两仓分工与门禁**：[PROVIDER.md](PROVIDER.md)
 - **机器可读能力清单**：[provider.json](provider.json) · **外部知识仓说明**：[external/cannbot-knowledge.md](external/cannbot-knowledge.md)

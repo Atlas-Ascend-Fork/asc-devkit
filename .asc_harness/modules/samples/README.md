@@ -6,7 +6,7 @@
 
 ## 构建与验证
 
-进入任一样例目录即可编译并运行精度校验（在工作区中挂载为 `.asc_harness/resources/samples/<sample>`）：
+进入任一样例目录即可编译并运行精度校验（工作区与 `asc-devkit` 源码仓路径均为 `.asc_harness/modules/samples/<sample>`；`tests/validate.py` / `tests/golden.py` 需所在 Python 环境已安装 `torch`）：
 
 ```bash
 cd .asc_harness/modules/samples/<sample>
@@ -25,7 +25,7 @@ python3 tests/validate.py --build-dir build
 
 ```text
 .asc_harness/modules/samples/
-├── index.md                     # L0 入口与 10 个粗粒度算子族路由（<=60 行）
+├── index.md                     # L0 入口与算子族路由索引（<=60 行）
 ├── index/                       # agent.json、family 分片、patterns/apis/graph/glossary/traversal
 ├── SAMPLE_AUTHORING_RULES.md    # 样例目录结构、元数据契约、预算门禁与编码/校验规则
 ├── case_io.py                   # 共享纯 CPU 文件 I/O 组包与可执行程序调用封装
@@ -49,7 +49,7 @@ python3 tests/validate.py --build-dir build
 - `files` 按路径列出文件职责（含 `README.md`、`CMakeLists.txt`、`sample_runner.h`、`tests/*.py`、`tests/fixtures.json`）。`entries` 将关键函数名映射到定义行。查精简 Host 编排与实际调用看 `tests/validate.py`，查真值看 `tests/golden.py`，查文件 I/O 协议看顶层 `case_io.py` 与样例内 `sample_runner.h`。
 - `kernels` 按 `sample.json` 的 `build.profiles` 定位 `kernels/*.asc` 文件及对应 CMake 目标 `target`（及可选运行时覆盖变体 `variants`），并提供 `main_line`、`tiling_entries`、`vf_entries` 供 L3 定点跳转。`entries` 按源码中启动语句出现的顺序列出函数名 `symbol`、可选模板实参 `template_args`、定义行 `line` 和启动行 `launch`。
 
-执行以下命令生成或校验阅读面：
+执行以下命令生成或校验阅读面（工作区与源码仓均统一使用 `.asc_harness/modules/samples/`）：
 
 ```bash
 python3 .asc_harness/modules/samples/build.py build

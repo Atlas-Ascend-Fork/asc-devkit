@@ -6,8 +6,8 @@
 
 | 能力模块 | 外部 Bundle 路径（`cannbot-knowledge` 内） | 契约版本 | 对应原子 Query Skill | 工作区挂载位置 | 本地缓存命名空间 |
 | --- | --- | --- | --- | --- | --- |
-| **硬件事实与核内指令吞吐**（`facts`） | `knowledge/common/hardware_bundle/` | `facts.v1` | `asc-harness-query-find-hardware-facts` | `$ASC_WORKSPACE/.asc_harness/resources/facts` + `.agents/skills/asc-harness-query-find-hardware-facts` | `$ASC_HARNESS_CACHE_DIR/hardware/` |
-| **C API / 算子开发精品知识卡与专题分册**（`wikis`） | `knowledge/ops/ascendc/wiki_bundle/` | `wikis.v1` | `asc-harness-query-find-wikis` | `$ASC_WORKSPACE/.asc_harness/resources/wikis` + `.agents/skills/asc-harness-query-find-wikis` | `$ASC_HARNESS_CACHE_DIR/wikis/` |
+| **硬件事实与核内指令吞吐**（`facts`） | `knowledge/common/hardware_bundle/` | `facts.v1` | `asc-harness-query-find-hardware-facts` | `$ASC_WORKSPACE/.asc_harness/modules/facts` + `.agents/skills/asc-harness-query-find-hardware-facts` | `$ASC_HARNESS_CACHE_DIR/hardware/` |
+| **C API / 算子开发精品知识卡与专题分册**（`wikis`） | `knowledge/ops/ascendc/wiki_bundle/` | `wikis.v1` | `asc-harness-query-find-wikis` | `$ASC_WORKSPACE/.asc_harness/modules/wikis` + `.agents/skills/asc-harness-query-find-wikis` | `$ASC_HARNESS_CACHE_DIR/wikis/` |
 
 > **说明**：C API 头文件声明、重载、L0/L2 注释契约与 4 级索引（`apis.v1` / `asc-harness-query-find-kernel-apis`）直接随 `asc-devkit/.asc_harness/modules/apis/` 分发；跨接口编程经验、精度/性能排障模式卡、优化专题与多代硬件规格事实由本页列出的 `cannbot-knowledge` 能力提供。
 

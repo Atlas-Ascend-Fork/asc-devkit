@@ -1,10 +1,10 @@
 # C API 4 级头文件注释索引查询指南
 
-本指南面向 `scripts/api_query.py`（Skill 查询入口）与 `.asc_harness/modules/apis/access.py`。4 级头文件注释索引默认缓存至用户目录 `~/.cache/asc_harness/api-index/`，首次查询时按需自动构建并在上游头文件或本地注释变更时按文件哈希自动增量刷新，始终不修改上游 SDK 源码。
+本指南面向 `scripts/api_query.py`（Skill 查询入口）与 `access.py`（工作区与 `asc-devkit` 源码仓统一使用 `.asc_harness/modules/apis/access.py`）。4 级头文件注释索引默认缓存至用户目录 `~/.cache/asc_harness/api-index/`，首次查询时按需自动构建并在上游头文件或本地注释变更时按文件哈希自动增量刷新，始终不修改上游 SDK 源码。
 
 ## 1. 命令速查
 
-以下命令在 Skill 目录下使用 `python3 scripts/api_query.py`（在其他目录调用时替换为 `.asc_harness/modules/skills/query/asc-harness-query-find-kernel-apis/scripts/api_query.py`）；也可直接运行 `python3 .asc_harness/modules/apis/access.py <子命令>`。
+以下命令在 Skill 目录下使用 `python3 scripts/api_query.py`（在已初始化工作区根目录调用时替换为 `.agents/skills/asc-harness-query-find-kernel-apis/scripts/api_query.py`，在 `asc-devkit` 源码仓根目录为 `.asc_harness/modules/skills/query/asc-harness-query-find-kernel-apis/scripts/api_query.py`）；也可直接运行 `python3 .asc_harness/modules/apis/access.py <子命令>`。
 
 | 目的 | 命令 |
 | --- | --- |
@@ -78,7 +78,7 @@ python3 scripts/api_query.py read include/simt_api/asc_simt.h --offset 0 --limit
 ## 3. 索引缓存与重建
 
 - 默认索引缓存位于 `~/.cache/asc_harness/api-index/<arch>-<hash>/`（可通过 `ASC_API_INDEX_DIR` 或 `ASC_HARNESS_CACHE_DIR` / `ASC_DEVKIT_CACHE_DIR` 覆盖），首次查询自动构建，上游 `asc-devkit` 或本地注释变更时自动按文件哈希增量刷新。
-- 如需显式检查或全量重建索引，可直接运行：
+- 如需显式检查或全量重建索引，可直接运行（工作区与源码仓统一路径）：
   - 检查状态：`python3 .asc_harness/modules/apis/comments/scripts/header_index.py status --arch dav-3510`
   - 强制全量重建：`python3 .asc_harness/modules/apis/comments/scripts/header_index.py build --arch dav-3510 --force`
 - 离线排查或使用独立检出时，可显式传入 `--index-dir <DIR>` 和 `--root <asc-devkit>`（或设置 `ASC_DEVKIT_ROOT`）。

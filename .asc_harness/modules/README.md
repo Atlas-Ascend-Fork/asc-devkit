@@ -14,7 +14,7 @@
 ## 快速体检与挂接外部模块
 
 ```sh
-# 1. 查看全部 5 大模块与 25 个 Skill 就绪状态（零网络）
+# 1. 查看全部 6 大模块（本仓 4 模块 + 外部 2 Bundle）与 25 个 Skill 就绪状态（零网络）
 python3 .asc_harness/scripts/provider_bridge.py --status
 
 # 2. 一键将本地模块 + cannbot-knowledge（facts/wikis）装配到工作区

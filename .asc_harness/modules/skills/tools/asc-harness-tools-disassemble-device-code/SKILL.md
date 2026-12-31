@@ -81,7 +81,7 @@ python3 scripts/decode_err_info_pc.py \
 优先使用调用方指定的 `ASC_TOOLS_ROOT`。未设置时，按任务版本选择 `$ASC_WORKSPACE/.asc_harness/repos/asc-tools/<完整提交号>`，将该目录设为 `ASC_TOOLS_ROOT`。从工作区根目录核对接口快照。
 
 ```bash
-python3 .agent/skills/asc-harness-tools-disassemble-device-code/scripts/gen_interface.py \
+python3 .agents/skills/asc-harness-tools-disassemble-device-code/scripts/gen_interface.py \
   --source-root "$ASC_TOOLS_ROOT" --check
 ```
 

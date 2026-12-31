@@ -179,7 +179,7 @@ def _preflight_workspace_repo_links(
 def _validate_workspace_boundaries(ws: Path) -> None:
     for probe in (
         ws / ".asc_harness" / "repos" / "_probe",
-        ws / ".asc_harness" / "resources" / "_probe",
+        ws / ".asc_harness" / "modules" / "_probe",
         ws / ".asc_harness" / "config" / "providers.json",
         ws / ".agents" / "skills" / "_probe",
         ws / ".agent" / "skills",
@@ -372,6 +372,7 @@ def init_workspace(
         )
 
     caches = [] if skip_caches else pb.build_caches(local_provider, external_provider, cache)
+    mount_warnings: list[str] = []
     mounted = pb.mount_workspace(
         ws,
         local_provider,
@@ -379,6 +380,7 @@ def init_workspace(
         mode="standalone",
         categories=pb.parse_categories(categories),
         cache_root=cache,
+        warnings_out=mount_warnings,
     )
     merged_repos: dict[str, str] = {name: str(path) for name, path in prior_managed_repos.items()}
     for name, target_trees in repo_targets:
@@ -406,6 +408,7 @@ def init_workspace(
         "caches_built": caches,
         "mounted_skills_count": len(mounted["mounted_skills"]),
         "resources": mounted["resources"],
+        "warnings": mount_warnings,
     }
 
 
@@ -456,6 +459,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Caches built: {len(payload['caches_built'])} -> {payload['cache_root']}")
             if payload["linked_repos"]:
                 print(f"Linked shared repos ({len(payload['linked_repos'])}): {', '.join(payload['linked_repos'])}")
+            for warn in payload.get("warnings") or []:
+                print(f"Warning: {warn}")
         return 0
     except Exception as exc:
         if wants_json:

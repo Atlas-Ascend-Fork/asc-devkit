@@ -21,13 +21,13 @@ description: 原子工具技能：解析 CANN 运行期 plog 异常摘要，并�
    - 未初始化读：`mssanitizer --tool=initcheck -- <运行命令>`
    - 核内/跨流水竞争：`mssanitizer --tool=racecheck -- <运行命令>`
    - 同步配对异常：`mssanitizer --tool=synccheck -- <运行命令>`
-4. **落盘原始日志并输出结构化结果**：保存原始日志到证据目录，按 `modules/tools/schemas/npu-check.schema.json`（`npu-check.v1`）提取 `status`、`exit_code`、`findings`（`kind` / `severity` / `address_space` / `pc_offset` / `summary`）与 `evidence_dir`。
+4. **落盘原始日志并输出结构化结果**：保存原始日志到证据目录，按 `.asc_harness/modules/tools/schemas/npu-check.schema.json`（`npu-check.v1`）提取 `status`、`exit_code`、`findings`（`kind` / `severity` / `address_space` / `pc_offset` / `summary`）与 `evidence_dir`。
 
 ## 交接契约
 
 - 输入字段 运行日志或命令（plog 路径或待检核函数触发命令）、检测模式（parse_plog 或 memcheck 或 initcheck 或 racecheck 或 synccheck）、目标平台（SoC 型号与环境标识）、证据目录（原始日志保存路径）
 - 输出字段 检测结果（符合 npu-check.v1 的 JSON 载荷或 plog 异常摘要）、原始日志路径（mssanitizer 或 plog 位置）、异常摘要（错误码及越界地址空间与 PC 偏移）
-- 公共契约来源 modules/tools/schemas/npu-check.schema.json
+- 公共契约来源 .asc_harness/modules/tools/schemas/npu-check.schema.json
 - 契约版本 v1
 
 ## 独立验收

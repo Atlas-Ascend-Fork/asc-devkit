@@ -11,9 +11,10 @@
 
 """Evaluate A5/Ascend950 pure-vector theoretical performance cases.
 
-Inputs:
-  --hardware-json references/hardware/ascend950pr.json
-  --instruction-json references/vector_instruction_types.json
+Prefer `scripts/perf.py` (which consumes `hardware_query.py` JSON directly).
+Legacy inputs (user-supplied JSON files):
+  --hardware-json /path/to/hardware_spec.json
+  --instruction-json /path/to/vector_instruction_types.json
   --cases perf_cases.jsonl
 
 Output is JSON by default; use --out-md for a Markdown table.

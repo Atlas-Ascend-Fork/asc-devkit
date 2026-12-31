@@ -1,6 +1,6 @@
 # Ascend C 样例结构、代码合并与编写规范
 
-本规范定义 `.asc_harness/modules/samples/`（在工作区中挂载为 `.asc_harness/resources/samples/`）下所有独立样例的目录结构、元数据契约、阅读面预算门禁、Tiling 驱动单文件合并模式、反 SSA 清理要求及反汇编/上板准入标准，用于后续批量整理与新增算子样例。
+本规范定义 `.asc_harness/modules/samples/`（工作区中同样统一挂载为 `.asc_harness/modules/samples/`）下所有独立样例的目录结构、元数据契约、阅读面预算门禁、Tiling 驱动单文件合并模式、反 SSA 清理要求及反汇编/上板准入标准，用于后续批量整理与新增算子样例。
 
 ---
 

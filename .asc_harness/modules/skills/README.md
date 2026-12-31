@@ -78,7 +78,7 @@
 
 ## 算子工作区路径
 
-按[初始化说明](../../README.md)使用用户指定的工作区。需要工作区路径时，若用户尚未指定，先询问用户，不预设目录名。将本次选择的绝对路径导出为 `ASC_WORKSPACE`，执行 `cd "$ASC_WORKSPACE"` 后运行工作区命令。源码仓中的 `.asc_harness/modules/<模块>` 对应共享目录 `${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/<模块>`，工作区通过 `.asc_harness/resources/<模块>` 读取同一份资料。运行脚本使用 `.agent/skills/<技能名>/scripts/`，技能名之前不加分类。以下路径均以工作区为基准。
+按[初始化说明](../../README.md)使用用户指定的工作区。需要工作区路径时，若用户尚未指定，先询问用户，不预设目录名。将本次选择的绝对路径导出为 `ASC_WORKSPACE`，执行 `cd "$ASC_WORKSPACE"` 后运行工作区命令。源码仓中的 `.asc_harness/modules/<模块>` 对应共享目录 `${ASC_HARNESS_SHARED:-$HOME/asc_harness}/modules/<模块>`，工作区同样统一通过 `.asc_harness/modules/<模块>`（附 `.asc_harness/resources -> modules` 兼容链接）读取同一份资料。运行脚本使用 `.agents/skills/<技能名>/scripts/`（兼容 `.agent/skills/<技能名>/scripts/`），技能名之前不加分类。以下路径均以工作区为基准。
 
 - 依赖源码位于 `.asc_harness/repos/<仓库名>/<完整提交号>/`，对应 `${ASC_HARNESS_SHARED:-$HOME/asc_harness}/repos/<仓库名>/worktrees/<完整提交号>/`。
 - 证据按调用方指定的位置归档。例如，可将本次任务的输出放在 `$ASC_WORKSPACE/.asc_harness/evidence/skills/<技能名>/<任务标识>/`，由实际采集或测试命令按需创建。远端执行时使用执行端可访问的路径。

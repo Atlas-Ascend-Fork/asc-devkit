@@ -1183,7 +1183,7 @@ class SystemicBudgetParityAndBatchLookupTest(unittest.TestCase):
         assert m_off is not None
         self.assertEqual(int(m_off.group(1)), len(body_part.splitlines()))
 
-        # 5. Standalone copied api_query.py finds .asc_harness/resources/apis and fails gracefully when isolated
+        # 5. Copied api_query.py finds .asc_harness/modules/apis (or legacy resources/apis) and fails cleanly
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp) / "ws"
             copied_dir = ws / ".agent" / "skills" / "asc-harness-query-find-kernel-apis" / "scripts"
@@ -1207,10 +1207,10 @@ class SystemicBudgetParityAndBatchLookupTest(unittest.TestCase):
             self.assertFalse(d_iso["ok"])
             self.assertEqual(d_iso["error"]["code"], "missing_shared_helpers")
 
-            # With workspace .asc_harness/resources/apis symlink: discovers helpers and works cleanly
-            res_dir = ws / ".asc_harness" / "resources"
-            res_dir.mkdir(parents=True)
-            (res_dir / "apis").symlink_to(APIS_DIR)
+            # With canonical workspace .asc_harness/modules/apis symlink: discovers helpers and works cleanly
+            mod_dir = ws / ".asc_harness" / "modules"
+            mod_dir.mkdir(parents=True)
+            (mod_dir / "apis").symlink_to(APIS_DIR)
             p_ws = subprocess.run(
                 [sys.executable, "-B", str(copied_script), "discover", "--format", "json"],
                 cwd=tmp,
@@ -1221,6 +1221,23 @@ class SystemicBudgetParityAndBatchLookupTest(unittest.TestCase):
             )
             self.assertEqual(p_ws.returncode, 0, p_ws.stderr)
             self.assertTrue(json.loads(p_ws.stdout)["ok"])
+
+            # With legacy workspace .asc_harness/resources/apis symlink: still discovers helpers cleanly
+            (mod_dir / "apis").unlink()
+            mod_dir.rmdir()
+            res_dir = ws / ".asc_harness" / "resources"
+            res_dir.mkdir(parents=True)
+            (res_dir / "apis").symlink_to(APIS_DIR)
+            p_ws_legacy = subprocess.run(
+                [sys.executable, "-B", str(copied_script), "discover", "--format", "json"],
+                cwd=tmp,
+                env=env_clean,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(p_ws_legacy.returncode, 0, p_ws_legacy.stderr)
+            self.assertTrue(json.loads(p_ws_legacy.stdout)["ok"])
 
         # 6. Long single first line exceeding budget never advances continuation offset past line 0
         long_payload = {"path": "a.h", "offset": 0, "next_offset": 2, "content": ("A" * 1000) + "\nshort_line_2"}

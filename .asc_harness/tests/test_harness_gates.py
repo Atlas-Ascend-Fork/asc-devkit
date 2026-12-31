@@ -125,9 +125,9 @@ class ProviderBridgeSecurityTests(unittest.TestCase):
         )
 
     def test_refuses_real_dir_regular_file_and_user_symlink_without_mutating(self) -> None:
-        # 1. Real directory at resource mount target
+        # 1. Real directory at module mount target
         ws_dir = self.tmp / "ws_real_dir"
-        user_dir = ws_dir / ".asc_harness" / "resources" / "facts"
+        user_dir = ws_dir / ".asc_harness" / "modules" / "facts"
         user_dir.mkdir(parents=True)
         sentinel = user_dir / "keep.txt"
         sentinel.write_text("user-data", encoding="utf-8")
@@ -173,6 +173,7 @@ class ProviderBridgeSecurityTests(unittest.TestCase):
         self.assertNotIn("Traceback", p2.stdout + p2.stderr)
         self.assertFalse(json.loads(p2.stdout)["ok"])
         self.assertEqual(skill_file.read_text(encoding="utf-8"), "do-not-delete")
+        self.assertFalse((ws_file / ".asc_harness" / "modules" / "facts").exists())
         self.assertFalse((ws_file / ".asc_harness" / "resources" / "facts").exists())
 
         # 3. User-owned symlink pointing elsewhere
@@ -619,7 +620,10 @@ class ProviderBridgeSecurityTests(unittest.TestCase):
             self.assertEqual(payload["mode"], "minimal")
             self.assertEqual(payload["mounted_skills_count"], self.expected_total_skills)
             self.assertEqual(payload["linked_repos"], ["asc-devkit", "cannbot-knowledge"])
+        self.assertTrue((ws / ".asc_harness" / "resources").is_symlink())
+        self.assertEqual(os.readlink(ws / ".asc_harness" / "resources"), "modules")
         for res_name in ("apis", "samples", "tools", "skills", "facts", "wikis"):
+            self.assertTrue((ws / ".asc_harness" / "modules" / res_name).is_dir(), res_name)
             self.assertTrue((ws / ".asc_harness" / "resources" / res_name).is_dir(), res_name)
         for repo_name in ("asc-devkit", "cannbot-knowledge"):
             repo_trees = ws / ".asc_harness" / "repos" / repo_name
@@ -674,6 +678,9 @@ class ProviderBridgeSecurityTests(unittest.TestCase):
         )
         self.assertEqual(p1.returncode, 0, p1.stdout + p1.stderr)
         self.assertEqual(
+            (ws / ".asc_harness" / "modules" / "apis").resolve(), (harness_a / "modules" / "apis").resolve()
+        )
+        self.assertEqual(
             (ws / ".asc_harness" / "resources" / "apis").resolve(), (harness_a / "modules" / "apis").resolve()
         )
 
@@ -709,8 +716,15 @@ class ProviderBridgeSecurityTests(unittest.TestCase):
                 Path(cfg_after_attach["resources"][res_name]).resolve(), (harness_a / "modules" / res_name).resolve()
             )
             self.assertEqual(
+                (ws / ".asc_harness" / "modules" / res_name).resolve(), (harness_a / "modules" / res_name).resolve()
+            )
+            self.assertEqual(
                 (ws / ".asc_harness" / "resources" / res_name).resolve(), (harness_a / "modules" / res_name).resolve()
             )
+        self.assertEqual(
+            (ws / ".asc_harness" / "modules" / "facts").resolve(),
+            (ck2 / "knowledge" / "common" / "hardware_bundle").resolve(),
+        )
         self.assertEqual(
             (ws / ".asc_harness" / "resources" / "facts").resolve(),
             (ck2 / "knowledge" / "common" / "hardware_bundle").resolve(),
@@ -743,6 +757,9 @@ class ProviderBridgeSecurityTests(unittest.TestCase):
             Path(cfg_after_migrate["providers"]["asc-devkit-harness"]["harness_root"]).resolve(), harness_b.resolve()
         )
         for res_name in ("apis", "samples", "tools", "skills"):
+            self.assertEqual(
+                (ws / ".asc_harness" / "modules" / res_name).resolve(), (harness_b / "modules" / res_name).resolve()
+            )
             self.assertEqual(
                 (ws / ".asc_harness" / "resources" / res_name).resolve(), (harness_b / "modules" / res_name).resolve()
             )
@@ -1269,6 +1286,175 @@ class ProviderBridgeSecurityTests(unittest.TestCase):
             target = HARNESS_ROOT / rel
             self.assertTrue(target.is_file(), f"missing discovery entrypoint: {rel}")
             self.assertGreater(target.stat().st_size, 100, f"empty discovery entrypoint: {rel}")
+
+    def test_standalone_mount_writes_managed_agents_md_and_clean_status(self) -> None:
+        ws = self.tmp / "ws_agents"
+        ws.mkdir()
+        (ws / "AGENTS.md").write_text("# User Rules\nKeep me.\n", encoding="utf-8")
+        p = self._run_bridge(
+            "--cannbot-knowledge",
+            str(self.ck),
+            "--workspace",
+            str(ws),
+            "--mode",
+            "standalone",
+            "--cache-dir",
+            str(self.cache),
+            "--skip-caches",
+            "--json",
+        )
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        agents_text = (ws / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("# User Rules\nKeep me.", agents_text)
+        self.assertIn(provider_bridge.AGENTS_GUIDE_BEGIN, agents_text)
+        self.assertIn("asc-harness-query-find-kernel-apis", agents_text)
+        self.assertIn("asc-harness-query-find-wikis", agents_text)
+        # Re-run must be idempotent without duplicating the managed block
+        p2 = self._run_bridge(
+            "--cannbot-knowledge",
+            str(self.ck),
+            "--workspace",
+            str(ws),
+            "--mode",
+            "standalone",
+            "--cache-dir",
+            str(self.cache),
+            "--skip-caches",
+            "--json",
+        )
+        self.assertEqual(p2.returncode, 0, p2.stdout + p2.stderr)
+        agents_text2 = (ws / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertEqual(agents_text2.count(provider_bridge.AGENTS_GUIDE_BEGIN), 1)
+        # Status reports samples cache_dir as None (no cache builder) and all_external_mounted=True
+        st_proc = self._run_bridge(
+            "--status",
+            "--workspace",
+            str(ws),
+            "--cannbot-knowledge",
+            str(self.ck),
+            "--cache-dir",
+            str(self.cache),
+            "--json",
+        )
+        self.assertEqual(st_proc.returncode, 0, st_proc.stdout + st_proc.stderr)
+        st = json.loads(st_proc.stdout)
+        self.assertIsNone(st["local_modules"]["samples"]["cache_dir"])
+        self.assertIsNone(st["local_modules"]["samples"]["cache_present"])
+        self.assertTrue(st["summary"]["all_external_mounted"])
+
+    def test_standalone_mount_skips_symlink_or_non_utf8_agents_md_with_warning(self) -> None:
+        # 1. Symlink AGENTS.md -> CLAUDE.md must not abort standalone mount
+        ws_sym = self.tmp / "ws_agents_sym"
+        ws_sym.mkdir()
+        claude_md = ws_sym / "CLAUDE.md"
+        claude_md.write_text("# Claude rules\n", encoding="utf-8")
+        (ws_sym / "AGENTS.md").symlink_to("CLAUDE.md")
+        p_sym = self._run_bridge(
+            "--cannbot-knowledge",
+            str(self.ck),
+            "--workspace",
+            str(ws_sym),
+            "--mode",
+            "standalone",
+            "--cache-dir",
+            str(self.cache),
+            "--skip-caches",
+            "--json",
+        )
+        self.assertEqual(p_sym.returncode, 0, p_sym.stdout + p_sym.stderr)
+        res_sym = json.loads(p_sym.stdout)
+        self.assertTrue(res_sym["ok"])
+        self.assertEqual(res_sym["mounted_skills_count"], self.expected_total_skills)
+        self.assertTrue(any("AGENTS.md" in w for w in res_sym.get("warnings", [])))
+        self.assertTrue((ws_sym / "AGENTS.md").is_symlink())
+        self.assertEqual(claude_md.read_text(encoding="utf-8"), "# Claude rules\n")
+
+        # 2. Non-UTF-8 AGENTS.md must also skip with warning instead of failing the mount
+        ws_bin = self.tmp / "ws_agents_bin"
+        ws_bin.mkdir()
+        raw_bytes = b"\xff\xfe\x00invalid-utf8"
+        (ws_bin / "AGENTS.md").write_bytes(raw_bytes)
+        p_bin = self._run_bridge(
+            "--cannbot-knowledge",
+            str(self.ck),
+            "--workspace",
+            str(ws_bin),
+            "--mode",
+            "standalone",
+            "--cache-dir",
+            str(self.cache),
+            "--skip-caches",
+            "--json",
+        )
+        self.assertEqual(p_bin.returncode, 0, p_bin.stdout + p_bin.stderr)
+        res_bin = json.loads(p_bin.stdout)
+        self.assertTrue(res_bin["ok"])
+        self.assertEqual(res_bin["mounted_skills_count"], self.expected_total_skills)
+        self.assertTrue(any("AGENTS.md" in w for w in res_bin.get("warnings", [])))
+        self.assertEqual((ws_bin / "AGENTS.md").read_bytes(), raw_bytes)
+
+    def test_standalone_agents_md_reflects_mounted_subset_and_init_warnings(self) -> None:
+        # 1. --categories base only advertises actually mounted categories & warns on pre-existing resources/ dir
+        ws_base = self.tmp / "ws_agents_base"
+        ws_base.mkdir()
+        legacy_res = ws_base / ".asc_harness" / "resources"
+        legacy_res.mkdir(parents=True)
+        (legacy_res / "keep.txt").write_text("legacy", encoding="utf-8")
+        p_base = self._run_bridge(
+            "--cannbot-knowledge",
+            str(self.ck),
+            "--workspace",
+            str(ws_base),
+            "--mode",
+            "standalone",
+            "--categories",
+            "base",
+            "--cache-dir",
+            str(self.cache),
+            "--skip-caches",
+            "--json",
+        )
+        self.assertEqual(p_base.returncode, 0, p_base.stdout + p_base.stderr)
+        res_base = json.loads(p_base.stdout)
+        self.assertTrue(res_base["ok"])
+        self.assertTrue(any("resources -> modules" in w for w in res_base.get("warnings", [])))
+        self.assertEqual((legacy_res / "keep.txt").read_text(encoding="utf-8"), "legacy")
+        base_agents = (ws_base / "AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("asc-harness-tools-*/SKILL.md", base_agents)
+        self.assertNotIn("design,debug,optimize", base_agents)
+        self.assertNotIn("vf_preflight", base_agents)
+        self.assertNotIn(".asc_harness/resources -> modules", base_agents)
+
+        # 2. init_workspace.py propagates AGENTS.md skip warnings in JSON payload
+        ws_init = self.tmp / "ws_init_warn"
+        ws_init.mkdir()
+        (ws_init / "CLAUDE.md").write_text("# Claude\n", encoding="utf-8")
+        (ws_init / "AGENTS.md").symlink_to("CLAUDE.md")
+        p_init = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPTS_DIR / "init_workspace.py"),
+                "--workspace",
+                str(ws_init),
+                "--mode",
+                "minimal",
+                "--cannbot-knowledge",
+                str(self.ck),
+                "--shared-root",
+                str(self.tmp / "shared_warn"),
+                "--cache-dir",
+                str(self.cache),
+                "--skip-caches",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(p_init.returncode, 0, p_init.stdout + p_init.stderr)
+        res_init = json.loads(p_init.stdout)
+        self.assertTrue(res_init["ok"])
+        self.assertTrue(any("AGENTS.md" in w for w in res_init.get("warnings", [])))
 
 
 class CheckLayeringDeterminismTests(unittest.TestCase):

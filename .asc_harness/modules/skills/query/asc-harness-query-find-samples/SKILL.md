@@ -13,7 +13,7 @@ description: 查找与目标算子计算语义相近的 Ascend C 样例。适用
 
 ## 优先查本地样例索引
 
-从工作区根目录直接读取 `.asc_harness/resources/samples/index.md`（切勿先 `cd` 进入 `.agents/skills/` 符号链接目录或按相对路径回退）。严禁先对样例源码做全库 grep；遇到字段含义、路径基准或同名字段的取值有疑问时，按文件名或字段名在 `.asc_harness/resources/samples/index/glossary.md` 中查对应小节（完整 L0–L4 遍历规则见 `.asc_harness/resources/samples/index/traversal.md`），随后回到当前步骤。
+从工作区根目录直接读取 `.asc_harness/modules/samples/index.md`（切勿先 `cd` 进入 `.agents/skills/` 符号链接目录或按相对路径回退）。严禁先对样例源码做全库 grep；遇到字段含义、路径基准或同名字段的取值有疑问时，按文件名或字段名在 `.asc_harness/modules/samples/index/glossary.md` 中查对应小节（完整 L0–L4 遍历规则见 `.asc_harness/modules/samples/index/traversal.md`），随后回到当前步骤。
 
 1. **L0 读地图**：读 `index.md` 与 `index/agent.json`（取 `fingerprint` 作为 `index_fingerprint`），核对目标架构、覆盖领域与排除边界并确定 family；若目标算子明显超出库覆盖范围，直接早停记录 `no_match` 与缺口，无需继续下钻。
 2. **L1 筛候选**：优先直读 `index/families/<family>.json` 分片（一次获取 `dtypes`、`core_type`、`programming_models`、`profiles` 计数、`variants` 与 `card_sha256`，避免重复读冗余 `.md` 页），按需辅以 `index/patterns.md`、`index/graph.md` 或 `index/apis.md`（已知硬件 API、SIMT 或多卡通信原语时），最多保留 5 个候选。
@@ -26,7 +26,7 @@ description: 查找与目标算子计算语义相近的 Ascend C 样例。适用
 ## 按缺口查算子代码仓
 
 1. 遵守任务材料边界。需要补查 `ops-*`、`cannbot-dsl` 等外部算子仓时，使用调用方提供的获准检出路径。
-2. 查找 `ops-*` 仓中的 RegBase 实现时，**直接从工作区根目录 `$ASC_WORKSPACE` 读取** `ops-*` 算子地图 `.asc_harness/resources/samples/regbase-operators.md`（切勿先 `cd` 进入 `.agents/skills/` 符号链接目录或按相对路径回退）定位工程并打开源码，记录仓库提交和实际计算路径。新算子至少核对一个有 RegBase 证据的真实工程，改造已有向量函数（VF）可用匹配的设计摘录；区分可构建工程与参考片段，缺项时列出验证计划。
+2. 查找 `ops-*` 仓中的 RegBase 实现时，**直接从工作区根目录 `$ASC_WORKSPACE` 读取** `ops-*` 算子地图 `.asc_harness/modules/samples/regbase-operators.md`（切勿先 `cd` 进入 `.agents/skills/` 符号链接目录或按相对路径回退）定位工程并打开源码，记录仓库提交和实际计算路径。新算子至少核对一个有 RegBase 证据的真实工程，改造已有向量函数（VF）可用匹配的设计摘录；区分可构建工程与参考片段，缺项时列出验证计划。
 3. 按算子名、别名、注册入口和公开签名定位源码。无同名实现时，按算子族、共同计算、关键 API 或访存模式找相似实现。先看摘要和分派条件，再定点读对应的 Host、tiling、kernel、依赖和测试。DSL 候选核对生成器、wheel、目标版本、profile 和导出入口。
 4. 记录仓库版本、路径、符号、哈希和实际阅读范围。区分仓库不可用与已检索但无匹配。
 
@@ -49,7 +49,7 @@ description: 查找与目标算子计算语义相近的 Ascend C 样例。适用
 
 ## 按需迁移选定参考
 
-- **AscendC Basic API 等效迁移**。保留原算法、tiling、布局、指令语义和同步关系，逐项映射到目标 SIMD C API。存在疑问时，通过 `asc-harness-query-find-kernel-apis`（或 `$ASC_WORKSPACE/.asc_harness/resources/apis/access.py`）对读 `include/basic_api/`、`impl/basic_api/` 与目标接口声明及实现，结合示例、编译和设备验证。仅做等效映射且消除封装开销时，可将同口径不慢于原实现作为待验证预期。出现回退时核对生成代码、编译选项、版本、布局、同步和测量口径。
+- **AscendC Basic API 等效迁移**。保留原算法、tiling、布局、指令语义和同步关系，逐项映射到目标 SIMD C API。存在疑问时，通过 `asc-harness-query-find-kernel-apis`（或 `$ASC_WORKSPACE/.asc_harness/modules/apis/access.py`）对读 `include/basic_api/`、`impl/basic_api/` 与目标接口声明及实现，结合示例、编译和设备验证。仅做等效映射且消除封装开销时，可将同口径不慢于原实现作为待验证预期。出现回退时核对生成代码、编译选项、版本、布局、同步和测量口径。
 
 ## 交接契约
 
@@ -60,7 +60,7 @@ description: 查找与目标算子计算语义相近的 Ascend C 样例。适用
 
 ## 独立验收
 
-- 输入 目标算子的计算模式、签名与 dtype、输入输出布局、目标架构与 CANN 或 SDK 版本，以及用途（初版主模板或优化变体）；可读的样例索引（`$ASC_WORKSPACE/.asc_harness/resources/samples/`）。补查代码仓时还需要获准的来源清单。
+- 输入 目标算子的计算模式、签名与 dtype、输入输出布局、目标架构与 CANN 或 SDK 版本，以及用途（初版主模板或优化变体）；可读的样例索引（`$ASC_WORKSPACE/.asc_harness/modules/samples/`）。补查代码仓时还需要获准的来源清单。
 - 交付 选定参考的样例 id 与 profile、入口文件与行号、相对目标契约的适配差异、`index_fingerprint` 与 `card_sha256`；没有匹配时交付 `no_match` 记录、已查候选和缺口。
 - 缺项 索引不可用、没有匹配样例或候选无法覆盖关键需求时，按获准来源补查代码仓；仓库不可用时写明不可用，不与“已检索但无匹配”混在一起。
 - 边界 样例是参考实现，不替代目标契约；性能收益需要实测验证。本 Skill 不直接调用其他 Skill，接口声明核对由调用方安排。
