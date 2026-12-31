@@ -385,12 +385,8 @@ def check_op_params(*type_args, **type_kwargs):
                     "but actually is [%s]."
                     % (op_name, param_name, error_info["param_type"], error_info["actual_type"]),
                 )
-            if not op_param:
-                error_info = {"errCode": OP_ERROR_CODE_001, "op_name": op_name, "param_name": param_name}
-                raise RuntimeError(
-                    error_info, "In op[%s], the mandatory parameter[%s] is missed." % (op_name, param_name)
-                )
-            for one_input in op_param:
+            # 0-instance dynamic input
+            for one_input in op_param or ():
                 _check_input_output_dict(one_input, param_name, op_name)
 
     def _check_output(op_param, param_name, param_type, op_name=OP_NAME):
