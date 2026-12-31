@@ -346,6 +346,7 @@ if(EXISTS "${ASC_COMM_CCU_CMAKE_DIR}/CMakeLists.txt")
                 ${ASC_COMM_CCU_CMAKE_DIR}/experimental/ccu_runtime_asccomm_backend.cpp)
             target_compile_features(ccu_runtime_static PRIVATE cxx_std_17)
             target_compile_options(ccu_runtime_static PRIVATE -Wall -Wextra -Werror)
+            target_compile_options(ccu_runtime_static PRIVATE $<$<CONFIG:Release>:-O2>)
             target_compile_definitions(ccu_runtime_static PRIVATE
                 ASCCOMM_CCU_EARLY_PROFILING
                 CCU_TRANSLATOR_HAS_HCOMM_BACKEND
