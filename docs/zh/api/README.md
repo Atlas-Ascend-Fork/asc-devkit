@@ -3697,7 +3697,7 @@
         - [FlagPartial](Utils-API/prototype_register_management/OpAICPUDef/FlagPartial.md)
         - [ComputeCost](Utils-API/prototype_register_management/OpAICPUDef/ComputeCost.md)
         - [FlagAsync](Utils-API/prototype_register_management/OpAICPUDef/FlagAsync.md)
-        - [OpkernelLib](Utils-API/prototype_register_management/OpAICPUDef/OpkernelLib.md)
+        - [OpKernelLib](Utils-API/prototype_register_management/OpAICPUDef/OpKernelLib.md)
         - [KernelSo](Utils-API/prototype_register_management/OpAICPUDef/KernelSo.md)
         - [FunctionName](Utils-API/prototype_register_management/OpAICPUDef/FunctionName.md)
         - [UserDefined](Utils-API/prototype_register_management/OpAICPUDef/UserDefined.md)

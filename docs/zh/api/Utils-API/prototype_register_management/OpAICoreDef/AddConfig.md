@@ -7,8 +7,8 @@
 ## 函数原型<a name="zh-cn_topic_0000001575929572_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
 ```
-void AddConfig(const char *soc)
-void AddConfig(const char *soc, OpAICoreConfig &aicore_config)
+OpAICoreDef &AddConfig(const char *soc)
+OpAICoreDef &AddConfig(const char *soc, OpAICoreConfig &aicore_config)
 ```
 
 ## 参数说明<a name="zh-cn_topic_0000001575929572_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section75395119104"></a>
@@ -41,7 +41,7 @@ void AddConfig(const char *soc, OpAICoreConfig &aicore_config)
 
 ## 返回值说明<a name="zh-cn_topic_0000001575929572_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section25791320141317"></a>
 
-无
+返回当前OpAICoreDef对象，OpAICoreDef请参考[OpAICoreDef](OpAICoreDef.md)。
 
 ## 约束说明<a name="zh-cn_topic_0000001575929572_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section19165124931511"></a>
 

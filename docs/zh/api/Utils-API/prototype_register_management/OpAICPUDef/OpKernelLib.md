@@ -1,4 +1,4 @@
-# OpkernelLib<a name="ZH-CN_TOPIC_0000002489252002"></a>
+# OpKernelLib<a name="ZH-CN_TOPIC_0000002489252002"></a>
 
 ## 功能说明<a name="zh-cn_topic_0000001626329257_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section36583473819"></a>
 
@@ -6,8 +6,8 @@
 
 ## 函数原型<a name="zh-cn_topic_0000001626329257_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section13230182415108"></a>
 
-```
-OpAICPUDef &OpkernelLib(const char *value)
+```cpp
+OpAICPUDef &OpKernelLib(const char *value)
 ```
 
 ## 参数说明<a name="zh-cn_topic_0000001626329257_zh-cn_topic_0000001526442954_zh-cn_topic_0000001525424352_section75395119104"></a>
